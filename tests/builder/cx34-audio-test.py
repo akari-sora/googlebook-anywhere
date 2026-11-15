@@ -145,6 +145,11 @@ class Cx34AudioTest(unittest.TestCase):
         self.assertGreaterEqual(len(names), 8)
         for name in names:
             self.assertIn(f'name="{name}"', mix, name)
+        self.assertIn('<ctl name="RECMIX1L CBJ Switch" value="1" />', mix)
+        self.assertNotIn('value="on"', mix)
+        self.assertNotIn('value="off"', mix)
+        for match in re.finditer(r'<ctl name="([^"]*Switch[^"]*)" value="([^"]+)" />', mix):
+            self.assertIn(match.group(2), ("0", "1"), match.group(0))
         self.assertNotIn("EQIIR1.0", mix)
         self.assertNotIn("eq_iir_bandsplit", mix)
         # Official CRAS curve, no Spin 714 DSM headroom (that subtraction is 475).

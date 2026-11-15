@@ -27,6 +27,8 @@
 # A profile with [gralloc] (amd-hx370) also needs GBOS_MINIGBM (default <GBOS_INPUTS>/amd-hx370/libminigbm_gralloc.so
 # from tools/minigbm/build-libminigbm-gralloc.sh). Its sha256 must match gralloc.sha256. Profiles without the table
 # (kano, generic-x86) do not read that file.
+# GBOS_CX34_AUDIO=1: experimental CX34 (brya/mithrax) DRAS config (sof-rt5682). Unset or 0 keeps
+# audio_default.xml on sof-nau8825 for the Spin 714. Not verified on CX34 hardware.
 # GBOS_USB_SMOKE=1: isolated, mandatory-QEMU KANO backlight trial with fresh GPT GUIDs; see usb_smoke.py.
 # GBOS_ANDROID_MODEL=profile: experimental product model correction, KANO and Google build 16658739 only.
 # GBOS_SETUP_PIN_SKIP=1: optional normal setup Skip button; requires that model correction (default off).

@@ -162,8 +162,9 @@ def _audio_rt5682(ctx):
     (adir / "mixer_paths.xml").write_text(f"""<?xml version='1.0' encoding='utf-8'?>
 <mixer enum_mixer_numeric_fallback="true">
 	<!--{lic}-->
-	<!-- CX34: SectionVerb EnableSequence of sof-rt5682.mithrax/HiFi.conf (the cset-tlv EQ blob is not public) -->
-	<ctl name="RECMIX1L CBJ Switch" value="on" />
+	<!-- CX34: SectionVerb EnableSequence of sof-rt5682.mithrax/HiFi.conf (the cset-tlv EQ blob is not public).
+	     Switches are 0/1, as in lapis mixer_paths.xml. Muxes keep the UCM enum name; volumes stay integers. -->
+	<ctl name="RECMIX1L CBJ Switch" value="1" />
 	<ctl name="IF1 01 ADC Swap Mux" value="L/L" />
 	<ctl name="CBJ Boost Volume" value="25" />
 	<ctl name="Stereo1 ADC L Mux" value="ADC1 L" />
