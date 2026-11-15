@@ -151,9 +151,23 @@ from = "sof-bin"
 src = "sof-bin-2025.12.2/sof-tplg/sof-adl-max98373-nau8825.tplg"
 sha256 = "4beb29400d9beed0c80bcc11b3f4e82aad70a54d6e851638c81eb087a10d4de5"
 requested_by = "runtime: snd-sof-pci-intel-tgl + snd-soc-acpi-intel-match (Linux v6.18 sound/soc/intel/common/soc-acpi-intel-rpl-match.c sof_tplg_filename) assemble intel/sof-tplg/sof-rpl-max98373-nau8825.tplg at runtime from ACPI codec/amp IDs 10508825 + MX98373"
+[[firmware]]                         # CX34 (brya/mithrax): RTL5682 misses the MX98357A row and hits adl_rt5682_def.
+path = "intel/sof-tplg/sof-adl-max98360a-rt5682.tplg"  # hda_machine_select appends -max98360a-rt5682. Not verified on CX34.
+from = "sof-bin"
+src = "sof-bin-2025.12.2/sof-tplg/sof-adl-max98360a-rt5682.tplg"
+sha256 = "52fab042fb589cecb009be56c3deda85d6ec2291d49e4b2bd95854b54b88be80"
+requested_by = "runtime: snd-sof-pci-intel-tgl + snd-soc-acpi-intel-match (Linux v6.18 sound/soc/intel/common/soc-acpi-intel-adl-match.c adl_rt5682_def sof_tplg_filename sof-adl with tplg_quirk_mask AMP_NAME|CODEC_NAME; sound/soc/sof/intel/hda.c hda_machine_select; sound/soc/intel/common/soc-acpi-intel-ssp-common.c suffixes max98360a and rt5682) assemble intel/sof-tplg/sof-adl-max98360a-rt5682.tplg at runtime from ACPI IDs RTL5682 + MX98360A"
+[[firmware]]                         # Same codec with the amp enumerating as MX98357A: the earlier match row names this file.
+path = "intel/sof-tplg/sof-adl-max98357a-rt5682.tplg"
+from = "sof-bin"
+src = "sof-bin-2025.12.2/sof-tplg/sof-adl-max98357a-rt5682.tplg"
+sha256 = "380510a03d71f01c4db0229e2303ec44f77cd797436ff01427f1e419b296c3e3"
+requested_by = "runtime: snd-sof-pci-intel-tgl + snd-soc-acpi-intel-match (Linux v6.18 sound/soc/intel/common/soc-acpi-intel-adl-match.c adl_mx98357_rt5682 sof_tplg_filename sof-adl-max98357a-rt5682.tplg) request intel/sof-tplg/sof-adl-max98357a-rt5682.tplg at runtime when the ACPI codec/amp IDs are RTL5682 + MX98357A"
 
 [audio]
 # card sof-nau8825 (NAU8825 headset + 2x MAX98373, SOF IPC3); the DRAS files are written by hooks.vendor (audio())
+# GBOS_CX34_AUDIO=1 is experimental (not verified on CX34 hardware): audio() writes sof-rt5682 instead.
+# DRAS does not select hal_configs/audio_<card>.xml by the ALSA card id, so the default image stays on this card.
 card = "sof-nau8825"
 config_dir = "sof-nau8825_kano"
 sources = "audio-src.list"           # ChromeOS board-overlays files, fetched by builder/fetch-inputs.sh

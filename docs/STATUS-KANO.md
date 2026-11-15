@@ -59,6 +59,14 @@ Acer Chromebook Spin 714 的 12 代（`CP714-1WN`）與 13 代（`CP714-2WN`，C
 3. **二供觸控板（`ELAN0000`）、觸控螢幕、Wi-Fi／藍牙與二供鏡頭（`Hi-556`）**：KANO 主機板的 LPSS I²C 與 AX211 CNVi 設計相同，但部分量產機採用二供觸控板 `ELAN0000`（I²C `0x15`，由 `vendor_dlkm` 的 `elan_i2c.ko` 驅動，alias `acpi*:ELAN0000:*`；驗證機的 `SYNA0000` `0x2c` 則走 `i2c_hid_acpi.ko`）。`CONFIG_I2C_HID_ACPI` 與 `CONFIG_MOUSE_ELAN_I2C` 在 lapis vmlinuz 都沒有編成內建，兩者都是 vendor_dlkm 模組。請確認觸控板游標、ELAN90FC 觸控螢幕與 Wi-Fi／藍牙連線；此外 `CP714-2WN` 部分批次搭載二供 MIPI 鏡頭 `Hi-556`（`INT3537:00`），開發者若開啟實驗性 `camera.libcamera` 需留意目前僅內建 `ov2740.yaml`。
 4. **刷機前的 `kano-check.sh`（13 代 CP714-2WN）**：`install/kano-check.sh` 只對 12 代 Alder Lake-P 量產 stepping（`06-9a-03`／`06-9a-04`）印出 `RESULT: GO`；在 13 代 Raptor Lake（`06-ba`）上會回報 `RESULT: UNKNOWN`，請自行對照 MrChromebox 官方文件與支援表。
 
+## ASUS Chromebook Vibe CX34 Flip（brya／mithrax）內建音效
+
+CX34（Alder Lake，codec ACPI `RTL5682`，擴大機 `MX98360A`）不是 Spin 714。預設 KANO 映像現在多帶兩份 SOF 拓樸：`sof-adl-max98360a-rt5682.tplg`（`adl_rt5682_def` 在執行期組出的檔名）與 `sof-adl-max98357a-rt5682.tplg`（擴大機若報成 `MX98357A`）。來源是已釘選的 sof-bin v2025.12.2。這兩份檔不會被 Spin 714 的 `10508825` + `MX98373` 點名。
+
+lapis 16658739 的音效 HAL（`libhalconfig_rust`）依 SKU 讀 `/vendor/etc/data/hal_configs/hal_config.xml`。這份 vendor 沒有該檔，而且這個建置的裝置探測是關閉的，所以 DRAS 用 `audio_default.xml`，不會依聲卡名稱打開 `audio_<card>.xml`。預設映像的 `audio_default.xml` 仍指向 Spin 714 的 `sof-nau8825`。要讓 Android 走 CX34 的卡，建置時設 `GBOS_CX34_AUDIO=1`（寫入 `sof-rt5682_mithrax`，PCM 為 `hw:sofrt5682` 的 0 喇叭、1 耳機／耳機麥、2–5 HDMI、99 內建麥）。這會換掉預設音效設定，不要用在 Spin 714。
+
+狀態：implemented, not verified on CX34 hardware。回報時請看 [排錯](TROUBLESHOOTING.md) 的檢查清單。
+
 ## 驗證機（`46a6` 工程樣機）實測紀錄
 
 表中的實測紀錄除另有註明外來自開發者設定的映像（final26：serial-debug 預設、網路 adb、選單編輯器開啟），對象是那台 `46a6` 工程樣機；各列也明確標出推論與未測項目。`tests/builder/repro.sh` 當時證明那個 builder 與 final26 逐檔相同（只差刻意改過的 loader.conf，以及之後拿掉的 plain 選項 `lapis.conf`）。v0.2.1 的家族設定之後這句不再成立：開機命令列、兩個 RPL SOF 韌體檔，以及它們帶動的 vbmeta／super／initrd hash 鏈都和 final26 不同。較早映像的結果不是新版命令列的實機紀錄。

@@ -115,6 +115,20 @@ The candidate used Google build `16658739` and was built with both `GBOS_SETUP_P
   - This path was **untested on hardware** in v0.3.0; v0.3.1 adds no hardware evidence for this SKU.
   - The 12th-gen KANO (ADL-P/U, `8086:51c8` → `sof-adl.ri`) had working speakers on the verified unit with the earlier recorded image. Playback/recording on the current test USB remains unverified; see [KANO status](STATUS-KANO.md).
 
+### No internal audio on the ASUS Chromebook Vibe CX34 Flip (brya/mithrax)
+
+- **Symptom**: The internal speakers and microphone are silent. `/sys/class/sound` shows only `ctl-led` and `timer`, with no `card0`.
+- **Likely cause**: The CX34 codec is ACPI `RTL5682` and the amplifier is `MX98360A`. The kernel asks for `intel/sof-tplg/sof-adl-max98360a-rt5682.tplg` before it registers a card. Older KANO images shipped only the Spin 714 file `sof-adl-max98373-nau8825.tplg`.
+- **What to do**:
+  - The default KANO image now includes `sof-adl-max98360a-rt5682.tplg`, and `sof-adl-max98357a-rt5682.tplg` for an amplifier that enumerates as `MX98357A` (sof-bin v2025.12.2). The Spin 714 request is unchanged.
+  - DRAS does not select `hal_configs/audio_<key>.xml` from the ALSA card name (build 16658739 falls through to `audio_default.xml`). The default file still names `sof-nau8825`. A CX34 build sets `GBOS_CX34_AUDIO=1` so the image uses `sof-rt5682`. That experimental option replaces the Spin 714 audio config; do not use it for a Spin 714.
+  - Status: implemented, not verified on CX34 hardware.
+- **What to report** (`adb shell`; a non-root image cannot read `dmesg` or `/proc/asound/cards`):
+  1. `ls /sys/class/sound` shows `card0` and `pcmC0D*`.
+  2. `cat /sys/class/sound/card0/id` is `sofrt5682`.
+  3. `dumpsys media.audio_flinger` lists playback and capture on that card.
+  4. Try the speaker, headphone, headset mic, internal mic, and HDMI, each on its own.
+
 ## Sleep and wake
 
 ### Pressing the keyboard does not wake the screen while it is off (known issue)
