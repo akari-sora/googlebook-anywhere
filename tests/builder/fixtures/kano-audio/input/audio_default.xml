@@ -1,0 +1,4 @@
+<AudioConfiguration>
+  <soundcard>sof-soundwire</soundcard>
+  <audio-config-dir>sof-soundwire_cs42l43_cs35l56</audio-config-dir>
+</AudioConfiguration>

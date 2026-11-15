@@ -108,6 +108,16 @@ if [ "$GBOS_EC" != none ]; then
 else
     echo "NOTE: GBOS_EC=none: the EC stays unreachable (KANO default is typec; docs/SAFETY.md)"
 fi
+# Experimental CX34 DRAS. Unset keeps audio_default.xml on sof-nau8825 (Spin 714). vendor.sh's
+# exact tree diff follows hooks.expected(), which swaps the audio directory only when this is 1.
+case "${GBOS_CX34_AUDIO-}" in
+  ""|0) ;;
+  1)
+    [ "$gbos_ec_model" = kano ] || { echo "GBOS_CX34_AUDIO=1 is KANO-only"; exit 2; }
+    echo "NOTE: GBOS_CX34_AUDIO=1: experimental mithrax DRAS config for the ASUS CX34 (implemented, not verified on CX34 hardware). Do not use this for the Spin 714."
+    ;;
+  *) echo "GBOS_CX34_AUDIO must be unset, 0, or 1"; exit 2 ;;
+esac
 if [ -n "$GBOS_DEV_KERNEL_DIR" ]; then
     python3 "$HERE/lib/devprofile.py" check-kconfig "$GBOS_PROFILE" "$GBOS_DEV_KERNEL_DIR" || exit 2
 fi
@@ -1518,6 +1528,8 @@ if prof["hooks"]["vendor"]:
     spec = importlib.util.spec_from_file_location("profile_vendor_hooks", Path(prof["_dir"]) / prof["hooks"]["vendor"])
     hooks = importlib.util.module_from_spec(spec); spec.loader.exec_module(hooks)
     if hasattr(hooks, "expected"):
+        # GBOS_CX34_AUDIO=1: expected() names sof-rt5682_mithrax instead of sof-nau8825_kano.
+        # The two CX34 topologies are ordinary [[firmware]] rows and join fw_new below either way.
         p_new, p_changed = hooks.expected(prof)
     raw_ec = os.environ.get("GBOS_EC", "")
     if raw_ec not in ("", "none"):

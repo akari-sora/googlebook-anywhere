@@ -88,7 +88,7 @@ Googlebook 開機之後的回報是 `install/gbos-report.sh`（可以帶這個�
 | 序列埠（serial-debug 選項，僅開發用） | coreboot log／`/proc/iomem` | `cmdline.add`：`earlycon=uart8250,mmio32,0xfe03e000,…` |
 | GPU 參數 | probe 的 `report.txt`（`profile.draft.toml` 的 `display.stack`：xe 接得上是 `native`，沒有 lapis GPU 驅動是 `gop-swiftshader`，PCI 沒讀完是 `unknown`） | `display.stack = "native"`；`cmdline.add`：`xe.force_probe=46a6,46a3,…`（7 個對到零售 KANO SKU；5 個 46a3、46b2、a721、a7ac、a7ad 是平台候選（ADL-P/RPL-U 巨集成員），KANO 對照未確認，見 docs/COMPATIBILITY.md）；`cmdline.tail`：`xe.enable_dpt=0` 等 |
 | 音效卡名稱與 UCM | `cat /proc/asound/cards`；UCM 取自 chromiumos board-overlays 的 `files/<型號>/audio/ucm-config/` | `audio.card = "sof-nau8825"`，DRAS 檔在 `vendor.py` 的 `audio()` |
-| SOF 韌體與 topology | `dmesg | grep sof` 會印出要的檔名 | `[[firmware]]`：`sof-adl.ri`、`sof-rpl.ri`、`sof-{adl,rpl}-max98373-nau8825.tplg`（IPC3） |
+| SOF 韌體與 topology | `dmesg | grep sof` 會印出要的檔名 | `[[firmware]]`：`sof-adl.ri`、`sof-rpl.ri`、`sof-{adl,rpl}-max98373-nau8825.tplg`（IPC3）。CX34（RTL5682）另釘 `sof-adl-max98360a-rt5682.tplg` 與 `sof-adl-max98357a-rt5682.tplg`；DRAS 要 `GBOS_CX34_AUDIO=1`，implemented, not verified on CX34 hardware |
 | Wi-Fi／藍牙韌體與模組 | `dmesg | grep -E "iwlwifi|Bluetooth"` | `[[firmware]]` 的 AX211 檔、`wifi.modprobe = ["iwlmvm"]` |
 | 觸控裝置 | probe 的 `report.txt`（`/proc/bus/input/devices`） | `SYNA0000` 觸控板走 `vendor_dlkm` 的 `i2c_hid_acpi.ko`；二供 `ELAN0000` 觸控板走 `elan_i2c.ko`；ELAN 觸控螢幕走 `i2c_hid_acpi.ko` |
 | 鍵盤背光 LED 路徑 | probe 的 `profile.draft.toml` 註解（`/sys/class/leds/`） | `input.kbd_backlight_leds` |

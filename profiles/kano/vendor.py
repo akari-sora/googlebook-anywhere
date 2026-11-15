@@ -3,6 +3,7 @@ at its place in the vendor rebuild with a context: ctx.tree (the extracted vendo
 metadata; new paths copy the metadata of a stock file), ctx.prof (the validated profile) and ctx.audio_src (the
 fetched audio sources). expected(prof) tells vendor.sh which vendor paths the hooks add and change, so its final
 tree comparison stays exact. A new model copies this file and rewrites the parts that differ."""
+import os
 import re
 import struct
 import xml.dom.minidom as md
@@ -11,6 +12,25 @@ from pathlib import Path
 ID = "KANO"
 AUDIO_REF = "sof-soundwire_cs42l43_cs35l56"     # lapis' own audio SKU: licence header and volume-curve layout
 KB_OLD = "/sys/devices/platform/GOOG0002:00/leds"  # where lapis expects the keyboard backlight LED
+CX34_CONFIG_DIR = "sof-rt5682_mithrax"
+
+
+def cx34_audio_enabled(env=None):
+    """Experimental CX34 DRAS config. Unset, empty and 0 keep the Spin 714 card.
+
+    Lapis 16658739's libhalconfig_rust selects /vendor/etc/data/hal_configs/<component>_<id>.xml
+    from hal_config.xml and the SKU properties. That index is not in the vendor image, and the
+    library reports that device probing is unsupported, so DRAS uses audio_default.xml. It does
+    not choose audio_<card>.xml from the ALSA card id, so one image cannot serve both cards.
+    """
+    if env is None:
+        env = os.environ
+    raw = env.get("GBOS_CX34_AUDIO", "")
+    if raw in ("", "0"):
+        return False
+    if raw == "1":
+        return True
+    raise SystemExit("GBOS_CX34_AUDIO must be unset, 0, or 1")
 
 
 def expected(prof):
@@ -18,7 +38,9 @@ def expected(prof):
     new, changed = [], []
     a = prof["audio"]
     if a["config_dir"]:
-        d = "etc/audio/" + a["config_dir"]
+        # GBOS_CX34_AUDIO=1 replaces the Spin 714 DRAS dir; vendor.sh's tree diff reads this list.
+        cdir = CX34_CONFIG_DIR if cx34_audio_enabled() else a["config_dir"]
+        d = "etc/audio/" + cdir
         new += [d] + [f"{d}/{f}" for f in ("audio_config.xml", "mixer_paths.xml", "volume_curves.xml")]
         changed.append("etc/data/hal_configs/audio_default.xml")
     if prof["input"]["kbd_backlight_leds"]:
@@ -61,11 +83,146 @@ def wifi_rc(ctx):
             + "\n")
 
 
+def _volume_curves(src_text, vc, headroom):
+    """Lapis point indices, dB from a CRAS card_settings file. headroom is subtracted from the speaker curve."""
+    spk = {int(m.group(1)): int(m.group(2)) for m in re.finditer(r"db_at_(\d+) = (-?\d+)", src_text.split("[Headphone]")[0])}
+    assert sorted(spk) == list(range(101)), "speaker curve"
+    hp = src_text.split("[Headphone]")[1]
+    hp_step = int(re.search(r"volume_step = (\d+)", hp).group(1))
+    hp_max = int(re.search(r"max_volume = (-?\d+)", hp).group(1))
+
+    def db(ref, pct):
+        return spk[pct] - headroom if ref == "Speaker" else hp_max - hp_step * (100 - pct)
+
+    def fix_ref(m):
+        ref, body = m.group(1), m.group(2)
+        pts = [int(p) for p in re.findall(r"<point>(\d+),-?\d+</point>", body)]
+        if ref not in ("Speaker", "Headphone"):
+            return m.group(0)
+        top = max(pts)
+        new = body
+        for p in pts:
+            new = re.sub(rf"<point>{p},-?\d+</point>", f"<point>{p},{db(ref, round(p * 100 / top))}</point>", new, count=1)
+        return f'<reference name="{ref}">{new}</reference>'
+
+    vc2, nref = re.subn(r'<reference name="([^"]+)">(.*?)</reference>', fix_ref, vc, flags=re.S)
+    assert nref >= 2 and vc2 != vc, "volume curves"
+    return vc2
+
+
+def _audio_rt5682(ctx):
+    """DRAS for sof-rt5682 (RT5682S + MAX98360A/MAX98357A). PCMs from ChromeOS HiFi.conf.
+
+    Implemented from board-overlays mithrax ucm/cras at the pinned commit. Not verified on CX34 hardware.
+    The bandsplit EQ blob (cset-tlv) is not public and is left out. The CRAS curve is used as published;
+    the Spin 714 DSM headroom does not apply here.
+    """
+    tree, vmap, src_audio = ctx.tree, ctx.vmap, ctx.audio_src
+    card, cdir = "sof-rt5682", CX34_CONFIG_DIR
+    lic = (tree / f"etc/audio/{AUDIO_REF}/audio_config.xml").read_text().split("<!--", 1)[1].split("-->", 1)[0]
+    adir = tree / "etc/audio" / cdir
+    if adir.exists():
+        raise SystemExit("kano audio dir already present")
+    adir.mkdir()
+    adir.chmod(0o755)
+    vmap["etc/audio/" + cdir] = dict(vmap["etc/audio/" + AUDIO_REF])
+    hdmi = "".join(f"""		<HDMI{i}>
+			<PlaybackPCM>hw:sofrt5682,{i + 1}</PlaybackPCM>
+			<JackDev>sof-rt5682 HDMI/DP,pcm={i + 1}</JackDev>
+			<PlaybackChannels>2</PlaybackChannels>
+		</HDMI{i}>
+""" for i in (1, 2, 3, 4))
+    (adir / "audio_config.xml").write_text(f"""<?xml version='1.0' encoding='utf-8'?>
+<audio_config>
+	<!--{lic}-->
+	<!-- CX34 (ASUS Chromebook Vibe CX34 Flip, brya/mithrax): from ChromeOS ucm-config/sof-rt5682.mithrax/HiFi.conf -->
+	<SoundCardName>hw:sofrt5682</SoundCardName>
+	<HiFi>
+		<Speaker>
+			<PlaybackPCM>hw:sofrt5682,0</PlaybackPCM>
+		</Speaker>
+		<Headphone>
+			<PlaybackPCM>hw:sofrt5682,1</PlaybackPCM>
+			<JackDev>sof-rt5682 Headset Jack</JackDev>
+			<JackSwitch>2</JackSwitch>
+		</Headphone>
+		<InternalMic>
+			<CapturePCM>hw:sofrt5682,99</CapturePCM>
+			<CaptureChannelMap>2 3 -1 -1 -1 -1 -1 -1 -1 -1 -1</CaptureChannelMap>
+			<IntrinsicSensitivity>-2600</IntrinsicSensitivity>
+		</InternalMic>
+		<Mic>
+			<CapturePCM>hw:sofrt5682,1</CapturePCM>
+			<CaptureMixerElem>Headset Mic</CaptureMixerElem>
+			<JackDev>sof-rt5682 Headset Jack</JackDev>
+		</Mic>
+{hdmi}	</HiFi>
+</audio_config>
+""")
+    (adir / "mixer_paths.xml").write_text(f"""<?xml version='1.0' encoding='utf-8'?>
+<mixer enum_mixer_numeric_fallback="true">
+	<!--{lic}-->
+	<!-- CX34: SectionVerb EnableSequence of sof-rt5682.mithrax/HiFi.conf (the cset-tlv EQ blob is not public).
+	     Switches are 0/1, as in lapis mixer_paths.xml. Muxes keep the UCM enum name; volumes stay integers. -->
+	<ctl name="RECMIX1L CBJ Switch" value="1" />
+	<ctl name="IF1 01 ADC Swap Mux" value="L/L" />
+	<ctl name="CBJ Boost Volume" value="25" />
+	<ctl name="Stereo1 ADC L Mux" value="ADC1 L" />
+	<ctl name="Stereo1 ADC L1 Mux" value="ADC" />
+	<ctl name="Stereo1 ADC R1 Mux" value="ADC" />
+	<!-- device switches start off; each path turns its own on -->
+	<ctl name="Spk Switch" value="0" />
+	<ctl name="Headphone Jack Switch" value="0" />
+	<ctl name="Stereo1 DAC MIXL DAC L1 Switch" value="0" />
+	<ctl name="Stereo1 DAC MIXR DAC R1 Switch" value="0" />
+	<ctl name="Stereo1 ADC MIXL ADC1 Switch" value="0" />
+	<ctl name="Stereo1 ADC MIXR ADC1 Switch" value="0" />
+	<ctl name="Headset Mic Switch" value="0" />
+	<path name="Speaker">
+		<ctl name="Spk Switch" value="1" />
+	</path>
+	<path name="Headphone">
+		<ctl name="Headphone Jack Switch" value="1" />
+		<ctl name="Stereo1 DAC MIXL DAC L1 Switch" value="1" />
+		<ctl name="Stereo1 DAC MIXR DAC R1 Switch" value="1" />
+	</path>
+	<path name="InternalMic" />
+	<path name="Mic">
+		<ctl name="Stereo1 ADC MIXL ADC1 Switch" value="1" />
+		<ctl name="Stereo1 ADC MIXR ADC1 Switch" value="1" />
+		<ctl name="Headset Mic Switch" value="1" />
+	</path>
+	<path name="HDMI1" />
+	<path name="HDMI2" />
+	<path name="HDMI3" />
+	<path name="HDMI4" />
+</mixer>
+""")
+    cs = (src_audio / "sof-rt5682.card_settings").read_text()
+    vc = (tree / f"etc/audio/{AUDIO_REF}/volume_curves.xml").read_text()
+    (adir / "volume_curves.xml").write_text(_volume_curves(cs, vc, 0))
+    for f in ("audio_config.xml", "mixer_paths.xml", "volume_curves.xml"):
+        (adir / f).chmod(0o644)
+        vmap[f"etc/audio/{cdir}/" + f] = dict(vmap[f"etc/audio/{AUDIO_REF}/audio_config.xml"])
+    hc = tree / "etc/data/hal_configs/audio_default.xml"
+    old_hc = f"<soundcard>sof-soundwire</soundcard>\n  <audio-config-dir>{AUDIO_REF}</audio-config-dir>"
+    if hc.read_text().count(old_hc) != 1:
+        raise SystemExit("audio_default.xml not as expected")
+    hc.write_text(hc.read_text().replace(old_hc, f"<soundcard>{card}</soundcard>\n  <audio-config-dir>{cdir}</audio-config-dir>"))
+    for f in ("audio_config.xml", "mixer_paths.xml", "volume_curves.xml"):
+        md.parse(str(adir / f))
+    md.parse(str(hc))
+    print("cx34 audio:", sorted(p.name for p in adir.iterdir()), hc.read_text())
+
+
 def audio(ctx):
     """DRAS (the desktop audio HAL) configuration for the KANO card: sof-nau8825 (NAU8825 headset + 2x MAX98373, SOF IPC3).
     Translated from ChromeOS board-overlays overlay-brya/chromeos-base/chromeos-bsp-brya/files/kano/audio
     (ucm-config/sof-nau8825.kano/HiFi.conf, cras-config/sof-nau8825.card_settings; read 2026-10-12).
-    The DSM/DTS tuning blobs (cset-tlv) are not public and are left out; PCM ids match /proc/asound/pcm on the KANO."""
+    The DSM/DTS tuning blobs (cset-tlv) are not public and are left out; PCM ids match /proc/asound/pcm on the KANO.
+    GBOS_CX34_AUDIO=1 writes the mithrax sof-rt5682 config instead (experimental, not verified on CX34 hardware)."""
+    if cx34_audio_enabled():
+        return _audio_rt5682(ctx)
     tree, vmap, src_audio = ctx.tree, ctx.vmap, ctx.audio_src
     card, cdir = ctx.prof["audio"]["card"], ctx.prof["audio"]["config_dir"]
     lic = (tree / f"etc/audio/{AUDIO_REF}/audio_config.xml").read_text().split("<!--", 1)[1].split("-->", 1)[0]

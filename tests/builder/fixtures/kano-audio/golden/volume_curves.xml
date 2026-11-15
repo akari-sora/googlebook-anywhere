@@ -1,0 +1,140 @@
+<?xml version='1.0' encoding='utf-8'?>
+<volumes>
+    <!--
+Copyright (C) 2024 The Android Open Source Project
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+    <reference name="Speaker">
+        <point>0,-4975</point>
+        <point>1,-4695</point>
+        <point>2,-4485</point>
+        <point>3,-4205</point>
+        <point>4,-3925</point>
+        <point>5,-3645</point>
+        <point>6,-3365</point>
+        <point>7,-3085</point>
+        <point>8,-2875</point>
+        <point>9,-2595</point>
+        <point>10,-2315</point>
+        <point>11,-2105</point>
+        <point>12,-1825</point>
+        <point>13,-1545</point>
+        <point>14,-1265</point>
+        <point>15,-1000</point>
+    </reference>
+    <reference name="Headphone">
+        <point>0,-4750</point>
+        <point>1,-4703</point>
+        <point>2,-4656</point>
+        <point>3,-4609</point>
+        <point>4,-4562</point>
+        <point>5,-4515</point>
+        <point>6,-4468</point>
+        <point>7,-4421</point>
+        <point>8,-4374</point>
+        <point>9,-4327</point>
+        <point>10,-4280</point>
+        <point>11,-4233</point>
+        <point>12,-4186</point>
+        <point>13,-4139</point>
+        <point>14,-4092</point>
+        <point>15,-4045</point>
+        <point>16,-3998</point>
+        <point>17,-3951</point>
+        <point>18,-3904</point>
+        <point>19,-3857</point>
+        <point>20,-3810</point>
+        <point>21,-3763</point>
+        <point>22,-3716</point>
+        <point>23,-3669</point>
+        <point>24,-3622</point>
+        <point>25,-3575</point>
+        <point>26,-3528</point>
+        <point>27,-3481</point>
+        <point>28,-3434</point>
+        <point>29,-3387</point>
+        <point>30,-3340</point>
+        <point>31,-3293</point>
+        <point>32,-3246</point>
+        <point>33,-3199</point>
+        <point>34,-3152</point>
+        <point>35,-3105</point>
+        <point>36,-3058</point>
+        <point>37,-3011</point>
+        <point>38,-2964</point>
+        <point>39,-2917</point>
+        <point>40,-2870</point>
+        <point>41,-2823</point>
+        <point>42,-2776</point>
+        <point>43,-2729</point>
+        <point>44,-2682</point>
+        <point>45,-2635</point>
+        <point>46,-2588</point>
+        <point>47,-2541</point>
+        <point>48,-2494</point>
+        <point>49,-2447</point>
+        <point>50,-2400</point>
+        <point>51,-2353</point>
+        <point>52,-2306</point>
+        <point>53,-2259</point>
+        <point>54,-2212</point>
+        <point>55,-2165</point>
+        <point>56,-2118</point>
+        <point>57,-2071</point>
+        <point>58,-2024</point>
+        <point>59,-1977</point>
+        <point>60,-1930</point>
+        <point>61,-1883</point>
+        <point>62,-1836</point>
+        <point>63,-1789</point>
+        <point>64,-1742</point>
+        <point>65,-1695</point>
+        <point>66,-1648</point>
+        <point>67,-1601</point>
+        <point>68,-1554</point>
+        <point>69,-1507</point>
+        <point>70,-1460</point>
+        <point>71,-1413</point>
+        <point>72,-1366</point>
+        <point>73,-1319</point>
+        <point>74,-1272</point>
+        <point>75,-1225</point>
+        <point>76,-1178</point>
+        <point>77,-1131</point>
+        <point>78,-1084</point>
+        <point>79,-1037</point>
+        <point>80,-990</point>
+        <point>81,-943</point>
+        <point>82,-896</point>
+        <point>83,-849</point>
+        <point>84,-802</point>
+        <point>85,-755</point>
+        <point>86,-708</point>
+        <point>87,-661</point>
+        <point>88,-614</point>
+        <point>89,-567</point>
+        <point>90,-520</point>
+        <point>91,-473</point>
+        <point>92,-426</point>
+        <point>93,-379</point>
+        <point>94,-332</point>
+        <point>95,-285</point>
+        <point>96,-238</point>
+        <point>97,-191</point>
+        <point>98,-144</point>
+        <point>99,-97</point>
+        <point>100,-50</point>
+    </reference>
+</volumes>
+

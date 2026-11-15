@@ -12,6 +12,12 @@
 - USB-C 外接畫面與底座能用，是 issue #12 的使用者回報（零售 CP714-2W、v0.3.0、stock 韌體加 MrChromebox RW_LEGACY）。維護者尚未在實機確認。已發布的 v0.3.0 與 v0.3.1 映像仍是當時的預設（EC 封鎖）。
 - 套用 typec 之後，serial-debug 命令列是 1892 bytes、quiet 是 1800 bytes，都在 builder 的 1909 bytes 限制內。drain 的 serial-debug 仍是 1909 bytes。
 
+## CX34（brya／mithrax）內建音效
+
+- 預設 KANO 映像多帶 sof-bin v2025.12.2 的 `sof-adl-max98360a-rt5682.tplg` 與 `sof-adl-max98357a-rt5682.tplg`。ADL 的 `RTL5682` + `MX98360A` 在註冊聲卡前會要第一份；擴大機若是 `MX98357A` 則要第二份。Spin 714 仍只點名原來的 max98373 + nau8825 拓樸。
+- DRAS 不會依聲卡名稱選 `hal_configs/audio_<key>.xml`。預設 `audio_default.xml` 仍是 `sof-nau8825`。`GBOS_CX34_AUDIO=1` 才改成 `sof-rt5682`（`hw:sofrt5682` 的喇叭、耳機、耳機麥、內建麥、HDMI）。這個選項會換掉 Spin 714 的音效設定。
+- 狀態：implemented, not verified on CX34 hardware。檢查清單見 [排錯](TROUBLESHOOTING.md)。
+
 ## 相機
 
 - KANO 的 `camera.libcamera` 仍是預設關閉的實驗選項。

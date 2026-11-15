@@ -1,0 +1,28 @@
+# audio-src.SOURCE
+
+Byte-identical copies of three ChromeOS board-overlays audio files, kept so
+tests/builder/cx34-audio-test.py can check the pins without a network fetch.
+builder/fetch-inputs.sh still downloads the same bytes into GBOS_AUDIO_SRC from
+the rows in profiles/kano/audio-src.list. Do not edit the copies. They are not
+a reconstruction.
+
+Upstream: https://chromium.googlesource.com/chromiumos/overlays/board-overlays
+Commit:   f394295b0b0f6a0516ed4cdf0370425abcf518f5
+License:  BSD-Google, declared by chromeos-bsp-brya-0.0.2-r194.ebuild
+          (LICENSE="BSD-Google") at that commit. The files have no SPDX header.
+
+- kano-audio/input/sof-nau8825.card_settings
+  overlay-brya/chromeos-base/chromeos-bsp-brya/files/kano/audio/cras-config/sof-nau8825.card_settings
+  sha256 f4be86efd2b1f2425cc8084b8be0f485441e938a6f0e6007907a37e218ff0aa9
+
+- mithrax-audio/HiFi.conf
+  overlay-brya/chromeos-base/chromeos-bsp-brya/files/mithrax/audio/ucm-config/sof-rt5682.mithrax/HiFi.conf
+  sha256 0fa88994396fba09b02f99e43173dfaa157e62f7964bf69c0d15558cde1405af
+
+- mithrax-audio/sof-rt5682.card_settings
+  overlay-brya/chromeos-base/chromeos-bsp-brya/files/mithrax/audio/cras-config/sof-rt5682.card_settings
+  sha256 382bc692b3d901b7cc8566161f54503a8331bd2b36709281d5059657c1aa15b0
+
+The kano-audio golden XML and the lapis volume_curves.xml / audio_config.xml /
+audio_default.xml inputs are generated or copied from the lapis vendor image
+(Apache-2.0 headers). They are not these board-overlays files.

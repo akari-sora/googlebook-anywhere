@@ -101,6 +101,20 @@
   - 當時的 v0.3.0 對這條路徑**未實機測試**；v0.3.1 也未新增這個 SKU 的實測證據。
   - 12 代的 KANO（ADL-P/U，`8086:51c8` → `sof-adl.ri`）在較早記錄的映像上曾實測喇叭正常；目前測試 USB 的播放／收音仍待驗證，見 [KANO 狀態](STATUS-KANO.md)。
 
+### ASUS Chromebook Vibe CX34 Flip（brya／mithrax）沒有內建聲音
+
+- **症狀**：內建喇叭與麥克風沒有聲音。`/sys/class/sound` 只有 `ctl-led` 與 `timer`，沒有 `card0`。
+- **可能原因**：CX34 的 codec 是 ACPI `RTL5682`、擴大機是 `MX98360A`。核心在註冊聲卡之前就要 `intel/sof-tplg/sof-adl-max98360a-rt5682.tplg`。舊的 KANO 映像只有 Spin 714 的 `sof-adl-max98373-nau8825.tplg`。
+- **怎麼辦**：
+  - 預設 KANO 映像已放入 `sof-adl-max98360a-rt5682.tplg`，以及擴大機若報成 `MX98357A` 時用的 `sof-adl-max98357a-rt5682.tplg`（sof-bin v2025.12.2）。這不改變 Spin 714 要的檔。
+  - Android 的 DRAS 不會依聲卡名稱選 `hal_configs/audio_<key>.xml`（16658739 落到 `audio_default.xml`）。預設仍指向 `sof-nau8825`。CX34 要在建置時設 `GBOS_CX34_AUDIO=1`，映像才改用 `sof-rt5682`。這是實驗選項，會換掉 Spin 714 的音效設定，不要用在 Spin 714。
+  - 狀態：implemented, not verified on CX34 hardware。
+- **請回報的檢查**（`adb shell`；非 root 映像讀不到 `dmesg` 與 `/proc/asound/cards`）：
+  1. `ls /sys/class/sound` 有 `card0` 與 `pcmC0D*`。
+  2. `cat /sys/class/sound/card0/id` 是 `sofrt5682`。
+  3. `dumpsys media.audio_flinger` 看得到這張卡的輸出與輸入。
+  4. 分別試喇叭、耳機、耳機麥克風、內建麥克風、HDMI。
+
 ## 休眠與喚醒
 
 ### 螢幕關著時，按鍵盤叫不醒螢幕（已知問題）

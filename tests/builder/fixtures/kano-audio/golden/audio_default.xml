@@ -1,0 +1,4 @@
+<AudioConfiguration>
+  <soundcard>sof-nau8825</soundcard>
+  <audio-config-dir>sof-nau8825_kano</audio-config-dir>
+</AudioConfiguration>

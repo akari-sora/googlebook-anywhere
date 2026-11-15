@@ -311,6 +311,9 @@ done
 # the valid key passes the key check and the build stops at the next check (the fake audio sources)
 expect "vendor.sh accepts a valid adb public key (reaches the audio check)" 1 "do not match" -- "${V[@]}" GBOS_ADB_PUBKEY="$T/adbkey.pub" bash "$ROOT/builder/vendor.sh"
 expect "vendor.sh refuses audio sources that differ from the pinned list" 1 "do not match" -- "${V[@]}" bash "$ROOT/builder/vendor.sh"
+expect "vendor.sh refuses GBOS_CX34_AUDIO=yes" 2 "GBOS_CX34_AUDIO must be" -- "${V[@]}" GBOS_CX34_AUDIO=yes bash "$ROOT/builder/vendor.sh"
+expect "vendor.sh accepts GBOS_CX34_AUDIO=1 (reaches the audio check)" 1 "do not match" -- "${V[@]}" GBOS_CX34_AUDIO=1 bash "$ROOT/builder/vendor.sh"
+expect "CX34 audio config and KANO byte identity (tests/builder/cx34-audio-test.py)" 0 "^OK$" -- python3 "$ROOT/tests/builder/cx34-audio-test.py"
 GOOD_KCFG='CONFIG_KALLSYMS=y
 CONFIG_MODULES=y
 CONFIG_MODULE_UNLOAD=y
