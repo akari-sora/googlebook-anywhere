@@ -1,0 +1,31 @@
+--- a/src/android/metadata/camera_metadata.c
++++ b/src/android/metadata/camera_metadata.c
+@@ -33,6 +33,9 @@
+ #include <stddef.h>  // for offsetof
+ #include <stdio.h>
+ #include <stdlib.h>
++#ifdef __ANDROID__
++#include <syslog.h>
++#endif
+ 
+ #define OK              0
+ #define ERROR           1
+@@ -524,8 +527,16 @@
+         uint32_t tag_section = entry.tag >> 16;
+         int tag_type = get_local_camera_metadata_tag_type(entry.tag, metadata);
+         if (tag_type != (int)entry.type && tag_section < VENDOR_SECTION) {
+-            ALOGE("%s: Entry index %zu had tag type %d, but the type was %d",
+-                  __FUNCTION__, i, tag_type, entry.type);
++#ifdef __ANDROID__
++            /* No metadata values: identify a rejected tag in logcat. */
++            syslog(LOG_ERR, "camera_metadata: entry %zu tag 0x%08" PRIx32
++                   " expected type %d actual type %u",
++                   i, entry.tag, tag_type, (unsigned int)entry.type);
++#else
++            ALOGE("%s: Entry index %zu tag 0x%08" PRIx32
++                  " expected type %d actual type %u",
++                  __FUNCTION__, i, entry.tag, tag_type, (unsigned int)entry.type);
++#endif
+             return CAMERA_METADATA_VALIDATION_ERROR;
+         }
+ 

@@ -39,6 +39,7 @@
 - **可能原因**：Google 的 OTA 簽章檢查會過（映像沒有更換 `/system/etc/security/otacerts.zip`），但推測（未實機驗證）這個映像完成不了那次更新：增量包會核對實際讀到的來源區塊，而 vendor 一定被改過，啟用 IFMA 修補時 system 與 system_ext 也改過；完整包寫完後要經由被封鎖的 boot-control／crossystem 切換開機 slot，而開機選單不會跟著 Google boot-control 的 slot 切換。伺服器還是提供同一份更新，精靈就再做一次。Google OTA 和這個專案自己的 `install/gbos-update.py` 會爭用 inactive slot。
 - **怎麼辦**：
   - **v0.3.0 加入停止服務的設定，已有一次實機停止狀態讀回。** vendor 帶 `etc/init/gbos-no-ota.rc`：在 `update_engine.rc` 啟用 `update_engine` 的同一個觸發條件（`ro.boot.slot_suffix=*`）之後，由 init 執行 `stop update_engine`。QEMU 已驗證 vendor action 有執行、`update_engine` 從未啟動；2026-10-29 KANO 保留資料更新後，在 uptime 65 分鐘時讀到 `stopped`，僅證明當時的服務狀態，見 [v0.3.0 驗收紀錄](VERIFICATION-v0.3.0.md)。
+  - **2026-11-21，KANO 0015 實機。** 開機紀錄確認 init 已觸發該規則。連上 Wi-Fi 後，設定畫面仍顯示 2.96 GB 更新；Google Play 服務在呼叫更新引擎時回報 `Failed to find update_engine`。15:44（台北時間）在 Update device 提示選 Next，畫面顯示 Your system is up to date；手動 Check for update 完成後，最後成功檢查時間為 3:45 PM，訊息不變。Back 返回 2.96 GB 提示，再選 Next 又回到同一個已是最新版本頁。畫面顯示 Android 17 `CL3B.260622.276.R4`、安全性修補 2026-10-01，識別碼與原始 0015 映像保留的 `functional-serial.log` 中獨立找到的識別碼相符。觀察期間 UART 未見重新開機、更新引擎啟動、slot 切換或安裝完成事件，沒有 2.96 GB 已下載的證據；後續已到達桌面，但不能據此認定更新已安裝。這個頁面往返不同於上述舊 CX34 回報的下載後循環。
   - v0.3.0 映像已帶 `gbos-no-ota.rc`，但不能保證實機不再卡住。v0.2.3（含）以前：預設映像沒有 adb（只有建置時另外給公鑰才會開），不靠 adb 沒有已知解法。
   - **v0.2.3 回報者實機可用的 adb 繞過法（ASUS CX34，issue #6，2026-11-12）。** 建置時以 `--adb-pubkey` 帶入公鑰，adb 會開在 port 5555；連上後執行以下指令可直接跳出迴圈到桌面，Play Services 與 Google 帳號登入不受影響（回報者實機驗證）：
     ```sh
@@ -47,7 +48,7 @@
     pm disable com.google.android.setupwizard
     am start -c android.intent.category.HOME -a android.intent.action.MAIN
     ```
-  - 還沒有在實機上驗證（未實機測試）：`update_engine` 在裝置上完全不會執行、精靈之後會走完、GMS 怎麼反應。QEMU 沒有網路，也看不到 Google 實際提供更新的那一段。
+  - 還沒有在實機上驗證（未實機測試）：`update_engine` 在裝置上完全不會執行、其他次的精靈與 GMS 會如何反應。QEMU 沒有網路，也看不到 Google 實際提供更新的那一段。
 
 ### 首次設定時不想設定 PIN
 
