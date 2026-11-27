@@ -61,11 +61,11 @@ Acer Chromebook Spin 714 的 12 代（`CP714-1WN`）與 13 代（`CP714-2WN`，C
 
 ## ASUS Chromebook Vibe CX34 Flip（brya／mithrax）內建音效
 
-CX34（Alder Lake，codec ACPI `RTL5682`，擴大機 `MX98360A`）不是 Spin 714。預設 KANO 映像現在多帶兩份 SOF 拓樸：`sof-adl-max98360a-rt5682.tplg`（`adl_rt5682_def` 在執行期組出的檔名）與 `sof-adl-max98357a-rt5682.tplg`（擴大機若報成 `MX98357A`）。來源是已釘選的 sof-bin v2025.12.2。這兩份檔不會被 Spin 714 的 `10508825` + `MX98373` 點名。
+CX34（Alder Lake，codec ACPI `RTL5682`，擴大機 `MX98360A`）不是 Spin 714。預設 KANO 映像多帶四份 SOF 拓樸，來源都是已釘選的 sof-bin v2025.12.2：`sof-adl-max98360a-rt5682.tplg`（`adl_rt5682_def` 在執行期組出的檔名）、`sof-adl-max98357a-rt5682.tplg`（擴大機若報成 `MX98357A`），以及 `sof-adl-max98360a-rt5682-2way.tplg` 與 `sof-adl-max98357a-rt5682-2way.tplg`。後兩份是 Linux v6.18 `sound/soc/sof/sof-pci-dev.c` `sof_tplg_table` 的 DMI 覆寫：`Google_Brya` 加上 `AUDIO_AMP-MAX98360_ALC5682VS_I2S_2WAY` 要 60a-2way，`AUDIO-AUDIO_MAX98357_ALC5682I_I2S_2WAY` 要 57a-2way。映像沒有 cmdline `tplg_filename`。這四份檔不會被 Spin 714 的 `10508825` + `MX98373` 點名。`-2way` 是 implemented, not verified on CX34 with the -2way file。
 
-lapis 16658739 的音效 HAL（`libhalconfig_rust`）依 SKU 讀 `/vendor/etc/data/hal_configs/hal_config.xml`。這份 vendor 沒有該檔，而且這個建置的裝置探測是關閉的，所以 DRAS 用 `audio_default.xml`，不會依聲卡名稱打開 `audio_<card>.xml`。預設映像的 `audio_default.xml` 仍指向 Spin 714 的 `sof-nau8825`。要讓 Android 走 CX34 的卡，建置時設 `GBOS_CX34_AUDIO=1`（寫入 `sof-rt5682_mithrax`，PCM 為 `hw:sofrt5682` 的 0 喇叭、1 耳機／耳機麥、2–5 HDMI、99 內建麥）。這會換掉預設音效設定，不要用在 Spin 714。
+lapis 16658739 的音效 HAL（`libhalconfig_rust`）依 SKU 讀 `/vendor/etc/data/hal_configs/hal_config.xml`。這份 vendor 沒有該檔，而且這個建置的裝置探測是關閉的，所以 DRAS 用 `audio_default.xml`，不會依聲卡名稱打開 `audio_<card>.xml`。預設映像的 `audio_default.xml` 仍指向 Spin 714 的 `sof-nau8825`。要讓 Android 走 CX34 的卡，建置時設 `GBOS_CX34_AUDIO=1`（寫入 `sof-rt5682_mithrax`，PCM 為 `hw:sofrt5682` 的 0 喇叭、1 耳機／耳機麥、2–5 HDMI、99 內建麥）。內建麥的 `CaptureChannelMap` 是 `-1 -1 0 1 -1 -1 -1 -1 -1 -1 -1`：DRAS 把清單讀成 index=ALSA channel、value=output channel，所以 ALSA 通道 2、3 對到左右聲道。Spin 714 的 nau8825 對照不變。這會換掉預設音效設定，不要用在 Spin 714。
 
-狀態：implemented, not verified on CX34 hardware。回報時請看 [排錯](TROUBLESHOOTING.md) 的檢查清單。
+狀態：DRAS 與內建麥對照是 implemented, not verified on CX34 hardware。`-2way` 拓樸是 implemented, not verified on CX34 with the -2way file。回報時請看 [排錯](TROUBLESHOOTING.md) 的檢查清單。
 
 ## 驗證機（`46a6` 工程樣機）實測紀錄
 

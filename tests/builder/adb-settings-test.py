@@ -52,11 +52,21 @@ for fd in 0 1 2; do
   [ -p /dev/fd/$fd ] || { echo "non-pipe fd $fd" >&2; exit 88; }
 done
 printf '%s %s\\n' "$2" "$4" >> "$EVENTS"
+if [ "$MODE" = timeout_all ]; then
+  exit 124
+fi
+if [ "$MODE" = put_timeout_get_other ]; then
+  if [ "$2" = put ]; then exit 124; fi
+  echo 0
+  exit 0
+fi
 if [ "$FAIL_AT" = "$2:$4" ]; then
   case "$MODE" in
     fail) echo "diagnostic failure" >&2; exit 42 ;;
     timeout) exit 124 ;;
     timeout_once) [ "$(grep -Fxc "$2 $4" "$EVENTS")" -ne 1 ] || exit 124 ;;
+    timeout_with_one) echo 1; exit 124 ;;
+    timeout_with_other) echo 0; exit 124 ;;
   esac
 fi
 if [ "$2" = get ]; then
@@ -158,8 +168,58 @@ fi
                     self.assertIn(f'{key} {operation} attempt=2 rc=0', log)
                     self.assertIn('setprop ctl.start adbd', events)
 
+    def test_put_timeout_twice_then_get_one_starts_tcp(self):
+        for key in KEYS:
+            with self.subTest(key=key):
+                self.events.unlink(missing_ok=True)
+                rc, events, log = self.run_generated('timeout', f'put:{key}')
+                self.assertEqual(rc, 0)
+                self.assertEqual(events.count(f'put {key}'), 2)
+                self.assertIn(f'get {key}', events)
+                self.assertIn(f'{key} put attempt=2 rc=124', log)
+                self.assertIn(f'{key} get rc=0', log)
+                self.assertIn('setprop service.adb.listen_addrs tcp:5555', events)
+
+    def test_get_timeout_with_output_one_continues(self):
+        for key in KEYS:
+            with self.subTest(key=key):
+                self.events.unlink(missing_ok=True)
+                rc, events, log = self.run_generated('timeout_with_one', f'get:{key}')
+                self.assertEqual(rc, 0)
+                self.assertEqual(events.count(f'get {key}'), 2)
+                self.assertIn(f'{key} get attempt=1 rc=124', log)
+                self.assertIn(f'{key} get attempt=2 rc=124', log)
+                self.assertIn('setprop service.adb.listen_addrs tcp:5555', events)
+
+    def test_unconfirmed_setting_does_not_start_tcp(self):
+        self.events.unlink(missing_ok=True)
+        rc, events, log = self.run_generated('timeout_all')
+        self.assertEqual(rc, 124)
+        self.assertEqual(events.count(f'put {KEYS[0]}'), 2)
+        self.assertEqual(events.count(f'get {KEYS[0]}'), 2)
+        self.assertNotIn(f'put {KEYS[1]}', events)
+        self.assertFalse(any(event.startswith('setprop ') for event in events), events)
+        self.assertNotIn('1', log.splitlines())
+
+        for key in KEYS:
+            with self.subTest(mode='timeout_with_other', key=key):
+                self.events.unlink(missing_ok=True)
+                rc, events, log = self.run_generated('timeout_with_other', f'get:{key}')
+                self.assertEqual(rc, 124)
+                self.assertEqual(events.count(f'get {key}'), 2)
+                self.assertIn('0', log.splitlines())
+                self.assertNotIn('1', log.splitlines())
+                self.assertFalse(any(event.startswith('setprop ') for event in events), events)
+        self.events.unlink(missing_ok=True)
+        rc, events, log = self.run_generated('put_timeout_get_other')
+        self.assertEqual(rc, 1)
+        self.assertEqual(events.count(f'put {KEYS[0]}'), 2)
+        self.assertEqual(events.count(f'get {KEYS[0]}'), 1)
+        self.assertIn(f'{KEYS[0]} readback mismatch rc=1', log)
+        self.assertFalse(any(event.startswith('setprop ') for event in events), events)
+
     def test_failures_never_start_adbd_and_record_failure(self):
-        cases = [('fail', 'put', 42), ('timeout', 'put', 124),
+        cases = [('fail', 'put', 42),
                  ('fail', 'get', 42), ('timeout', 'get', 124), ('mismatch', 'get', 1)]
         for mode, operation, expected in cases:
             for key in KEYS:

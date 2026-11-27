@@ -119,6 +119,8 @@ def _audio_rt5682(ctx):
     """
     tree, vmap, src_audio = ctx.tree, ctx.vmap, ctx.audio_src
     card, cdir = "sof-rt5682", CX34_CONFIG_DIR
+    # DRAS reads the list as index=ALSA channel, value=output channel.
+    internal_mic_map = "-1 -1 0 1 -1 -1 -1 -1 -1 -1 -1"
     lic = (tree / f"etc/audio/{AUDIO_REF}/audio_config.xml").read_text().split("<!--", 1)[1].split("-->", 1)[0]
     adir = tree / "etc/audio" / cdir
     if adir.exists():
@@ -148,7 +150,7 @@ def _audio_rt5682(ctx):
 		</Headphone>
 		<InternalMic>
 			<CapturePCM>hw:sofrt5682,99</CapturePCM>
-			<CaptureChannelMap>2 3 -1 -1 -1 -1 -1 -1 -1 -1 -1</CaptureChannelMap>
+			<CaptureChannelMap>{internal_mic_map}</CaptureChannelMap>
 			<IntrinsicSensitivity>-2600</IntrinsicSensitivity>
 		</InternalMic>
 		<Mic>

@@ -134,13 +134,15 @@ class Cx34AudioTest(unittest.TestCase):
         self.assertIn("<PlaybackPCM>hw:sofrt5682,1</PlaybackPCM>", cfg)
         self.assertIn("<CapturePCM>hw:sofrt5682,1</CapturePCM>", cfg)
         self.assertIn("<CapturePCM>hw:sofrt5682,99</CapturePCM>", cfg)
-        self.assertIn("<CaptureChannelMap>2 3 -1 -1 -1 -1 -1 -1 -1 -1 -1</CaptureChannelMap>", cfg)
+        self.assertIn("<CaptureChannelMap>-1 -1 0 1 -1 -1 -1 -1 -1 -1 -1</CaptureChannelMap>", cfg)
+        self.assertNotIn("<CaptureChannelMap>2 3 -1 -1 -1 -1 -1 -1 -1 -1 -1</CaptureChannelMap>", cfg)
         for i, pcm in ((1, 2), (2, 3), (3, 4), (4, 5)):
             self.assertIn(f"<PlaybackPCM>hw:sofrt5682,{pcm}</PlaybackPCM>", cfg)
             self.assertIn(f"<JackDev>sof-rt5682 HDMI/DP,pcm={pcm}</JackDev>", cfg)
         self.assertNotIn("SCOLine", cfg)
         self.assertNotIn("sofnau8825", cfg)
         hifi = (FIX / "mithrax-audio/HiFi.conf").read_text()
+        self.assertIn('CaptureChannelMap "2 3 -1 -1 -1 -1 -1 -1 -1 -1 -1"', hifi)
         names = re.findall(r"cset \"name='([^']+)'", hifi)
         self.assertGreaterEqual(len(names), 8)
         for name in names:
@@ -182,18 +184,34 @@ class Cx34AudioTest(unittest.TestCase):
                 "380510a03d71f01c4db0229e2303ec44f77cd797436ff01427f1e419b296c3e3",
                 "MX98357A",
             ),
+            "intel/sof-tplg/sof-adl-max98360a-rt5682-2way.tplg": (
+                "sof-bin-2025.12.2/sof-tplg/sof-adl-max98360a-rt5682-2way.tplg",
+                "bbab86d5429e779d53ada965040141fe2deef8ded6ce55665c786904b913027a",
+                "AUDIO_AMP-MAX98360_ALC5682VS_I2S_2WAY",
+            ),
+            "intel/sof-tplg/sof-adl-max98357a-rt5682-2way.tplg": (
+                "sof-bin-2025.12.2/sof-tplg/sof-adl-max98357a-rt5682-2way.tplg",
+                "4206d4cc53789b533ff26ab7d0466dda9cce05ae8779fde6195db28c162f9210",
+                "AUDIO-AUDIO_MAX98357_ALC5682I_I2S_2WAY",
+            ),
         }
         nau = by_path["intel/sof-tplg/sof-adl-max98373-nau8825.tplg"]
         self.assertEqual(nau["sha256"], "4beb29400d9beed0c80bcc11b3f4e82aad70a54d6e851638c81eb087a10d4de5")
-        for path, (src, digest, amp) in want.items():
+        for key in ("add", "tail"):
+            self.assertFalse(any("tplg_filename" in item for item in self.prof["cmdline"][key]))
+        for path, (src, digest, marker) in want.items():
             pin = by_path[path]
             self.assertEqual(pin["from"], "sof-bin")
             self.assertEqual(pin["src"], src)
             self.assertEqual(pin["sha256"], digest)
             self.assertTrue(pin["requested_by"].startswith("runtime: "))
-            self.assertIn(amp, pin["requested_by"])
-            self.assertIn("RTL5682", pin["requested_by"])
+            self.assertIn(marker, pin["requested_by"])
             self.assertEqual(pin["loaded_by"], "")
+            if path.endswith("-2way.tplg"):
+                self.assertIn("Google_Brya", pin["requested_by"])
+                self.assertIn("sof-pci-dev.c", pin["requested_by"])
+            else:
+                self.assertIn("RTL5682", pin["requested_by"])
 
 
 if __name__ == "__main__":
