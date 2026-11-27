@@ -47,4 +47,10 @@ Patch `0015-camera-multistream.patch` uses one internal NV12 source for compatib
 
 The final 0015 patch passed a full Android NDK build on 2026-11-09. The 19 compiled simulation cases and the existing native-buffer, JPEG and thumbnail checks also passed.
 
-Run `python3 tests/builder/camera-multistream-test.py` for patch application and compiled simulations of stream sharing, allocator failures, layout, fences and flush. This entry is included in the builder test runner. Android preview, saved photographs and real flush timing remain unverified for 0015; the camera overlay stays disabled by default.
+Run `python3 tests/builder/camera-multistream-test.py` for patch application and compiled simulations of stream sharing, allocator failures, layout, fences and flush. This entry is included in the builder test runner. At the November 9 build, Android preview, photo capture and real flush timing still needed a device test. The camera overlay is disabled by default.
+
+## Android 17 request metadata
+
+On November 21, KANO booted the 0015 USB update in slot B. The stock Camera app opened one camera, showed a black preview and a current-user MediaStore query found no new image after a shutter press. The provider aborted while cloning the incoming capture request in `append_camera_metadata`. It failed again after suspend and resume. The crash report did not identify the rejected tag.
+
+The 0016 build uses the paired tag definitions and type table from Android 17 r1. Independent binary comparison found all 348 standard tag IDs, names and types matched the target platform. The previous HAL contained 235. A native regression sends the same valid metadata packet through both catalogs. The old validator rejects its newer standard tag, and the 0016 implementation validates and clones it. Patch 0016 retains structural validation and logs the tag ID and expected and actual types on a type mismatch. Device acceptance for 0016 remains pending.

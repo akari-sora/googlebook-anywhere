@@ -827,6 +827,14 @@ PY
 # builder/camera/build-libcamera.sh (the opt-in camera overlay): argument and toolchain guards (nothing fetched or built)
 expect "camera overlay integrity, expected delta and CMake wrap" 0 "^OK$" -- python3 "$ROOT/tests/builder/camera-test.py"
 expect "camera diagnostics patch application" 0 "^OK$" -- python3 "$ROOT/tests/builder/camera-patch-application-test.py"
+expect "camera metadata pins and offline patch regression" 0 "^OK$" -- python3 "$ROOT/tests/builder/camera-metadata-test.py" CameraMetadata.test_pins_and_failure_guard CameraMetadata.test_synthetic_patch_application_and_refusal
+if [ -n "${GBOS_CAMERA_SOURCE:-}" ] && [ -n "${GBOS_AOSP_CATALOG:-}" ]; then
+    expect "camera metadata native compatibility (provided sources)" 0 "^OK$" -- python3 "$ROOT/tests/builder/camera-metadata-test.py" CameraMetadata.test_real_metadata_and_existing_tag_compatibility
+elif [ -n "${GBOS_CAMERA_SOURCE:-}" ] || [ -n "${GBOS_AOSP_CATALOG:-}" ]; then
+    bad "camera metadata native compatibility requires both GBOS_CAMERA_SOURCE and GBOS_AOSP_CATALOG"
+else
+    echo "SKIP camera metadata native compatibility (set GBOS_CAMERA_SOURCE and GBOS_AOSP_CATALOG)"
+fi
 expect "camera fixed-duration patch and timing" 0 "^OK$" -- python3 "$ROOT/tests/builder/camera-fixed-duration-test.py"
 expect "camera HAL buffer defaults and patch guards" 0 "^HAL probe simulation PASS$" -- python3 "$ROOT/tests/builder/camera-buffer-probe-test.py"
 expect "camera shared source, buffer layout and flush" 0 "^camera multistream simulation PASS$" -- python3 "$ROOT/tests/builder/camera-multistream-test.py"

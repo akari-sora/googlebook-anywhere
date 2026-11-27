@@ -56,6 +56,21 @@ fi
 # libcamera
 S=$W/libcamera-v0.7.2
 if [ ! -d "$S" ]; then tar -C "$W" -xzf "$W/dl/libcamera-v0.7.2.tar.gz"; fi
+# Matched generated AOSP Android 17.0.0_r1 catalogs (system/media commit below).
+# Both files must come from the same revision; packet layout and validation stay unchanged.
+AOSP_MEDIA=440eb272fd3da0ca7bdae932e61e7fd9be1fd324
+fetch_aosp_catalog() { # source path, sha256, cached name
+  if [ ! -f "$W/dl/$3" ]; then
+    curl -sfL "https://android.googlesource.com/platform/system/media/+/$AOSP_MEDIA/camera/$1?format=TEXT" |
+      python3 -c 'import base64,sys; sys.stdout.buffer.write(base64.b64decode(sys.stdin.buffer.read(), validate=True))' > "$W/dl/$3.part"
+    mv -f "$W/dl/$3.part" "$W/dl/$3"
+  fi
+  echo "$2  $W/dl/$3" | sha256sum -c --quiet || { echo "checksum mismatch: $3" >&2; exit 1; }
+}
+fetch_aosp_catalog src/camera_metadata_tag_info.c fd6c3e9c54e1497c4f1ec937070a81e6335429abc6701ab2c843d8f0e3802335 android17-camera_metadata_tag_info.c
+fetch_aosp_catalog include/system/camera_metadata_tags.h bde84090ba7cb609ac4f52163f33c05c4a1d2ad54e46b9ca79fca1117e622613 android17-camera_metadata_tags.h
+cp "$W/dl/android17-camera_metadata_tag_info.c" "$S/src/android/metadata/camera_metadata_tag_info.c"
+cp "$W/dl/android17-camera_metadata_tags.h" "$S/include/android/metadata/system/camera_metadata_tags.h"
 # OV2740 tuning (CC0, calibrated from the CJFLE23 module's AIQB; libcamera-devel patch 26682, not merged in 0.7.2)
 fetch https://patchwork.libcamera.org/patch/26682/mbox/ \
   17e2bcf995c8c188d9b62b6c3508f6958aaf524d70dcf3b9b210a6a33f574cdf ov2740-tuning.mbox
@@ -64,11 +79,12 @@ echo "d8dce0ef3693ccb3d432b780acae569a6d4d9b319aaf5a154a7493800d617848  $HERE/pa
 echo "35ba3c3fa732b5b9c097ca22298d25c81f3e858a37f41fe649f56a5c47b551e1  $HERE/patches/0013-fixed-sensor-duration.patch" | sha256sum -c --quiet
 echo "dd9e21314f09d884ae392d5ecf31528e5d9b6c020e9f74f030ae08e5a239a3ef  $HERE/patches/0014-hal-buffer-probe.patch" | sha256sum -c --quiet
 echo "fb193c605c4ff1b929ef808ccfa7400b8a787d5c6c252da789522968f72b6dac  $HERE/patches/0015-camera-multistream.patch" | sha256sum -c --quiet
+echo "a3559a851357e4c82437ef720a5cb9e5a58edc6d2621df47b1bacaf3d0c33596  $HERE/patches/0016-metadata-diagnostic.patch" | sha256sum -c --quiet
 for p in "$HERE"/patches/*.patch; do
   [ -f "$p" ] || continue
   if patch -d "$S" -p1 -N --dry-run -s < "$p" > /dev/null 2>&1; then
     patch -d "$S" -p1 -N -s < "$p"
-  elif { [ "${p##*/}" = 0011-config-diagnostics.patch ] || [ "${p##*/}" = 0012-camera-probe-colorspace.patch ] || [ "${p##*/}" = 0013-fixed-sensor-duration.patch ] || [ "${p##*/}" = 0014-hal-buffer-probe.patch ] || [ "${p##*/}" = 0015-camera-multistream.patch ]; } &&
+  elif { [ "${p##*/}" = 0011-config-diagnostics.patch ] || [ "${p##*/}" = 0012-camera-probe-colorspace.patch ] || [ "${p##*/}" = 0013-fixed-sensor-duration.patch ] || [ "${p##*/}" = 0014-hal-buffer-probe.patch ] || [ "${p##*/}" = 0015-camera-multistream.patch ] || [ "${p##*/}" = 0016-metadata-diagnostic.patch ]; } &&
        ! patch -d "$S" -p1 -R -f --dry-run -s < "$p" > /dev/null 2>&1; then
     if [ "${p##*/}" = 0011-config-diagnostics.patch ]; then
       echo "error: 0011 camera diagnostics patch is incompatible" >&2
@@ -78,8 +94,10 @@ for p in "$HERE"/patches/*.patch; do
       echo "error: 0013 fixed sensor duration patch is incompatible" >&2
     elif [ "${p##*/}" = 0014-hal-buffer-probe.patch ]; then
       echo "error: 0014 HAL buffer probe patch is incompatible" >&2
-    else
+    elif [ "${p##*/}" = 0015-camera-multistream.patch ]; then
       echo "error: 0015 camera multistream patch is incompatible" >&2
+    else
+      echo "error: 0016 metadata diagnostic patch is incompatible" >&2
     fi
     exit 1
   fi
