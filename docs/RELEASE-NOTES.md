@@ -1,8 +1,8 @@
 # Googlebook Anywhere v0.3.2
 
-<!-- release-status: unreleased -->
+<!-- release-status: released -->
 
-這一段收集 v0.3.1 之後已進入 main 的變更，內容還沒整理完：ROG Ally 診斷 profile、共用維護媒體與相機候選等其他變更，以及各項的實機範圍，要在發版前補齊並核對。v0.3.1 與更早的內容見 [完整版本紀錄](RELEASE-HISTORY.md)。
+v0.3.2 讓 KANO 預設開啟 USB-C（typec），補上 CX34 內建音效所需的 SOF 拓樸與選用 DRAS 設定，加入相機 0016 metadata 診斷，並納入 ROG Ally 診斷 profile 與共用維護媒體的後續開發。各項實機範圍不同；CX34 音效與 0016 相機尚未在對應硬體完成驗收。v0.3.1 與更早的內容見 [完整版本紀錄](RELEASE-HISTORY.md)。
 
 ## KANO 預設開啟 USB-C（typec）
 
@@ -23,4 +23,24 @@
 ## 相機
 
 - KANO 的 `camera.libcamera` 仍是預設關閉的實驗選項。
-- v0.3.1 之後：0013 測試可辨識相機，但預覽仍是黑畫面；後續開發中的 0014 測試 USB 已到桌面並核對執行期身分；實機相機串流驗證已通過，但 CPU 影像處理器拒絕兩條輸出串流，預覽仍黑、拍照未通過，睡醒恢復仍待實測；詳見 [KANO 狀態](STATUS-KANO.md)。
+- 0015 測試已到桌面並核對 USB 開機身分；列出一台相機但預覽黑屏，快門嘗試後未查到新圖片，同次 crash buffer 顯示 metadata 驗證中止。睡醒後 boot ID 與 slot 不變，相機仍黑屏。
+- 0016 新增 metadata 診斷修補。HAL 已編譯，Android 17 catalog 的 348 個標準 tag 與出貨目標相符；簽署映像與保留資料版已完成離線驗證。實際出錯的 tag 尚未確認，映像尚未寫入實體碟，也尚未在 KANO 上做實機拍攝驗收。詳見 [KANO 狀態](STATUS-KANO.md)。
+
+## 說明文件
+
+- 排錯文件補上 v0.2.3 的 adb 首次設定繞過法（issue #6）。這是回報者在 CX34 上驗證，不是維護者實機複驗。
+- 文件把 issue #3、#6、#8、#13 的機型寫成 ASUS Chromebook Vibe CX34 Flip（CX3401，1920x1200）。#3 的機型仍只是較可能，不是已確認。
+- 相容表收錄零售 CP714-2W-5682 的使用者回報（HDMI 可用；v0.3.0 上 USB-C 外接畫面需 `GBOS_EC=typec`）。維護者尚未在該機確認。
+
+## ROG Ally 診斷 profile
+
+- 新增 ROG Ally RC71L 的 `probe-only` 診斷 profile（GOP + SwiftShader）。候選映像通過 QEMU／映像檢查與獨立讀回；實機開機、手把、Wi-Fi 與記憶卡皆未驗收。近期候選在 vendor AVB 封裝失敗，沒有已驗收的實機映像。詳見 [新機型](NEW-DEVICE.md)。
+
+## 共用維護媒體
+
+- 共用診斷映像與唯讀選單有後續開發，控制器可綁定可選的 `rog-ally` 來源。診斷選單仍只做唯讀預覽，沒有呼叫寫入控制器。安裝、更新與復原仍未接入維護啟動流程；KANO、HX370、ROG Ally 也尚未用同一支 USB 完成實機驗證。詳見 [共用安裝器](UNIVERSAL-INSTALLER.md)。
+
+## 發行與驗證範圍
+
+- 發行產物是安裝／建置腳本封存包與 SHA-256；不提供 Google 系統映像、韌體或簽章私鑰。
+- 實驗室候選映像的離線或 QEMU 檢查不是完整 Android 開機或硬體驗收。
