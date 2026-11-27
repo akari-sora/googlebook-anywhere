@@ -55,7 +55,14 @@ if [ ! -f "$SYS/lib/libhardware.so" ]; then
 fi
 # libcamera
 S=$W/libcamera-v0.7.2
-if [ ! -d "$S" ]; then tar -C "$W" -xzf "$W/dl/libcamera-v0.7.2.tar.gz"; fi
+# Patch a fresh tree on every run: 0017-0023 change hunks of 0015, so an already patched tree (from this builder, an
+# older one, or a run that failed half way) can neither take the series again nor prove it is applied. The libyuv
+# subproject download is kept.
+rm -rf "$W/libyuv.keep"
+if [ -d "$S/subprojects/libyuv" ]; then mv "$S/subprojects/libyuv" "$W/libyuv.keep"; fi
+rm -rf "$S"
+tar -C "$W" -xzf "$W/dl/libcamera-v0.7.2.tar.gz"
+if [ -d "$W/libyuv.keep" ]; then mkdir -p "$S/subprojects" && rm -rf "$S/subprojects/libyuv" && mv "$W/libyuv.keep" "$S/subprojects/libyuv"; fi
 # Matched generated AOSP Android 17.0.0_r1 catalogs (system/media commit below).
 # Both files must come from the same revision; packet layout and validation stay unchanged.
 AOSP_MEDIA=440eb272fd3da0ca7bdae932e61e7fd9be1fd324
@@ -80,11 +87,18 @@ echo "35ba3c3fa732b5b9c097ca22298d25c81f3e858a37f41fe649f56a5c47b551e1  $HERE/pa
 echo "dd9e21314f09d884ae392d5ecf31528e5d9b6c020e9f74f030ae08e5a239a3ef  $HERE/patches/0014-hal-buffer-probe.patch" | sha256sum -c --quiet
 echo "fb193c605c4ff1b929ef808ccfa7400b8a787d5c6c252da789522968f72b6dac  $HERE/patches/0015-camera-multistream.patch" | sha256sum -c --quiet
 echo "a3559a851357e4c82437ef720a5cb9e5a58edc6d2621df47b1bacaf3d0c33596  $HERE/patches/0016-metadata-diagnostic.patch" | sha256sum -c --quiet
+echo "563ebb5e6b9f1ae5f88c4847d602888387f14196cf87d04379ffd7b54548a87f  $HERE/patches/0017-multi-fd-source-buffer.patch" | sha256sum -c --quiet
+echo "a789f855557168c6aeebe5382d2f40f7e6bb132d822e0c56fb53840b307e4cc3  $HERE/patches/0018-source-layout-stride.patch" | sha256sum -c --quiet
+echo "266f653eefdba9524f7d406e3ef4aaa8f27f91de82b70838e7c1bbfef0969cae  $HERE/patches/0019-buffer-plane-fds.patch" | sha256sum -c --quiet
+echo "5cce6d9817a59c009a5a2dce7fc3e633da0313a2dec303861abe0b58467a8c3d  $HERE/patches/0020-hal-supported-controls.patch" | sha256sum -c --quiet
+echo "d817ef6e03022dc3de6ad53e020671f05d0549bafcbcf4018aa912868118e485  $HERE/patches/0021-kano-ov2740-black-level.patch" | sha256sum -c --quiet
+echo "d1d1f83fe7d042bcecd63f6dd38344e913407dfa9209b535c31959d392e79091  $HERE/patches/0022-direct-nv12-output-buffers.patch" | sha256sum -c --quiet
+echo "6a2b861c382fb62685c05e2a4b1eb24ec1c7d9a1a88b124ba865b6ada4af2814  $HERE/patches/0023-nv12-stride-64.patch" | sha256sum -c --quiet
 for p in "$HERE"/patches/*.patch; do
   [ -f "$p" ] || continue
   if patch -d "$S" -p1 -N --dry-run -s < "$p" > /dev/null 2>&1; then
     patch -d "$S" -p1 -N -s < "$p"
-  elif { [ "${p##*/}" = 0011-config-diagnostics.patch ] || [ "${p##*/}" = 0012-camera-probe-colorspace.patch ] || [ "${p##*/}" = 0013-fixed-sensor-duration.patch ] || [ "${p##*/}" = 0014-hal-buffer-probe.patch ] || [ "${p##*/}" = 0015-camera-multistream.patch ] || [ "${p##*/}" = 0016-metadata-diagnostic.patch ]; } &&
+  elif { [ "${p##*/}" = 0011-config-diagnostics.patch ] || [ "${p##*/}" = 0012-camera-probe-colorspace.patch ] || [ "${p##*/}" = 0013-fixed-sensor-duration.patch ] || [ "${p##*/}" = 0014-hal-buffer-probe.patch ] || [ "${p##*/}" = 0015-camera-multistream.patch ] || [ "${p##*/}" = 0016-metadata-diagnostic.patch ] || [ "${p##*/}" = 0017-multi-fd-source-buffer.patch ] || [ "${p##*/}" = 0018-source-layout-stride.patch ] || [ "${p##*/}" = 0019-buffer-plane-fds.patch ] || [ "${p##*/}" = 0020-hal-supported-controls.patch ] || [ "${p##*/}" = 0021-kano-ov2740-black-level.patch ] || [ "${p##*/}" = 0022-direct-nv12-output-buffers.patch ] || [ "${p##*/}" = 0023-nv12-stride-64.patch ]; } &&
        ! patch -d "$S" -p1 -R -f --dry-run -s < "$p" > /dev/null 2>&1; then
     if [ "${p##*/}" = 0011-config-diagnostics.patch ]; then
       echo "error: 0011 camera diagnostics patch is incompatible" >&2
@@ -96,6 +110,20 @@ for p in "$HERE"/patches/*.patch; do
       echo "error: 0014 HAL buffer probe patch is incompatible" >&2
     elif [ "${p##*/}" = 0015-camera-multistream.patch ]; then
       echo "error: 0015 camera multistream patch is incompatible" >&2
+    elif [ "${p##*/}" = 0017-multi-fd-source-buffer.patch ]; then
+      echo "error: 0017 multi-fd source buffer patch is incompatible" >&2
+    elif [ "${p##*/}" = 0018-source-layout-stride.patch ]; then
+      echo "error: 0018 source layout stride patch is incompatible" >&2
+    elif [ "${p##*/}" = 0019-buffer-plane-fds.patch ]; then
+      echo "error: 0019 buffer plane descriptors patch is incompatible" >&2
+    elif [ "${p##*/}" = 0020-hal-supported-controls.patch ]; then
+      echo "error: 0020 HAL supported controls patch is incompatible" >&2
+    elif [ "${p##*/}" = 0021-kano-ov2740-black-level.patch ]; then
+      echo "error: 0021 KANO OV2740 black level patch is incompatible" >&2
+    elif [ "${p##*/}" = 0022-direct-nv12-output-buffers.patch ]; then
+      echo "error: 0022 direct NV12 output buffers patch is incompatible" >&2
+    elif [ "${p##*/}" = 0023-nv12-stride-64.patch ]; then
+      echo "error: 0023 NV12 64-byte stride patch is incompatible" >&2
     else
       echo "error: 0016 metadata diagnostic patch is incompatible" >&2
     fi

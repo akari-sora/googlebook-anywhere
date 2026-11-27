@@ -82,8 +82,10 @@ struct DebayerCpu { struct DebayerOutputConfig {unsigned bpp;}; static int getOu
 
 STRIDE_T = r'''
 int main(){ DebayerCpu c; using T=std::tuple<unsigned,unsigned>;
- if(c.strideAndFrameSize(formats::NV12,{2,2})!=T{8,24}) return 1;
+ if(c.strideAndFrameSize(formats::NV12,{2,2})!=T{64,192}) return 1;
  if(c.strideAndFrameSize(formats::NV12,{640,480})!=T{640,460800}) return 2;
+ if(c.strideAndFrameSize(formats::NV12,{1924,1092})!=T{1984,3249792}) return 9;
+ if(c.strideAndFrameSize(formats::NV12,{1920,1080})!=T{1920,3110400}) return 10;
  if(c.strideAndFrameSize(formats::NV12,{3,2})!=T{0,0}) return 3;
  if(c.strideAndFrameSize(formats::NV12,{2,3})!=T{0,0}) return 4;
  if(c.strideAndFrameSize(formats::NV12,{0,2})!=T{0,0}) return 5;
@@ -94,6 +96,9 @@ int main(){ DebayerCpu c; using T=std::tuple<unsigned,unsigned>;
 '''
 
 PROCESS_H = r'''
+#include <limits>
+#include <sys/stat.h>
+#include <unistd.h>
 #include <libyuv/convert_from_argb.h>
 #include <libyuv/planar_functions.h>
 #include <cstdint>
@@ -124,7 +129,7 @@ static unsigned *pending;
 struct DebayerCpuThread {void process(uint32_t,const uint8_t*,uint8_t*){} template<class F> void invokeMethod(F,int,uint32_t,const uint8_t*,uint8_t*dst){std::fill(dst,dst+16,0); *pending=0;} };
 constexpr int ConnectionTypeQueued=0;
 struct DebayerCpu {
- Bench bench_; bool nv12_=true; unsigned nv12Stride_=8; uint64_t nv12InputBytes_=4; struct{unsigned width=2,height=2;}window_; struct{unsigned stride=8;}outputConfig_;
+ Bench bench_; bool nv12_=true; unsigned nv12Stride_=64; uint64_t nv12InputBytes_=4; struct{unsigned width=2,height=2;}window_; struct{unsigned stride=8;}outputConfig_;
  std::unique_ptr<uint8_t[]> rgbScratch_{new uint8_t[16]}, uScratch_{new uint8_t[1]}, vScratch_{new uint8_t[1]};
  unsigned workPending_=0; Mutex workPendingMutex_; CV workPendingCv_; std::vector<std::unique_ptr<DebayerCpuThread>> threads_; std::unique_ptr<Stats> stats_{new Stats}; Sig outputBufferReady,inputBufferReady;
  DebayerCpu(){pending=&workPending_; threads_.emplace_back(new DebayerCpuThread);}
@@ -136,14 +141,23 @@ struct DebayerCpu {
 PROCESS_T = r'''
 int main(){
  DebayerCpu c; DebayerParams params; FrameBuffer in; in.p={{{1},0,4}}; in.data={std::vector<uint8_t>(4)};
- FrameBuffer out; out.p={{{2},0,16},{{2},16,8}}; out.data={std::vector<uint8_t>(16,0xa5),std::vector<uint8_t>(8,0xa5)}; out.priv.m.p.resize(2);
- c.process(1,&in,&out,params); assert(out.priv.m.status==FrameMetadata::FrameSuccess); assert(out.priv.m.p[0].bytesused==16 && out.priv.m.p[1].bytesused==8); assert(out.data[0][0]==0 && out.data[1][0]==128 && out.data[1][1]==128); assert(c.outputBufferReady.count==1 && c.inputBufferReady.count==1);
- out.p[1].offset=15; c.process(2,&in,&out,params); assert(out.priv.m.status==FrameMetadata::FrameError && out.priv.m.p[0].bytesused==0 && c.outputBufferReady.count==2 && c.inputBufferReady.count==2);
- out.p[1].offset=16; out.data[1].resize(7); c.process(3,&in,&out,params); assert(out.priv.m.status==FrameMetadata::FrameError && out.priv.m.p[1].bytesused==0 && c.outputBufferReady.count==3 && c.inputBufferReady.count==3);
- out.data[1].resize(8); out.valid=false; c.process(4,&in,&out,params); assert(out.priv.m.status==FrameMetadata::FrameError && c.outputBufferReady.count==4 && c.inputBufferReady.count==4);
+ FrameBuffer out; out.p={{{2},0,128},{{2},128,64}}; out.data={std::vector<uint8_t>(128,0xa5),std::vector<uint8_t>(64,0xa5)}; out.priv.m.p.resize(2);
+ c.process(1,&in,&out,params); assert(out.priv.m.status==FrameMetadata::FrameSuccess); assert(out.priv.m.p[0].bytesused==128 && out.priv.m.p[1].bytesused==64); assert(out.data[0][0]==0 && out.data[1][0]==128 && out.data[1][1]==128); assert(c.outputBufferReady.count==1 && c.inputBufferReady.count==1);
+ out.p[1].offset=127; c.process(2,&in,&out,params); assert(out.priv.m.status==FrameMetadata::FrameError && out.priv.m.p[0].bytesused==0 && c.outputBufferReady.count==2 && c.inputBufferReady.count==2);
+ out.p[1].offset=128; out.data[1].resize(63); c.process(3,&in,&out,params); assert(out.priv.m.status==FrameMetadata::FrameError && out.priv.m.p[1].bytesused==0 && c.outputBufferReady.count==3 && c.inputBufferReady.count==3);
+ out.data[1].resize(64); out.valid=false; c.process(4,&in,&out,params); assert(out.priv.m.status==FrameMetadata::FrameError && c.outputBufferReady.count==4 && c.inputBufferReady.count==4);
  out.valid=true; in.data[0].resize(3); c.process(5,&in,&out,params); assert(out.priv.m.status==FrameMetadata::FrameError && c.outputBufferReady.count==5 && c.inputBufferReady.count==5);
- in.data[0].resize(4); c.nv12_=false; out.valid=true; out.p.resize(1); out.data.resize(1); out.priv.m.p.resize(1); c.process(6,&in,&out,params); assert(out.priv.m.status==FrameMetadata::FrameSuccess && out.priv.m.p[0].bytesused==16 && c.outputBufferReady.count==6 && c.inputBufferReady.count==6);
- std::cout<<"PASS: extracted candidate process: real libyuv, metadata, two callbacks, overlap/short/mapping failures and RGB smoke\n";
+ in.data[0].resize(4); c.nv12_=false; out.valid=true; out.p.resize(1); out.data.resize(1); out.data[0].resize(16); out.priv.m.p.resize(1); c.process(6,&in,&out,params); assert(out.priv.m.status==FrameMetadata::FrameSuccess && out.priv.m.p[0].bytesused==16 && c.outputBufferReady.count==6 && c.inputBufferReady.count==6);
+
+ char a[]="/tmp/softisp-a-XXXXXX", b[]="/tmp/softisp-b-XXXXXX";
+ int fd1=mkstemp(a), fd2=mkstemp(b); assert(fd1>=0 && fd2>=0); unlink(a); unlink(b);
+ int fddup=dup(fd1); assert(fddup>=0);
+ c.nv12_=true; out.p={{{fd1},0,128},{{fddup},128,64}};
+ out.data={std::vector<uint8_t>(128,0xa5),std::vector<uint8_t>(64,0xa5)}; out.priv.m.p.resize(2);
+ c.process(7,&in,&out,params); assert(out.priv.m.status==FrameMetadata::FrameSuccess && out.priv.m.p[0].bytesused==128 && out.priv.m.p[1].bytesused==64 && c.outputBufferReady.count==7 && c.inputBufferReady.count==7);
+ out.p[1].fd={fd2}; c.process(8,&in,&out,params); assert(out.priv.m.status==FrameMetadata::FrameError && out.priv.m.p[0].bytesused==0 && out.priv.m.p[1].bytesused==0 && c.outputBufferReady.count==8 && c.inputBufferReady.count==8);
+ close(fddup); close(fd2); close(fd1);
+ std::cout<<"PASS: extracted candidate process: real libyuv, metadata, two callbacks, overlap/short/mapping failures, distinct fd same inode accepted and different inode rejected, RGB smoke\n";
 }
 '''
 

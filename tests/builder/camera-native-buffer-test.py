@@ -24,7 +24,11 @@ def method(path, marker):
 generic = method(a.source / 'src/android/mm/generic_camera_buffer.cpp', 'CameraBuffer::Private::Private(')
 create = method(a.source / 'src/android/camera_device.cpp', 'std::unique_ptr<HALFrameBuffer>\nCameraDevice::createFrameBuffer(')
 code = r'''
+#include <algorithm>
 #include <cerrno>
+#include <cstring>
+#include <limits>
+#include <sys/stat.h>
 #include <climits>
 #include <cstdint>
 #include <cstdlib>
@@ -79,7 +83,7 @@ static bool directConstructed = false;
 class CameraBuffer {
 public:
     class Private;
-    CameraBuffer(buffer_handle_t, PixelFormat, const Size &, int) { directConstructed = true; }
+    CameraBuffer(buffer_handle_t, PixelFormat, const Size &, int, bool) { directConstructed = true; }
     bool isValid() const { return directValid; }
     unsigned int numPlanes() const { return directPlanes; }
     unsigned int offset(unsigned int i) const { return i * 4; }
@@ -131,7 +135,17 @@ class CameraDevice { public: std::unique_ptr<HALFrameBuffer> createFrameBuffer(b
 ''' + generic + '\n' + create + r'''
 int main(int argc, char **argv) {
     if (argc != 2) return 90;
-    std::string name = argv[1]; Handle h; h.numFds = 1; h.data[0] = ::open("/dev/null", O_RDONLY); h.data[1] = ::open("/dev/null", O_RDONLY); if (h.data[0] < 0 || h.data[1] < 0) return 92;
+    std::string name = argv[1];
+    Handle h;
+    h.numFds = 1;
+    char first[] = "/tmp/camera-test-a-XXXXXX";
+    char second[] = "/tmp/camera-test-b-XXXXXX";
+    h.data[0] = ::mkstemp(first);
+    h.data[1] = ::mkstemp(second);
+    if (h.data[0] < 0 || h.data[1] < 0)
+        return 92;
+    ::unlink(first);
+    ::unlink(second);
     Size s{4,4}; CameraDevice device;
     if (name == "null") { auto x = device.createFrameBuffer(nullptr, 1, s); return (!x && !directConstructed) ? 0 : 1; }
     if (name == "negative-fds") { h.numFds = -1; auto x=device.createFrameBuffer(&h,1,s); return (!x && !directConstructed) ? 0 : 2; }
@@ -149,6 +163,7 @@ int main(int argc, char **argv) {
     if (name == "one-plane") { auto x=device.createFrameBuffer(&h,1,s); return x && x->planes.size()==1 && x->planes[0].fd.get()>=0 ? 0 : 10; }
     if (name == "two-planes") { directPlanes=2; h.numFds=2; auto x=device.createFrameBuffer(&h,1,s); return x && x->planes.size()==2 && x->planes[1].fd.get()>=0 ? 0 : 11; }
     if (name == "generic-discontiguous") { PixelFormatInfo::current.sizes={4,4}; fakeLength=8; h.numFds=2; CameraBuffer::Private x(nullptr,&h,1,s,PROT_READ); return !x.isValid() && x.error_ == -EINVAL ? 0 : 16; }
+    if (name == "generic-duplicated-fd") { PixelFormatInfo::current.sizes={4,4}; fakeLength=8; h.numFds=2; h.data[1]=::dup(h.data[0]); CameraBuffer::Private x(nullptr,&h,1,s,PROT_READ); return x.isValid() ? 0 : 24; }
     if (name == "generic-repeated-fd") { PixelFormatInfo::current.sizes={4,4}; fakeLength=8; h.numFds=2; h.data[1]=h.data[0]; CameraBuffer::Private x(nullptr,&h,1,s,PROT_READ); return x.isValid() ? 0 : 17; }
     if (name == "generic-no-fd") { PixelFormatInfo::current.sizes={4}; fakeLength=4; h.data[0]=-1; CameraBuffer::Private x(nullptr,&h,1,s,PROT_READ); return !x.isValid() && x.error_ == -EINVAL ? 0 : 18; }
     if (name == "generic-exact") { PixelFormatInfo::current.sizes={4,4}; fakeLength=8; CameraBuffer::Private x(nullptr,&h,1,s,PROT_READ); return x.isValid() ? 0 : 12; }
@@ -158,7 +173,7 @@ int main(int argc, char **argv) {
     return 91;
 }
 '''
-tests = ['null', 'negative-fds', 'negative-ints', 'zero-fds', 'zero-planes', 'metadata-canary', 'too-few-fds', 'closed-fd', 'dup-emfile', 'dup-second-failure', 'dup-owned-lifetime', 'invalid-fd', 'invalid-buffer', 'one-plane', 'two-planes', 'generic-exact', 'generic-short', 'generic-first-short', 'generic-overflow', 'generic-discontiguous', 'generic-repeated-fd', 'generic-no-fd']
+tests = ['null', 'negative-fds', 'negative-ints', 'zero-fds', 'zero-planes', 'metadata-canary', 'too-few-fds', 'closed-fd', 'dup-emfile', 'dup-second-failure', 'dup-owned-lifetime', 'invalid-fd', 'invalid-buffer', 'one-plane', 'two-planes', 'generic-exact', 'generic-short', 'generic-first-short', 'generic-overflow', 'generic-discontiguous', 'generic-duplicated-fd', 'generic-repeated-fd', 'generic-no-fd']
 with tempfile.TemporaryDirectory(prefix='native-handle-test-') as d:
     c = pathlib.Path(d) / 'test.cpp'
     exe = pathlib.Path(d) / 'test'

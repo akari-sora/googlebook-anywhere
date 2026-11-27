@@ -28,7 +28,10 @@ limitations under the License.
 		</Headphone>
 		<InternalMic>
 			<CapturePCM>hw:sofnau8825,99</CapturePCM>
-			<CaptureChannelMap>0 1 -1 -1 -1 -1 -1 -1 -1 -1 -1</CaptureChannelMap>
+			<CaptureChannelMap>
+				<FL>0</FL>
+				<FR>1</FR>
+			</CaptureChannelMap>
 			<IntrinsicSensitivity>-2600</IntrinsicSensitivity>
 		</InternalMic>
 		<Mic>

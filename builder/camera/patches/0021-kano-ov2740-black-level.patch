@@ -1,0 +1,14 @@
+--- a/src/ipa/simple/data/ov2740.yaml
++++ b/src/ipa/simple/data/ov2740.yaml
+@@ -5,7 +5,10 @@
+ version: 1
+ algorithms:
+   - BlackLevel:
+-      blackLevel: 4096
++      # Googlebook KANO (Acer Spin 714, brya/kano): the sensor's black pedestal measured in
++      # complete darkness is 16 at 10 bits (16.14 / 15.99 / 15.90 at analogue gain 1 / 2.8 / 11.4),
++      # not the 0x40 of the module this file was calibrated for, which clipped dark scenes to black.
++      blackLevel: 1024
+   - Awb:
+       maxGainR: 2.49
+       maxGainB: 3.07

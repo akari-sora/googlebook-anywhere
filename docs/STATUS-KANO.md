@@ -1,5 +1,7 @@
 # KANO 硬體狀態（Acer Chromebook Spin 714，CP714-1WN／CP714-2WN，brya／kano）
 
+**2026-11-27 · 0023 測試 USB。** 原生 Camera 的實景預覽、JPEG、相簿重開、1080p 錄影與睡醒再拍已通過，內建麥克風雙聲道實測有訊號。一次模式切換逾時與連續實物橫移仍須追蹤。詳見 [0023 實機驗收紀錄](VERIFICATION-v0.3.3.md)。
+
 本輪成果、剩餘目標與完成標準：[KANO 日常使用與共用 USB](KANO-REMAINING-GOALS.md)。v0.3.1 的來源檢查、候選映像與未完成實機驗收見 [驗收紀錄](VERIFICATION-v0.3.1.md)；以下各項保留原測試日期與映像範圍。
 
 **2026-11-21 實測紀錄**　KANO 透過系統電源選單正常關機，外部鏡頭確認選中 Power off，嵌入式控制器（EC）隨後穩定回報 G3。兩支實體 USB 都在寫入主機上以唯讀方式辨識。逐位元組比對 `EFI-SYSTEM` 和 `vbmeta_a`，一支符合 0014，另一支符合 0015。0015 的主、備 GPT 均通過檢查，整碟 61,991,813,120 bytes 讀回後與預期內容完全相符。改作維護用途前，兩支各有 30 個分割區，以及一般和序列除錯兩個開機選項。
@@ -121,7 +123,7 @@ userdata、metadata、misc 三個分割區。
 | 「充電中」顯示 | 可用（v0.2） | v0.2 起 KANO 映像帶 ACPI 充電器驅動 `ac.ko`（`builder/kmod/build-ac.sh` 從固定版本的核心原始碼建置），只讀 ACPI `_PSR`，不送 EC 指令。QEMU 裡 `AC Adapter [AC] (on-line)`、healthd `chg=a`；KANO 實機（2026-10-13，隨身碟上的 v0.2 映像）接著充電器時 `BATTERY_CHANGED plugged=1`、狀態列顯示充電中。實際充電一直由 EC 自行處理，不受影響 |
 | 鍵盤背光調整／睡眠關燈 | 依映像而異；候選部分可用，驗收未完成 | 2026-11-02 在 16658739 + `GBOS_EC=drain` 實測：Android 已找到鍵盤 LED，非互動狀態要求亮度 0；EC `kblight` 回報 0%、enabled -1，實際鍵盤 PWM 仍為 50%，鏡頭確認燈亮。模擬闔蓋與正常關機再開機後問題仍在。同日經受控工具將 PWM 50% → 0% → 50%，讀回與鏡頭均確認熄滅後恢復，GPIO 維持啟用；這證明目前 EC／硬體可調光，但不是 Android 路徑已修好。同日實測 Search＋頂排亮度鍵：Android 亮度 level 0 → 1 → 0、EC 舊亮度回報 0% → 3% → 0%，實際 PWM 始終 50%，鏡頭確認燈未變。快捷鍵可到達系統；持久修復與實體調光／睡醒恢復驗收尚未完成。未發布 R6 USB 候選已驗證控制端點與照片定性亮／滅，但 EC 回報級距為 0、3、5、8、10、12、15、17、19、22、100%，最後跳升是尚未解決的可用性缺陷。未發布 R8 候選含曲線來源修正，修正後曲線尚未實機測試；自動關燈、反覆睡醒、闔蓋、冷開機、S0ix 與待機耗電的完整驗收仍未完成。這些候選結果不能回推至已發布的 v0.3.0。 |
 | 自動旋轉、光感測 | 不可用 | 感測器在 EC 的 sensor hub 後面，目前封鎖。2026-11-02 在 16658739 + drain 的 sensorservice 實際回報沒有感測器；這是 Android 的可用裝置盤點，不能據此認定機器沒有實體感測器 |
-| 內建相機（IPU6 + ov2740） | 目前版本不可用；替代 HAL 開發中 | 硬體路徑已在維護 Linux 實測出畫面；Googlebook 原本的相機 HAL 只支援 IPU7，IPU6 用的上游 libcamera HAL 已做成 KANO 機型設定的選項（`camera.libcamera`，預設關；開發者用 `GBOS_CAMERA_OVERLAY` 建置）。2026-11-02 在 16658739 + drain 實讀 camera service：相機總數 0；2026-11-05 未發布 R8 實測 total 0、normal 0，原生診斷顯示 `No available camera`，未通過預覽或拍照。來源候選 0006–0009 已通過完整 Android NDK 編譯（8 個輸出檔），2026-11-06 新測試映像已完成 51 項映像檢查，獨立完整雜湊與讀回一致；最終 8 個相機檔案、開機設定、AVB 簽章及 10 個分割區描述子均已離線核對，簽署公鑰與擁有者金鑰一致。同日實機完成首次設定後，相機 App 黑畫面，短暫顯示 Loading 後仍黑；記錄顯示可用相機為 0、HAL 初始化失敗，預覽／拍照未通過，原因未明。編譯與離線檢查不能據此宣稱相機已修好。外接 USB 鏡頭走 `usb` provider |
+| 內建相機（IPU6 + OV2740） | 0023 選用 overlay 在 KANO USB 實景驗收通過 | 預覽、JPEG、相簿重開、1080p 錄影和醒後再拍成功。連續實物橫移與模式切換穩定性仍待補驗。詳見 [v0.3.3 驗收](VERIFICATION-v0.3.3.md)。 |
 | USB-A | 可用 | 隨身碟開機與讀寫 |
 | USB-C 資料、外接螢幕 | 預設開啟，未由維護者實機確認 | KANO 建置未設定 `GBOS_EC` 時等於 `typec`（放行 `cros_ec`、`cros_ec_lpcs`、`cros_ec_dev`、`cros_ec_typec`、`cros_usbpd_notify`）。關掉用 `GBOS_EC=none` 或空的 `GBOS_EC`。`thunderbolt`、`cros_typec_switch`、`cros_ec_ucsi`、`cros_usbpd_charger` 仍封鎖。issue #12 的使用者回報 USB-C 畫面與底座可用；維護者尚未在實機確認。載入 EC transport 之後的硬體 S0ix 也尚未量到，休眠失敗的復原仍可能重設 AP |
 | 指紋 | 不適用／封鎖 | GSPI 由 pci-stub 佔住 |

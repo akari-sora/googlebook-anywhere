@@ -1,0 +1,135 @@
+--- a/src/android/camera_stream.cpp
++++ b/src/android/camera_stream.cpp
+@@ -239,7 +239,8 @@
+ 		 */
+ 		auto frameBuffer = allocator_->allocate(HAL_PIXEL_FORMAT_YCBCR_420_888,
+ 							configuration().size,
+-							camera3Stream_->usage | GRALLOC_USAGE_SW_READ_OFTEN);
++							camera3Stream_->usage | GRALLOC_USAGE_SW_READ_OFTEN,
++							configuration().stride);
+ 		if (!frameBuffer)
+ 			return nullptr;
+ 
+@@ -250,7 +251,9 @@
+ 		if (planes.size() != 2 ||
+ 		    planes[0].length != info.planeSize(cfg.size.height, 0, cfg.stride) ||
+ 		    planes[1].length != info.planeSize(cfg.size.height, 1, cfg.stride)) {
+-			LOG(HAL, Error) << "Allocated source stride does not match configuration";
++			LOG(HAL, Error) << "Allocated source stride does not match configuration: "
++					<< cfg.size << " stride " << cfg.stride << " planes "
++					<< planes.size();
+ 			return nullptr;
+ 		}
+ 		allocatedBuffers_.push_back(std::move(frameBuffer));
+--- a/src/android/frame_buffer_allocator.h
++++ b/src/android/frame_buffer_allocator.h
+@@ -32,8 +32,14 @@
+ 	 * Note: The returned FrameBuffer needs to be destroyed before
+ 	 * PlatformFrameBufferAllocator is destroyed.
+ 	 */
++	/*
++	 * A non-zero layoutStride lays the planes of a two-plane (NV12) buffer
++	 * out with that stride (the pipeline's configured stride) instead of the
++	 * allocator's own one. Only the generic (gralloc) allocator honours it.
++	 */
+ 	std::unique_ptr<HALFrameBuffer> allocate(
+-		int halPixelFormat, const libcamera::Size &size, uint32_t usage);
++		int halPixelFormat, const libcamera::Size &size, uint32_t usage,
++		unsigned int layoutStride = 0);
+ };
+ 
+ #define PUBLIC_FRAME_BUFFER_ALLOCATOR_IMPLEMENTATION			\
+@@ -48,9 +54,10 @@
+ std::unique_ptr<HALFrameBuffer> 					\
+ PlatformFrameBufferAllocator::allocate(int halPixelFormat,		\
+ 				       const libcamera::Size &size,	\
+-				       uint32_t usage)			\
++				       uint32_t usage,			\
++				       unsigned int layoutStride)	\
+ {									\
+-	return _d()->allocate(halPixelFormat, size, usage);		\
++	return _d()->allocate(halPixelFormat, size, usage, layoutStride); \
+ }
+ 
+ #endif /* __ANDROID_FRAME_BUFFER_ALLOCATOR_H__ */
+--- a/src/android/mm/cros_frame_buffer_allocator.cpp
++++ b/src/android/mm/cros_frame_buffer_allocator.cpp
+@@ -49,14 +49,17 @@
+ 	}
+ 
+ 	std::unique_ptr<HALFrameBuffer>
+-	allocate(int halPixelFormat, const libcamera::Size &size, uint32_t usage);
++	allocate(int halPixelFormat, const libcamera::Size &size, uint32_t usage,
++		 unsigned int layoutStride);
+ };
+ 
+ std::unique_ptr<HALFrameBuffer>
+ PlatformFrameBufferAllocator::Private::allocate(int halPixelFormat,
+ 						const libcamera::Size &size,
+-						uint32_t usage)
++						uint32_t usage,
++						[[maybe_unused]] unsigned int layoutStride)
+ {
++	/* The native layout is kept; CameraStream rejects a stride mismatch. */
+ 	cros::ScopedBufferHandle scopedHandle =
+ 		cros::CameraBufferManager::AllocateScopedBuffer(
+ 			size.width, size.height, halPixelFormat, usage);
+--- a/src/android/mm/generic_frame_buffer_allocator.cpp
++++ b/src/android/mm/generic_frame_buffer_allocator.cpp
+@@ -86,7 +86,8 @@
+ 	~Private() override;
+ 
+ 	std::unique_ptr<HALFrameBuffer>
+-	allocate(int halPixelFormat, const libcamera::Size &size, uint32_t usage);
++	allocate(int halPixelFormat, const libcamera::Size &size, uint32_t usage,
++		 unsigned int layoutStride);
+ 
+ private:
+ 	const CameraDevice *const cameraDevice_;
+@@ -104,7 +105,8 @@
+ std::unique_ptr<HALFrameBuffer>
+ PlatformFrameBufferAllocator::Private::allocate(int halPixelFormat,
+ 						const libcamera::Size &size,
+-						uint32_t usage)
++						uint32_t usage,
++						unsigned int layoutStride)
+ {
+ 	if (!allocDevice_) {
+ 		int ret = gralloc_open(hardwareModule_, &allocDevice_);
+@@ -200,10 +202,35 @@
+ 	const auto &info = PixelFormatInfo::info(pixelFormat);
+ 	std::vector<FrameBuffer::Plane> planes(info.numPlanes());
+ 
++	/*
++	 * The pipeline writes and the post-processors read these buffers with
++	 * the configured stride, so lay the planes out with it when asked to,
++	 * provided the whole layout fits in the allocated buffer. Sizes are
++	 * bounded first so that the 32-bit plane sizes below cannot wrap.
++	 */
++	const unsigned int planeStride = layoutStride ? layoutStride
++						      : static_cast<unsigned int>(stride);
++	if (layoutStride) {
++		const off_t bufferLength = lseek(handle->data[0], 0, SEEK_END);
++		uint64_t total = 0;
++		const bool bounded = info.numPlanes() == 2 && layoutStride <= 65536 &&
++				     size.height <= 65536;
++		for (unsigned int i = 0; bounded && i < info.numPlanes(); i++)
++			total += info.planeSize(size.height, i, planeStride);
++		if (!bounded || layoutStride < info.stride(size.width, 0) || bufferLength < 0 ||
++		    total > static_cast<uint64_t>(bufferLength)) {
++			LOG(HAL, Error) << "Layout stride " << layoutStride
++					<< " does not fit buffer: stride " << stride
++					<< " length " << bufferLength << " need " << total;
++			allocDevice_->free(allocDevice_, handle);
++			return nullptr;
++		}
++	}
++
+ 	SharedFD fd{ handle->data[0] };
+ 	size_t offset = 0;
+ 	for (auto [i, plane] : utils::enumerate(planes)) {
+-		const size_t planeSize = info.planeSize(size.height, i, stride);
++		const size_t planeSize = info.planeSize(size.height, i, planeStride);
+ 
+ 		plane.fd = fd;
+ 		plane.offset = offset;

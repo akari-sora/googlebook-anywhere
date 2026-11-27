@@ -836,8 +836,22 @@ else
     echo "SKIP camera metadata native compatibility (set GBOS_CAMERA_SOURCE and GBOS_AOSP_CATALOG)"
 fi
 expect "camera fixed-duration patch and timing" 0 "^OK$" -- python3 "$ROOT/tests/builder/camera-fixed-duration-test.py"
+expect "camera buffer descriptors, layout stride, controls, black level, direct NV12 and pitch patches" 0 "^OK" -- python3 "$ROOT/tests/builder/camera-buffer-fds-test.py"
+if [ -n "${GBOS_CAMERA_PATCHED_SOURCE:-}" ]; then
+    expect "camera 0017-0023 on a real 0016 source tree" 0 "^OK$" -- python3 "$ROOT/tests/builder/camera-buffer-fds-test.py" CameraBufferPatches.test_series_on_real_source
+else
+    echo "SKIP camera 0017-0023 on a real 0016 source tree (set GBOS_CAMERA_PATCHED_SOURCE)"
+fi
 expect "camera HAL buffer defaults and patch guards" 0 "^HAL probe simulation PASS$" -- python3 "$ROOT/tests/builder/camera-buffer-probe-test.py"
 expect "camera shared source, buffer layout and flush" 0 "^camera multistream simulation PASS$" -- python3 "$ROOT/tests/builder/camera-multistream-test.py"
+# Optional full host camera pipeline test. Provide a matching source/build and
+# host libyuv static library; leave all three unset in fast CI environments.
+if [ -n "${GBOS_CAMERA_HOST_SOURCE:-}${GBOS_CAMERA_HOST_BUILD:-}${GBOS_CAMERA_HOST_LIBYUV:-}" ]; then
+    expect "camera synthetic SoftISP frames" 0 "^FULL_DEBAYER_NV12_MOVEMENT_PASS$" -- \
+        python3 "$ROOT/tests/builder/camera-softisp-frame-test.py" \
+        --source "${GBOS_CAMERA_HOST_SOURCE:-}" --build "${GBOS_CAMERA_HOST_BUILD:-}" \
+        --libyuv-library "${GBOS_CAMERA_HOST_LIBYUV:-}"
+fi
 expect "build-libcamera.sh requires a work directory" 1 "usage: build-libcamera.sh" -- bash "$ROOT/builder/camera/build-libcamera.sh"
 expect "build-libcamera.sh refuses a missing NDK" 2 "NDK clang not found|CMake not found" -- env NDK="$T/no-ndk" CMAKE="$T/no-cmake" bash "$ROOT/builder/camera/build-libcamera.sh" "$T/cam"
 expect "build-libcamera.sh pins every download" 0 "^4$" -- sh -c "grep -cE '^fetch https://' '$ROOT/builder/camera/build-libcamera.sh'"

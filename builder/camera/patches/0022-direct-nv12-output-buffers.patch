@@ -1,0 +1,88 @@
+--- a/src/android/camera_device.cpp
++++ b/src/android/camera_device.cpp
+@@ -861,7 +861,13 @@
+ 		return nullptr;
+ 	}
+ 
+-	CameraBuffer buf(camera3buffer, pixelFormat, size, PROT_READ);
++	/*
++	 * minigbm pads NV12 rows (and the luma height), so the plane layout of an
++	 * NV12 buffer must come from gralloc; without it the buffer is refused
++	 * rather than written with a guessed layout.
++	 */
++	CameraBuffer buf(camera3buffer, pixelFormat, size, PROT_READ,
++			 pixelFormat == formats::NV12);
+ 	if (!buf.isValid()) {
+ 		LOG(HAL, Error) << "Failed to create CameraBuffer";
+ 		return nullptr;
+--- a/src/libcamera/software_isp/debayer_cpu.cpp
++++ b/src/libcamera/software_isp/debayer_cpu.cpp
+@@ -22,6 +22,7 @@
+ 
+ #include <libcamera/formats.h>
+ #include <libcamera/color_space.h>
++#include <sys/stat.h>
+ #include <limits>
+ #include <new>
+ 
+@@ -1135,8 +1136,17 @@
+ 
+ 	if (nv12_) {
+ 		const auto planes = output->planes();
+-		if (planes.size() != 2 || metadata.planes().size() != 2 ||
+-		    planes[0].fd.get() != planes[1].fd.get() ||
++		/*
++		 * Android output buffers carry one descriptor per plane: the planes
++		 * must be one dma-buf, compared as buffers rather than numbers.
++		 */
++		struct stat yBuffer = {}, uvBuffer = {};
++		const bool oneBuffer = planes.size() == 2 &&
++			(planes[0].fd.get() == planes[1].fd.get() ||
++			 (fstat(planes[0].fd.get(), &yBuffer) == 0 &&
++			  fstat(planes[1].fd.get(), &uvBuffer) == 0 &&
++			  yBuffer.st_dev == uvBuffer.st_dev && yBuffer.st_ino == uvBuffer.st_ino));
++		if (planes.size() != 2 || metadata.planes().size() != 2 || !oneBuffer ||
+ 		    uint64_t(planes[0].offset) + planes[0].length > planes[1].offset) {
+ 			metadata.status = FrameMetadata::FrameError;
+ 			for (auto &plane : metadata.planes())
+@@ -1170,10 +1180,19 @@
+ 		return;
+ 	}
+ 
++	/*
++	 * The output stride is the buffer's own: the configured one for internal
++	 * buffers, the gralloc one (rows padded) for Android buffers written directly.
++	 */
++	const size_t chromaRows = (window_.height + 1) / 2;
++	const size_t nv12DstStride = nv12_ && out.planes().size() == 2 && window_.height
++		? out.planes()[0].size() / window_.height : 0;
+ 	if (nv12_ && (in.planes()[0].size() < nv12InputBytes_ ||
+ 		       out.planes().size() != 2 || metadata.planes().size() != 2 ||
+-		       out.planes()[0].size() != size_t(nv12Stride_) * window_.height ||
+-		       out.planes()[1].size() != size_t(nv12Stride_) * window_.height / 2)) {
++		       nv12DstStride < window_.width ||
++		       nv12DstStride > size_t(std::numeric_limits<int>::max()) ||
++		       out.planes()[0].size() != nv12DstStride * window_.height ||
++		       out.planes()[1].size() != nv12DstStride * chromaRows)) {
+ 		metadata.status = FrameMetadata::FrameError;
+ 		for (auto &plane : metadata.planes())
+ 			plane.bytesused = 0;
+@@ -1204,14 +1223,14 @@
+ #if HAVE_SOFTISP_LIBYUV
+ 	if (nv12_) {
+ 		int ret = libyuv::ARGBToJ420(rgbScratch_.get(), outputConfig_.stride,
+-			out.planes()[0].data(), nv12Stride_, uScratch_.get(), window_.width / 2,
++			out.planes()[0].data(), int(nv12DstStride), uScratch_.get(), window_.width / 2,
+ 			vScratch_.get(), window_.width / 2, window_.width, window_.height);
+ 		if (!ret) {
+ 			libyuv::MergeUVPlane(uScratch_.get(), window_.width / 2,
+ 				vScratch_.get(), window_.width / 2, out.planes()[1].data(),
+-				nv12Stride_, window_.width / 2, window_.height / 2);
+-			metadata.planes()[0].bytesused = nv12Stride_ * window_.height;
+-			metadata.planes()[1].bytesused = nv12Stride_ * window_.height / 2;
++				int(nv12DstStride), window_.width / 2, window_.height / 2);
++			metadata.planes()[0].bytesused = nv12DstStride * window_.height;
++			metadata.planes()[1].bytesused = nv12DstStride * chromaRows;
+ 		} else {
+ 			metadata.status = FrameMetadata::FrameError;
+ 			metadata.planes()[0].bytesused = 0;
