@@ -15,8 +15,10 @@
 ## CX34（brya／mithrax）內建音效
 
 - 預設 KANO 映像多帶 sof-bin v2025.12.2 的 `sof-adl-max98360a-rt5682.tplg` 與 `sof-adl-max98357a-rt5682.tplg`。ADL 的 `RTL5682` + `MX98360A` 在註冊聲卡前會要第一份；擴大機若是 `MX98357A` 則要第二份。Spin 714 仍只點名原來的 max98373 + nau8825 拓樸。
-- DRAS 不會依聲卡名稱選 `hal_configs/audio_<key>.xml`。預設 `audio_default.xml` 仍是 `sof-nau8825`。`GBOS_CX34_AUDIO=1` 才改成 `sof-rt5682`（`hw:sofrt5682` 的喇叭、耳機、耳機麥、內建麥、HDMI）。這個選項會換掉 Spin 714 的音效設定。
-- 狀態：implemented, not verified on CX34 hardware。檢查清單見 [排錯](TROUBLESHOOTING.md)。
+- 同一發布再加兩份普通 `[[firmware]]` runtime 釘選：`sof-adl-max98360a-rt5682-2way.tplg` 與 `sof-adl-max98357a-rt5682-2way.tplg`。Linux v6.18 `sound/soc/sof/sof-pci-dev.c` 的 `sof_tplg_table` 在 `DMI_PRODUCT_FAMILY=Google_Brya` 且 OEM 字串是 `AUDIO_AMP-MAX98360_ALC5682VS_I2S_2WAY` 時改要 60a-2way；`AUDIO-AUDIO_MAX98357_ALC5682I_I2S_2WAY` 則要 57a-2way。沒有 cmdline `tplg_filename`。原來的非 2way 兩份仍在。
+- DRAS 不會依聲卡名稱選 `hal_configs/audio_<key>.xml`。預設 `audio_default.xml` 仍是 `sof-nau8825`。`GBOS_CX34_AUDIO=1` 才改成 `sof-rt5682`（`hw:sofrt5682` 的喇叭、耳機、耳機麥、內建麥、HDMI）。這個選項會換掉 Spin 714 的音效設定。CX34 內建麥的 `CaptureChannelMap` 是 `-1 -1 0 1 -1 -1 -1 -1 -1 -1 -1`（DRAS 把清單讀成 index=ALSA channel、value=output channel）。Spin 714 的 nau8825 對照不變。
+- 有 `--adb-pubkey` 時，`kano-adb.sh` 在 `settings put` 重試一次後仍回 124，會改跑 `settings get`。get 印出 `1` 才當作這個設定已寫入，包含 get 自己回 124 但印出 `1`。確認是 `1` 才設定 `service.adb.listen_addrs=tcp:5555`。值不是 `1`，或 get 沒有可用的輸出，就照舊以非 0 結束，不開網路 adb。沒有 `--adb-pubkey` 的預設建置不包含這支腳本。
+- 狀態：`-2way` 拓樸是 implemented, not verified on CX34 with the -2way file。內建麥對照與 `GBOS_CX34_AUDIO=1` 的 DRAS 是 implemented, not verified on CX34 hardware。檢查清單見 [排錯](TROUBLESHOOTING.md)。
 
 ## 相機
 

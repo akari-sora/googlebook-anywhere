@@ -1572,10 +1572,10 @@ ot() { [ "$1" = fsck.erofs ] && [ -d "${2#--extract=}" ]; }
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertTrue(kano_rep["ok"])
         self.assertEqual(kano_rep["summary"]["pins"],
-                         {"total": 13, "declared": 5, "runtime": 8, "conditional": 0, "undeclared": 0})
-        self.assertIn("pins: 13, declared: 5, runtime: 8, conditional: 0, advisory: 0", proc.stdout)
+                         {"total": 15, "declared": 5, "runtime": 10, "conditional": 0, "undeclared": 0})
+        self.assertIn("pins: 15, declared: 5, runtime: 10, conditional: 0, advisory: 0", proc.stdout)
         pinned = [line for line in proc.stdout.splitlines() if line.startswith("PINNED firmware:")]
-        self.assertEqual(len(pinned), 13)
+        self.assertEqual(len(pinned), 15)
         self.assertIn("PINNED firmware: profile kano: i915/adlp_dmc.bin: declared by "
                       "vendor_dlkm:lib/modules/xe.ko, initrd:lib/modules/xe.ko", pinned)
         self.assertIn("PINNED firmware: profile kano: iwlwifi-so-a0-gf-a0-89.ucode: declared by "
@@ -1601,7 +1601,9 @@ ot() { [ "$1" = fsck.erofs ] && [ -d "${2#--extract=}" ]; }
                        "intel/sof/community/sof-adl.ri", "intel/sof-tplg/sof-adl-max98373-nau8825.tplg",
                        "intel/sof/community/sof-rpl.ri", "intel/sof-tplg/sof-rpl-max98373-nau8825.tplg",
                        "intel/sof-tplg/sof-adl-max98360a-rt5682.tplg",
-                       "intel/sof-tplg/sof-adl-max98357a-rt5682.tplg"):
+                       "intel/sof-tplg/sof-adl-max98357a-rt5682.tplg",
+                       "intel/sof-tplg/sof-adl-max98360a-rt5682-2way.tplg",
+                       "intel/sof-tplg/sof-adl-max98357a-rt5682-2way.tplg"):
             self.assertEqual(by_path[rt_pin]["status"], "runtime")
             self.assertTrue(by_path[rt_pin]["requested_by"].startswith("runtime: "))
 

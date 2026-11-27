@@ -118,11 +118,11 @@ The candidate used Google build `16658739` and was built with both `GBOS_SETUP_P
 ### No internal audio on the ASUS Chromebook Vibe CX34 Flip (brya/mithrax)
 
 - **Symptom**: The internal speakers and microphone are silent. `/sys/class/sound` shows only `ctl-led` and `timer`, with no `card0`.
-- **Likely cause**: The CX34 codec is ACPI `RTL5682` and the amplifier is `MX98360A`. The kernel asks for `intel/sof-tplg/sof-adl-max98360a-rt5682.tplg` before it registers a card. Older KANO images shipped only the Spin 714 file `sof-adl-max98373-nau8825.tplg`.
+- **Likely cause**: The CX34 codec is ACPI `RTL5682` and the amplifier is `MX98360A`. Without a DMI override the kernel asks for `intel/sof-tplg/sof-adl-max98360a-rt5682.tplg` before it registers a card. Linux v6.18 `sound/soc/sof/sof-pci-dev.c` `sof_tplg_table` asks for `sof-adl-max98360a-rt5682-2way.tplg` when `Google_Brya` is paired with OEM string `AUDIO_AMP-MAX98360_ALC5682VS_I2S_2WAY`. Older KANO images shipped only the Spin 714 file `sof-adl-max98373-nau8825.tplg`.
 - **What to do**:
-  - The default KANO image now includes `sof-adl-max98360a-rt5682.tplg`, and `sof-adl-max98357a-rt5682.tplg` for an amplifier that enumerates as `MX98357A` (sof-bin v2025.12.2). The Spin 714 request is unchanged.
-  - DRAS does not select `hal_configs/audio_<key>.xml` from the ALSA card name (build 16658739 falls through to `audio_default.xml`). The default file still names `sof-nau8825`. A CX34 build sets `GBOS_CX34_AUDIO=1` so the image uses `sof-rt5682`. That experimental option replaces the Spin 714 audio config; do not use it for a Spin 714.
-  - Status: implemented, not verified on CX34 hardware.
+  - The default KANO image now includes `sof-adl-max98360a-rt5682.tplg`, `sof-adl-max98357a-rt5682.tplg` for an amplifier that enumerates as `MX98357A`, and both `-2way` files (sof-bin v2025.12.2). There is no cmdline `tplg_filename`. The Spin 714 request is unchanged.
+  - DRAS does not select `hal_configs/audio_<key>.xml` from the ALSA card name (build 16658739 falls through to `audio_default.xml`). The default file still names `sof-nau8825`. A CX34 build sets `GBOS_CX34_AUDIO=1` so the image uses `sof-rt5682`. That experimental option replaces the Spin 714 audio config; do not use it for a Spin 714. The internal-mic `CaptureChannelMap` is `-1 -1 0 1 -1 -1 -1 -1 -1 -1 -1` (DRAS reads the list as index=ALSA channel, value=output channel).
+  - Status: the `-2way` topologies are implemented, not verified on CX34 with the -2way file. The DRAS option and the internal-mic map are implemented, not verified on CX34 hardware.
 - **What to report** (`adb shell`; a non-root image cannot read `dmesg` or `/proc/asound/cards`):
   1. `ls /sys/class/sound` shows `card0` and `pcmC0D*`.
   2. `cat /sys/class/sound/card0/id` is `sofrt5682`.

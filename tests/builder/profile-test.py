@@ -344,7 +344,7 @@ check("guards: 57 modules, initcalls nvme_init + mei_me_driver_init, efi=norunti
 check("KANO entry titles unchanged (the plain entry was dropped in v0.2)", (kano["entries"]["quiet"], kano["entries"]["debug"]) ==
       ("Googlebook KANO quiet", "Googlebook KANO safe serial-debug") and set(kano["entries"]) == {"quiet", "debug"})
 
-# firmware list = the former 9 pinned files + 2 RPL SOF files + 2 CX34 rt5682 topologies
+# firmware list = the former 9 pinned files + 2 RPL SOF files + 4 CX34 rt5682 topologies
 FORMER_FW = {"i915/adlp_dmc.bin": "3516de2e134ddcf3b319c75d2e437779fecbd58cbb77234bd6f297c544e92ccb",
              "i915/adlp_guc_70.bin": "b7a800cbdcdf687e7b1c81f3316d040ab75fa3e5c698ebc356f077af17462ef8",
              "i915/tgl_huc.bin": "dbb1316bac13a76427ffa7827e52b5b9affe8a4cadd23dc22e2a54e35c53bdad",
@@ -361,15 +361,19 @@ RPL_FW = {"intel/sof/community/sof-rpl.ri": ("sof-bin", "sof-bin-2025.12.2/sof/c
 CX34_FW = {"intel/sof-tplg/sof-adl-max98360a-rt5682.tplg": ("sof-bin", "sof-bin-2025.12.2/sof-tplg/sof-adl-max98360a-rt5682.tplg",
                                                            "52fab042fb589cecb009be56c3deda85d6ec2291d49e4b2bd95854b54b88be80"),
            "intel/sof-tplg/sof-adl-max98357a-rt5682.tplg": ("sof-bin", "sof-bin-2025.12.2/sof-tplg/sof-adl-max98357a-rt5682.tplg",
-                                                           "380510a03d71f01c4db0229e2303ec44f77cd797436ff01427f1e419b296c3e3")}
-check("KANO firmware = the 9 former pinned files + 2 RPL SOF files + 2 CX34 rt5682 topologies (path, source and SHA-256)",
+                                                           "380510a03d71f01c4db0229e2303ec44f77cd797436ff01427f1e419b296c3e3"),
+           "intel/sof-tplg/sof-adl-max98360a-rt5682-2way.tplg": ("sof-bin", "sof-bin-2025.12.2/sof-tplg/sof-adl-max98360a-rt5682-2way.tplg",
+                                                                "bbab86d5429e779d53ada965040141fe2deef8ded6ce55665c786904b913027a"),
+           "intel/sof-tplg/sof-adl-max98357a-rt5682-2way.tplg": ("sof-bin", "sof-bin-2025.12.2/sof-tplg/sof-adl-max98357a-rt5682-2way.tplg",
+                                                                "4206d4cc53789b533ff26ab7d0466dda9cce05ae8779fde6195db28c162f9210")}
+check("KANO firmware = the 9 former pinned files + 2 RPL SOF files + 4 CX34 rt5682 topologies (path, source and SHA-256)",
       {f["path"]: f["sha256"] for f in kano["firmware"][:9]} == FORMER_FW
       and {f["path"]: (f["from"], f["src"], f["sha256"]) for f in kano["firmware"][9:11]} == RPL_FW
       and {f["path"]: (f["from"], f["src"], f["sha256"]) for f in kano["firmware"][11:]} == CX34_FW
-      and len(kano["firmware"]) == 13)
+      and len(kano["firmware"]) == 15)
 r = subprocess.run([sys.executable, ROOT / "builder/lib/devprofile.py", "firmware", ROOT / "profiles/kano"], capture_output=True, text=True)
-check("devprofile.py firmware prints one '<path> <from> <src> <sha256>' line per file (13 files)",
-      r.returncode == 0 and len(r.stdout.splitlines()) == 13 and all(len(l.split()) == 4 for l in r.stdout.splitlines()))
+check("devprofile.py firmware prints one '<path> <from> <src> <sha256>' line per file (15 files)",
+      r.returncode == 0 and len(r.stdout.splitlines()) == 15 and all(len(l.split()) == 4 for l in r.stdout.splitlines()))
 r = subprocess.run([sys.executable, ROOT / "builder/lib/devprofile.py", "get", ROOT / "profiles/kano", "model.image_name"],
                    capture_output=True, text=True)
 check("devprofile.py get model.image_name", r.returncode == 0 and r.stdout == "googlebook-kano.img\n")
@@ -423,11 +427,13 @@ check("ESP loader/ entries vs v0.2.0 differ only in lapis-quiet.conf and lapis-d
       esp_old["loader/loader.conf"] == esp_new["loader/loader.conf"]
       and esp_new["loader/entries/lapis-quiet.conf"] == esp_old["loader/entries/lapis-quiet.conf"].replace("xe.force_probe=46a6", XE_FORCE_PROBE_OPT)
       and esp_old["loader/entries/lapis-debug.conf"] != esp_new["loader/entries/lapis-debug.conf"])
-check("vendor tree + hooks vs v0.2.0 differ only by the two RPL SOF files and the two CX34 topologies",
+check("vendor tree + hooks vs v0.2.0 differ only by the two RPL SOF files and the four CX34 topologies",
       vendor_fw_paths(kano["firmware"]) - vendor_fw_paths(kano_v020["firmware"]) ==
       {"firmware/intel/sof/community/sof-rpl.ri", "firmware/intel/sof-tplg/sof-rpl-max98373-nau8825.tplg",
        "firmware/intel/sof-tplg/sof-adl-max98360a-rt5682.tplg",
-       "firmware/intel/sof-tplg/sof-adl-max98357a-rt5682.tplg"}
+       "firmware/intel/sof-tplg/sof-adl-max98357a-rt5682.tplg",
+       "firmware/intel/sof-tplg/sof-adl-max98360a-rt5682-2way.tplg",
+       "firmware/intel/sof-tplg/sof-adl-max98357a-rt5682-2way.tplg"}
       and not (vendor_fw_paths(kano_v020["firmware"]) - vendor_fw_paths(kano["firmware"]))
       and hooks.expected(kano) == hooks.expected(kano_v020)
       and hooks.wifi_rc(type("C", (), {"prof": kano})) == hooks.wifi_rc(type("C", (), {"prof": kano_v020}))
@@ -598,7 +604,7 @@ def ax210_firmware_pinned(entries):
 
 check("amd-hx370 AX210 Wi-Fi and Bluetooth firmware (path, src, 64-hex sha256)",
       ax210_firmware_pinned(amd["firmware"]) and len(amd["firmware"]) == 17)
-check("kano firmware pins have requested_by only on the 8 runtime-named Bluetooth and SOF files",
+check("kano firmware pins have requested_by only on the 10 runtime-named Bluetooth and SOF files",
       [f["path"] for f in kano["firmware"] if not f["requested_by"]] == [
           "i915/adlp_dmc.bin", "i915/adlp_guc_70.bin", "i915/tgl_huc.bin",
           "iwlwifi-so-a0-gf-a0-89.ucode", "iwlwifi-so-a0-gf-a0.pnvm",
@@ -607,6 +613,8 @@ check("kano firmware pins have requested_by only on the 8 runtime-named Bluetoot
           "intel/sof/community/sof-adl.ri", "intel/sof-tplg/sof-adl-max98373-nau8825.tplg",
           "intel/sof/community/sof-rpl.ri", "intel/sof-tplg/sof-rpl-max98373-nau8825.tplg",
           "intel/sof-tplg/sof-adl-max98360a-rt5682.tplg", "intel/sof-tplg/sof-adl-max98357a-rt5682.tplg",
+          "intel/sof-tplg/sof-adl-max98360a-rt5682-2way.tplg",
+          "intel/sof-tplg/sof-adl-max98357a-rt5682-2way.tplg",
       ])
 check("amd-hx370 firmware pins: loaded_by vendor:lib/dev-modules/amdgpu.ko on the 13 conditionally loaded amdgpu blobs, "
       "requested_by only on the 2 AX210 Bluetooth files",

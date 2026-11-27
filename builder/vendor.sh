@@ -920,8 +920,14 @@ for k in development_settings_enabled adb_enabled; do
       attempt=$((attempt + 1))
     done
     printf '%s %s rc=%s\\n' "$k" "$operation" "$rc" >> "$D/adb-settings.txt" || exit 1
-    [ "$rc" -eq 0 ] || exit "$rc"
-    if [ "$operation" = get ] && [ "$output" != 1 ]; then
+    # put 124 after the one retry may already have stored 1; confirm with get.
+    # get that prints 1 is success, including when get itself returns 124.
+    if [ "$operation" = put ]; then
+      [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ] || exit "$rc"
+    elif [ "$output" != 1 ]; then
+      if [ "$rc" -ne 0 ]; then
+        exit "$rc"
+      fi
       marker mismatch "$k" "$attempt" 1
       printf '%s readback mismatch rc=1\\n' "$k" >> "$D/adb-settings.txt"
       exit 1
