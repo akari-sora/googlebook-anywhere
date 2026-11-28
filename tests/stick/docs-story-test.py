@@ -171,6 +171,26 @@ def main():
         fail("README.en.md lost the rule that a moved section drops its status line")
     if "the `<!-- release-status: ... -->` comment, which is dropped" not in read(REPO / "tools/release/README.md"):
         fail("tools/release/README.md lost the rule that a moved section drops its status line")
+    if "發行說明必須是中英雙語" not in root or "先寫 `## 中文`" not in root or "再寫 `## English`" not in root:
+        fail("README.md lost the rule that release notes are bilingual (zh-TW then English)")
+    if "the notes must be bilingual" not in en or "a `## 中文` section first" not in en or "then a `## English` section" not in en:
+        fail("README.en.md lost the rule that release notes are bilingual (zh-TW then English)")
+    if "the body must be bilingual" not in read(REPO / "tools/release/README.md") or "a `## 中文` section first" not in read(REPO / "tools/release/README.md"):
+        fail("tools/release/README.md lost the rule that release notes are bilingual (zh-TW then English)")
+    notes = read(RELEASE)
+    i_zh, i_en = notes.find("## 中文\n"), notes.find("## English\n")
+    if i_zh < 0 or i_en < 0 or i_zh > i_en:
+        fail("docs/RELEASE-NOTES.md must have a ## 中文 section before a ## English section")
+    history_text = read(REPO / "docs/RELEASE-HISTORY.md")
+    import re as _re
+    for heading in _re.findall(r"^# Googlebook Anywhere (v[0-9]+\.[0-9]+\.[0-9]+)$", history_text, _re.M):
+        start = history_text.find(f"# Googlebook Anywhere {heading}\n")
+        nxt = _re.search(r"^# Googlebook Anywhere v[0-9]+\.[0-9]+\.[0-9]+$", history_text[start + 1:], _re.M)
+        block = history_text[start: start + 1 + nxt.start() if nxt else None]
+        if "## 中文\n" not in block or "## English\n" not in block:
+            fail(f"docs/RELEASE-HISTORY.md section {heading} must be bilingual (## 中文 then ## English)")
+        if block.find("## 中文\n") > block.find("## English\n"):
+            fail(f"docs/RELEASE-HISTORY.md section {heading} must put ## 中文 before ## English")
     # L5 (round 4): the layout after the move, the final-newline rule, the lint's best-effort
     # status and the structural guarantee are documented in all three files.
     for rname, rtext, phrases in (
