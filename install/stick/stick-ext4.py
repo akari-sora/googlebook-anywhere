@@ -303,8 +303,8 @@ def assign_blocks(root, alloc):
                 walk(child)
         elif node.is_file and node.size:
             take_file(node, (node.size + BLOCK - 1) // BLOCK)
-        elif node.is_link and len(node.target) > 60:
-            # A long link is stored like a file. The test links are shorter.
+        elif node.is_link and len(node.target) >= 60:
+            # Targets of 60 bytes or more need a data block for the trailing NUL.
             node.blocks = [alloc()]
 
     walk(root)
@@ -317,7 +317,7 @@ def assign_blocks(root, alloc):
             for logical, length, physical in runs:
                 raw += encode_extent(logical, length, physical)
             node.iblock = bytes(raw).ljust(60, b"\0")
-            if node.is_link and len(node.target) <= 60:
+            if node.is_link and len(node.target) < 60:
                 node.iblock = node.target.ljust(60, b"\0")
                 node.blocks = []
             return
@@ -335,7 +335,7 @@ def assign_blocks(root, alloc):
             leaves.append((leaf, bytes(body).ljust(BLOCK, b"\0")))
             raw += encode_index(chunk[0][0], leaf)
         node.iblock = bytes(raw).ljust(60, b"\0")
-        if node.is_link and len(node.target) <= 60:
+        if node.is_link and len(node.target) < 60:
             node.iblock = node.target.ljust(60, b"\0")
             node.blocks = []
             node.leaf_blocks = []
@@ -355,7 +355,7 @@ def assign_blocks(root, alloc):
 
 
 def inode_bytes(node):
-    if node.is_link and len(node.target) <= 60:
+    if node.is_link and len(node.target) < 60:
         flags = 0
         blocks_512 = 0
         links = 1
@@ -699,7 +699,9 @@ def read_path(fd, part_off, part_len, relpath):
     gid = struct.unpack_from("<H", raw, 24)[0] | (struct.unpack_from("<H", raw, 122)[0] << 16)
     size = struct.unpack_from("<I", raw, 4)[0] | (struct.unpack_from("<I", raw, 108)[0] << 32)
     flags = struct.unpack_from("<I", raw, 32)[0]
-    if stat.S_ISLNK(mode) and not flags & EXTENTS_FL and size <= 60:
+    if stat.S_ISLNK(mode) and not flags & EXTENTS_FL:
+        if size >= 60:
+            fail("fast symlink has no room for its terminator")
         data = bytes(raw[40:40 + size])
         is_link = True
     elif stat.S_ISDIR(mode):

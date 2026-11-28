@@ -255,7 +255,10 @@ def audio(ctx):
 		</Headphone>
 		<InternalMic>
 			<CapturePCM>hw:sofnau8825,99</CapturePCM>
-			<CaptureChannelMap>0 1 -1 -1 -1 -1 -1 -1 -1 -1 -1</CaptureChannelMap>
+			<CaptureChannelMap>
+				<FL>0</FL>
+				<FR>1</FR>
+			</CaptureChannelMap>
 			<IntrinsicSensitivity>-2600</IntrinsicSensitivity>
 		</InternalMic>
 		<Mic>
@@ -350,7 +353,48 @@ def audio(ctx):
     for f in ("audio_config.xml", "mixer_paths.xml", "volume_curves.xml"):
         md.parse(str(adir / f))
     md.parse(str(hc))
+    check_channel_maps(adir / "audio_config.xml")
     print("kano audio:", sorted(p.name for p in adir.iterdir()), hc.read_text())
+
+
+CHANNELS = {"FL", "FR", "RL", "RR", "FC", "LFE", "SL", "SR", "RC", "FLC", "FRC"}
+
+
+def check_channel_maps(path):
+    """DRAS reads a channel map only as child elements (<FL>0</FL>...); the CRAS text form ("0 1 -1 ...") is read as an
+    empty map, its format converter fails and the HAL records silence (the KANO 0015 USB's all-zero internal mic).
+    Every *ChannelMap must hold only unique channel elements with a number each, and HiFi/InternalMic must map
+    FL=0, FR=1."""
+    doc = md.parse(str(path))
+    def fail(why):
+        raise SystemExit(f"kano audio channel map: {why}")
+    def channels(m):
+        out = {}
+        for c in m.childNodes:
+            if c.nodeType == c.TEXT_NODE and not c.data.strip():
+                continue
+            if c.nodeType != c.ELEMENT_NODE or c.tagName not in CHANNELS:
+                fail(f"<{m.tagName}> holds something other than channel elements (CRAS text form?)")
+            if c.tagName in out:
+                fail(f"<{m.tagName}> repeats {c.tagName}")
+            kids = c.childNodes
+            if len(kids) != 1 or kids[0].nodeType != kids[0].TEXT_NODE or not kids[0].data.strip().isdigit():
+                fail(f"<{m.tagName}><{c.tagName}> is not a single number")
+            out[c.tagName] = int(kids[0].data)
+        if not out:
+            fail(f"<{m.tagName}> is empty")
+        return out
+    for tag in ("CaptureChannelMap", "PlaybackChannelMap"):
+        for m in doc.getElementsByTagName(tag):
+            channels(m)
+    mics = doc.getElementsByTagName("InternalMic")
+    root = doc.documentElement
+    if (len(mics) != 1 or mics[0].parentNode.nodeName != "HiFi" or mics[0].parentNode.parentNode is not root
+            or root.tagName != "audio_config"):
+        fail("expected exactly one audio_config/HiFi/InternalMic")
+    maps = [c for c in mics[0].childNodes if c.nodeType == c.ELEMENT_NODE and c.tagName == "CaptureChannelMap"]
+    if len(maps) != 1 or channels(maps[0]) != {"FL": 0, "FR": 1}:
+        fail("InternalMic must have one CaptureChannelMap with FL=0, FR=1")
 
 
 def kbd_backlight(ctx):

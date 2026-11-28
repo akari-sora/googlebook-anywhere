@@ -49,9 +49,9 @@ Each record below applies to its recorded image and one 12th-generation KANO eng
 | Feature | Status |
 |---|---|
 | Desktop, Wi-Fi, touchpad, keyboard, power button | ✅ Works on the respective recorded images |
-| Speakers, microphone | 🟡 Tested on earlier images; playback/recording on the current test USB is not verified. On 2026-11-07 the probe stopped before installation because of diagnostic connection problems |
+| Speakers, microphone | The KANO 0023 test USB recorded both built-in microphone channels. Speakers were exercised on earlier builds. |
 | Bluetooth | 🟡 Can be turned on; the unreleased R8 candidate discovers nearby devices, while pairing, use and reconnection are unverified |
-| Lid sleep/wake | 🟡 Lid-close and open responses were observed on an earlier image; lid behavior, S0ix and power consumption remain unverified on the current candidate |
+| Lid sleep/wake | The KANO 0023 test USB resumed after 45 seconds of s2idle and captured a new photo. Battery drain and S0ix remain unverified. |
 | Battery level and "charging" indicator | ✅ Tested on an earlier image |
 | Touchscreen, stylus | 🟡 Detected, no real tap test yet |
 | Headphone jack | ⚪ Not verified |
@@ -59,7 +59,7 @@ Each record below applies to its recorded image and one 12th-generation KANO eng
 | Waking with the keyboard while the screen is off | ⚠️ Known issue; use the power button or open and close the lid |
 | Auto-rotate, light sensor | ❌ No sensors currently available to Android |
 | Keyboard backlight adjustment | ⚠️ v0.3.1 includes a backlight curve source fix that has not been tested on hardware; the earlier R6 USB candidate controls on/off but has a curve defect; see [KANO status](docs/STATUS-KANO.md) |
-| Built-in camera | 🔧 In development, off by default |
+| Built-in camera | The optional 0023 overlay passed real-scene preview, still capture, video and post-resume capture on the KANO test USB. |
 
 For how each item was verified, see [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (Chinese).
 
@@ -69,7 +69,7 @@ For how each item was verified, see [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (
 On that engineering sample and the respective recorded images, these daily functions have been tested: the desktop, Wi-Fi, touchpad, keyboard, speakers, microphone, power button and lid sleep/wake. Bluetooth can be turned on, and the unreleased R8 candidate discovered nearby devices; pairing, use and reconnection are unverified.
 the touchscreen and stylus are detected, but no real tap test has been done yet. For how each item was verified, see [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (Chinese).
 
-Still incomplete: auto-rotate and the light sensor, full keyboard-backlight adjustment and sleep acceptance, and the built-in camera (in development, off by default). The unreleased R6 USB candidate demonstrated backlight on/off, but its brightness curve remains defective.
+Auto-rotation, ambient light sensing, the keyboard backlight curve and battery standby drain still need testing. [KANO 0023 verification](docs/VERIFICATION-v0.3.3.md) records camera coverage and open issues.
 "Charging" icon: since v0.2 the image includes the ACPI charger driver (`ac.ko`, reads ACPI only, sends no EC commands); on KANO hardware, Android shows charging when the charger is plugged in (2026-10-13).
 Standby: in v0.1, the screen lights up again by itself within tens of seconds after you close the lid or turn off the screen (every dark wake carries a power-button `KEY_WAKEUP`); since v0.2 the image includes
 `gbos_wakefilter.ko`, which drops that key event when the power button did not wake the system. On KANO hardware, with the lid closed for 300 seconds there were 10 dark wakes and the screen never lit up; with the screen off, pressing the power button turns it on, and opening the lid turns the screen on.

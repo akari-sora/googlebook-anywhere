@@ -1,0 +1,47 @@
+--- a/src/android/mm/generic_frame_buffer_allocator.cpp
++++ b/src/android/mm/generic_frame_buffer_allocator.cpp
+@@ -6,6 +6,7 @@
+  */
+ 
+ #include <dlfcn.h>
++#include <sys/stat.h>
+ #include <unistd.h>
+ #include <cstdint>
+ #include <memory>
+@@ -126,8 +127,34 @@
+ 		return nullptr;
+ 	}
+ 
+-	if (handle->numFds != 1 || handle->data[0] < 0) {
+-		LOG(HAL, Error) << "Unsupported source buffer descriptors";
++	/*
++	 * minigbm returns one descriptor per plane, plus an optional reserved
++	 * region descriptor after them. The plane code below uses data[0] for
++	 * every plane, so every plane descriptor must refer to the same dma-buf.
++	 */
++	const libcamera::PixelFormat sourceFormat =
++		cameraDevice_->capabilities()->toPixelFormat(halPixelFormat);
++	const int sourcePlanes = sourceFormat.isValid()
++		? static_cast<int>(PixelFormatInfo::info(sourceFormat).numPlanes())
++		: 1;
++	bool oneBuffer = handle->numFds >= 1 && handle->data[0] >= 0;
++	struct stat firstPlane = {};
++	bool firstKnown = false;
++	for (int i = 1; oneBuffer && i < handle->numFds && i < sourcePlanes; i++) {
++		if (handle->data[i] == handle->data[0])
++			continue;
++		struct stat plane = {};
++		if (!firstKnown)
++			firstKnown = fstat(handle->data[0], &firstPlane) == 0;
++		oneBuffer = firstKnown && handle->data[i] >= 0 &&
++			    fstat(handle->data[i], &plane) == 0 &&
++			    plane.st_dev == firstPlane.st_dev &&
++			    plane.st_ino == firstPlane.st_ino;
++	}
++	if (!oneBuffer) {
++		LOG(HAL, Error) << "Unsupported source buffer descriptors: "
++				<< handle->numFds << " fds for " << sourcePlanes
++				<< " planes";
+ 		allocDevice_->free(allocDevice_, handle);
+ 		return nullptr;
+ 	}

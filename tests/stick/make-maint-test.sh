@@ -1998,5 +1998,18 @@ else
     printf '%s\n' "$minors_out"
 fi
 
+if command -v e2fsck > /dev/null 2>&1; then
+    symlink_rc=0
+    symlink_out=$(python3 -I "$ROOT/tests/stick/ext4-symlink-test.py" 2>&1) || symlink_rc=$?
+    if [ "$symlink_rc" = 0 ]; then
+        ok "ext4 symlinks of 59, 60 and 61 bytes round-trip and pass e2fsck"
+    else
+        bad "ext4 symlink boundary test failed"
+        printf '%s\n' "$symlink_out"
+    fi
+else
+    echo "SKIP ext4 symlink e2fsck check (e2fsck not installed)"
+fi
+
 echo "make-maint tests: $pass passed, $fail failed"
 [ "$fail" = 0 ]

@@ -394,6 +394,32 @@ check("KANO kano-hw.rc head (wifi_rc) is the former text",
       hooks.wifi_rc(type("C", (), {"prof": kano})) ==
       "# KANO: the AX211 needs the iwlmvm op-mode (the image only loads iwlmld, for the lapis BE200/BE211).\non early-boot\n"
       "    exec_background u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe --dirname=/vendor/lib/modules iwlmvm\n\n")
+# DRAS reads channel maps only as child elements; the CRAS text form gave the 0015 USB an all-zero internal mic
+def channel_map_verdict(body):
+    path = tmp_cm / "audio_config.xml"
+    path.write_text("<audio_config><HiFi>" + body + "</HiFi></audio_config>")
+    try:
+        hooks.check_channel_maps(path)
+        return "ok"
+    except SystemExit as e:
+        return str(e)
+tmp_cm = Path(tempfile.mkdtemp(prefix="gbos-channel-map-"))
+good_mic = "<InternalMic><CapturePCM>hw:x,99</CapturePCM><CaptureChannelMap>\n<FL>0</FL>\n<FR>1</FR>\n</CaptureChannelMap></InternalMic>"
+check("KANO channel map guard accepts the DRAS element form", channel_map_verdict(good_mic) == "ok")
+for label, body in (
+        ("the CRAS text form", "<InternalMic><CaptureChannelMap>0 1 -1 -1</CaptureChannelMap></InternalMic>"),
+        ("a comment instead of a number", good_mic.replace("<FL>0</FL>", "<FL><!--0--></FL>")),
+        ("a comment beside the number", good_mic.replace("<FL>0</FL>", "<FL><!--left-->0</FL>")),
+        ("a repeated channel", good_mic.replace("<FL>0</FL>", "<FL>9</FL><FL>0</FL>")),
+        ("an empty channel element", good_mic.replace("<FL>0</FL>", "<FL/>")),
+        ("swapped channels", good_mic.replace("<FL>0</FL>", "<FL>1</FL>").replace("<FR>1</FR>", "<FR>0</FR>")),
+        ("a CDATA map elsewhere", good_mic + "<Mic><CaptureChannelMap><![CDATA[0 1 -1]]></CaptureChannelMap></Mic>"),
+        ("a playback map in text form", good_mic + "<Speaker><PlaybackChannelMap>0 1 -1</PlaybackChannelMap></Speaker>"),
+        ("the mic outside HiFi", "</HiFi>" + good_mic + "<HiFi>"),
+        ("no internal mic map", "<InternalMic><CapturePCM>hw:x,99</CapturePCM></InternalMic>")):
+    check(f"KANO channel map guard refuses {label}", channel_map_verdict(body) != "ok")
+check("KANO vendor hook runs the channel map guard on the generated audio_config.xml",
+      'check_channel_maps(adir / "audio_config.xml")' in (ROOT / "profiles/kano/vendor.py").read_text())
 
 
 def vendor_fw_paths(fw_entries):
