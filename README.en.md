@@ -5,7 +5,7 @@
 Installs Google's official **Googlebook OS** (lapis, the desktop edition of Android 17) on x86-64 computers that do not normally support it. The first target model is
 **Acer Chromebook Spin 714 (KANO mainboard)**.
 
-- Downloads and release notes: [GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) (current version: [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md), earlier versions: [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md) (both Chinese))
+- Downloads and release notes: [GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) (current version: [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md), earlier versions: [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md) (Traditional Chinese and English))
 - Verification: [v0.3.1](docs/VERIFICATION-v0.3.1.md) separates software checks, candidate images and open hardware acceptance; earlier [v0.3.0](docs/VERIFICATION-v0.3.0.md) includes the October 29 KANO keep-data update and limited standby evidence. [v0.2.3](docs/VERIFICATION-v0.2.3.md) and [KANO hardware status](docs/STATUS-KANO.md) retain their original coverage (Chinese).
 - Source code and issues: [gitlab.com/aa22396584/googlebook-anywhere](https://gitlab.com/aa22396584/googlebook-anywhere) (the primary repo). [akari-sora/googlebook-anywhere](https://github.com/akari-sora/googlebook-anywhere) on GitHub is a read-only mirror; use GitLab for issues and downloads.
 
@@ -238,8 +238,8 @@ Paste `summary.md` into it or attach it.
 
 | Document | Contents |
 |---|---|
-| [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md) (Chinese) | Changes and known issues of the current release |
-| [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md) (Chinese) | Release notes of earlier versions (full release history) |
+| [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md) (Traditional Chinese and English) | Changes and known issues of the current release |
+| [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md) (Traditional Chinese and English) | Release notes of earlier versions (full release history) |
 | [docs/COMPATIBILITY.en.md](docs/COMPATIBILITY.en.md) ([中文](docs/COMPATIBILITY.md)) | Which machines it can be installed on, minimum CPU |
 | [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (Chinese) | Verification status of each KANO sub-model and each feature |
 | [docs/FIRMWARE.md](docs/FIRMWARE.md) (Chinese) | Steps and risks of switching to UEFI firmware |
@@ -330,6 +330,7 @@ The commit that gets the tag must make `docs/RELEASE-NOTES.md` meet all of the f
 - Line 1 must be exactly `# Googlebook Anywhere <tag>` (for example `# Googlebook Anywhere v0.2.1`). Remove the ` (未發布)` ("unreleased") from the heading.
 - Line 2 is blank.
 - Line 3 must be exactly `<!-- release-status: released -->` (`unreleased` during development). Writing released on any other line does not count.
+- After the status comment on line 3, the notes must be bilingual: a `## 中文` section first, then a `## English` section. Use `###` for subsection headings inside each language block. Do not add another `# Googlebook Anywhere v<version>` heading for any version. The English text must not use the unpublished wordings the gate refuses.
 - The file holds only the current version: no `# Googlebook Anywhere v<version>` heading of any version (the current one too) may follow line 1 (the exact rule is the heading lint below). Older sections live in `docs/RELEASE-HISTORY.md` (line 1 is `# Googlebook Anywhere release history`); at each release, first move the previous current section unchanged to the top of that file, right below its title (dropping only that section's line 3, the `<!-- release-status: ... -->` status comment; the history holds no status line), then write the new version in `docs/RELEASE-NOTES.md`. After the move the history reads: line 1 the title, line 2 empty, the moved section (from its `# Googlebook Anywhere <version>` heading), one empty line, then the older sections as they were; whether the history had an empty line 2 before does not matter, the gate only checks the title line and that no status line is left.
 - The file must end with exactly one newline (no empty line after the last line); otherwise the history link the release job appends sticks to the last paragraph. The gate refuses it with the line number.
 - The heading lint is a best-effort authoring aid, not a Markdown parser, and only catches the most common slip: A line 2..N that starts at column 0 with 1-6 `#`, a space or tab, and `Googlebook Anywhere v<digit>` (any version, the current one too) is refused, also inside a code fence; to keep such a line in an example, indent it by 4 spaces, or put the whole fenced code block inside a list item or a `>` quote, which the lint does not look at (that line alone in a list or quote renders as a real heading). Nothing else is checked. Known lint gap: indented, quoted, listed, setext, emphasized, linked, code-span or table forms of an older heading all pass, and so do a heading without the space or the version, 7 or more `#`, a lowercase name, and other spacing of the name. The guarantee is structural: a release publishes exactly `docs/RELEASE-NOTES.md` (plus the history link), and the procedure above moves the previous version out of that file.

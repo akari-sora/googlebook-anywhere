@@ -5,7 +5,7 @@
 把 Google 官方的 **Googlebook OS**（lapis，Android 17 桌面版）裝到原本不支援它的 x86-64 電腦上。第一個目標機型是
 **Acer Chromebook Spin 714（KANO 主機板）**。
 
-- 下載與版本說明：[GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases)（目前版本見 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)，較早版本見 [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md)）
+- 下載與版本說明：[GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases)（目前版本見 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)，較早版本見 [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md)，皆為中英雙語）
 - 驗收紀錄：[v0.3.1](docs/VERIFICATION-v0.3.1.md) 區分軟體檢查、候選映像與未完成實機驗收；先前的 [v0.3.0](docs/VERIFICATION-v0.3.0.md) 含 10-29 KANO keep-data 更新與有限待機證據，[v0.2.3](docs/VERIFICATION-v0.2.3.md) 與 [KANO 硬體狀態](docs/STATUS-KANO.md) 保留原驗證範圍。
 - 原始碼與 issue：[gitlab.com/aa22396584/googlebook-anywhere](https://gitlab.com/aa22396584/googlebook-anywhere)（正本）。GitHub 上的 [akari-sora/googlebook-anywhere](https://github.com/akari-sora/googlebook-anywhere) 是唯讀鏡像，issue 與下載請到 GitLab。
 
@@ -236,8 +236,8 @@ install/gbos-report.sh --probe gbos-probe --out gbos-report
 
 | 文件 | 內容 |
 |---|---|
-| [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md) | 目前這一版的變更與已知問題 |
-| [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md) | 較早版本的發行說明（完整版本紀錄） |
+| [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md) | 目前這一版的變更與已知問題（中英雙語） |
+| [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md) | 較早版本的發行說明（完整版本紀錄，中英雙語） |
 | [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)（[English](docs/COMPATIBILITY.en.md)） | 哪些機器可以裝、CPU 最低需求 |
 | [docs/STATUS-KANO.md](docs/STATUS-KANO.md) | KANO 各子型號與每項功能的驗證狀態 |
 | [docs/FIRMWARE.md](docs/FIRMWARE.md) | 換成 UEFI 韌體的步驟與風險 |
@@ -328,6 +328,7 @@ tests/stick/qemu-install.py --asis <工作目錄> <Googlebook 映像> <安裝碟
 - 第 1 行必須正好是 `# Googlebook Anywhere <tag>`（例如 `# Googlebook Anywhere v0.2.1`）。拿掉標題上的 ` (未發布)`。
 - 第 2 行是空行。
 - 第 3 行必須正好是 `<!-- release-status: released -->`（開發期間是 `unreleased`）。寫在別行的 released 不算。
+- 第 3 行狀態註解之後，發行說明必須是中英雙語：先寫 `## 中文`，再寫 `## English`。中文在前。各語言區塊內的小標題用 `###`。不要再加任何版本的 `# Googlebook Anywhere v<版本>` 標題。英文不得使用 gate 禁止的 unpublished 用語。
 - 這個檔案只放目前這一版：第 2 行以後不能有任何版本（包括目前這一版）的 `# Googlebook Anywhere v<版本>` 標題（確切規則見下面的標題檢查）。較早版本的段落都在 `docs/RELEASE-HISTORY.md`（第 1 行是 `# Googlebook Anywhere release history`）；每次發版時，先把上一版的整段原樣移到該檔標題下方的最前面（只刪掉該段第 3 行的 `<!-- release-status: ... -->` 狀態註解；history 裡不能有任何狀態行），再在 `docs/RELEASE-NOTES.md` 寫新版本。搬完後 history 的樣子是：第 1 行標題、第 2 行空行、接著搬進來的整段（從它的 `# Googlebook Anywhere <版本>` 標題開始），再一個空行，然後是原本較早的各段；history 第 2 行原本有沒有空行都可以，gate 只檢查第 1 行標題與沒有狀態行。
 - 檔案必須以恰好一個換行結尾（最後一行後面沒有空行），否則 release job 接上的 history 連結會黏到最後一段；gate 會帶行號拒絕。
 - 標題檢查（heading lint）是盡力而為的撰寫輔助，不是 Markdown 解析器，只抓最常見的疏忽：第 2 行以後，從第 0 欄開始、以 1–6 個 `#` 加一個空白或 tab 再接 `Googlebook Anywhere v<數字>` 的行（任何版本，包括目前這一版）一律拒絕，程式碼區塊裡也一樣；要在範例裡保留這種行，就把它縮排 4 格，或把整個程式碼區塊放進清單項目或 `>` 引用（lint 不看那些地方；只把那一行放進清單或引用會變成真的標題）。其他都不檢查。已知漏洞：縮排、放在 `>` 引用或清單裡、setext、粗體／連結／程式碼標記或表格形式的舊版標題都會通過，`#` 後沒空白、沒有版號、7 個以上 `#`、小寫名稱或名稱裡其他空白也會通過。真正的保證是結構上的：發版只發布 `docs/RELEASE-NOTES.md` 本身（加上 history 連結），而上面的程序會把上一版移出這個檔案。
