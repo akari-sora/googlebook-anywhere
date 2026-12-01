@@ -16,7 +16,7 @@ done
 TMP=$(mktemp -d "$OUT/.release-tmp.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
 git -C "$ROOT" diff --quiet "$SHA" -- || echo "note: the working tree differs from $C; the archive is made from $SHA"
-git -C "$ROOT" archive --format=tar --prefix="$N/" "$SHA" -- README.md LICENSE base builder install profiles docs \
+git -C "$ROOT" archive --format=tar --prefix="$N/" "$SHA" -- README.md README.zh-TW.md README.en.md LICENSE base builder install profiles docs \
     tests/builder tests/install tests/stick tests/probe tests/report tests/update tools/mesa tools/minigbm/NOTICES.txt tools/release/png-ok.py tools/release/published-images.sha256 \
     devices/rog-ally/step2/patch-adler-step2.py devices/rog-ally/step2/adler-manifest-step2.json \
     devices/rog-ally/step3/patch-init-scalar.py devices/rog-ally/step4/patch-linker-scalar.py \

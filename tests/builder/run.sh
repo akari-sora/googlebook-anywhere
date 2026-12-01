@@ -123,6 +123,11 @@ if [ -f "$ROOT/tools/release/make-release.sh" ] && [ "$(git -C "$ROOT" rev-parse
     # list to a file first: under pipefail, `tar | grep -q` fails with SIGPIPE (141) when grep stops reading early (GNU tar)
     if tar -tzf "$T/rel/googlebook-anywhere-v9.9.9.tar.gz" > "$T/rel.list" 2> /dev/null && grep -q "/docs/images/kano-welcome.png$" "$T/rel.list"; then
         ok "the release archive carries docs/images"; else bad "the release archive lacks docs/images"; fi
+    if grep -q "/README.md$" "$T/rel.list" && grep -q "/README.zh-TW.md$" "$T/rel.list" && grep -q "/README.en.md$" "$T/rel.list"; then
+        ok "the release archive carries English, Traditional Chinese and legacy README paths"
+    else
+        bad "the release archive lacks an English, Traditional Chinese or legacy README path"
+    fi
     if grep -q "/tools/mesa/build-radv.sh$" "$T/rel.list" && grep -q "/tools/mesa/check-radv-elf.py$" "$T/rel.list" && grep -q "/tools/mesa/NOTICES.txt$" "$T/rel.list"; then
         ok "the release archive carries tools/mesa (including NOTICES.txt)"; else bad "the release archive lacks tools/mesa"; fi
     if grep -q "/tools/minigbm/NOTICES.txt$" "$T/rel.list"; then
@@ -138,6 +143,13 @@ if [ -f "$ROOT/tools/release/make-release.sh" ] && [ "$(git -C "$ROOT" rev-parse
     mkdir -p "$T/rel-tree"
     tar -xzf "$T/rel/googlebook-anywhere-v9.9.9.tar.gz" -C "$T/rel-tree"
     rel_root="$T/rel-tree/googlebook-anywhere-v9.9.9"
+    if grep -qF '[繁體中文](README.zh-TW.md)' "$rel_root/README.md" \
+        && grep -qF '[English](README.md)' "$rel_root/README.zh-TW.md" \
+        && grep -qF '[README.md](README.md)' "$rel_root/README.en.md"; then
+        ok "the extracted release READMEs navigate between both languages and the legacy path"
+    else
+        bad "the extracted release README navigation is incomplete"
+    fi
     if [ -f "$rel_root/tools/minigbm/NOTICES.txt" ] \
         && [ ! -e "$rel_root/tools/minigbm/build-libminigbm-gralloc.sh" ] \
         && [ ! -e "$rel_root/tools/minigbm/amdgpu_linear.c" ] \

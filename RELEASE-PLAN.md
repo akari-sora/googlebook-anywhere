@@ -104,8 +104,8 @@ p.write_text(s.rstrip() + '\n')
 PY
 git diff --check
 python3 -I tests/stick/release-notes-gate.py
-git diff -- README.md README.en.md docs
-git add README.md README.en.md docs RELEASE-PLAN.md
+git diff -- README.md README.zh-TW.md README.en.md docs
+git add README.md README.zh-TW.md README.en.md docs RELEASE-PLAN.md
 git commit -m "docs(release): finalize v0.3.0 evidence and notes"
 git push -u origin release/next
 glab mr create --source-branch release/next --target-branch main \

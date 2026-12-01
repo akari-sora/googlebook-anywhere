@@ -10,6 +10,8 @@
 | 內建麥克風 | 已核對輸入埠為內建麥克風。AAudio 以 48 kHz 取得 96,000 幀雙聲道資料，共 187,933 個非零樣本。 |
 | 待補驗 | 尚缺實體物件在同段影片中連續橫移的證據。切換模式時曾發生一次相機逾時，後續拍攝成功。此輪未量測電池待機耗電。 |
 
+2026-12-02 重新分析上述原生 Camera 儲存的影片。44.1 kHz 單聲道 AAC 音軌完整解碼得到 1,542,144 個 PCM16 樣本，其中 1,538,645 個非零。全段 RMS 為 −41.67 dBFS，峰值 −20.00 dBFS，34 個完整秒的 RMS 均高於 −60 dBFS。內建輸入路徑由上列 AAudio 測試核對，語音清晰度仍待實聽。
+
 ## 寫入前的軟體測試
 
 在 Linux x86-64 依[相機建置說明](../builder/camera/README.md)準備 Android NDK 與主機工具。執行 `builder/camera/build-libcamera.sh /absolute/camera-work` 產生 overlay，在 KANO 建置環境設定 `GBOS_CAMERA_OVERLAY=/absolute/camera-work/out/vendor`，並保留 `out/SHA256SUMS`。

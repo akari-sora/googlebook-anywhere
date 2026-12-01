@@ -1,169 +1,172 @@
 # Googlebook Anywhere
 
-**中文** | [English](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/README.en.md)
+**English** | [繁體中文](README.zh-TW.md)
 
-把 Google 官方的 **Googlebook OS**（lapis，Android 17 桌面版）裝到原本不支援它的 x86-64 電腦上。第一個目標機型是
-**Acer Chromebook Spin 714（KANO 主機板）**。
+Installs Google's official **Googlebook OS** (lapis, the desktop edition of Android 17) on x86-64 computers that do not normally support it. The first target model is
+**Acer Chromebook Spin 714 (KANO mainboard)**.
 
-- 下載與版本說明：[GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases)（目前版本見 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)，較早版本見 [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md)，皆為中英雙語）
-- 驗收紀錄：[v0.3.1](docs/VERIFICATION-v0.3.1.md) 區分軟體檢查、候選映像與未完成實機驗收；先前的 [v0.3.0](docs/VERIFICATION-v0.3.0.md) 含 10-29 KANO keep-data 更新與有限待機證據，[v0.2.3](docs/VERIFICATION-v0.2.3.md) 與 [KANO 硬體狀態](docs/STATUS-KANO.md) 保留原驗證範圍。
-- 原始碼與 issue：[gitlab.com/aa22396584/googlebook-anywhere](https://gitlab.com/aa22396584/googlebook-anywhere)（正本）。GitHub 上的 [akari-sora/googlebook-anywhere](https://github.com/akari-sora/googlebook-anywhere) 是唯讀鏡像，issue 與下載請到 GitLab。
+- Downloads and release notes: [GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) (current version: [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md), earlier versions: [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md) (Traditional Chinese and English))
+- Verification: the [v0.3.3 source release](docs/RELEASE-NOTES.md) is available, and its [KANO 0023 record](docs/VERIFICATION-v0.3.3.md) covers the camera, microphone and s2idle results below. The earlier [v0.3.0 record](docs/VERIFICATION-v0.3.0.md) separately covers the October 29 KANO keep-data update and limited standby evidence; [v0.3.1](docs/VERIFICATION-v0.3.1.md), [v0.2.3](docs/VERIFICATION-v0.2.3.md) and [KANO hardware status](docs/STATUS-KANO.md) retain their original scopes (Chinese).
+- Source code and issues: [gitlab.com/aa22396584/googlebook-anywhere](https://gitlab.com/aa22396584/googlebook-anywhere) (the primary repo). [akari-sora/googlebook-anywhere](https://github.com/akari-sora/googlebook-anywhere) on GitHub is a read-only mirror; use GitLab for issues and downloads.
 
-> 這不是 Google 的官方專案。repo 裡沒有任何 Google 的檔案：腳本從 Google 下載官方 recovery 映像，用固定的 SHA-256 核對後，
-> 在你自己的電腦上建出可開機的映像。不刷韌體、不寫 SPI／EC／Cr50。
+> This is not an official Google project. The repo contains no Google files: the scripts download the official recovery image from Google, check it against a fixed SHA-256,
+> and build a bootable image on your own computer. It does not flash firmware and does not write SPI/EC/Cr50.
 
-## 一眼看懂
+## At a glance
 
-| 項目 | 現況 |
+| Item | Status |
 |---|---|
-| 實機驗證 | 只有一台 KANO：內顯 `8086:46a6` 的 Alder Lake-P K0 工程樣機 |
-| 其他 KANO 型號 | 12 代 CP714-1WN、13 代 CP714-2WN／Zydron（i3／i5／i7）已補齊內顯 ID 與 13 代音效韌體，應可用，**尚未實機測試** |
-| CPU 下限 | Intel 第 12 代或 AMD Zen 5 及更新；ROG Ally Zen 4 使用實驗性相容修補，其他較舊的 CPU 預期開不了機（[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)「CPU 最低需求」） |
-| 其他 x86-64 電腦 | 實驗性 `generic-x86`、`amd-hx370` 與 `rog-ally`；實機功能尚未驗收。Ally 第六版映像的核心會拒絕過長黑名單；修正版核心已通過隔離 QEMU 對照，尚未重建映像，見 [安全說明](docs/SAFETY.md) |
-| 安裝方式 | 自己建映像（約 10～30 分鐘，另需 7.7 GB 下載、80 GB 磁碟）→ 寫入 USB 隨身碟開機；要裝到內建碟用「安裝碟」 |
-| 安全 | 已移除已知韌體更新程式；核心封鎖政策仍須驗證實際生效，Ally 第六版映像有已知失效，見 [安全說明](docs/SAFETY.md) |
+| Hardware tested (limited) | One KANO: an Alder Lake-P K0 engineering sample with iGPU `8086:46a6`; the 0023 test USB booted and passed the camera, microphone and 45-second s2idle checks described below |
+| Other KANO models | 12th-gen CP714-1WN and 13th-gen CP714-2WN/Zydron (i3/i5/i7): their iGPU IDs and the 13th-gen audio firmware have been added; they should work, **not yet tested on hardware** |
+| Minimum CPU | Intel 12th gen or AMD Zen 5 and newer; ROG Ally Zen 4 uses an experimental compatibility patch, while other older CPUs are expected not to boot ([docs/COMPATIBILITY.en.md](docs/COMPATIBILITY.en.md) "Minimum CPU") |
+| Other x86-64 computers | Experimental `generic-x86`, `amd-hx370` and `rog-ally`; hardware acceptance is incomplete. The Ally candidate 06 image has a kernel blacklist length failure; a corrected kernel passed isolated QEMU controls, but the image has not been rebuilt; see [the safety notes](docs/SAFETY.md). |
+| How to install | Build the image yourself (about 10–30 minutes, plus a 7.7 GB download and 80 GB of disk) → write it to a USB stick and boot; to install to the internal disk, use the "installer stick" |
+| Internal SSD status | A keep-data rehearsal passed, but the actual 0023 installation to the KANO internal SSD is still pending. The October 29 keep-data result below belongs to an older KANO candidate. |
+| Safety | Known firmware updaters are removed; kernel blocking policies require verification. The Ally candidate 06 image has a known blacklist failure; see [the safety notes](docs/SAFETY.md). |
 
 <details>
-<summary>原始說明（機型與內顯 ID 的完整描述）</summary>
+<summary>Original description (full description of models and iGPU IDs)</summary>
 
-把 Google 官方的 **Googlebook OS**（lapis，Android 17 桌面版）裝到原本不支援它的 x86-64 電腦上。目標機型是共用
-**KANO** 主機板的 **Acer Chromebook Spin 714 家族（12 代 CP714-1WN 與 13 代 CP714-2WN／Zydron，i3／i5／i7）**；
-**目前唯一在實機上測試過的只有其中一個 SKU（內顯 `8086:46a6` 的 Alder Lake-P K0 工程樣機）**，其餘 KANO 子型號已補齊內顯 PCI ID 與 13 代 SOF 音效韌體（應可用，尚未實機測試，見 [docs/STATUS-KANO.md](docs/STATUS-KANO.md)）。
-**v0.2.0 只放行內顯 `46a6`；其他內顯 ID 的 SKU 會黑畫面（未在這台開過的零售與 coreboot 列出的 SKU 為推論）。**
+Installs Google's official **Googlebook OS** (lapis, the desktop edition of Android 17) on x86-64 computers that do not normally support it. The target models are the
+**Acer Chromebook Spin 714 family (12th-gen CP714-1WN and 13th-gen CP714-2WN/Zydron, i3/i5/i7)**, which share the **KANO** mainboard;
+**so far only one of their SKUs has been tested on hardware (an Alder Lake-P K0 engineering sample with iGPU `8086:46a6`)**. For the other KANO sub-models, the iGPU PCI IDs and the 13th-gen SOF audio firmware have been added (they should work, but are not yet tested on hardware; see [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (Chinese)).
+**v0.2.0 allows only iGPU `46a6`; SKUs with other iGPU IDs get a black screen (for the retail SKUs and the SKUs listed by coreboot that were never booted on this machine, this is an inference).**
 
 </details>
 
-## 畫面
+## Screenshots
 
-| Acer Chromebook Spin 714（KANO）實機 | 同一台，設定精靈 | 一般 x86 電腦（`generic-x86`，QEMU） |
+| Acer Chromebook Spin 714 (KANO), real hardware | Same machine, setup wizard | Regular x86 computer (`generic-x86`, QEMU) |
 |---|---|---|
-| ![KANO 實機上的 Googlebook 歡迎畫面](docs/images/kano-welcome.png) | ![KANO 實機上的 Googlebook 設定精靈](docs/images/kano-setup.png) | ![generic-x86 映像在 QEMU 的歡迎畫面](docs/images/generic-x86-qemu.png) |
+| ![Googlebook welcome screen on KANO hardware](docs/images/kano-welcome.png) | ![Googlebook setup wizard on KANO hardware](docs/images/kano-setup.png) | ![Welcome screen of the generic-x86 image in QEMU](docs/images/generic-x86-qemu.png) |
 
-前兩張是 KANO 實機的螢幕截圖（全新映像開到設定精靈，2026-10-12）。第三張是通用版映像在 QEMU 裡的畫面：
-從韌體一路開到設定精靈，畫面由韌體的 framebuffer 加 CPU 繪圖輸出（2026-10-13，新使用者流程 `install.sh` 建出的映像）。
+The first two are screenshots from KANO hardware (a fresh image booted to the setup wizard, 2026-10-12). The third is the generic image in QEMU:
+it boots from the firmware all the way to the setup wizard, and the picture comes from the firmware framebuffer plus CPU rendering (2026-10-13, an image built by `install.sh`, the new-user flow).
 
-## 現況（KANO 實機）
+## Status (KANO hardware)
 
-以下紀錄各自適用於所記載的映像，測試對象為一台第 12 代 KANO 工程樣機；其他 SKU 未測試。R6、R8 為未發布候選，睡眠與省電驗收須按各映像分別確認。
+Each record below applies to its recorded image and one 12th-generation KANO engineering sample; other SKUs have not been tested. R6 and R8 are unreleased candidates; sleep and power acceptance must be checked separately for each image.
 
-| 功能 | 狀態 |
+| Feature | Status |
 |---|---|
-| 桌面、Wi-Fi、觸控板、鍵盤、電源鍵 | ✅ 在各自記載的映像上可用 |
-| 喇叭、麥克風 | 0023 KANO USB 內建麥克風雙聲道收音通過；喇叭沿用較早實測結果。 |
-| 藍牙 | 🟡 可開啟；未發布 R8 候選可搜尋到附近裝置，配對、使用及重連未驗證 |
-| 上蓋休眠／喚醒 | 0023 USB 通過 45 秒 s2idle 與醒後拍照。電池待機耗電及 S0ix 另待驗證。 |
-| 電池電量、「充電中」顯示 | ✅ 較早映像曾實測可用 |
-| 觸控螢幕、觸控筆 | 🟡 偵測得到，還沒做實際點擊測試 |
-| 耳機孔 | ⚪ 未驗證 |
-| USB-C 資料與外接螢幕 | 🟡 預設開啟（`typec`）。issue #12 使用者回報可用；維護者尚未實機確認。載入 EC 後的 S0ix 也尚未量到 |
-| 螢幕關著時用鍵盤叫醒 | ⚠️ 已知問題，請用電源鍵或開合上蓋 |
-| 自動旋轉、光感測 | ❌ 目前 Android 沒有可用感測器 |
-| 鍵盤背光調整 | ⚠️ v0.3.1 含背光曲線來源修正，尚未實機驗證；先前 R6 USB 候選可控制亮／滅，但曲線有缺陷，詳見 [KANO 狀態](docs/STATUS-KANO.md) |
-| 內建相機 | 0023 overlay 在 KANO USB 通過實景預覽、拍照、錄影和睡醒再拍。建置時選用。 |
+| Desktop, Wi-Fi, touchpad, keyboard, power button | ✅ Works on the respective recorded images |
+| Speakers, microphone | The KANO 0023 test USB captured nonzero stereo input from the built-in microphone. The stock Camera app saved a 35-second video with a 44.1 kHz mono AAC track carrying audio throughout. Speaker playback was tested on earlier builds. |
+| Bluetooth | 🟡 Can be turned on; the unreleased R8 candidate discovers nearby devices, while pairing, use and reconnection are unverified |
+| Lid sleep/wake | The KANO 0023 test USB resumed after 45 seconds of s2idle and captured a new photo. Battery drain and S0ix remain unverified. |
+| Battery level and "charging" indicator | ✅ Tested on an earlier image |
+| Touchscreen, stylus | 🟡 Detected, no real tap test yet |
+| Headphone jack | ⚪ Not verified |
+| USB-C data and external display | 🟡 On by default (`typec`). A user reported it working in issue #12; maintainers have not confirmed it on hardware. S0ix with the EC transport loaded has not been measured |
+| Waking with the keyboard while the screen is off | ⚠️ Known issue; use the power button or open and close the lid |
+| Auto-rotate, light sensor | ❌ No sensors currently available to Android |
+| Keyboard backlight adjustment | ⚠️ v0.3.1 includes a backlight curve source fix that has not been tested on hardware; the earlier R6 USB candidate controls on/off but has a curve defect; see [KANO status](docs/STATUS-KANO.md) |
+| Built-in camera | The optional 0023 overlay produced a native 1924×1092 photo and about 35 seconds of 1080p H.264 video whose 1049 frames all decoded, then produced a new photo after s2idle wake. Continuous physical-object motion remains unverified. |
 
-每一項的驗證方式見 [docs/STATUS-KANO.md](docs/STATUS-KANO.md)。
+For how each item was verified, see [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (Chinese).
 
 <details>
-<summary>完整說明（待機、喚醒過濾、機型對照）</summary>
+<summary>Full description (standby, wake filtering, model mapping)</summary>
 
-在該工程樣機與各自記載的映像上，以下日常功能曾經實測：桌面、Wi-Fi、觸控板、鍵盤、喇叭、麥克風、電源鍵、上蓋休眠／喚醒；藍牙可開啟，未發布 R8 候選搜尋到附近裝置，但配對、使用及重連未驗證。
-觸控螢幕與觸控筆偵測得到，但還沒做實際點擊測試。每一項的驗證方式見 [docs/STATUS-KANO.md](docs/STATUS-KANO.md)。
+On that engineering sample and the respective recorded images, these daily functions have been tested: the desktop, Wi-Fi, touchpad, keyboard, speakers, microphone, power button and lid sleep/wake. Bluetooth can be turned on, and the unreleased R8 candidate discovered nearby devices; pairing, use and reconnection are unverified.
+the touchscreen and stylus are detected, but no real tap test has been done yet. For how each item was verified, see [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (Chinese).
 
-自動旋轉與光感測、鍵盤背光曲線及電池待機耗電仍待驗證。0023 相機的測試範圍與限制見 [KANO 驗收紀錄](docs/VERIFICATION-v0.3.3.md)。
-「充電中」圖示：v0.2 起映像帶 ACPI 充電器驅動（`ac.ko`，只讀 ACPI，不送 EC 指令），KANO 實機上接充電器時 Android 顯示充電中（2026-10-13）。
-待機：v0.1 闔上蓋子或關螢幕後幾十秒內會自己亮起（每次暗中喚醒都帶一個電源鍵的 `KEY_WAKEUP`）；v0.2 起映像帶
-`gbos_wakefilter.ko`，電源鍵沒有喚醒系統時就丟掉它。KANO 實機上闔蓋 300 秒期間暗中喚醒 10 次，螢幕都沒亮；螢幕關閉時按電源鍵會亮、開蓋會亮螢幕。
-**已知問題**：螢幕關著時按鍵盤可能叫不醒螢幕（喚醒那一下按鍵送到 Android 之前，模組已經把 `KEY_WAKEUP` 丟掉了）。這是較早映像的已知問題，v0.2.1 沒有修。10-29 選用 16658739＋實驗性 drain 的 KANO 已通過 keep-data 更新與限定範圍的資料保留比對，timeout 入睡約 33 分鐘沒有自行亮屏，之後鍵盤喚醒成功；該候選的 S0ix、電源鍵、闔蓋／開蓋、音訊與成功更新後退回未驗證，詳見 [驗收紀錄](docs/VERIFICATION-v0.3.0.md)。
+Auto-rotation, ambient light sensing, the keyboard backlight curve and battery standby drain still need testing. The 0023 test USB booted on KANO; [KANO 0023 verification](docs/VERIFICATION-v0.3.3.md) records the native 1924×1092 photo, all 1049 decoded frames of the roughly 35-second 1080p H.264 recording, nonzero stereo microphone capture, 45 seconds of s2idle, and a new photo after wake. It does not establish continuous physical-object motion or microphone intelligibility.
+"Charging" icon: since v0.2 the image includes the ACPI charger driver (`ac.ko`, reads ACPI only, sends no EC commands); on KANO hardware, Android shows charging when the charger is plugged in (2026-10-13).
+Standby: in v0.1, the screen lights up again by itself within tens of seconds after you close the lid or turn off the screen (every dark wake carries a power-button `KEY_WAKEUP`); since v0.2 the image includes
+`gbos_wakefilter.ko`, which drops that key event when the power button did not wake the system. On KANO hardware, with the lid closed for 300 seconds there were 10 dark wakes and the screen never lit up; with the screen off, pressing the power button turns it on, and opening the lid turns the screen on.
+**Known issue**: pressing the keyboard while the screen is off may not wake the screen (the module has already dropped the `KEY_WAKEUP` before the key press that woke the machine reaches Android). This is a known issue on the earlier image and is not fixed in v0.2.1. On October 29, KANO with opt-in 16658739 and experimental drain passed a keep-data update and retention comparisons within the recorded scope; it stayed asleep without screen self-wake for about 33 minutes after timeout, then woke from the keyboard. S0ix, the power button, lid sleep/wake, audio, and returning after a successful update remain unverified for this candidate; see [verification](docs/VERIFICATION-v0.3.0.md) (Chinese).
 
-**KANO 僅有一台工程樣機（`8086:46a6` Alder Lake-P K0）做過部分實機測試**：`profiles/kano` 的 12 個內顯 ID 裡，7 個對到零售 KANO SKU，5 個（`46a3`、`46b2`、`a721`、`a7ac`、`a7ad`）是平台候選（ADL-P/RPL-U 巨集成員），KANO 對照未確認，見 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。零售對照寫在 STATUS-KANO 與 COMPATIBILITY（Acer 零售型號與 coreboot 的 KANO 清單）。涵蓋 12 代 CP714-1WN 的 ADL-P/U 與 13 代 CP714-2WN／Zydron 的 RPL-U，含單通道變體；是 `adl_p_desc` 的子集（不用 `*`）以及 ADL／RPL SOF 韌體，但除 `46a6` 工程樣機外的量產 SKU 均尚未實機測試（各 SKU 狀態與待測項目見 [docs/STATUS-KANO.md](docs/STATUS-KANO.md)、[docs/FIRMWARE.md](docs/FIRMWARE.md)）。v0.2 起另有實驗性的 `profiles/generic-x86`，給 GPU 在 Googlebook 核心裡沒有驅動的
-x86-64 UEFI 電腦（例如 AMD；CPU 要 Intel 第 12 代或 AMD Zen 5 及更新，更舊的預期開不了機，見 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)「CPU 最低需求」）：用韌體的畫面輸出（GOP framebuffer）加 CPU 繪圖（SwiftShader），在 QEMU（`-cpu host`）開到設定精靈，沒有
-GPU 加速，尚未在任何實體 PC 上測試，見下面「其他 x86-64 電腦（實驗性）」。新機型的適配見 [docs/NEW-DEVICE.md](docs/NEW-DEVICE.md)。
-開起來的機器請用「回報你的機器」產生 `summary.md`，貼到 [`.gitlab/issue_templates/new-machine.md`](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/.gitlab/issue_templates/new-machine.md)
-或 [`.gitlab/issue_templates/bug.md`](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/.gitlab/issue_templates/bug.md)。
+**Hardware verification was done on only one KANO (`8086:46a6`, an Alder Lake-P K0 engineering sample)**: of the 12 iGPU IDs in `profiles/kano`, 7 map to retail KANO SKUs, and 5 (`46a3`, `46b2`, `a721`, `a7ac`, `a7ad`) are platform candidates (members of the ADL-P/RPL-U macros) whose KANO mapping is not confirmed; see [docs/COMPATIBILITY.en.md](docs/COMPATIBILITY.en.md). The retail mapping is in STATUS-KANO and COMPATIBILITY (Acer retail models and the coreboot KANO list). It covers ADL-P/U on the 12th-gen CP714-1WN and RPL-U on the 13th-gen CP714-2WN/Zydron, including single-channel variants; it is a subset of `adl_p_desc` (no `*`) plus the ADL/RPL SOF firmware, but apart from the `46a6` engineering sample, none of the production SKUs has been tested on hardware yet (for each SKU's status and what is left to test, see [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (Chinese) and [docs/FIRMWARE.md](docs/FIRMWARE.md) (Chinese)). Since v0.2 there is also an experimental `profiles/generic-x86`, for
+x86-64 UEFI computers whose GPU has no driver in the Googlebook kernel (for example AMD; the CPU must be Intel 12th gen or AMD Zen 5 and newer, and older ones are expected not to boot, see [docs/COMPATIBILITY.en.md](docs/COMPATIBILITY.en.md) "Minimum CPU"): it uses the firmware's display output (GOP framebuffer) plus CPU rendering (SwiftShader) and boots to the setup wizard in QEMU (`-cpu host`), with no
+GPU acceleration. It has not been tested on any physical PC yet; see "Other x86-64 computers (experimental)" below. For adapting a new model, see [docs/NEW-DEVICE.md](docs/NEW-DEVICE.md) (Chinese).
+If your machine boots, use "Report your machine" to generate `summary.md` and paste it into [`.gitlab/issue_templates/new-machine.md`](.gitlab/issue_templates/new-machine.md) (Chinese)
+or [`.gitlab/issue_templates/bug.md`](.gitlab/issue_templates/bug.md) (Chinese).
 
 </details>
 
-## 安裝步驟
+## Installation
 
-使用前請讀 [docs/SAFETY.md](docs/SAFETY.md)，特別是「資料安全取捨」：`/data` 沒有加密。遇到問題先看 [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)。
+Before use, read [docs/SAFETY.md](docs/SAFETY.md) (Chinese), especially "Data safety trade-offs": `/data` is not encrypted. If you run into problems, check [docs/TROUBLESHOOTING.en.md](docs/TROUBLESHOOTING.en.md) first.
 
-### 1. 換成 UEFI 韌體（一次）
+### 1. Switch to UEFI firmware (once)
 
-照 [docs/FIRMWARE.md](docs/FIRMWARE.md)：進入開發者模式後，先跑唯讀的 `install/kano-check.sh` 確認沒有已知的阻礙
-（`GO` 不代表保證刷得成功），再用 MrChromebox 的官方腳本換成 UEFI Full ROM（需要 SuzyQ 線解除寫入保護）。
-這一步有變磚風險，這個專案不代為刷寫，一切以官方文件為準。
+Follow [docs/FIRMWARE.md](docs/FIRMWARE.md) (Chinese): after entering developer mode, first run the read-only `install/kano-check.sh` to confirm there are no known blockers
+(`GO` does not guarantee that flashing will succeed), then use MrChromebox's official script to switch to the UEFI Full ROM (you need a SuzyQ cable to disable write protection).
+This step can brick the machine. This project does not flash for you; the official documentation is the authority on everything.
 
-### 2. 建置映像（在你的電腦上，約 10～30 分鐘，不含 7.7 GB 下載）
+### 2. Build the image (on your computer, about 10–30 minutes, not counting the 7.7 GB download)
 
-Google 的映像不能轉散布，所以每個人都要從官方 zip 自己建一次。腳本會自動下載、核對、建置。需要約 80 GB 磁碟空間。
+Google's image cannot be redistributed, so everyone has to build it once from the official zip. The script downloads, checks and builds automatically. You need about 80 GB of disk space.
 
-| 你的電腦 | 指令 |
+| Your computer | Command |
 |---|---|
-| **Linux**（x86-64） | `install/install.sh --work ~/gbos-work` |
-| **Windows**（WSL2，建議） | 在 WSL 的 Ubuntu 裡照 Linux 做（缺少的套件與安裝指令會印在畫面上）。沒有 KVM 時加 `--no-selftest`（映像不會經過 QEMU 自我測試）。要用 Docker Desktop 的話，也是在 WSL 裡執行 `install/docker-install.sh`（打開 Docker Desktop 的 WSL 整合）；這個腳本需要 bash，不要在 PowerShell 或 cmd 裡跑 |
-| **macOS**（Docker Desktop） | `install/docker-install.sh --work ~/gbos-work`（Docker 的磁碟上限要 80 GB 以上；Apple 晶片用 x86 模擬，比較慢） |
+| **Linux** (x86-64) | `install/install.sh --work ~/gbos-work` |
+| **Windows** (WSL2, recommended) | Follow the Linux steps inside Ubuntu on WSL (missing packages and the commands to install them are printed on screen). Without KVM, add `--no-selftest` (the image will not go through the QEMU self-test). To use Docker Desktop, also run `install/docker-install.sh` inside WSL (turn on Docker Desktop's WSL integration); this script needs bash, so do not run it in PowerShell or cmd |
+| **macOS** (Docker Desktop) | `install/docker-install.sh --work ~/gbos-work` (Docker's disk limit must be 80 GB or more; Apple silicon uses x86 emulation, which is slower) |
 
-`docker-install.sh` 的路徑（repo、`--work`、`--zip` 等）不能含 `:`；Linux 主機有 KVM 時，容器會帶上 `/dev/kvm` 的群組，照樣做 QEMU 自我測試。
+Paths given to `docker-install.sh` (the repo, `--work`, `--zip`, and so on) must not contain `:`. When a Linux host has KVM, the container gets the `/dev/kvm` group and still runs the QEMU self-test.
 
 <details>
-<summary><code>install.sh</code> 做了哪些事（點開）</summary>
+<summary>What <code>install.sh</code> does (click to expand)</summary>
 
-`install.sh` 不需要 root，依序：
+`install.sh` does not need root. In order, it does the following:
 
-1. 從 Google 下載官方 recovery zip，核對 SHA-256。預設是 lapis build `16452207`（`CL3B.260622.271.R1`）；也可選已釘選的 `16658739`（`CL3B.260622.276.R4`），見 [升級](docs/UPGRADE.md)。
-2. `base/build-base.sh` 重建基礎映像（中間產物，不能直接開機），換上軟體 KeyMint／Gatekeeper，並用**你自己新產生的 AVB 金鑰**
-   （`~/gbos-work/base/keys/vbmeta.pem`）重簽。otatools 與兩個 APEX 從 ci.android.com 的公開建置取得。
-3. `builder/fetch-inputs.sh` 從 linux-firmware、sof-bin 與 ChromiumOS board-overlays 取得 KANO 的韌體與音效設定。
-   KANO 的 ACPI 充電器驅動 `ac.ko` 由 `builder/kmod/build-ac.sh` 從固定版本的核心原始碼與工具鏈建置（另外下載約 2.5 GB，建完會刪掉約 9 GB 的暫存），
-   同一棵核心樹接著建 `gbos_wakefilter.ko`（`builder/kmod/build-gbos_wakefilter.sh`）。
-4. `builder/build.sh` 產生 KANO 映像，接著在 QEMU 裡開機自我測試（Android 開機檢查、從映像自己的 ESP 開機的整條開機鏈）。
-   KANO 的 QEMU 沒有 GPU，完整 framework 開機與 system_server 不反覆重啟兩項記為 `NOT_RUN`，不阻擋映像完成；
-   `image.log`、`build-info.txt` 與建置摘要都會記下原因。其餘檢查及所有分割區的 APK/APEX alignment gate 仍必須通過。
-   這不能代替實機的完整 Android 開機驗收；有 GOP 顯示裝置的 QEMU 設定仍強制執行這兩項。見 [建置流程](docs/HOW-IT-WORKS.md#建置流程)。
-   `docker-install.sh` 在沒有 KVM 的主機上（例如 macOS）、或加了 `--no-selftest` 時會略過這一步，並在映像旁留下 `.not-self-tested`
-   標記。**這樣的映像沒有經過 QEMU 開機驗證**，只做了建置時的檢查。
+1. Downloads the official recovery zip from Google and checks its SHA-256. The default lapis build is `16452207` (`CL3B.260622.271.R1`); the separately pinned `16658739` (`CL3B.260622.276.R4`) is also selectable (see [upgrade](docs/UPGRADE.md)).
+2. `base/build-base.sh` rebuilds the base image (an intermediate artifact that cannot boot directly), swaps in software KeyMint/Gatekeeper, and re-signs it with **your own newly generated AVB key**
+   (`~/gbos-work/base/keys/vbmeta.pem`). otatools and two APEXes come from public builds on ci.android.com.
+3. `builder/fetch-inputs.sh` fetches the KANO firmware and audio configuration from linux-firmware, sof-bin and ChromiumOS board-overlays.
+   The KANO ACPI charger driver `ac.ko` is built by `builder/kmod/build-ac.sh` from pinned kernel source and a pinned toolchain (an extra download of about 2.5 GB; about 9 GB of temporary files is deleted after the build),
+   and the same kernel tree then builds `gbos_wakefilter.ko` (`builder/kmod/build-gbos_wakefilter.sh`).
+4. `builder/build.sh` produces the KANO image, then boots it in QEMU as a self-test (an Android boot check, and the whole boot chain starting from the image's own ESP).
+   KANO's QEMU has no GPU, so framework boot completion and system_server restart stability are `NOT_RUN` and do not block image completion.
+   The reason appears in `image.log`, `build-info.txt`, and the build summary. Every other check and the partition-wide APK/APEX alignment gate remain mandatory.
+   This does not accept a full Android boot on hardware. QEMU configurations with a GOP display still require both framework checks.
+   `docker-install.sh` skips this step on hosts without KVM (for example macOS), or when `--no-selftest` is given, and leaves a `.not-self-tested`
+   marker next to the image. **Such an image has not been boot-verified in QEMU**; it has only had the build-time checks.
 
-在一台 12 執行緒、NVMe 的 Linux 主機上約 10 分鐘（base 2.5 分鐘、映像與兩個 QEMU 測試 7.5 分鐘）。
+On a 12-thread Linux host with NVMe this takes about 10 minutes (base 2.5 minutes, the image and the two QEMU tests 7.5 minutes).
 
 </details>
 
-### 3. 寫入隨身碟並開機
+### 3. Write the USB stick and boot
 
-成品是 `~/gbos-work/build/image/googlebook-kano.img`，旁邊的 `.sha256` 是它的核對碼。**寫入會清掉整支隨身碟。**
+The output is `~/gbos-work/build/image/googlebook-kano.img`; the `.sha256` next to it is its checksum. **Writing erases the whole USB stick.**
 
-- **Linux**：`sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/by-id/usb-<你的隨身碟>`
-  （只接受 USB 整顆碟，拒絕系統碟與使用中的碟，要你輸入碟的序號確認，寫完會整段回讀比對，再把備份 GPT 移到隨身碟尾端並核對）。
-  需要先裝 `sgdisk`（`gdisk` 套件），沒有的話什麼都不寫就停止。映像旁有 `.not-self-tested` 時，還要多輸入 `untested` 才會寫。
-  預設也會把隨身碟剩下的空間給 /data（`userdata` 分割區）：映像本身的 userdata 只有約 4.3 GB，不擴大的話大隨身碟大多用不到，Play 也可能因空間不足拒絕安裝 App。只改 userdata 那一筆（移到最後一個分割區之後，GUID、類型、名稱與屬性不變），開頭 16 MiB 寫零，第一次開機由 Android 以新大小格式化 /data。加 `--no-grow` 則照舊寫映像原本的大小。這項只在磁碟映像檔與 loop 裝置上測過（`tests/install/`），還沒在真的隨身碟上、也沒開機驗證擴大後的映像。
-  Etcher 與 Rufus（下面）原樣寫入，用它們寫的隨身碟 /data 仍約 4.3 GB。
-- **macOS、Windows**：用 [balenaEtcher](https://etcher.balena.io/)（Mac／Windows／Linux）或 [Rufus](https://rufus.ie/)
-  （Windows，選「DD 映像」模式）。WSL 建出來的檔案在 Windows 的 `\\wsl$\Ubuntu\home\<你>\gbos-work\build\image\`。
-  寫入前先核對：Windows `certutil -hashfile googlebook-kano.img SHA256`，macOS `shasum -a 256 googlebook-kano.img`，
-  結果要和 `.sha256` 檔的內容相同。
+- **Linux**: `sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/by-id/usb-<your-stick>`
+  (it accepts only a whole USB disk, refuses the system disk and disks in use, asks you to type the disk's serial number to confirm, reads back the whole write and compares it, then moves the backup GPT to the end of the stick and checks it).
+  You need `sgdisk` first (the `gdisk` package); without it, the script stops without writing anything. If there is a `.not-self-tested` marker next to the image, you also have to type `untested` before it writes.
+  By default it also gives /data (the `userdata` partition) the rest of the stick: the image's own userdata is only about 4.3 GB, so without this most of a large stick goes unused and Play can refuse to install apps. Only the userdata entry changes (moved past the last partition, same GUID, type, name and attributes); its first 16 MiB are zeroed and Android formats /data at the new size on the first boot. `--no-grow` writes the image's own size as before. This was tested on disk-image files and a loop device (`tests/install/`), not yet on a real stick or a booted grown image.
+  Etcher and Rufus (below) write the image as-is, so /data stays about 4.3 GB on sticks written with them.
+- **macOS, Windows**: use [balenaEtcher](https://etcher.balena.io/) (Mac/Windows/Linux) or [Rufus](https://rufus.ie/)
+  (Windows, choose "DD Image" mode). In Windows, files built in WSL are in `\\wsl$\Ubuntu\home\<you>\gbos-work\build\image\`.
+  Check the file before writing: on Windows `certutil -hashfile googlebook-kano.img SHA256`, on macOS `shasum -a 256 googlebook-kano.img`;
+  the result must be the same as the content of the `.sha256` file.
 
-插到 KANO 開機，預設選項是 **Googlebook KANO quiet**。慢速隨身碟首次開機要幾分鐘，也可能跳出「沒有回應」的對話框（選「等待」）。
-這個檔沒有維護系統，不能拿來裝內建碟。要裝到內建 NVMe，做下面第 4 步。
+Plug the stick into the KANO and boot; the default entry is **Googlebook KANO quiet**. On a slow USB stick the first boot takes a few minutes, and a "not responding" dialog may appear (choose "Wait").
+This file has no maintenance system and cannot be used to install to the internal disk. To install to the internal NVMe, do step 4 below.
 
-之後的新版本用 `install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-<你的隨身碟>` 更新，`/data` 保留，舊版本留在開機選單上（「(previous version)」）。**保留 `~/gbos-work/keys/`**：AVB 金鑰旁的 `apex-keys/` 目錄是簽章身分的一部分；請和 AVB 金鑰放在一起、一起備份，每次更新都用同一對建置。若 `GBOS_AVB_KEY` 指到暫存目錄裡的複本，預設 keyset 目錄會跟著變、每次建置都會產生全新的 APEX keyset；請把 `GBOS_APEX_KEYS_DIR` 指到固定的持久目錄。`out/build-info.txt` 記下兩個 APEX 指紋（payload 公鑰 SPKI 與 container 憑證的 SHA-256），更新前後比對、必須相同。見 [docs/UPGRADE.md](docs/UPGRADE.md)。在建置用的電腦上跑 `install/check-updates.py`（或加 `--json`）就知道有沒有新版本：唯讀，只讀兩份小的公開 JSON（Google 的 recovery 索引 `production_recovery.json`，看有沒有比選定的 `GBOS_LAPIS_BUILD`（預設 16452207）更新的 `lapis-user` build；這個專案的 GitLab releases 列表，看有沒有比這份 checkout 的 `docs/RELEASE-NOTES.md` 更新的 `vX.Y.Z` tag），10 秒逾時、普通 User-Agent、不帶 cookie 或 token，絕不下載映像。Google 有新 build 要等這個專案加上 `base/builds/` 的釘選才能建置。網路不通時印 `could not check`，結束碼仍是 0。`update.sh`（建置前）與 `install.sh` 的最後摘要只在有新版本時印一行 `NOTE (...)`；`--no-update-check` 或 `GBOS_NO_UPDATE_CHECK=1` 關閉，設了 `CI` 時不印。見 UPGRADE.md「怎麼知道有新版本」。
+Update to later versions with `install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-<your-stick>`; `/data` is kept, and the old version stays in the boot menu ("(previous version)"). **Keep `~/gbos-work/keys/`**: the `apex-keys/` directory next to the AVB key is part of your signing identity; keep it together with the AVB key, back both up, and build every update image with the same pair. If `GBOS_AVB_KEY` points to a copy in a temporary folder, the default keyset directory moves with it and a fresh APEX keyset is generated on every build; point `GBOS_APEX_KEYS_DIR` at a persistent directory instead. `out/build-info.txt` records the two APEX fingerprints (payload public-key SPKI and container certificate SHA-256); compare them across builds — they must stay the same. See [docs/UPGRADE.md](docs/UPGRADE.md) (Chinese).
 
-### 4. 裝到 KANO 的內建碟（安裝碟）
+To find out whether a new version exists, run `install/check-updates.py` (or `--json`) on the build computer. It is read-only: it reads two small public JSON documents (Google's recovery index `production_recovery.json`, for a `lapis-user` build newer than the selected `GBOS_LAPIS_BUILD` (default 16452207), and this project's GitLab releases list, for a `vX.Y.Z` tag newer than this checkout's `docs/RELEASE-NOTES.md`), with a 10 s timeout, a plain User-Agent and no cookies or token, and never downloads an image. A newer Google build needs new pins in `base/builds/` before it can be built. On a network error it prints `could not check` and exits 0. `update.sh` (before building) and the final summary of `install.sh` print one `NOTE (...)` line only when something is newer; `--no-update-check` or `GBOS_NO_UPDATE_CHECK=1` turns it off, and it is silent when `CI` is set.
 
-`install/make-installer-stick.sh` 把你建好的 Googlebook 映像做成**一個**安裝碟檔（旁邊寫 `.sha256`），開機後選「Install Googlebook to the internal disk」就能裝到內建 NVMe。
+### 4. Install to the KANO internal disk (installer stick)
+
+`install/make-installer-stick.sh` turns the Googlebook image you built into **one** installer stick file (with a `.sha256` next to it). Boot from it and choose "Install Googlebook to the internal disk" to install to the internal NVMe.
 
 <details>
-<summary>安裝碟檔裡有什麼、要多大的隨身碟（點開）</summary>
+<summary>What is in the installer stick file, and how big a USB stick you need (click to expand)</summary>
 
-`install/make-installer-stick.sh` 把你建好的 Googlebook 映像做成**一個**安裝碟檔，旁邊寫 `.sha256`。它只寫這個檔，不開區塊裝置，也不需要 root。檔案裡已經有：
+`install/make-installer-stick.sh` turns the Googlebook image you built into **one** installer stick file and writes a `.sha256` next to it. It writes only this file, opens no block device, and does not need root. The file already contains:
 
-- Googlebook，複製到它最後一個分割區為止（映像尾端多出來的磁區不複製）。
-- 512 MiB 的 `XBOOTLDR`：`vmlinuz-linux`、`initramfs-linux.img`，以及四個開機選項（Install Googlebook to the internal disk、Update Googlebook on the internal disk (keep data)、Googlebook (internal disk)、Googlebook (internal disk) serial-debug）。沒有普通 Maintenance 殼層。讀序號時會載入 NVMe 驅動，碟看得到；內建碟只會在選了安裝項、並輸入序號之後才被清掉，確認前不寫入、不掛載、也不丟棄。
-- 7936 MiB（8321499136 bytes）的 `kano-maint`（ext4，裡面的檔案擁有者記成 uid 0）：`gbos-install` 與它的服務、`gbos-update.py`、安裝程式自己會核對的 pristine 資料、`module-blacklist.txt`、`builtin-initcalls.txt`。
+- Googlebook, copied up to its last partition (the extra sectors at the end of the image are not copied).
+- A 512 MiB `XBOOTLDR`: `vmlinuz-linux`, `initramfs-linux.img`, and four boot entries (Install Googlebook to the internal disk, Update Googlebook on the internal disk (keep data), Googlebook (internal disk), Googlebook (internal disk) serial-debug). There is no plain Maintenance shell. The NVMe driver is loaded to read the serial number, so the disk is visible; the internal disk is erased only after you choose the install entry and type the serial number. Before you confirm, nothing is written, mounted or discarded.
+- A 7936 MiB (8321499136 bytes) `kano-maint` (ext4, with the owner of its files recorded as uid 0): `gbos-install` and its service, `gbos-update.py`, the pristine data that the installer checks itself, `module-blacklist.txt`, `builtin-initcalls.txt`.
 
-成功時印 `minimum_stick_sectors`。預設做出的檔案就是這個磁區數（512 bytes 一區），可以稀疏存放。Googlebook 複製到 LBA 37244880 的代表映像是 54546417 磁區、27927765504 bytes。報 28.0 GB 的隨身碟是 28000000000 bytes（28×10^9），裝得下這份檔。`write-usb.sh` 拒絕比映像檔還小的碟。別的映像用它自己印出的 `minimum_stick_sectors`。稀疏存放不會少掉這個容量。
+On success it prints `minimum_stick_sectors`. By default the file it produces has exactly this number of sectors (512 bytes per sector), and it can be stored sparse. The reference image, with Googlebook copied up to LBA 37244880, is 54546417 sectors, 27927765504 bytes. A stick reported as 28.0 GB is 28000000000 bytes (28×10^9), which is enough for this file. `write-usb.sh` refuses a disk that is smaller than the image file. For another image, use the `minimum_stick_sectors` printed for it. Sparse storage does not reduce the capacity needed.
 
 </details>
 
-這一步要在 Linux x86_64 上做。`assemble` 用 `unshare -U -r -m -p --fork` 與 chroot 做 initramfs，一般使用者命名空間必須允許。macOS 與 `docker-install.sh` 可以建上面的 Googlebook 映像，做不了維護系統這一步。`fetch` 拒絕還沒有的快取目錄。`assemble` 的 `--out` 還不能存在。`make-pristine.py` 的輸出目錄還不能存在。`pack` 不是這段的輸入。順序與磁區下限的細節見 [install/stick/README.md](install/stick/README.md)。
+This step must be done on Linux x86_64. `assemble` uses `unshare -U -r -m -p --fork` and chroot to build the initramfs, so unprivileged user namespaces must be allowed. macOS and `docker-install.sh` can build the Googlebook image above, but they cannot do this maintenance system step. `fetch` refuses a cache directory that does not exist yet. The `--out` of `assemble` must not exist yet. The output directory of `make-pristine.py` must not exist yet. `pack` is not an input to this section. For the order and the details of the minimum sector count, see [install/stick/README.md](install/stick/README.md) (Chinese).
 
 ```sh
 mkdir -p "$HOME/gbos-maint/cache"
@@ -176,171 +179,171 @@ install/make-installer-stick.sh \
   --xbootldr "$HOME/gbos-maint/maint/xbootldr" \
   --root "$HOME/gbos-maint/maint/root" \
   --pristine "$HOME/gbos-maint/pristine"
-sudo install/write-usb.sh "$HOME/gbos-maint/stick.img" /dev/disk/by-id/usb-<你的隨身碟>
+sudo install/write-usb.sh "$HOME/gbos-maint/stick.img" /dev/disk/by-id/usb-<your-stick>
 ```
 
-`pristine` 必須來自**同一個** Googlebook 映像。寫入仍是 `write-usb.sh`（只接受 USB 整顆碟、要輸入序號、寫完回讀，再把備份 GPT 移到碟尾）。不要加 `--keep-data`：`install/gbos-update.py` 拒絕磁碟上有發行版沒有的分割區，多出來的就是 XBOOTLDR 與 kano-maint。
+`pristine` must come from the **same** Googlebook image. Writing is still done with `write-usb.sh` (only whole USB disks, you type the serial number, the write is read back, then the backup GPT is moved to the end of the disk). Do not add `--keep-data`: `install/gbos-update.py` refuses a disk that has partitions the release does not have, and the extra ones here are XBOOTLDR and kano-maint.
 
-開機後選 **Install Googlebook to the internal disk**。維護系統已經在 `kano-maint` 上，不必再跑 `setup-stick.sh`。這會清掉內建碟上的一切。還沒有在真的 KANO 上做過這次全新安裝；Linux 測試主機的 QEMU 是直接開這個檔，沒有另注入維護系統，見 [docs/INSTALL-INTERNAL.md](docs/INSTALL-INTERNAL.md)。
+After booting, choose **Install Googlebook to the internal disk**. The maintenance system is already on `kano-maint`, so you do not need to run `setup-stick.sh`. This erases everything on the internal disk. A keep-data rehearsal against the internal SSD passed, but the actual 0023 internal installation is still pending. The October 29 keep-data update described above is older KANO evidence and must not be treated as a 0023 install. On the Linux test host, QEMU boots this file directly, without injecting a separate maintenance system; see [docs/INSTALL-INTERNAL.md](docs/INSTALL-INTERNAL.md) (Chinese).
 
-使用前請讀 [docs/SAFETY.md](docs/SAFETY.md)，特別是「資料安全取捨」：`/data` 沒有加密。
+Before use, read [docs/SAFETY.md](docs/SAFETY.md) (Chinese), especially "Data safety trade-offs": `/data` is not encrypted.
 
-## 其他 x86-64 電腦（實驗性，v0.2）
+## Other x86-64 computers (experimental, v0.2)
 
-給 Googlebook 核心沒有 GPU 驅動的 x86-64 UEFI 電腦（例如 AMD），以及想先試試看的人。CPU 要 Intel 第 12 代或 AMD Zen 5 及更新；更舊的 CPU（Intel 第 11 代及更早、AMD Zen 4 及更早）缺少 Googlebook 直接使用的指令，預期開不了機（見 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)「CPU 最低需求」）。**只在 QEMU（`-cpu host`）開到設定精靈驗證過，
-還沒在任何實體 PC 上開過**；畫面靠韌體的 framebuffer、繪圖靠 CPU（沒有 GPU 加速），會慢，解析度由韌體決定。
+For x86-64 UEFI computers whose GPU has no driver in the Googlebook kernel (for example AMD), and for people who want to try it out first. For the generic profile, the CPU must be Intel 12th gen or AMD Zen 5 and newer; older CPUs (Intel 11th gen and earlier, AMD Zen 4 and earlier) lack instructions that Googlebook uses directly and are expected not to boot (see [docs/COMPATIBILITY.en.md](docs/COMPATIBILITY.en.md) "Minimum CPU"). The separate ROG Ally profile uses an experimental compatibility patch for its Zen 4 CPU; it has not passed hardware acceptance. **The generic profile has only been verified by booting to the setup wizard in QEMU (`-cpu host`),
+and has not been booted on any physical PC yet**; the display relies on the firmware framebuffer and rendering is done on the CPU (no GPU acceleration), so it is slow, and the resolution is set by the firmware.
 
-1. **先看相容性（唯讀）**：在目標電腦上開任何 Linux 隨身碟（例如 Ubuntu 的 Live USB），執行
-   `install/gbos-probe.sh --out gbos-probe`。它只讀 `/sys` 與 `/proc`，不載入模組、不碰磁碟、不讀序號，結果在
-   `gbos-probe/report.txt`：哪些裝置 Googlebook 有驅動（Wi-Fi、音效、觸控板、儲存裝置…），哪些沒有。
-2. **建置**（Linux 或 WSL2）：`GBOS_PROFILE=profiles/generic-x86 install/install.sh --work ~/gbos-generic`。
-   會多下載 Cuttlefish 公開建置裡的 SwiftShader（釘選 SHA-256），並從釘選的核心樹建 `gbos_efifb.ko`。
-   成品是 `~/gbos-generic/build/image/googlebook-generic-x86.img`。`docker-install.sh` 目前只建 KANO。
-3. **寫入與開機**：和上面第 3 步一樣寫入隨身碟。目標電腦要能從 USB 開 UEFI 開機、**關閉 Secure Boot**（映像沒有 Secure Boot 簽章）。
-   - **Windows / BitLocker 必做前置步驟（進 BIOS 改 Secure Boot 之前）**：如果目標電腦有裝 Windows，進 BIOS 動 Secure Boot 之前，先在管理員 PowerShell 執行 `manage-bde -status` 檢查每個磁碟區。只要有任何磁碟區啟用了 BitLocker，**必須先把每個加密磁碟區的 48 位數 BitLocker 復原金鑰（Recovery Key）備份到另一台裝置**（到 <https://aka.ms/myrecoverykey> 或對 `manage-bde -status` 列出的每個加密磁碟區執行 `manage-bde -protectors -get <磁碟區>`，例如 `C:`、`D:`，並抄寫／拍照到手機）。切換 Secure Boot 可能會改變開機量測與 BitLocker 所綁定的 TPM PCR（例如 PCR 7，或依平台設定綁定的 PCR 0、2、4、11），下次開回 Windows 時**可能會要求輸入 48 位數復原金鑰**。`Suspend-BitLocker -MountPoint "C:" -RebootCount 1` 只是備份好復原金鑰之後的選用便利指令（暫停期間磁碟上的金鑰未受 TPM 保護，且重開機次數用完後仍會檢查 TPM PCR；回到 Windows 後請用 `manage-bde -status`／`Resume-BitLocker` 確認保護已恢復），**絕對不能代替備份 48 位數復原金鑰**。
-   - 預設選項是 **Googlebook generic x86 quiet**。
+1. **Check compatibility first (read-only)**: on the target computer, boot any Linux USB stick (for example an Ubuntu Live USB) and run
+   `install/gbos-probe.sh --out gbos-probe`. It only reads `/sys` and `/proc`, loads no modules, does not touch disks and does not read serial numbers. The result is in
+   `gbos-probe/report.txt`: which devices Googlebook has drivers for (Wi-Fi, audio, touchpad, storage…) and which it does not.
+2. **Build** (Linux or WSL2): `GBOS_PROFILE=profiles/generic-x86 install/install.sh --work ~/gbos-generic`.
+   This also downloads SwiftShader from a public Cuttlefish build (pinned SHA-256) and builds `gbos_efifb.ko` from the pinned kernel tree.
+   The output is `~/gbos-generic/build/image/googlebook-generic-x86.img`. `docker-install.sh` currently builds only KANO.
+3. **Write and boot**: write the USB stick the same way as in step 3 above. The target computer must be able to UEFI-boot from USB, and **Secure Boot must be turned off** (the image has no Secure Boot signature).
+   - **Windows / BitLocker: required step before you change Secure Boot in the BIOS**: if the target computer has Windows installed, then before you touch Secure Boot in the BIOS, first run `manage-bde -status` in an administrator PowerShell to check every volume. If BitLocker is turned on for any volume, **you must first back up the 48-digit BitLocker Recovery Key of every encrypted volume to another device** (at <https://aka.ms/myrecoverykey>, or by running `manage-bde -protectors -get <磁碟區>` (the volume, for example `C:` or `D:`) for each encrypted volume that `manage-bde -status` lists, and writing the key down or taking a photo of it with your phone). Switching Secure Boot can change the boot measurements and the TPM PCRs that BitLocker is bound to (for example PCR 7, or PCR 0, 2, 4, 11 depending on the platform settings), so the next time you boot back into Windows **it may ask for the 48-digit recovery key**. `Suspend-BitLocker -MountPoint "C:" -RebootCount 1` is only an optional convenience command for after you have backed up the recovery key (while BitLocker is suspended, the key on the disk is not protected by the TPM, and the TPM PCRs are still checked once the reboot count is used up; after you are back in Windows, use `manage-bde -status`/`Resume-BitLocker` to confirm that protection is back on), and **it can never replace backing up the 48-digit recovery key**.
+   - The default entry is **Googlebook generic x86 quiet**.
 
-韌體、TPM、EC 的路徑和 KANO 一樣封鎖（同一份 `_safety.toml`），內建 NVMe 在開機時就被藏起來（`initcall_blacklist=nvme_init`）。
-**內建碟是 eMMC 的電腦目前沒有藏起來**，Android 可能把它顯示成外接儲存，不要對它做格式化或「用作內部儲存空間」。
-Wi-Fi、音效這類需要機型韌體的功能，generic 映像
-都沒有帶，多半不能用；能用的範圍以 probe 的報告為準。要做成正式支援的機型，見 [docs/NEW-DEVICE.md](docs/NEW-DEVICE.md)。
+Firmware, TPM and EC paths are blocked the same way as on KANO (the same `_safety.toml`), and the internal NVMe is hidden at boot (`initcall_blacklist=nvme_init`).
+**On computers whose internal disk is eMMC, that disk is not hidden yet**. Android may show it as external storage; do not format it, and do not choose "Use as internal storage" for it.
+Features that need model-specific firmware, such as Wi-Fi and audio, are not included in the generic image
+at all, so they mostly will not work; the probe report decides what works. To turn it into an officially supported model, see [docs/NEW-DEVICE.md](docs/NEW-DEVICE.md) (Chinese).
 
-另有針對 **AMD Ryzen AI 9 HX 370 / Radeon 890M** 的實驗性 `profiles/amd-hx370`（需搭配自建的 Track 2 GKI 核心與 `tools/mesa/build-radv.sh` 建出的 RADV。設定裡有 `[gralloc]` 時還需要 `GBOS_MINIGBM`，也就是 git repo 裡 `tools/minigbm/build-libminigbm-gralloc.sh` 建出的 `libminigbm_gralloc.so`，sha256 必須與 profile 一致。發佈包只帶 `tools/minigbm/NOTICES.txt`，沒有那支建置腳本。目前只在 QEMU 驗證過，尚未在實機開機）：建置時直接固定兩個開機選單項目，**不做開機期間動態切換**：
-- **預設 `"Googlebook AMD HX370 safe"`**（`lapis-quiet.conf`）：**不載入 `amdgpu`**（列入 `module_blacklist` 且不執行 `modprobe amdgpu`），走與 `generic-x86` 相同的已知可用路徑（UEFI GOP framebuffer + `gbos_efifb` + SwiftShader `pastel`），已在 QEMU 開到設定精靈驗證。
-- **實驗 `"Googlebook AMD HX370 native amdgpu (experimental)"`**（`lapis-debug.conf`）：在 `early-boot` 載入一次 `amdgpu`、絕不啟動 `gbos_efifb`，設定 `ro.hardware.vulkan=radeon` 並依 sysfs `DRIVER=amdgpu` 指定 HWC 的 DRM 裝置。safe 與 native 兩個選項載入同一顆 `/vendor/lib64/libminigbm_gralloc.so`（`tools/minigbm` 重建，含 `backend_amdgpu` 與 `backend_vkms`）。**誠實揭露**：此選項尚未在實機測試；若選此項出現黑畫面，請重開機選預設的 `"Googlebook AMD HX370 safe"`。
+There is also an experimental `profiles/amd-hx370` for the **AMD Ryzen AI 9 HX 370 / Radeon 890M** (it needs a self-built Track 2 GKI kernel and RADV built by `tools/mesa/build-radv.sh`. When the profile has a `[gralloc]` table it also needs `GBOS_MINIGBM`, the `libminigbm_gralloc.so` built by `tools/minigbm/build-libminigbm-gralloc.sh` in the git repo, and the sha256 must match the profile. The release package carries only `tools/minigbm/NOTICES.txt`, not that build script. So far it has only been verified in QEMU and has not been booted on hardware). Two boot menu entries are fixed at build time, and **there is no dynamic switching during boot**:
+- **Default `"Googlebook AMD HX370 safe"`** (`lapis-quiet.conf`): **does not load `amdgpu`** (it is in `module_blacklist`, and `modprobe amdgpu` is not run), and takes the same known-working path as `generic-x86` (UEFI GOP framebuffer + `gbos_efifb` + SwiftShader `pastel`). Verified by booting to the setup wizard in QEMU.
+- **Experimental `"Googlebook AMD HX370 native amdgpu (experimental)"`** (`lapis-debug.conf`): loads `amdgpu` once in `early-boot`, never starts `gbos_efifb`, sets `ro.hardware.vulkan=radeon`, and picks the DRM device for HWC from sysfs `DRIVER=amdgpu`. The safe and native entries load the same `/vendor/lib64/libminigbm_gralloc.so` (rebuilt by `tools/minigbm`, with `backend_amdgpu` and `backend_vkms`). **Honest disclosure**: this entry has not been tested on hardware yet. If you get a black screen with this entry, reboot and choose the default `"Googlebook AMD HX370 safe"`.
 
-## 回報你的機器
+## Report your machine
 
-在建置用的 Linux、WSL 或 macOS（bash 3.2 以上，另外要有 python3）上跑。Googlebook 已經開機，`adb devices` 看得到；無線除錯加 `--serial 位址:埠`。
-它只對裝置下固定的唯讀指令：`getprop`、`dumpsys`（input、display、audio、power、battery、wifi、bluetooth_manager）、`ls /dev/dri`、`ls /sys/class/bluetooth`、
-指定的 `/proc` 與 `/sys` 檔（含 DMI，以及最多四張 DRM 卡的 vendor、device、uevent）、過濾過標籤的 `logcat -d -b crash,main`、`uname -a`。沒有 `adb root`，不安裝、不改設定、不推檔案。
-其他指令會被拒絕。
+Run it on the Linux, WSL or macOS machine you build on (bash 3.2 or later, plus python3). Googlebook must already be booted and show up in `adb devices`; for wireless debugging, add `--serial 位址:埠` (address:port).
+It sends only fixed read-only commands to the device: `getprop`, `dumpsys` (input, display, audio, power, battery, wifi, bluetooth_manager), `ls /dev/dri`, `ls /sys/class/bluetooth`,
+specific `/proc` and `/sys` files (including DMI, and the vendor, device and uevent of up to four DRM cards), `logcat -d -b crash,main` with filtered tags, and `uname -a`. There is no `adb root`; it installs nothing, changes no settings and pushes no files.
+Any other command is refused.
 
 ```sh
 install/gbos-report.sh --out gbos-report
-# 已經有 live Linux 上 install/gbos-probe.sh 的目錄時，兩份一起（仍會連 adb）：
+# If you already have a directory from install/gbos-probe.sh on live Linux, combine both (this still connects to adb):
 install/gbos-report.sh --adb --probe gbos-probe --out gbos-report
-# 只看 live Linux 的探測、不要連 Googlebook：
+# Only the live Linux probe, without connecting to Googlebook:
 install/gbos-report.sh --probe gbos-probe --out gbos-report
 ```
 
-`gbos-report-<日期>.txt` 與 `summary.md` 沒有自由文字。值只會是整數、固定格式的十六進位識別碼（PCI 或 USB 的 `xxxx:xxxx`）、列舉（已知驅動，否則 `other` 並保留那個 PCI 或 USB id；已知廠商，否則 `other`；CPU 廠商 GenuineIntel／AuthenticAMD／other；介面只報 `wlan0`–`wlan9`、`eth0`–`eth9`、`hci0`–`hci99`（沒有前導零），DRM 節點只報 `card0`–`card99` 或 `renderD0`–`renderD999`（沒有前導零）；狀態 on／off／connected／disconnected／unknown），以及這個專案自己的版本字串（profile id 與狀態、我們發出的 lapis 建置編號、只有與映像釘選的核心版本字串完全相同才原樣印出。設 `GBOS_DEV_KERNEL_DIR=<核心樹>`，且執行中核心的 release 等於該樹的 `include/config/kernel.release` 時，寫 `dev-kernel`（開發核心不印 release）；該樹的 `.config` 是一般檔時，再依它是否等於釘選 GKI 設定（sha256）寫 `config pass`／`config fail`。其他讀得到的 release 寫 `other`）。機型名稱、BIOS／EC 版本、CPU 型號名稱、音效卡名稱、裝置名稱、SSID、序號、這份清單以外的介面名稱都不進報告。請在 issue 裡自己填機型、BIOS 版本，以及其他你想補充的描述。缺值或檢查不過寫成「未知」。建置編號先看 `ro.build.display.id`，缺值或檢查失敗才看 `ro.build.id`；核心先看 `uname`，沒有 release 才看 `/proc/version`；PCI id 先看 uevent 的 `PCI_ID`，缺值或檢查失敗才看 sysfs 的 vendor 與 device。Wi-Fi／藍牙狀態讀不到時，已讀到的驅動和 PCI 或 USB id 仍寫出來，不因此當成已連線或已開啟。這三處的候選都失敗就是「未知」，不會改拿產品名稱或自由文字。dumpsys 與 logcat 的原文不在報告裡。這個腳本不附原始 log；若真的需要，請直接向使用者索取。辨識到硬體不代表聲音、觸控、Wi-Fi 或休眠已經驗證過。
+`gbos-report-<日期>.txt` (`<日期>` is the date) and `summary.md` contain no free text. Values can only be integers, fixed-format hexadecimal identifiers (PCI or USB `xxxx:xxxx`), enumerations (a known driver, otherwise `other` with that PCI or USB id kept; a known vendor, otherwise `other`; CPU vendor GenuineIntel/AuthenticAMD/other; interfaces are reported only as `wlan0`–`wlan9`, `eth0`–`eth9`, `hci0`–`hci99` (no leading zeros), and DRM nodes only as `card0`–`card99` or `renderD0`–`renderD999` (no leading zeros); states on/off/connected/disconnected/unknown), and this project's own version strings (the profile id and its status, the lapis build numbers we ship, and the kernel version string, which is printed as is only when it is exactly the same as the one pinned for the image. When `GBOS_DEV_KERNEL_DIR=<核心樹>` (a kernel tree) is set and the running kernel's release equals that tree's `include/config/kernel.release`, it writes `dev-kernel` (the release of a development kernel is not printed); when that tree's `.config` is a regular file, it also writes `config pass`/`config fail`, depending on whether that file equals the pinned GKI config (sha256). Any other release that can be read is written as `other`). Model names, BIOS/EC versions, CPU model names, sound card names, device names, SSIDs, serial numbers, and interface names outside this list do not go into the report. In the issue, fill in the model, the BIOS version, and any other description you want to add yourself. A missing value, or one that fails its check, is written as "unknown". For the build number, `ro.build.display.id` is read first, and `ro.build.id` only when that is missing or fails its check; for the kernel, `uname` first, and `/proc/version` only when there is no release; for PCI ids, `PCI_ID` in uevent first, and the sysfs vendor and device only when that is missing or fails its check. When the Wi-Fi/Bluetooth state cannot be read, the driver and PCI or USB id that were read are still written, and they are not taken to mean connected or on. If all candidates in these three places fail, the result is "unknown"; product names or free text are never used instead. The raw dumpsys and logcat output is not in the report. This script does not attach raw logs; if they are really needed, ask the user for them directly. Recognizing the hardware does not mean that sound, touch, Wi-Fi or sleep has been verified.
 
-「已綁定」只在已知的真實 GPU 驅動（i915、xe、amdgpu、nouveau 等）綁上、而且該卡有讀到時才會出現。「沒有原生 GPU 驅動」只在每一張 DRM 卡都讀到、而且沒有一張是那些驅動時才會出現。DRM 清單是空的，或只有 SwiftShader、還沒讀到任何卡，寫「未知」，不寫「沒有原生 GPU 驅動」。清單沒擷取到也是未知，而且不能合併，兩份報告都不從 sysfs 或 uevent 建卡列；成功讀到的空清單，以及沒有 PCI id 的平台裝置，仍可合併。只有成功擷取的清單點名的 card，其 sysfs 與 uevent 才算。缺檔、ENOENT、拒絕讀取，或其他非零結束，都不是成功擷取。沒被點名的卡的檔案略過；清單裡沒有 card（空清單，或只有 renderD）時顯示是未知，不寫驅動結論，仍可合併。缺檔不是空匯流排。`ro.hardware.vulkan=pastel` 是這個專案附的 SwiftShader（`vulkan.pastel.so`），報告寫 SwiftShader，不寫套件檔名。有任何一張沒讀到就寫「未知」。機型是 DMI 廠商列舉，不是產品名稱，也不用 `ro.product.model`。板名是 DMI 板廠列舉；板名是空的也不改拿 `ro.product.board`。probe 的 UEFI／Secure Boot、草稿 profile，以及其他 live Linux 事實，只有在廠商列舉、CPU 的 family、model、stepping 三個數字，以及 PCI 匯流排上讀到的全部裝置 id（含重複，不只 GPU）都一致時才寫進報告。沒有 PCI DRM 驅動的平台裝置（例如 `gbos_efifb`）只要匯流排有讀完，仍可合併。CPU 的型號名稱不參與比對。GPU 或 PCI 有任何一筆沒讀到，probe 沒有 `pci` 鍵、清單是 null、或整份匯流排沒讀到，或 CPU 三個數字不齊，就省略並註明不是同一台。讀過而且是空的 PCI 清單才是空匯流排；缺檔、缺鍵、或只留下成功的 `.rc` 都不是。每次收集都會先清掉舊的擷取檔和 `.rc`。
+"bound" appears only when a known real GPU driver (i915, xe, amdgpu, nouveau, etc.) is bound and that card was read. "no native GPU driver" appears only when every DRM card was read and none of them uses one of those drivers. If the DRM list is empty, or has only SwiftShader and no card has been read yet, it writes "unknown", not "no native GPU driver". If the list was not captured, the result is also unknown and cannot be merged; neither report builds card rows from sysfs or uevent. An empty list that was read successfully, and platform devices without a PCI id, can still be merged. Only the sysfs and uevent of cards named in a successfully captured list count. A missing file, ENOENT, a refused read, or any other non-zero exit is not a successful capture. Files of cards that are not named are skipped. When the list has no card (an empty list, or only renderD), the result shows as unknown, no driver conclusion is written, and it can still be merged. A missing file is not an empty bus. `ro.hardware.vulkan=pastel` is the SwiftShader that this project ships (`vulkan.pastel.so`); the report writes SwiftShader, not the package file name. If any card was not read, it writes "unknown". The model is the DMI vendor enumeration, not the product name, and `ro.product.model` is not used either. The board name is the DMI board vendor enumeration; even when the board name is empty, `ro.product.board` is not used instead. The probe's UEFI/Secure Boot, draft profile, and other live Linux facts go into the report only when the vendor enumeration, the three CPU numbers (family, model, stepping), and all device ids read on the PCI bus (including duplicates, not only the GPU) all match. Platform devices without a PCI DRM driver (for example `gbos_efifb`) can still be merged, as long as the bus was read completely. The CPU model name is not part of the comparison. If any GPU or PCI entry was not read, if the probe has no `pci` key, the list is null or the whole bus was not read, or if the three CPU numbers are incomplete, these facts are left out with a note that it is not the same machine. Only a PCI list that was read and is empty counts as an empty bus; a missing file, a missing key, or only a successful `.rc` left behind does not. Every collection first clears old capture files and `.rc` files.
 
-開 GitLab issue 時選模板：新機器用 [`.gitlab/issue_templates/new-machine.md`](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/.gitlab/issue_templates/new-machine.md)
-（機型、CPU／GPU、韌體、哪些能用、哪些不能。機型名稱和 BIOS 版本要自己打，報告裡沒有），壞掉的地方用 [`.gitlab/issue_templates/bug.md`](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/.gitlab/issue_templates/bug.md)。
-把 `summary.md` 貼進去或當附件。
+When you open a GitLab issue, choose a template: for a new machine use [`.gitlab/issue_templates/new-machine.md`](.gitlab/issue_templates/new-machine.md) (Chinese)
+(model, CPU/GPU, firmware, what works and what does not. Type the model name and BIOS version yourself; they are not in the report), and for something broken use [`.gitlab/issue_templates/bug.md`](.gitlab/issue_templates/bug.md) (Chinese).
+Paste `summary.md` into it or attach it.
 
-## 文件
+## Documentation
 
-| 文件 | 內容 |
+| Document | Contents |
 |---|---|
-| [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md) | 目前這一版的變更與已知問題（中英雙語） |
-| [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md) | 較早版本的發行說明（完整版本紀錄，中英雙語） |
-| [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)（[English](docs/COMPATIBILITY.en.md)） | 哪些機器可以裝、CPU 最低需求 |
-| [docs/STATUS-KANO.md](docs/STATUS-KANO.md) | KANO 各子型號與每項功能的驗證狀態 |
-| [docs/FIRMWARE.md](docs/FIRMWARE.md) | 換成 UEFI 韌體的步驟與風險 |
-| [docs/INSTALL-INTERNAL.md](docs/INSTALL-INTERNAL.md) | 裝到內建碟（安裝碟）與備份 |
-| [docs/UPGRADE.md](docs/UPGRADE.md) | 保留資料的更新 |
-| [docs/SAFETY.md](docs/SAFETY.md) | 安全模型、資料安全取捨、EC 功能變體 |
-| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)（[English](docs/TROUBLESHOOTING.en.md)） | 疑難排解 |
-| [docs/NEW-DEVICE.md](docs/NEW-DEVICE.md) | 新機型的適配流程 |
-| [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) | 技術說明 |
-| [docs/JOURNAL.md](docs/JOURNAL.md) | 開發紀錄 |
+| [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md) (Traditional Chinese and English) | Changes and known issues of the current release |
+| [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md) (Traditional Chinese and English) | Release notes of earlier versions (full release history) |
+| [docs/COMPATIBILITY.en.md](docs/COMPATIBILITY.en.md) ([中文](docs/COMPATIBILITY.md)) | Which machines it can be installed on, minimum CPU |
+| [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (Chinese) | Verification status of each KANO sub-model and each feature |
+| [docs/FIRMWARE.md](docs/FIRMWARE.md) (Chinese) | Steps and risks of switching to UEFI firmware |
+| [docs/INSTALL-INTERNAL.md](docs/INSTALL-INTERNAL.md) (Chinese) | Installing to the internal disk (installer stick) and backups |
+| [docs/UPGRADE.md](docs/UPGRADE.md) (Chinese) | Updates that keep your data |
+| [docs/SAFETY.md](docs/SAFETY.md) (Chinese) | Safety model, data safety trade-offs, EC feature variants |
+| [docs/TROUBLESHOOTING.en.md](docs/TROUBLESHOOTING.en.md) ([中文](docs/TROUBLESHOOTING.md)) | Troubleshooting |
+| [docs/NEW-DEVICE.md](docs/NEW-DEVICE.md) (Chinese) | How to adapt a new model |
+| [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) (Chinese) | Technical description |
+| [docs/JOURNAL.md](docs/JOURNAL.md) (Chinese) | Development log |
 
-## Repo 結構
+## Repo layout
 
-| 路徑 | 內容 |
+| Path | Contents |
 |---|---|
-| `install/` | `install.sh`（一鍵流程）、`update.sh` 與 `gbos-update.py`（保留資料的更新，見 docs/UPGRADE.md）、`docker-install.sh`（Docker 版）、`write-usb.sh`（有防呆的寫入；`--keep-data` 更新）、`kano-check.sh`（換韌體前的唯讀檢查）、`gbos-probe.sh`（新機型的唯讀硬體探測）、`gbos-report.sh`（實機唯讀回報，見「回報你的機器」）、`stick/`（安裝碟：在 KANO 上裝到內建碟） |
-| `base/` | 官方 recovery → 基礎映像（中間產物：軟體 KeyMint、你的 AVB 金鑰；只給 builder 用），附驗證紀錄 |
-| `builder/` | `build.sh`：依機型設定（預設 KANO）建映像（vendor 重建、vbmeta 重簽、ESP、QEMU 自我測試）；`fetch-inputs.sh`；`lib/devprofile.py` 讀取並檢查機型設定與自建核心 `.config` 安全規則 |
-| `profiles/` | 機型設定：`kano/`（`profile.toml` 的參數、韌體與封鎖清單，`vendor.py` 的 vendor 修改，音效來源清單）、`generic-x86/`（沒有 GPU 驅動的機器：GOP framebuffer + SwiftShader，實驗性）、`amd-hx370/`（AMD Ryzen AI 9 HX 370：預設 safe GOP + SwiftShader，另附 experimental native amdgpu 選項）與全專案的安全規則 `_safety.toml`；新機型見 [docs/NEW-DEVICE.md](docs/NEW-DEVICE.md) |
-| `tests/` | 快速防呆測試、完整流程、可重現性、安裝碟 QEMU 測試、harness 測試（見下面「測試」） |
-| `tools/mesa/` | `amd-hx370` 用的 Android x86-64 Mesa RADV（`vulkan.radeon.so`）與 loader probe 建置腳本、ELF 檢查器及第三方授權聲明（`NOTICES.txt`） |
-| `tools/minigbm/` | amd-hx370 的 `/vendor/lib64/libminigbm_gralloc.so` 重建腳本（safe 與 native 共用這一顆檔）。`NOTICES.txt` 進發佈壓縮檔，builder 會把它裝進映像。建置腳本、`amdgpu_linear.c` 與 `upstream-delta.patch` 只在 git repo |
-| `tools/harness/` | 開發用的遠端實機測試工具（EC 電源控制、序列埠、增量推送、NVMe 安裝）；個人設定放在 `kano-env.local.sh` |
-| `tools/release/` | 安裝包與公開 repo 的匯出腳本 |
-| `docs/` | 韌體、狀態、安全模型、技術說明、內建碟安裝、新機型適配、開發紀錄 |
+| `install/` | `install.sh` (the one-step flow), `update.sh` and `gbos-update.py` (updates that keep data, see docs/UPGRADE.md), `docker-install.sh` (Docker version), `write-usb.sh` (writing with safeguards; `--keep-data` updates), `kano-check.sh` (read-only check before switching firmware), `gbos-probe.sh` (read-only hardware probe for new models), `gbos-report.sh` (read-only report from a real machine, see "Report your machine"), `stick/` (installer stick: installs to the internal disk on KANO) |
+| `base/` | Official recovery → base image (intermediate artifact: software KeyMint, your AVB key; only used by builder), with verification records |
+| `builder/` | `build.sh`: builds the image from a model profile (KANO by default) (vendor rebuild, vbmeta re-signing, ESP, QEMU self-test); `fetch-inputs.sh`; `lib/devprofile.py` reads and checks model profiles and the safety rules for the `.config` of self-built kernels |
+| `profiles/` | Model profiles: `kano/` (parameters, firmware and block lists in `profile.toml`, vendor changes in `vendor.py`, list of audio sources), `generic-x86/` (machines without a GPU driver: GOP framebuffer + SwiftShader, experimental), `amd-hx370/` (AMD Ryzen AI 9 HX 370: safe GOP + SwiftShader by default, plus an experimental native amdgpu entry), and the project-wide safety rules `_safety.toml`; for new models see [docs/NEW-DEVICE.md](docs/NEW-DEVICE.md) (Chinese) |
+| `tests/` | Quick safeguard tests, full flow, reproducibility, installer stick QEMU tests, harness tests (see "Tests" below) |
+| `tools/mesa/` | Build scripts for the Android x86-64 Mesa RADV (`vulkan.radeon.so`) and the loader probe used by `amd-hx370`, an ELF checker, and third-party license notices (`NOTICES.txt`) |
+| `tools/minigbm/` | Rebuild script for amd-hx370's `/vendor/lib64/libminigbm_gralloc.so` (the safe and native entries share this one file). `NOTICES.txt` goes into the release archive, and the builder installs it into the image. The build script, `amdgpu_linear.c`, and `upstream-delta.patch` exist only in the git repo |
+| `tools/harness/` | Remote real-hardware test tools for development (EC power control, serial port, incremental push, NVMe install); personal settings go in `kano-env.local.sh` |
+| `tools/release/` | Export scripts for the release package and the public repo |
+| `docs/` | Firmware, status, safety model, technical description, internal disk install, new model adaptation, development log |
 
-發版的安裝包（`googlebook-anywhere-<版本>.tar.gz`）只有 `README.md`、`LICENSE`、`base/`、`builder/`、`install/`、`profiles/`、`docs/`、`tools/mesa/`
-與 `tests/` 的 `builder`、`install`、`probe`、`report`、`stick`、`update`，另外附 `tools/minigbm/NOTICES.txt`（映像安裝 notice 時要讀）、
-`tests/builder` 會用到的 `tools/release/png-ok.py` 與 `tools/release/published-images.sha256`。
-`tools/minigbm` 的建置腳本、`amdgpu_linear.c` 與 `upstream-delta.patch`，以及其他 `tools/` 與 `tests/harness/`，只在 git repo 裡。
+The release package (`googlebook-anywhere-<version>.tar.gz`, where `<版本>` is the version) contains only the English `README.md`, the full Traditional Chinese `README.zh-TW.md`, the legacy `README.en.md` pointer, `LICENSE`, `base/`, `builder/`, `install/`, `profiles/`, `docs/`, `tools/mesa/`
+and the `builder`, `install`, `probe`, `report`, `stick` and `update` parts of `tests/`, plus `tools/minigbm/NOTICES.txt` (read when the image installs the notice),
+and `tools/release/png-ok.py` and `tools/release/published-images.sha256`, which `tests/builder` uses.
+The build script, `amdgpu_linear.c`, and `upstream-delta.patch` under `tools/minigbm`, and the rest of `tools/` and `tests/harness/`, exist only in the git repo.
 
-## 開發者
+## Developers
 
 <details>
-<summary>開發者選項（點開）</summary>
+<summary>Developer options (click to expand)</summary>
 
-`builder/build.sh` 也可以直接用環境變數呼叫，變數說明在檔案開頭。和預設值不同的開發用設定：
+`builder/build.sh` can also be called directly with environment variables; the variables are described at the top of the file. Development settings that differ from the defaults:
 
-- `GBOS_ADB_PUBKEY=~/.android/adbkey.pub`（或 `install.sh --adb-pubkey`）：只接受這把金鑰的 TCP 5555 adb。KANO 實機上確認過
-  沒登記的金鑰會被拒（`unauthorized`），見 SAFETY.md「資料安全取捨」。
-- `GBOS_DEFAULT_ENTRY=lapis-debug.conf`：預設改成 serial-debug（序列埠 console + logcat 鏡像）。
-- `GBOS_LOADER_EDITOR=yes`：開機選單可以編輯核心參數（harness 的 `kano-boot.sh` 附加參數時需要）。
-- `GBOS_EC` 沒設定時，KANO 建置等於 `typec`：放行經過稽核的 USB-C 驅動（USB3／DisplayPort）。`GBOS_EC=none` 或把 `GBOS_EC` 設成空字串會關掉，EC 維持不可達。其他機型沒設定時不放行，設了 `typec` 仍會拒絕。`thunderbolt`、`cros_typec_switch`、`cros_ec_ucsi`、`cros_usbpd_charger` 維持封鎖。載入 EC transport 之後的硬體 S0ix 尚未量到，休眠失敗恢復可能重設 AP。USB-C 畫面與底座是 issue #12 的使用者回報，維護者尚未實機確認。見 [docs/SAFETY.md](docs/SAFETY.md)「EC 功能變體」。
-- `GBOS_EC=drain`：僅限 KANO、實驗性且須單獨使用，只放行 EC 傳輸模組；休眠失敗恢復可能重設 AP，造成資料遺失。10-29 已觀察到約 33 分鐘沒有自行亮屏及鍵盤喚醒，S0ix／電源鍵／上蓋仍未驗證，見 [KANO 硬體狀態](docs/STATUS-KANO.md)。
-- `GBOS_EC=sensors`、`GBOS_EC=buttons`（可與 `typec` 並列，不可與 `drain` 並列）：再放行自動旋轉的感測器或側邊音量鍵。安全保證見 [docs/SAFETY.md](docs/SAFETY.md)「EC 功能變體」。這兩項尚未在實機驗證。
+- `GBOS_ADB_PUBKEY=~/.android/adbkey.pub` (or `install.sh --adb-pubkey`): TCP 5555 adb that accepts only this key. Confirmed on KANO hardware
+  that a key that is not registered is rejected (`unauthorized`); see SAFETY.md "Data safety trade-offs".
+- `GBOS_DEFAULT_ENTRY=lapis-debug.conf`: makes serial-debug the default (serial console + logcat mirror).
+- `GBOS_LOADER_EDITOR=yes`: allows editing kernel parameters in the boot menu (needed when the harness's `kano-boot.sh` appends parameters).
+- With `GBOS_EC` unset, a KANO build is `typec`: the audited USB-C drivers (USB3/DisplayPort) are allowed. `GBOS_EC=none`, or setting `GBOS_EC` to an empty value, turns that off and the EC stays unreachable. Other profiles stay with no EC features when unset, and still refuse `typec`. `thunderbolt`, `cros_typec_switch`, `cros_ec_ucsi` and `cros_usbpd_charger` stay blocked. Hardware S0ix with the EC transport loaded has not been measured, and sleep-failure recovery can reset the AP. USB-C video and docks were reported working by a user in issue #12; maintainers have not confirmed that on hardware. See [docs/SAFETY.md](docs/SAFETY.md) (Chinese), "EC feature variants".
+- `GBOS_EC=drain`: an experimental KANO-only exclusive option allowing only EC transport modules. Sleep-failure recovery can reset the AP and lose data; about 33 minutes without screen self-wake and a keyboard wake were observed on October 29; S0ix, power-button and lid behavior remain unverified (see [KANO status](docs/STATUS-KANO.md)).
+- `GBOS_EC=sensors` and `GBOS_EC=buttons` (either may be combined with `typec`, neither with `drain`): also allow the auto-rotate sensors or the side volume keys. The safety guarantees are in [docs/SAFETY.md](docs/SAFETY.md) (Chinese), "EC feature variants". Those two are not verified on hardware.
 
-`install.sh` 會記下這些設定與 `base/`、`builder/`、機型設定的內容摘要（包括還沒 commit 的檔案）；設定或原始碼一變，就會停下來而不是沿用舊的 base 或映像。舊版 `install.sh` 建的工作目錄要先刪掉一次 `base/` 與 `build/`。
+`install.sh` records these settings and a content digest of `base/`, `builder/` and the model profile (including files that are not committed yet); when a setting or the source changes, it stops instead of reusing the old base or image. For a work directory built by an older `install.sh`, delete its `base/` and `build/` once first.
 
 </details>
 
 <details>
-<summary>測試（點開）</summary>
+<summary>Tests (click to expand)</summary>
 
-每次 push 由 GitLab CI 跑 shellcheck／py_compile 與下面到 `tests/harness/run.sh` 為止的項目（`tests/report/report-test.sh` 也在 `tests/builder/run.sh` 裡，builder job 會再跑一次）。從 `tests/builder/e2e.sh` 起需要大磁碟、KVM 或實機的輸入，在開發機上跑。
-CI 的容器沒有 loop 裝置，所以 `tests/install/run.sh` 裡用 loop 假碟的案例在 CI 會 SKIP，只跑寫入程式的拒絕測試
-與部分防呆；完整案例要在 Linux 開發機上跑。
+On every push, GitLab CI runs shellcheck/py_compile and the items below up to `tests/harness/run.sh` (`tests/report/report-test.sh` is also part of `tests/builder/run.sh`, so the builder job runs it again). From `tests/builder/e2e.sh` on, the items need a large disk, KVM or inputs from real hardware, and are run on a development machine.
+The CI containers have no loop devices, so the cases in `tests/install/run.sh` that use loop-backed fake disks are SKIPped in CI, and only the refusal tests of the writer
+and some of the safeguards run; the full cases must be run on a Linux development machine.
 
 ```sh
-tests/builder/run.sh              # 幾秒：語法、輸入防呆、截斷映像、adb 公鑰格式，以及下面的 report 測試
-tests/install/run.sh              # write-usb.sh 防呆（--check-only 加上假的 lsblk，不寫入任何碟；Linux）
-tests/install/install-sh-test.sh  # install.sh 的參數與重用防呆
-tests/install/kano-check-test.sh  # 換韌體前的檢查，對假的機器資料
-tests/stick/selftest.py <空目錄>   # 安裝碟安裝程式的核對邏輯（不需要 QEMU、root 或磁碟）
-tests/update/selftest.py <空目錄>  # 保留資料的更新（gbos-update.py），小型合成碟（不需要 QEMU、root 或磁碟）
-tests/update/mutate.py            # gbos-update.py 列出的 25 項防護逐一拿掉，selftest 都必須有檢查失敗
-tests/probe/probe-test.py        # install/gbos-probe.sh（新機型的唯讀硬體探測）對假的 /sys、/proc
-tests/report/report-test.sh       # install/gbos-report.sh：清除、允許清單的拒絕、假的擷取（不連實機）
-tests/harness/run.sh              # harness 防呆（假的 ssh／序列埠，不碰實機）與 mutation 檢查
-tests/builder/e2e.sh <空目錄> [--zip 已下載的 zip]   # 新使用者完整流程 + QEMU 自我測試
-tests/update/qemu-update.py <空目錄> <舊映像> <新映像>  # 更新的完整流程：舊版開機、更新、新 slot 與 previous version 開機（QEMU）
-tests/builder/repro.sh <參考映像> <空目錄> [允許的 ESP 差異] [之後刪掉的 ESP 檔案]   # 用開發設定重建，與實機驗證過的映像逐檔比對
-tests/stick/qemu-install.py ...   # 安裝碟的舊參數：用隨身碟分割區 dump，測試會在自己的副本上注入維護系統
+tests/builder/run.sh              # seconds: syntax, input safeguards, truncated images, adb public key format, and the report tests below
+tests/install/run.sh              # write-usb.sh safeguards (--check-only plus a fake lsblk, writes to no disk; Linux)
+tests/install/install-sh-test.sh  # install.sh argument and reuse safeguards
+tests/install/kano-check-test.sh  # the check before switching firmware, against fake machine data
+tests/stick/selftest.py <空目錄>   # checking logic of the installer stick's installer (no QEMU, root or disk needed)
+tests/update/selftest.py <空目錄>  # updates that keep data (gbos-update.py), small synthetic disk (no QEMU, root or disk needed)
+tests/update/mutate.py            # removes each of the 25 protections listed in gbos-update.py, one at a time; selftest must fail a check every time
+tests/probe/probe-test.py        # install/gbos-probe.sh (read-only hardware probe for new models) against fake /sys, /proc
+tests/report/report-test.sh       # install/gbos-report.sh: clearing, allowlist refusals, fake captures (no real hardware)
+tests/harness/run.sh              # harness safeguards (fake ssh/serial port, does not touch real hardware) and mutation checks
+tests/builder/e2e.sh <空目錄> [--zip 已下載的 zip]   # full new-user flow + QEMU self-test
+tests/update/qemu-update.py <空目錄> <舊映像> <新映像>  # full update flow: boot the old version, update, boot the new slot and the previous version (QEMU)
+tests/builder/repro.sh <參考映像> <空目錄> [允許的 ESP 差異] [之後刪掉的 ESP 檔案]   # rebuild with development settings and compare file by file with the image verified on hardware
+tests/stick/qemu-install.py ...   # old arguments of the installer stick: uses a USB stick partition dump; the test injects the maintenance system into its own copy
 tests/stick/qemu-install.py --produced <工作目錄> <Googlebook 映像> <安裝碟檔> <pristine 目錄>
-                              # 直接開 make-installer-stick.sh 的檔，不注入、不改那個檔。
-                              # 序列埠案例會改開機副本的 loader default，來源檔的 sha256 不變。
+                              # Boots the file from make-installer-stick.sh directly, with no injection and no change to that file.
+                              # The serial cases change the loader default of the boot copy; the sha256 of the source file does not change.
 tests/stick/qemu-install.py --asis <工作目錄> <Googlebook 映像> <安裝碟檔> <pristine 目錄>
-                              # 開機副本與產出檔逐位元組相同，寫入進 snapshot，不改選單。
-                              # 普通畫面的虛擬鍵盤跑 Install／Update。結果與序列埠案例分開印。
+                              # The boot copy is byte-for-byte identical to the produced file; writes go into a snapshot, and the menu is not changed.
+                              # The virtual keyboard runs Install/Update on the normal screen. Results are printed separately from the serial cases.
 ```
 
 </details>
 
 <details>
-<summary>維護者：發版規則（點開）</summary>
+<summary>Maintainers: release rules (click to expand)</summary>
 
-打 tag 的那個 commit 要讓 `docs/RELEASE-NOTES.md` 同時滿足下面幾件事。狀態只看固定行，整個檔案每行與每個 Markdown 段落（空行分隔的段落、清單項目、表格列或標題，包含 `>` 引用區塊內）都會掃描，不靠猜版本段落或程式碼區塊的邊界：
+The commit that gets the tag must make `docs/RELEASE-NOTES.md` meet all of the following. The status is read only from the fixed line, and every line and every Markdown paragraph of the whole file (paragraphs separated by blank lines, list items, table rows or headings, including inside `>` blockquotes) is scanned, without guessing the boundaries of version sections or code blocks:
 
-- 第 1 行必須正好是 `# Googlebook Anywhere <tag>`（例如 `# Googlebook Anywhere v0.2.1`）。拿掉標題上的 ` (未發布)`。
-- 第 2 行是空行。
-- 第 3 行必須正好是 `<!-- release-status: released -->`（開發期間是 `unreleased`）。寫在別行的 released 不算。
-- 第 3 行狀態註解之後，發行說明必須是中英雙語：先寫 `## 中文`，再寫 `## English`。中文在前。各語言區塊內的小標題用 `###`。不要再加任何版本的 `# Googlebook Anywhere v<版本>` 標題。英文不得使用 gate 禁止的 unpublished 用語。
-- 這個檔案只放目前這一版：第 2 行以後不能有任何版本（包括目前這一版）的 `# Googlebook Anywhere v<版本>` 標題（確切規則見下面的標題檢查）。較早版本的段落都在 `docs/RELEASE-HISTORY.md`（第 1 行是 `# Googlebook Anywhere release history`）；每次發版時，先把上一版的整段原樣移到該檔標題下方的最前面（只刪掉該段第 3 行的 `<!-- release-status: ... -->` 狀態註解；history 裡不能有任何狀態行），再在 `docs/RELEASE-NOTES.md` 寫新版本。搬完後 history 的樣子是：第 1 行標題、第 2 行空行、接著搬進來的整段（從它的 `# Googlebook Anywhere <版本>` 標題開始），再一個空行，然後是原本較早的各段；history 第 2 行原本有沒有空行都可以，gate 只檢查第 1 行標題與沒有狀態行。
-- 檔案必須以恰好一個換行結尾（最後一行後面沒有空行），否則 release job 接上的 history 連結會黏到最後一段；gate 會帶行號拒絕。
-- 標題檢查（heading lint）是盡力而為的撰寫輔助，不是 Markdown 解析器，只抓最常見的疏忽：第 2 行以後，從第 0 欄開始、以 1–6 個 `#` 加一個空白或 tab 再接 `Googlebook Anywhere v<數字>` 的行（任何版本，包括目前這一版）一律拒絕，程式碼區塊裡也一樣；要在範例裡保留這種行，就把它縮排 4 格，或把整個程式碼區塊放進清單項目或 `>` 引用（lint 不看那些地方；只把那一行放進清單或引用會變成真的標題）。其他都不檢查。已知漏洞：縮排、放在 `>` 引用或清單裡、setext、粗體／連結／程式碼標記或表格形式的舊版標題都會通過，`#` 後沒空白、沒有版號、7 個以上 `#`、小寫名稱或名稱裡其他空白也會通過。真正的保證是結構上的：發版只發布 `docs/RELEASE-NOTES.md` 本身（加上 history 連結），而上面的程序會把上一版移出這個檔案。
-- 整個檔案只接受純 Markdown（除了第 3 行的狀態註解外，行內 code span 以外的任何原始 HTML 標籤、註解或 `<https://...>` 自動連結一律拒絕；任何數字字元參照 `&#`——不論是否帶分號——與具名字元參照 `&name;` 一律拒絕；含空白、引號、括號、title 或跨行的連結目標 `](...)` 一律拒絕；跳脫方括號 `\[`、`\]` 與跳脫括號 `\(`、`\)` 一律拒絕；連結目標裡的反引號、參考式連結 `[文字][標籤]` 與連結定義 `[標籤]: 網址` 一律拒絕，請用 `[文字](網址)`；第 3 行以外的 HTML 註解 `<!--` 一律拒絕），且從頭到尾不能出現任何未發布字樣（包含三個反引號或 `~~~` 圍起來的程式碼區塊與縮排區塊，沒有任何豁免）：除了逐行檢查列出的字樣外，也會以每個 Markdown 段落（空行或僅含 `>` 的行、setext 底線／分隔線、清單項目、表格列或標題，包含引用區塊內）為單位，在移除連結目標（`](...)`）與單行參考連結標籤（`][...]`）後，並把圖片的 `![`、GitLab 行內差異的 `{+ +}`／`[+ +]`／`{- -}` 與行內數學式的 `` $` ``／`` `$ `` 當成標記移除後，以兩種英文檢視（一種刪除標記符號並將空白與換行折成單一空白，另一種將標記符號與 `-_/` 換成空白再將空白與換行折成單一空白）及一種中文檢視（僅刪除標記符號、空白與換行）比對，因此跨行換行、清單或引用續行、連字號／底線／斜線、連結或強調標記拆開的列出字樣一樣會被擋下。限制：同一段落內相鄰的表格儲存格或句子接起來若剛好湊出禁語仍可能被擋下（請換個寫法）；刻意混淆（例如長得像的字母、不可見字元）不在這個檢查的範圍內——打 tag 的 commit 會經過審查。這一段要拿掉標題的 `(未發布)` 和導言的「這一版還沒有發布。」。會被擋下的字樣還有：未發布、還沒有發布、還沒發布、待發布、即將發布、沒正式發布、沒有正式發布、未正式發布、未發佈、還沒有發佈、還沒發佈、未发布、unreleased、unpublished、not yet released（英文不分大小寫）。
+- Line 1 must be exactly `# Googlebook Anywhere <tag>` (for example `# Googlebook Anywhere v0.2.1`). Remove the ` (未發布)` ("unreleased") from the heading.
+- Line 2 is blank.
+- Line 3 must be exactly `<!-- release-status: released -->` (`unreleased` during development). Writing released on any other line does not count.
+- After the status comment on line 3, the notes must be bilingual: a `## 中文` section first, then a `## English` section. Use `###` for subsection headings inside each language block. Do not add another `# Googlebook Anywhere v<version>` heading for any version. The English text must not use the unpublished wordings the gate refuses.
+- The file holds only the current version: no `# Googlebook Anywhere v<version>` heading of any version (the current one too) may follow line 1 (the exact rule is the heading lint below). Older sections live in `docs/RELEASE-HISTORY.md` (line 1 is `# Googlebook Anywhere release history`); at each release, first move the previous current section unchanged to the top of that file, right below its title (dropping only that section's line 3, the `<!-- release-status: ... -->` status comment; the history holds no status line), then write the new version in `docs/RELEASE-NOTES.md`. After the move the history reads: line 1 the title, line 2 empty, the moved section (from its `# Googlebook Anywhere <version>` heading), one empty line, then the older sections as they were; whether the history had an empty line 2 before does not matter, the gate only checks the title line and that no status line is left.
+- The file must end with exactly one newline (no empty line after the last line); otherwise the history link the release job appends sticks to the last paragraph. The gate refuses it with the line number.
+- The heading lint is a best-effort authoring aid, not a Markdown parser, and only catches the most common slip: A line 2..N that starts at column 0 with 1-6 `#`, a space or tab, and `Googlebook Anywhere v<digit>` (any version, the current one too) is refused, also inside a code fence; to keep such a line in an example, indent it by 4 spaces, or put the whole fenced code block inside a list item or a `>` quote, which the lint does not look at (that line alone in a list or quote renders as a real heading). Nothing else is checked. Known lint gap: indented, quoted, listed, setext, emphasized, linked, code-span or table forms of an older heading all pass, and so do a heading without the space or the version, 7 or more `#`, a lowercase name, and other spacing of the name. The guarantee is structural: a release publishes exactly `docs/RELEASE-NOTES.md` (plus the history link), and the procedure above moves the previous version out of that file.
+- The whole file accepts only plain Markdown (apart from the status comment on line 3, any raw HTML tag, comment or `<https://...>` autolink outside inline code spans is rejected; any numeric character reference `&#`, with or without a semicolon, and any named character reference `&name;` is rejected; link targets `](...)` that contain spaces, quotes, parentheses or a title, or that span lines, are rejected; escaped square brackets `\[`, `\]` and escaped parentheses `\(`, `\)` are rejected; backticks in link targets, reference-style links `[文字][標籤]` and link definitions `[標籤]: 網址` are rejected, so use `[文字](網址)` (text, label, URL); HTML comments `<!--` outside line 3 are rejected), and no "unreleased" wording may appear anywhere from start to end (including code blocks fenced with three backticks or `~~~` and indented blocks, with no exemptions): besides checking the listed words line by line, the check also takes each Markdown paragraph (split at blank lines or lines containing only `>`, setext underlines/thematic breaks, list items, table rows or headings, including inside blockquotes) as a unit. After removing link targets (`](...)`) and single-line reference link labels (`][...]`), and after removing image `![`, GitLab inline diff `{+ +}`/`[+ +]`/`{- -}` and inline math `` $` ``/`` `$ `` as markup, it compares two English views (one deletes markup characters and folds spaces and line breaks into a single space; the other replaces markup characters and `-_/` with spaces and then folds spaces and line breaks into a single space) and one Chinese view (deletes only markup characters, spaces and line breaks), so a listed word split by a line wrap, a list or quote continuation line, a hyphen/underscore/slash, or link or emphasis markup is blocked too. Limitation: adjacent table cells or sentences in the same paragraph can still be blocked if, joined together, they happen to form a banned word (rephrase them); deliberate obfuscation (for example look-alike letters or invisible characters) is outside the scope of this check, and the tagged commit goes through review. For this rule, remove the `(未發布)` from the heading and "這一版還沒有發布。" ("This version has not been released yet.") from the introduction. The other blocked words are: 未發布, 還沒有發布, 還沒發布, 待發布, 即將發布, 沒正式發布, 沒有正式發布, 未正式發布, 未發佈, 還沒有發佈, 還沒發佈, 未发布 (Chinese forms of "unreleased", "not yet released", "pending release", "about to be released" and "not officially released"), unreleased, unpublished, not yet released (English is matched case-insensitively).
 
-私有 GitLab 專案的 CI/CD 變數 `GBOS_REQUIRE_PRIVATE_SCAN` 寫在專案設定，不寫進 repo。沒有設、去頭尾空白後是空字串、`0` 或 `false`（不分大小寫）時，真正的公開匯出仍會 SKIP。其他任何非空值（包含 `1` 和 `true`）都會強制掃描，缺少 `tools/release/private-patterns.txt` 就失敗。不要把這個變數勾成 Protect variable，否則未受保護的分支和 merge request pipeline 拿不到它，會在沒有掃描的情況下跑。公開 CI 不要設這個變數。
+The CI/CD variable `GBOS_REQUIRE_PRIVATE_SCAN` of the private GitLab project is set in the project settings, not in the repo. When it is not set, is an empty string after trimming leading and trailing whitespace, or is `0` or `false` (case-insensitive), the real public export still SKIPs. Any other non-empty value (including `1` and `true`) forces the scan, and the scan fails if `tools/release/private-patterns.txt` is missing. Do not mark this variable as a Protect variable; otherwise unprotected branches and merge request pipelines cannot get it and run without the scan. Do not set this variable in the public CI.
 
-打 tag 的 pipeline 會核對發行說明第 1 行與 tag 一致，把整個 `docs/RELEASE-NOTES.md` 原樣當成發行說明發布（不切段），並在結尾空一行補上指向同一個 tag 的 `docs/RELEASE-HISTORY.md` 完整版本紀錄絕對連結，讓發版附加檔案保持好找。
+The tag pipeline checks line 1 of the release notes against the tag, publishes the whole `docs/RELEASE-NOTES.md` verbatim as the release description (nothing is cut), and appends, after an empty line, an absolute link to the full release history `docs/RELEASE-HISTORY.md` at the same tag so the release assets stay easy to find.
 
 </details>
 
-## 授權
+## License
 
-本 repo 的腳本與文件以 GPL-3.0-or-later 授權（Copyright 2026 ImL1s，全文見 `LICENSE`）。例外：`tools/minigbm/amdgpu_linear.c` 與 `tools/minigbm/upstream-delta.patch`（BSD-3-Clause；`amdgpu_linear.c` 保留被複製段落的 Chromium OS Authors 著作權並加上 Copyright 2026 ImL1s），以及 `tools/minigbm/stock-dynsyms.txt` 與 `tools/minigbm/stock-undefsyms.txt`（原廠函式庫的符號清單）。libdrm 標頭為 MIT，全文在 `tools/minigbm/NOTICES.txt`。`tools/minigbm/build-libminigbm-gralloc.sh`、`tools/minigbm/README.md` 與 `tools/minigbm/SOURCES.txt` 仍是 GPL-3.0-or-later。另一個例外：`tests/builder/fixtures/extract-ikconfig` 是核心 `scripts/extract-ikconfig` 的逐位元組複本，只給測試當獨立行程呼叫，沒有和本 repo 的程式連結。檔頭只寫 “Licensed under the terms of the GNU General Public License.”，沒有 SPDX、也沒有版本；核心對沒有 SPDX 標記的檔案適用核心自己的 COPYING（GPL-2.0-only）。同目錄的 `kernel-LICENSES-preferred-GPL-2.0` 與 `kernel-COPYING` 是 kernel/common `3938c8d97142` 的 `LICENSES/preferred/GPL-2.0` 與 `COPYING` 逐位元組複本。說明在同目錄的 `extract-ikconfig.SOURCE`。Googlebook 映像、裡面的 HAL／APEX、
-韌體與 ChromeOS 音效設定屬於各自的權利人，本 repo 不包含、也不散布；建置時由腳本從原始來源取得，適用原始授權。
+The scripts and documents in this repo are licensed under GPL-3.0-or-later (Copyright 2026 ImL1s; full text in `LICENSE`). Exception: `tools/minigbm/amdgpu_linear.c` and `tools/minigbm/upstream-delta.patch` (BSD-3-Clause; `amdgpu_linear.c` keeps the Chromium OS Authors copyright on the copied passages and adds Copyright 2026 ImL1s), and `tools/minigbm/stock-dynsyms.txt` and `tools/minigbm/stock-undefsyms.txt` (symbol lists of the stock library). The libdrm headers are MIT; the full text is in `tools/minigbm/NOTICES.txt`. `tools/minigbm/build-libminigbm-gralloc.sh`, `tools/minigbm/README.md`, and `tools/minigbm/SOURCES.txt` remain GPL-3.0-or-later. Another exception: `tests/builder/fixtures/extract-ikconfig` is a byte-for-byte copy of the kernel's `scripts/extract-ikconfig`; it is only called by the tests as a separate process and is not linked with this repo's programs. Its file header says only “Licensed under the terms of the GNU General Public License.”, with no SPDX and no version; for files without an SPDX tag, the kernel applies its own COPYING (GPL-2.0-only). `kernel-LICENSES-preferred-GPL-2.0` and `kernel-COPYING` in the same directory are byte-for-byte copies of `LICENSES/preferred/GPL-2.0` and `COPYING` from kernel/common `3938c8d97142`. The explanation is in `extract-ikconfig.SOURCE` in the same directory. The Googlebook image, the HAL/APEX inside it,
+the firmware and the ChromeOS audio configuration belong to their respective rights holders; this repo does not contain or distribute them. The scripts fetch them from the original sources at build time, and the original licenses apply.
