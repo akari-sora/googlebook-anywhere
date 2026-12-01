@@ -50,7 +50,7 @@ Each record below applies to its recorded image and one 12th-generation KANO eng
 | Feature | Status |
 |---|---|
 | Desktop, Wi-Fi, touchpad, keyboard, power button | ✅ Works on the respective recorded images |
-| Speakers, microphone | The KANO 0023 test USB captured nonzero stereo input from the built-in microphone. The stock Camera app saved a 35-second video with a 44.1 kHz mono AAC track carrying audio throughout. Speaker playback was tested on earlier builds. |
+| Speakers, microphone | The KANO 0023 test USB captured nonzero stereo input from the built-in microphone. The stock Camera app saved a 35-second video with a 44.1 kHz mono AAC track. All 34 complete one-second windows contained measurable signal. Speaker playback was tested on earlier builds. |
 | Bluetooth | 🟡 Can be turned on; the unreleased R8 candidate discovers nearby devices, while pairing, use and reconnection are unverified |
 | Lid sleep/wake | The KANO 0023 test USB resumed after 45 seconds of s2idle and captured a new photo. Battery drain and S0ix remain unverified. |
 | Battery level and "charging" indicator | ✅ Tested on an earlier image |
@@ -267,7 +267,7 @@ Paste `summary.md` into it or attach it.
 | `tools/release/` | Export scripts for the release package and the public repo |
 | `docs/` | Firmware, status, safety model, technical description, internal disk install, new model adaptation, development log |
 
-The release package (`googlebook-anywhere-<version>.tar.gz`, where `<版本>` is the version) contains only the English `README.md`, the full Traditional Chinese `README.zh-TW.md`, the legacy `README.en.md` pointer, `LICENSE`, `base/`, `builder/`, `install/`, `profiles/`, `docs/`, `tools/mesa/`
+The release package (`googlebook-anywhere-<version>.tar.gz`, where `<version>` is the version) contains only the English `README.md`, the full Traditional Chinese `README.zh-TW.md`, the legacy `README.en.md` pointer, `LICENSE`, `base/`, `builder/`, `install/`, `profiles/`, `docs/`, `tools/mesa/`
 and the `builder`, `install`, `probe`, `report`, `stick` and `update` parts of `tests/`, plus `tools/minigbm/NOTICES.txt` (read when the image installs the notice),
 and `tools/release/png-ok.py` and `tools/release/published-images.sha256`, which `tests/builder` uses.
 The build script, `amdgpu_linear.c`, and `upstream-delta.patch` under `tools/minigbm`, and the rest of `tools/` and `tests/harness/`, exist only in the git repo.
