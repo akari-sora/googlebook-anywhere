@@ -167,22 +167,17 @@ if [ -f "$ROOT/tools/release/make-release.sh" ] && [ "$(git -C "$ROOT" rev-parse
 else
     echo "SKIP make-release.sh archive tests (no .git or make-release.sh in extracted release tree)"
 fi
-# The path list is read from make-release.sh itself. git archive needs a commit, and this
-# snapshot may not have one, so the tree under test is the working-tree files named by that
-# list (what the archive ships once those paths are committed). An extracted release has no
-# make-release.sh and skips here.
+# Ask make-release.sh for the current working-tree layout. Actual archives choose their
+# layout from the target commit instead. An extracted release has no make-release.sh and skips here.
 if [ -f "$ROOT/tools/release/make-release.sh" ]; then
     python3 - "$ROOT" "$T/rel-work" << 'PY'
-import shlex, shutil, sys
+import shutil, subprocess, sys
 from pathlib import Path
 root, dest = Path(sys.argv[1]), Path(sys.argv[2])
-text = (root / "tools/release/make-release.sh").read_text()
-start = text.find('git -C "$ROOT" archive')
-pipe = text.find("| gzip", start)
-if start < 0 or pipe < 0 or " -- " not in text[start:pipe]:
-    sys.exit("make-release.sh archive path list not found")
-body = text[start:pipe].split(" -- ", 1)[1].replace("\\\n", " ")
-paths = shlex.split(body)
+paths = subprocess.run(
+    ["bash", str(root / "tools/release/make-release.sh"), "--list-worktree-paths"],
+    check=True, text=True, stdout=subprocess.PIPE,
+).stdout.splitlines()
 if dest.exists():
     shutil.rmtree(dest)
 for rel in paths:
@@ -233,6 +228,40 @@ if command -v git > /dev/null && [ -f "$ROOT/tools/release/make-public.sh" ] && 
     git -C "$T/r" add README.md LICENSE base builder install profiles docs tests devices/rog-ally tools/mesa tools/minigbm/NOTICES.txt tools/release/png-ok.py tools/release/published-images.sha256
     git -C "$T/r" commit -q -m good
     C_GOOD=$(git -C "$T/r" rev-parse HEAD)
+    expect "historic release builds from its own layout" 0 "googlebook-anywhere-v9.8.0.tar.gz" \
+        -- env GBOS_RELEASE_OUT="$T/rel-historic-clean" bash "$T/r/tools/release/make-release.sh" v9.8.0 "$C_GOOD"
+    printf '# Googlebook Anywhere\n\n[繁體中文](README.zh-TW.md)\n' > "$T/r/README.md"
+    printf '# 繁體中文\n\n[English](README.md)\n' > "$T/r/README.zh-TW.md"
+    printf '[README.md](README.md)\n' > "$T/r/README.en.md"
+    expect "historic release ignores a newer English-first working tree" 0 "googlebook-anywhere-v9.8.0.tar.gz" \
+        -- env GBOS_RELEASE_OUT="$T/rel-historic-newer" bash "$T/r/tools/release/make-release.sh" v9.8.0 "$C_GOOD"
+    if cmp -s "$T/rel-historic-clean/googlebook-anywhere-v9.8.0.tar.gz" "$T/rel-historic-newer/googlebook-anywhere-v9.8.0.tar.gz" \
+        && tar -tzf "$T/rel-historic-newer/googlebook-anywhere-v9.8.0.tar.gz" > "$T/rel-historic.list" \
+        && grep -q '/README.md$' "$T/rel-historic.list" \
+        && ! grep -qE '/README\.(zh-TW|en)\.md$' "$T/rel-historic.list"; then
+        ok "historic release membership and bytes ignore newer working-tree translations"
+    else
+        bad "historic release membership or bytes changed with newer working-tree translations"
+    fi
+    git -C "$T/r" add README.md README.zh-TW.md README.en.md
+    git -C "$T/r" commit -q -m modern-readmes
+    C_MODERN=$(git -C "$T/r" rev-parse HEAD)
+    expect "modern release builds with all intended README paths" 0 "googlebook-anywhere-v9.8.1.tar.gz" \
+        -- env GBOS_RELEASE_OUT="$T/rel-modern" bash "$T/r/tools/release/make-release.sh" v9.8.1 "$C_MODERN"
+    if tar -tzf "$T/rel-modern/googlebook-anywhere-v9.8.1.tar.gz" > "$T/rel-modern.list" \
+        && grep -q '/README.md$' "$T/rel-modern.list" \
+        && grep -q '/README.zh-TW.md$' "$T/rel-modern.list" \
+        && grep -q '/README.en.md$' "$T/rel-modern.list"; then
+        ok "modern release carries all three intended README paths"
+    else
+        bad "modern release does not carry all three intended README paths"
+    fi
+    git -C "$T/r" rm -q README.zh-TW.md
+    git -C "$T/r" commit -q -m broken-modern-readme-link
+    expect "modern release refuses a missing linked translation" 1 "release path missing from .*: README.zh-TW.md" \
+        -- env GBOS_RELEASE_OUT="$T/rel-modern-broken" bash "$T/r/tools/release/make-release.sh" v9.8.2 HEAD
+    git -C "$T/r" checkout -q "$C_MODERN" -- README.zh-TW.md
+    git -C "$T/r" commit -q -m restore-modern-readme
     printf '%064d  docs/images/kano-welcome.png\n' 0 > "$T/r/tools/release/published-images.sha256"
     expect "make-public.sh reads the pin list from the exported commit (ignores dirty working tree)" 0 "personal-data scan clean" \
         -- bash "$T/r/tools/release/make-public.sh" "$C_GOOD" "$T/pub-good"

@@ -187,10 +187,6 @@ def main():
         fail("README.en.md does not preserve the old English path with links to both manuals")
     if "## Installation" in legacy_en or "## 安裝步驟" in legacy_en:
         fail("README.en.md became a third divergent manual")
-    release_script = read(REPO / "tools/release/make-release.sh")
-    archive_line = next((line for line in release_script.splitlines() if "archive --format=tar" in line), "")
-    if not all(name in archive_line for name in ("README.md", "README.zh-TW.md", "README.en.md")):
-        fail("make-release.sh does not package all navigable README paths")
     if (REPO / "docs/RELEASE-PROCESS.md").exists():
         fail("docs/RELEASE-PROCESS.md must be folded into README.md and README.zh-TW.md")
     if "把整個 `docs/RELEASE-NOTES.md` 原樣當成發行說明發布（不切段）" not in zh or "指向同一個 tag 的 `docs/RELEASE-HISTORY.md` 完整版本紀錄絕對連結" not in zh:

@@ -4,10 +4,40 @@
 # The version must look like v1.2.3. An existing archive of that version is never overwritten; the archive and its
 # checksum are built and checked in a temporary directory and moved into out/release/ only when every check passed.
 set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
+set_release_paths() {
+    local readme=$1
+    RELEASE_PATHS=(README.md)
+    if grep -qF '](README.zh-TW.md)' <<< "$readme"; then
+        RELEASE_PATHS+=(README.zh-TW.md README.en.md)
+    fi
+    RELEASE_PATHS+=(
+        LICENSE base builder install profiles docs
+        tests/builder tests/install tests/stick tests/probe tests/report tests/update
+        tools/mesa tools/minigbm/NOTICES.txt tools/release/png-ok.py tools/release/published-images.sha256
+        devices/rog-ally/step2/patch-adler-step2.py devices/rog-ally/step2/adler-manifest-step2.json
+        devices/rog-ally/step3/patch-init-scalar.py devices/rog-ally/step4/patch-linker-scalar.py
+    )
+}
+
+if [ "${1:-}" = --list-worktree-paths ]; then
+    [ "$#" = 1 ] || { echo "usage: tools/release/make-release.sh --list-worktree-paths"; exit 2; }
+    [ -f "$ROOT/README.md" ] || { echo "release path missing: README.md"; exit 1; }
+    set_release_paths "$(< "$ROOT/README.md")"
+    printf '%s\n' "${RELEASE_PATHS[@]}"
+    exit 0
+fi
+
 V=${1:?version, e.g. v0.1.0}; C=${2:-HEAD}
 [[ "$V" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version must look like v1.2.3: $V"; exit 2; }
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SHA=$(git -C "$ROOT" rev-parse --verify --quiet "$C^{commit}") || { echo "not a commit: $C"; exit 2; }
+TARGET_README=$(git -C "$ROOT" show "${SHA}:README.md") || { echo "release path missing from $C: README.md"; exit 1; }
+set_release_paths "$TARGET_README"
+for f in "${RELEASE_PATHS[@]}"; do
+    git -C "$ROOT" cat-file -e "${SHA}:$f" 2> /dev/null \
+        || { echo "release path missing from $C: $f"; exit 1; }
+done
 OUT=${GBOS_RELEASE_OUT:-$ROOT/out/release}; mkdir -p "$OUT"
 N="googlebook-anywhere-$V"
 for f in "$OUT/$N.tar.gz" "$OUT/$N.tar.gz.sha256"; do
@@ -16,10 +46,7 @@ done
 TMP=$(mktemp -d "$OUT/.release-tmp.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
 git -C "$ROOT" diff --quiet "$SHA" -- || echo "note: the working tree differs from $C; the archive is made from $SHA"
-git -C "$ROOT" archive --format=tar --prefix="$N/" "$SHA" -- README.md README.zh-TW.md README.en.md LICENSE base builder install profiles docs \
-    tests/builder tests/install tests/stick tests/probe tests/report tests/update tools/mesa tools/minigbm/NOTICES.txt tools/release/png-ok.py tools/release/published-images.sha256 \
-    devices/rog-ally/step2/patch-adler-step2.py devices/rog-ally/step2/adler-manifest-step2.json \
-    devices/rog-ally/step3/patch-init-scalar.py devices/rog-ally/step4/patch-linker-scalar.py \
+git -C "$ROOT" archive --format=tar --prefix="$N/" "$SHA" -- "${RELEASE_PATHS[@]}" \
     | gzip -n -9 > "$TMP/$N.tar.gz"
 
 # content checks: only regular files and directories, nothing that looks like a disk image or a binary; the only binary
