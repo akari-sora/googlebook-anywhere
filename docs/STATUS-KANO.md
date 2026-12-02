@@ -1,5 +1,13 @@
 # KANO 硬體狀態（Acer Chromebook Spin 714，CP714-1WN／CP714-2WN，brya／kano）
 
+## December 2–3, 2026 · KANO 0023 on the internal SSD
+
+The Acer Spin 714 engineering sample booted its existing Android account from internal slot A after a keep-data update. The old B kernel, initrd and boot options were retained on both boot menus. All 29 protected ranges matched their pre-update values. Android reported boot completion, six EROFS mounts, the registered internal boot GUID and the same vbmeta digest as the independent disk readback. The default boot did not expose the bootloader lock state.
+
+Stock Camera saved a 1924×1092 JPEG that reopened in the gallery. Its 79.19-second 1920×1080 H.264 video decoded to 2,376 frames. The original 44.1 kHz mono AAC track contained 3,477,863 nonzero samples in 3,490,269 decoded samples, and every full second had signal above −60 dBFS. Device-side and archive hashes matched. Android then slept for 45 seconds and saved another JPEG on the same boot. The November USB trial below separately measured s2idle.
+
+**2026-12-02 至 12-03 · 內建 SSD。** 0023 已從內建 A 槽啟動並登入既有帳戶，舊 B 與 29 個受保護範圍均通過獨立讀回。原生相機拍得 1924×1092 JPEG，79.19 秒的 1080p 錄影完整解出 2,376 幀，79 個完整秒都有 AAC 音訊。Android 休眠 45 秒後同一次開機再拍成功。色彩、可辨識物件的連續橫向移動，以及模式切換的重複測試仍待完成。
+
 **2026-11-27 · 0023 測試 USB。** 原生 Camera 的實景預覽、JPEG、相簿重開、1080p 錄影與睡醒再拍已通過，內建麥克風雙聲道實測有訊號。一次模式切換逾時與連續實物橫移仍須追蹤。詳見 [0023 實機驗收紀錄](VERIFICATION-v0.3.3.md)。
 
 本輪成果、剩餘目標與完成標準：[KANO 日常使用與共用 USB](KANO-REMAINING-GOALS.md)。v0.3.1 的來源檢查、候選映像與未完成實機驗收見 [驗收紀錄](VERIFICATION-v0.3.1.md)；以下各項保留原測試日期與映像範圍。
@@ -123,7 +131,7 @@ userdata、metadata、misc 三個分割區。
 | 「充電中」顯示 | 可用（v0.2） | v0.2 起 KANO 映像帶 ACPI 充電器驅動 `ac.ko`（`builder/kmod/build-ac.sh` 從固定版本的核心原始碼建置），只讀 ACPI `_PSR`，不送 EC 指令。QEMU 裡 `AC Adapter [AC] (on-line)`、healthd `chg=a`；KANO 實機（2026-10-13，隨身碟上的 v0.2 映像）接著充電器時 `BATTERY_CHANGED plugged=1`、狀態列顯示充電中。實際充電一直由 EC 自行處理，不受影響 |
 | 鍵盤背光調整／睡眠關燈 | 依映像而異；候選部分可用，驗收未完成 | 2026-11-02 在 16658739 + `GBOS_EC=drain` 實測：Android 已找到鍵盤 LED，非互動狀態要求亮度 0；EC `kblight` 回報 0%、enabled -1，實際鍵盤 PWM 仍為 50%，鏡頭確認燈亮。模擬闔蓋與正常關機再開機後問題仍在。同日經受控工具將 PWM 50% → 0% → 50%，讀回與鏡頭均確認熄滅後恢復，GPIO 維持啟用；這證明目前 EC／硬體可調光，但不是 Android 路徑已修好。同日實測 Search＋頂排亮度鍵：Android 亮度 level 0 → 1 → 0、EC 舊亮度回報 0% → 3% → 0%，實際 PWM 始終 50%，鏡頭確認燈未變。快捷鍵可到達系統；持久修復與實體調光／睡醒恢復驗收尚未完成。未發布 R6 USB 候選已驗證控制端點與照片定性亮／滅，但 EC 回報級距為 0、3、5、8、10、12、15、17、19、22、100%，最後跳升是尚未解決的可用性缺陷。未發布 R8 候選含曲線來源修正，修正後曲線尚未實機測試；自動關燈、反覆睡醒、闔蓋、冷開機、S0ix 與待機耗電的完整驗收仍未完成。這些候選結果不能回推至已發布的 v0.3.0。 |
 | 自動旋轉、光感測 | 不可用 | 感測器在 EC 的 sensor hub 後面，目前封鎖。2026-11-02 在 16658739 + drain 的 sensorservice 實際回報沒有感測器；這是 Android 的可用裝置盤點，不能據此認定機器沒有實體感測器 |
-| 內建相機（IPU6 + OV2740） | 0023 選用 overlay 在 KANO USB 實景驗收通過 | 預覽、JPEG、相簿重開、1080p 錄影和醒後再拍成功。連續實物橫移與模式切換穩定性仍待補驗。詳見 [v0.3.3 驗收](VERIFICATION-v0.3.3.md)。 |
+| 內建相機（IPU6 + OV2740） | 0023 選用 overlay 在 KANO 內建 SSD 與 USB 均通過實景驗收 | 預覽、JPEG、相簿重開、1080p 錄影和醒後再拍成功。連續實物橫移與模式切換穩定性仍待補驗。詳見 [v0.3.3 驗收](VERIFICATION-v0.3.3.md)。 |
 | USB-A | 可用 | 隨身碟開機與讀寫 |
 | USB-C 資料、外接螢幕 | 預設開啟，未由維護者實機確認 | KANO 建置未設定 `GBOS_EC` 時等於 `typec`（放行 `cros_ec`、`cros_ec_lpcs`、`cros_ec_dev`、`cros_ec_typec`、`cros_usbpd_notify`）。關掉用 `GBOS_EC=none` 或空的 `GBOS_EC`。`thunderbolt`、`cros_typec_switch`、`cros_ec_ucsi`、`cros_usbpd_charger` 仍封鎖。issue #12 的使用者回報 USB-C 畫面與底座可用；維護者尚未在實機確認。載入 EC transport 之後的硬體 S0ix 也尚未量到，休眠失敗的復原仍可能重設 AP |
 | 指紋 | 不適用／封鎖 | GSPI 由 pci-stub 佔住 |

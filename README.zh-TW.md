@@ -6,7 +6,7 @@
 **Acer Chromebook Spin 714（KANO 主機板）**。
 
 - 下載與版本說明：[GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases)（目前版本見 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)，較早版本見 [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md)，皆為中英雙語）
-- 驗收紀錄：[v0.3.3 原始碼版本](docs/RELEASE-NOTES.md)已發布，其 [KANO 0023 紀錄](docs/VERIFICATION-v0.3.3.md)涵蓋下列相機、麥克風與 s2idle 結果。較早的 [v0.3.0 紀錄](docs/VERIFICATION-v0.3.0.md)另外記載 10 月 29 日的 KANO keep-data 更新與有限待機證據；[v0.3.1](docs/VERIFICATION-v0.3.1.md)、[v0.2.3](docs/VERIFICATION-v0.2.3.md) 與 [KANO 硬體狀態](docs/STATUS-KANO.md) 保留各自原有範圍。
+- [v0.3.4 原始碼版本](docs/RELEASE-NOTES.md)修正了維護碟的目錄權限。KANO 0023 已通過內建 SSD 保留資料更新及原生相機驗收。[內建 SSD 結果](docs/STATUS-KANO.md) · [先前的 USB 相機與 s2idle 驗收](docs/VERIFICATION-v0.3.3.md) · [v0.3.0 驗收](docs/VERIFICATION-v0.3.0.md) · [v0.3.1](docs/VERIFICATION-v0.3.1.md) · [v0.2.3](docs/VERIFICATION-v0.2.3.md)
 - 原始碼與 issue：[gitlab.com/aa22396584/googlebook-anywhere](https://gitlab.com/aa22396584/googlebook-anywhere)（正本）。GitHub 上的 [akari-sora/googlebook-anywhere](https://github.com/akari-sora/googlebook-anywhere) 是唯讀鏡像，issue 與下載請到 GitLab。
 
 > 這不是 Google 的官方專案。repo 裡沒有任何 Google 的檔案：腳本從 Google 下載官方 recovery 映像，用固定的 SHA-256 核對後，
@@ -16,12 +16,12 @@
 
 | 項目 | 現況 |
 |---|---|
-| 實機驗證 | 只有一台 KANO：內顯 `8086:46a6` 的 Alder Lake-P K0 工程樣機；0023 測試 USB 已開機並通過下列相機、麥克風與 45 秒 s2idle 驗收 |
+| 實測硬體（範圍有限） | 一台 Acer Spin 714 KANO 工程樣機，Alder Lake-P K0 處理器、iGPU `8086:46a6`。0023 已從 USB 與內建 NVMe 開機。 |
 | 其他 KANO 型號 | 12 代 CP714-1WN、13 代 CP714-2WN／Zydron（i3／i5／i7）已補齊內顯 ID 與 13 代音效韌體，應可用，**尚未實機測試** |
 | CPU 下限 | Intel 第 12 代或 AMD Zen 5 及更新；ROG Ally Zen 4 使用實驗性相容修補，其他較舊的 CPU 預期開不了機（[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)「CPU 最低需求」） |
 | 其他 x86-64 電腦 | 實驗性 `generic-x86`、`amd-hx370` 與 `rog-ally`；實機功能尚未驗收。Ally 第六版映像的核心會拒絕過長黑名單；修正版核心已通過隔離 QEMU 對照，尚未重建映像，見 [安全說明](docs/SAFETY.md) |
 | 安裝方式 | 自己建映像（約 10～30 分鐘，另需 7.7 GB 下載、80 GB 磁碟）→ 寫入 USB 隨身碟開機；要裝到內建碟用「安裝碟」 |
-| 內建 SSD 狀態 | keep-data 演練已通過，但 0023 尚未實際安裝到 KANO 內建 SSD。下方 10 月 29 日的 keep-data 結果屬於較早的 KANO 候選。 |
+| 內建 SSD 狀態 | 保留資料更新已將 0023 安裝到內建 A 槽。獨立讀回確認舊 B 槽和 29 個資料保護範圍完整，Android 已從 A 啟動並登入原帳戶。 |
 | 安全 | 已移除已知韌體更新程式；核心封鎖政策仍須驗證實際生效，Ally 第六版映像有已知失效，見 [安全說明](docs/SAFETY.md) |
 
 <details>
@@ -50,9 +50,9 @@
 | 功能 | 狀態 |
 |---|---|
 | 桌面、Wi-Fi、觸控板、鍵盤、電源鍵 | ✅ 在各自記載的映像上可用 |
-| 喇叭、麥克風 | 0023 測試 USB 的內建麥克風兩個聲道都有收音。原生 Camera 儲存的 35 秒影片含 44.1 kHz 單聲道 AAC 音軌，每個完整秒都有訊號。喇叭播放沿用較早版本的實測結果。 |
+| 喇叭、麥克風 | 內建 SSD 的原生相機錄到 44.1 kHz 單聲道 AAC，79 個完整秒都有訊號。先前的 USB 驗收也測得內建麥克風雙聲道輸入。喇叭播放沿用較早版本的實測。 |
 | 藍牙 | 🟡 可開啟；未發布 R8 候選可搜尋到附近裝置，配對、使用及重連未驗證 |
-| 上蓋休眠／喚醒 | 0023 USB 通過 45 秒 s2idle 與醒後拍照。電池待機耗電及 S0ix 另待驗證。 |
+| 休眠／喚醒 | 0023 USB 通過 45 秒 s2idle。內建 SSD 的 Android 回報休眠 45 秒，喚醒後仍是同一次開機，並拍得新照片。待機耗電與 S0ix 仍待測量。 |
 | 電池電量、「充電中」顯示 | ✅ 較早映像曾實測可用 |
 | 觸控螢幕、觸控筆 | 🟡 偵測得到，還沒做實際點擊測試 |
 | 耳機孔 | ⚪ 未驗證 |
@@ -60,7 +60,7 @@
 | 螢幕關著時用鍵盤叫醒 | ⚠️ 已知問題，請用電源鍵或開合上蓋 |
 | 自動旋轉、光感測 | ❌ 目前 Android 沒有可用感測器 |
 | 鍵盤背光調整 | ⚠️ v0.3.1 含背光曲線來源修正，尚未實機驗證；先前 R6 USB 候選可控制亮／滅，但曲線有缺陷，詳見 [KANO 狀態](docs/STATUS-KANO.md) |
-| 內建相機 | 選用的 0023 overlay 在 KANO USB 拍得原生 1924×1092 照片，錄製約 35 秒的 1080p H.264，1049 幀全部解碼，並在 s2idle 喚醒後再拍新照片。連續實體物件移動仍未驗證。 |
+| 內建相機 | 內建 A 槽使用 0023 選用 overlay，實拍 1924×1092 JPEG 並在相簿重開。79.19 秒的 1080p H.264 影片完整解出 2,376 幀。受控橫移與色彩調整仍待驗收。 |
 
 每一項的驗證方式見 [docs/STATUS-KANO.md](docs/STATUS-KANO.md)。
 
@@ -70,7 +70,7 @@
 在該工程樣機與各自記載的映像上，以下日常功能曾經實測：桌面、Wi-Fi、觸控板、鍵盤、喇叭、麥克風、電源鍵、上蓋休眠／喚醒；藍牙可開啟，未發布 R8 候選搜尋到附近裝置，但配對、使用及重連未驗證。
 觸控螢幕與觸控筆偵測得到，但還沒做實際點擊測試。每一項的驗證方式見 [docs/STATUS-KANO.md](docs/STATUS-KANO.md)。
 
-自動旋轉與光感測、鍵盤背光曲線及電池待機耗電仍待驗證。0023 測試 USB 已在 KANO 開機；[KANO 驗收紀錄](docs/VERIFICATION-v0.3.3.md)記載原生 1924×1092 照片、約 35 秒 1080p H.264 的 1049 幀全部解碼、內建麥克風非零立體聲收音、45 秒 s2idle，以及醒後新照片。這些結果不證明連續實體物件移動或麥克風語音可懂度。
+自動旋轉與光感測、鍵盤背光曲線及電池待機耗電仍待驗證。12 月紀錄涵蓋內建 A、舊開機槽、資料讀回與原生相機原檔；11 月的 USB 紀錄另有雙聲道麥克風與 s2idle 實測。[內建 SSD 驗收](docs/STATUS-KANO.md) · [USB 驗收](docs/VERIFICATION-v0.3.3.md)
 「充電中」圖示：v0.2 起映像帶 ACPI 充電器驅動（`ac.ko`，只讀 ACPI，不送 EC 指令），KANO 實機上接充電器時 Android 顯示充電中（2026-10-13）。
 待機：v0.1 闔上蓋子或關螢幕後幾十秒內會自己亮起（每次暗中喚醒都帶一個電源鍵的 `KEY_WAKEUP`）；v0.2 起映像帶
 `gbos_wakefilter.ko`，電源鍵沒有喚醒系統時就丟掉它。KANO 實機上闔蓋 300 秒期間暗中喚醒 10 次，螢幕都沒亮；螢幕關閉時按電源鍵會亮、開蓋會亮螢幕。
@@ -182,7 +182,7 @@ sudo install/write-usb.sh "$HOME/gbos-maint/stick.img" /dev/disk/by-id/usb-<你�
 
 `pristine` 必須來自**同一個** Googlebook 映像。寫入仍是 `write-usb.sh`（只接受 USB 整顆碟、要輸入序號、寫完回讀，再把備份 GPT 移到碟尾）。不要加 `--keep-data`：`install/gbos-update.py` 拒絕磁碟上有發行版沒有的分割區，多出來的就是 XBOOTLDR 與 kano-maint。
 
-開機後選 **Install Googlebook to the internal disk**。維護系統已經在 `kano-maint` 上，不必再跑 `setup-stick.sh`。這會清掉內建碟上的一切。針對內建 SSD 的 keep-data 演練已通過，但 0023 尚未實際安裝到內建碟；上方 10 月 29 日的 keep-data 更新是較早的 KANO 證據，不得當成 0023 安裝結果。Linux 測試主機的 QEMU 是直接開這個檔，沒有另注入維護系統，見 [docs/INSTALL-INTERNAL.md](docs/INSTALL-INTERNAL.md)。
+開機後選 **Install Googlebook to the internal disk** 會執行全新安裝並清除內建磁碟。已有受支援系統時，可選 **Update Googlebook on the internal disk (keep data)** 更新非使用中的槽位。實測 KANO 已將 0023 安裝到 A，保留 B 與 29 個受保護範圍。維護系統位於 `kano-maint`，QEMU 也能直接啟動該安裝檔。[內建碟安裝說明](docs/INSTALL-INTERNAL.md) · [KANO 實測](docs/STATUS-KANO.md)
 
 使用前請讀 [docs/SAFETY.md](docs/SAFETY.md)，特別是「資料安全取捨」：`/data` 沒有加密。
 

@@ -6,7 +6,7 @@ Installs Google's official **Googlebook OS** (lapis, the desktop edition of Andr
 **Acer Chromebook Spin 714 (KANO mainboard)**.
 
 - Downloads and release notes: [GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) (current version: [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md), earlier versions: [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md) (Traditional Chinese and English))
-- Verification: the [v0.3.3 source release](docs/RELEASE-NOTES.md) is available, and its [KANO 0023 record](docs/VERIFICATION-v0.3.3.md) covers the camera, microphone and s2idle results below. The earlier [v0.3.0 record](docs/VERIFICATION-v0.3.0.md) separately covers the October 29 KANO keep-data update and limited standby evidence; [v0.3.1](docs/VERIFICATION-v0.3.1.md), [v0.2.3](docs/VERIFICATION-v0.2.3.md) and [KANO hardware status](docs/STATUS-KANO.md) retain their original scopes (Chinese).
+- The [v0.3.4 source release](docs/RELEASE-NOTES.md) fixes maintenance-media directory permissions. KANO 0023 has now passed an internal-SSD keep-data update and native camera tests. [Internal SSD results](docs/STATUS-KANO.md) · [Earlier USB camera and s2idle tests](docs/VERIFICATION-v0.3.3.md) · [v0.3.0 verification](docs/VERIFICATION-v0.3.0.md) · [v0.3.1](docs/VERIFICATION-v0.3.1.md) · [v0.2.3](docs/VERIFICATION-v0.2.3.md)
 - Source code and issues: [gitlab.com/aa22396584/googlebook-anywhere](https://gitlab.com/aa22396584/googlebook-anywhere) (the primary repo). [akari-sora/googlebook-anywhere](https://github.com/akari-sora/googlebook-anywhere) on GitHub is a read-only mirror; use GitLab for issues and downloads.
 
 > This is not an official Google project. The repo contains no Google files: the scripts download the official recovery image from Google, check it against a fixed SHA-256,
@@ -16,12 +16,12 @@ Installs Google's official **Googlebook OS** (lapis, the desktop edition of Andr
 
 | Item | Status |
 |---|---|
-| Hardware tested (limited) | One KANO: an Alder Lake-P K0 engineering sample with iGPU `8086:46a6`; the 0023 test USB booted and passed the camera, microphone and 45-second s2idle checks described below |
+| Hardware tested (limited) | One Acer Spin 714 KANO engineering sample with an Alder Lake-P K0 CPU and iGPU `8086:46a6`. Build 0023 booted from USB and the internal NVMe. |
 | Other KANO models | 12th-gen CP714-1WN and 13th-gen CP714-2WN/Zydron (i3/i5/i7): their iGPU IDs and the 13th-gen audio firmware have been added; they should work, **not yet tested on hardware** |
 | Minimum CPU | Intel 12th gen or AMD Zen 5 and newer; ROG Ally Zen 4 uses an experimental compatibility patch, while other older CPUs are expected not to boot ([docs/COMPATIBILITY.en.md](docs/COMPATIBILITY.en.md) "Minimum CPU") |
 | Other x86-64 computers | Experimental `generic-x86`, `amd-hx370` and `rog-ally`; hardware acceptance is incomplete. The Ally candidate 06 image has a kernel blacklist length failure; a corrected kernel passed isolated QEMU controls, but the image has not been rebuilt; see [the safety notes](docs/SAFETY.md). |
 | How to install | Build the image yourself (about 10–30 minutes, plus a 7.7 GB download and 80 GB of disk) → write it to a USB stick and boot; to install to the internal disk, use the "installer stick" |
-| Internal SSD status | A keep-data rehearsal passed, but the actual 0023 installation to the KANO internal SSD is still pending. The October 29 keep-data result below belongs to an older KANO candidate. |
+| Internal SSD status | The keep-data updater installed 0023 to internal slot A. Independent readback confirmed the previous slot B and all 29 protected ranges. Android booted from A and the existing owner account opened normally. |
 | Safety | Known firmware updaters are removed; kernel blocking policies require verification. The Ally candidate 06 image has a known blacklist failure; see [the safety notes](docs/SAFETY.md). |
 
 <details>
@@ -50,9 +50,9 @@ Each record below applies to its recorded image and one 12th-generation KANO eng
 | Feature | Status |
 |---|---|
 | Desktop, Wi-Fi, touchpad, keyboard, power button | ✅ Works on the respective recorded images |
-| Speakers, microphone | The KANO 0023 test USB captured nonzero stereo input from the built-in microphone. The stock Camera app saved a 35-second video with a 44.1 kHz mono AAC track. All 34 complete one-second windows contained measurable signal. Speaker playback was tested on earlier builds. |
+| Speakers, microphone | On the internal SSD, stock Camera recorded 44.1 kHz mono AAC with measurable signal in all 79 complete seconds. The earlier USB test also measured stereo microphone input. Speaker playback was tested on earlier builds. |
 | Bluetooth | 🟡 Can be turned on; the unreleased R8 candidate discovers nearby devices, while pairing, use and reconnection are unverified |
-| Lid sleep/wake | The KANO 0023 test USB resumed after 45 seconds of s2idle and captured a new photo. Battery drain and S0ix remain unverified. |
+| Sleep/wake | The 0023 USB resumed from 45 seconds of s2idle. On the internal SSD, Android reported 45 seconds of sleep and returned to the same boot, where Camera saved another photo. Battery drain and S0ix still need measurement. |
 | Battery level and "charging" indicator | ✅ Tested on an earlier image |
 | Touchscreen, stylus | 🟡 Detected, no real tap test yet |
 | Headphone jack | ⚪ Not verified |
@@ -60,7 +60,7 @@ Each record below applies to its recorded image and one 12th-generation KANO eng
 | Waking with the keyboard while the screen is off | ⚠️ Known issue; use the power button or open and close the lid |
 | Auto-rotate, light sensor | ❌ No sensors currently available to Android |
 | Keyboard backlight adjustment | ⚠️ v0.3.1 includes a backlight curve source fix that has not been tested on hardware; the earlier R6 USB candidate controls on/off but has a curve defect; see [KANO status](docs/STATUS-KANO.md) |
-| Built-in camera | The optional 0023 overlay produced a native 1924×1092 photo and about 35 seconds of 1080p H.264 video whose 1049 frames all decoded, then produced a new photo after s2idle wake. Continuous physical-object motion remains unverified. |
+| Built-in camera | The optional 0023 overlay on internal A saved a 1924×1092 JPEG that reopened in the gallery. Its 79.19-second 1080p H.264 recording decoded to 2,376 frames. Controlled lateral motion and color tuning remain open. |
 
 For how each item was verified, see [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (Chinese).
 
@@ -70,7 +70,7 @@ For how each item was verified, see [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (
 On that engineering sample and the respective recorded images, these daily functions have been tested: the desktop, Wi-Fi, touchpad, keyboard, speakers, microphone, power button and lid sleep/wake. Bluetooth can be turned on, and the unreleased R8 candidate discovered nearby devices; pairing, use and reconnection are unverified.
 the touchscreen and stylus are detected, but no real tap test has been done yet. For how each item was verified, see [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (Chinese).
 
-Auto-rotation, ambient light sensing, the keyboard backlight curve and battery standby drain still need testing. The 0023 test USB booted on KANO; [KANO 0023 verification](docs/VERIFICATION-v0.3.3.md) records the native 1924×1092 photo, all 1049 decoded frames of the roughly 35-second 1080p H.264 recording, nonzero stereo microphone capture, 45 seconds of s2idle, and a new photo after wake. It does not establish continuous physical-object motion or microphone intelligibility.
+Auto-rotation, ambient light sensing, the keyboard backlight curve and battery standby drain still need testing. The December report covers internal A, the previous boot slot, the data readback and the camera originals. The November USB record includes stereo microphone and s2idle measurements. [Internal SSD verification](docs/STATUS-KANO.md) · [USB verification](docs/VERIFICATION-v0.3.3.md)
 "Charging" icon: since v0.2 the image includes the ACPI charger driver (`ac.ko`, reads ACPI only, sends no EC commands); on KANO hardware, Android shows charging when the charger is plugged in (2026-10-13).
 Standby: in v0.1, the screen lights up again by itself within tens of seconds after you close the lid or turn off the screen (every dark wake carries a power-button `KEY_WAKEUP`); since v0.2 the image includes
 `gbos_wakefilter.ko`, which drops that key event when the power button did not wake the system. On KANO hardware, with the lid closed for 300 seconds there were 10 dark wakes and the screen never lit up; with the screen off, pressing the power button turns it on, and opening the lid turns the screen on.
@@ -184,7 +184,7 @@ sudo install/write-usb.sh "$HOME/gbos-maint/stick.img" /dev/disk/by-id/usb-<your
 
 `pristine` must come from the **same** Googlebook image. Writing is still done with `write-usb.sh` (only whole USB disks, you type the serial number, the write is read back, then the backup GPT is moved to the end of the disk). Do not add `--keep-data`: `install/gbos-update.py` refuses a disk that has partitions the release does not have, and the extra ones here are XBOOTLDR and kano-maint.
 
-After booting, choose **Install Googlebook to the internal disk**. The maintenance system is already on `kano-maint`, so you do not need to run `setup-stick.sh`. This erases everything on the internal disk. A keep-data rehearsal against the internal SSD passed, but the actual 0023 internal installation is still pending. The October 29 keep-data update described above is older KANO evidence and must not be treated as a 0023 install. On the Linux test host, QEMU boots this file directly, without injecting a separate maintenance system; see [docs/INSTALL-INTERNAL.md](docs/INSTALL-INTERNAL.md) (Chinese).
+After booting, **Install Googlebook to the internal disk** performs a fresh installation and erases the internal disk. For an existing supported installation, **Update Googlebook on the internal disk (keep data)** updates the inactive slot. On the tested KANO it installed 0023 to A, retained B, and preserved the 29 checked data ranges. The maintenance system is on `kano-maint`. QEMU can boot the same installer file directly. [Internal installation instructions](docs/INSTALL-INTERNAL.md) · [KANO results](docs/STATUS-KANO.md)
 
 Before use, read [docs/SAFETY.md](docs/SAFETY.md) (Chinese), especially "Data safety trade-offs": `/data` is not encrypted.
 
