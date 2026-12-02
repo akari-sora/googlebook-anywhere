@@ -1287,6 +1287,13 @@ def make_root(path):
     path.mkdir()
     bindir = path / "usr/bin"
     bindir.mkdir(parents=True)
+    private = path / "etc/NetworkManager/system-connections"
+    private.mkdir(parents=True)
+    scratch = path / "tmp"
+    scratch.mkdir()
+    for directory, mode in ((path / "usr", 0o755), (bindir, 0o755),
+                            (private, 0o700), (scratch, 0o1777)):
+        directory.chmod(mode)
     for name in payload.REQUIRED_TOOLS:
         tool = bindir / name
         tool.write_bytes(b"")
@@ -1438,7 +1445,7 @@ absent "a symlink output marker" "$T/mark-symlink-out.img"
 reason_line='built with GBOS_SKIP_SELFTEST=1: never booted in QEMU before release'
 stick_line='installer stick was not booted in QEMU by make-installer-stick'
 printf '%s\n' "$reason_line" > "$T/full.img.not-self-tested"
-out=$(bash "$STICK" --image "$T/full.img" --out "$T/stick.img" --xbootldr "$T/xb" --root "$T/root" --pristine "$T/pristine" 2>"$T/stick.err"); rc=$? || true
+out=$(umask 077; bash "$STICK" --image "$T/full.img" --out "$T/stick.img" --xbootldr "$T/xb" --root "$T/root" --pristine "$T/pristine" 2>"$T/stick.err"); rc=$? || true
 want="stick ok
 image_sectors 8192
 googlebook_copy_sectors 4096
@@ -1557,6 +1564,11 @@ try:
         raise SystemExit("loader.conf was not patched")
     part_off = 1052672 * 512
     part_len = (17305599 - 1052672 + 1) * 512
+    for directory, expected in (("usr", 0o755), ("usr/bin", 0o755),
+                                ("etc/NetworkManager/system-connections", 0o700), ("tmp", 0o1777)):
+        mode = ext4.read_path(out_fd, part_off, part_len, directory)[0]
+        if not stat.S_ISDIR(mode) or stat.S_IMODE(mode) != expected:
+            raise SystemExit(f"installer directory {directory} has {mode:o}, expected {expected:o}")
     mode, uid, gid, data, is_link = ext4.read_path(out_fd, part_off, part_len, "usr/local/sbin/gbos-install")
     if uid != 0 or gid != 0 or is_link or not stat.S_ISREG(mode) or stat.S_IMODE(mode) != 0o755 or not data.startswith(b"#!"):
         raise SystemExit("gbos-install owner %s %s" % (uid, gid))

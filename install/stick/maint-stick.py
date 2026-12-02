@@ -874,7 +874,9 @@ def copy_tree(src, dst):
         refuse(f"cannot read {src}: {e.strerror}")
     if stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode):
         refuse(f"{src} is not a directory")
-    os.mkdir(dst, stat.S_IMODE(info.st_mode) or 0o755)
+    # Populate privately even when the source directory is read-only.
+    os.mkdir(dst, 0o700)
+    os.chmod(dst, 0o700, follow_symlinks=False)
     try:
         iterator = os.scandir(src)
     except OSError as e:
@@ -910,6 +912,9 @@ def copy_tree(src, dst):
                 os.close(out)
         else:
             refuse(f"unexpected file type: {entry.name}")
+    # mkdir applies the builder's umask. The guest needs the source mode,
+    # including traversal for service accounts and private credential directories.
+    os.chmod(dst, stat.S_IMODE(info.st_mode), follow_symlinks=False)
 
 
 def write_extracted(directory, files):
