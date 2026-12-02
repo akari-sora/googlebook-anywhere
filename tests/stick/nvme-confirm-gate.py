@@ -39,7 +39,6 @@ PHRASES = (
     "leaves the disk untouched",
 )
 FORBIDDEN = (
-    "invisible",
     "not visible",
     "not be visible",
     "確認前看不到",
@@ -53,6 +52,7 @@ DOC_FILES = (
 )
 FORBIDDEN_FILES = DOC_FILES + (
     REPO / "README.md",
+    REPO / "README.zh-TW.md",
     REPO / "docs/INSTALL-INTERNAL.md",
 )
 PREFIXES = (
@@ -101,7 +101,17 @@ def fail(message):
     sys.exit(1)
 
 
+def obsolete_disk_wording(text):
+    if re.search(r"\binvisible\b(?!\s+characters?\b)", text, re.IGNORECASE):
+        return "invisible"
+    return next((phrase for phrase in FORBIDDEN if phrase in text), None)
+
+
 def require_words():
+    if obsolete_disk_wording("Release notes may contain invisible characters."):
+        fail("the NVMe wording check rejected text about Unicode")
+    if not obsolete_disk_wording("Invisible characters. The NVMe is invisible until confirmation."):
+        fail("the NVMe wording check missed an incorrect disk claim")
     for path in DOC_FILES:
         text = path.read_text(encoding="utf-8")
         for phrase in PHRASES:
@@ -109,9 +119,9 @@ def require_words():
                 fail(f"{path.relative_to(REPO)} is missing {phrase!r}")
     for path in FORBIDDEN_FILES:
         text = path.read_text(encoding="utf-8")
-        for phrase in FORBIDDEN:
-            if phrase in text:
-                fail(f"{path.relative_to(REPO)} still says {phrase!r}")
+        phrase = obsolete_disk_wording(text)
+        if phrase:
+            fail(f"{path.relative_to(REPO)} still says {phrase!r}")
     script = INSTALLER.read_text(encoding="utf-8")
     if "install nvme /bin/false in modprobe.d" not in script:
         fail("installer lost the modprobe.d autoload block")

@@ -131,6 +131,7 @@ stick:
         - .gitlab/**/*
         - .gitignore
         - README.md
+        - README.zh-TW.md
         - README.en.md
         - LICENSE
         - RELEASE-PLAN.md

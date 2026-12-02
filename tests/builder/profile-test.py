@@ -4253,21 +4253,15 @@ else:
     _skip("amdgpu_linear.c backend, linear import, and YV12 stride", _SOURCE_WHY)
     _skip("upstream-delta.patch pin", _SOURCE_WHY)
 
-def _release_archive_paths(text):
-    start = text.find('git -C "$ROOT" archive')
-    pipe = text.find("| gzip", start)
-    if start < 0 or pipe < 0 or " -- " not in text[start:pipe]:
-        raise SystemExit("make-release.sh archive path list not found")
-    body = text[start:pipe].split(" -- ", 1)[1].replace("\\\n", " ")
-    return shlex.split(body)
-
-
 _rel_maker = ROOT / "tools/release/make-release.sh"
 if not _rel_maker.is_file():
     _skip("release-tree profile-test and vendor notice slice",
           "extracted release tree has no make-release.sh")
 else:
-    _rel_paths = _release_archive_paths(_rel_maker.read_text(encoding="utf-8"))
+    _rel_paths = subprocess.check_output(
+        ["bash", "tools/release/make-release.sh", "--list-worktree-paths"],
+        cwd=ROOT, encoding="utf-8",
+    ).splitlines()
     _rel = tmp / "release-tree"
     if _rel.exists():
         shutil.rmtree(_rel)
