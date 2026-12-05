@@ -108,13 +108,28 @@
 - **可能原因**：CX34 的 codec 是 ACPI `RTL5682`、擴大機是 `MX98360A`。沒有 DMI 覆寫時，核心在註冊聲卡之前會要 `intel/sof-tplg/sof-adl-max98360a-rt5682.tplg`。Linux v6.18 `sound/soc/sof/sof-pci-dev.c` 的 `sof_tplg_table` 在 `Google_Brya` 加上 OEM 字串 `AUDIO_AMP-MAX98360_ALC5682VS_I2S_2WAY` 時改要 `sof-adl-max98360a-rt5682-2way.tplg`。舊的 KANO 映像只有 Spin 714 的 `sof-adl-max98373-nau8825.tplg`。
 - **怎麼辦**：
   - 預設 KANO 映像已放入 `sof-adl-max98360a-rt5682.tplg`、擴大機若報成 `MX98357A` 時用的 `sof-adl-max98357a-rt5682.tplg`，以及對應的兩份 `-2way` 檔（sof-bin v2025.12.2）。沒有 cmdline `tplg_filename`。這不改變 Spin 714 要的檔。
-  - Android 的 DRAS 不會依聲卡名稱選 `hal_configs/audio_<key>.xml`（16658739 落到 `audio_default.xml`）。預設仍指向 `sof-nau8825`。CX34 要在建置時設 `GBOS_CX34_AUDIO=1`，映像才改用 `sof-rt5682`。這是實驗選項，會換掉 Spin 714 的音效設定，不要用在 Spin 714。內建麥的 `CaptureChannelMap` 是 `-1 -1 0 1 -1 -1 -1 -1 -1 -1 -1`（DRAS 把清單讀成 index=ALSA channel、value=output channel）。
+  - Android 的 DRAS 不會依聲卡名稱選 `hal_configs/audio_<key>.xml`（16658739 落到 `audio_default.xml`）。預設仍指向 `sof-nau8825`。CX34 要在建置時設 `GBOS_CX34_AUDIO=1`，映像才改用 `sof-rt5682`。這是實驗選項，會換掉 Spin 714 的音效設定，不要用在 Spin 714。內建麥的 `CaptureChannelMap` 是 `<FL>2</FL><FR>3</FR>`（DRAS 只讀子元素；CRAS 文字清單會錄到靜音）。
   - 狀態：`-2way` 拓樸是 implemented, not verified on CX34 with the -2way file。DRAS 與內建麥對照是 implemented, not verified on CX34 hardware。
 - **請回報的檢查**（`adb shell`；非 root 映像讀不到 `dmesg` 與 `/proc/asound/cards`）：
   1. `ls /sys/class/sound` 有 `card0` 與 `pcmC0D*`。
   2. `cat /sys/class/sound/card0/id` 是 `sofrt5682`。
   3. `dumpsys media.audio_flinger` 看得到這張卡的輸出與輸入。
   4. 分別試喇叭、耳機、耳機麥克風、內建麥克風、HDMI。
+
+### 喇叭有聲、內建麥克風錄到靜音（CX34）
+
+- **症狀**：`GBOS_CX34_AUDIO=1` 的映像上，喇叭從 `hw:sofrt5682,0` 出聲，錄音程式與相機的內建麥克風卻是靜音。AudioFlinger 會建立並釋放 `AUDIO_DEVICE_IN_BUILTIN_MIC` 的 patch。`dras`／`tinyalsa` 的 logcat 過濾沒有錯誤。v0.3.2 有這則回報。
+- **原因**：v0.3.2 把內建麥對照寫成 CRAS 文字（`-1 -1 0 1 ...`）。DRAS 只讀 `<FL>`／`<FR>` 子元素。文字形式是空對照，格式轉換失敗，HAL 錄到靜音。這與 Spin 714 的 0015 全零麥克風相同；v0.3.3 只修正 nau8825，CX34 路徑沒改。ChromeOS `sof-rt5682.mithrax/HiFi.conf` 指定 FL 取 ALSA 通道 2、FR 取通道 3。SOF v2.2 `sof-tgl-max98357a-rt5682.m4` 組出的 `sof-adl-max98360a-rt5682-2way.tplg` 以 `CHANNELS=4`、`DMIC_PCM_48k_ID=99`（`FOUR_CH_PDM0_PDM1`）擷取；`2CH_2WAY` 只改喇叭管線。CX34 設定現在寫 `<FL>2</FL><FR>3</FR>`。Spin 714 仍是 `<FL>0</FL><FR>1</FR>`。尚未在 CX34 實機重測。
+- **新映像仍靜音時**，先錄下 4 聲道原始 DMIC，再判斷是不是對照問題（`adb shell`；`dmesg` 要 serial-debug 映像）：
+
+```sh
+cat /vendor/etc/audio/sof-rt5682_mithrax/audio_config.xml
+tinycap /data/local/tmp/dmic.wav -D 0 -d 99 -c 4 -r 48000 -b 32 -t 3
+tinymix -D 0
+cat /proc/asound/pcm
+```
+
+有 `arecord` 時同等指令是 `arecord -D hw:0,99 -f S32_LE -r 48000 -c 4 -d 3 /data/local/tmp/dmic.wav`。第 2、3 聲道（從 0 起算）才是 mithrax 的麥克風。這兩個聲道在原始檔裡已經是靜音時，剩下的原因不在 XML 對照。serial-debug 開機再看：`dmesg | grep -E 'Topology file|NHLT|dmic|DMIC'`。
 
 ## 休眠與喚醒
 
