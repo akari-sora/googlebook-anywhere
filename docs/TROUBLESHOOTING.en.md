@@ -122,13 +122,28 @@ The candidate used Google build `16658739` and was built with both `GBOS_SETUP_P
 - **Likely cause**: The CX34 codec is ACPI `RTL5682` and the amplifier is `MX98360A`. Without a DMI override the kernel asks for `intel/sof-tplg/sof-adl-max98360a-rt5682.tplg` before it registers a card. Linux v6.18 `sound/soc/sof/sof-pci-dev.c` `sof_tplg_table` asks for `sof-adl-max98360a-rt5682-2way.tplg` when `Google_Brya` is paired with OEM string `AUDIO_AMP-MAX98360_ALC5682VS_I2S_2WAY`. Older KANO images shipped only the Spin 714 file `sof-adl-max98373-nau8825.tplg`.
 - **What to do**:
   - The default KANO image now includes `sof-adl-max98360a-rt5682.tplg`, `sof-adl-max98357a-rt5682.tplg` for an amplifier that enumerates as `MX98357A`, and both `-2way` files (sof-bin v2025.12.2). There is no cmdline `tplg_filename`. The Spin 714 request is unchanged.
-  - DRAS does not select `hal_configs/audio_<key>.xml` from the ALSA card name (build 16658739 falls through to `audio_default.xml`). The default file still names `sof-nau8825`. A CX34 build sets `GBOS_CX34_AUDIO=1` so the image uses `sof-rt5682`. That experimental option replaces the Spin 714 audio config; do not use it for a Spin 714. The internal-mic `CaptureChannelMap` is `-1 -1 0 1 -1 -1 -1 -1 -1 -1 -1` (DRAS reads the list as index=ALSA channel, value=output channel).
+  - DRAS does not select `hal_configs/audio_<key>.xml` from the ALSA card name (build 16658739 falls through to `audio_default.xml`). The default file still names `sof-nau8825`. A CX34 build sets `GBOS_CX34_AUDIO=1` so the image uses `sof-rt5682`. That experimental option replaces the Spin 714 audio config; do not use it for a Spin 714. The internal-mic `CaptureChannelMap` is `<FL>2</FL><FR>3</FR>` (DRAS reads only child elements; the CRAS text form records silence).
   - Status: the `-2way` topologies are implemented, not verified on CX34 with the -2way file. The DRAS option and the internal-mic map are implemented, not verified on CX34 hardware.
 - **What to report** (`adb shell`; a non-root image cannot read `dmesg` or `/proc/asound/cards`):
   1. `ls /sys/class/sound` shows `card0` and `pcmC0D*`.
   2. `cat /sys/class/sound/card0/id` is `sofrt5682`.
   3. `dumpsys media.audio_flinger` lists playback and capture on that card.
   4. Try the speaker, headphone, headset mic, internal mic, and HDMI, each on its own.
+
+### Speaker works, internal microphone records silence (CX34)
+
+- **Symptom**: On a `GBOS_CX34_AUDIO=1` image the speaker plays on `hw:sofrt5682,0`. Recorder and Camera internal-mic recordings are silent. AudioFlinger creates and releases a patch for `AUDIO_DEVICE_IN_BUILTIN_MIC`. A `dras` / `tinyalsa` logcat filter shows no error. Reported on v0.3.2.
+- **Cause**: v0.3.2 wrote the internal-mic map as CRAS text (`-1 -1 0 1 ...`). DRAS reads only `<FL>` / `<FR>` elements. The text form is an empty map, the format converter fails, and the HAL records silence. That is the Spin 714 0015 failure, fixed for nau8825 in v0.3.3 and left unchanged on the CX34 path. ChromeOS `sof-rt5682.mithrax/HiFi.conf` says FL takes ALSA channel 2 and FR takes channel 3. SOF v2.2 `sof-tgl-max98357a-rt5682.m4` builds `sof-adl-max98360a-rt5682-2way.tplg` with `CHANNELS=4` and `DMIC_PCM_48k_ID=99` (`FOUR_CH_PDM0_PDM1`); `2CH_2WAY` changes the speaker pipeline only. The CX34 config now writes `<FL>2</FL><FR>3</FR>`. Spin 714 stays `<FL>0</FL><FR>1</FR>`. Not yet retested on CX34 hardware.
+- **If a new image is still silent**, capture the raw 4-channel DMIC before blaming the map (`adb shell`; `dmesg` needs the serial-debug image):
+
+```sh
+cat /vendor/etc/audio/sof-rt5682_mithrax/audio_config.xml
+tinycap /data/local/tmp/dmic.wav -D 0 -d 99 -c 4 -r 48000 -b 32 -t 3
+tinymix -D 0
+cat /proc/asound/pcm
+```
+
+`arecord -D hw:0,99 -f S32_LE -r 48000 -c 4 -d 3 /data/local/tmp/dmic.wav` is the same capture when `arecord` is present. Channels 2 and 3 (0-based) are the mithrax pair. If those two channels are already silent in the raw file, the XML map is not the remaining cause. On a serial-debug boot: `dmesg | grep -E 'Topology file|NHLT|dmic|DMIC'`.
 
 ## Sleep and wake
 

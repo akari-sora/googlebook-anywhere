@@ -119,8 +119,10 @@ def _audio_rt5682(ctx):
     """
     tree, vmap, src_audio = ctx.tree, ctx.vmap, ctx.audio_src
     card, cdir = "sof-rt5682", CX34_CONFIG_DIR
-    # DRAS reads the list as index=ALSA channel, value=output channel.
-    internal_mic_map = "-1 -1 0 1 -1 -1 -1 -1 -1 -1 -1"
+    # DRAS reads CaptureChannelMap only as child elements. The CRAS text form is an empty map
+    # and the HAL records silence (KANO 0015; v0.3.3 fixed the nau8825 card only). Mithrax
+    # HiFi.conf "2 3 -1 ..." means FL takes ALSA channel 2 and FR takes 3, the same translation
+    # as Spin 714's "0 1". The -2way topology still captures 4 DMIC channels on PCM 99.
     lic = (tree / f"etc/audio/{AUDIO_REF}/audio_config.xml").read_text().split("<!--", 1)[1].split("-->", 1)[0]
     adir = tree / "etc/audio" / cdir
     if adir.exists():
@@ -150,7 +152,10 @@ def _audio_rt5682(ctx):
 		</Headphone>
 		<InternalMic>
 			<CapturePCM>hw:sofrt5682,99</CapturePCM>
-			<CaptureChannelMap>{internal_mic_map}</CaptureChannelMap>
+			<CaptureChannelMap>
+				<FL>2</FL>
+				<FR>3</FR>
+			</CaptureChannelMap>
 			<IntrinsicSensitivity>-2600</IntrinsicSensitivity>
 		</InternalMic>
 		<Mic>
@@ -214,6 +219,7 @@ def _audio_rt5682(ctx):
     for f in ("audio_config.xml", "mixer_paths.xml", "volume_curves.xml"):
         md.parse(str(adir / f))
     md.parse(str(hc))
+    check_channel_maps(adir / "audio_config.xml", {"FL": 2, "FR": 3})
     print("cx34 audio:", sorted(p.name for p in adir.iterdir()), hc.read_text())
 
 
@@ -360,11 +366,13 @@ def audio(ctx):
 CHANNELS = {"FL", "FR", "RL", "RR", "FC", "LFE", "SL", "SR", "RC", "FLC", "FRC"}
 
 
-def check_channel_maps(path):
+def check_channel_maps(path, internal_mic=None):
     """DRAS reads a channel map only as child elements (<FL>0</FL>...); the CRAS text form ("0 1 -1 ...") is read as an
     empty map, its format converter fails and the HAL records silence (the KANO 0015 USB's all-zero internal mic).
-    Every *ChannelMap must hold only unique channel elements with a number each, and HiFi/InternalMic must map
-    FL=0, FR=1."""
+    Every *ChannelMap must hold only unique channel elements with a number each. HiFi/InternalMic must match
+    internal_mic. The default is FL=0, FR=1 (Spin 714 nau8825). CX34 passes FL=2, FR=3."""
+    if internal_mic is None:
+        internal_mic = {"FL": 0, "FR": 1}
     doc = md.parse(str(path))
     def fail(why):
         raise SystemExit(f"kano audio channel map: {why}")
@@ -393,8 +401,9 @@ def check_channel_maps(path):
             or root.tagName != "audio_config"):
         fail("expected exactly one audio_config/HiFi/InternalMic")
     maps = [c for c in mics[0].childNodes if c.nodeType == c.ELEMENT_NODE and c.tagName == "CaptureChannelMap"]
-    if len(maps) != 1 or channels(maps[0]) != {"FL": 0, "FR": 1}:
-        fail("InternalMic must have one CaptureChannelMap with FL=0, FR=1")
+    want = ", ".join(f"{name}={internal_mic[name]}" for name in ("FL", "FR") if name in internal_mic)
+    if len(maps) != 1 or channels(maps[0]) != internal_mic:
+        fail(f"InternalMic must have one CaptureChannelMap with {want}")
 
 
 def kbd_backlight(ctx):

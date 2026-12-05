@@ -134,8 +134,19 @@ class Cx34AudioTest(unittest.TestCase):
         self.assertIn("<PlaybackPCM>hw:sofrt5682,1</PlaybackPCM>", cfg)
         self.assertIn("<CapturePCM>hw:sofrt5682,1</CapturePCM>", cfg)
         self.assertIn("<CapturePCM>hw:sofrt5682,99</CapturePCM>", cfg)
-        self.assertIn("<CaptureChannelMap>-1 -1 0 1 -1 -1 -1 -1 -1 -1 -1</CaptureChannelMap>", cfg)
-        self.assertNotIn("<CaptureChannelMap>2 3 -1 -1 -1 -1 -1 -1 -1 -1 -1</CaptureChannelMap>", cfg)
+        self.assertIn("<FL>2</FL>", cfg)
+        self.assertIn("<FR>3</FR>", cfg)
+        self.assertNotIn("<FL>0</FL>", cfg)
+        self.assertNotIn("<CaptureChannelMap>-1 -1 0 1", cfg)
+        self.assertNotIn("<CaptureChannelMap>2 3 -1", cfg)
+        self.assertNotIn("<CaptureChannelMap>0 1 -1", cfg)
+        # DRAS ignores the CRAS text form. The default guard is the Spin 714 pair (FL=0, FR=1).
+        with self.assertRaises(SystemExit):
+            self.hooks.check_channel_maps(adir / "audio_config.xml")
+        self.hooks.check_channel_maps(adir / "audio_config.xml", {"FL": 2, "FR": 3})
+        vendor = (ROOT / "profiles/kano/vendor.py").read_text()
+        self.assertIn('check_channel_maps(adir / "audio_config.xml", {"FL": 2, "FR": 3})', vendor)
+        self.assertIn('check_channel_maps(adir / "audio_config.xml")\n', vendor)
         for i, pcm in ((1, 2), (2, 3), (3, 4), (4, 5)):
             self.assertIn(f"<PlaybackPCM>hw:sofrt5682,{pcm}</PlaybackPCM>", cfg)
             self.assertIn(f"<JackDev>sof-rt5682 HDMI/DP,pcm={pcm}</JackDev>", cfg)

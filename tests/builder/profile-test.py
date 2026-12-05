@@ -413,6 +413,7 @@ for label, body in (
         ("a repeated channel", good_mic.replace("<FL>0</FL>", "<FL>9</FL><FL>0</FL>")),
         ("an empty channel element", good_mic.replace("<FL>0</FL>", "<FL/>")),
         ("swapped channels", good_mic.replace("<FL>0</FL>", "<FL>1</FL>").replace("<FR>1</FR>", "<FR>0</FR>")),
+        ("mithrax channels", good_mic.replace("<FL>0</FL>", "<FL>2</FL>").replace("<FR>1</FR>", "<FR>3</FR>")),
         ("a CDATA map elsewhere", good_mic + "<Mic><CaptureChannelMap><![CDATA[0 1 -1]]></CaptureChannelMap></Mic>"),
         ("a playback map in text form", good_mic + "<Speaker><PlaybackChannelMap>0 1 -1</PlaybackChannelMap></Speaker>"),
         ("the mic outside HiFi", "</HiFi>" + good_mic + "<HiFi>"),
