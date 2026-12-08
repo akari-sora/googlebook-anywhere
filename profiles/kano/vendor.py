@@ -228,7 +228,9 @@ def audio(ctx):
     Translated from ChromeOS board-overlays overlay-brya/chromeos-base/chromeos-bsp-brya/files/kano/audio
     (ucm-config/sof-nau8825.kano/HiFi.conf, cras-config/sof-nau8825.card_settings; read 2026-10-12).
     The DSM/DTS tuning blobs (cset-tlv) are not public and are left out; PCM ids match /proc/asound/pcm on the KANO.
-    GBOS_CX34_AUDIO=1 writes the mithrax sof-rt5682 config instead (experimental, not verified on CX34 hardware)."""
+    GBOS_CX34_AUDIO=1 writes the mithrax sof-rt5682 config instead (experimental, not verified on CX34 hardware).
+    The same flag appends snd_sof_intel_hda_generic.dmic_num=4 on the kernel command line in image.py
+    (no NHLT in MrChromebox ACPI; only the #15 tester has reported that the mic then records)."""
     if cx34_audio_enabled():
         return _audio_rt5682(ctx)
     tree, vmap, src_audio = ctx.tree, ctx.vmap, ctx.audio_src

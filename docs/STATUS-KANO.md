@@ -85,7 +85,9 @@ CX34（Alder Lake，codec ACPI `RTL5682`，擴大機 `MX98360A`）不是 Spin 71
 
 lapis 16658739 的音效 HAL（`libhalconfig_rust`）依 SKU 讀 `/vendor/etc/data/hal_configs/hal_config.xml`。這份 vendor 沒有該檔，而且這個建置的裝置探測是關閉的，所以 DRAS 用 `audio_default.xml`，不會依聲卡名稱打開 `audio_<card>.xml`。預設映像的 `audio_default.xml` 仍指向 Spin 714 的 `sof-nau8825`。要讓 Android 走 CX34 的卡，建置時設 `GBOS_CX34_AUDIO=1`（寫入 `sof-rt5682_mithrax`，PCM 為 `hw:sofrt5682` 的 0 喇叭、1 耳機／耳機麥、2–5 HDMI、99 內建麥）。內建麥的 `CaptureChannelMap` 是 `<FL>2</FL><FR>3</FR>`：DRAS 只讀子元素，CRAS 的文字清單（`-1 -1 0 1 …` 或 `2 3 -1 …`）會被當成空對照，格式轉換失敗後錄到靜音（Spin 714 的 0015 全零麥克風，v0.3.3 只改了 nau8825）。ChromeOS mithrax `HiFi.conf` 的 `CaptureChannelMap "2 3 -1 …"` 表示 FL 取 ALSA 通道 2、FR 取通道 3；`-2way` 拓樸的 DMIC PCM 99 仍是 4 通道。Spin 714 的 nau8825 對照仍是 `<FL>0</FL><FR>1</FR>`。這會換掉預設音效設定，不要用在 Spin 714。
 
-狀態：DRAS 與內建麥對照是 implemented, not verified on CX34 hardware。`-2way` 拓樸是 implemented, not verified on CX34 with the -2way file。回報時請看 [排錯](TROUBLESHOOTING.md) 的檢查清單。
+`GBOS_CX34_AUDIO=1` 另外在 quiet 與 serial-debug 的核心命令列加上 `snd_sof_intel_hda_generic.dmic_num=4`。MrChromebox 韌體的 ACPI 沒有 NHLT 表，SOF 無法自行判斷 DMIC 數量。#15 的測試者回報：通道對照與 `-2way` 拓樸都在映像裡之後，內建麥要再加上這個參數才錄得到。Android 的 libmodprobe 在 insmod 時套用命令列上的 `module.param=value`（與現有的 `snd_sof_pci.ipc_type=0` 同一條路），不讀 modprobe.d。token 是 36 bytes 再加一個空白。預設 `GBOS_EC=typec` 的 serial-debug 是 1892 bytes，builder 上限是 1909（`COMMAND_LINE_SIZE` 2048，扣結尾 NUL、內建 `CONFIG_CMDLINE`、setup.c 的分隔空白，再留 64 bytes 給 kano-boot.sh）。直接加上去是 1929，所以 CX34 的 serial-debug 拿掉 `ignore_loglevel` 與 `loglevel=8`（earlycon、`keep_bootcon`、`printk.devkmsg=on` 留著），落到 1902 bytes。quiet 只在尾巴多這個 token，1800 變成 1837。`GBOS_EC=drain` 的 serial-debug 本來就滿 1909 且沒有那兩個 verbosity token，改拿掉共用的 `trace_instance=boot_mapped^traceoff@trace`，debug 1904、quiet 1839。旗標未設定或 `0` 時，命令列與預設 KANO 逐字相同，Spin 714 與其他 profile 也不變。維護者尚未在 CX34 實機確認，只有 #15 測試者回報過。
+
+狀態：DRAS、內建麥對照與 `dmic_num=4` 是 implemented, not verified on CX34 hardware（`dmic_num=4` 僅 #15 測試者回報，維護者未實機確認）。`-2way` 拓樸是 implemented, not verified on CX34 with the -2way file。回報時請看 [排錯](TROUBLESHOOTING.md) 的檢查清單。
 
 ## 驗證機（`46a6` 工程樣機）實測紀錄
 

@@ -128,7 +128,7 @@ optional／alternatives 規則只套用必要模組；若規則點名了屬於 r
   只有音量曲線從 `sof-nau8825.card_settings` 讀取並轉換。`hal_configs/audio_default.xml` 指向 `sof-nau8825`。
   lapis 16658739 的 `libhalconfig_rust` 依 SKU 讀 `hal_config.xml`（這份 vendor 沒有該檔），而且這個建置的裝置探測是關閉的，
   所以不會依聲卡名稱自動打開 `audio_<card>.xml`。預設映像不能同時給 Spin 714 與 CX34 用不同的 DRAS 設定。
-  `GBOS_CX34_AUDIO=1` 才改寫成 `sof-rt5682`（實驗選項，implemented, not verified on CX34 hardware；不要用在 Spin 714）。
+  `GBOS_CX34_AUDIO=1` 才改寫成 `sof-rt5682`，並在 quiet 與 serial-debug 命令列加上 `snd_sof_intel_hda_generic.dmic_num=4`（MrChromebox ACPI 沒有 NHLT，SOF 無法得知 DMIC 數量；libmodprobe 從核心命令列套用，不讀 modprobe.d。預設 typec 的 serial-debug 會拿掉 `ignore_loglevel` 與 `loglevel=8` 以留在 1909 bytes 上限內，1902 bytes；quiet 1800 → 1837。旗標未設定或 `0` 時命令列逐字不變。實驗選項，implemented, not verified on CX34 hardware，`dmic_num=4` 只有 #15 測試者回報過；不要用在 Spin 714）。
   這個選項的內建麥 `CaptureChannelMap` 是 `<FL>2</FL><FR>3</FR>`。DRAS 只讀子元素；CRAS 文字清單會被讀成空對照並錄到靜音（v0.3.3 已在 Spin 714 用 `<FL>0</FL><FR>1</FR>` 驗證）。ChromeOS mithrax HiFi.conf 的 `2 3 -1 …` 表示 FL 取 ALSA 通道 2、FR 取通道 3。Spin 714 的 nau8825 對照不變。這組元素對照尚未在 CX34 實機確認。
   官方 DSM 喇叭保護參數沒有公開，喇叭音量曲線整體降 4.75 dB（100% = -10 dB）。
 - **鍵盤背光路徑**：KANO 的 GOOG0002 在 EC 節點底下（`platform/GOOG0004:00/GOOG0002:00/leds`），idc／ueventd／genfscon

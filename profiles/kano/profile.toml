@@ -178,7 +178,9 @@ requested_by = "runtime: snd-sof-pci + snd-sof-pci-intel-tgl (Linux v6.18 sound/
 
 [audio]
 # card sof-nau8825 (NAU8825 headset + 2x MAX98373, SOF IPC3); the DRAS files are written by hooks.vendor (audio())
-# GBOS_CX34_AUDIO=1 is experimental (not verified on CX34 hardware): audio() writes sof-rt5682 instead.
+# GBOS_CX34_AUDIO=1 is experimental (not verified on CX34 hardware; dmic_num=4 is only the #15 tester's report):
+# audio() writes sof-rt5682 instead. image.py also appends snd_sof_intel_hda_generic.dmic_num=4.
+# That token is not listed here: this cmdline is shared with the Spin 714, and the debug line has no room for it.
 # DRAS does not select hal_configs/audio_<card>.xml by the ALSA card id, so the default image stays on this card.
 card = "sof-nau8825"
 config_dir = "sof-nau8825_kano"

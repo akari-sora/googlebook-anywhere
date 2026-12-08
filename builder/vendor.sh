@@ -114,7 +114,7 @@ case "${GBOS_CX34_AUDIO-}" in
   ""|0) ;;
   1)
     [ "$gbos_ec_model" = kano ] || { echo "GBOS_CX34_AUDIO=1 is KANO-only"; exit 2; }
-    echo "NOTE: GBOS_CX34_AUDIO=1: experimental mithrax DRAS config for the ASUS CX34 (implemented, not verified on CX34 hardware). Do not use this for the Spin 714."
+    echo "NOTE: GBOS_CX34_AUDIO=1: experimental mithrax DRAS config for the ASUS CX34, plus kernel parameter snd_sof_intel_hda_generic.dmic_num=4 (no NHLT; implemented, not verified on CX34 hardware, only reported by the #15 tester). Do not use this for the Spin 714."
     ;;
   *) echo "GBOS_CX34_AUDIO must be unset, 0, or 1"; exit 2 ;;
 esac
