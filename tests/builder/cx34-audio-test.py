@@ -7,6 +7,7 @@ and the library says device probing is not supported in this build, so the HAL
 falls back to audio_default.xml. It does not open audio_<card>.xml from the ALSA
 card id. One image therefore cannot route both sof-nau8825 and sof-rt5682.
 """
+import ast
 import importlib.util
 import os
 import re
@@ -25,6 +26,10 @@ FIX = Path(__file__).resolve().parent / "fixtures"
 REF = "sof-soundwire_cs42l43_cs35l56"
 KANO_DIR = "sof-nau8825_kano"
 CX34_DIR = "sof-rt5682_mithrax"
+DMIC_TOKEN = "snd_sof_intel_hda_generic.dmic_num=4"
+# builder/lib/devprofile.py: COMMAND_LINE_SIZE 2048 includes the NUL; the bootloader
+# string may use 2048 - 1 - len(CONFIG_CMDLINE) - 1, then image.py keeps 64 bytes free.
+CMDLINE_LIMIT = 1909
 
 
 def load_hooks():
@@ -32,6 +37,62 @@ def load_hooks():
     hooks = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(hooks)
     return hooks
+
+
+def real_vendor_cmdline():
+    tree = ast.parse((ROOT / "tests/builder/profile-test.py").read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+                isinstance(t, ast.Name) and t.id == "REAL_VCMD" for t in node.targets):
+            return ast.literal_eval(node.value)
+    raise AssertionError("REAL_VCMD not found")
+
+
+def image_ec_namespace():
+    """The entry rewriter image.py runs after make_entries (typec is the KANO default)."""
+    tree = ast.parse((ROOT / "builder/image.py").read_text(encoding="utf-8"))
+    keep_fn = {"ec_released", "ec_blacklist", "ec_variant_entries"}
+    keep_asg = {"EC_CORE", "EC_RELEASE", "EC_EXTRA_BLOCK", "EC_NEVER", "EC_DRAIN", "DRAIN_DEBUG_DROP"}
+    nodes = []
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef) and node.name in keep_fn:
+            nodes.append(node)
+        elif isinstance(node, ast.Assign):
+            ids = [t.id for t in node.targets if isinstance(t, ast.Name)]
+            if any(i in keep_asg for i in ids):
+                nodes.append(node)
+    missing = keep_fn - {n.name for n in nodes if isinstance(n, ast.FunctionDef)}
+    if missing:
+        raise AssertionError(f"image.py EC helpers missing: {sorted(missing)}")
+    ns = {"re": re}
+    exec(compile(ast.Module(nodes, []), "image.py", "exec"), ns)
+    return ns
+
+
+def kano_entries(features):
+    """Same tokens image.py writes: stock vendor cmdline, profile, safety tail, then the EC variant."""
+    prof = devprofile.load(ROOT / "profiles/kano")
+    base = devprofile.make_entries(prof, real_vendor_cmdline())
+    normal, debug, quiet = image_ec_namespace()["ec_variant_entries"](
+        base["normal"], base["debug"], base["quiet"], features)
+    return prof, normal, debug, quiet
+
+
+def bootloader_options(opts):
+    """The options= line image.py writes into the systemd-boot entry."""
+    return " ".join(opts)
+
+
+def entries_aligned(prof, debug, quiet):
+    """image.py's quiet-vs-debug token check, copied so a CX34 line that breaks it fails here."""
+    debug_nobl = [o for o in debug if not o.startswith("module_blacklist=")]
+    quiet_nobl = [o for o in quiet if not o.startswith("module_blacklist=")]
+    expected = sorted(
+        set(o for o in debug_nobl if o.startswith(devprofile.SERIAL))
+        | {"keep_bootcon", "printk.devkmsg=on", "loglevel=4"}
+        | (set(debug_nobl) & {"ignore_loglevel", "loglevel=8"})
+        | set(prof["cmdline"].get("quiet_drop", ())))
+    return sorted(set(debug_nobl) ^ set(quiet_nobl)) == expected
 
 
 def pinned_audio():
@@ -223,6 +284,102 @@ class Cx34AudioTest(unittest.TestCase):
                 self.assertIn("sof-pci-dev.c", pin["requested_by"])
             else:
                 self.assertIn("RTL5682", pin["requested_by"])
+
+    def test_kano_default_cmdline_matches_prechange_golden(self):
+        prof, _normal, debug, quiet = kano_entries(["typec"])
+        off = devprofile.apply_cx34_audio_cmdline(prof, _normal, debug, quiet, False)
+        self.assertEqual(off[1], debug)
+        self.assertEqual(off[2], quiet)
+        self.assertEqual(bootloader_options(off[1]) + "\n",
+                         (FIX / "cx34-cmdline/kano-typec-debug.options").read_text())
+        self.assertEqual(bootloader_options(off[2]) + "\n",
+                         (FIX / "cx34-cmdline/kano-typec-quiet.options").read_text())
+        for opts in off:
+            self.assertNotIn("dmic_num", bootloader_options(opts))
+        self.assertEqual(devprofile.COMMAND_LINE_SIZE, 2048)
+        self.assertEqual(devprofile.X86_BOOT_CMDLINE_MAX, 1973)
+        self.assertEqual(devprofile.CMDLINE_HEADROOM, 64)
+        self.assertEqual(devprofile.X86_BOOT_CMDLINE_MAX - devprofile.CMDLINE_HEADROOM, CMDLINE_LIMIT)
+        self.assertEqual(devprofile.boot_cmdline_len(off[1]), 1892)
+        self.assertEqual(devprofile.boot_cmdline_len(off[2]), 1800)
+        self.assertTrue(devprofile.cmdline_within_limit(devprofile.boot_cmdline_len(off[1])))
+        self.assertTrue(devprofile.cmdline_within_limit(devprofile.boot_cmdline_len(off[2])))
+        zero = devprofile.apply_cx34_audio_cmdline(
+            prof, _normal, debug, quiet, devprofile.gbos_flag_cx34_audio({"GBOS_CX34_AUDIO": "0"}))
+        unset = devprofile.apply_cx34_audio_cmdline(
+            prof, _normal, debug, quiet, devprofile.gbos_flag_cx34_audio({}))
+        self.assertEqual(zero, off)
+        self.assertEqual(unset, off)
+
+    def test_cx34_cmdline_sets_dmic_num_once_and_fits(self):
+        prof, normal, debug, quiet = kano_entries(["typec"])
+        cx_n, cx_d, cx_q = devprofile.apply_cx34_audio_cmdline(prof, normal, debug, quiet, True)
+        for opts in (cx_n, cx_d, cx_q):
+            self.assertEqual(opts.count(DMIC_TOKEN), 1)
+            self.assertEqual(bootloader_options(opts).count("dmic_num=4"), 1)
+        # Quiet only gains the token. Debug is 17 bytes under the limit, and the
+        # token is 36 bytes plus a space, so the two verbosity tokens come off.
+        self.assertEqual(cx_q, quiet + [DMIC_TOKEN])
+        self.assertEqual(cx_d, [o for o in debug if o not in ("ignore_loglevel", "loglevel=8")] + [DMIC_TOKEN])
+        self.assertIn("trace_instance=boot_mapped^traceoff@trace", cx_d)
+        self.assertIn("earlycon=uart8250,mmio32,0xfe03e000,115200n8", cx_d)
+        self.assertIn("keep_bootcon", cx_d)
+        self.assertIn("printk.devkmsg=on", cx_d)
+        self.assertIn("loglevel=4", cx_q)
+        self.assertTrue(entries_aligned(prof, cx_d, cx_q))
+        debug_len = devprofile.boot_cmdline_len(cx_d)
+        quiet_len = devprofile.boot_cmdline_len(cx_q)
+        self.assertEqual(debug_len, 1902)
+        self.assertEqual(quiet_len, 1837)
+        self.assertLessEqual(debug_len, CMDLINE_LIMIT)
+        self.assertLessEqual(quiet_len, CMDLINE_LIMIT)
+        self.assertTrue(devprofile.cmdline_within_limit(debug_len))
+        self.assertTrue(devprofile.cmdline_within_limit(quiet_len))
+        self.assertGreaterEqual(devprofile.X86_BOOT_CMDLINE_MAX - debug_len, devprofile.CMDLINE_HEADROOM)
+        image = (ROOT / "builder/image.py").read_text(encoding="utf-8")
+        call = image.index("apply_cx34_audio_cmdline")
+        self.assertLess(image.index("normal, debug, quiet = ec_variant_entries"), call)
+        self.assertLess(call, image.index("assert devprofile.cmdline_within_limit"))
+        self.assertLess(call, image.index('(OUT / "lapis-quiet.conf")'))
+        self.assertEqual(image.count("apply_cx34_audio_cmdline"), 1)
+
+    def test_cx34_cmdline_still_fits_when_ec_debug_is_already_full(self):
+        prof, normal, debug, quiet = kano_entries(["drain"])
+        self.assertEqual(devprofile.boot_cmdline_len(debug), 1909)
+        cx_n, cx_d, cx_q = devprofile.apply_cx34_audio_cmdline(prof, normal, debug, quiet, True)
+        for opts in (cx_n, cx_d, cx_q):
+            self.assertEqual(opts.count(DMIC_TOKEN), 1)
+        self.assertNotIn("trace_instance=boot_mapped^traceoff@trace", cx_d)
+        self.assertNotIn("trace_instance=boot_mapped^traceoff@trace", cx_q)
+        self.assertIn("earlycon=uart8250,mmio32,0xfe03e000,115200n8", cx_d)
+        self.assertIn("keep_bootcon", cx_d)
+        self.assertTrue(entries_aligned(prof, cx_d, cx_q))
+        self.assertEqual(devprofile.boot_cmdline_len(cx_d), 1904)
+        self.assertEqual(devprofile.boot_cmdline_len(cx_q), 1839)
+        self.assertTrue(devprofile.cmdline_within_limit(devprofile.boot_cmdline_len(cx_d)))
+        self.assertTrue(devprofile.cmdline_within_limit(devprofile.boot_cmdline_len(cx_q)))
+
+    def test_other_profiles_keep_their_cmdline_and_reject_the_flag(self):
+        for name in ("generic-x86", "amd-hx370", "rog-ally"):
+            prof = devprofile.load(ROOT / "profiles" / name)
+            base = devprofile.make_entries(prof, real_vendor_cmdline())
+            off = devprofile.apply_cx34_audio_cmdline(
+                prof, base["normal"], base["debug"], base["quiet"], False)
+            self.assertEqual(off, (base["normal"], base["debug"], base["quiet"]))
+            for opts in off:
+                self.assertNotIn("dmic_num", bootloader_options(opts))
+            with self.assertRaises(SystemExit) as caught:
+                devprofile.apply_cx34_audio_cmdline(
+                    prof, base["normal"], base["debug"], base["quiet"], True)
+            self.assertIn("KANO-only", str(caught.exception))
+
+    def test_cx34_flag_parser_accepts_only_unset_zero_and_one(self):
+        self.assertFalse(devprofile.gbos_flag_cx34_audio({}))
+        self.assertFalse(devprofile.gbos_flag_cx34_audio({"GBOS_CX34_AUDIO": "0"}))
+        self.assertTrue(devprofile.gbos_flag_cx34_audio({"GBOS_CX34_AUDIO": "1"}))
+        for bad in ("yes", "2", "01", "true"):
+            with self.assertRaises(SystemExit):
+                devprofile.gbos_flag_cx34_audio({"GBOS_CX34_AUDIO": bad})
 
 
 if __name__ == "__main__":

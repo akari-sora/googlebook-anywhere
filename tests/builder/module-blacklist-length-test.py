@@ -67,7 +67,14 @@ class BlacklistLimit(unittest.TestCase):
         calls = [(i, n) for i, n in enumerate(tree.body) if isinstance(n, ast.Assign) and
                  isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Name) and n.value.func.id == 'ec_variant_entries']
         self.assertEqual(len(calls), 1)
-        loop = tree.body[calls[0][0] + 1]
+        # CX34 appends dmic_num after the EC rewrite and before blacklist validation,
+        # so the checked line is the one systemd-boot actually writes.
+        apply = tree.body[calls[0][0] + 1]
+        self.assertIsInstance(apply, ast.Assign)
+        self.assertIsInstance(apply.value, ast.Call)
+        self.assertIsInstance(apply.value.func, ast.Attribute)
+        self.assertEqual(apply.value.func.attr, 'apply_cx34_audio_cmdline')
+        loop = tree.body[calls[0][0] + 2]
         self.assertIsInstance(loop, ast.For)
         validators = [n for n in ast.walk(loop) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
                       and n.func.attr == 'validate_module_blacklist']

@@ -374,6 +374,11 @@ released = ec_released(EC_FEATURES)
 assert released <= set(PROF["blacklist"]["modules"]) and not released & set(EC_NEVER), released
 base_debug, base_quiet = list(debug), list(quiet)
 normal, debug, quiet = ec_variant_entries(normal, debug, quiet, EC_FEATURES)
+# GBOS_CX34_AUDIO=1 only. KANO and CX34 share this profile, so the DMIC count is not
+# in profile.toml (that would change the Spin 714 line). libmodprobe applies the
+# kernel parameter; the helper documents the length budget.
+normal, debug, quiet = devprofile.apply_cx34_audio_cmdline(
+    PROF, normal, debug, quiet, devprofile.gbos_flag_cx34_audio(os.environ))
 for entry_name, options in (("debug", debug), ("quiet", quiet)):
     try:
         devprofile.validate_module_blacklist(options, entry_name, profile=PROF, checked_kernel=initrd_checked_kernel)

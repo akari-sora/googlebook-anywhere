@@ -765,6 +765,80 @@ def cmdline_within_limit(n):
     return n <= X86_BOOT_CMDLINE_MAX - CMDLINE_HEADROOM
 
 
+# CX34 (brya/mithrax) DMIC count. MrChromebox firmware publishes no NHLT table, so
+# snd_sof_intel_hda_generic cannot discover how many PDM mics are fitted. Issue #15:
+# with the channel map and the -2way topology already in the image, a tester recorded
+# the internal mic only after this kernel parameter. Android's libmodprobe copies
+# module.param=value from /proc/cmdline when it insmods (the same path as the existing
+# snd_sof_pci.ipc_type=0). A modprobe.d file is not read by that loader.
+# The token is 36 bytes plus a separating space. KANO's default (GBOS_EC=typec)
+# serial-debug line is 1892 bytes and the builder limit is X86_BOOT_CMDLINE_MAX -
+# CMDLINE_HEADROOM (1909), so the token does not fit beside ignore_loglevel and
+# loglevel=8. Those debug-only tokens are dropped, shortest budget first, and only
+# while a line is over the limit. GBOS_EC=drain is already 1909 before the token and
+# has neither verbosity token; the shared stock trace instance is dropped then.
+# earlycon, keep_bootcon and printk.devkmsg=on stay. Unset/0 does not change a list.
+CX34_DMIC_TOKEN = "snd_sof_intel_hda_generic.dmic_num=4"
+_CX34_DEBUG_ONLY_DROP = ("ignore_loglevel", "loglevel=8")
+_CX34_SHARED_DROP = ("trace_instance=boot_mapped^traceoff@trace",)
+
+
+def gbos_flag_cx34_audio(env):
+    """True only for GBOS_CX34_AUDIO=1. Unset and 0 are off. Anything else is refused."""
+    raw = env.get("GBOS_CX34_AUDIO", "")
+    if raw in ("", "0"):
+        return False
+    if raw == "1":
+        return True
+    raise SystemExit("GBOS_CX34_AUDIO must be unset, 0, or 1")
+
+
+def apply_cx34_audio_cmdline(prof, normal, debug, quiet, enabled):
+    """Return the three entry token lists, with the CX34 DMIC count appended when enabled.
+
+    enabled False returns copies of the same tokens (KANO and every other profile).
+    enabled True is KANO-only. Each final debug and quiet line fits cmdline_within_limit
+    and contains CX34_DMIC_TOKEN once.
+    """
+    normal, debug, quiet = list(normal), list(debug), list(quiet)
+    if not enabled:
+        return normal, debug, quiet
+    if prof.get("model", {}).get("id") != "kano":
+        raise SystemExit("GBOS_CX34_AUDIO=1 is KANO-only")
+
+    def append(opts):
+        if CX34_DMIC_TOKEN in opts:
+            raise SystemExit("cmdline already contains " + CX34_DMIC_TOKEN)
+        return opts + [CX34_DMIC_TOKEN]
+
+    normal, debug, quiet = append(normal), append(debug), append(quiet)
+
+    def over(opts):
+        return not cmdline_within_limit(boot_cmdline_len(opts))
+
+    for tok in _CX34_DEBUG_ONLY_DROP:
+        if not over(debug) and not over(quiet):
+            break
+        debug = [o for o in debug if o != tok]
+    for tok in _CX34_SHARED_DROP:
+        if not over(debug) and not over(quiet):
+            break
+        normal = [o for o in normal if o != tok]
+        debug = [o for o in debug if o != tok]
+        quiet = [o for o in quiet if o != tok]
+    limit = X86_BOOT_CMDLINE_MAX - CMDLINE_HEADROOM
+    for name, opts in (("normal", normal), ("debug", debug), ("quiet", quiet)):
+        if opts.count(CX34_DMIC_TOKEN) != 1:
+            raise SystemExit(f"{name}: {CX34_DMIC_TOKEN} must appear once")
+    for name, opts in (("debug", debug), ("quiet", quiet)):
+        n = boot_cmdline_len(opts)
+        if over(opts):
+            raise SystemExit(
+                f"CX34 audio {name} command line is {n} bytes; limit is {limit} "
+                f"(COMMAND_LINE_SIZE {COMMAND_LINE_SIZE}, headroom {CMDLINE_HEADROOM})")
+    return normal, debug, quiet
+
+
 # Linux param_set_charp rejects values over 1024 bytes (before assigning them).
 MODULE_BLACKLIST_VALUE_MAX = 1024
 # Exact Ally bzImage validated in the QEMU policy/control comparison. This
