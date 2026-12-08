@@ -1,19 +1,27 @@
-# Googlebook Anywhere v0.3.4
+# Googlebook Anywhere v0.3.5
 
 <!-- release-status: released -->
 
 ## 中文
 
-修正用 `umask 077` 製作維護 USB 時，服務帳號無法進入 `/usr/bin` 的問題。受影響的 USB 可以開到 Linux 登入畫面，但 D-Bus 啟動失敗，NetworkManager 隨後停止，SSH 無法從網路連入。使用這一版的製碟工具重新建立受影響的 USB 即可套用修正。
+這一版處理 ASUS CX34（brya／mithrax）內建麥克風，並更新 KANO 內建 SSD 的實測紀錄。
 
-製碟工具會保存來源目錄的權限。測試從實際產生的 ext4 檔案系統讀回一般目錄、私有 Wi-Fi 設定目錄與暫存目錄的權限。在 QEMU 中，修正版從乾淨的維護根目錄開機後自行取得 DHCP 位址，並通過已登記主機金鑰的 SSH 登入測試。保留資料安裝情境通過 55 項檢查。
+CX34 內建麥克風：`GBOS_CX34_AUDIO=1` 的建置現在有兩項設定。DRAS 的 `CaptureChannelMap` 改寫成 DRAS 讀得懂的 `<FL>2</FL><FR>3</FR>` 元素（Spin 714 維持 `<FL>0</FL><FR>1</FR>`）。核心命令列另外加上 `snd_sof_intel_hda_generic.dmic_num=4`，因為 MrChromebox 韌體的 ACPI 沒有 NHLT 表，SOF 無法自行得知 DMIC 數量。這項參數來自 [issue #15](https://gitlab.com/aa22396584/googlebook-anywhere/-/issues/15) 測試者的回報。旗標未設定或為 `0` 時，所有機型的開機命令列與先前逐字相同，Spin 714 不受影響。
 
-專案首頁現在預設顯示英文，頁首可切換到完整繁體中文手冊。舊版英文網址仍可使用。新建立的原始碼封存隨附兩份手冊，重建舊標籤時沿用該版原有的檔案清單。
+為了讓 serial-debug 項目留在 1909 bytes 的命令列上限內，`GBOS_CX34_AUDIO=1` 時預設的 serial-debug 項目會拿掉 `loglevel=8` 與 `ignore_loglevel`（`GBOS_EC=drain` 則拿掉 `trace_instance=boot_mapped^traceoff@trace`）。
+
+測試狀態：這兩項變更只在 CI 與隔離環境測試過，包含逐字比對預設命令列與各種 `GBOS_EC` 組合的長度。維護者沒有在 CX34 實機驗證。目前只有 issue #15 的測試者回報，用這組設定內建麥克風可以錄音。
+
+KANO 文件：新增 2026-12-02 至 12-03 的內建 SSD 實測紀錄，包含保留資料更新、內建 A 槽開機、相機與麥克風錄製，以及 Android 休眠後再拍。色彩調整、連續物體橫移與模式切換的重複測試仍未完成。
 
 ## English
 
-Fixes maintenance USBs built under `umask 077`. On an affected USB, Linux reached its login prompt, but the D-Bus service account could not traverse `/usr/bin`. NetworkManager then stopped and SSH was unreachable. Rebuild an affected USB with the installer tools from this release to apply the fix.
+This release covers the built-in microphone on the ASUS CX34 (brya, mithrax) and updates the KANO internal-SSD record.
 
-The installer now preserves source directory permissions. The regression test reads back the modes of public system directories, private Wi-Fi configuration and temporary storage from the generated ext4 filesystem. A clean QEMU maintenance boot acquired a DHCP address and accepted an SSH login with the registered host key. The keep-data installer scenario passed all 55 checks.
+CX34 built-in microphone: a build with `GBOS_CX34_AUDIO=1` now carries two settings. The DRAS `CaptureChannelMap` is written as the `<FL>2</FL><FR>3</FR>` elements that DRAS can read (the Spin 714 keeps `<FL>0</FL><FR>1</FR>`). The kernel command line also gains `snd_sof_intel_hda_generic.dmic_num=4`, because the MrChromebox firmware ACPI has no NHLT table and SOF cannot see how many digital microphones are fitted. That parameter comes from the tester's report in [issue #15](https://gitlab.com/aa22396584/googlebook-anywhere/-/issues/15). With the flag unset or `0`, the boot command line of every profile is byte-identical to the previous release, so the Spin 714 is unaffected.
 
-The project homepage now opens in English and links to the complete Traditional Chinese guide. Existing English bookmarks still work. New source archives include both manuals, and rebuilding an older tag retains its original file list.
+To keep the serial-debug entry within the 1909-byte command-line limit, the default serial-debug entry drops `loglevel=8` and `ignore_loglevel` when `GBOS_CX34_AUDIO=1` is set (`GBOS_EC=drain` drops `trace_instance=boot_mapped^traceoff@trace` instead).
+
+Test status: both changes were tested in CI and in isolated tests, including byte-for-byte comparison of the default command lines and their lengths across the `GBOS_EC` combinations. The maintainers have not verified them on CX34 hardware. So far only the issue #15 tester has reported that the built-in microphone records with this configuration.
+
+KANO documentation: adds the 2026-12-02 to 12-03 internal-SSD record, covering the keep-data update, boot from internal slot A, camera and microphone recording, and a photo after Android sleep. Color tuning, continuous object motion and repeated mode-switch tests remain open.
