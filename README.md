@@ -6,11 +6,13 @@ Installs Google's official **Googlebook OS** (lapis, the desktop edition of Andr
 **Acer Chromebook Spin 714 (KANO mainboard)**.
 
 - Downloads and release notes: [GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) (current version: [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md), earlier versions: [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md) (Traditional Chinese and English))
-- The [v0.3.4 source release](docs/RELEASE-NOTES.md) fixes maintenance-media directory permissions. KANO 0023 has now passed an internal-SSD keep-data update and native camera tests. [Internal SSD results](docs/STATUS-KANO.md) · [Earlier USB camera and s2idle tests](docs/VERIFICATION-v0.3.3.md) · [v0.3.0 verification](docs/VERIFICATION-v0.3.0.md) · [v0.3.1](docs/VERIFICATION-v0.3.1.md) · [v0.2.3](docs/VERIFICATION-v0.2.3.md)
+- Hardware evidence: KANO 0023 has passed an internal-SSD keep-data update and native camera tests. [Internal SSD results](docs/STATUS-KANO.md) · [Earlier USB camera and s2idle tests](docs/VERIFICATION-v0.3.3.md) · [v0.3.0 verification](docs/VERIFICATION-v0.3.0.md) · [v0.3.1](docs/VERIFICATION-v0.3.1.md) · [v0.2.3](docs/VERIFICATION-v0.2.3.md)
 - Source code and issues: [gitlab.com/aa22396584/googlebook-anywhere](https://gitlab.com/aa22396584/googlebook-anywhere) (the primary repo). [akari-sora/googlebook-anywhere](https://github.com/akari-sora/googlebook-anywhere) on GitHub is a read-only mirror; use GitLab for issues and downloads.
 
 > This is not an official Google project. The repo contains no Google files: the scripts download the official recovery image from Google, check it against a fixed SHA-256,
 > and build a bootable image on your own computer. It does not flash firmware and does not write SPI/EC/Cr50.
+
+**Contents:** [At a glance](#at-a-glance) · [Screenshots](#screenshots) · [Status](#status-kano-hardware) · [Installation](#installation) · [Other x86-64 computers](#other-x86-64-computers-experimental-v02) · [Report your machine](#report-your-machine) · [Documentation](#documentation) · [Repo layout](#repo-layout) · [Developers](#developers) · [Contributing](#contributing) · [License](#license)
 
 ## At a glance
 
@@ -18,11 +20,12 @@ Installs Google's official **Googlebook OS** (lapis, the desktop edition of Andr
 |---|---|
 | Hardware tested (limited) | One Acer Spin 714 KANO engineering sample with an Alder Lake-P K0 CPU and iGPU `8086:46a6`. Build 0023 booted from USB and the internal NVMe. |
 | Other KANO models | 12th-gen CP714-1WN and 13th-gen CP714-2WN/Zydron (i3/i5/i7): their iGPU IDs and the 13th-gen audio firmware have been added; they should work, **not yet tested on hardware** |
+| ASUS Chromebook Vibe CX34 Flip (brya/mithrax) | User-reported only. Build with `GBOS_CX34_AUDIO=1` to use its sound card; one tester reported that the built-in microphone records with it ([issue #15](https://gitlab.com/aa22396584/googlebook-anywhere/-/issues/15)). The maintainers have not verified it on hardware. Do not use that flag for a Spin 714. See [docs/TROUBLESHOOTING.en.md](docs/TROUBLESHOOTING.en.md) "Audio problems" |
 | Minimum CPU | Intel 12th gen or AMD Zen 5 and newer; ROG Ally Zen 4 uses an experimental compatibility patch, while other older CPUs are expected not to boot ([docs/COMPATIBILITY.en.md](docs/COMPATIBILITY.en.md) "Minimum CPU") |
-| Other x86-64 computers | Experimental `generic-x86`, `amd-hx370` and `rog-ally`; hardware acceptance is incomplete. The Ally candidate 06 image has a kernel blacklist length failure; a corrected kernel passed isolated QEMU controls, but the image has not been rebuilt; see [the safety notes](docs/SAFETY.md). |
+| Other x86-64 computers | Experimental `generic-x86`, `amd-hx370` and `rog-ally`; hardware acceptance is incomplete. The Ally candidate 06 image has a kernel blacklist length failure; a corrected kernel passed isolated QEMU controls, but the image has not been rebuilt; see [the safety notes](docs/SAFETY.en.md). |
 | How to install | Build the image yourself (about 10–30 minutes, plus a 7.7 GB download and 80 GB of disk) → write it to a USB stick and boot; to install to the internal disk, use the "installer stick" |
 | Internal SSD status | The keep-data updater installed 0023 to internal slot A. Independent readback confirmed the previous slot B and all 29 protected ranges. Android booted from A and the existing owner account opened normally. |
-| Safety | Known firmware updaters are removed; kernel blocking policies require verification. The Ally candidate 06 image has a known blacklist failure; see [the safety notes](docs/SAFETY.md). |
+| Safety | Known firmware updaters are removed; kernel blocking policies require verification. The Ally candidate 06 image has a known blacklist failure; see [the safety notes](docs/SAFETY.en.md). |
 
 <details>
 <summary>Original description (full description of models and iGPU IDs)</summary>
@@ -47,12 +50,14 @@ it boots from the firmware all the way to the setup wizard, and the picture come
 
 Each record below applies to its recorded image and one 12th-generation KANO engineering sample; other SKUs have not been tested. R6 and R8 are unreleased candidates; sleep and power acceptance must be checked separately for each image.
 
+Legend: ✅ tested on that hardware · 🟡 partly working, or only partly tested · ⚪ not verified · ⚠️ known issue · ❌ not available
+
 | Feature | Status |
 |---|---|
 | Desktop, Wi-Fi, touchpad, keyboard, power button | ✅ Works on the respective recorded images |
-| Speakers, microphone | On the internal SSD, stock Camera recorded 44.1 kHz mono AAC with measurable signal in all 79 complete seconds. The earlier USB test also measured stereo microphone input. Speaker playback was tested on earlier builds. |
+| Speakers, microphone | ✅ On the internal SSD, stock Camera recorded 44.1 kHz mono AAC with measurable signal in all 79 complete seconds. The earlier USB test also measured stereo microphone input. Speaker playback was tested on earlier builds. |
 | Bluetooth | 🟡 Can be turned on; the unreleased R8 candidate discovers nearby devices, while pairing, use and reconnection are unverified |
-| Sleep/wake | The 0023 USB resumed from 45 seconds of s2idle. On the internal SSD, Android reported 45 seconds of sleep and returned to the same boot, where Camera saved another photo. Battery drain and S0ix still need measurement. |
+| Sleep/wake | 🟡 The 0023 USB resumed from 45 seconds of s2idle. On the internal SSD, Android reported 45 seconds of sleep and returned to the same boot, where Camera saved another photo. Battery drain and S0ix still need measurement. |
 | Battery level and "charging" indicator | ✅ Tested on an earlier image |
 | Touchscreen, stylus | 🟡 Detected, no real tap test yet |
 | Headphone jack | ⚪ Not verified |
@@ -60,7 +65,7 @@ Each record below applies to its recorded image and one 12th-generation KANO eng
 | Waking with the keyboard while the screen is off | ⚠️ Known issue; use the power button or open and close the lid |
 | Auto-rotate, light sensor | ❌ No sensors currently available to Android |
 | Keyboard backlight adjustment | ⚠️ v0.3.1 includes a backlight curve source fix that has not been tested on hardware; the earlier R6 USB candidate controls on/off but has a curve defect; see [KANO status](docs/STATUS-KANO.md) |
-| Built-in camera | The optional 0023 overlay on internal A saved a 1924×1092 JPEG that reopened in the gallery. Its 79.19-second 1080p H.264 recording decoded to 2,376 frames. Controlled lateral motion and color tuning remain open. |
+| Built-in camera | 🟡 The optional 0023 overlay on internal A saved a 1924×1092 JPEG that reopened in the gallery. Its 79.19-second 1080p H.264 recording decoded to 2,376 frames. Controlled lateral motion and color tuning remain open. |
 
 For how each item was verified, see [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (Chinese).
 
@@ -76,9 +81,9 @@ Standby: in v0.1, the screen lights up again by itself within tens of seconds af
 `gbos_wakefilter.ko`, which drops that key event when the power button did not wake the system. On KANO hardware, with the lid closed for 300 seconds there were 10 dark wakes and the screen never lit up; with the screen off, pressing the power button turns it on, and opening the lid turns the screen on.
 **Known issue**: pressing the keyboard while the screen is off may not wake the screen (the module has already dropped the `KEY_WAKEUP` before the key press that woke the machine reaches Android). This is a known issue on the earlier image and is not fixed in v0.2.1. On October 29, KANO with opt-in 16658739 and experimental drain passed a keep-data update and retention comparisons within the recorded scope; it stayed asleep without screen self-wake for about 33 minutes after timeout, then woke from the keyboard. S0ix, the power button, lid sleep/wake, audio, and returning after a successful update remain unverified for this candidate; see [verification](docs/VERIFICATION-v0.3.0.md) (Chinese).
 
-**Hardware verification was done on only one KANO (`8086:46a6`, an Alder Lake-P K0 engineering sample)**: of the 12 iGPU IDs in `profiles/kano`, 7 map to retail KANO SKUs, and 5 (`46a3`, `46b2`, `a721`, `a7ac`, `a7ad`) are platform candidates (members of the ADL-P/RPL-U macros) whose KANO mapping is not confirmed; see [docs/COMPATIBILITY.en.md](docs/COMPATIBILITY.en.md). The retail mapping is in STATUS-KANO and COMPATIBILITY (Acer retail models and the coreboot KANO list). It covers ADL-P/U on the 12th-gen CP714-1WN and RPL-U on the 13th-gen CP714-2WN/Zydron, including single-channel variants; it is a subset of `adl_p_desc` (no `*`) plus the ADL/RPL SOF firmware, but apart from the `46a6` engineering sample, none of the production SKUs has been tested on hardware yet (for each SKU's status and what is left to test, see [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (Chinese) and [docs/FIRMWARE.md](docs/FIRMWARE.md) (Chinese)). Since v0.2 there is also an experimental `profiles/generic-x86`, for
+**Hardware verification was done on only one KANO (`8086:46a6`, an Alder Lake-P K0 engineering sample)**: of the 12 iGPU IDs in `profiles/kano`, 7 map to retail KANO SKUs, and 5 (`46a3`, `46b2`, `a721`, `a7ac`, `a7ad`) are platform candidates (members of the ADL-P/RPL-U macros) whose KANO mapping is not confirmed; see [docs/COMPATIBILITY.en.md](docs/COMPATIBILITY.en.md). The retail mapping is in STATUS-KANO and COMPATIBILITY (Acer retail models and the coreboot KANO list). It covers ADL-P/U on the 12th-gen CP714-1WN and RPL-U on the 13th-gen CP714-2WN/Zydron, including single-channel variants; it is a subset of `adl_p_desc` (no `*`) plus the ADL/RPL SOF firmware, but apart from the `46a6` engineering sample, none of the production SKUs has been tested on hardware yet (for each SKU's status and what is left to test, see [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (Chinese) and [docs/FIRMWARE.en.md](docs/FIRMWARE.en.md)). Since v0.2 there is also an experimental `profiles/generic-x86`, for
 x86-64 UEFI computers whose GPU has no driver in the Googlebook kernel (for example AMD; the CPU must be Intel 12th gen or AMD Zen 5 and newer, and older ones are expected not to boot, see [docs/COMPATIBILITY.en.md](docs/COMPATIBILITY.en.md) "Minimum CPU"): it uses the firmware's display output (GOP framebuffer) plus CPU rendering (SwiftShader) and boots to the setup wizard in QEMU (`-cpu host`), with no
-GPU acceleration. It has not been tested on any physical PC yet; see "Other x86-64 computers (experimental)" below. For adapting a new model, see [docs/NEW-DEVICE.md](docs/NEW-DEVICE.md) (Chinese).
+GPU acceleration. It has not been tested on any physical PC yet; see "Other x86-64 computers (experimental)" below. For adapting a new model, see [docs/NEW-DEVICE.en.md](docs/NEW-DEVICE.en.md).
 If your machine boots, use "Report your machine" to generate `summary.md` and paste it into [`.gitlab/issue_templates/new-machine.md`](.gitlab/issue_templates/new-machine.md) (Chinese)
 or [`.gitlab/issue_templates/bug.md`](.gitlab/issue_templates/bug.md) (Chinese).
 
@@ -86,11 +91,11 @@ or [`.gitlab/issue_templates/bug.md`](.gitlab/issue_templates/bug.md) (Chinese).
 
 ## Installation
 
-Before use, read [docs/SAFETY.md](docs/SAFETY.md) (Chinese), especially "Data safety trade-offs": `/data` is not encrypted. If you run into problems, check [docs/TROUBLESHOOTING.en.md](docs/TROUBLESHOOTING.en.md) first.
+Before use, read [docs/SAFETY.en.md](docs/SAFETY.en.md), especially "Data safety trade-offs": `/data` is not encrypted. If you run into problems, check [docs/TROUBLESHOOTING.en.md](docs/TROUBLESHOOTING.en.md) first.
 
 ### 1. Switch to UEFI firmware (once)
 
-Follow [docs/FIRMWARE.md](docs/FIRMWARE.md) (Chinese): after entering developer mode, first run the read-only `install/kano-check.sh` to confirm there are no known blockers
+Follow [docs/FIRMWARE.en.md](docs/FIRMWARE.en.md): after entering developer mode, first run the read-only `install/kano-check.sh` to confirm there are no known blockers
 (`GO` does not guarantee that flashing will succeed), then use MrChromebox's official script to switch to the UEFI Full ROM (you need a SuzyQ cable to disable write protection).
 This step can brick the machine. This project does not flash for you; the official documentation is the authority on everything.
 
@@ -111,7 +116,7 @@ Paths given to `docker-install.sh` (the repo, `--work`, `--zip`, and so on) must
 
 `install.sh` does not need root. In order, it does the following:
 
-1. Downloads the official recovery zip from Google and checks its SHA-256. The default lapis build is `16452207` (`CL3B.260622.271.R1`); the separately pinned `16658739` (`CL3B.260622.276.R4`) is also selectable (see [upgrade](docs/UPGRADE.md)).
+1. Downloads the official recovery zip from Google and checks its SHA-256. The default lapis build is `16452207` (`CL3B.260622.271.R1`); the separately pinned `16658739` (`CL3B.260622.276.R4`) is also selectable (see [upgrade](docs/UPGRADE.en.md)).
 2. `base/build-base.sh` rebuilds the base image (an intermediate artifact that cannot boot directly), swaps in software KeyMint/Gatekeeper, and re-signs it with **your own newly generated AVB key**
    (`~/gbos-work/base/keys/vbmeta.pem`). otatools and two APEXes come from public builds on ci.android.com.
 3. `builder/fetch-inputs.sh` fetches the KANO firmware and audio configuration from linux-firmware, sof-bin and ChromiumOS board-overlays.
@@ -145,7 +150,7 @@ The output is `~/gbos-work/build/image/googlebook-kano.img`; the `.sha256` next 
 Plug the stick into the KANO and boot; the default entry is **Googlebook KANO quiet**. On a slow USB stick the first boot takes a few minutes, and a "not responding" dialog may appear (choose "Wait").
 This file has no maintenance system and cannot be used to install to the internal disk. To install to the internal NVMe, do step 4 below.
 
-Update to later versions with `install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-<your-stick>`; `/data` is kept, and the old version stays in the boot menu ("(previous version)"). **Keep `~/gbos-work/keys/`**: the `apex-keys/` directory next to the AVB key is part of your signing identity; keep it together with the AVB key, back both up, and build every update image with the same pair. If `GBOS_AVB_KEY` points to a copy in a temporary folder, the default keyset directory moves with it and a fresh APEX keyset is generated on every build; point `GBOS_APEX_KEYS_DIR` at a persistent directory instead. `out/build-info.txt` records the two APEX fingerprints (payload public-key SPKI and container certificate SHA-256); compare them across builds — they must stay the same. See [docs/UPGRADE.md](docs/UPGRADE.md) (Chinese).
+Update to later versions with `install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-<your-stick>`; `/data` is kept, and the old version stays in the boot menu ("(previous version)"). **Keep `~/gbos-work/keys/`**: the `apex-keys/` directory next to the AVB key is part of your signing identity; keep it together with the AVB key, back both up, and build every update image with the same pair. If `GBOS_AVB_KEY` points to a copy in a temporary folder, the default keyset directory moves with it and a fresh APEX keyset is generated on every build; point `GBOS_APEX_KEYS_DIR` at a persistent directory instead. `out/build-info.txt` records the two APEX fingerprints (payload public-key SPKI and container certificate SHA-256); compare them across builds — they must stay the same. See [docs/UPGRADE.en.md](docs/UPGRADE.en.md).
 
 To find out whether a new version exists, run `install/check-updates.py` (or `--json`) on the build computer. It is read-only: it reads two small public JSON documents (Google's recovery index `production_recovery.json`, for a `lapis-user` build newer than the selected `GBOS_LAPIS_BUILD` (default 16452207), and this project's GitLab releases list, for a `vX.Y.Z` tag newer than this checkout's `docs/RELEASE-NOTES.md`), with a 10 s timeout, a plain User-Agent and no cookies or token, and never downloads an image. A newer Google build needs new pins in `base/builds/` before it can be built. On a network error it prints `could not check` and exits 0. `update.sh` (before building) and the final summary of `install.sh` print one `NOTE (...)` line only when something is newer; `--no-update-check` or `GBOS_NO_UPDATE_CHECK=1` turns it off, and it is silent when `CI` is set.
 
@@ -184,9 +189,9 @@ sudo install/write-usb.sh "$HOME/gbos-maint/stick.img" /dev/disk/by-id/usb-<your
 
 `pristine` must come from the **same** Googlebook image. Writing is still done with `write-usb.sh` (only whole USB disks, you type the serial number, the write is read back, then the backup GPT is moved to the end of the disk). Do not add `--keep-data`: `install/gbos-update.py` refuses a disk that has partitions the release does not have, and the extra ones here are XBOOTLDR and kano-maint.
 
-After booting, **Install Googlebook to the internal disk** performs a fresh installation and erases the internal disk. For an existing supported installation, **Update Googlebook on the internal disk (keep data)** updates the inactive slot. On the tested KANO it installed 0023 to A, retained B, and preserved the 29 checked data ranges. The maintenance system is on `kano-maint`. QEMU can boot the same installer file directly. [Internal installation instructions](docs/INSTALL-INTERNAL.md) · [KANO results](docs/STATUS-KANO.md)
+After booting, **Install Googlebook to the internal disk** performs a fresh installation and erases the internal disk. For an existing supported installation, **Update Googlebook on the internal disk (keep data)** updates the inactive slot. On the tested KANO it installed 0023 to A, retained B, and preserved the 29 checked data ranges. The maintenance system is on `kano-maint`. QEMU can boot the same installer file directly. [Internal installation instructions](docs/INSTALL-INTERNAL.en.md) · [KANO results](docs/STATUS-KANO.md)
 
-Before use, read [docs/SAFETY.md](docs/SAFETY.md) (Chinese), especially "Data safety trade-offs": `/data` is not encrypted.
+Before use, read [docs/SAFETY.en.md](docs/SAFETY.en.md), especially "Data safety trade-offs": `/data` is not encrypted.
 
 ## Other x86-64 computers (experimental, v0.2)
 
@@ -206,7 +211,7 @@ and has not been booted on any physical PC yet**; the display relies on the firm
 Firmware, TPM and EC paths are blocked the same way as on KANO (the same `_safety.toml`), and the internal NVMe is hidden at boot (`initcall_blacklist=nvme_init`).
 **On computers whose internal disk is eMMC, that disk is not hidden yet**. Android may show it as external storage; do not format it, and do not choose "Use as internal storage" for it.
 Features that need model-specific firmware, such as Wi-Fi and audio, are not included in the generic image
-at all, so they mostly will not work; the probe report decides what works. To turn it into an officially supported model, see [docs/NEW-DEVICE.md](docs/NEW-DEVICE.md) (Chinese).
+at all, so they mostly will not work; the probe report decides what works. To turn it into an officially supported model, see [docs/NEW-DEVICE.en.md](docs/NEW-DEVICE.en.md).
 
 There is also an experimental `profiles/amd-hx370` for the **AMD Ryzen AI 9 HX 370 / Radeon 890M** (it needs a self-built Track 2 GKI kernel and RADV built by `tools/mesa/build-radv.sh`. When the profile has a `[gralloc]` table it also needs `GBOS_MINIGBM`, the `libminigbm_gralloc.so` built by `tools/minigbm/build-libminigbm-gralloc.sh` in the git repo, and the sha256 must match the profile. The release package carries only `tools/minigbm/NOTICES.txt`, not that build script. So far it has only been verified in QEMU and has not been booted on hardware). Two boot menu entries are fixed at build time, and **there is no dynamic switching during boot**:
 - **Default `"Googlebook AMD HX370 safe"`** (`lapis-quiet.conf`): **does not load `amdgpu`** (it is in `module_blacklist`, and `modprobe amdgpu` is not run), and takes the same known-working path as `generic-x86` (UEFI GOP framebuffer + `gbos_efifb` + SwiftShader `pastel`). Verified by booting to the setup wizard in QEMU.
@@ -227,9 +232,16 @@ install/gbos-report.sh --adb --probe gbos-probe --out gbos-report
 install/gbos-report.sh --probe gbos-probe --out gbos-report
 ```
 
+The report contains no free text, serial numbers, MAC addresses, account names, SSIDs or IP addresses; the model name and BIOS version are not in it either, so type those yourself in the issue. A recognized device does not mean the feature has been verified.
+
+<details>
+<summary>Exactly what the report can contain, and how GPU and driver rows are decided (click to expand)</summary>
+
 `gbos-report-<日期>.txt` (`<日期>` is the date) and `summary.md` contain no free text. Values can only be integers, fixed-format hexadecimal identifiers (PCI or USB `xxxx:xxxx`), enumerations (a known driver, otherwise `other` with that PCI or USB id kept; a known vendor, otherwise `other`; CPU vendor GenuineIntel/AuthenticAMD/other; interfaces are reported only as `wlan0`–`wlan9`, `eth0`–`eth9`, `hci0`–`hci99` (no leading zeros), and DRM nodes only as `card0`–`card99` or `renderD0`–`renderD999` (no leading zeros); states on/off/connected/disconnected/unknown), and this project's own version strings (the profile id and its status, the lapis build numbers we ship, and the kernel version string, which is printed as is only when it is exactly the same as the one pinned for the image. When `GBOS_DEV_KERNEL_DIR=<核心樹>` (a kernel tree) is set and the running kernel's release equals that tree's `include/config/kernel.release`, it writes `dev-kernel` (the release of a development kernel is not printed); when that tree's `.config` is a regular file, it also writes `config pass`/`config fail`, depending on whether that file equals the pinned GKI config (sha256). Any other release that can be read is written as `other`). Model names, BIOS/EC versions, CPU model names, sound card names, device names, SSIDs, serial numbers, and interface names outside this list do not go into the report. In the issue, fill in the model, the BIOS version, and any other description you want to add yourself. A missing value, or one that fails its check, is written as "unknown". For the build number, `ro.build.display.id` is read first, and `ro.build.id` only when that is missing or fails its check; for the kernel, `uname` first, and `/proc/version` only when there is no release; for PCI ids, `PCI_ID` in uevent first, and the sysfs vendor and device only when that is missing or fails its check. When the Wi-Fi/Bluetooth state cannot be read, the driver and PCI or USB id that were read are still written, and they are not taken to mean connected or on. If all candidates in these three places fail, the result is "unknown"; product names or free text are never used instead. The raw dumpsys and logcat output is not in the report. This script does not attach raw logs; if they are really needed, ask the user for them directly. Recognizing the hardware does not mean that sound, touch, Wi-Fi or sleep has been verified.
 
 "bound" appears only when a known real GPU driver (i915, xe, amdgpu, nouveau, etc.) is bound and that card was read. "no native GPU driver" appears only when every DRM card was read and none of them uses one of those drivers. If the DRM list is empty, or has only SwiftShader and no card has been read yet, it writes "unknown", not "no native GPU driver". If the list was not captured, the result is also unknown and cannot be merged; neither report builds card rows from sysfs or uevent. An empty list that was read successfully, and platform devices without a PCI id, can still be merged. Only the sysfs and uevent of cards named in a successfully captured list count. A missing file, ENOENT, a refused read, or any other non-zero exit is not a successful capture. Files of cards that are not named are skipped. When the list has no card (an empty list, or only renderD), the result shows as unknown, no driver conclusion is written, and it can still be merged. A missing file is not an empty bus. `ro.hardware.vulkan=pastel` is the SwiftShader that this project ships (`vulkan.pastel.so`); the report writes SwiftShader, not the package file name. If any card was not read, it writes "unknown". The model is the DMI vendor enumeration, not the product name, and `ro.product.model` is not used either. The board name is the DMI board vendor enumeration; even when the board name is empty, `ro.product.board` is not used instead. The probe's UEFI/Secure Boot, draft profile, and other live Linux facts go into the report only when the vendor enumeration, the three CPU numbers (family, model, stepping), and all device ids read on the PCI bus (including duplicates, not only the GPU) all match. Platform devices without a PCI DRM driver (for example `gbos_efifb`) can still be merged, as long as the bus was read completely. The CPU model name is not part of the comparison. If any GPU or PCI entry was not read, if the probe has no `pci` key, the list is null or the whole bus was not read, or if the three CPU numbers are incomplete, these facts are left out with a note that it is not the same machine. Only a PCI list that was read and is empty counts as an empty bus; a missing file, a missing key, or only a successful `.rc` left behind does not. Every collection first clears old capture files and `.rc` files.
+
+</details>
 
 When you open a GitLab issue, choose a template: for a new machine use [`.gitlab/issue_templates/new-machine.md`](.gitlab/issue_templates/new-machine.md) (Chinese)
 (model, CPU/GPU, firmware, what works and what does not. Type the model name and BIOS version yourself; they are not in the report), and for something broken use [`.gitlab/issue_templates/bug.md`](.gitlab/issue_templates/bug.md) (Chinese).
@@ -243,23 +255,27 @@ Paste `summary.md` into it or attach it.
 | [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md) (Traditional Chinese and English) | Release notes of earlier versions (full release history) |
 | [docs/COMPATIBILITY.en.md](docs/COMPATIBILITY.en.md) ([中文](docs/COMPATIBILITY.md)) | Which machines it can be installed on, minimum CPU |
 | [docs/STATUS-KANO.md](docs/STATUS-KANO.md) (Chinese) | Verification status of each KANO sub-model and each feature |
-| [docs/FIRMWARE.md](docs/FIRMWARE.md) (Chinese) | Steps and risks of switching to UEFI firmware |
-| [docs/INSTALL-INTERNAL.md](docs/INSTALL-INTERNAL.md) (Chinese) | Installing to the internal disk (installer stick) and backups |
-| [docs/UPGRADE.md](docs/UPGRADE.md) (Chinese) | Updates that keep your data |
-| [docs/SAFETY.md](docs/SAFETY.md) (Chinese) | Safety model, data safety trade-offs, EC feature variants |
+| [docs/FIRMWARE.en.md](docs/FIRMWARE.en.md) ([中文](docs/FIRMWARE.md)) | Steps and risks of switching to UEFI firmware |
+| [docs/INSTALL-INTERNAL.en.md](docs/INSTALL-INTERNAL.en.md) ([中文](docs/INSTALL-INTERNAL.md)) | Installing to the internal disk (installer stick) and backups |
+| [docs/UPGRADE.en.md](docs/UPGRADE.en.md) ([中文](docs/UPGRADE.md)) | Updates that keep your data |
+| [docs/SAFETY.en.md](docs/SAFETY.en.md) ([中文](docs/SAFETY.md)) | Safety model, data safety trade-offs, EC feature variants |
 | [docs/TROUBLESHOOTING.en.md](docs/TROUBLESHOOTING.en.md) ([中文](docs/TROUBLESHOOTING.md)) | Troubleshooting |
-| [docs/NEW-DEVICE.md](docs/NEW-DEVICE.md) (Chinese) | How to adapt a new model |
+| [docs/NEW-DEVICE.en.md](docs/NEW-DEVICE.en.md) ([中文](docs/NEW-DEVICE.md)) | How to adapt a new model |
 | [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) (Chinese) | Technical description |
 | [docs/JOURNAL.md](docs/JOURNAL.md) (Chinese) | Development log |
+| [docs/DISPLAY-DENSITY.md](docs/DISPLAY-DENSITY.md) | Choosing `[display] density` when the smallest display size is still too large |
+| [docs/KANO-REMAINING-GOALS.md](docs/KANO-REMAINING-GOALS.md) (Chinese) | What is done and what is still open for KANO, HX370 and ROG Ally |
+| [docs/UNIVERSAL-INSTALLER.md](docs/UNIVERSAL-INSTALLER.md) (Chinese) | Plan and status of a shared install and rescue stick for several models (not usable for installs yet) |
+| [docs/CONTRIBUTING.en.md](docs/CONTRIBUTING.en.md) ([中文](docs/CONTRIBUTING.md)) | How to report a machine or a bug, and how to send a change |
 
 ## Repo layout
 
 | Path | Contents |
 |---|---|
-| `install/` | `install.sh` (the one-step flow), `update.sh` and `gbos-update.py` (updates that keep data, see docs/UPGRADE.md), `docker-install.sh` (Docker version), `write-usb.sh` (writing with safeguards; `--keep-data` updates), `kano-check.sh` (read-only check before switching firmware), `gbos-probe.sh` (read-only hardware probe for new models), `gbos-report.sh` (read-only report from a real machine, see "Report your machine"), `stick/` (installer stick: installs to the internal disk on KANO) |
+| `install/` | `install.sh` (the one-step flow), `update.sh` and `gbos-update.py` (updates that keep data, see docs/UPGRADE.en.md), `docker-install.sh` (Docker version), `write-usb.sh` (writing with safeguards; `--keep-data` updates), `kano-check.sh` (read-only check before switching firmware), `gbos-probe.sh` (read-only hardware probe for new models), `gbos-report.sh` (read-only report from a real machine, see "Report your machine"), `stick/` (installer stick: installs to the internal disk on KANO) |
 | `base/` | Official recovery → base image (intermediate artifact: software KeyMint, your AVB key; only used by builder), with verification records |
 | `builder/` | `build.sh`: builds the image from a model profile (KANO by default) (vendor rebuild, vbmeta re-signing, ESP, QEMU self-test); `fetch-inputs.sh`; `lib/devprofile.py` reads and checks model profiles and the safety rules for the `.config` of self-built kernels |
-| `profiles/` | Model profiles: `kano/` (parameters, firmware and block lists in `profile.toml`, vendor changes in `vendor.py`, list of audio sources), `generic-x86/` (machines without a GPU driver: GOP framebuffer + SwiftShader, experimental), `amd-hx370/` (AMD Ryzen AI 9 HX 370: safe GOP + SwiftShader by default, plus an experimental native amdgpu entry), and the project-wide safety rules `_safety.toml`; for new models see [docs/NEW-DEVICE.md](docs/NEW-DEVICE.md) (Chinese) |
+| `profiles/` | Model profiles: `kano/` (parameters, firmware and block lists in `profile.toml`, vendor changes in `vendor.py`, list of audio sources), `generic-x86/` (machines without a GPU driver: GOP framebuffer + SwiftShader, experimental), `amd-hx370/` (AMD Ryzen AI 9 HX 370: safe GOP + SwiftShader by default, plus an experimental native amdgpu entry), and the project-wide safety rules `_safety.toml`; for new models see [docs/NEW-DEVICE.en.md](docs/NEW-DEVICE.en.md) |
 | `tests/` | Quick safeguard tests, full flow, reproducibility, installer stick QEMU tests, harness tests (see "Tests" below) |
 | `tools/mesa/` | Build scripts for the Android x86-64 Mesa RADV (`vulkan.radeon.so`) and the loader probe used by `amd-hx370`, an ELF checker, and third-party license notices (`NOTICES.txt`) |
 | `tools/minigbm/` | Rebuild script for amd-hx370's `/vendor/lib64/libminigbm_gralloc.so` (the safe and native entries share this one file). `NOTICES.txt` goes into the release archive, and the builder installs it into the image. The build script, `amdgpu_linear.c`, and `upstream-delta.patch` exist only in the git repo |
@@ -283,9 +299,9 @@ The build script, `amdgpu_linear.c`, and `upstream-delta.patch` under `tools/min
   that a key that is not registered is rejected (`unauthorized`); see SAFETY.md "Data safety trade-offs".
 - `GBOS_DEFAULT_ENTRY=lapis-debug.conf`: makes serial-debug the default (serial console + logcat mirror).
 - `GBOS_LOADER_EDITOR=yes`: allows editing kernel parameters in the boot menu (needed when the harness's `kano-boot.sh` appends parameters).
-- With `GBOS_EC` unset, a KANO build is `typec`: the audited USB-C drivers (USB3/DisplayPort) are allowed. `GBOS_EC=none`, or setting `GBOS_EC` to an empty value, turns that off and the EC stays unreachable. Other profiles stay with no EC features when unset, and still refuse `typec`. `thunderbolt`, `cros_typec_switch`, `cros_ec_ucsi` and `cros_usbpd_charger` stay blocked. Hardware S0ix with the EC transport loaded has not been measured, and sleep-failure recovery can reset the AP. USB-C video and docks were reported working by a user in issue #12; maintainers have not confirmed that on hardware. See [docs/SAFETY.md](docs/SAFETY.md) (Chinese), "EC feature variants".
+- With `GBOS_EC` unset, a KANO build is `typec`: the audited USB-C drivers (USB3/DisplayPort) are allowed. `GBOS_EC=none`, or setting `GBOS_EC` to an empty value, turns that off and the EC stays unreachable. Other profiles stay with no EC features when unset, and still refuse `typec`. `thunderbolt`, `cros_typec_switch`, `cros_ec_ucsi` and `cros_usbpd_charger` stay blocked. Hardware S0ix with the EC transport loaded has not been measured, and sleep-failure recovery can reset the AP. USB-C video and docks were reported working by a user in issue #12; maintainers have not confirmed that on hardware. See [docs/SAFETY.en.md](docs/SAFETY.en.md), "EC feature variants".
 - `GBOS_EC=drain`: an experimental KANO-only exclusive option allowing only EC transport modules. Sleep-failure recovery can reset the AP and lose data; about 33 minutes without screen self-wake and a keyboard wake were observed on October 29; S0ix, power-button and lid behavior remain unverified (see [KANO status](docs/STATUS-KANO.md)).
-- `GBOS_EC=sensors` and `GBOS_EC=buttons` (either may be combined with `typec`, neither with `drain`): also allow the auto-rotate sensors or the side volume keys. The safety guarantees are in [docs/SAFETY.md](docs/SAFETY.md) (Chinese), "EC feature variants". Those two are not verified on hardware.
+- `GBOS_EC=sensors` and `GBOS_EC=buttons` (either may be combined with `typec`, neither with `drain`): also allow the auto-rotate sensors or the side volume keys. The safety guarantees are in [docs/SAFETY.en.md](docs/SAFETY.en.md), "EC feature variants". Those two are not verified on hardware.
 
 `install.sh` records these settings and a content digest of `base/`, `builder/` and the model profile (including files that are not committed yet); when a setting or the source changes, it stops instead of reusing the old base or image. For a work directory built by an older `install.sh`, delete its `base/` and `build/` once first.
 
@@ -309,6 +325,7 @@ tests/update/mutate.py            # removes each of the 25 protections listed in
 tests/probe/probe-test.py        # install/gbos-probe.sh (read-only hardware probe for new models) against fake /sys, /proc
 tests/report/report-test.sh       # install/gbos-report.sh: clearing, allowlist refusals, fake captures (no real hardware)
 tests/harness/run.sh              # harness safeguards (fake ssh/serial port, does not touch real hardware) and mutation checks
+tests/stick/docs-links-test.py    # every relative link and heading anchor in the Markdown files resolves; each docs/X.en.md keeps the structure of docs/X.md
 tests/builder/e2e.sh <空目錄> [--zip 已下載的 zip]   # full new-user flow + QEMU self-test
 tests/update/qemu-update.py <空目錄> <舊映像> <新映像>  # full update flow: boot the old version, update, boot the new slot and the previous version (QEMU)
 tests/builder/repro.sh <參考映像> <空目錄> [允許的 ESP 差異] [之後刪掉的 ESP 檔案]   # rebuild with development settings and compare file by file with the image verified on hardware
@@ -342,6 +359,10 @@ The CI/CD variable `GBOS_REQUIRE_PRIVATE_SCAN` of the private GitLab project is 
 The tag pipeline checks line 1 of the release notes against the tag, publishes the whole `docs/RELEASE-NOTES.md` verbatim as the release description (nothing is cut), and appends, after an empty line, an absolute link to the full release history `docs/RELEASE-HISTORY.md` at the same tag so the release assets stay easy to find.
 
 </details>
+
+## Contributing
+
+Machine reports, bug reports and merge requests go to [GitLab](https://gitlab.com/aa22396584/googlebook-anywhere); the GitHub mirror does not take issues, and pull requests opened there are not merged. [docs/CONTRIBUTING.en.md](docs/CONTRIBUTING.en.md) ([中文](docs/CONTRIBUTING.md)) says what a useful report contains, how results from hardware and from QEMU are told apart, and which tests to run before sending a change.
 
 ## License
 
