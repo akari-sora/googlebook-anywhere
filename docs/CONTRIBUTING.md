@@ -1,0 +1,84 @@
+# 參與貢獻
+
+**繁體中文** | [English](CONTRIBUTING.en.md)
+
+這個專案最缺的是**別台機器上的實測結果**。回報一台機器、回報一個問題、送一個修改，都算貢獻。
+
+## 去哪裡回報
+
+- issue 和 merge request 都開在 GitLab：<https://gitlab.com/aa22396584/googlebook-anywhere>。
+- GitHub 上的 `akari-sora/googlebook-anywhere` 是唯讀鏡像，不收 issue；在那邊開的 pull request 不會被合併，請改到 GitLab 開 merge request。
+
+## 回報一台機器或一個問題
+
+1. 還沒裝之前，先在目標機器上用任何 live Linux 跑 `install/gbos-probe.sh --out gbos-probe`。它只讀 `/sys` 和 `/proc`，不碰磁碟、不讀序號。
+2. Googlebook 開得起來之後，在建置用的電腦上跑 `install/gbos-report.sh`，把 `summary.md` 貼進 issue 或加為附件。
+3. 開 issue 時選模板：新機器用 `new-machine`，壞掉的東西用 `bug`。
+
+```sh
+install/gbos-probe.sh --out gbos-probe
+install/gbos-report.sh --out gbos-report
+install/gbos-report.sh --adb --probe gbos-probe --out gbos-report
+```
+
+報告裡沒有機型名稱和 BIOS 版本，這兩樣請自己打。**不要**把序號、MAC、帳號、SSID 或 IP 貼進 issue；原始 log 要貼之前先自己看過一遍。報告的完整內容見 [README](../README.zh-TW.md#回報你的機器)。
+
+## 結果要怎麼寫
+
+這個專案的文件只寫有依據的事，回報和文件修改請照同一套寫法：
+
+- **寫清楚是哪一個映像**：profile、版本或 build 編號、日期，以及從 USB 還是內建碟開機。
+- **實機和 QEMU 分開寫**。QEMU 開得到設定精靈，不代表實機能開。
+- **誰測的要寫明**。維護者實測、使用者回報（附 issue 編號）、還是只有程式碼改了沒人測，三種要分開。沒測過的寫「尚未實機測試」；英文寫 `implemented, not verified on <machine>`。
+- **不要從相近的硬體推論支援**。同一代 CPU、同一個主機板家族的另一個 SKU，都要各自實測才算。
+- **辨識到硬體不等於功能可用**。驅動綁上了，只代表驅動綁上了。
+- 失敗的結果同樣有用：哪個開機項目、停在哪個畫面、有沒有序列埠輸出。
+
+## 送一個修改
+
+1. 從 `main` 開分支，在 GitLab 開 merge request。
+2. commit 訊息用英文寫一行，說這個 commit 讓什麼變得不一樣，例如 `fix: set the CX34 DMIC count only when GBOS_CX34_AUDIO=1`。`fix:`、`feat:`、`docs:` 前綴可加可不加。
+3. 送出前跑下面的測試。CI 跑的是同一批。
+
+```sh
+shellcheck -S warning $(git ls-files '*.sh')
+for f in $(git ls-files '*.py'); do python3 -m py_compile "$f"; done
+tests/builder/run.sh
+tests/install/run.sh
+tests/install/install-sh-test.sh
+tests/install/kano-check-test.sh
+python3 tests/probe/probe-test.py
+python3 -I tests/stick/run_make_maint_test.py
+python3 -I tests/stick/docs-links-test.py
+```
+
+測試需要 bash、python3（含 PyYAML）、busybox、mtools、zstd、lz4、lzop、erofs-utils、shellcheck、gdisk 和 openssl。完整清單和每一項測什麼，見 [README 的「測試」](../README.zh-TW.md#開發者)。`tests/harness/run.sh` 不能用 root 跑。CI 的容器沒有 loop 裝置，`tests/install/run.sh` 裡用假磁碟的案例要在 Linux 開發機上跑才會真的執行。
+
+### 改到會寫磁碟的程式
+
+`install/write-usb.sh`、`install/gbos-update.py`、`install/stick/` 底下的安裝程式都會寫磁碟，寫錯目標就是別人的資料不見。
+
+- 每一道防呆都要有一個「拿掉它測試就會紅」的測試。`tests/update/mutate.py` 會逐一拿掉 `gbos-update.py` 列出的保護，確認自我測試真的會失敗；新增保護時，在 `mutate.py` 的 `MUTATIONS` 加一筆。
+- 改了任何拒絕條件，連同拒絕測試一起改，並在 merge request 裡寫出你實際跑了哪些案例。
+- 沒在實機上跑過的寫入路徑，要在說明裡明講。
+
+### 改到安全規則
+
+從 Android 這一側，任何東西都不能寫入 AP SPI flash、EC、Cr50、觸控／PD／retimer 韌體或 EFI 變數。動 `profiles/_safety.toml`、任何 profile 的封鎖清單或 `GBOS_EC` 之前，先讀 [SAFETY.md](SAFETY.md)。要多放行一個模組，就要先有一份稽核紀錄，說明它送不出哪些指令。
+
+### 改文件
+
+- `README.md`（英文）和 `README.zh-TW.md`（中文）要一起改，內容要對得上。
+- `docs/` 底下有 `X.md`（中文）和 `X.en.md`（英文）成對的文件，兩份一起改。中文那份是依據。`tests/stick/docs-links-test.py` 會檢查兩份的標題層級和程式碼區塊對得上，也會檢查所有相對連結和標題錨點。
+- 有些句子被測試釘住了（`tests/stick/docs-story-test.py` 等）。測試說少了哪一句，通常是那一句要留著；只有在行為真的變了的時候才去改測試。
+- 目前這一版的說明在 `docs/RELEASE-NOTES.md`，格式有嚴格規定，見 README 的「維護者：發布規則」。
+
+## 不要放進 repo 的東西
+
+- Google 的任何檔案：recovery 映像、從映像解出來的東西、建好的映像。腳本會在使用者自己的電腦上下載並核對。
+- 個人資料：序號、MAC、帳號、主機名稱、家目錄路徑。
+- 二進位檔。唯一的例外是 `docs/images/` 底下的 PNG 截圖，而且要通過 `tools/release/png-ok.py`（不能帶文字或 EXIF 區塊）。
+
+## 授權
+
+這個專案以 GPL-3.0-or-later 授權，見 [LICENSE](../LICENSE)。第三方元件的聲明在 `builder/noota/THIRD-PARTY-NOTICES.txt`、`tools/mesa/NOTICES.txt` 和 `tools/minigbm/NOTICES.txt`。
