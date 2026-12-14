@@ -1,5 +1,7 @@
 # Troubleshooting (Googlebook Anywhere)
 
+[繁體中文](TROUBLESHOOTING.md) | **English**
+
 This document describes known boot and usage problems in a
 **symptom → likely cause → what to do** format. It covers only items with a
 basis in the inputs; anything **not yet verified on real hardware** is marked

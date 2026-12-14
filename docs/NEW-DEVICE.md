@@ -1,5 +1,7 @@
 # 支援新的機型
 
+**繁體中文** | [English](NEW-DEVICE.en.md)
+
 目前實機驗證以 KANO 為主，相機與 S0ix 省電等項目仍未完成，最新結果見 [KANO 狀態](STATUS-KANO.md)。同世代（Intel Alder Lake / Raptor Lake，brya 家族）的其他 Chromebook 仍須逐台確認；
 一般 Intel 筆電與 AMD 機器還需要額外的工作（見最後一節）。每個型號都要逐項實機驗證。
 
