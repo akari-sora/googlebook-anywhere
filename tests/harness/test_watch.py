@@ -281,8 +281,16 @@ class Watch(HarnessCase):
         self.assertLess(time.time() - t, 20)
         pids = pidfile.read_text().split()
         self.assertGreater(len(pids), 1, "a hung grab must be killed so that the next one can start")
-        alive = [p for p in pids if subprocess.run(["kill", "-0", p], capture_output=True).returncode == 0]
-        self.assertEqual(alive, [], "ffmpeg left running")
+        self.assertEqual([p for p in pids if self._still_running(p)], [], "ffmpeg left running")
+
+    @staticmethod
+    def _still_running(pid):
+        """True while the process runs. A killed process that nobody has reaped yet still answers kill -0; in a
+        container whose init reaps late that made this test fail although every ffmpeg had been killed."""
+        if subprocess.run(["kill", "-0", pid], capture_output=True).returncode != 0:
+            return False
+        state = subprocess.run(["ps", "-o", "stat=", "-p", pid], capture_output=True, text=True).stdout.strip()
+        return not state.startswith("Z")
 
     def _drain_line(self, drop):
         return cmdline(modules=[m for m in BL if m not in drop])
