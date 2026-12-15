@@ -6,11 +6,13 @@
 **Acer Chromebook Spin 714（KANO 主機板）**。
 
 - 下載與版本說明：[GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases)（目前版本見 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)，較早版本見 [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md)，皆為中英雙語）
-- [v0.3.4 原始碼版本](docs/RELEASE-NOTES.md)修正了維護碟的目錄權限。KANO 0023 已通過內建 SSD 保留資料更新及原生相機驗收。[內建 SSD 結果](docs/STATUS-KANO.md) · [先前的 USB 相機與 s2idle 驗收](docs/VERIFICATION-v0.3.3.md) · [v0.3.0 驗收](docs/VERIFICATION-v0.3.0.md) · [v0.3.1](docs/VERIFICATION-v0.3.1.md) · [v0.2.3](docs/VERIFICATION-v0.2.3.md)
+- 實機證據：KANO 0023 已通過內建 SSD 保留資料更新及原生相機驗收。[內建 SSD 結果](docs/STATUS-KANO.md) · [先前的 USB 相機與 s2idle 驗收](docs/VERIFICATION-v0.3.3.md) · [v0.3.0 驗收](docs/VERIFICATION-v0.3.0.md) · [v0.3.1](docs/VERIFICATION-v0.3.1.md) · [v0.2.3](docs/VERIFICATION-v0.2.3.md)
 - 原始碼與 issue：[gitlab.com/aa22396584/googlebook-anywhere](https://gitlab.com/aa22396584/googlebook-anywhere)（正本）。GitHub 上的 [akari-sora/googlebook-anywhere](https://github.com/akari-sora/googlebook-anywhere) 是唯讀鏡像，issue 與下載請到 GitLab。
 
 > 這不是 Google 的官方專案。repo 裡沒有任何 Google 的檔案：腳本從 Google 下載官方 recovery 映像，用固定的 SHA-256 核對後，
 > 在你自己的電腦上建出可開機的映像。不刷韌體、不寫 SPI／EC／Cr50。
+
+**目錄：**[一眼看懂](#一眼看懂) · [畫面](#畫面) · [現況](#現況kano-實機) · [安裝步驟](#安裝步驟) · [其他 x86-64 電腦](#其他-x86-64-電腦實驗性v02) · [回報你的機器](#回報你的機器) · [文件](#文件) · [Repo 結構](#repo-結構) · [開發者](#開發者) · [參與貢獻](#參與貢獻) · [授權](#授權)
 
 ## 一眼看懂
 
@@ -18,6 +20,7 @@
 |---|---|
 | 實測硬體（範圍有限） | 一台 Acer Spin 714 KANO 工程樣機，Alder Lake-P K0 處理器、iGPU `8086:46a6`。0023 已從 USB 與內建 NVMe 開機。 |
 | 其他 KANO 型號 | 12 代 CP714-1WN、13 代 CP714-2WN／Zydron（i3／i5／i7）已補齊內顯 ID 與 13 代音效韌體，應可用，**尚未實機測試** |
+| ASUS Chromebook Vibe CX34 Flip（brya／mithrax） | 只有使用者回報。建置時設 `GBOS_CX34_AUDIO=1` 才會用它的音效卡；一位測試者回報這組設定下內建麥克風可以錄音（[issue #15](https://gitlab.com/aa22396584/googlebook-anywhere/-/issues/15)）。維護者沒有實機驗證。Spin 714 不要設這個旗標。見 [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)「音效問題」 |
 | CPU 下限 | Intel 第 12 代或 AMD Zen 5 及更新；ROG Ally Zen 4 使用實驗性相容修補，其他較舊的 CPU 預期開不了機（[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)「CPU 最低需求」） |
 | 其他 x86-64 電腦 | 實驗性 `generic-x86`、`amd-hx370` 與 `rog-ally`；實機功能尚未驗收。Ally 第六版映像的核心會拒絕過長黑名單；修正版核心已通過隔離 QEMU 對照，尚未重建映像，見 [安全說明](docs/SAFETY.md) |
 | 安裝方式 | 自己建映像（約 10～30 分鐘，另需 7.7 GB 下載、80 GB 磁碟）→ 寫入 USB 隨身碟開機；要裝到內建碟用「安裝碟」 |
@@ -47,12 +50,14 @@
 
 以下紀錄各自適用於所記載的映像，測試對象為一台第 12 代 KANO 工程樣機；其他 SKU 未測試。R6、R8 為未發布候選，睡眠與省電驗收須按各映像分別確認。
 
+圖例：✅ 已在該實機測過 · 🟡 部分可用，或只測了一部分 · ⚪ 未驗證 · ⚠️ 已知問題 · ❌ 不能用
+
 | 功能 | 狀態 |
 |---|---|
 | 桌面、Wi-Fi、觸控板、鍵盤、電源鍵 | ✅ 在各自記載的映像上可用 |
-| 喇叭、麥克風 | 內建 SSD 的原生相機錄到 44.1 kHz 單聲道 AAC，79 個完整秒都有訊號。先前的 USB 驗收也測得內建麥克風雙聲道輸入。喇叭播放沿用較早版本的實測。 |
+| 喇叭、麥克風 | ✅ 內建 SSD 的原生相機錄到 44.1 kHz 單聲道 AAC，79 個完整秒都有訊號。先前的 USB 驗收也測得內建麥克風雙聲道輸入。喇叭播放沿用較早版本的實測。 |
 | 藍牙 | 🟡 可開啟；未發布 R8 候選可搜尋到附近裝置，配對、使用及重連未驗證 |
-| 休眠／喚醒 | 0023 USB 通過 45 秒 s2idle。內建 SSD 的 Android 回報休眠 45 秒，喚醒後仍是同一次開機，並拍得新照片。待機耗電與 S0ix 仍待測量。 |
+| 休眠／喚醒 | 🟡 0023 USB 通過 45 秒 s2idle。內建 SSD 的 Android 回報休眠 45 秒，喚醒後仍是同一次開機，並拍得新照片。待機耗電與 S0ix 仍待測量。 |
 | 電池電量、「充電中」顯示 | ✅ 較早映像曾實測可用 |
 | 觸控螢幕、觸控筆 | 🟡 偵測得到，還沒做實際點擊測試 |
 | 耳機孔 | ⚪ 未驗證 |
@@ -60,7 +65,7 @@
 | 螢幕關著時用鍵盤叫醒 | ⚠️ 已知問題，請用電源鍵或開合上蓋 |
 | 自動旋轉、光感測 | ❌ 目前 Android 沒有可用感測器 |
 | 鍵盤背光調整 | ⚠️ v0.3.1 含背光曲線來源修正，尚未實機驗證；先前 R6 USB 候選可控制亮／滅，但曲線有缺陷，詳見 [KANO 狀態](docs/STATUS-KANO.md) |
-| 內建相機 | 內建 A 槽使用 0023 選用 overlay，實拍 1924×1092 JPEG 並在相簿重開。79.19 秒的 1080p H.264 影片完整解出 2,376 幀。受控橫移與色彩調整仍待驗收。 |
+| 內建相機 | 🟡 內建 A 槽使用 0023 選用 overlay，實拍 1924×1092 JPEG 並在相簿重開。79.19 秒的 1080p H.264 影片完整解出 2,376 幀。受控橫移與色彩調整仍待驗收。 |
 
 每一項的驗證方式見 [docs/STATUS-KANO.md](docs/STATUS-KANO.md)。
 
@@ -225,9 +230,16 @@ install/gbos-report.sh --adb --probe gbos-probe --out gbos-report
 install/gbos-report.sh --probe gbos-probe --out gbos-report
 ```
 
+報告沒有自由文字，也沒有序號、MAC、帳號、SSID 或 IP；機型名稱和 BIOS 版本同樣不在裡面，請在 issue 裡自己打。辨識到硬體不代表功能已驗證。
+
+<details>
+<summary>報告裡到底會有什麼、GPU 與驅動那幾列怎麼判定（點開看）</summary>
+
 `gbos-report-<日期>.txt` 與 `summary.md` 沒有自由文字。值只會是整數、固定格式的十六進位識別碼（PCI 或 USB 的 `xxxx:xxxx`）、列舉（已知驅動，否則 `other` 並保留那個 PCI 或 USB id；已知廠商，否則 `other`；CPU 廠商 GenuineIntel／AuthenticAMD／other；介面只報 `wlan0`–`wlan9`、`eth0`–`eth9`、`hci0`–`hci99`（沒有前導零），DRM 節點只報 `card0`–`card99` 或 `renderD0`–`renderD999`（沒有前導零）；狀態 on／off／connected／disconnected／unknown），以及這個專案自己的版本字串（profile id 與狀態、我們發出的 lapis 建置編號、只有與映像釘選的核心版本字串完全相同才原樣印出。設 `GBOS_DEV_KERNEL_DIR=<核心樹>`，且執行中核心的 release 等於該樹的 `include/config/kernel.release` 時，寫 `dev-kernel`（開發核心不印 release）；該樹的 `.config` 是一般檔時，再依它是否等於釘選 GKI 設定（sha256）寫 `config pass`／`config fail`。其他讀得到的 release 寫 `other`）。機型名稱、BIOS／EC 版本、CPU 型號名稱、音效卡名稱、裝置名稱、SSID、序號、這份清單以外的介面名稱都不進報告。請在 issue 裡自己填機型、BIOS 版本，以及其他你想補充的描述。缺值或檢查不過寫成「未知」。建置編號先看 `ro.build.display.id`，缺值或檢查失敗才看 `ro.build.id`；核心先看 `uname`，沒有 release 才看 `/proc/version`；PCI id 先看 uevent 的 `PCI_ID`，缺值或檢查失敗才看 sysfs 的 vendor 與 device。Wi-Fi／藍牙狀態讀不到時，已讀到的驅動和 PCI 或 USB id 仍寫出來，不因此當成已連線或已開啟。這三處的候選都失敗就是「未知」，不會改拿產品名稱或自由文字。dumpsys 與 logcat 的原文不在報告裡。這個腳本不附原始 log；若真的需要，請直接向使用者索取。辨識到硬體不代表聲音、觸控、Wi-Fi 或休眠已經驗證過。
 
 「已綁定」只在已知的真實 GPU 驅動（i915、xe、amdgpu、nouveau 等）綁上、而且該卡有讀到時才會出現。「沒有原生 GPU 驅動」只在每一張 DRM 卡都讀到、而且沒有一張是那些驅動時才會出現。DRM 清單是空的，或只有 SwiftShader、還沒讀到任何卡，寫「未知」，不寫「沒有原生 GPU 驅動」。清單沒擷取到也是未知，而且不能合併，兩份報告都不從 sysfs 或 uevent 建卡列；成功讀到的空清單，以及沒有 PCI id 的平台裝置，仍可合併。只有成功擷取的清單點名的 card，其 sysfs 與 uevent 才算。缺檔、ENOENT、拒絕讀取，或其他非零結束，都不是成功擷取。沒被點名的卡的檔案略過；清單裡沒有 card（空清單，或只有 renderD）時顯示是未知，不寫驅動結論，仍可合併。缺檔不是空匯流排。`ro.hardware.vulkan=pastel` 是這個專案附的 SwiftShader（`vulkan.pastel.so`），報告寫 SwiftShader，不寫套件檔名。有任何一張沒讀到就寫「未知」。機型是 DMI 廠商列舉，不是產品名稱，也不用 `ro.product.model`。板名是 DMI 板廠列舉；板名是空的也不改拿 `ro.product.board`。probe 的 UEFI／Secure Boot、草稿 profile，以及其他 live Linux 事實，只有在廠商列舉、CPU 的 family、model、stepping 三個數字，以及 PCI 匯流排上讀到的全部裝置 id（含重複，不只 GPU）都一致時才寫進報告。沒有 PCI DRM 驅動的平台裝置（例如 `gbos_efifb`）只要匯流排有讀完，仍可合併。CPU 的型號名稱不參與比對。GPU 或 PCI 有任何一筆沒讀到，probe 沒有 `pci` 鍵、清單是 null、或整份匯流排沒讀到，或 CPU 三個數字不齊，就省略並註明不是同一台。讀過而且是空的 PCI 清單才是空匯流排；缺檔、缺鍵、或只留下成功的 `.rc` 都不是。每次收集都會先清掉舊的擷取檔和 `.rc`。
+
+</details>
 
 開 GitLab issue 時選模板：新機器用 [`.gitlab/issue_templates/new-machine.md`](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/.gitlab/issue_templates/new-machine.md)
 （機型、CPU／GPU、韌體、哪些能用、哪些不能。機型名稱和 BIOS 版本要自己打，報告裡沒有），壞掉的地方用 [`.gitlab/issue_templates/bug.md`](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/.gitlab/issue_templates/bug.md)。
@@ -241,14 +253,18 @@ install/gbos-report.sh --probe gbos-probe --out gbos-report
 | [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md) | 較早版本的發行說明（完整版本紀錄，中英雙語） |
 | [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)（[English](docs/COMPATIBILITY.en.md)） | 哪些機器可以裝、CPU 最低需求 |
 | [docs/STATUS-KANO.md](docs/STATUS-KANO.md) | KANO 各子型號與每項功能的驗證狀態 |
-| [docs/FIRMWARE.md](docs/FIRMWARE.md) | 換成 UEFI 韌體的步驟與風險 |
-| [docs/INSTALL-INTERNAL.md](docs/INSTALL-INTERNAL.md) | 裝到內建碟（安裝碟）與備份 |
-| [docs/UPGRADE.md](docs/UPGRADE.md) | 保留資料的更新 |
-| [docs/SAFETY.md](docs/SAFETY.md) | 安全模型、資料安全取捨、EC 功能變體 |
+| [docs/FIRMWARE.md](docs/FIRMWARE.md)（[English](docs/FIRMWARE.en.md)） | 換成 UEFI 韌體的步驟與風險 |
+| [docs/INSTALL-INTERNAL.md](docs/INSTALL-INTERNAL.md)（[English](docs/INSTALL-INTERNAL.en.md)） | 裝到內建碟（安裝碟）與備份 |
+| [docs/UPGRADE.md](docs/UPGRADE.md)（[English](docs/UPGRADE.en.md)） | 保留資料的更新 |
+| [docs/SAFETY.md](docs/SAFETY.md)（[English](docs/SAFETY.en.md)） | 安全模型、資料安全取捨、EC 功能變體 |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)（[English](docs/TROUBLESHOOTING.en.md)） | 疑難排解 |
-| [docs/NEW-DEVICE.md](docs/NEW-DEVICE.md) | 新機型的適配流程 |
+| [docs/NEW-DEVICE.md](docs/NEW-DEVICE.md)（[English](docs/NEW-DEVICE.en.md)） | 新機型的適配流程 |
 | [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) | 技術說明 |
 | [docs/JOURNAL.md](docs/JOURNAL.md) | 開發紀錄 |
+| [docs/DISPLAY-DENSITY.md](docs/DISPLAY-DENSITY.md)（英文） | 最小的顯示大小還是太大時，怎麼選 `[display] density` |
+| [docs/KANO-REMAINING-GOALS.md](docs/KANO-REMAINING-GOALS.md) | KANO、HX370、ROG Ally 已完成的成果與剩餘目標 |
+| [docs/UNIVERSAL-INSTALLER.md](docs/UNIVERSAL-INSTALLER.md) | 多機型共用的安裝與救援碟：規劃與現況（還不能用來安裝） |
+| [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)（[English](docs/CONTRIBUTING.en.md)） | 怎麼回報機器或問題、怎麼送修改 |
 
 ## Repo 結構
 
@@ -307,6 +323,7 @@ tests/update/mutate.py            # gbos-update.py 列出的 25 項防護逐一�
 tests/probe/probe-test.py        # install/gbos-probe.sh（新機型的唯讀硬體探測）對假的 /sys、/proc
 tests/report/report-test.sh       # install/gbos-report.sh：清除、允許清單的拒絕、假的擷取（不連實機）
 tests/harness/run.sh              # harness 防呆（假的 ssh／序列埠，不碰實機）與 mutation 檢查
+tests/stick/docs-links-test.py    # Markdown 檔裡每個相對連結和標題錨點都找得到；每份 docs/X.en.md 的結構要跟 docs/X.md 一致
 tests/builder/e2e.sh <空目錄> [--zip 已下載的 zip]   # 新使用者完整流程 + QEMU 自我測試
 tests/update/qemu-update.py <空目錄> <舊映像> <新映像>  # 更新的完整流程：舊版開機、更新、新 slot 與 previous version 開機（QEMU）
 tests/builder/repro.sh <參考映像> <空目錄> [允許的 ESP 差異] [之後刪掉的 ESP 檔案]   # 用開發設定重建，與實機驗證過的映像逐檔比對
@@ -340,6 +357,10 @@ tests/stick/qemu-install.py --asis <工作目錄> <Googlebook 映像> <安裝碟
 打 tag 的 pipeline 會核對發行說明第 1 行與 tag 一致，把整個 `docs/RELEASE-NOTES.md` 原樣當成發行說明發布（不切段），並在結尾空一行補上指向同一個 tag 的 `docs/RELEASE-HISTORY.md` 完整版本紀錄絕對連結，讓發版附加檔案保持好找。
 
 </details>
+
+## 參與貢獻
+
+機器回報、問題回報和 merge request 都請到 [GitLab](https://gitlab.com/aa22396584/googlebook-anywhere)；GitHub 鏡像不收 issue，在那邊開的 pull request 也不會被合併。[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)（[English](docs/CONTRIBUTING.en.md)）說明一份有用的回報要有什麼、實機和 QEMU 的結果怎麼分開寫，以及送修改之前要跑哪些測試。
 
 ## 授權
 

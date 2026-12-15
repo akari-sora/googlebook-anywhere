@@ -106,6 +106,21 @@ def findmnt():
         print(r[0])
 
 
+def read_at_most(f, n):
+    """The bytes f.read(n) returns, read in pieces of 1 MiB.
+
+    read(n) reserves n bytes before it reads. The install tests ask for 19069378560 bytes of a small fake disk, from a
+    file or from a pipe, and on a host with less memory than that the reservation alone raised MemoryError.
+    """
+    out = bytearray()
+    while len(out) < n:
+        piece = f.read(min(1 << 20, n - len(out)))
+        if not piece:
+            break
+        out += piece
+    return bytes(out)
+
+
 def dd():
     op = dict(a.split("=", 1) for a in ARGS)
     bs = size_arg(op.get("bs", "512"))
@@ -120,9 +135,9 @@ def dd():
             sys.exit(1)
         with open(src, "rb") as f:
             f.seek(skip)
-            data = f.read() if count is None else f.read(count)
+            data = f.read() if count is None else read_at_most(f, count)
     else:
-        data = sys.stdin.buffer.read() if count is None else sys.stdin.buffer.read(count)
+        data = sys.stdin.buffer.read() if count is None else read_at_most(sys.stdin.buffer, count)
     if "of" in op:
         dst, dev = devpath(op["of"])
         if dev and not dst.exists():
@@ -302,7 +317,7 @@ def cmp():
         args = args[2:]
     a, b = (devpath(x)[0] for x in args[:2])
     with open(a, "rb") as fa, open(b, "rb") as fb:
-        da, db = (fa.read(n), fb.read(n)) if n is not None else (fa.read(), fb.read())
+        da, db = (read_at_most(fa, n), read_at_most(fb, n)) if n is not None else (fa.read(), fb.read())
     if da != db:
         print(f"{args[0]} {args[1]} differ", file=sys.stdout)
         sys.exit(1)

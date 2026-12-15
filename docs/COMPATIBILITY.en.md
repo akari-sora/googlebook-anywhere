@@ -1,5 +1,7 @@
 # Compatibility (Googlebook Anywhere)
 
+[繁體中文](COMPATIBILITY.md) | **English**
+
 This document describes support for each model and what has **not yet been verified on real hardware**. The [v0.3.1 verification record](VERIFICATION-v0.3.1.md) separates software checks, candidate images and open hardware acceptance. Hardware evidence below retains its original image scope and does not establish acceptance of a new candidate.
 
 - The only machine verified on real hardware is an **Alder Lake-P engineering

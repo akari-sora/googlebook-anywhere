@@ -1,5 +1,7 @@
 # 裝到內建 NVMe（取代原本的系統）
 
+**繁體中文** | [English](INSTALL-INTERNAL.en.md)
+
 有兩種做法：
 
 - **安裝碟**（`install/make-installer-stick.sh`）：一個檔就包含 Googlebook、XBOOTLDR，以及已經寫好的 ext4 `kano-maint`（檔案擁有者 uid 0）。裡面有 `gbos-install`、它的服務、`gbos-update.py`、安裝程式自己會核對的 pristine 資料、`module-blacklist.txt` 與 `builtin-initcalls.txt`。開機選單沒有普通 Maintenance 殼層。有 Install Googlebook to the internal disk、Update Googlebook on the internal disk (keep data)，以及 Googlebook (internal disk) 與 serial-debug。內建碟只會在選了安裝項、並輸入序號之後才被清掉。讀序號時會載入 NVMe 驅動；確認前不寫入、不掛載、不丟棄。Update mode hashes the stick super after the serial matches, before the target is opened for write. 安裝模式在載入 NVMe 之前雜湊隨身碟 super；更新模式要等序號相符，由 `gbos-update.py` 在打開目標寫入之前才雜湊。這不是「兩種模式都在載入驅動之前核對完 super」。開機後選安裝項目即可，不必再跑 `setup-stick.sh`。

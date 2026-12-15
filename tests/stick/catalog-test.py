@@ -157,6 +157,16 @@ class CatalogTest(unittest.TestCase):
                             os.replace(self.root / 'payloads/new.img', target)
                         else:
                             target.write_bytes(b'X' * len(self.contents['kano']))
+                            # Same-size rewrite: detection relies on the
+                            # mtime/ctime in stable_signature. Filesystems
+                            # with coarse timestamp granularity (CI
+                            # overlayfs) can stamp the rewrite with the
+                            # same tick as the original, so move mtime
+                            # explicitly to make the mutation observable
+                            # on any granularity.
+                            st = target.stat()
+                            os.utime(target, ns=(st.st_atime_ns,
+                                                 st.st_mtime_ns + 2_000_000_000))
                     return data
                 with mock.patch.object(catalog.os, 'read', side_effect=altered):
                     self.denied()
