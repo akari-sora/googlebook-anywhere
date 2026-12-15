@@ -1,5 +1,7 @@
 # 第一步：把 KANO 換成 UEFI 韌體
 
+**繁體中文** | [English](FIRMWARE.en.md)
+
 原廠 ChromeOS 韌體只開簽章過的 ChromeOS，所以 Googlebook 需要 **MrChromebox 的 UEFI Full ROM**。這一步會改寫主機板上的
 韌體晶片，**有變磚風險**。這個專案刻意不提供刷寫工具：刷寫一律交給 MrChromebox 的官方腳本，這份文件只把 KANO 需要的步驟
 整理在一起，並附上官方說明的連結（2026-10-13 對照）。遇到問題或兩邊說法不同時，請以官方文件為準。

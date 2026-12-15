@@ -1,5 +1,7 @@
 # 相容性（Googlebook Anywhere）
 
+**繁體中文** | [English](COMPATIBILITY.en.md)
+
 本文說明各機型的支援程度，以及**還沒實機驗證**的項目。v0.3.1 的軟體檢查、候選映像與未完成實機驗收見 [驗收紀錄](VERIFICATION-v0.3.1.md)；以下保留較早映像的硬體證據，不代表新候選已通過實測。
 
 - 唯一在實機上驗證過的機器是 Acer Chromebook Spin 714（代號 KANO）的
