@@ -145,6 +145,11 @@ class CatalogTest(unittest.TestCase):
             with self.subTest(change=change):
                 target = self.root / 'payloads/kano.img'
                 target.write_bytes(self.contents['kano'])
+                # Date the file two seconds back. The mutation below rewrites the same bytes count on the same
+                # inode, and on a kernel with coarse file timestamps a write in the same clock tick as the write
+                # above leaves mtime and ctime as they were, so the change could not be seen (GitLab runner, 12-15).
+                past = os.stat(target).st_mtime_ns - 2_000_000_000
+                os.utime(target, ns=(past, past))
                 original_read = os.read
                 fired = False
                 def altered(fd, amount):
