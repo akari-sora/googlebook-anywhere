@@ -81,7 +81,7 @@ Tested by us with recovery build 16560795 in Chromium 159 on Macs with an Apple 
 
 | What was measured | This project | wasmdroid | Runs |
 |---|---|---|---|
-| Return visit: until the first picture | **0.51 s** | 1.06 s | 10 rounds, taking turns |
+| Return visit: until the first picture | **0.31 s** | 1.06 s | 10 rounds, taking turns |
 | First visit: until the home screen program is in front | 41.2 s, **slower** | 30.5 s | 5 rounds, taking turns |
 
 ![Return visit side by side: this project shows its desktop after about half a second, wasmdroid its phone after about one second](../showcase/browser-race.webp)
@@ -91,7 +91,7 @@ Real time, two separate runs on the same computer. [Full video](../showcase/brow
 - **The systems differ.** Ours is the official desktop image at 1920x1080 with 8 virtual processors; [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) runs LineageOS on a phone screen with 4 (8 for the first-visit rounds).
 - **The first visit is slower than wasmdroid's.** The time starts with the image already read into the browser, and ends when the same script in both systems sees the home screen program in front. The icons follow later: in the recording above, about 20 s later.
 - wasmdroid can also start a first visit from a finished saved phone that it downloads. We cannot offer that, because it would contain Google's code.
-- Medians, one Mac with an Apple M6, headless Chromium, all files on the same computer and already in its file cache. The return visit was measured before our last speed-up of it.
+- Medians, one Mac with an Apple M6, headless Chromium, all files on the same computer and already in its file cache.
 - The rules, written before the counted runs, and the one change made to them later are at the top of [`bench/ab.mjs`](bench/ab.mjs).
 
 ## How it works

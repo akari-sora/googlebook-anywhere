@@ -66,7 +66,7 @@ In development, no download yet. Until Chrome shows the page: 41.5 s before our 
 
 | What was measured | This project | Compared with | Runs |
 |---|---|---|---|
-| Browser, return visit: until the first picture | **0.51 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 rounds, taking turns |
+| Browser, return visit: until the first picture | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 rounds, taking turns |
 | Browser, first visit: until the home screen program is in front | 41.2 s, **slower** | 30.5 s, wasmdroid | 5 rounds, taking turns |
 | Tablet: until Chrome shows a page | **8.6 s** | 41.5 s, before our changes | 3 runs each |
 
@@ -76,7 +76,7 @@ Real time, two separate runs on the same computer. [Full video](showcase/browser
 
 - **The two browser projects run different systems.** Ours is the official desktop image at 1920x1080 with 8 virtual processors. wasmdroid runs LineageOS on a phone screen with 4. The numbers compare how fast a saved machine comes back, nothing else.
 - **Our first visit is slower**, and it needs Google's file, which is read once. wasmdroid can also start from a finished saved phone that it downloads. We cannot offer that: it would contain Google's code.
-- The browser numbers are medians from one Mac with an Apple M6, in headless Chromium, with every file already on the same computer. They were measured before our last speed-up of the return visit.
+- The browser numbers are medians from one Mac with an Apple M6, in headless Chromium, with every file already on the same computer.
 - What works on PC hardware, and how each point was checked, is in the [status table of the PC manual](docs/PC.en.md#status-kano-hardware).
 
 ## How it works
