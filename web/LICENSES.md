@@ -29,7 +29,7 @@ lines (SPDX). Where a file cannot carry a line of its own, a `.license` file sta
 | `guest/gbos-init.c` | GPL-2.0-or-later | wasmdroid's `kw-init.c` | Aditya Salunkhe; changes ImL1s |
 | `guest/add/system/etc/init/zz-gbos.rc` | GPL-2.0-or-later | wasmdroid's `zz-kw-android.rc` | Aditya Salunkhe; changes ImL1s |
 | `guest/add/usr/lib/gbos/watch.sh` | GPL-2.0-or-later | wasmdroid | Aditya Salunkhe |
-| the other files of `guest/add/`, `guest/gbos-bpfmap.c`, `guest/gbos-pin.c`, `guest/gbos-postfs.c` | GPL-2.0-or-later | ours | ImL1s |
+| the other files of `guest/add/`, `guest/gbos-bpfmap.c`, `guest/gbos-postfs.c` | GPL-2.0-or-later | ours | ImL1s |
 | `tools/vendor-chunks.txt` | MIT | the chunk map of wasmdroid's page, release v0.0.1 | Aditya Salunkhe |
 | `NOTICES.txt`, `LICENSES/` | none of ours: the notices and licence texts of others | unkernel, wasmdroid and the projects named there | in each |
 

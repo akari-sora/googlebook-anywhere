@@ -63,7 +63,7 @@ SUCH DAMAGE.
 
 3. gbos-boot.erofs (GPL-2.0-or-later)
 -------------------------------------
-- gbos-init (from wasmdroid's kw-init), gbos-bpfmap, gbos-pin, gbos-postfs, start-up files and scripts: web/guest.
+- gbos-init (from wasmdroid's kw-init), gbos-bpfmap, gbos-postfs, start-up files and scripts: web/guest.
 - musl and Zig 0.16.0's compiler_rt, linked into these programs: see 4.
 
 4. The MIT parts

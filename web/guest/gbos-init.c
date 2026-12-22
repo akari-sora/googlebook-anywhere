@@ -20,7 +20,6 @@
  *
  *   gbos.prep=DEV        the SELinux policy compiled beforehand, see prepared_policy(); gbos.prepare=1 makes it, see secilc()
  *   gbos.setup=skip      no setup wizard: its end state is set through Android's services (provision.sh); wizard: by the wizard
- *   gbos.pin=NAME=CPU,...[@SECONDS]  threads that keep a CPU of their own while Android boots (gbos-pin.c); 0: none
  *   gbos.prop=NAME:VALUE,...         Android properties at early-init. The kernel cuts a command line that is too long.
  *   gbos.enforce=status  (default) binds a file that reads "1" over /sys/fs/selinux/enforce, so a user build's init sees
  *                        "already enforcing" and never calls security_setenforce(1); the kernel stays permissive (its
@@ -419,17 +418,6 @@ int main(int argc, char **argv)
 		}
 		put(ROOT "/system/etc/init/zzz-prop.rc", opts, 0644);
 		say("gbos.prop: %s", v);
-	}
-
-	/* gbos.pin=NAME=CPU,...[@SECONDS]: main threads that keep a CPU of their own while Android boots, see gbos-pin.c. 0: none. */
-	if (!(v = arg("gbos.pin")) && sysconf(_SC_NPROCESSORS_ONLN) >= 8)
-		v = "zygote64=7,system_server=7@20";
-	if (v && *v && strcmp(v, "0")) {
-		const char *at = strchr(v, '@');
-
-		snprintf(opts, sizeof(opts), "service gbos_pin /usr/lib/gbos/pin %.*s %s\n    seclabel u:r:shell:s0\n    user root\n    group root\n    oneshot\n    disabled\n"
-			"on post-fs-data\n    start gbos_pin\n", (int)(at ? at - v : (ptrdiff_t)strlen(v)), v, at ? at + 1 : "60");
-		put(ROOT "/system/etc/init/zzz-pin.rc", opts, 0644);
 	}
 
 	/* gbos.hold=SERVICE: a debugging aid, the boot waits at SERVICE (init execs it and waits for its end). */
