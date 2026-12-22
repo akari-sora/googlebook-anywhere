@@ -8,6 +8,7 @@ import { writeFileSync } from "node:fs";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), port = 21000 + Math.floor(Math.random() * 9000), secs = +(A.get("secs") ?? 900), until = A.get("until") ?? "image_ready";
 const ch = spawn(A.get("chrome"), ["--headless=new", "--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--mute-audio", "--window-size=1920,1200", `--remote-debugging-port=${port}`, `--user-data-dir=${A.get("profile")}`, "about:blank"], { stdio: "ignore" });
+for (const k of ["SIGALRM", "SIGTERM", "SIGINT"]) process.on(k, () => { ch.kill("SIGKILL"); process.exit(1); }); // a browser left behind would hold the profile
 let code = 1;
 try {
 	let t; for (let k = 0; k < 200 && !t; k++) { await sleep(100); try { t = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((x) => x.type === "page"); } catch {} }

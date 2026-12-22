@@ -12,6 +12,7 @@ const g = (k, d) => A.get(k) ?? d, sleep = (ms) => new Promise((r) => setTimeout
 mkdirSync(OUT, { recursive: true }); rmSync(path.join(OUT, "probe.txt"), { force: true });
 const port = 21000 + Math.floor(Math.random() * 9000), keep = g("profile"), prof = keep ?? path.join(OUT, "profile"); // --profile DIR is kept for the next run
 const ch = spawn(g("chrome"), ["--headless=new", "--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--mute-audio", "--window-size=2000,1300", `--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1", `--user-data-dir=${prof}`, "about:blank"], { stdio: ["ignore", "ignore", "ignore"] });
+for (const k of ["SIGALRM", "SIGTERM", "SIGINT"]) process.on(k, () => { ch.kill("SIGKILL"); process.exit(1); }); // a browser left behind would hold the profile
 let tg; for (let k = 0; k < 200 && !tg; k++) { await sleep(100); try { tg = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch {} }
 const ws = new WebSocket(tg.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
 let id = 0; const pend = new Map(), log = path.join(OUT, "page.log"); writeFileSync(log, "");

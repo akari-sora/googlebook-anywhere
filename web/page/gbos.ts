@@ -29,7 +29,7 @@ const cfg = await (await fetch("/config.json")).json();
 const web = (url) => ({ kind: "http", url: new URL(url, location.href).href, readOnly: true, prefetch: false, httpCache: false }), etag = async (u) => (await fetch(u, { method: "HEAD" })).headers.get("etag");
 // The choice, the words and the buttons of ?snap=auto. The image cannot go while a machine runs from it: the page starts again and deletes it first.
 const wanted = Q.get("snap") === "auto", mind = remembered(), afresh = () => { const u = new URL(location.href); u.searchParams.delete("why"); location.replace(u); }, choice = document.getElementById("keep"); choice.hidden = !wanted;
-const say = wanted ? firstStart(document.getElementById("first"), choice, mind, forget, () => { sessionStorage.setItem("gbos-drop", "1"); location.reload(); }, afresh) : null;
+const say = wanted ? firstStart(document.getElementById("first"), document.querySelector("#bring label"), choice, mind, forget, () => { sessionStorage.setItem("gbos-drop", "1"); location.reload(); }, afresh) : null;
 if (wanted && sessionStorage.getItem("gbos-drop")) { sessionStorage.removeItem("gbos-drop"); try { await forget(); await dropImage(); mind.fresh(); say("dropped"); } catch (e) { lines.push(`[page] delete: ${e?.stack ?? e}`); say("busy"); await new Promise(() => {}); } }
 const own = Q.get("image") === "own" ? await ownImage((k, v) => { state[k] = v; show(); }, (lost) => { if (lost) say?.("lost"); }) : null; if (own) { facts.image = own; mark("image_ready"); }
 let stop = wanted ? mind.stop : null, auto = wanted && !stop; if (stop) { facts.stop = stop; void forget().catch((e) => lines.push(`[page] delete: ${e?.stack ?? e}`)); } // no desktop is kept: an old one only takes room

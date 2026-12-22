@@ -3,9 +3,10 @@
 // first-start.ts: the choice beside the file chooser, what the page says around the first start (?snap=auto), and what this browser
 // remembers of both. The import ends with a started desktop, saved in this browser before anyone has touched it; every later visit
 // goes on from that one. Unticked, or after it failed twice in a row, every visit boots. gbos.ts does the work.
-type Words = Record<"keep" | "before" | "without" | "starting" | "saved" | "restored" | "failed" | "room" | "slow" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "lost" | "busy", string>;
+type Words = Record<"file" | "keep" | "before" | "without" | "starting" | "saved" | "restored" | "failed" | "room" | "slow" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "lost" | "busy", string>;
 export const TEXT: Record<string, Words> = {
 	en: {
+		file: "Choose your Googlebook OS recovery file (the .zip you downloaded from Google). It stays in this browser.",
 		keep: "Keep the started desktop for quick visits. It is saved before you touch anything, and it is not encrypted.",
 		before: "The first start happens once: about 75 seconds on an Apple M6. After that the desktop is there in 0.3 seconds. This needs up to 11 GB of free space on this disk: up to 8 GB for your image and up to 3 GB for the started desktop. All of it stays in this browser and can be deleted here. What you change on the desktop is not kept.",
 		without: "Every visit then starts from the beginning, which takes about a minute. This needs up to 8 GB of free space on this disk for your image. It stays in this browser and can be deleted here. What you change on the desktop is not kept.",
@@ -20,6 +21,7 @@ export const TEXT: Record<string, Words> = {
 		drop: "Delete the image and the saved desktop", dropped: "The image and the saved desktop are deleted.", lost: "Your image is no longer in this browser. A browser deletes such files by itself when the disk gets full. Please choose the recovery file again.", busy: "Another tab still uses them. Close it and try again.",
 	},
 	"zh-TW": {
+		file: "選擇你的 Googlebook OS 復原檔（從 Google 下載的 .zip）。它只會留在這個瀏覽器裡。",
 		keep: "保留啟動好的桌面，下次很快就能打開。它在你操作之前就存好，沒有加密。",
 		before: "第一次啟動只需要一次：在 Apple M6 上大約 75 秒，之後 0.3 秒就能看到桌面。這個磁碟最多需要 11 GB 的空間：你的映像檔最多 8 GB，啟動好的桌面最多 3 GB。全部只存在這個瀏覽器裡，也可以在這裡刪除。你在桌面上做的變更不會保留。",
 		without: "這樣每次都會從頭啟動，大約一分鐘。這個磁碟最多需要 8 GB 的空間存放你的映像檔。它只存在這個瀏覽器裡，也可以在這裡刪除。你在桌面上做的變更不會保留。",
@@ -34,6 +36,7 @@ export const TEXT: Record<string, Words> = {
 		drop: "刪除映像檔和存好的桌面", dropped: "映像檔和存好的桌面都已刪除。", lost: "你的映像檔已經不在這個瀏覽器裡。磁碟空間不足時，瀏覽器會自己刪除這類檔案。請再選一次復原檔。", busy: "另一個分頁還在使用。請先關閉它，再試一次。",
 	},
 	"zh-CN": {
+		file: "选择你的 Googlebook OS 恢复文件（从 Google 下载的 .zip）。它只会留在这个浏览器里。",
 		keep: "保留启动好的桌面，下次很快就能打开。它在你操作之前就保存好，没有加密。",
 		before: "第一次启动只需要一次：在 Apple M6 上大约 75 秒，之后 0.3 秒就能看到桌面。这个磁盘最多需要 11 GB 的空间：你的映像文件最多 8 GB，启动好的桌面最多 3 GB。全部只保存在这个浏览器里，也可以在这里删除。你在桌面上做的更改不会保留。",
 		without: "这样每次都会从头启动，大约一分钟。这个磁盘最多需要 8 GB 的空间存放你的映像文件。它只保存在这个浏览器里，也可以在这里删除。你在桌面上做的更改不会保留。",
@@ -48,6 +51,7 @@ export const TEXT: Record<string, Words> = {
 		drop: "删除映像文件和保存的桌面", dropped: "映像文件和保存的桌面都已删除。", lost: "你的映像文件已经不在这个浏览器里。磁盘空间不足时，浏览器会自己删除这类文件。请再选一次恢复文件。", busy: "另一个标签页还在使用。请先关闭它，再试一次。",
 	},
 	ja: {
+		file: "Googlebook OS のリカバリーファイル（Google からダウンロードした .zip）を選んでください。このブラウザーの中だけに保存されます。",
 		keep: "起動したデスクトップを残して、次回からすばやく開きます。操作する前の状態で保存され、暗号化はされません。",
 		before: "初回の起動は一度だけです。Apple M6 で約75秒かかり、次回からは0.3秒でデスクトップが表示されます。このディスクに最大 11 GB の空きが必要です。イメージに最大 8 GB、起動したデスクトップに最大 3 GB です。すべてこのブラウザーの中だけに保存され、ここで削除できます。デスクトップで変更した内容は残りません。",
 		without: "毎回最初から起動し、1分ほどかかります。イメージのために、このディスクに最大 8 GB の空きが必要です。このブラウザーの中だけに保存され、ここで削除できます。デスクトップで変更した内容は残りません。",
@@ -80,11 +84,11 @@ export function remembered(store: Pick<Storage, "getItem" | "setItem"> = localSt
 }
 
 /**
- * The choice beside the file chooser (`choice`), the line under the picture (`box`) and its buttons, which delete the saved desktop
+ * What asks for the file (`ask`), the choice beside it (`choice`), the line under the picture (`box`) and its buttons, which delete the saved desktop
  * (`forget`), delete the image with it (`drop`), or start again and keep the desktop (`restart`). `say(state)`: one of the words above.
  */
-export function firstStart(box: HTMLElement, choice: HTMLElement, mind: ReturnType<typeof remembered>, forget: () => Promise<void>, drop: () => void, restart: () => void, wanted: readonly string[] = navigator.languages) {
-	const lang = language(wanted), w = TEXT[lang], line = box.querySelector("span")!, [one, all, more] = box.querySelectorAll("button"); box.lang = choice.lang = lang; one.textContent = w.forget; all.textContent = w.drop;
+export function firstStart(box: HTMLElement, ask: HTMLElement, choice: HTMLElement, mind: ReturnType<typeof remembered>, forget: () => Promise<void>, drop: () => void, restart: () => void, wanted: readonly string[] = navigator.languages) {
+	const lang = language(wanted), w = TEXT[lang], line = box.querySelector("span")!, [one, all, more] = box.querySelectorAll("button"); box.lang = ask.lang = choice.lang = lang; ask.textContent = w.file; one.textContent = w.forget; all.textContent = w.drop;
 	const tick = choice.querySelector("input")!, room = choice.querySelector("p")!, needs = () => { room.textContent = tick.checked ? w.before : w.without; }; choice.querySelector("span")!.textContent = w.keep; tick.checked = mind.keep; needs();
 	tick.addEventListener("change", () => { mind.choose(tick.checked); needs(); });
 	const say = (state: "starting" | "saved" | "restored" | "failed" | "off" | "broken" | "slowdisk" | "forgotten" | "dropped" | "lost" | "busy", e?: any) => {

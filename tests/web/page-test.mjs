@@ -180,11 +180,11 @@ await test("a disk that was too slow once is not waited for again, until \"try a
 });
 const node = (kids = {}) => ({ hidden: true, textContent: "", dataset: {}, checked: false, addEventListener(k, f) { this[k] = f; }, querySelector: (q) => kids[q], querySelectorAll: (q) => kids[q] });
 const line = (mind, forget = async () => {}) => {
-	const did = [], b = [node(), node(), node()], box = node({ span: node(), button: b }), choice = node({ span: node(), input: node(), p: node() });
-	return { did, one: b[0], all: b[1], more: b[2], text: box.querySelector("span"), tick: choice.querySelector("input"), needs: choice.querySelector("p"), box, say: firstStart(box, choice, mind, forget, () => did.push("drop"), () => did.push("restart"), ["en"]) };
+	const did = [], ask = node(), b = [node(), node(), node()], box = node({ span: node(), button: b }), choice = node({ span: node(), input: node(), p: node() });
+	return { did, one: b[0], all: b[1], more: b[2], text: box.querySelector("span"), tick: choice.querySelector("input"), needs: choice.querySelector("p"), box, ask, say: firstStart(box, ask, choice, mind, forget, () => did.push("drop"), () => did.push("restart"), ["en"]) };
 };
 await test("the choice is ticked at first, says what it needs, and is remembered", () => {
-	const s = store(), l = line(remembered(s)); assert.equal(l.tick.checked, true); assert.equal(l.needs.textContent, TEXT.en.before); l.tick.checked = false; l.tick.change(); assert.equal(l.needs.textContent, TEXT.en.without); assert.equal(remembered(s).stop, "off");
+	const s = store(), l = line(remembered(s)); assert.equal(l.ask.textContent, TEXT.en.file); assert.equal(l.tick.checked, true); assert.equal(l.needs.textContent, TEXT.en.before); l.tick.checked = false; l.tick.change(); assert.equal(l.needs.textContent, TEXT.en.without); assert.equal(remembered(s).stop, "off");
 	const l2 = line(remembered(s)); assert.equal(l2.tick.checked, false); assert.equal(l2.needs.textContent, TEXT.en.without);
 });
 await test("the line under the picture shows the buttons that fit", () => {
