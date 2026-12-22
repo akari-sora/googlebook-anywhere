@@ -95,7 +95,7 @@ Real time, two separate runs on the same computer, for each project the one near
 - **The systems differ.** Ours is the official desktop image at 1920x1080 with 8 virtual processors; [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) runs LineageOS on a phone screen with 4.
 - **The first picture is the whole desktop**, with the taskbar and the icons; only the calendar card is still loading. It appears 3.3 times as fast as wasmdroid's (medians: 319.5 and 1063.5 ms).
 - **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
-- **Conditions:** medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was saved by the page itself, as described above. Version: commit `ac9247a`.
+- **Conditions:** medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was saved by the page itself, as described above. Version: commit `c853f65`.
 - Every run, the noise check (this project against itself) and the checksums of the files used are in [`bench/results/`](bench/results/2026-12-23-return-visit.json).
 - The rules, written before the counted runs, and the one change made to them later are at the top of [`bench/ab.mjs`](bench/ab.mjs).
 

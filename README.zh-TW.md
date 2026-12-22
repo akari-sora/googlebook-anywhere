@@ -81,7 +81,7 @@ web/run.sh --build --download-recovery
 | 平板，第一次開啟 Chrome：到網頁出現 | **8.6 秒**與 **9.25 秒** | 41.5 秒與 32.0 秒，我們修改之前 | 兩天，各 3 次 |
 | Mac，虛擬機從關機狀態啟動：到登入畫面 | **2.38 秒** | 17.76 秒，關閉我們的修改 | 4 次與 5 次 |
 
-瀏覽器兩列的測量條件：一台 Apple 晶片（M6）的 Mac、無視窗模式的 Chromium 159；兩邊的檔案都從同一台電腦讀取，而且已經在檔案快取裡；系統和螢幕大小不同；每 50 毫秒取樣一次畫面。數字是中位數，以 `web/` 的 commit `ac9247a` 測得。[每一次的結果](web/bench/results/2026-12-23-return-visit.json)
+瀏覽器兩列的測量條件：一台 Apple 晶片（M6）的 Mac、無視窗模式的 Chromium 159；兩邊的檔案都從同一台電腦讀取，而且已經在檔案快取裡；系統和螢幕大小不同；每 50 毫秒取樣一次畫面。數字是中位數，以 `web/` 的 commit `c853f65` 測得。[每一次的結果](web/bench/results/2026-12-23-return-visit.json)
 
 平板那一列的測量條件：一台 Galaxy Tab S9，上面的 Chrome 已經編譯好，Android 的背景行程數量限制沒有生效。[每一次的結果](tablet/README.zh-TW.md)
 

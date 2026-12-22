@@ -17,7 +17,7 @@
   "every run opens the same browser profile again, so the desktop is always the same saved one"
  ],
  "this": {
-  "web_commit": "ac9247ab040db680b60e3afe4657512af5d6391e",
+  "web_commit": "c853f650fa81ca13efd4d9bbd5df921ff87a038d",
   "web_page_tree": "b3850e169b1d4300831eca3f781709a4cb252284",
   "inputs_tsv_sha256": "a309a6ff188dd5c733e6e0c11204344b0f45bbd1db64fade0d26a3bc85a6d53a",
   "query": "image=own&cpus=8&add=gbos.setup%3Dskip&snap=auto",

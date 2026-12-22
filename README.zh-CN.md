@@ -81,7 +81,7 @@ web/run.sh --build --download-recovery
 | 平板，第一次打开 Chrome：到网页出现 | **8.6 秒**与 **9.25 秒** | 41.5 秒与 32.0 秒，我们修改之前 | 两天，各 3 次 |
 | Mac，虚拟机从关机状态启动：到登录画面 | **2.38 秒** | 17.76 秒，关闭我们的修改 | 4 次与 5 次 |
 
-浏览器两行的测量条件：一台 Apple 芯片（M6）的 Mac、无头模式的 Chromium 159；两边的文件都从同一台电脑读取，而且已经在文件缓存里；系统和屏幕大小不同；每 50 毫秒采样一次画面。数字是中位数，以 `web/` 的 commit `ac9247a` 测得。[每一次的结果](web/bench/results/2026-12-23-return-visit.json)
+浏览器两行的测量条件：一台 Apple 芯片（M6）的 Mac、无头模式的 Chromium 159；两边的文件都从同一台电脑读取，而且已经在文件缓存里；系统和屏幕大小不同；每 50 毫秒采样一次画面。数字是中位数，以 `web/` 的 commit `c853f65` 测得。[每一次的结果](web/bench/results/2026-12-23-return-visit.json)
 
 平板那一行的测量条件：一台 Galaxy Tab S9，上面的 Chrome 已经编译好，Android 的后台进程数量限制没有生效。[每一次的结果](tablet/README.zh-CN.md)
 
