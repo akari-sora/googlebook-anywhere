@@ -70,5 +70,21 @@
     {"run": 13, "arm": "changes_off", "login_screen_s": 17.756, "login_app_first_picture_s": 16.413, "memory_pressure": false, "left_out": false},
     {"run": 14, "arm": "all_but_the_last_change", "login_screen_s": 2.654, "login_app_first_picture_s": 2.654, "memory_pressure": false, "left_out": false},
     {"run": 15, "arm": "all_changes", "login_screen_s": 2.39, "login_app_first_picture_s": 2.39, "memory_pressure": false, "left_out": false}
-  ]
+  ],
+  "opened_again_from_memory": {
+    "what": "The window closed, the machine stopped and kept in the Mac's memory for 45 s, then the app opened again by a test tool, not by a double-click: from the start of the app to the first picture of the lock screen",
+    "statistics": {
+      "n": 5,
+      "median_s": 0.188,
+      "min_s": 0.177,
+      "max_s": 0.201
+    },
+    "runs": [
+      {"run": 1, "seconds_in_memory": 45.0, "lock_screen_s": 0.182, "then_pin_to_desktop_s": 0.517, "memory_pressure": false},
+      {"run": 2, "seconds_in_memory": 45.0, "lock_screen_s": 0.194, "then_pin_to_desktop_s": 0.724, "memory_pressure": false},
+      {"run": 3, "seconds_in_memory": 45.0, "lock_screen_s": 0.188, "then_pin_to_desktop_s": 0.718, "memory_pressure": false},
+      {"run": 4, "seconds_in_memory": 45.0, "lock_screen_s": 0.201, "then_pin_to_desktop_s": 0.721, "memory_pressure": false},
+      {"run": 5, "seconds_in_memory": 45.0, "lock_screen_s": 0.177, "then_pin_to_desktop_s": 0.733, "memory_pressure": false}
+    ]
+  }
 }

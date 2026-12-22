@@ -69,7 +69,7 @@ Two conditions belong to these numbers: Android's limit on background processes 
 
 ### Mac
 
-In development, and there is nothing to download yet. The official arm64 image runs in a virtual machine on a Mac with an M6 chip. From a cold start, the login screen is there after 2.38 s; with our changes switched off it takes 17.76 s.
+In development, and there is nothing to download yet. The official arm64 image runs in a virtual machine on a Mac with an M6 chip. From a cold start, the login screen is there after 2.38 s; with our changes switched off it takes 17.76 s. If the machine was kept in memory after its window was closed, opening the app again brings the lock screen after 0.19 s.
 
 ## Measured results
 
@@ -85,7 +85,7 @@ Conditions of the browser rows: one Mac with Apple silicon (M6), headless Chromi
 
 Conditions of the tablet row: one Galaxy Tab S9, Chrome already compiled on it, Android's limit on background processes not in force. [Every run](tablet/README.md)
 
-Conditions of the Mac row: one Mac with an M6 chip, the virtual machine started from off without a saved state, its disk set up before (setup wizard done, PIN set), its files already in the Mac's cache, both versions taking turns. The numbers are medians. A fifth run of ours is left out because the Mac was short of memory; with it, the median is 2.39 s. [Every run](showcase/results/2026-12-23-mac-start.json)
+Conditions of the Mac row: one Mac with an M6 chip, the virtual machine started from off without a saved state, its disk set up before (setup wizard done, PIN set), its files already in the Mac's cache. Both versions took turns, and the numbers are medians. A fifth run of ours is left out because the Mac was short of memory; with it, the median is 2.39 s. The 0.19 s are the median of 5 runs, each after 45 s in memory; a test tool started the app, not a double-click. [Every run](showcase/results/2026-12-23-mac-start.json)
 
 ![Return visit side by side: this project shows its desktop after 0.32 s, wasmdroid its phone after 1.06 s](showcase/browser-race.webp)
 
