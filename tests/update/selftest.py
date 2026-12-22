@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ENGINE = Path(os.environ.get("GBOS_UPDATE_ENGINE") or ROOT / "install/gbos-update.py")   # tests/update/mutate.py sets it
+SECTION = os.environ.get("GBOS_UPDATE_SECTION", "")   # "power-loss": only that section; mutate.py runs the rest without it
 W = Path(sys.argv[1]).resolve()
 if W.exists() and any(W.iterdir()):
     sys.exit(f"{W} must be empty")
@@ -284,6 +285,58 @@ N1 = W / "n1.img"; info_n1 = make_release(N1, vendor="v2")
 N2 = W / "n2.img"; info_n2 = make_release(N2, vendor="v3", kernel="kern3")
 D = W / "disk.img"
 shutil.copy(N, D)
+
+
+def finish():
+    bad = [w for c, w in RESULTS if not c]
+    print(f"{len(RESULTS) - len(bad)}/{len(RESULTS)} passed")
+    if bad:
+        sys.exit("UPDATE SELFTEST FAILED")
+    print("UPDATE SELFTEST OK")
+
+
+# a power loss at any moment: power_loss.py checks before every change what the disk would be left with
+if SECTION == "power-loss" or not os.environ.get("GBOS_UPDATE_ENGINE"):
+    from power_loss import Ledger
+    told = lambda *runs: "".join("; " + w for x in runs for w in x.wrong)
+    os.environ["GBOS_UPDATE_TEST"] = "1"
+    S, S1, P = W / "pl-small.img", W / "pl-small1.img", W / "pl-disk.img"
+    make_release(S, vendor="v1", kernel_kib=3900)
+    make_release(S1, vendor="v2", kernel_kib=3900, kernel="kern9")
+    second = W / "pl-second.img"                 # a disk with a previous version on its menu
+    shutil.copy(N, second)
+    ok(run("apply", second, "--image", N1, "--mode", "stick")[0] == 0, "power loss: a disk with two versions")
+    for name, start, image, extra, no_prev in (
+            ("room for both versions", second, N2, (), False),
+            ("room for one, new files first", N, N1, ("--without-fallback",), True),
+            ("room for one, old files first", S, S1, ("--without-fallback",), False)):
+        os.environ.pop("GBOS_UPDATE_TEST_NO_PREV_ROOM", None)
+        if no_prev:
+            os.environ["GBOS_UPDATE_TEST_NO_PREV_ROOM"] = "1"
+        args = ("apply", P, "--image", image, "--mode", "stick", *extra)
+        shutil.copy(start, P)
+        whole = Ledger(gbu, P)
+        rc = whole.run(args)
+        ok(rc == 0 and not whole.wrong, f"power loss, {name}: safe before every change{told(whole)}")
+        for lost in range(1, whole.flushes + 1):
+            for gone in (False, True):
+                shutil.copy(start, P)
+                first = Ledger(gbu, P)
+                rc = first.run(args, lost, gone)
+                again = Ledger(gbu, P)
+                rc2 = again.run(args)
+                ok(rc is None and rc2 == 0 and not first.wrong + again.wrong,
+                   f"power loss, {name}: lost before flush {lost} of {whole.flushes}, {'the changed files are gone' if gone else 'nothing of it on the disk'}: a rerun finishes{told(first, again)}")
+    os.environ.pop("GBOS_UPDATE_TEST_NO_PREV_ROOM", None)
+    shutil.copy(second, P)
+    back = Ledger(gbu, P)
+    rc = back.run(("rollback", P))
+    ok(rc == 0 and not back.wrong, f"power loss, rollback: safe before every change{told(back)}")
+    drop(S, S1, P, second)
+    if SECTION:
+        drop(D, N, N1, N2, W / "esp-build.img", W / "f")
+        finish()
+        sys.exit(0)
 
 rc, out = run("inspect", D)
 ok(rc == 0 and "current slot a" in out and "google build 16452207" in out and "model KANO" in out, "inspect: a fresh install is slot a, build and model read")
@@ -639,8 +692,4 @@ except gbu.Failed:
     ok(True, "write guard: a write into a forbidden range fails before it happens")
 drop(Dnf, D, N, N1, W / "esp-build.img", W / "f")
 
-bad = [w for c, w in RESULTS if not c]
-print(f"{len(RESULTS) - len(bad)}/{len(RESULTS)} passed")
-if bad:
-    sys.exit("UPDATE SELFTEST FAILED")
-print("UPDATE SELFTEST OK")
+finish()

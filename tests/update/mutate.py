@@ -10,6 +10,9 @@ Needs what selftest.py needs. Each run makes its own synthetic disks (about 2 GB
 Not here: checks that only fire when the writing code itself is wrong (the read-back of every written range, the
 running slot's extents after the LP metadata write, the stick's menu after stick_prepare/stick_menu), and the
 /sys/dev/block realpath check, which needs a block device.
+
+pl-...: what a power loss leaves (the self-test's power-loss section). Every flush in apply() and rollback() is taken
+away once; the list is made from the engine's source, so a new flush is tested as well.
 """
 import os, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
@@ -84,7 +87,7 @@ MUTATIONS = [
     WINDOW.clear()
     step(f"bootfiles: boot files of slot {t} written and read back")''')]),
     ("rerun-window-not-set", "round 2 N1",
-     [("    if inst.resume and inst.slot_of.get(inst.default) is None:", "    if False:")]),
+     [('    if inst.resume and not any(s == c and inst.fat.exists(inst.entries[n]["linux"]) for n, s in inst.slot_of.items()):', "    if False:")]),
     ("stick-copy-from-stick", "round 2 N3 X1",
      [('''    ents = stick_entries(sb)
     for n in ("gbos-nvme.conf", "gbos-nvme-prev.conf"):
@@ -101,7 +104,29 @@ MUTATIONS = [
        '''        if [sb.read(x) for x in se["initrd"]] != [inst.fat.read(x) for x in de["initrd"]]:''')]),
     ("write-guard", "v0.1 write guard",
      [("            if off < b and off + len(data) > a:", "            if False:")]),
+    ("pl-state-rewritten", "power loss",
+     [("        if inst.state_original != state: ", "        if True: ")]),
+    ("pl-rerun-window", "power loss",
+     [('    if inst.resume and not any(s == c and inst.fat.exists(inst.entries[n]["linux"]) for n, s in inst.slot_of.items()):',
+       "    if inst.resume and inst.slot_of.get(inst.default) is None:")]),
+    ("pl-window-cleared-early", "power loss",
+     [("            WINDOW.append(sb is not None)\n            for x in old_files:", "            for x in old_files:")]),
 ]
+
+
+def flush_mutations():
+    """One mutation for each flush of the disk in apply() and rollback()."""
+    lines, where, out = ENGINE.read_text().splitlines(keepends=True), "", []
+    for i, line in enumerate(lines):
+        if line.startswith("def "):
+            where = line[4:].partition("(")[0]
+        if where not in ("apply", "rollback") or line.partition("#")[0].strip() != "disk.sync_drop()":
+            continue
+        if "shared-digest" in lines[i - 2]:          # only the shared update runs this one: shared-block-engine-test.py
+            continue
+        before, after = "".join(lines[i - 3:i]), "".join(lines[i + 1:i + 3])
+        out.append((f"pl-flush-{len(out) + 1}", f"{where}() line {i + 1}", [(before + line + after, before + after)]))
+    return out
 
 
 def run_one(m, work):
@@ -121,7 +146,8 @@ def run_one(m, work):
             return mid, finding, "STALE", f"the mutated engine does not compile: {e}", 0
         try:
             r = subprocess.run([sys.executable, str(HERE / "selftest.py"), str(top / "w")], capture_output=True, text=True,
-                               env=dict(os.environ, GBOS_UPDATE_ENGINE=str(top / "gbos-update.py")), timeout=3600,
+                               env=dict(os.environ, GBOS_UPDATE_ENGINE=str(top / "gbos-update.py"),
+                                        GBOS_UPDATE_SECTION="power-loss" if mid.startswith("pl-") else ""), timeout=3600,
                                stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             return mid, finding, "killed", "the self-test timed out (counts as red)", time.time() - t
@@ -140,7 +166,7 @@ def main(argv):
     jobs = 3
     if argv[:1] == ["-j"]:
         jobs, argv = int(argv[1]), argv[2:]
-    todo = [m for m in MUTATIONS if not argv or m[0] in argv]
+    todo = [m for m in MUTATIONS + flush_mutations() if not argv or m[0] in argv]
     work = Path(tempfile.mkdtemp(prefix="gbos-update-mutants-"))
     bad = 0
     try:

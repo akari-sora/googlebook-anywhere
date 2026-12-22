@@ -1810,12 +1810,15 @@ def apply(disk, rel, mode, without_fallback, stick_boot, tmp, shared_binding=Non
         inst.fat = block_operation.writable_fat()
     # ---- from here on the disk changes. First the state file: a rerun finishes this slot, never the running one.
     WRITING.append(True)
-    if inst.resume and inst.slot_of.get(inst.default) is None:
-        # a rerun after a stop inside the window: the old boot files are gone already, so the disk's own menu cannot
-        # start any version until this run has switched it
+    if inst.resume and not any(s == c and inst.fat.exists(inst.entries[n]["linux"]) for n, s in inst.slot_of.items()):
+        # a rerun after a stop inside the window or later: the old boot files are gone already and slot t is written
+        # again, so the disk's own menu cannot start any version until this run has switched it
         WINDOW.append(sb is not None)
     if shared_binding is None:
-        inst.fat.write(STATE, inst.state_text(rel.ident).encode())
+        state = inst.state_text(rel.ident)
+        if inst.state_original != state:             # a rerun leaves the file alone: replacing it deletes it first
+            inst.fat.write(STATE, state.encode())
+            disk.sync_drop()                         # on the disk before anything else changes
     elif not inst.resume:
         state = inst.state_text(rel.ident) + f'shared-version 1\nshared-digest {binding_digest}\n'
         inst.fat.write(STATE, state.encode())
@@ -1829,6 +1832,7 @@ def apply(disk, rel, mode, without_fallback, stick_boot, tmp, shared_binding=Non
     for n, s in list(inst.slot_of.items()):
         if s != c:                                   # the old previous version (slot t) or broken entries
             inst.fat.delete("/loader/entries/" + n)
+    disk.sync_drop()                                 # nothing starts slot t any more before its files and partitions change
     for x in bf["drop"]:
         inst.fat.delete(x)
     if any(inst.slot_of.get(n) == t for n in inst.fat.ls("/loader/entries")):
@@ -1908,13 +1912,16 @@ def apply(disk, rel, mode, without_fallback, stick_boot, tmp, shared_binding=Non
             inst.fat.write("/loader/entries/" + n, text.encode())
     for n in bf["stale"]:
         inst.fat.delete("/loader/entries/" + n)
+    disk.sync_drop()                                 # slot t is complete on the disk before an entry starts it
     for n, text in bf["entries"].items():
         inst.fat.write("/loader/entries/" + n, text.encode())
+        disk.sync_drop()                             # one at a time: the others start a complete version meanwhile
         if shared_binding is not None:
             step('sharedmenu-' + n + ': wrote new boot entry')
     inst.fat.write("/loader/loader.conf", bf["loader"].encode())
     if shared_binding is not None:
         step('sharedmenu-loader: wrote boot default')
+    disk.sync_drop()                                 # the new menu is on the disk before the old boot files and the state file go
     WINDOW.clear()                                   # the menu starts the new slot now
     if not bf["fits"] and bf["new_first"]:
         for x in old_files:                          # nothing on the menu uses them any more
@@ -1923,6 +1930,7 @@ def apply(disk, rel, mode, without_fallback, stick_boot, tmp, shared_binding=Non
     inst.fat.write(f"/gbos/{t}/release.txt", f"google build {rel.build}\n{rel.fingerprint}\n{rel.ident}\n".encode())
     if block_operation is not None:
         block_operation.verify(disk, rel, shared_binding)
+    disk.sync_drop()                                 # the release record is on the disk before the state file goes
     inst.fat.delete(STATE)
     disk.sync_drop()                                 # the ESP was written through mtools: flush, read the result from the disk
     step(f"switched: the boot menu starts slot {t}")
@@ -1989,7 +1997,7 @@ def rollback(disk, tmp, stick_boot=None, allow_build_change=False, *, pre_write_
             sb.delete("/loader/entries/gbos-nvme-debug.conf")
     for n, text in sorted(swap.items(), key=lambda kv: not kv[0].startswith(PREV)):
         inst.fat.write("/loader/entries/" + n, text.encode())
-    disk.sync_drop()
+        disk.sync_drop()                             # one at a time: the others start a complete version meanwhile
     done = Installed(disk, tmp)
     if done.current != inst.target:
         raise Failed("rollback did not switch the boot menu")
