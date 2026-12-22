@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-2.0-or-later
 # SPDX-FileCopyrightText: 2026 ImL1s
 # inside-boot.sh OUT: guest/ -> our boot image (an erofs). Runs inside the build container: use ../build.sh. The same
 # sources and tools give the same bytes: fixed times and a fixed file-system UUID.

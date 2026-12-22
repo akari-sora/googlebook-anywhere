@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-2.0-or-later
 # SPDX-FileCopyrightText: 2026 ImL1s
 # build-android-kernel.sh: the kernel of the web module (unkernel.wasm: Linux with binder, binderfs, SELinux and bpf, and
 # the emulated AArch64 CPU), from the fork Aditya1404Sal/unkernel, branch wasmdroid/v11, at the commit below, plus

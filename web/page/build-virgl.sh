@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-2.0-or-later
 # SPDX-FileCopyrightText: 2026 ImL1s
 # build-virgl.sh UNKERNEL_DIR: the GL renderer (virgl.mjs, virgl.wasm: virglrenderer compiled to WebAssembly) with
 # page/unkernel-gl.patch, into UNKERNEL_DIR/vendor/build/gl-wasm. Runs inside the build container: use ../build.sh.

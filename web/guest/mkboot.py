@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-2.0-or-later
 # SPDX-FileCopyrightText: 2026 ImL1s
 """mkboot.py INIT ADD_DIR OUT.tar: the tar of our boot image (label kwroot): gbos-init as /usr/local/sbin/kw-init, the
 overlay's files under /gbos/add with SELinux labels, and the empty mount points. No Google bytes."""
