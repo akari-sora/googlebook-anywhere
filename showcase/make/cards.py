@@ -6,8 +6,8 @@
 usage: uv run --no-project --with pillow python cards.py OUT.webp SCREENSHOT LEFT TOP WIDTH
        WIDTH: the part of the screenshot to show, from (LEFT, TOP); its height follows, 16:10
 
-module-pc       docs/images/kano-welcome.png 0 0 1920         a photo-free screenshot of the real machine, 1920x1200
-module-browser  the last frame of a `return` run 172 0 1728    the browser's page is 1920x1080, so its left edge is cut
+module-pc       docs/images/kano-welcome.png 0 0 1920         a screenshot of the real machine, 1920x1200
+module-browser  the last frame of a `return` run 172 0 1728    the screen in the page is 1920x1080, so its left edge is cut
 module-tablet   the app's window on the tablet 0 0 2560        a screenshot of the tablet, 2560x1600
 """
 import sys

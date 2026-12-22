@@ -17,16 +17,16 @@ def frames(run):
     return d, [[ms, str(Path(run).resolve() / f)] for ms, f in d["frames"]]
 if kind == "return":
     d, fr = frames(a[0])
-    s = dict(w=1920, h=1080, fps=30, seconds=float(a[1]), tail=1.5, panes=[dict(x=0, y=0, w=1920, h=1080, radius=0, frames=fr, crop=[0, 0, 1920, 1080], size=[1920, 1200], **{"from": 0})])
+    s = dict(w=1920, h=1080, fps=30, seconds=float(a[1]), tail=1.5, panes=[dict(x=0, y=0, w=1920, h=1080, radius=0, frames=fr, crop=[0, 0, 1920, 1080], size=d["size"], **{"from": 0})])
 elif kind == "first":
     d, fr = frames(a[0]); t0 = next(n[1] for n in d["notes"] if n[0] == "file"); stop = float(a[1]) * 1000 - t0
     s = dict(w=1280, h=796, fps=30, speed=10, seconds=(stop + 4000) / 10000, tail=2, text=24, clock=36, badge=dict(right=20, y=20, text="10x speed"),
-             panes=[dict(x=0, y=76, w=1280, h=720, radius=0, hx=20, hy=20, hw=0, noclock=1, name="First visit", frames=fr, crop=[0, 0, 1920, 1080], size=[1920, 1200], stop=stop, **{"from": t0})])
+             panes=[dict(x=0, y=76, w=1280, h=720, radius=0, hx=20, hy=20, hw=0, noclock=1, name="First visit", frames=fr, crop=[0, 0, 1920, 1080], size=d["size"], stop=stop, **{"from": t0})])
 elif kind == "race":
     (d1, f1), (d2, f2) = frames(a[0]), frames(a[1]); x, y, w, h = d2["rect"][:4]
     s = dict(w=1280, h=612, fps=50, seconds=2, tail=3, text=24, clock=36,
-             panes=[dict(x=24, y=92, w=880, h=495, hy=30, name="This project", sub="official desktop image", frames=f1, crop=[0, 0, 1920, 1080], size=[1920, 1200], stop=d1["first"], radius=6, **{"from": 0}),
-                    dict(x=944, y=92, w=round(495 * w / h), h=495, hx=944, hw=312, hy=30, name="wasmdroid", frames=f2, crop=[x, y, w, h], size=[1920, 1200], stop=d2["first"], radius=6, **{"from": 0})])
+             panes=[dict(x=24, y=92, w=880, h=495, hy=30, name="This project", sub="official desktop image", frames=f1, crop=[0, 0, 1920, 1080], size=d1["size"], stop=d1["first"], radius=6, **{"from": 0}),
+                    dict(x=944, y=92, w=round(495 * w / h), h=495, hx=944, hw=312, hy=30, name="wasmdroid", frames=f2, crop=[x, y, w, h], size=d2["size"], stop=d2["first"], radius=6, **{"from": 0})])
 else:
     def pane(run, x, name):
         r = Path(run).resolve(); zero, end, stop = map(float, (r / "clock.txt").read_text().split())
