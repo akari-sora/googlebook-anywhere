@@ -157,7 +157,7 @@ await refused("a cut disk image in a zip", zip([["image.bin", good.subarray(0, 8
 
 // --- 3. saving
 const page = async (name, edit = (s) => s) => { const f = path.join(T, `${name}.mjs`); writeFileSync(f, edit(stripTypeScriptTypes(readFileSync(path.join(WEB, `page/${name}.ts`), "utf8")))); return import(f); };
-const { TEXT, firstStart, language, remembered } = await page("first-start");
+const { TEXT, firstStart, language, remembered, settled } = await page("first-start");
 await test("the first start has the same texts in all four languages, each with its gap", () => {
 	assert.deepEqual(Object.keys(TEXT).sort(), ["en", "ja", "zh-CN", "zh-TW"]);
 	for (const [l, w] of Object.entries(TEXT)) { assert.deepEqual(Object.keys(w), Object.keys(TEXT.en), l); for (const v of Object.values(w)) assert(v.trim(), l); assert(w.failed.includes("{why}"), l); for (const k of ["before", "without"]) assert(w[k].includes("8 GB"), l); assert(w.before.includes("11 GB") && w.before.includes("0.3") && !w.without.includes("11 GB"), l); }
@@ -200,6 +200,20 @@ await test("a deleted desktop stays deleted: the next visits boot, until the vis
 	const s = store(); let gone = 0; const l = line(remembered(s), async () => { gone++; }); l.say("saved"); l.one.click(); await new Promise((r) => setTimeout(r)); assert.equal(gone, 1); assert.equal(l.box.dataset.state, "forgotten"); assert.equal(remembered(s).stop, "off");
 	l.more.click(); assert.deepEqual(l.did, ["restart"]); assert.equal(remembered(s).stop, null); l.all.click(); assert.deepEqual(l.did, ["restart", "drop"]);
 	const l2 = line(remembered(s), async () => { throw new Error("locked"); }); l2.say("saved"); l2.one.click(); await new Promise((r) => setTimeout(r)); assert.equal(l2.text.textContent, "locked"); assert.equal(l2.box.dataset.state, "saved"); assert.equal(remembered(s).stop, null, "it says deleted, and it is not");
+});
+/** What settled() answers for a picture that changes as `plan` says: [ms, picture (a number)]..., in made-up time. */
+async function settles(plan, hiddenUntil = 0) {
+	const real = { performance: globalThis.performance, setTimeout: globalThis.setTimeout, document: globalThis.document }; let clock = 0; const shown = () => { let q = 0; for (const [ms, v] of plan) if (ms <= clock) q = v; return q; };
+	const x = { drawImage() {}, getImageData: (_x, _y, w, h) => ({ data: Uint8Array.from({ length: 4 * w * h }, (_, i) => (i < 4 * 40 ? clock & 255 : 32 * shown())) }) }; // the first 40 of 5184 points never rest: a spinner
+	Object.defineProperty(globalThis, "performance", { value: { now: () => clock }, configurable: true, writable: true }); globalThis.setTimeout = (f, ms) => { clock += ms; queueMicrotask(f); }; globalThis.document = { createElement: () => ({ getContext: () => x }), get hidden() { return clock < hiddenUntil; } };
+	try { return [await settled({}), clock]; } finally { Object.assign(globalThis, real); }
+}
+await test("the desktop is finished when it was drawn once more and rests, not before", async () => {
+	const built = [[0, 1], [2400, 2], [4800, 3]]; // rests of 2.4 s while it is being built
+	assert.deepEqual(await settles([...built, [7000, 4], [16200, 5], [16600, 4]]), [16600, 19600], "9.2 s of rest before the redraw");
+	assert.deepEqual(await settles([...built, [7000, 4], [9000, 5], [9400, 4], [11800, 6], [13400, 4]]), [13400, 16400], "it moved again after the redraw");
+	assert.deepEqual(await settles([...built, [7000, 4]]), [7000, 19000], "no redraw: 12 s of rest"); assert.deepEqual(await settles([[0, 4]], 75000), [75000, 87000], "a hidden tab says nothing");
+	const [at, clock] = await settles(Array.from({ length: 200 }, (_, i) => [i * 800, i % 7])); assert.equal(at, null, "it never rests"); assert(clock > 90000 && clock < 91000);
 });
 await test("the page knows an image that the browser threw away from one that was deleted here", async () => {
 	const image = await page("image", (s) => s.replace(/^import .*$/m, "const freed = (f) => f();")), s = store(), asked = []; root = new Dir(); Object.defineProperty(globalThis, "localStorage", { value: { ...s, removeItem: (k) => void s.m.delete(k) }, configurable: true }); globalThis.document = { getElementById: () => ({}) };

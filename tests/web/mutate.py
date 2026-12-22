@@ -66,6 +66,8 @@ MUTATIONS = [
     ("a-slow-disk-is-remembered", "page/first-start.ts", "put({ slow: true });", "", PAGE),
     ("the-choice-is-remembered", "page/first-start.ts", "mind.choose(tick.checked); needs();", "needs();", PAGE),
     ("deleted-stays-deleted", "page/first-start.ts", "mind.choose(false); say", "say", PAGE),
+    ("the-redraw-is-waited-for", "page/first-start.ts", "(t - since >= alone || rested.some((r) => same(r, p)))", "true", PAGE),
+    ("a-rest-without-redraw-ends", "page/first-start.ts", "t - since >= alone || ", "", PAGE),
     ("deleted-here-is-not-lost", "page/image.ts", "dropImage() { had(false); ", "dropImage() { ", PAGE),
     ("a-late-save-is-not-switched-to", "page/snap.ts", "signal.throwIfAborted(); await write(d, META", "await write(d, META", LIMIT),
     ("a-late-read-is-not-saved", "page/snap.ts", "if (now() - t0 > limit) throw tooSlow(limit);", "", LIMIT),

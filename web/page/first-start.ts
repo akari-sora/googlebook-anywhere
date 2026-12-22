@@ -101,16 +101,19 @@ export function firstStart(box: HTMLElement, ask: HTMLElement, choice: HTMLEleme
 }
 
 /**
- * Waits until the picture has stayed the same for `ms`, but for a spot of up to 1 % of it (this desktop has a small moving one).
- * While the desktop is being built it never rests longer than 2.2 s (11 boots looked at); its icons come 3 to 5 s before a rest of 3 s.
- * Time in a background tab does not count. Returns when that picture began (performance.now()), or null after `most` ms without one.
+ * Waits until the desktop is finished, by its picture alone: the guest says nothing about it. "The same" leaves out a spot of up to
+ * 1 % (this desktop has a small moving one). While it is being built it rests for up to 2.4 s at a time. Then it looks finished, and
+ * 2 to 9 s later the launcher draws all of it once more (10 starts looked at, every one): saved before that, the icons would go away
+ * and come back on every later visit. So: a picture that rested, went and came back has to rest for `ms`; one that never went, for
+ * `alone`. Time in a background tab does not count. Returns when that rest began (performance.now()), or null after `most` ms.
  */
-export async function settled(canvas: HTMLCanvasElement, ms = 4000, most = 90000) {
-	const c = document.createElement("canvas"), W = 54, H = 96; c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }), begun = performance.now(); let ref: number[] | null = null, since = begun, away = 0;
+export async function settled(canvas: HTMLCanvasElement, ms = 3000, alone = 12000, most = 90000) {
+	const c = document.createElement("canvas"), W = 54, H = 96; c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }), begun = performance.now(), rested: number[][] = []; let ref: number[] | null = null, since = begun, away = 0;
+	const same = (a: number[], b: number[]) => a.reduce((n, v, i) => n + +(v !== b[i]), 0) <= 0.01 * a.length;
 	for (;;) {
 		if (document.hidden) { const at = performance.now(); await new Promise((r) => setTimeout(r, 200)); away += performance.now() - at; ref = null; continue; } // a tab in the background is not painted: its picture says nothing
 		x.drawImage(canvas, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, p = Array.from({ length: W * H }, (_, i) => (d[4 * i] >> 5) * 4 + (d[4 * i + 1] >> 6)), t = performance.now();
-		if (!ref || p.reduce((n, v, i) => n + +(v !== ref[i]), 0) > 0.01 * p.length) { ref = p; since = t; } else if (t - since >= ms) return Math.round(since);
+		if (!ref || !same(p, ref)) { if (ref && t - since >= 1000) rested.push(ref); ref = p; since = t; } else if (t - since >= ms && (t - since >= alone || rested.some((r) => same(r, p)))) return Math.round(since);
 		if (t - begun - away > most) return null; await new Promise((r) => setTimeout(r, 200));
 	}
 }
