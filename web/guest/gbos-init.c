@@ -11,9 +11,17 @@
  *   gbos.disks=system:wdb,system_ext:wdc,product:wdd,vendor:wde[/vendor],odm:wde/odm,...   (kernel command line)
  *
  * NAME:DEV mounts /dev/DEV's root; NAME:DEV/DIR binds DIR of it (a vendor from another image). The new root is
- *   overlay( kw layer (guest tools) : /gbos/add of our erofs (rc files, scripts) : system, upper = tmpfs or /data disk )
+ *   overlay( kw layer (guest tools) : /gbos/add of our erofs (rc files, scripts) : [other :] system, upper = tmpfs or /data disk )
  * then pivot_root into it, the first-stage mounts, and exec /system/bin/init selinux_setup.
  *
+ * NAME "other" is the image's system_b ("system_other"): the apps' own precompiled code (oat/ directories of system,
+ * system_ext and product), which a device copies to /data on its first boot. Here its directories are laid over the
+ * partitions read-only, so ART finds each file beside its APK, and checks it as always.
+ *
+ *   gbos.prep=DEV        the SELinux policy compiled beforehand, see prepared_policy(); gbos.prepare=1 makes it, see secilc()
+ *   gbos.setup=skip      no setup wizard: its end state is set through Android's services (provision.sh); wizard: by the wizard
+ *   gbos.pin=NAME=CPU,...[@SECONDS]  threads that keep a CPU of their own while Android boots (gbos-pin.c); 0: none
+ *   gbos.prop=NAME:VALUE,...         Android properties at early-init. The kernel cuts a command line that is too long.
  *   gbos.enforce=status  (default) binds a file that reads "1" over /sys/fs/selinux/enforce, so a user build's init sees
  *                        "already enforcing" and never calls security_setenforce(1); the kernel stays permissive (its
  *                        status page, which libselinux's AVC reads, says so).  gbos.enforce=real: no bind.
@@ -24,6 +32,8 @@
 #include <fcntl.h>
 #include <sched.h>
 #include <stdarg.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -31,6 +41,7 @@
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <sys/sysmacros.h>
+#include <sys/wait.h>
 #include <sys/xattr.h>
 #include <unistd.h>
 
@@ -208,16 +219,112 @@ static void optional_cgroups(const char *path)
 	close(fd);
 }
 
+/*
+ * gbos.prep=DEV: the SELinux policy, compiled beforehand from this very image by its own secilc (page/prepare.ts), on a raw
+ * disk: "GBOSPOL1", the length (u32), the three *_and_mapping.sha256 texts of that image (72 bytes each, from byte 16), and
+ * from byte 4096 the policy. It is laid over the vendor's precompiled policy, which belongs to another system image; init
+ * compares those hashes with the system's as on any device, and compiles when they differ.
+ */
+static const char *const pol[] = { "", ".plat_sepolicy_and_mapping.sha256", ".system_ext_sepolicy_and_mapping.sha256", ".product_sepolicy_and_mapping.sha256", NULL };
+
+static void prepared_policy(const char *dev)
+{
+	static char buf[1 << 16];
+	char src[64], dst[256];
+	uint32_t len = 0;
+	int in, out, i;
+
+	snprintf(src, sizeof(src), "/dev/%s", dev);
+	in = open(src, O_RDONLY | O_CLOEXEC);
+	if (in < 0 || read(in, buf, 4096) != 4096 || memcmp(buf, "GBOSPOL1", 8) || (memcpy(&len, buf + 8, 4), !len) || len > 16u << 20) {
+		say("prepared policy on %s: not used (%s)", dev, in < 0 ? strerror(errno) : "no policy there");
+		if (in >= 0)
+			close(in);
+		return;
+	}
+	must_mkdir(G "/prep", 0755);
+	for (i = 1; pol[i]; i++) {
+		char text[73];
+
+		memcpy(text, buf + 16 + 72 * (i - 1), 72);
+		text[72] = 0;
+		snprintf(dst, sizeof(dst), G "/prep/policy%s", pol[i]);
+		put(dst, text, 0644);
+	}
+	out = open(G "/prep/policy", O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+	while (out >= 0 && len) {
+		ssize_t n = read(in, buf, len < sizeof(buf) ? len : sizeof(buf));
+
+		if (n <= 0 || write(out, buf, n) != n)
+			break;
+		len -= n;
+	}
+	close(in);
+	if (out < 0 || close(out) || len) {
+		say("prepared policy on %s: not used (short)", dev);
+		return;
+	}
+	for (i = 0; pol[i]; i++) {
+		snprintf(src, sizeof(src), G "/prep/policy%s", pol[i]);
+		snprintf(dst, sizeof(dst), ROOT "/odm/etc/selinux/precompiled_sepolicy%s", pol[i]);
+		if (mount(src, dst, NULL, MS_BIND, NULL)) {
+			say("prepared policy on %s: %s", dst, strerror(errno));
+			while (i-- > 0) {	/* all four files or none */
+				snprintf(dst, sizeof(dst), ROOT "/odm/etc/selinux/precompiled_sepolicy%s", pol[i]);
+				umount(dst);
+			}
+			return;
+		}
+	}
+	say("prepared policy from %s", dev);
+}
+
+/*
+ * gbos.prepare=1: this program stands in for /system/bin/secilc. init calls it with its own arguments; the real one runs,
+ * its output is kept as /run/prep/policy, and then, instead of going on to Android, this becomes the exec service, through
+ * which the page fetches the file (page/prepare.ts). $GBOS_SECILC: the real one.
+ */
+static int secilc(int argc, char **argv)
+{
+	static char buf[1 << 16];
+	const char *real = getenv("GBOS_SECILC"), *from = NULL;
+	int st = -1, i, in, out;
+	ssize_t n = -1;
+	pid_t p = fork();
+
+	if (!p) {
+		execv(real ? real : "", argv);
+		_exit(127);
+	}
+	if (p > 0)
+		waitpid(p, &st, 0);
+	for (i = 1; i + 1 < argc; i++)
+		if (!strcmp(argv[i], "-o"))
+			from = argv[i + 1];
+	mkdir("/run/prep", 0755);
+	in = from && !st ? open(from, O_RDONLY | O_CLOEXEC) : -1;
+	out = in < 0 ? -1 : open("/run/prep/part", O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+	while (out >= 0 && (n = read(in, buf, sizeof(buf))) > 0)
+		if (write(out, buf, n) != n)
+			break;
+	if (out < 0 || n || close(out) || rename("/run/prep/part", "/run/prep/policy"))
+		say("prepare: no policy (secilc status %d)", st);
+	execl("/usr/bin/kwbox", "kwbox", "tty", "serve", (char *)NULL);
+	return 1;
+}
+
 int main(int argc, char **argv)
 {
 	struct part parts[16];
 	struct stat st;
-	char opts[1024], sys[128] = "", up[128], wk[128], a[256], b[256];
+	char opts[1024], sys[128] = "", other[160] = "", up[128], wk[128], a[256], b[256];
 	const char *v;
 	int n, i, fd, data = 0;
 
 	if (argc > 1 && !strcmp(argv[1], "--check"))
 		return 0;
+	if (strstr(argv[0], "secilc"))
+		return secilc(argc, argv);
 	fd = open("/proc/cmdline", O_RDONLY | O_CLOEXEC);
 	if (fd >= 0) {
 		ssize_t r = read(fd, cmdline, sizeof(cmdline) - 1);
@@ -234,6 +341,9 @@ int main(int argc, char **argv)
 	for (i = 0; i < n; i++)
 		if (!strcmp(parts[i].name, "system"))
 			snprintf(sys, sizeof(sys), "%s", disk(parts[i].dev));
+	for (i = 0; i < n; i++)
+		if (!strcmp(parts[i].name, "other"))
+			snprintf(other, sizeof(other), "%s", disk(parts[i].dev));
 	if (!sys[0]) {
 		errno = ENODEV;
 		fail("gbos.disks names no system");
@@ -254,25 +364,73 @@ int main(int argc, char **argv)
 	}
 	must_mkdir(up, 0755);
 	must_mkdir(wk, 0755);
-	snprintf(opts, sizeof(opts), "lowerdir=" LAYER ":" ADD ":%s,upperdir=%s,workdir=%s,redirect_dir=off,index=off,xino=off,metacopy=off", sys, up, wk);
+	snprintf(opts, sizeof(opts), "lowerdir=" LAYER ":" ADD "%s%s:%s,upperdir=%s,workdir=%s,redirect_dir=off,index=off,xino=off,metacopy=off", other[0] ? ":" : "", other, sys, up, wk);
 	must_mount("overlay", ROOT, "overlay", 0, opts);
 
 	for (i = 0; i < n; i++) {
-		if (!strcmp(parts[i].name, "system"))
+		if (!strcmp(parts[i].name, "system") || !strcmp(parts[i].name, "other"))
 			continue;
 		snprintf(b, sizeof(b), ROOT "/%s", parts[i].name);
 		if (!lstat(b, &st) && !S_ISDIR(st.st_mode) && unlink(b))
 			fail(b);
 		must_mkdir(b, 0755);
 		snprintf(a, sizeof(a), "%s/%s", disk(parts[i].dev), parts[i].dir);
-		must_mount(a, b, NULL, MS_BIND, NULL);
+		snprintf(opts, sizeof(opts), "%s/%s", other, parts[i].name);
+		if (other[0] && !stat(opts, &st)) {
+			snprintf(opts, sizeof(opts), "lowerdir=%s/%s:%s,redirect_dir=off,index=off,xino=off,metacopy=off", other, parts[i].name, a);
+			must_mount("overlay", b, "overlay", MS_RDONLY, opts);
+		} else {
+			must_mount(a, b, NULL, MS_BIND, NULL);
+		}
 	}
-	say("root: system on %s, %d partitions, upper %s", sys, n, up);
+	say("root: system on %s, %d partitions, upper %s, precompiled code %s", sys, n, up, other[0] ? other : "of the system partitions only");
 
 	optional_cgroups(ROOT "/system/etc/cgroups.json");
-	/* gbos.setup=skip: no setup wizard, straight to the desktop (the wizard's own switch, as emulator images set it). */
-	if ((v = arg("gbos.setup")) && !strcmp(v, "skip"))
-		put(ROOT "/system/etc/init/zzz-setup.rc", "on early-init\n    setprop ro.setupwizard.mode DISABLED\n", 0644);
+	if ((v = arg("gbos.prep")))
+		prepared_policy(v);
+	/*
+	 * gbos.setup=skip: no setup wizard, straight to the desktop: the wizard's own switch, as emulator images set it. The
+	 * wizard would still start, mark the device as set up, switch its HOME activity off and leave; provision.sh does these
+	 * steps through Android's own services before the first HOME (gbos.setup=wizard: leave them to the wizard).
+	 */
+	if ((v = arg("gbos.setup")) && (!strcmp(v, "skip") || !strcmp(v, "wizard"))) {
+		snprintf(opts, sizeof(opts), "on early-init\n    setprop ro.setupwizard.mode DISABLED\n%s", strcmp(v, "skip") ? "" :
+			"service gbos_provision /system/bin/sh /usr/lib/gbos/provision.sh\n    seclabel u:r:shell:s0\n    user root\n    group root\n    oneshot\n    disabled\n"
+			"on property:init.svc.zygote=running\n    start gbos_provision\n");
+		put(ROOT "/system/etc/init/zzz-setup.rc", opts, 0644);
+	}
+
+	/* gbos.prop=NAME:VALUE,NAME:VALUE: Android properties set at early-init, to compare one setting without a new boot image. */
+	if ((v = arg("gbos.prop"))) {
+		size_t k = (size_t)snprintf(opts, sizeof(opts), "on early-init\n");
+		const char *p = v;
+
+		while (*p && k < sizeof(opts)) {
+			size_t nm = strcspn(p, ":,"), val = p[nm] == ':' ? strcspn(p + nm + 1, ",") : 0;
+
+			if (val)
+				k += (size_t)snprintf(opts + k, sizeof(opts) - k, "    setprop %.*s %.*s\n", (int)nm, p, (int)val, p + nm + 1);
+			p += nm + (p[nm] == ':') + val;
+			p += *p == ',';
+		}
+		if (k >= sizeof(opts)) {
+			errno = E2BIG;
+			fail("gbos.prop");
+		}
+		put(ROOT "/system/etc/init/zzz-prop.rc", opts, 0644);
+		say("gbos.prop: %s", v);
+	}
+
+	/* gbos.pin=NAME=CPU,...[@SECONDS]: main threads that keep a CPU of their own while Android boots, see gbos-pin.c. 0: none. */
+	if (!(v = arg("gbos.pin")) && sysconf(_SC_NPROCESSORS_ONLN) >= 8)
+		v = "zygote64=7,system_server=7@20";
+	if (v && *v && strcmp(v, "0")) {
+		const char *at = strchr(v, '@');
+
+		snprintf(opts, sizeof(opts), "service gbos_pin /usr/lib/gbos/pin %.*s %s\n    seclabel u:r:shell:s0\n    user root\n    group root\n    oneshot\n    disabled\n"
+			"on post-fs-data\n    start gbos_pin\n", (int)(at ? at - v : (ptrdiff_t)strlen(v)), v, at ? at + 1 : "60");
+		put(ROOT "/system/etc/init/zzz-pin.rc", opts, 0644);
+	}
 
 	/* gbos.hold=SERVICE: a debugging aid, the boot waits at SERVICE (init execs it and waits for its end). */
 	if ((v = arg("gbos.hold"))) {
@@ -353,6 +511,13 @@ int main(int argc, char **argv)
 		fail("unshare(CLONE_FS)");
 	clearenv();
 	setenv("PATH", "/product/bin:/apex/com.android.runtime/bin:/apex/com.android.art/bin:/system_ext/bin:/system/bin:/system/xbin:/odm/bin:/vendor/bin:/vendor/xbin", 1);
+	/* gbos.prepare=1: up to init's SELinux policy and no further, see secilc(). */
+	if ((v = arg("gbos.prepare")) && *v == '1') {
+		snprintf(a, sizeof(a), "/run/old%s/system/bin/secilc", sys);
+		setenv("GBOS_SECILC", a, 1);
+		must_mount("/proc/self/exe", "/system/bin/secilc", NULL, MS_BIND, NULL);
+		say("prepare: %s", a);
+	}
 	if ((v = arg("gbos.sh")) && *v == '1') {
 		say("gbos.sh=1: shell instead of Android's init");
 		execl("/run/kw-lower/bin/busybox", "init", (char *)NULL);

@@ -60,29 +60,39 @@ const notFound = () => Object.assign(new Error("not found"), { name: "NotFoundEr
 class Dir {
 	kids = new Map();
 	async getDirectoryHandle(n, { create } = {}) { if (!this.kids.has(n)) { if (!create) throw notFound(); this.kids.set(n, new Dir()); } return this.kids.get(n); }
-	async getFileHandle(n, { create } = {}) { if (!this.kids.has(n)) { if (!create) throw notFound(); this.kids.set(n, { data: Buffer.alloc(0) }); } const f = this.kids.get(n); return { createSyncAccessHandle: async () => ({ truncate(k) { const b = Buffer.alloc(k); f.data.copy(b); f.data = b; }, write(b, { at = 0 } = {}) { if (at + b.length > f.data.length) this.truncate(at + b.length); Buffer.from(b.buffer, b.byteOffset, b.length).copy(f.data, at); return b.length; }, flush() {}, close() {} }) }; }
+	async getFileHandle(n, { create } = {}) { if (!this.kids.has(n)) { if (!create) throw notFound(); this.kids.set(n, { data: Buffer.alloc(0) }); } const f = this.kids.get(n); return { createSyncAccessHandle: async () => ({ truncate(k) { const b = Buffer.alloc(k); f.data.copy(b); f.data = b; }, write(b, { at = 0 } = {}) { if (at + b.length > f.data.length) this.truncate(at + b.length); Buffer.from(b.buffer, b.byteOffset, b.length).copy(f.data, at); return b.length; }, read(b, { at = 0 } = {}) { return f.data.copy(b, 0, at); }, flush() {}, close() {} }) }; }
 	async removeEntry(n) { if (!this.kids.delete(n)) throw notFound(); }
 }
 let root = new Dir(), told; Object.defineProperty(globalThis, "navigator", { value: { storage: { getDirectory: async () => root } }, configurable: true });
 globalThis.self = { postMessage: (m) => { if (m.progress === undefined) told(m); } };
 const mod = path.join(T, "import-worker.mjs"); writeFileSync(mod, stripTypeScriptTypes(readFileSync(path.join(WEB, "page/import-worker.ts"), "utf8"))); await import(mod);
-const bring = (bytes, want = ["system_a", "product_a"], name = "recovery") => new Promise((r) => { told = r; self.onmessage({ data: { file: new File([bytes], name), want } }); });
+const bring = (bytes, want = ["system_a", "product_a"], also) => new Promise((r) => { told = r; self.onmessage({ data: { file: new File([bytes], "recovery"), want, also } }); });
 
-/** A disk: GPT with "other" and "super"; in super two partitions, one of them in two pieces with a hole, longer than a chunk. */
+/** A disk: GPT with "other" and "super"; in super system_a in two pieces with a hole, longer than a chunk, product_a, and system_b. */
 const SECTOR = 512, MiB = 1 << 20, noise = (n, seed) => { const b = Buffer.alloc(n); let x = seed; for (let i = 0; i < n; i += 4) { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; b.writeUInt32LE(x, i); } return b; };
-const sys = Buffer.concat([noise(5 * MiB, 1), Buffer.alloc(MiB), noise(64 * 1024, 2)]), prod = noise(300 * 1024, 3), SUPER = MiB;
-function disk({ damage = () => {}, extent = {}, label = "super" } = {}) {
-	const d = Buffer.alloc(16 * MiB), s = d.subarray(SUPER, 12 * MiB);
+const sys = Buffer.concat([noise(5 * MiB, 1), Buffer.alloc(MiB), noise(64 * 1024, 2)]), prod = noise(300 * 1024, 3), SUPER = MiB, END = 16 * MiB;
+/** system_b, a tiny erofs: /preloads/model and /oat, both of 1 MiB and 100 bytes, stored plainly. */
+const MODEL = 4 * 4096, codeB = (() => {
+	const b = Buffer.alloc(600 * 4096), inode = (nid, layout, mode, size, block) => { const o = 4096 + nid * 32; b.writeUInt16LE(layout << 1, o); b.writeUInt16LE(mode, o + 4); b.writeUInt32LE(size, o + 8); b.writeUInt32LE(block, o + 16); return o + 32; };
+	const names = (at, list) => { let n = list.length * 12; list.forEach(([nid, name], i) => { b.writeBigUInt64LE(BigInt(nid), at + i * 12); b.writeUInt16LE(n, at + i * 12 + 8); b.write(name, at + n); n += name.length; }); return n; };
+	b.writeUInt32LE(0xe0f5e1e2, 1024); b[1024 + 12] = 12; b.writeUInt16LE(1, 1024 + 14); b.writeUInt32LE(1, 1024 + 40);
+	inode(1, 0, 0x41ed, names(2 * 4096, [[1, "."], [1, ".."], [11, "oat"], [2, "preloads"]]), 2);
+	const tail = inode(2, 2, 0x41ed, 0, 0); inode(2, 2, 0x41ed, names(tail, [[2, "."], [1, ".."], [10, "model"]]), 0); // its names lie behind the inode
+	for (const [nid, block, seed] of [[10, 4, 4], [11, 300, 5]]) { inode(nid, 0, 0x81a4, MiB + 100, block); noise(MiB + 100, seed).copy(b, block * 4096); }
+	return b;
+})();
+function disk({ damage = () => {}, extent = {}, label = "super", other = codeB } = {}) {
+	const d = Buffer.alloc(20 * MiB), s = d.subarray(SUPER, END);
 	const gpt = d.subarray(SECTOR); gpt.write("EFI PART"); gpt.writeBigUInt64LE(2n, 72); gpt.writeUInt32LE(8, 80); gpt.writeUInt32LE(128, 84);
-	for (const [i, n, a, b] of [[0, "other", 100, 200], [1, label, SUPER / SECTOR, 12 * MiB / SECTOR - 1]]) { const e = d.subarray(2 * SECTOR + i * 128); e.fill(1, 0, 16); e.writeBigUInt64LE(BigInt(a), 32); e.writeBigUInt64LE(BigInt(b), 40); e.write(n, 56, "utf16le"); }
+	for (const [i, n, a, b] of [[0, "other", 100, 200], [1, label, SUPER / SECTOR, END / SECTOR - 1]]) { const e = d.subarray(2 * SECTOR + i * 128); e.fill(1, 0, 16); e.writeBigUInt64LE(BigInt(a), 32); e.writeBigUInt64LE(BigInt(b), 40); e.write(n, 56, "utf16le"); }
 	// pieces: [sectors, type (0 data, 1 zeros), first sector in super]; product lies before system on the disk
-	const A = 2 * MiB / SECTOR, B = 3 * MiB / SECTOR, C = 9 * MiB / SECTOR; prod.copy(s, A * SECTOR); sys.copy(s, B * SECTOR, 0, 5 * MiB); sys.copy(s, C * SECTOR, 6 * MiB);
-	const pieces = [[5 * MiB / SECTOR, 0, B], [MiB / SECTOR, 1, 0], [128, 0, C], [prod.length / SECTOR, 0, A]], t = Buffer.alloc(3 * 52 + pieces.length * 24);
+	const A = 2 * MiB / SECTOR, B = 3 * MiB / SECTOR, C = 9 * MiB / SECTOR, D = 10 * MiB / SECTOR; other.copy(s, D * SECTOR); prod.copy(s, A * SECTOR); sys.copy(s, B * SECTOR, 0, 5 * MiB); sys.copy(s, C * SECTOR, 6 * MiB);
+	const pieces = [[5 * MiB / SECTOR, 0, B], [MiB / SECTOR, 1, 0], [128, 0, C], [prod.length / SECTOR, 0, A], [other.length / SECTOR, 0, D]], t = Buffer.alloc(4 * 52 + pieces.length * 24);
 	if (extent.sectors) pieces[3][0] = extent.sectors; if (extent.first) pieces[3][2] = extent.first;
-	for (const [i, [n, first, count]] of [["system_a", 0, 3], ["product_a", 3, 1], ["vendor_a", 0, 0]].entries()) { t.write(n, i * 52); t.writeUInt32LE(first, i * 52 + 40); t.writeUInt32LE(count, i * 52 + 44); }
-	pieces.forEach(([n, type, at], i) => { const o = 3 * 52 + i * 24; t.writeBigUInt64LE(BigInt(n), o); t.writeUInt32LE(type, o + 8); t.writeBigUInt64LE(BigInt(at), o + 12); t.writeUInt32LE(extent.source ?? 0, o + 20); });
+	for (const [i, [n, first, count]] of [["system_a", 0, 3], ["product_a", 3, 1], ["vendor_a", 0, 0], ["system_b", 4, 1]].entries()) { t.write(n, i * 52); t.writeUInt32LE(first, i * 52 + 40); t.writeUInt32LE(count, i * 52 + 44); }
+	pieces.forEach(([n, type, at], i) => { const o = 4 * 52 + i * 24; t.writeBigUInt64LE(BigInt(n), o); t.writeUInt32LE(type, o + 8); t.writeBigUInt64LE(BigInt(at), o + 12); t.writeUInt32LE(extent.source ?? 0, o + 20); });
 	const h = Buffer.alloc(256); h.writeUInt32LE(0x414c5030, 0); h.writeUInt16LE(10, 4); h.writeUInt32LE(256, 8); h.writeUInt32LE(t.length, 44); sha(t).copy(h, 48);
-	[[0, 3, 52], [156, pieces.length, 24]].forEach((q, i) => q.forEach((v, k) => h.writeUInt32LE(v, 80 + i * 12 + k * 4))); sha(h).copy(h, 12);
+	[[0, 4, 52], [208, pieces.length, 24]].forEach((q, i) => q.forEach((v, k) => h.writeUInt32LE(v, 80 + i * 12 + k * 4))); sha(h).copy(h, 12);
 	const g = s.subarray(4096); g.writeUInt32LE(0x616c4467, 0); g.writeUInt32LE(65536, 40); h.copy(s, 12288); t.copy(s, 12288 + 256); damage(d, s); return d;
 }
 function zip(files, method = 8) {
@@ -111,14 +121,21 @@ const good = disk();
 await test("a raw disk image: both partitions, byte for byte, the hole as zeros, with their stamps", () => whole(good, "disk"));
 await test("the same in a zip, beside a smaller file", () => whole(zip([["readme.txt", Buffer.from("hello")], ["image.bin", good]]), "zip"));
 await test("and stored in a zip without compression", () => whole(zip([["image.bin", good]], 0), "zip"));
+const besides = (name, image, want) => test(name, async () => {
+	root = new Dir(); const r = await bring(disk({ other: image }), undefined, ["system_b", "system_c"]); assert(r.done, r.error); const b = r.done.parts.find((p) => p.name === "system_b");
+	assert(kept().get("system_b.img").data.equals(want), "system_b differs"); assert.equal(b.stamp, stamp(image)); assert.deepEqual([...kept().keys()].sort(), ["image.json", "product_a.img", "system_a.img", "system_b.img"]);
+});
+const slim = Buffer.from(codeB); slim.fill(0, MODEL, MODEL + MiB); const strange = Buffer.from(codeB); strange[1024 + 80] = 4;
+await besides("the apps' code comes along without the models beside it", codeB, slim);
+await besides("all of it is kept when its file system has a feature the page does not know", strange, strange);
 await refused("neither a zip file nor a disk", noise(4096, 9), /neither a zip file nor a disk image/, undefined, true);
 await refused("a zip method the browser cannot read", zip([["image.bin", good]], 9), /zip method 9/, undefined, true);
 await refused("a disk without \"super\"", disk({ label: "userdata" }), /no "super" partition/);
-await refused("a partition the image does not have", good, /this image has no odm_a \(it has system_a, product_a, vendor_a\)/, ["odm_a"]);
+await refused("a partition the image does not have", good, /this image has no odm_a \(it has system_a, product_a, vendor_a, system_b\)/, ["odm_a"]);
 await refused("a damaged metadata header", disk({ damage: (d, s) => { s[12288 + 90] ^= 1; } }), /header is damaged/);
 await refused("damaged metadata tables", disk({ damage: (d, s) => { s[12288 + 256 + 3] ^= 1; } }), /tables are damaged/);
 await refused("no metadata at all", disk({ damage: (d, s) => s.fill(0, 4096, 16384) }), /no logical partitions/);
-await refused("a piece that reaches past \"super\"", disk({ extent: { first: 11 * MiB / SECTOR - 8 } }), /product_a: a range the page cannot read/);
+await refused("a piece that reaches past \"super\"", disk({ extent: { first: (END - SUPER) / SECTOR - 8 } }), /product_a: a range the page cannot read/);
 await refused("a piece on another device", disk({ extent: { source: 1 } }), /a range the page cannot read/);
 await refused("a cut disk image", good.subarray(0, 8 * MiB), /ends early/);
 await refused("a cut disk image in a zip", zip([["image.bin", good.subarray(0, 8 * MiB)]]), /ends early/);

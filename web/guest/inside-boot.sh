@@ -6,7 +6,8 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); out=$1; t=$(mktemp -d)
 cp -R "$here/add" "$t/add"
-for x in "gbos-init.c:$t/gbos-init" "gbos-bpfmap.c:$t/add/usr/lib/gbos/bpfmap"; do
+b=$t/add/usr/lib/gbos
+for x in "gbos-init.c:$t/gbos-init" "gbos-bpfmap.c:$b/bpfmap" "gbos-pin.c:$b/pin" "gbos-postfs.c:$b/postfs"; do
 	zig cc -target aarch64-linux-musl -static -Os -s -Wall -o "${x#*:}" "$here/${x%%:*}"
 done
 python3 -I "$here/mkboot.py" "$t/gbos-init" "$t/add" "$t/boot.tar"

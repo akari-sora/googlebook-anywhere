@@ -64,14 +64,41 @@ async function logical(f, base, end) {
 	return parts;
 }
 
-async function run({ file, want }) {
+/**
+ * system_b ("system_other") has the apps' precompiled code, and under /preloads gigabytes of models that this boot has no use
+ * for. The byte ranges of the latter: every file there of 1 MiB and more that is stored plainly (its tail stays, it lies among
+ * the inodes). [] when this is not an erofs image laid out as the page knows it: then all of it is kept.
+ */
+export function unused(read) {
+	const s = view(read(1024, 128)), bs = 2 ** s.getUint8(12), meta = s.getUint32(40, true) * bs, out = []; if (s.getUint32(0, true) !== 0xe0f5e1e2 || s.getUint32(80, true) & ~3) return out;
+	const inode = (nid) => { const at = meta + nid * 32, d = view(read(at, 64)), f = d.getUint16(0, true), x = d.getUint16(2, true), long = f & 1; return { dir: (d.getUint16(4, true) & 0xf000) === 0x4000, layout: (f >> 1) & 7, size: long ? u64(d, 8) : d.getUint32(8, true), raw: d.getUint32(16, true) * bs, tail: at + (long ? 64 : 32) + (x ? 12 + 4 * (x - 1) : 0) }; };
+	const list = (n) => {
+		if (n.layout !== 0 && n.layout !== 2) return []; const whole = n.layout ? Math.floor(n.size / bs) * bs : n.size, b = new Uint8Array(n.size), names = []; if (whole) b.set(read(n.raw, whole)); if (n.size > whole) b.set(read(n.tail, n.size - whole), whole);
+		for (let o = 0; o < b.length; o += bs) {
+			const c = b.subarray(o, o + bs), d = view(c), count = d.getUint16(8, true) / 12;
+			for (let i = 0; i < count; i++) names.push({ nid: u64(d, i * 12), name: new TextDecoder().decode(c.subarray(d.getUint16(i * 12 + 8, true), i + 1 < count ? d.getUint16(i * 12 + 20, true) : c.length)).replace(/\0.*$/s, "") });
+		}
+		return names.filter((e) => e.name !== "." && e.name !== "..");
+	};
+	const walk = (nid) => { const n = inode(nid); if (n.dir) for (const e of list(n)) walk(e.nid); else if ((n.layout === 0 || n.layout === 2) && n.size >= 1 << 20) out.push([n.raw, n.raw + Math.floor(n.size / bs) * bs]); };
+	for (const e of list(inode(s.getUint16(14, true)))) if (e.name === "preloads") walk(e.nid);
+	return out.sort((a, b) => a[0] - b[0]);
+}
+/** Copies `from` (`size` bytes) to `to` without the ranges `skip`, which read as zeros there; the bytes written. */
+export function copyBut(from, to, size, skip) {
+	let n = 0, at = 0; to.truncate(size);
+	for (const [a, b] of [...skip, [size, size]]) { for (; at < a; at += CHUNK) { const c = new Uint8Array(Math.min(CHUNK, a - at)); from.read(c, { at }); if (c.some((x) => x)) { if (to.write(c, { at }) !== c.length) die("this browser has no more room for the image"); n += c.length; } } at = b; }
+	return n;
+}
+
+async function run({ file, want, also = [] }) {
 	const t0 = performance.now(), img = await image(file), f = new Forward(img.stream), root = await navigator.storage.getDirectory(), files = [];
 	try { await root.removeEntry(DIR, { recursive: true }); } catch (e) { if (e?.name !== "NotFoundError") throw e; }
 	const dir = await root.getDirectoryHandle(DIR, { create: true });
 	try {
 		const [base, end] = await superAt(f), parts = await logical(f, base, end), jobs = [];
-		for (const name of want) {
-			const p = parts.get(name) ?? die(`this image has no ${name} (it has ${[...parts.keys()].join(", ")})`), h = await (await dir.getFileHandle(`${name}.img`, { create: true })).createSyncAccessHandle(); files.push(h);
+		for (const name of [...want, ...also.filter((x) => parts.get(x)?.size)]) {
+			const p = parts.get(name) ?? die(`this image has no ${name} (it has ${[...parts.keys()].join(", ")})`), h = await (await dir.getFileHandle(`${name}.${want.includes(name) ? "img" : "part"}`, { create: true })).createSyncAccessHandle(); files.push(h);
 			h.truncate(p.size); const o = { name, size: p.size, h, open: new Map(), sums: new Array(Math.ceil(p.size / CHUNK)) }; for (const x of p.list) jobs.push({ ...x, o });
 		}
 		jobs.sort((a, b) => a.at - b.at); const total = jobs.reduce((n, j) => n + j.n, 0), busy = new Set(); let got = 0, told = 0;
@@ -93,6 +120,10 @@ async function run({ file, want }) {
 		for (const o of outs) { for (const [i, c] of o.open) await flush(o, i, c.b); for (let i = 0; i < o.sums.length; i++) if (!o.sums[i] && !o.open.has(i)) await flush(o, i, new Uint8Array(Math.min(CHUNK, o.size - i * CHUNK))); }
 		await Promise.all(busy); const done = [];
 		for (const o of outs) { o.h.flush(); const all = new Uint8Array(32 * o.sums.length); o.sums.forEach((s, i) => all.set(s, i * 32)); done.push({ name: o.name, size: o.size, stamp: hex(await sha(all)) }); }
+		for (const o of outs) if (!want.includes(o.name)) {
+			const h = await (await dir.getFileHandle(`${o.name}.img`, { create: true })).createSyncAccessHandle(); files.push(h);
+			done.find((d) => d.name === o.name).kept = copyBut(o.h, h, o.size, unused((at, n) => { const b = new Uint8Array(n); o.h.read(b, { at }); return b; })); h.flush(); o.h.close(); await dir.removeEntry(`${o.name}.part`);
+		}
 		const meta = { v: 1, parts: done, source: { name: img.name, size: img.size, from: img.from }, read: f.pos, ms: Math.round(performance.now() - t0) }, w = await (await dir.getFileHandle("image.json", { create: true })).createSyncAccessHandle();
 		w.write(new TextEncoder().encode(JSON.stringify(meta))); w.flush(); w.close(); return meta;
 	} finally { for (const h of files) h.close(); await f.close(); }

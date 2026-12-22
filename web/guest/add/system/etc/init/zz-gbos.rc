@@ -11,7 +11,7 @@ service unkwatch /system/bin/sh /usr/lib/gbos/watch.sh
     oneshot
     disabled
 
-service gbos_postfs /system/bin/sh /usr/lib/gbos/postfs.sh
+service gbos_postfs /usr/lib/gbos/postfs
     seclabel u:r:shell:s0
     user root
     group root
@@ -58,7 +58,7 @@ on early-init
     start kwtty
 
 on post-fs-data
-    # an in-memory copy of one vendor file, bound over it: see postfs.sh; no image is written
+    # an in-memory copy of one vendor file, bound over it: see gbos-postfs.c; no image is written
     exec_start gbos_postfs
     setprop service.sf.prime_shader_cache 0
     start unkwatch

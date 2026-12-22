@@ -6,6 +6,7 @@ import { webPlatform } from "/sdk/js/web/platform.ts";
 import { preloadGl } from "/sdk/js/core/gl.ts";
 import { ownDisks, ownImage } from "/image.ts";
 import { load, save } from "/snap.ts";
+import { policyDisk, preparePolicy } from "/prepare.ts";
 const Q = new URLSearchParams(location.search), num = (k, d) => Number(Q.get(k) ?? d);
 const W = num("w", 1920), H = num("h", 1080), DPI = num("dpi", 160), t = () => performance.now();
 const canvas = document.getElementById("s"), st = document.getElementById("st"), logEl = document.getElementById("log"); canvas.width = W; canvas.height = H;
@@ -26,10 +27,19 @@ const cfg = await (await fetch("/config.json")).json();
 // The three official partitions: ?image=own reads them from the file the user chose (kept in this browser); else the local helper serves them.
 const web = (url) => ({ kind: "http", url: new URL(url, location.href).href, readOnly: true, prefetch: false, httpCache: false }), etag = async (u) => (await fetch(u, { method: "HEAD" })).headers.get("etag");
 const own = Q.get("image") === "own" ? await ownImage((k, v) => { state[k] = v; show(); }) : null; if (own) { facts.image = own; mark("image_ready"); }
-// Disk 5, if there is one: the image's system_b, its apps' precompiled code (?other=0: without it).
-const other = cfg.disks.length > 5 && Q.get("other") !== "0", last = cfg.disks.slice(4, other ? 6 : 5).map(web), disks = [web(cfg.disks[0]), ...(own ? ownDisks(own) : cfg.disks.slice(1, 4).map(web)), ...last];
+// The last disk, if there is one: the image's system_b, its apps' precompiled code (?other=0: without it).
+const code = Q.get("other") === "0" ? [] : own ? ownDisks(own, true) : cfg.disks.slice(5, 6).map(web), other = code.length > 0, disks = [web(cfg.disks[0]), ...(own ? ownDisks(own) : cfg.disks.slice(1, 4).map(web)), web(cfg.disks[4]), ...code];
 const kernelUrl = new URL(Q.get("kernel") ? `/kernel/${Q.get("kernel")}.wasm` : "/kernel.wasm", location.href), gl = new URL("/virgl/virgl.mjs", location.href);
-const cmdline = "console=hvc0 rdinit=/init printk.devkmsg=on kwinput.touch=1 kw.uts_release=6.6.117-unkernel gbos.disks=system:wdb,system_ext:wdc,product:wdd,vendor:wde/vendor,odm:wde/odm,vendor_dlkm:wde/vendor_dlkm,system_dlkm:wde/system_dlkm" + (other ? ",other:wdf " : " ") + (Q.get("add") ?? "") +
+const base = "console=hvc0 rdinit=/init printk.devkmsg=on kwinput.touch=1 kw.uts_release=6.6.117-unkernel gbos.disks=system:wdb,system_ext:wdc,product:wdd,vendor:wde/vendor,odm:wde/odm,vendor_dlkm:wde/vendor_dlkm,system_dlkm:wde/system_dlkm" + (other ? ",other:wdf " : " ");
+// The policy for this system over this vendor: made when the image is brought (or with ?prepare=1), used when it is there (?prep=0: init compiles it).
+const policyOf = JSON.stringify(await Promise.all(disks.slice(1, 5).map((d) => d.stamp ?? etag(d.url))));
+if (Q.get("prepare") === "1" || own?.fresh) {
+	state.stage = "preparing your image"; show();
+	await preparePolicy(() => createKernelOn(webPlatform(kernelUrl), { worker: true, cpus: 2, kernel: kernelUrl, memoryMiB: 1024, vsock: true, cmdline: `${base}gbos.prepare=1`, disks, onOutput: (b) => lines.push(...dec.decode(b).split("\n").filter(Boolean).map((l) => `[prepare] ${l.trimEnd()}`)), log: (m) => lines.push(`[prepare sdk] ${m}`) }), policyOf)
+		.then((r) => { facts.prepared = r; }, (e) => { facts.prepared = String(e?.message ?? e); lines.push(`[page] prepare: ${e?.stack ?? e}`); }); mark("prepared");
+}
+const policy = Q.get("prep") === "0" ? null : await policyDisk(policyOf); if (policy) disks.push(policy);
+const cmdline = base + (policy ? `gbos.prep=wd${"abcdefgh"[disks.length - 1]} ` : "") + (Q.get("add") ?? "") +
 	` -- androidboot.hardware=virtio androidboot.selinux=permissive androidboot.verifiedbootstate=orange androidboot.lcd_density=${DPI} androidboot.hwui_renderer=skiagl androidboot.nobootanim=1`;
 // A saved machine starts only on the very files and settings it was made with.
 const key = Q.get("snap") === "1" ? JSON.stringify([cmdline, num("cpus", 4), num("mem", 3072), W, H, DPI, await Promise.all([...[kernelUrl.href, gl.href, new URL("/virgl/virgl.wasm", location.href).href].map(etag), ...disks.map((d) => d.stamp ?? etag(d.url))])]) : null;

@@ -60,8 +60,8 @@ SUCH DAMAGE.
 
 3. gbos-boot.erofs (GPL-2.0-or-later)
 -------------------------------------
-- gbos-init (from wasmdroid's kw-init), gbos-bpfmap, start-up files and scripts: web/guest.
-- musl, linked into the two programs: see 4.
+- gbos-init (from wasmdroid's kw-init), gbos-bpfmap, gbos-pin, gbos-postfs, start-up files and scripts: web/guest.
+- musl, linked into these programs: see 4.
 
 4. The MIT parts
 ----------------

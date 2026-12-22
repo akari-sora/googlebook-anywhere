@@ -45,6 +45,8 @@ MUTATIONS = [
     ("piece-inside-super", "page/import-worker.ts", " || at + n > end", "", PAGE),
     ("piece-on-this-device", "page/import-worker.ts", "v.getUint32(x + 20, true) !== 0 || ", "", PAGE),
     ("hash-in-flight", "page/import-worker.ts", "		await Promise.all(busy); // a hash still being made is no hole\n", "", PAGE),
+    ("unknown-file-system-is-kept", "page/import-worker.ts", " || s.getUint32(80, true) & ~3) return out;", ") return out;", PAGE),
+    ("only-models-are-dropped", "page/import-worker.ts", 'if (e.name === "preloads") walk(e.nid);', "walk(e.nid);", PAGE),
     ("earlier-image-goes-first", "page/import-worker.ts", "try { await root.removeEntry(DIR, { recursive: true }); }", "try { }", PAGE),
 ]
 

@@ -3,6 +3,7 @@
 // page-bench.mjs: time a wasmdroid-style Android page in headless Chromium over raw CDP (no npm deps).
 //   node page-bench.mjs --chrome BIN --base http://127.0.0.1:8497 --mode fresh|restore --n 3 --out DIR
 //        [--session KEY=VALUE] [--sample MS] [--click "button text" --clicked MARK] (after the linger; for a page's own save)
+//        [--after MS] (a screenshot every MS after the home line; not for counted runs)
 //        [--keep-profile DIR] [--limit SECONDS] [--memcap MiB] [--label NAME] [--query extra] [--linger S]
 // Every run: browser start -> about:blank -> Page.navigate at t0. Marks are the page's own performance.now() marks
 // (window.android.marks, ms from navigation start); "wall" times are this script's clock from Page.navigate.
@@ -19,7 +20,7 @@ import { mkdirSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
 import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
 const g = (k, d) => A.get(k) ?? d, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const CHROME = g("chrome"), BASE = g("base", "http://127.0.0.1:8497"), MODE = g("mode", "fresh"), N = +g("n", 3), OUT = g("out", "."), LIMIT = +g("limit", 300) * 1000, CAP = +g("memcap", 8192), LABEL = g("label", MODE), LINGER = +g("linger", 20) * 1000;
+const CHROME = g("chrome"), BASE = g("base", "http://127.0.0.1:8497"), MODE = g("mode", "fresh"), N = +g("n", 3), OUT = g("out", "."), LIMIT = +g("limit", 300) * 1000, CAP = +g("memcap", 8192), LABEL = g("label", MODE), LINGER = +g("linger", 20) * 1000, AFTER = +g("after", 0); let nafter = 0;
 mkdirSync(OUT, { recursive: true });
 const num = (s) => { const m = /^([\d.]+)([BKMG])/.exec(s); return m ? +m[1] * { B: 1 / 1048576, K: 1 / 1024, M: 1, G: 1024 }[m[2]] : 0; };
 function tree(root) {
@@ -64,6 +65,7 @@ x.drawImage(src,0,0,54,96);const d=x.getImageData(0,0,54,96).data;let s='';for(l
 		for (const k of ["first_frame", "first_scanout", "touchable", "home_screen_line"]) if (marks[k] !== undefined && !shots.has(k)) { shots.add(k); await shot(k); }
 		const end = MODE === "fresh" ? marks.home_screen_line : marks.touchable;
 		if (end !== undefined && !done) done = performance.now();
+		if (done && AFTER && performance.now() - done > nafter * AFTER) await shot(`after-${String(nafter++ * AFTER / 1000).padStart(4, "0")}`);
 		if (done && performance.now() - done > LINGER) break;
 		await sleep(100);
 	}

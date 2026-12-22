@@ -28,7 +28,7 @@ lines (SPDX). Where a file cannot carry a line of its own, a `.license` file sta
 | `guest/gbos-init.c` | GPL-2.0-or-later | wasmdroid's `kw-init.c` | Aditya Salunkhe; changes ImL1s |
 | `guest/add/system/etc/init/zz-gbos.rc` | GPL-2.0-or-later | wasmdroid's `zz-kw-android.rc` | Aditya Salunkhe; changes ImL1s |
 | `guest/add/usr/lib/gbos/watch.sh` | GPL-2.0-or-later | wasmdroid | Aditya Salunkhe |
-| the other files of `guest/add/`, `guest/gbos-bpfmap.c` | GPL-2.0-or-later | ours | ImL1s |
+| the other files of `guest/add/`, `guest/gbos-bpfmap.c`, `guest/gbos-pin.c`, `guest/gbos-postfs.c` | GPL-2.0-or-later | ours | ImL1s |
 | `guest/inside-boot.sh`, `guest/mkboot.py` | GPL-3.0-or-later | ours | ImL1s |
 | `tools/vendor-chunks.txt` | MIT | the chunk map of wasmdroid's page, release v0.0.1 | Aditya Salunkhe |
 | `NOTICES.txt`, `LICENSES/` | none of ours: the notices and licence texts of others | unkernel, wasmdroid and the projects named there | in each |
@@ -44,7 +44,7 @@ None of these is in Git. [`inputs.tsv`](inputs.tsv) has the SHA-256 of each.
 | --- | --- | --- |
 | `android.wasm` | GPL-2.0-only as a whole: Linux 7.3.4, the emulated CPU, unkernel's guest tools, BusyBox 1.37.0 | `build.sh kernel` with `kernel/` |
 | `virgl.mjs`, `virgl.wasm` | GPL-2.0-or-later as a whole; virglrenderer and the parts of Emscripten are MIT | `build.sh renderer` with `page/unkernel-gl.patch` |
-| `gbos-boot.erofs` | GPL-2.0-or-later, with musl (MIT) in its two programs | `build.sh boot` with `guest/` |
+| `gbos-boot.erofs` | GPL-2.0-or-later, with musl (MIT) in its programs | `build.sh boot` with `guest/` |
 | unkernel's SDK | MIT | fetched from the fork at the commit in `run.sh`, then `page/unkernel-js.patch` |
 | the vendor partition | LineageOS's and its projects' own licences | fetched from wasmdroid's release v0.0.1 |
 | the recovery file | Google's terms | yours, from dl.google.com; this project never passes it on |

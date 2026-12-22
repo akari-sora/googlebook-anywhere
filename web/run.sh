@@ -150,7 +150,8 @@ Open this in Chrome, on this computer:
   http://127.0.0.1:$PORT/?image=own&cpus=$cpus&add=gbos.setup%3Dskip
 
 Choose the recovery file in the page: ${RECOVERY:-$(row recovery.zip 4)}
-The browser keeps the three partitions it needs (3.3 GB) for the next visits. Ctrl-C here ends the server.
+The browser keeps the parts it needs (3.4 GB) for the next visits; while it reads the file it needs 8 GB of free disk.
+Ctrl-C here ends the server.
 
 To come back to a running desktop: open the same address with &snap=1 at its end, and when the desktop is up run
   await android.save()
