@@ -22,9 +22,9 @@ get() {
 }
 
 pack() {
-	local out=$1 recipe=$2 commit=$3 t file what licence in sum from g
+	local out=$1 recipe=$2 commit=$3 t file what sum from g
 	t=$(mktemp -d "$W/pack.XXXXXX"); mkdir "$t/s"; cp "$recipe" "$t/s/recipe.tar"
-	while IFS=$'\t' read -r file what licence in sum from; do
+	while IFS=$'\t' read -r file what _ _ sum from; do
 		echo "== $what"
 		# shellcheck disable=SC2086 # a list of words
 		set -- $from
@@ -72,10 +72,10 @@ repo() {
 }
 
 unpack() {
-	local s file what licence in sum from
+	local s file from
 	mkdir -p "$W/source"; tar -xf "$1" -C "$W/source" --strip-components=1; s=$W/source
 	(cd "$s" && sha256sum -c --quiet SHA256SUMS)
-	while IFS=$'\t' read -r file what licence in sum from; do
+	while IFS=$'\t' read -r file _ _ _ _ from; do
 		# shellcheck disable=SC2086 # a list of words
 		set -- $from
 		case "$file" in
@@ -90,8 +90,8 @@ unpack() {
 }
 
 tools() {
-	local file what licence in sum from
-	while IFS=$'\t' read -r file what licence in sum from; do
+	local file sum from
+	while IFS=$'\t' read -r file _ _ _ sum from; do
 		# shellcheck disable=SC2086 # a list of words
 		case "$file" in "tool:$(uname -m):"*) get "$D/${file##*:}" "$sum" $from ;; esac
 	done < <(grep '^tool:' "$here/list.tsv")

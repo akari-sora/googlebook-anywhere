@@ -4,6 +4,7 @@
 # source-test.sh: web/source/source.sh without network and docker, on small made-up repositories: packing twice gives the
 # same bytes, unpacking gives back the very commits the build asks for, and wrong files are refused. Linux (GNU tar, xz).
 #   bash tests/web/source-test.sh        GBOS_WEB_DIR: another web/ to test (tests/web/mutate.py)
+# shellcheck disable=SC2034 # X and rc are used in the quoted checks
 set -u
 here=$(cd "$(dirname "$0")" && pwd); WEB=${GBOS_WEB_DIR:-$here/../../web}
 [ "$(uname -s)" = Linux ] || { echo "SKIP source-test: source.sh runs in a Linux container (GNU tar)"; exit 0; }
