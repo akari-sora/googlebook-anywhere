@@ -111,6 +111,8 @@ Google's image cannot be redistributed, so everyone has to build it once from th
 | **Windows** (WSL2, recommended) | Follow the Linux steps inside Ubuntu on WSL (missing packages and the commands to install them are printed on screen). Without KVM, add `--no-selftest` (the image will not go through the QEMU self-test). To use Docker Desktop, also run `install/docker-install.sh` inside WSL (turn on Docker Desktop's WSL integration); this script needs bash, so do not run it in PowerShell or cmd |
 | **macOS** (Docker Desktop) | `install/docker-install.sh --work ~/gbos-work` (Docker's disk limit must be 80 GB or more; Apple silicon uses x86 emulation, which is slower) |
 
+`install/install.sh --check-host` tells you whether this computer has everything the build needs, and names the missing packages. It downloads nothing. A normal run makes the same check first. The container already holds all packages.
+
 Paths given to `docker-install.sh` (the repo, `--work`, `--zip`, and so on) must not contain `:`. When a Linux host has KVM, the container gets the `/dev/kvm` group and still runs the QEMU self-test.
 
 <details>
@@ -323,7 +325,7 @@ tests/install/install-sh-test.sh  # install.sh argument and reuse safeguards
 tests/install/kano-check-test.sh  # the check before switching firmware, against fake machine data
 tests/stick/selftest.py <空目錄>   # checking logic of the installer stick's installer (no QEMU, root or disk needed)
 tests/update/selftest.py <空目錄>  # updates that keep data (gbos-update.py), small synthetic disk (no QEMU, root or disk needed)
-tests/update/mutate.py            # removes each of the 25 protections listed in gbos-update.py, one at a time; selftest must fail a check every time
+tests/update/mutate.py            # removes each listed protection and each disk flush of gbos-update.py, one at a time; selftest must fail a check every time
 tests/probe/probe-test.py        # install/gbos-probe.sh (read-only hardware probe for new models) against fake /sys, /proc
 tests/report/report-test.sh       # install/gbos-report.sh: clearing, allowlist refusals, fake captures (no real hardware)
 tests/harness/run.sh              # harness safeguards (fake ssh/serial port, does not touch real hardware) and mutation checks

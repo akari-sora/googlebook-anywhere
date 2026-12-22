@@ -15,7 +15,7 @@ Real time, in a browser tab: a later visit, which starts from the saved desktop;
 | PC | Browser | Tablet |
 |---|---|---|
 | ![Welcome screen in Chinese on an Acer Chromebook Spin 714](showcase/module-pc.webp) | ![Desktop in a browser tab with two open windows, Settings and Files](showcase/module-browser.webp) | ![Chrome showing a web page, on an Android tablet](showcase/module-tablet.webp) |
-| **Released, v0.3.5** | **New** | **In development** |
+| **Released, v0.3.6** | **New** | **In development** |
 
 - **PC**: boots an x86-64 computer into Googlebook OS, from a USB stick or from the internal disk. Tested by us on one Acer Chromebook Spin 714 (KANO), an engineering sample. [Quick start](#pc) · [Manual](docs/PC.en.md)
 - **Browser**: boots the arm64 edition inside one browser tab, from the image file you choose. Tested by us with Chrome 159 on Macs with Apple silicon. [Quick start](#browser) · [More](web/README.md)
@@ -25,7 +25,7 @@ Real time, in a browser tab: a later visit, which starts from the saved desktop;
 
 ### PC
 
-You need a Linux x86-64 computer (or Windows with WSL2, or macOS with Docker), 80 GB of free disk space and a USB stick. The download is 7.7 GB; the build takes 10 to 30 minutes.
+You need a Linux x86-64 computer (or Windows with WSL2, or macOS with Docker), 80 GB of free disk space and a USB stick. The download is 7.7 GB; the build takes 10 to 30 minutes. `install/install.sh --check-host` tells you whether this computer has everything the build needs, and names the missing packages. It downloads nothing.
 
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git

@@ -15,7 +15,7 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 | PC | ブラウザー | タブレット |
 |---|---|---|
 | ![Acer Chromebook Spin 714 実機のようこそ画面（中国語表示）](showcase/module-pc.webp) | ![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](showcase/module-browser.webp) | ![Android タブレットの Chrome で開いたウェブページ](showcase/module-tablet.webp) |
-| **公開済み、v0.3.5** | **新規追加** | **開発中** |
+| **公開済み、v0.3.6** | **新規追加** | **開発中** |
 
 - **PC**：USB メモリーまたは内蔵ディスクから、x86-64 の PC で Googlebook OS を起動します。Acer Chromebook Spin 714（KANO）の試作機 1 台で確認済み。[クイックスタート](#pc) · [マニュアル（英語）](docs/PC.en.md)
 - **ブラウザー**：自分で選んだイメージファイルから、arm64 版をブラウザーのタブ一つで起動します。Apple シリコンの Mac と Chrome 159 で確認済み。[クイックスタート](#ブラウザー) · [詳しい説明](web/README.ja.md)
@@ -25,7 +25,7 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 ### PC
 
-Linux の x86-64 PC（または WSL2 を入れた Windows、Docker を入れた macOS）、80 GB の空きディスク、USB メモリーが必要です。ダウンロードは 7.7 GB、作成には 10〜30 分かかります。
+Linux の x86-64 PC（または WSL2 を入れた Windows、Docker を入れた macOS）、80 GB の空きディスク、USB メモリーが必要です。ダウンロードは 7.7 GB、作成には 10〜30 分かかります。 `install/install.sh --check-host` を実行すると、作成に必要なものがこの PC にそろっているかを確認し、足りないパッケージを表示します。ダウンロードは行いません。
 
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git

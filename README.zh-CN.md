@@ -15,7 +15,7 @@
 | 电脑 | 浏览器 | 平板 |
 |---|---|---|
 | ![Acer Chromebook Spin 714 真机的欢迎界面（繁体中文）](showcase/module-pc.webp) | ![浏览器标签页里的桌面，开着“设置”和“文件”两个窗口](showcase/module-browser.webp) | ![在 Android 平板上用 Chrome 打开网页](showcase/module-tablet.webp) |
-| **已发布，v0.3.5** | **新增** | **开发中** |
+| **已发布，v0.3.6** | **新增** | **开发中** |
 
 - **电脑**：用 U 盘或内置硬盘，让 x86-64 电脑启动进入 Googlebook OS。我们在一台 Acer Chromebook Spin 714（KANO）工程样机上实测过。[快速开始](#电脑) · [完整手册（繁体中文）](docs/PC.md)
 - **浏览器**：用你选择的镜像文件，在一个浏览器标签页里启动 arm64 版。我们用 Chrome 159 在 Apple 芯片的 Mac 上实测过。[快速开始](#浏览器) · [详细说明](web/README.zh-CN.md)
@@ -25,7 +25,7 @@
 
 ### 电脑
 
-需要一台 Linux x86-64 电脑（或 Windows 加 WSL2、macOS 加 Docker）、80 GB 可用磁盘空间和一个 U 盘。需要下载 7.7 GB，构建大约 10 到 30 分钟。
+需要一台 Linux x86-64 电脑（或 Windows 加 WSL2、macOS 加 Docker）、80 GB 可用磁盘空间和一个 U 盘。需要下载 7.7 GB，构建大约 10 到 30 分钟。`install/install.sh --check-host` 会检查这台电脑是否具备构建所需的一切，并列出缺少的软件包，不会下载任何东西。
 
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
