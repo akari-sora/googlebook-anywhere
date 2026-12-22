@@ -14,7 +14,7 @@
 | 發行說明內容 | 重播 tag job 的 description 組合方式，確認目前版本全文原樣保留，再附上同 tag 的完整歷史連結；沒有混入舊版內容 |
 | 獨立審查 | 原候選的 20 個變更檔案與上述測試證據經另一名 reviewer 審查，沒有待修項目；外部 reviewer 的額度／服務限制另有記錄，未算成通過 |
 
-公開主線修正保留原本的限制：USB 擴大 `/data` 僅有磁碟映像檔與 loop 裝置測試，尚無真實隨身碟或擴大後開機證據；`--no-grow` 保留原映像大小，`--keep-data` 不改分割表。既有測試紀錄見 [tests/install/RESULT.md](../tests/install/RESULT.md)，操作說明見 [README](../README.md)。
+公開主線修正保留原本的限制：USB 擴大 `/data` 僅有磁碟映像檔與 loop 裝置測試，尚無真實隨身碟或擴大後開機證據；`--no-grow` 保留原映像大小，`--keep-data` 不改分割表。既有測試紀錄見 [tests/install/RESULT.md](../tests/install/RESULT.md)，操作說明見 [PC 手冊](PC.md)。
 
 同步後的本機檢查：安裝 stub 測試 104 passed／0 failed／0 skipped，GPT 暫存檔測試全部通過；Mac 缺少 `sgdisk`，其比較檢查跳過，Linux 裝置檢查交由遠端驗證。獨立審查另修正 `--keep-data` 預檢誤用 grow 計畫，加入預設 grow、`--no-grow` 與 `--keep-data` 的 CLI 計畫斷言；保留明確拒絕 `--no-grow --keep-data` 的規則。
 

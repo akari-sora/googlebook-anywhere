@@ -23,7 +23,7 @@ install/gbos-report.sh --out gbos-report
 install/gbos-report.sh --adb --probe gbos-probe --out gbos-report
 ```
 
-The report has no model name and no BIOS version, so type those two yourself. Do **not** paste serial numbers, MAC addresses, account names, SSIDs or IP addresses into an issue; read a raw log yourself before you paste it. What the report contains is described in the [README](../README.md#report-your-machine).
+The report has no model name and no BIOS version, so type those two yourself. Do **not** paste serial numbers, MAC addresses, account names, SSIDs or IP addresses into an issue; read a raw log yourself before you paste it. What the report contains is described in the [PC manual](PC.en.md#report-your-machine).
 
 ## How to write down a result
 
@@ -54,7 +54,7 @@ python3 -I tests/stick/run_make_maint_test.py
 python3 -I tests/stick/docs-links-test.py
 ```
 
-The tests need bash, python3 (with PyYAML), busybox, mtools, zstd, lz4, lzop, erofs-utils, shellcheck, gdisk and openssl. For the full list and what each test covers, see ["Tests" in the README](../README.md#developers). `tests/harness/run.sh` refuses to run as root. The CI containers have no loop devices, so the fake-disk cases of `tests/install/run.sh` only really run on a Linux development machine.
+The tests need bash, python3 (with PyYAML), busybox, mtools, zstd, lz4, lzop, erofs-utils, shellcheck, gdisk and openssl. For the full list and what each test covers, see ["Tests" in the PC manual](PC.en.md#developers). `tests/harness/run.sh` refuses to run as root. The CI containers have no loop devices, so the fake-disk cases of `tests/install/run.sh` only really run on a Linux development machine.
 
 ### Changes to code that writes disks
 
@@ -70,16 +70,16 @@ From the Android side, nothing may write to the AP SPI flash, the EC, Cr50, touc
 
 ### Changes to documentation
 
-- `README.md` (English) and `README.zh-TW.md` (Chinese) are changed together and must say the same thing.
+- The front page (`README*.md`) and the browser module's page (`web/README*.md`) exist in English, Traditional Chinese, Simplified Chinese and Japanese. Change all four together; the English one is the reference. `tests/stick/docs-links-test.py` fails when one is missing or when headings, commands, pictures, tables or links differ.
 - Some documents under `docs/` come as a pair, `X.md` (Chinese) and `X.en.md` (English); change both. The Chinese one is the reference. `tests/stick/docs-links-test.py` checks that the heading levels and code blocks of a pair match, and that every relative link and heading anchor resolves.
 - Some sentences are pinned by tests (`tests/stick/docs-story-test.py` and others). When a test says a sentence is missing, that sentence usually has to stay; change the test only when the behaviour really changed.
-- The notes of the current release are in `docs/RELEASE-NOTES.md`, and their format is strict; see "Maintainers: release rules" in the README.
+- The notes of the current release are in `docs/RELEASE-NOTES.md`, and their format is strict; see "Maintainers: release rules" in the [PC manual](PC.en.md#developers).
 
 ## What must not go into the repo
 
 - Any Google file: the recovery image, anything extracted from it, or a built image. The scripts download and check it on the user's own computer.
 - Personal data: serial numbers, MAC addresses, account names, host names, home directory paths.
-- Binary files. The only exception is PNG screenshots under `docs/images/`, and they must pass `tools/release/png-ok.py` (no text or EXIF chunks).
+- Binary files, with two exceptions: PNG screenshots under `docs/images/`, which must pass `tools/release/png-ok.py` (no text or EXIF chunks), and the pictures and clips of the front pages under `showcase/`. Those show real runs only, name their conditions in the caption, carry no metadata, and show no account, host name, address or private file.
 
 ## License
 

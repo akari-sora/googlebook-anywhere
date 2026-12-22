@@ -21,7 +21,7 @@ install/gbos-report.sh --out gbos-report
 install/gbos-report.sh --adb --probe gbos-probe --out gbos-report
 ```
 
-報告裡沒有機型名稱和 BIOS 版本，這兩樣請自己打。**不要**把序號、MAC、帳號、SSID 或 IP 貼進 issue；原始 log 要貼之前先自己看過一遍。報告的完整內容見 [README](../README.zh-TW.md#回報你的機器)。
+報告裡沒有機型名稱和 BIOS 版本，這兩樣請自己打。**不要**把序號、MAC、帳號、SSID 或 IP 貼進 issue；原始 log 要貼之前先自己看過一遍。報告的完整內容見 [PC 手冊](PC.md#回報你的機器)。
 
 ## 結果要怎麼寫
 
@@ -52,7 +52,7 @@ python3 -I tests/stick/run_make_maint_test.py
 python3 -I tests/stick/docs-links-test.py
 ```
 
-測試需要 bash、python3（含 PyYAML）、busybox、mtools、zstd、lz4、lzop、erofs-utils、shellcheck、gdisk 和 openssl。完整清單和每一項測什麼，見 [README 的「測試」](../README.zh-TW.md#開發者)。`tests/harness/run.sh` 不能用 root 跑。CI 的容器沒有 loop 裝置，`tests/install/run.sh` 裡用假磁碟的案例要在 Linux 開發機上跑才會真的執行。
+測試需要 bash、python3（含 PyYAML）、busybox、mtools、zstd、lz4、lzop、erofs-utils、shellcheck、gdisk 和 openssl。完整清單和每一項測什麼，見 [PC 手冊的「測試」](PC.md#開發者)。`tests/harness/run.sh` 不能用 root 跑。CI 的容器沒有 loop 裝置，`tests/install/run.sh` 裡用假磁碟的案例要在 Linux 開發機上跑才會真的執行。
 
 ### 改到會寫磁碟的程式
 
@@ -68,16 +68,16 @@ python3 -I tests/stick/docs-links-test.py
 
 ### 改文件
 
-- `README.md`（英文）和 `README.zh-TW.md`（中文）要一起改，內容要對得上。
+- 首頁（`README*.md`）和瀏覽器模組的說明（`web/README*.md`）有英文、繁體中文、簡體中文和日文四種語言，要一起改，以英文那份為準。少了一份，或標題、指令、圖片、表格、連結對不上，`tests/stick/docs-links-test.py` 就會失敗。
 - `docs/` 底下有 `X.md`（中文）和 `X.en.md`（英文）成對的文件，兩份一起改。中文那份是依據。`tests/stick/docs-links-test.py` 會檢查兩份的標題層級和程式碼區塊對得上，也會檢查所有相對連結和標題錨點。
 - 有些句子被測試釘住了（`tests/stick/docs-story-test.py` 等）。測試說少了哪一句，通常是那一句要留著；只有在行為真的變了的時候才去改測試。
-- 目前這一版的說明在 `docs/RELEASE-NOTES.md`，格式有嚴格規定，見 README 的「維護者：發布規則」。
+- 目前這一版的說明在 `docs/RELEASE-NOTES.md`，格式有嚴格規定，見 [PC 手冊](PC.md#開發者)的「維護者：發布規則」。
 
 ## 不要放進 repo 的東西
 
 - Google 的任何檔案：recovery 映像、從映像解出來的東西、建好的映像。腳本會在使用者自己的電腦上下載並核對。
 - 個人資料：序號、MAC、帳號、主機名稱、家目錄路徑。
-- 二進位檔。唯一的例外是 `docs/images/` 底下的 PNG 截圖，而且要通過 `tools/release/png-ok.py`（不能帶文字或 EXIF 區塊）。
+- 二進位檔，但有兩個例外：`docs/images/` 底下的 PNG 截圖，要通過 `tools/release/png-ok.py`（不能帶文字或 EXIF 區塊）；以及 `showcase/` 底下首頁用的圖片和影片，只能是真實執行的畫面，圖說要寫明條件，不能帶中繼資料，也不能出現帳號、主機名稱、位址或私人檔案。
 
 ## 授權
 

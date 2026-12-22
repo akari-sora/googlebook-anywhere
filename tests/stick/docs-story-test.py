@@ -12,6 +12,9 @@ REPO = Path(__file__).resolve().parents[2]
 STICK = REPO / "install/stick/README.md"
 ROOT_README = REPO / "README.md"
 ZH_README = REPO / "README.zh-TW.md"
+# The PC manual, which was the root README until it became a front page. The sentences pinned below live there.
+EN_MANUAL = REPO / "docs/PC.en.md"
+ZH_MANUAL = REPO / "docs/PC.md"
 LEGACY_EN_README = REPO / "README.en.md"
 INITCALLS = REPO / "install/stick/builtin-initcalls.txt"
 RESULT = REPO / "tests/stick/RESULT.md"
@@ -61,12 +64,14 @@ def read(path):
 
 def main():
     stick = read(STICK)
-    en = read(ROOT_README)
-    zh = read(ZH_README)
+    front_en = read(ROOT_README)
+    front_zh = read(ZH_README)
+    en = read(EN_MANUAL)
+    zh = read(ZH_MANUAL)
     legacy_en = read(LEGACY_EN_README)
-    if CANNOT in stick or CANNOT in zh or CANNOT in read(INSTALL_INTERNAL) or CANNOT in read(RELEASE):
+    if CANNOT in stick or CANNOT in zh or CANNOT in front_zh or CANNOT in read(INSTALL_INTERNAL) or CANNOT in read(RELEASE):
         fail("the stick readme says the repo commands cannot build the stick")
-    for name, text in (("install/stick/README.md", stick), ("README.zh-TW.md", zh)):
+    for name, text in (("install/stick/README.md", stick), ("docs/PC.md", zh)):
         for piece in SEQUENCE:
             if piece not in text:
                 fail(f"{name} is missing the user sequence: {piece}")
@@ -86,7 +91,7 @@ def main():
                 fail(f"{name} menu text drifted: {title}")
     for piece in EN_SEQUENCE:
         if piece not in en:
-            fail(f"README.md is missing the user sequence: {piece}")
+            fail(f"docs/PC.en.md is missing the user sequence: {piece}")
     for phrase in (
         "This step must be done on Linux x86_64",
         "`unshare -U -r -m -p --fork`",
@@ -98,10 +103,10 @@ def main():
         "28000000000",
     ):
         if phrase not in en:
-            fail(f"README.md lost the installer-stick statement {phrase!r}")
+            fail(f"docs/PC.en.md lost the installer-stick statement {phrase!r}")
     for title in MENU[:-1]:
         if title not in en:
-            fail(f"README.md menu text drifted: {title}")
+            fail(f"docs/PC.en.md menu text drifted: {title}")
     if "沒有 `maintenance.conf`" not in stick:
         fail("stick readme lost the maintenance.conf refusal")
     if "下面這一段可以照做。" not in stick:
@@ -153,7 +158,7 @@ def main():
     for phrase in ("BSD-3-Clause", "GBOS_MINIGBM", "tools/minigbm/NOTICES.txt"):
         if phrase not in zh or phrase not in en:
             fail(f"README parity lost {phrase}")
-    for rname, rtext in (("README.zh-TW.md", zh), ("README.md", en)):
+    for rname, rtext in (("docs/PC.md", zh), ("docs/PC.en.md", en)):
         row = next((ln for ln in rtext.splitlines() if ln.startswith("| `tools/minigbm/` |")), None)
         if row is None or not all(
             tok in row
@@ -165,7 +170,7 @@ def main():
             )
         ):
             fail(f"README parity lost tools/minigbm/ layout row in {rname}")
-        package_name = "googlebook-anywhere-<version>.tar.gz" if rname == "README.md" else "googlebook-anywhere-<版本>.tar.gz"
+        package_name = "googlebook-anywhere-<version>.tar.gz" if rname == "docs/PC.en.md" else "googlebook-anywhere-<版本>.tar.gz"
         pkg = next((p for p in rtext.split("\n\n") if package_name in p), None)
         if pkg is None or not all(
             tok in pkg
@@ -179,43 +184,45 @@ def main():
             )
         ):
             fail(f"README parity lost tools/minigbm/NOTICES.txt in {rname} release-package list")
-    if "[繁體中文](README.zh-TW.md)" not in en:
-        fail("README.md does not link to the Traditional Chinese manual")
-    if "[English](README.md)" not in zh:
-        fail("README.zh-TW.md does not link to the English manual")
+    if "[繁體中文](README.zh-TW.md)" not in front_en:
+        fail("README.md does not link to the Traditional Chinese front page")
+    if "[English](README.md)" not in front_zh:
+        fail("README.zh-TW.md does not link to the English front page")
+    if "](docs/PC.en.md)" not in front_en or "](docs/PC.md)" not in front_zh:
+        fail("a front page does not link to the PC manual")
     if "[README.md](README.md)" not in legacy_en or "[繁體中文](README.zh-TW.md)" not in legacy_en:
-        fail("README.en.md does not preserve the old English path with links to both manuals")
+        fail("README.en.md does not preserve the old English path with links to both front pages")
     if "## Installation" in legacy_en or "## 安裝步驟" in legacy_en:
-        fail("README.en.md became a third divergent manual")
+        fail("README.en.md became a divergent front page")
     if (REPO / "docs/RELEASE-PROCESS.md").exists():
-        fail("docs/RELEASE-PROCESS.md must be folded into README.md and README.zh-TW.md")
+        fail("docs/RELEASE-PROCESS.md must be folded into docs/PC.md and docs/PC.en.md")
     if "把整個 `docs/RELEASE-NOTES.md` 原樣當成發行說明發布（不切段）" not in zh or "指向同一個 tag 的 `docs/RELEASE-HISTORY.md` 完整版本紀錄絕對連結" not in zh:
-        fail("README.zh-TW.md release rules lost the folded RELEASE-PROCESS sentence")
+        fail("docs/PC.md release rules lost the folded RELEASE-PROCESS sentence")
     if (
         "publishes the whole `docs/RELEASE-NOTES.md` verbatim as the release description (nothing is cut)" not in en
         or "an absolute link to the full release history `docs/RELEASE-HISTORY.md` at the same tag" not in en
     ):
-        fail("README.md release rules lost the folded RELEASE-PROCESS sentence")
+        fail("docs/PC.en.md release rules lost the folded RELEASE-PROCESS sentence")
     if "這個檔案只放目前這一版" not in zh or "把上一版的整段原樣移到該檔標題下方的最前面" not in zh:
-        fail("README.zh-TW.md lost the rule that docs/RELEASE-NOTES.md holds only the current version and the previous section moves to the top of docs/RELEASE-HISTORY.md")
+        fail("docs/PC.md lost the rule that docs/RELEASE-NOTES.md holds only the current version and the previous section moves to the top of docs/RELEASE-HISTORY.md")
     if "The file holds only the current version" not in en or "move the previous current section unchanged to the top of that file" not in en:
-        fail("README.md lost the rule that docs/RELEASE-NOTES.md holds only the current version and the previous section moves to the top of docs/RELEASE-HISTORY.md")
-    for rname, rtext in (("README.zh-TW.md", zh), ("README.md", en)):
-        if "| [docs/RELEASE-HISTORY.md](docs/RELEASE-HISTORY.md)" not in rtext:
+        fail("docs/PC.en.md lost the rule that docs/RELEASE-NOTES.md holds only the current version and the previous section moves to the top of docs/RELEASE-HISTORY.md")
+    for rname, rtext in (("docs/PC.md", zh), ("docs/PC.en.md", en)):
+        if "| [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md)" not in rtext:
             fail(f"{rname} lost the table entry for docs/RELEASE-HISTORY.md")
     if not read(REPO / "docs/RELEASE-HISTORY.md").startswith("# Googlebook Anywhere release history\n"):
         fail("docs/RELEASE-HISTORY.md must start with its title line")
     history_path = REPO / "docs/RELEASE-HISTORY.md"
     if "只刪掉該段第 3 行的 `<!-- release-status: ... -->` 狀態註解" not in zh:
-        fail("README.zh-TW.md lost the rule that a moved section drops its status line")
+        fail("docs/PC.md lost the rule that a moved section drops its status line")
     if "dropping only that section's line 3, the `<!-- release-status: ... -->` status comment" not in en:
-        fail("README.md lost the rule that a moved section drops its status line")
+        fail("docs/PC.en.md lost the rule that a moved section drops its status line")
     if "the `<!-- release-status: ... -->` comment, which is dropped" not in read(REPO / "tools/release/README.md"):
         fail("tools/release/README.md lost the rule that a moved section drops its status line")
     if "發行說明必須是中英雙語" not in zh or "先寫 `## 中文`" not in zh or "再寫 `## English`" not in zh:
-        fail("README.zh-TW.md lost the rule that release notes are bilingual (zh-TW then English)")
+        fail("docs/PC.md lost the rule that release notes are bilingual (zh-TW then English)")
     if "the notes must be bilingual" not in en or "a `## 中文` section first" not in en or "then a `## English` section" not in en:
-        fail("README.md lost the rule that release notes are bilingual (zh-TW then English)")
+        fail("docs/PC.en.md lost the rule that release notes are bilingual (zh-TW then English)")
     if "the body must be bilingual" not in read(REPO / "tools/release/README.md") or "a `## 中文` section first" not in read(REPO / "tools/release/README.md"):
         fail("tools/release/README.md lost the rule that release notes are bilingual (zh-TW then English)")
     notes = read(RELEASE)
@@ -235,9 +242,9 @@ def main():
     # L5 (round 4): the layout after the move, the final-newline rule, the lint's best-effort
     # status and the structural guarantee are documented in all three files.
     for rname, rtext, phrases in (
-        ("README.zh-TW.md", zh, ("第 1 行標題、第 2 行空行、接著搬進來的整段", "以恰好一個換行結尾", "盡力而為的撰寫輔助，不是 Markdown 解析器", "真正的保證是結構上的",
+        ("docs/PC.md", zh, ("第 1 行標題、第 2 行空行、接著搬進來的整段", "以恰好一個換行結尾", "盡力而為的撰寫輔助，不是 Markdown 解析器", "真正的保證是結構上的",
                              ZH_LINT_RULE, '已知漏洞：縮排、放在 `>` 引用或清單裡、setext、粗體／連結／程式碼標記或表格形式的舊版標題都會通過，`#` 後沒空白、沒有版號、7 個以上 `#`、小寫名稱或名稱裡其他空白也會通過')),
-        ("README.md", en, ("line 1 the title, line 2 empty, the moved section", "end with exactly one newline", "best-effort authoring aid, not a Markdown parser", "The guarantee is structural",
+        ("docs/PC.en.md", en, ("line 1 the title, line 2 empty, the moved section", "end with exactly one newline", "best-effort authoring aid, not a Markdown parser", "The guarantee is structural",
                               EN_LINT_RULE, EN_LINT_GAP)),
         ("tools/release/README.md", read(REPO / "tools/release/README.md"), ("line 1 the title, line 2 empty, the moved section", "end with exactly one newline", "best-effort authoring aid, not a Markdown parser", "The guarantee is structural",
                                                                          EN_LINT_RULE, EN_LINT_GAP)),
@@ -246,10 +253,11 @@ def main():
             if phrase not in rtext:
                 fail(f"{rname} lost the release-notes rule {phrase!r}")
     # N6: the download line names the current notes and the history file, no fixed version.
-    for rname, rtext in (("README.zh-TW.md", zh), ("README.md", en)):
-        line = next((l for l in rtext.splitlines() if "/-/releases)" in l and "docs/RELEASE-NOTES.md" in l), None)
-        if line is None or "(docs/RELEASE-HISTORY.md)" not in line or re.search(r"\bv[0-9]+\.[0-9]+", line):
-            fail(f"{rname} release line must link docs/RELEASE-NOTES.md and docs/RELEASE-HISTORY.md without a fixed version: {line}")
+    for rname, rtext in (("README.zh-TW.md", front_zh), ("README.md", front_en), ("docs/PC.md", zh), ("docs/PC.en.md", en)):
+        where = "docs/" if rname.startswith("README") else ""
+        line = next((l for l in rtext.splitlines() if "/-/releases)" in l and f"({where}RELEASE-NOTES.md)" in l), None)
+        if line is None or f"({where}RELEASE-HISTORY.md)" not in line or re.search(r"\bv[0-9]+\.[0-9]+", line):
+            fail(f"{rname} release line must link RELEASE-NOTES.md and RELEASE-HISTORY.md in docs/ without a fixed version: {line}")
     # The report-only sentence may sit in the current notes or, after a release, in the history.
     if "都只記錄不攔截（report-only），所以 `PASS` 不代表這些韌體釘選已被這個檢查核對" not in read(RELEASE) + read(history_path):
         fail("docs/RELEASE-NOTES.md and docs/RELEASE-HISTORY.md lost the phrase saying firmware-declaring drivers are report-only, so a PASS does not attest the firmware pins")
@@ -266,8 +274,8 @@ def main():
                 "GBOS_DEV_KERNEL_DIR and GBOS_MINIGBM"
             )
     for path in (
-        REPO / "README.md",
-        REPO / "README.zh-TW.md",
+        EN_MANUAL,
+        ZH_MANUAL,
         REPO / "docs/COMPATIBILITY.md",
         REPO / "docs/COMPATIBILITY.en.md",
         REPO / "docs/TROUBLESHOOTING.md",
@@ -278,7 +286,7 @@ def main():
         lines = text.splitlines()
         if neg_amdgpu.search(text):
             fail(f"{path.relative_to(REPO)} still says minigbm has no amdgpu backend")
-        if path.parent == REPO / "docs":
+        if path.parent == REPO / "docs" and path not in (EN_MANUAL, ZH_MANUAL):
             has_gralloc = any("backend_amdgpu" in ln and "sha256" in ln and "[gralloc]" in ln for ln in lines)
         elif path.name == "profile.toml":
             has_gralloc = (

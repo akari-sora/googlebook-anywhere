@@ -1,0 +1,127 @@
+# ![Googlebook Anywhere](showcase/hero.svg)
+
+让 Google 官方的 **Googlebook OS**（Android 17 桌面版）在原本不支持的设备上运行：电脑、浏览器标签页，以及仍在开发中的 Android 平板。
+
+[English](README.md) · [繁體中文](README.zh-TW.md) · **简体中文** · [日本語](README.ja.md)
+
+![浏览器标签页里的 Googlebook OS，实际速度：打开页面半秒后，之前保存的桌面就出现，接着打开“设置”和“文件”](showcase/browser-return.webp)
+
+浏览器标签页，实际速度：恢复之前保存的桌面，再打开“设置”和“文件”。[完整视频（1080p）](showcase/browser-return.mp4)
+
+> 这不是 Google 的官方项目。仓库里没有任何 Google 的文件：官方镜像由你自己从 Google 下载，或由脚本在你的电脑上下载，构建和存放也都在你这边。
+
+## 三种运行方式
+
+| 电脑 | 浏览器 | 平板 |
+|---|---|---|
+| ![Acer Chromebook Spin 714 真机的欢迎界面](showcase/module-pc.webp) | ![浏览器标签页里的桌面](showcase/module-browser.webp) | ![Android 平板上的“文件”窗口](showcase/module-tablet.webp) |
+| **已发布，v0.3.5** | **全新** | **开发中，暂无下载** |
+| 让 x86-64 电脑从 U 盘或内置硬盘启动。 | 用你选择的镜像文件，在一个浏览器标签页里启动 arm64 版。 | 以 App 的形式运行 arm64 版，与平板原有的 Android 并存。不需要 root，也不需要解锁 bootloader。 |
+| 我们在一台 Acer Chromebook Spin 714（KANO）工程样机上实测过。 | 我们在 Apple 芯片的 Mac 上用 Chromium 实测过。 | 我们在一台 Galaxy Tab S9 上实测过。 |
+| [快速开始](#电脑) · [完整手册（繁体中文）](docs/PC.md) | [快速开始](#浏览器) · [详细说明](web/README.zh-CN.md) | [当前进展](#平板) |
+
+## 快速开始
+
+### 电脑
+
+需要一台 Linux x86-64 电脑（或 Windows 加 WSL2、macOS 加 Docker）、80 GB 可用磁盘空间和一个 U 盘。需要下载 7.7 GB，构建大约 10 到 30 分钟。
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+install/install.sh --work ~/gbos-work
+sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/by-id/usb-<你的U盘>
+```
+
+最后一行会清空 U 盘。Spin 714 需要先刷入 [UEFI 固件](docs/FIRMWARE.md)，这一步有可能让机器变砖。其他电脑请先阅读[其他 x86-64 电脑](docs/PC.md#其他-x86-64-電腦實驗性v02)：对应的机型配置还处于实验阶段。
+
+| 真机（KANO）欢迎界面 | 真机（KANO）设置向导 | QEMU，`generic-x86` 配置 |
+|---|---|---|
+| ![KANO 真机的欢迎界面](docs/images/kano-welcome.png) | ![KANO 真机的设置向导](docs/images/kano-setup.png) | ![QEMU 中 generic-x86 镜像的欢迎界面](docs/images/generic-x86-qemu.png) |
+
+- 下载与版本说明：[GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases)（当前版本：[版本说明](docs/RELEASE-NOTES.md)，以前的版本：[版本记录](docs/RELEASE-HISTORY.md)）
+- 完整手册在 [docs/PC.md](docs/PC.md)（繁体中文）：[概览](docs/PC.md#一眼看懂) · [截图](docs/PC.md#畫面) · [真机现状](docs/PC.md#現況kano-實機) · [安装步骤](docs/PC.md#安裝步驟) · [其他 x86-64 电脑](docs/PC.md#其他-x86-64-電腦實驗性v02) · [反馈你的机器](docs/PC.md#回報你的機器) · [全部文档](docs/PC.md#文件) · [开发者](docs/PC.md#開發者)
+
+### 浏览器
+
+需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 或更新版本，以及 Docker。我们自己的三个组件还没有随任何版本发布，所以要用 Docker 从源代码构建。构建约需 15 GB 磁盘空间，下载约需 9 GB，其中 Google 的文件就有 7.7 GB。
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+web/run.sh --build --download-recovery
+```
+
+在同一台电脑的 Chrome 中打开它输出的网址，再在页面上选择 recovery 文件。如何把运行中的桌面留到下次、全部选项以及目前的限制，见 [web/README.zh-CN.md](web/README.zh-CN.md)。
+
+### 平板
+
+目前没有可以下载的内容。我们的 App 把官方 arm64 镜像里的程序作为普通进程启动，并把画面显示在自己的窗口里；平板原有的 Android 一直在底层运行。
+
+![在平板上用 Chrome 打开网页，修改前后并排，4 倍速播放：41.5 秒与 8.6 秒](showcase/tablet-chrome.webp)
+
+开发中，暂无下载。等到 Chrome 显示出网页：修改前 41.5 秒，修改后 8.6 秒（快 4.8 倍）。各取 3 次的中位数，2026 年 12 月 20 日在一台 Galaxy Tab S9 上测得；当时 Android 没有执行后台进程数量的限制。该限制生效时，这个 App 还不能稳定运行。[完整视频](showcase/tablet-chrome.mp4)
+
+## 实测结果
+
+| 测量项目 | 本项目 | 比较对象 | 次数 |
+|---|---|---|---|
+| 浏览器，再次访问：到第一个画面 | **0.51 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 轮，交替运行 |
+| 浏览器，首次访问：到主屏幕程序显示在最前面 | 41.2 秒，**较慢** | 30.5 秒，wasmdroid | 5 轮，交替运行 |
+| 平板：到 Chrome 显示出网页 | **8.6 秒** | 41.5 秒，我们修改之前 | 各 3 次 |
+
+![再次访问并排比较：本项目约半秒后显示桌面，wasmdroid 约一秒后显示手机画面](showcase/browser-race.webp)
+
+实际速度，在同一台电脑上分别运行两次。[完整视频](showcase/browser-race.mp4)
+
+- **两个浏览器项目运行的是不同的系统。** 我们用的是官方桌面版镜像，分辨率 1920x1080、8 个虚拟处理器；wasmdroid 是手机屏幕大小的 LineageOS，4 个虚拟处理器。这些数字只比较保存的系统恢复得有多快。
+- **我们的首次访问更慢**，而且需要 Google 的文件（只读取一次）。wasmdroid 也可以下载一份已经保存好的手机系统直接启动；我们不能提供这种文件，因为里面会包含 Google 的代码。
+- 浏览器的数字是中位数，在一台 Apple M6 的 Mac 上用无头模式的 Chromium 测得，所有文件都已在同一台电脑上。测量之后，我们又提高了再次访问的速度。
+- 电脑真机上哪些功能可用、分别是怎么确认的，见[电脑手册的现状表](docs/PC.md#現況kano-實機)。
+
+## 工作原理
+
+![示意图：电脑、浏览器、平板三个模块里，哪些来自 Google、哪些是本项目、哪些是其他开源项目、哪些是你的设备原有的](showcase/how-it-works.zh-CN.svg)
+
+- **电脑**：脚本把官方镜像改成可以从 UEFI 启动的镜像，换上适配机型的 vendor 分区，并用你自己的密钥签名。
+- **浏览器**：Linux 和一颗 arm64 处理器以 WebAssembly 运行。官方分区不做任何修改，只供读取；画面通过 WebGL 交给你的显卡绘制。
+- **平板**：没有虚拟机。镜像里的程序直接在平板的处理器和内核上运行。
+
+## 安全须知
+
+- **电脑**：写入 U 盘会清空它；要安装到内置硬盘，请看[专门的说明](docs/INSTALL-INTERNAL.md)。更换 Chromebook 的固件有可能让机器无法启动。镜像已移除已知的固件更新程序；[拦截了什么、还有哪些问题没有解决](docs/SAFETY.md)。
+- **浏览器**：服务器只响应你自己的电脑（127.0.0.1）。Google 的文件和保存的桌面都放在浏览器的私有存储空间里，不会上传。Android 的 SELinux 保护在这里只记录、不拦截，所以不要在里面存放重要的东西。
+- **平板**：不需要 root，也不需要解锁 bootloader。
+
+## 常见问题
+
+**应该先试哪一个？** 先试浏览器，它不会动你的硬盘和固件。电脑模块适合想在真机上真正使用 Googlebook OS 的人。
+
+**我的电脑能用吗？** 我们只实测过一个机型。[其他 x86-64 电脑](docs/PC.md#其他-x86-64-電腦實驗性v02)还处于实验阶段；最旧可以用哪些处理器，见[兼容性说明](docs/COMPATIBILITY.md)。其他机器的反馈对我们帮助最大。
+
+**操作系统是从哪里来的？** 从 Google 自己的下载服务器，直接到你的电脑。这个仓库只有脚本、补丁和文档，没有 Google 的文件。
+
+**浏览器版有网络、声音和键盘吗？** 还没有。鼠标可以用。
+
+**平板 App 什么时候可以下载？** 还没有日期。
+
+## 目录属于哪个模块
+
+<a id="repo-layout"></a>
+
+| 模块 | 目录 |
+|---|---|
+| 电脑 | `install/`、`base/`、`builder/`、`profiles/`、`tools/`、`tests/`（[各目录的内容](docs/PC.md#repo-結構)） |
+| 浏览器 | [`web/`](web/README.zh-CN.md)、`tests/web/` |
+| 平板 | 还不在这个仓库里 |
+| 共用 | `docs/`、`showcase/`（图片与视频，以及生成它们的脚本） |
+
+## 参与贡献
+
+其他机器的测试反馈、错误报告和 merge request 请提交到 [GitLab](https://gitlab.com/aa22396584/googlebook-anywhere)。[GitHub 上的副本](https://github.com/akari-sora/googlebook-anywhere)是只读镜像。请先看[贡献说明（繁体中文）](docs/CONTRIBUTING.md)。
+
+## 许可证
+
+GPL-3.0-or-later，Copyright 2026 ImL1s（[全文](LICENSE)）。例外：`tools/minigbm/` 的部分文件（[清单](docs/PC.md#授權)），以及 `web/`，其中每个文件沿用原作品的许可证（[清单](web/LICENSES.md)）。浏览器模块基于 Pooya Parsa 的 [unkernel](https://github.com/pithings/unkernel) 和 Aditya Salunkhe 的 [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid)。图片中的文字使用 SIL Open Font License 许可的字体绘制。
+
+Googlebook、Android 和 Chrome 是 Google 产品的名称。本项目与 Google 没有关系。

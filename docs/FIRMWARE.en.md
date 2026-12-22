@@ -87,7 +87,7 @@ cd; curl -LOf https://mrchromebox.tech/firmware-util.sh && sudo bash firmware-ut
 
 ## 5. Afterwards
 
-- Continue with step 2 of the README (build the image) and step 3 (write the USB stick and boot).
+- Continue with step 2 of the [PC manual](PC.en.md#installation) (build the image) and step 3 (write the USB stick and boot).
 - Googlebook itself does not update firmware: the firmware updaters have been removed from the image, and the related drivers are blocked as well (see SAFETY.en.md).
 - When a production machine needs a UEFI firmware update, use only MrChromebox's official script and follow the official documentation; this project has not tested firmware updates.
 - **On an engineering sample (CPU stepping lower than 3, or an HWID containing TEST), do not run any firmware update, and do not run MrChromebox's script either**: the public firmware has no microcode for it.

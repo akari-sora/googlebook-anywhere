@@ -85,7 +85,7 @@ cd; curl -LOf https://mrchromebox.tech/firmware-util.sh && sudo bash firmware-ut
 
 ## 5. 之後
 
-- 繼續 README 的第二步（建置映像）與第三步（寫入隨身碟、開機）。
+- 繼續 [PC 手冊](PC.md#安裝步驟)的第二步（建置映像）與第三步（寫入隨身碟、開機）。
 - Googlebook 本身不會更新韌體：映像已移除韌體更新程式，也封鎖了相關驅動（見 SAFETY.md）。
 - 量產機要更新 UEFI 韌體時，只用 MrChromebox 的官方腳本，照官方文件做；這個專案沒有測試過韌體更新。
 - **工程樣機（CPU stepping 小於 3 或 HWID 含 TEST）不要跑任何韌體更新，也不要跑 MrChromebox 的腳本**：公開韌體沒有它的 microcode。

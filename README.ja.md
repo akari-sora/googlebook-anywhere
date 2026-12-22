@@ -1,0 +1,127 @@
+# ![Googlebook Anywhere](showcase/hero.svg)
+
+Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を、本来は対応していない環境で動かすプロジェクトです。対象は PC、ブラウザーのタブ、そして開発中の Android タブレットです。
+
+[English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · **日本語**
+
+![ブラウザーのタブで動く Googlebook OS（実際の速度）：ページを開いて約 0.5 秒で保存済みのデスクトップが表示され、続けて「設定」と「ファイル」を開く](showcase/browser-return.webp)
+
+ブラウザーのタブでの実際の速度です。保存しておいたデスクトップを呼び戻し、「設定」と「ファイル」を開きます。[動画全編（1080p）](showcase/browser-return.mp4)
+
+> Google の公式プロジェクトではありません。このリポジトリに Google のファイルは含まれていません。公式イメージは自分で Google からダウンロードするか、スクリプトが自分の PC 上でダウンロードします。作成も保存もすべて手元で行います。
+
+## 三つの動かし方
+
+| PC | ブラウザー | タブレット |
+|---|---|---|
+| ![Acer Chromebook Spin 714 実機のようこそ画面](showcase/module-pc.webp) | ![ブラウザーのタブに表示されたデスクトップ](showcase/module-browser.webp) | ![Android タブレットの「ファイル」ウィンドウ](showcase/module-tablet.webp) |
+| **公開済み、v0.3.5** | **新規** | **開発中、未配布** |
+| x86-64 の PC を USB メモリーまたは内蔵ディスクから起動します。 | 自分で選んだイメージファイルから、arm64 版をブラウザーのタブ一つで起動します。 | arm64 版をアプリとして、タブレット本来の Android と並べて動かします。root もブートローダーのロック解除も不要です。 |
+| Acer Chromebook Spin 714（KANO）の試作機 1 台で確認済み。 | Apple シリコンの Mac 上の Chromium で確認済み。 | Galaxy Tab S9 1 台で確認済み。 |
+| [クイックスタート](#pc) · [マニュアル（英語）](docs/PC.en.md) | [クイックスタート](#ブラウザー) · [詳しい説明](web/README.ja.md) | [現在の状況](#タブレット) |
+
+## クイックスタート
+
+### PC
+
+Linux の x86-64 PC（または WSL2 を入れた Windows、Docker を入れた macOS）、80 GB の空きディスク、USB メモリーが必要です。ダウンロードは 7.7 GB、作成には 10〜30 分かかります。
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+install/install.sh --work ~/gbos-work
+sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/by-id/usb-<USBメモリー>
+```
+
+最後の行を実行すると、USB メモリーの中身は消えます。Spin 714 では先に [UEFI ファームウェア](docs/FIRMWARE.en.md)への書き換えが必要で、この作業で本体が起動しなくなるおそれがあります。ほかの PC では、先に[ほかの x86-64 PC](docs/PC.en.md#other-x86-64-computers-experimental-v02) を読んでください。そのプロファイルはまだ実験段階です。
+
+| 実機（KANO）、ようこそ画面 | 実機（KANO）、初期設定 | QEMU、`generic-x86` プロファイル |
+|---|---|---|
+| ![KANO 実機のようこそ画面](docs/images/kano-welcome.png) | ![KANO 実機の初期設定](docs/images/kano-setup.png) | ![QEMU 上の generic-x86 イメージのようこそ画面](docs/images/generic-x86-qemu.png) |
+
+- ダウンロードとリリースノート：[GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases)（現在のバージョン：[リリースノート](docs/RELEASE-NOTES.md)、以前のバージョン：[履歴](docs/RELEASE-HISTORY.md)）
+- マニュアル全文は [docs/PC.en.md](docs/PC.en.md)（英語）にあります：[概要](docs/PC.en.md#at-a-glance) · [スクリーンショット](docs/PC.en.md#screenshots) · [実機での状況](docs/PC.en.md#status-kano-hardware) · [インストール](docs/PC.en.md#installation) · [ほかの x86-64 PC](docs/PC.en.md#other-x86-64-computers-experimental-v02) · [動作報告](docs/PC.en.md#report-your-machine) · [すべての文書](docs/PC.en.md#documentation) · [開発者向け](docs/PC.en.md#developers)
+
+### ブラウザー
+
+macOS または Linux、Chrome、git、curl、Node.js 24 以降、そして Docker が必要です。このプロジェクト独自の三つの部品はまだリリースに含まれていないため、Docker を使ってソースから作成します。作成に約 15 GB、ダウンロードに約 9 GB のディスクが必要で、そのうち 7.7 GB は Google のファイルです。
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+web/run.sh --build --download-recovery
+```
+
+表示されたアドレスを同じ PC の Chrome で開き、ページ上でリカバリーファイルを選びます。動作中のデスクトップを次回まで残す方法、すべてのオプション、現在の制限は [web/README.ja.md](web/README.ja.md) にあります。
+
+### タブレット
+
+ダウンロードできるものはまだありません。アプリが公式 arm64 イメージ内のプログラムを普通のプロセスとして起動し、その画面を自分のウィンドウに表示します。タブレット本来の Android はその下で動き続けます。
+
+![タブレットの Chrome でページを開く様子。変更前と変更後を並べて 4 倍速で再生：41.5 秒と 8.6 秒](showcase/tablet-chrome.webp)
+
+開発中で、ダウンロードはまだありません。Chrome がページを表示するまでの時間は、変更前が 41.5 秒、変更後が 8.6 秒です（4.8 倍の速さ）。2026 年 12 月 20 日に Galaxy Tab S9 1 台で各 3 回測った中央値で、このとき Android はバックグラウンドプロセス数の制限を適用していませんでした。この制限が適用された状態では、アプリはまだ安定して動きません。[動画全編](showcase/tablet-chrome.mp4)
+
+## 測定結果
+
+| 測定項目 | 本プロジェクト | 比較対象 | 回数 |
+|---|---|---|---|
+| ブラウザー、2 回目以降：最初の画面が出るまで | **0.51 秒** | 1.06 秒、[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 各 10 回 |
+| ブラウザー、初回：ホーム画面のプログラムが最前面に出るまで | 41.2 秒、**遅い** | 30.5 秒、wasmdroid | 各 5 回 |
+| タブレット：Chrome がページを表示するまで | **8.6 秒** | 41.5 秒、変更前 | 各 3 回 |
+
+![2 回目以降の表示を並べて比較：このプロジェクトは約 0.5 秒でデスクトップを、wasmdroid は約 1 秒でスマートフォン画面を表示](showcase/browser-race.webp)
+
+実際の速度です。同じ PC で別々に実行した 2 回を並べています。[動画全編](showcase/browser-race.mp4)
+
+- **二つのブラウザー用プロジェクトは、動かしているシステムが違います。** こちらは公式のデスクトップ版イメージで、1920x1080、仮想プロセッサー 8 個です。wasmdroid はスマートフォン画面の LineageOS で、仮想プロセッサーは 4 個です。この数字が比べているのは、保存したシステムが戻るまでの速さだけです。
+- **初回はこちらのほうが遅く**、Google のファイルも必要です（読み込むのは一度だけ）。wasmdroid では、保存済みのスマートフォン環境をダウンロードして始めることもできます。こちらでは提供できません。Google のコードが含まれてしまうためです。
+- ブラウザーの数字は、Apple M6 の Mac 1 台で、ヘッドレスの Chromium を使って交互に測った中央値です。ファイルはすべて同じ PC 上にあります。この測定のあと、2 回目以降の表示をさらに速くしました。
+- PC の実機で何が動くか、それぞれどう確認したかは、[PC マニュアルの状況表](docs/PC.en.md#status-kano-hardware)にあります。
+
+## 仕組み
+
+![図：PC、ブラウザー、タブレットのそれぞれで、Google のもの、このプロジェクトのもの、ほかのオープンソースのもの、手元の機器にもともとあるもの](showcase/how-it-works.ja.svg)
+
+- **PC**：スクリプトが公式イメージを UEFI から起動できるイメージに作り替え、機種に合わせた vendor パーティションを入れ、自分の鍵で署名します。
+- **ブラウザー**：Linux と arm64 プロセッサーが WebAssembly として動きます。公式のパーティションは変更せず、読み取るだけです。描画は WebGL を通して手元の GPU で行います。
+- **タブレット**：仮想マシンは使いません。イメージ内のプログラムが、タブレットのプロセッサーとカーネルの上で直接動きます。
+
+## 安全について
+
+- **PC**：USB メモリーに書き込むと中身は消えます。内蔵ディスクへのインストールには[専用の手順](docs/INSTALL-INTERNAL.en.md)があります。Chromebook のファームウェアを書き換えると、起動しなくなるおそれがあります。既知のファームウェア更新プログラムはイメージから取り除いてあります。[何を止めているか、何が未解決か](docs/SAFETY.en.md)。
+- **ブラウザー**：サーバーは自分の PC（127.0.0.1）にだけ応答します。Google のファイルと保存したデスクトップはブラウザーの専用領域に置かれ、アップロードはされません。ここでは Android の SELinux は記録するだけで、止めはしません。大切なものは置かないでください。
+- **タブレット**：root もブートローダーのロック解除も不要です。
+
+## よくある質問
+
+**最初に試すならどれ？** ブラウザーです。ディスクにもファームウェアにも触れません。PC モジュールは、実機で Googlebook OS を本格的に使いたい人のためのものです。
+
+**自分の PC で動きますか？** 確認済みの機種は一つだけです。[ほかの x86-64 PC](docs/PC.en.md#other-x86-64-computers-experimental-v02) は実験段階です。どの世代のプロセッサーから使えるかは[互換性のページ](docs/COMPATIBILITY.en.md)にあります。ほかの機種での報告がいちばん助けになります。
+
+**OS はどこから来るのですか？** Google のダウンロードサーバーから、直接自分の PC に届きます。このリポジトリにあるのはスクリプト、パッチ、文書だけで、Google のファイルはありません。
+
+**ブラウザー版でインターネット、音、キーボードは使えますか？** まだ使えません。マウスは使えます。
+
+**タブレット用アプリはいつ手に入りますか？** 日程は決まっていません。
+
+## どのディレクトリがどのモジュールか
+
+<a id="repo-layout"></a>
+
+| モジュール | ディレクトリ |
+|---|---|
+| PC | `install/`、`base/`、`builder/`、`profiles/`、`tools/`、`tests/`（[それぞれの内容](docs/PC.en.md#repo-layout)） |
+| ブラウザー | [`web/`](web/README.ja.md)、`tests/web/` |
+| タブレット | まだこのリポジトリにはありません |
+| 共通 | `docs/`、`showcase/`（画像と動画、それを作るスクリプト） |
+
+## 参加するには
+
+ほかの機種での報告、不具合の報告、マージリクエストは [GitLab](https://gitlab.com/aa22396584/googlebook-anywhere) へお願いします。[GitHub のコピー](https://github.com/akari-sora/googlebook-anywhere)は読み取り専用のミラーです。まず[参加ガイド（英語）](docs/CONTRIBUTING.en.md)をご覧ください。
+
+## ライセンス
+
+GPL-3.0-or-later、Copyright 2026 ImL1s（[全文](LICENSE)）。例外は `tools/minigbm/` の一部のファイル（[一覧](docs/PC.en.md#license)）と `web/` です。`web/` の各ファイルは、もとになった作品のライセンスを引き継ぎます（[一覧](web/LICENSES.md)）。ブラウザーモジュールは、Pooya Parsa の [unkernel](https://github.com/pithings/unkernel) と Aditya Salunkhe の [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) を土台にしています。画像の文字は SIL Open Font License のフォントで描いています。
+
+Googlebook、Android、Chrome は Google の製品名です。このプロジェクトは Google とは関係ありません。

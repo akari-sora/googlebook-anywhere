@@ -53,6 +53,8 @@ DOC_FILES = (
 FORBIDDEN_FILES = DOC_FILES + (
     REPO / "README.md",
     REPO / "README.zh-TW.md",
+    REPO / "docs/PC.md",
+    REPO / "docs/PC.en.md",
     REPO / "docs/INSTALL-INTERNAL.md",
 )
 PREFIXES = (

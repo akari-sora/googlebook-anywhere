@@ -1,0 +1,134 @@
+# 瀏覽器模組：在瀏覽器分頁裡執行 Googlebook OS
+
+[English](README.md) · **繁體中文** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
+用你下載的 recovery 檔案，在一個 Chrome 分頁裡啟動 Google 官方的 Googlebook OS（arm64 版）。這是 [Googlebook Anywhere](../README.zh-TW.md) 的一部分。
+
+![實際速度：叫回存好的桌面，再開啟「設定」和「檔案」](../showcase/browser-return.webp)
+
+實際速度：叫回存好的桌面，再開啟「設定」和「檔案」。[完整影片（1080p）](../showcase/browser-return.mp4)
+
+> 這不是 Google 的官方專案。repo 裡沒有任何 Google 的檔案：官方映像由你向 Google 下載，並且只留在你的電腦上。
+
+## 快速開始
+
+需要準備：
+
+- macOS 或 Linux（用一般使用者執行），以及 Chrome。
+- git、curl 和 Node.js 24 以上。
+- Docker，用來從原始碼建置我們自己的三個元件。目前沒有任何發布版附上這些檔案，所以這一步還不能省略。
+- 磁碟空間：建置約 15 GB，下載約 9 GB，其中 Google 的 recovery 檔案占 7.7 GB。
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+web/run.sh --build --download-recovery
+```
+
+1. 在同一台電腦的 Chrome 開啟它印出的網址。
+2. 在頁面上選擇 recovery 檔案。頁面只讀取一次，讀取時需要 8 GB 可用磁碟空間，之後把需要的部分（3.4 GB）留在瀏覽器裡。
+3. 等桌面出現。在終端機按 Ctrl-C 就會結束伺服器。
+
+![第一次造訪，以 10 倍速播放：頁面讀取 recovery 檔案、Android 啟動、桌面出現](../showcase/browser-first.webp)
+
+第一次造訪，以 10 倍速播放；時鐘是實際時間，從選好檔案開始計時。[完整影片](../showcase/browser-first.mp4)
+
+已經有這個檔案的話，用 `--recovery` 代替下載。腳本只核對檔案，不會複製：
+
+```sh
+web/run.sh --build --recovery <recovery.zip>
+```
+
+## 把執行中的桌面留到下次
+
+開啟網址之前，先在最後面加上 `&snap=1`。等桌面出現、畫面上沒有東西在動了，再開啟瀏覽器的開發人員主控台，執行：
+
+```js
+await android.save()
+```
+
+下次開啟同一個網址，就會從那裡繼續。有兩點要注意：
+
+- 先讓桌面穩定下來，我們的做法是等三分鐘左右。畫面還在動的話，儲存會停下來，並顯示「the screen did not stay still」；晚一點再執行一次就好。
+- 沒有儲存的話，每次造訪都從頭開始，之前做的事不會留下。
+
+## 選項
+
+| 選項 | 作用 |
+|---|---|
+| `--build` | 在 Docker 容器裡從原始碼建置核心、繪圖元件和開機映像。第二次執行會沿用已經建好的檔案。 |
+| `--recovery FILE` | 核對這個檔案是不是我們測試用的那一份。 |
+| `--download-recovery` | 先從 Google 下載那個檔案（7.7 GB）。中斷後再執行一次就會接著下載。 |
+| `--port N` | 改用 8498 以外的連接埠。 |
+| `--check` | 把所有檔案準備好並核對，但不啟動伺服器。 |
+
+快取放在 `~/.cache/googlebook-web`，可以用 `GBOS_WEB_CACHE` 改位置。
+
+## 哪些能用，哪些還不能
+
+| | 狀態 |
+|---|---|
+| 桌面、視窗、工作列 | 可以用 |
+| 滑鼠與觸控 | 滑鼠我們實測過；觸控已實作，還沒有測試 |
+| 開啟應用程式 | 「設定」和「檔案」我們實測過，每個大約要等幾秒 |
+| 設定精靈 | `run.sh` 印出的網址會略過它 |
+| 網路、聲音、鍵盤 | 還沒有 |
+| 關閉分頁後的檔案和設定 | 要先儲存才會留下，做法見上文 |
+
+我們實測的條件：recovery build 16560795、Chromium 159、Apple M6 的 Mac。沒有測試過：Windows、在 Linux 電腦上開啟頁面、其他瀏覽器、其他處理器。
+
+## 實測結果
+
+| 測量項目 | 本專案 | wasmdroid | 次數 |
+|---|---|---|---|
+| 再次造訪：到第一個畫面 | **0.51 秒** | 1.06 秒 | 10 輪，輪流執行 |
+| 第一次造訪：到主畫面程式顯示在最前面 | 41.2 秒，**較慢** | 30.5 秒 | 5 輪，輪流執行 |
+
+![再次造訪並排比較：本專案約半秒後顯示桌面，wasmdroid 約一秒後顯示手機畫面](../showcase/browser-race.webp)
+
+實際速度，在同一台電腦上分開執行兩次。[完整影片](../showcase/browser-race.mp4)
+
+- **兩邊的系統不同。** 我們用的是官方桌面版映像，解析度 1920x1080、8 個虛擬處理器；[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 是手機螢幕大小的 LineageOS，4 個虛擬處理器（第一次造訪的那幾輪是 8 個）。
+- **第一次造訪比 wasmdroid 慢。** 計時從映像已經讀進瀏覽器之後開始，到兩邊系統裡的同一支腳本看到主畫面程式顯示在最前面為止。圖示會更晚出現：上面的錄影裡大約晚 20 秒。
+- wasmdroid 第一次造訪時，也可以下載一份已經存好的手機系統直接啟動。我們不能提供這種檔案，因為裡面會包含 Google 的程式碼。
+- 數字是中位數，在一台 Apple M6 的 Mac 上用無視窗模式的 Chromium 測得，所有檔案都在同一台電腦上，也已經在檔案快取裡。測量之後，我們又加快了再次造訪的速度。
+- 測量規則寫在正式測量之前，後來改過一處；規則和那次修改都寫在 [`bench/ab.mjs`](bench/ab.mjs) 開頭。
+
+## 運作方式
+
+1. `run.sh` 下載或建置開源的部分，依 [`inputs.tsv`](inputs.tsv) 逐一核對 SHA-256，再於 127.0.0.1 提供頁面。
+2. 頁面從 Google 的檔案解出三個分割區（system、system_ext、product），放進瀏覽器的私有儲存空間。內容不做任何修改，只供讀取。另外從第四個分割區 system_b 保留應用程式預先編譯好的程式碼，不留大型的 AI 模型檔。
+3. [unkernel](https://github.com/pithings/unkernel) 以 WebAssembly 執行 Linux 和一顆 arm64 處理器。我們的小型開機映像會啟動官方分割區裡 Android 自己的第一支程式。第一次造訪時，還會用映像自己的工具編譯 SELinux 政策，結果留在瀏覽器裡。
+4. 系統裡和硬體有關的部分，來自 wasmdroid 發布版附的 LineageOS 虛擬機映像。
+5. Android 的畫面經由 virglrenderer 和 WebGL 2，在你的顯示卡上繪製。
+6. 儲存時，會把執行中系統的記憶體和畫面資料寫進瀏覽器的儲存空間；下次造訪直接載入，不必重新開機。
+
+## 安全與隱私
+
+- 伺服器只在 127.0.0.1 上接收連線，不回應其他位址。不會上傳任何東西。
+- Google 的分割區和存好的桌面都放在這個瀏覽器的私有儲存空間。要刪除時，在 Chrome 清除 `127.0.0.1` 的網站資料即可。
+- Android 的 SELinux 保護在這個模組裡只記錄、不阻擋。不要在裡面放重要的東西。
+
+## 檔案與測試
+
+| 路徑 | 內容 |
+|---|---|
+| `run.sh`、`build.sh`、`inputs.tsv` | 啟動、從原始碼建置，以及所有輸入檔和它們的 SHA-256 |
+| `page/` | 頁面和它的本機伺服器 |
+| `kernel/` | 對 unkernel 和 Linux 的修補檔，以及建置腳本 |
+| `guest/` | 我們的開機映像：第一支程式和啟動用的檔案 |
+| `bench/` | 上面用到的測量程式 |
+| `tools/` | 把 vendor 分割區排成正確的順序 |
+
+測試不需要網路、Docker 或瀏覽器：
+
+```sh
+bash tests/web/run-sh-test.sh
+node --no-warnings tests/web/page-test.mjs
+```
+
+## 授權與致謝
+
+這個目錄沒有單一授權：每個檔案沿用原作品的授權，並寫在檔案開頭。完整清單在 [LICENSES.md](LICENSES.md)，建置出的檔案要附上的聲明在 [NOTICES.txt](NOTICES.txt)。
+
+這個模組以 Pooya Parsa 的 [unkernel](https://github.com/pithings/unkernel) 和 Aditya Salunkhe 的 [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 為基礎。沒有他們的成果，就沒有這個模組。

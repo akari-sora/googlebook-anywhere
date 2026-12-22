@@ -4,10 +4,14 @@
 1. Every relative link of every tracked *.md file points at a file that exists, and a #fragment that points into a
    Markdown file names a heading of that file (GitLab/GitHub slug rules; also <a name="..."> / <a id="...">).
    Links inside fenced code blocks and inline code spans are examples, not links, and are skipped.
-2. Each translated pair (docs/X.md with docs/X.en.md, README.zh-TW.md with README.md) keeps the same structure:
+2. Each translated pair (docs/X.md with docs/X.en.md) keeps the same structure:
    the same sequence of heading levels, the same number of fenced code blocks, and in each code block the same
    command lines. Comments (from " #" or a leading "#") and <placeholders> may be translated; nothing else may differ.
    Both files of a docs pair carry the language switch line on line 3.
+3. The front page and the browser module's page exist in all four languages of LANGUAGES. A missing one is an error.
+   Each keeps the structure of the English one as in 2, and also the same pictures in the same order, the same tables
+   (rows and columns) and the same links (each language may link to its own version of a page), and it carries the
+   switch line that links the other three.
 
 usage: python3 -I tests/stick/docs-links-test.py        (prints "docs-links: clean" and exits 0, or lists every problem)
 Outside a git checkout (the release package has only part of the tree) the script reports that and exits 0.
@@ -25,7 +29,8 @@ FENCE = re.compile(r'^\s{0,3}(```|~~~)')
 HEADING = re.compile(r'^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$')
 CODE_SPAN = re.compile(r'(`+)(?:(?!\1).)+?\1')
 PLACEHOLDER = re.compile(r'<[^<>\n]*>')
-PAIRS_EXTRA = (("README.zh-TW.md", "README.md"),)
+LANGUAGES = (("", "English"), (".zh-TW", "繁體中文"), (".zh-CN", "简体中文"), (".ja", "日本語"))
+PAGES = ("README", "web/README")
 
 
 def tracked_markdown():
@@ -45,6 +50,30 @@ def slug(title):
         elif ch == ' ':
             out.append('-')
     return ''.join(out)
+
+
+def neutral(target):
+    """A link target without its language and heading: docs/X.en.md is docs/X.md, README.ja.md is README.md."""
+    path = target.partition('#')[0] if not re.match(r'^[A-Za-z][A-Za-z0-9+.-]*:', target) else target
+    return re.sub(r'\.(?:en|zh-TW|zh-CN|ja)(?=\.(?:md|svg)$)', '', path)
+
+
+def shape(path):
+    """Return (pictures in order, sorted other links, columns of each table row) of one Markdown file."""
+    pictures, others, tables, fenced = [], [], [], False
+    for line in path.read_text(encoding="utf-8").split("\n"):
+        if FENCE.match(line):
+            fenced = not fenced
+        if fenced:
+            continue
+        plain = CODE_SPAN.sub(lambda m: m.group(1) * 2, line)
+        for match in LINK.finditer(plain):
+            (pictures if match.group(0).startswith('!') else others).append(neutral(match.group(1)))
+        if plain.startswith('|'):
+            tables.append(plain.count('|'))
+        elif tables and tables[-1]:
+            tables.append(0)
+    return pictures, sorted(others), tables
 
 
 def scan(path):
@@ -115,7 +144,27 @@ def main():
 
     pairs = [(name[:-len(".en.md")] + ".md", name) for name in names
              if name.startswith("docs/") and name.endswith(".en.md")]
-    for source, translation in pairs + list(PAIRS_EXTRA):
+    pages = []
+    for page in PAGES:
+        files = [f"{page}{code}.md" for code, _ in LANGUAGES]
+        for name, (code, language) in zip(files, LANGUAGES):
+            if name not in scans:
+                problems.append(f"{name}: missing; every page of {page} exists in {len(LANGUAGES)} languages")
+                continue
+            want = " · ".join(f"**{label}**" if label == language else f"[{label}]({Path(other).name})"
+                              for other, (_, label) in zip(files, LANGUAGES))
+            if want not in (REPO / name).read_text(encoding="utf-8").split("\n")[:8]:
+                problems.append(f"{name}: no language switch line near the top: {want}")
+            if code:
+                pages.append((files[0], name))
+    for source, translation in pages:
+        if source in scans:
+            for what, a, b in zip(("pictures", "links", "tables"), shape(REPO / source), shape(REPO / translation)):
+                if a != b:
+                    problems.append(f"{translation}: {what} differ from {source}: "
+                                    f"only there {[x for x in a if x not in b]}, only here {[x for x in b if x not in a]}, "
+                                    f"{len(b)} against {len(a)}")
+    for source, translation in pairs + pages:
         if source not in scans or translation not in scans:
             problems.append(f"{translation}: its pair {source} is missing")
             continue
@@ -143,7 +192,8 @@ def main():
     if problems:
         return 1
     checked = sum(len(scans[name][1]) for name in names)
-    print(f"docs-links: {len(names)} files, {checked} links, {len(pairs) + len(PAIRS_EXTRA)} translated pairs")
+    print(f"docs-links: {len(names)} files, {checked} links, {len(pairs)} translated pairs, "
+          f"{len(PAGES)} pages in {len(LANGUAGES)} languages")
     print("docs-links: clean")
     return 0
 

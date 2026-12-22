@@ -1,0 +1,134 @@
+# 浏览器模块：在浏览器标签页里运行 Googlebook OS
+
+[English](README.md) · [繁體中文](README.zh-TW.md) · **简体中文** · [日本語](README.ja.md)
+
+用你下载的 recovery 文件，在一个 Chrome 标签页里启动 Google 官方的 Googlebook OS（arm64 版）。这是 [Googlebook Anywhere](../README.zh-CN.md) 的一部分。
+
+![实际速度：恢复保存的桌面，再打开“设置”和“文件”](../showcase/browser-return.webp)
+
+实际速度：恢复保存的桌面，再打开“设置”和“文件”。[完整视频（1080p）](../showcase/browser-return.mp4)
+
+> 这不是 Google 的官方项目。仓库里没有任何 Google 的文件：官方镜像由你从 Google 下载，并且只留在你的电脑上。
+
+## 快速开始
+
+需要准备：
+
+- macOS 或 Linux（用普通用户运行），以及 Chrome。
+- git、curl 和 Node.js 24 或更新版本。
+- Docker，用来从源代码构建我们自己的三个组件。目前没有任何发布版附带这些文件，所以这一步还不能省略。
+- 磁盘空间：构建约 15 GB，下载约 9 GB，其中 Google 的 recovery 文件占 7.7 GB。
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+web/run.sh --build --download-recovery
+```
+
+1. 在同一台电脑的 Chrome 中打开它输出的网址。
+2. 在页面上选择 recovery 文件。页面只读取一次，读取时需要 8 GB 可用磁盘空间，之后把需要的部分（3.4 GB）留在浏览器里。
+3. 等待桌面出现。在终端按 Ctrl-C 即可结束服务器。
+
+![首次访问，10 倍速播放：页面读取 recovery 文件、Android 启动、桌面出现](../showcase/browser-first.webp)
+
+首次访问，10 倍速播放；时钟显示实际时间，从选好文件开始计时。[完整视频](../showcase/browser-first.mp4)
+
+如果已经有这个文件，用 `--recovery` 代替下载。脚本只校验文件，不会复制：
+
+```sh
+web/run.sh --build --recovery <recovery.zip>
+```
+
+## 把运行中的桌面留到下次
+
+打开网址之前，先在末尾加上 `&snap=1`。等桌面出现、画面上没有东西在动之后，打开浏览器的开发者控制台，运行：
+
+```js
+await android.save()
+```
+
+下次打开同一个网址，就会从那里继续。有两点需要注意：
+
+- 先让桌面稳定下来，我们的做法是等大约三分钟。画面还在动的话，保存会停止，并显示“the screen did not stay still”；过一会儿再运行一次即可。
+- 没有保存的话，每次访问都从头开始，之前做的事情不会保留。
+
+## 选项
+
+| 选项 | 作用 |
+|---|---|
+| `--build` | 在 Docker 容器里从源代码构建内核、图形组件和启动镜像。第二次运行会沿用已经构建好的文件。 |
+| `--recovery FILE` | 校验这个文件是不是我们测试用的那一份。 |
+| `--download-recovery` | 先从 Google 下载该文件（7.7 GB）。中断后再运行一次就会继续下载。 |
+| `--port N` | 使用 8498 以外的端口。 |
+| `--check` | 准备并校验所有文件，但不启动服务器。 |
+
+缓存放在 `~/.cache/googlebook-web`，可以用 `GBOS_WEB_CACHE` 更改位置。
+
+## 哪些可用，哪些还不行
+
+| | 状态 |
+|---|---|
+| 桌面、窗口、任务栏 | 可用 |
+| 鼠标与触摸 | 鼠标我们实测过；触摸已实现，尚未测试 |
+| 打开应用 | “设置”和“文件”我们实测过，每个大约要等几秒 |
+| 设置向导 | `run.sh` 输出的网址会跳过它 |
+| 网络、声音、键盘 | 还没有 |
+| 关闭标签页后的文件和设置 | 需要先保存才会保留，做法见上文 |
+
+我们实测的条件：recovery build 16560795、Chromium 159、Apple M6 的 Mac。没有测试过：Windows、在 Linux 电脑上打开页面、其他浏览器、其他处理器。
+
+## 实测结果
+
+| 测量项目 | 本项目 | wasmdroid | 次数 |
+|---|---|---|---|
+| 再次访问：到第一个画面 | **0.51 秒** | 1.06 秒 | 10 轮，交替运行 |
+| 首次访问：到主屏幕程序显示在最前面 | 41.2 秒，**较慢** | 30.5 秒 | 5 轮，交替运行 |
+
+![再次访问并排比较：本项目约半秒后显示桌面，wasmdroid 约一秒后显示手机画面](../showcase/browser-race.webp)
+
+实际速度，在同一台电脑上分别运行两次。[完整视频](../showcase/browser-race.mp4)
+
+- **两边的系统不同。** 我们用的是官方桌面版镜像，分辨率 1920x1080、8 个虚拟处理器；[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 是手机屏幕大小的 LineageOS，4 个虚拟处理器（首次访问的那几轮是 8 个）。
+- **首次访问比 wasmdroid 慢。** 计时从镜像已经读入浏览器之后开始，到两边系统里的同一个脚本看到主屏幕程序显示在最前面为止。图标会更晚出现：上面的录像里大约晚 20 秒。
+- wasmdroid 首次访问时，也可以下载一份已经保存好的手机系统直接启动。我们不能提供这种文件，因为里面会包含 Google 的代码。
+- 数字是中位数，在一台 Apple M6 的 Mac 上用无头模式的 Chromium 测得，所有文件都在同一台电脑上，也已经在文件缓存里。测量之后，我们又提高了再次访问的速度。
+- 测量规则写在正式测量之前，后来改过一处；规则和那次修改都写在 [`bench/ab.mjs`](bench/ab.mjs) 开头。
+
+## 工作原理
+
+1. `run.sh` 下载或构建开源的部分，按 [`inputs.tsv`](inputs.tsv) 逐一校验 SHA-256，再在 127.0.0.1 上提供页面。
+2. 页面从 Google 的文件中解出三个分区（system、system_ext、product），放进浏览器的私有存储空间。内容不做任何修改，只供读取。另外从第四个分区 system_b 保留应用预先编译好的代码，不保留大型 AI 模型文件。
+3. [unkernel](https://github.com/pithings/unkernel) 以 WebAssembly 运行 Linux 和一颗 arm64 处理器。我们的小型启动镜像会启动官方分区里 Android 自己的第一个程序。首次访问时，还会用镜像自己的工具编译 SELinux 策略，结果留在浏览器里。
+4. 系统中与硬件有关的部分，来自 wasmdroid 发布版附带的 LineageOS 虚拟机镜像。
+5. Android 的画面通过 virglrenderer 和 WebGL 2，在你的显卡上绘制。
+6. 保存时，会把运行中系统的内存和画面数据写入浏览器的存储空间；下次访问直接载入，不必重新启动。
+
+## 安全与隐私
+
+- 服务器只在 127.0.0.1 上接受连接，不响应其他地址。不会上传任何东西。
+- Google 的分区和保存的桌面都放在这个浏览器的私有存储空间里。要删除时，在 Chrome 中清除 `127.0.0.1` 的网站数据即可。
+- Android 的 SELinux 保护在这个模块里只记录、不拦截。不要在里面存放重要的东西。
+
+## 文件与测试
+
+| 路径 | 内容 |
+|---|---|
+| `run.sh`、`build.sh`、`inputs.tsv` | 启动、从源代码构建，以及所有输入文件和它们的 SHA-256 |
+| `page/` | 页面和它的本地服务器 |
+| `kernel/` | 对 unkernel 和 Linux 的补丁，以及构建脚本 |
+| `guest/` | 我们的启动镜像：第一个程序和启动用的文件 |
+| `bench/` | 上面用到的测量程序 |
+| `tools/` | 把 vendor 分区排成正确的顺序 |
+
+测试不需要网络、Docker 或浏览器：
+
+```sh
+bash tests/web/run-sh-test.sh
+node --no-warnings tests/web/page-test.mjs
+```
+
+## 许可证与致谢
+
+这个目录没有单一的许可证：每个文件沿用原作品的许可证，并写在文件开头。完整清单在 [LICENSES.md](LICENSES.md)，构建出的文件需要附带的声明在 [NOTICES.txt](NOTICES.txt)。
+
+这个模块基于 Pooya Parsa 的 [unkernel](https://github.com/pithings/unkernel) 和 Aditya Salunkhe 的 [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid)。没有他们的成果，就没有这个模块。
