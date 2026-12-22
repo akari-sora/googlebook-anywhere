@@ -46,7 +46,7 @@ web/run.sh --build --recovery <recovery.zip>
 
 The first start happens once. When the desktop is ready, the page saves it in the browser, before you have touched anything. Every later visit starts from that saved desktop.
 
-![The page after the first start: the desktop, below it the line that says it is saved, and the buttons that delete it](../showcase/browser-saved.webp)
+![The page on a later visit: the saved desktop, below it the line that says what you change is not kept, and the two buttons that delete it](../showcase/browser-saved.webp)
 
 - **What you change on the desktop is not kept.** The next visit starts from the same saved desktop again.
 - The saved desktop is not encrypted. It stays in this browser, on this computer.
@@ -73,7 +73,7 @@ The cache is `~/.cache/googlebook-web`; `GBOS_WEB_CACHE` moves it.
 |---|---|
 | Desktop, windows, taskbar | Works |
 | Mouse and touch | Mouse tested by us; touch is implemented, not tested |
-| Opening apps | Settings and Files tested by us. Slow on every visit: each took more than 10 seconds after the click |
+| Opening apps | Settings and Files tested by us. Slow on every visit: clicked at once, they took 18 to 24 seconds |
 | Setup wizard | Skipped by the address `run.sh` prints |
 | Internet, sound, keyboard | Not there yet |
 | Files and settings after closing the tab | Not kept: every visit starts from the same desktop |
