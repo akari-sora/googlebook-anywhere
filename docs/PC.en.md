@@ -285,10 +285,10 @@ Paste `summary.md` into it or attach it.
 | `tools/release/` | Export scripts for the release package and the public repo |
 | `docs/` | Firmware, status, safety model, technical description, internal disk install, new model adaptation, development log |
 
-The release package (`googlebook-anywhere-<version>.tar.gz`, where `<version>` is the version) contains only the front page in English and Traditional Chinese (`README.md`, `README.zh-TW.md`), the legacy `README.en.md` pointer, `LICENSE`, `base/`, `builder/`, `install/`, `profiles/`, `docs/`, `tools/mesa/`
+The release package (`googlebook-anywhere-<version>.tar.gz`, where `<version>` is the version) contains only the front page in four languages (`README.md`, `README.zh-TW.md`, `README.zh-CN.md`, `README.ja.md`), the legacy `README.en.md` pointer, `LICENSE`, `base/`, `builder/`, `install/`, `profiles/`, `docs/`, `tools/mesa/`
 and the `builder`, `install`, `probe`, `report`, `stick` and `update` parts of `tests/`, plus `tools/minigbm/NOTICES.txt` (read when the image installs the notice),
 and `tools/release/png-ok.py` and `tools/release/published-images.sha256`, which `tests/builder` uses.
-The build script, `amdgpu_linear.c`, and `upstream-delta.patch` under `tools/minigbm`, and the rest of `tools/` and `tests/harness/`, exist only in the git repo. So do the front pages in other languages, the browser module (`web/`) and the pictures of the front pages (`showcase/`).
+The build script, `amdgpu_linear.c`, and `upstream-delta.patch` under `tools/minigbm`, and the rest of `tools/` and `tests/harness/`, exist only in the git repo. So do the browser module (`web/`) and the pictures of the front pages (`showcase/`).
 
 ## Developers
 

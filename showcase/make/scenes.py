@@ -4,7 +4,7 @@
 """Describe a clip for compose.mjs from the runs that record.mjs wrote. Every time in it comes from the run itself.
 
 usage: scenes.py return RUN END            a run at full size, in real time, up to END seconds
-       scenes.py first RUN READY           a first visit at 10 times the speed; READY: when the desktop is there (s)
+       scenes.py first RUN READY           a first visit at 10 times the speed, no clock; READY: when the desktop is there (s)
        scenes.py race OURS OTHER           two return visits side by side, in real time
        scenes.py tablet BEFORE AFTER       two screen recordings at 4 times the speed: DIR/f00001.png ..., DIR/pts.txt and
                                            DIR/clock.txt (start, end of the start mark, page finished; in s)
@@ -21,7 +21,7 @@ if kind == "return":
 elif kind == "first":
     d, fr = frames(a[0]); t0 = next(n[1] for n in d["notes"] if n[0] == "file"); stop = float(a[1]) * 1000 - t0
     s = dict(w=1280, h=796, fps=30, speed=10, seconds=(stop + 4000) / 10000, tail=2, text=24, clock=36, badge=dict(right=20, y=20, text="10x speed"),
-             panes=[dict(x=0, y=76, w=1280, h=720, radius=0, hx=20, hy=20, hw=0, clockleft=1, digits=0, name="First visit", frames=fr, crop=[0, 0, 1920, 1080], size=[1920, 1200], stop=stop, **{"from": t0})])
+             panes=[dict(x=0, y=76, w=1280, h=720, radius=0, hx=20, hy=20, hw=0, noclock=1, name="First visit", frames=fr, crop=[0, 0, 1920, 1080], size=[1920, 1200], stop=stop, **{"from": t0})])
 elif kind == "race":
     (d1, f1), (d2, f2) = frames(a[0]), frames(a[1]); x, y, w, h = d2["rect"][:4]
     s = dict(w=1280, h=612, fps=50, seconds=2, tail=3, text=24, clock=36,

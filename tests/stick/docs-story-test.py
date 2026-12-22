@@ -177,6 +177,8 @@ def main():
             for tok in (
                 "README.md",
                 "README.zh-TW.md",
+                "README.zh-CN.md",
+                "README.ja.md",
                 "README.en.md",
                 "tools/minigbm/NOTICES.txt",
                 "amdgpu_linear.c",

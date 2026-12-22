@@ -283,10 +283,10 @@ install/gbos-report.sh --probe gbos-probe --out gbos-report
 | `tools/release/` | 安裝包與公開 repo 的匯出腳本 |
 | `docs/` | 韌體、狀態、安全模型、技術說明、內建碟安裝、新機型適配、開發紀錄 |
 
-發版的安裝包（`googlebook-anywhere-<版本>.tar.gz`）只有英文和繁體中文首頁（`README.md`、`README.zh-TW.md`）、舊路徑相容頁 `README.en.md`、`LICENSE`、`base/`、`builder/`、`install/`、`profiles/`、`docs/`、`tools/mesa/`
+發版的安裝包（`googlebook-anywhere-<版本>.tar.gz`）只有四種語言的首頁（`README.md`、`README.zh-TW.md`、`README.zh-CN.md`、`README.ja.md`）、舊路徑相容頁 `README.en.md`、`LICENSE`、`base/`、`builder/`、`install/`、`profiles/`、`docs/`、`tools/mesa/`
 與 `tests/` 的 `builder`、`install`、`probe`、`report`、`stick`、`update`，另外附 `tools/minigbm/NOTICES.txt`（映像安裝 notice 時要讀）、
 `tests/builder` 會用到的 `tools/release/png-ok.py` 與 `tools/release/published-images.sha256`。
-`tools/minigbm` 的建置腳本、`amdgpu_linear.c` 與 `upstream-delta.patch`，以及其他 `tools/` 與 `tests/harness/`，只在 git repo 裡；其他語言的首頁、瀏覽器模組（`web/`）和首頁的圖片（`showcase/`）也一樣。
+`tools/minigbm` 的建置腳本、`amdgpu_linear.c` 與 `upstream-delta.patch`，以及其他 `tools/` 與 `tests/harness/`，只在 git repo 裡；瀏覽器模組（`web/`）和首頁的圖片（`showcase/`）也一樣。
 
 ## 開發者
 

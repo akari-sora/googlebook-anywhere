@@ -16,8 +16,11 @@
 
 - macOS 或 Linux（用一般使用者執行），以及 Chrome。
 - git、curl 和 Node.js 24 以上。
-- Docker，用來從原始碼建置我們自己的三個元件。目前沒有任何發布版附上這些檔案，所以這一步還不能省略。
+- Docker，用來從原始碼建置我們自己的三個元件。目前沒有任何發布版附上這些檔案，所以這一步還不能省略。第一次建置約需 40 分鐘。
 - 磁碟空間：建置約 15 GB，下載約 9 GB，其中 Google 的 recovery 檔案占 7.7 GB。
+- 記憶體：瀏覽器執行時大約需要 4.4 GB 可用空間。
+
+目前測試過的是：在 Linux（arm64）電腦上建置，以及在 Apple 晶片的 Mac 上用 Chrome 159 開啟頁面。還沒測試過：在 macOS 或 x86-64 電腦上建置，以及在 Linux、Windows 或其他瀏覽器上開啟頁面。
 
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
@@ -31,7 +34,7 @@ web/run.sh --build --download-recovery
 
 ![第一次造訪，以 10 倍速播放：頁面讀取 recovery 檔案、Android 啟動、桌面出現](../showcase/browser-first.webp)
 
-第一次造訪，以 10 倍速播放；時鐘是實際時間，從選好檔案開始計時。[完整影片](../showcase/browser-first.mp4)
+第一次造訪，以 10 倍速播放。[完整影片](../showcase/browser-first.mp4)
 
 已經有這個檔案的話，用 `--recovery` 代替下載。腳本只核對檔案，不會複製：
 
@@ -75,23 +78,24 @@ await android.save()
 | 網路、聲音、鍵盤 | 還沒有 |
 | 關閉分頁後的檔案和設定 | 要先儲存才會留下，做法見上文 |
 
-我們實測的條件：recovery build 16560795、Chromium 159、Apple M6 的 Mac。沒有測試過：Windows、在 Linux 電腦上開啟頁面、其他瀏覽器、其他處理器。
+我們實測的條件：recovery build 16560795、Chrome 159、Apple M6 的 Mac。還沒測試過：Linux、Windows、其他瀏覽器和其他處理器。
 
 ## 實測結果
 
 | 測量項目 | 本專案 | wasmdroid | 次數 |
 |---|---|---|---|
 | 再次造訪：到第一個畫面 | **0.31 秒** | 1.06 秒 | 10 輪，輪流執行 |
-| 第一次造訪：到主畫面程式顯示在最前面 | 41.2 秒，**較慢** | 30.5 秒 | 5 輪，輪流執行 |
+| 再次造訪：到叫回的系統回應一個指令 | **0.54 秒** | 1.45 秒 | 同樣這 10 輪 |
 
-![再次造訪並排比較：本專案約半秒後顯示桌面，wasmdroid 約一秒後顯示手機畫面](../showcase/browser-race.webp)
+![再次造訪並排比較：本專案 0.31 秒後顯示桌面，wasmdroid 1.06 秒後顯示手機畫面](../showcase/browser-race.webp)
 
-實際速度，在同一台電腦上分開執行兩次。[完整影片](../showcase/browser-race.mp4)
+實際速度，在同一台電腦上分開執行，兩邊各取最接近中位數的一次：0.31 秒與 1.06 秒。[完整影片](../showcase/browser-race.mp4)
 
-- **兩邊的系統不同。** 我們用的是官方桌面版映像，解析度 1920x1080、8 個虛擬處理器；[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 是手機螢幕大小的 LineageOS，4 個虛擬處理器（第一次造訪的那幾輪是 8 個）。
-- **第一次造訪比 wasmdroid 慢。** 計時從映像已經讀進瀏覽器之後開始，到兩邊系統裡的同一支腳本看到主畫面程式顯示在最前面為止。圖示會更晚出現：上面的錄影裡大約晚 20 秒。
-- wasmdroid 第一次造訪時，也可以下載一份已經存好的手機系統直接啟動。我們不能提供這種檔案，因為裡面會包含 Google 的程式碼。
-- 數字是中位數，在一台 Apple M6 的 Mac 上用無視窗模式的 Chromium 測得，所有檔案都在同一台電腦上，也已經在檔案快取裡。
+- **兩邊的系統不同。** 我們用的是官方桌面版映像，解析度 1920x1080、8 個虛擬處理器；[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 是手機螢幕大小的 LineageOS，4 個虛擬處理器。
+- **第一個畫面就是完整的桌面**，工作列和圖示都在；出現的速度是 wasmdroid 的 3.4 倍。
+- **兩邊都從頭啟動系統時，我們的第一次造訪明顯比 wasmdroid 慢**，而且在那之前要先讀取一次 Google 的檔案，約 12 秒，下載時間另計。wasmdroid 平常的第一次造訪，是從它的伺服器載入一份已經存好的手機系統；我們不能提供這種檔案，因為裡面會包含 Google 的程式碼。正式的測量數字之後補上，會計時到圖示都出現、點擊有反應為止。
+- **測量條件**：數字是中位數，在一台 Apple M6 的 Mac 上用無視窗模式的 Chromium 159 測得；兩邊的檔案都從同一台電腦讀取，而且已經在檔案快取裡；每 50 毫秒取樣一次畫面。我們的桌面是照上文的方法，用 `await android.save()` 存下來的。版本：commit `21e3445`。
+- 每一次的結果、雜訊檢查（本專案和自己比）和所用檔案的核對碼，都在 [`bench/results/`](bench/results/2026-12-22-return-visit.json)。
 - 測量規則寫在正式測量之前，後來改過一處；規則和那次修改都寫在 [`bench/ab.mjs`](bench/ab.mjs) 開頭。
 
 ## 運作方式
@@ -117,18 +121,19 @@ await android.save()
 | `page/` | 頁面和它的本機伺服器 |
 | `kernel/` | 對 unkernel 和 Linux 的修補檔，以及建置腳本 |
 | `guest/` | 我們的開機映像：第一支程式和啟動用的檔案 |
-| `bench/` | 上面用到的測量程式 |
+| `bench/` | 上面用到的測量程式，以及每一次的結果 |
 | `tools/` | 把 vendor 分割區排成正確的順序 |
 
-測試不需要網路、Docker 或瀏覽器：
+測試不需要網路、Docker 或瀏覽器。最後一個會在副本裡逐一拿掉 29 個檢查，沒有測試發現就算失敗：
 
 ```sh
 bash tests/web/run-sh-test.sh
 node --no-warnings tests/web/page-test.mjs
+python3 -I tests/web/mutate.py
 ```
 
 ## 授權與致謝
 
-這個目錄沒有單一授權：每個檔案沿用原作品的授權，並寫在檔案開頭。完整清單在 [LICENSES.md](LICENSES.md)，建置出的檔案要附上的聲明在 [NOTICES.txt](NOTICES.txt)。
+這個目錄有不只一種授權，對照表在 [LICENSES.md](LICENSES.md)。我們自己的腳本和頁面與整個 repo 相同，是 GPL-3.0-or-later；衍生自 unkernel、wasmdroid、Linux 和 virglrenderer 的部分沿用原專案的授權。建置出的檔案要附上的聲明在 [NOTICES.txt](NOTICES.txt)。
 
 這個模組以 Pooya Parsa 的 [unkernel](https://github.com/pithings/unkernel) 和 Aditya Salunkhe 的 [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 為基礎。沒有他們的成果，就沒有這個模組。

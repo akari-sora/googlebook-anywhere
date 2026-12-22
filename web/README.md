@@ -16,8 +16,11 @@ You need:
 
 - macOS or Linux, as a normal user, and Chrome.
 - git, curl and Node.js 24 or later.
-- Docker, to build our three parts from source. No release holds them yet, so this step cannot be skipped today.
+- Docker, to build our three parts from source. No release holds them yet, so this step cannot be skipped today. The first build takes about 40 minutes.
 - Free disk space: about 15 GB for the build and 9 GB for the downloads, 7.7 GB of it Google's recovery file.
+- About 4.4 GB of free memory for the browser.
+
+Tested so far: the build on a Linux computer (arm64), and the page in Chrome 159 on Macs with Apple silicon. Not tested: the build on macOS or x86-64, and the page on Linux, on Windows or in other browsers.
 
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
@@ -31,7 +34,7 @@ web/run.sh --build --download-recovery
 
 ![First visit at 10 times the speed: the page reads the recovery file, Android starts, and the desktop appears](../showcase/browser-first.webp)
 
-First visit at 10 times the speed; the clock shows real time and starts when the file is chosen. [Full video](../showcase/browser-first.mp4)
+First visit at 10 times the speed. [Full video](../showcase/browser-first.mp4)
 
 If you already have the file, use `--recovery` instead of the download. It is checked, and never copied:
 
@@ -75,23 +78,24 @@ The cache is `~/.cache/googlebook-web`; `GBOS_WEB_CACHE` moves it.
 | Internet, sound, keyboard | Not there yet |
 | Files and settings after closing the tab | Only with a save, see above |
 
-Tested by us with recovery build 16560795 in Chromium 159 on Macs with an Apple M6. Not tested: Windows, Linux as the computer that shows the page, other browsers, other processors.
+Tested by us with recovery build 16560795 in Chrome 159 on Macs with an Apple M6. Not tested: Linux, Windows, other browsers and other processors.
 
 ## Measured results
 
 | What was measured | This project | wasmdroid | Runs |
 |---|---|---|---|
-| Return visit: until the first picture | **0.31 s** | 1.06 s | 10 rounds, taking turns |
-| First visit: until the home screen program is in front | 41.2 s, **slower** | 30.5 s | 5 rounds, taking turns |
+| Return visit: until the first picture | **0.31 s** | 1.06 s | 10 rounds |
+| Return visit: until the restored system answers a command | **0.54 s** | 1.45 s | the same 10 |
 
-![Return visit side by side: this project shows its desktop after about half a second, wasmdroid its phone after about one second](../showcase/browser-race.webp)
+![Return visit side by side: this project shows its desktop after 0.31 s, wasmdroid its phone after 1.06 s](../showcase/browser-race.webp)
 
-Real time, two separate runs on the same computer. [Full video](../showcase/browser-race.mp4)
+Real time, two separate runs on the same computer, for each project the one nearest to its median: 0.31 s and 1.06 s. [Full video](../showcase/browser-race.mp4)
 
-- **The systems differ.** Ours is the official desktop image at 1920x1080 with 8 virtual processors; [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) runs LineageOS on a phone screen with 4 (8 for the first-visit rounds).
-- **The first visit is slower than wasmdroid's.** The time starts with the image already read into the browser, and ends when the same script in both systems sees the home screen program in front. The icons follow later: in the recording above, about 20 s later.
-- wasmdroid can also start a first visit from a finished saved phone that it downloads. We cannot offer that, because it would contain Google's code.
-- Medians, one Mac with an Apple M6, headless Chromium, all files on the same computer and already in its file cache.
+- **The systems differ.** Ours is the official desktop image at 1920x1080 with 8 virtual processors; [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) runs LineageOS on a phone screen with 4.
+- **The first picture is the whole desktop**, with the taskbar and the icons. It appears 3.4 times as fast as wasmdroid's.
+- **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours reads Google's file once: about 12 seconds, plus the download. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
+- **Conditions:** medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was saved with `await android.save()`, as described above. Version: commit `21e3445`.
+- Every run, the noise check (this project against itself) and the checksums of the files used are in [`bench/results/`](bench/results/2026-12-22-return-visit.json).
 - The rules, written before the counted runs, and the one change made to them later are at the top of [`bench/ab.mjs`](bench/ab.mjs).
 
 ## How it works
@@ -117,18 +121,19 @@ Real time, two separate runs on the same computer. [Full video](../showcase/brow
 | `page/` | The page and its local server |
 | `kernel/` | Patches for unkernel and Linux, and the build script |
 | `guest/` | Our boot image: the first program and the start-up files |
-| `bench/` | The benchmarks above |
+| `bench/` | The benchmark above, and the result of every run |
 | `tools/` | Puts the vendor partition into the right order |
 
-The tests need no network, Docker or browser:
+The tests need no network, Docker or browser. The last one takes 29 checks out of a copy, one at a time, and fails if no test notices:
 
 ```sh
 bash tests/web/run-sh-test.sh
 node --no-warnings tests/web/page-test.mjs
+python3 -I tests/web/mutate.py
 ```
 
 ## License and thanks
 
-There is no single license for this directory: each file keeps the license of the work it derives from and says so in its first lines. The full list is in [LICENSES.md](LICENSES.md), the notices for the built files are in [NOTICES.txt](NOTICES.txt).
+This directory has more than one license; the table is in [LICENSES.md](LICENSES.md). Our own scripts and the page are GPL-3.0-or-later, like the rest of the repo. What derives from unkernel, wasmdroid, Linux and virglrenderer keeps the licenses of those projects. The notices for the built files are in [NOTICES.txt](NOTICES.txt).
 
 This module stands on [unkernel](https://github.com/pithings/unkernel) by Pooya Parsa and [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) by Aditya Salunkhe. Without their work it would not exist.

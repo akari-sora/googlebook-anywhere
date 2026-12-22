@@ -4,9 +4,9 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · **日本語**
 
-![ブラウザーのタブで動く Googlebook OS（実際の速度）：ページを開いて約 0.5 秒で保存済みのデスクトップが表示され、続けて「設定」と「ファイル」を開く](showcase/browser-return.webp)
+![ブラウザーのタブで動く Googlebook OS（実際の速度）：ページを開いて約 0.3 秒で保存済みのデスクトップが表示され、続けて「設定」と「ファイル」を開く](showcase/browser-return.webp)
 
-ブラウザーのタブでの実際の速度です。保存しておいたデスクトップを呼び戻し、「設定」と「ファイル」を開きます。[動画全編（1080p）](showcase/browser-return.mp4)
+ブラウザーのタブでの実際の速度です。保存しておいたデスクトップを呼び戻し、「設定」と「ファイル」を開きます。[動画全編（1080p）](showcase/browser-return.mp4) · 画像が出ない場合は[プロジェクトのページ](https://gitlab.com/aa22396584/googlebook-anywhere)へ。
 
 > Google の公式プロジェクトではありません。このリポジトリに Google のファイルは含まれていません。公式イメージは自分で Google からダウンロードするか、スクリプトが自分の PC 上でダウンロードします。作成も保存もすべて手元で行います。
 
@@ -14,11 +14,12 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 | PC | ブラウザー | タブレット |
 |---|---|---|
-| ![Acer Chromebook Spin 714 実機のようこそ画面](showcase/module-pc.webp) | ![ブラウザーのタブに表示されたデスクトップ](showcase/module-browser.webp) | ![Android タブレットの「ファイル」ウィンドウ](showcase/module-tablet.webp) |
-| **公開済み、v0.3.5** | **新規** | **開発中、未配布** |
-| x86-64 の PC を USB メモリーまたは内蔵ディスクから起動します。 | 自分で選んだイメージファイルから、arm64 版をブラウザーのタブ一つで起動します。 | arm64 版をアプリとして、タブレット本来の Android と並べて動かします。root もブートローダーのロック解除も不要です。 |
-| Acer Chromebook Spin 714（KANO）の試作機 1 台で確認済み。 | Apple シリコンの Mac 上の Chromium で確認済み。 | Galaxy Tab S9 1 台で確認済み。 |
-| [クイックスタート](#pc) · [マニュアル（英語）](docs/PC.en.md) | [クイックスタート](#ブラウザー) · [詳しい説明](web/README.ja.md) | [現在の状況](#タブレット) |
+| ![Acer Chromebook Spin 714 実機のようこそ画面（中国語表示）](showcase/module-pc.webp) | ![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](showcase/module-browser.webp) | ![Android タブレットの Chrome で開いたウェブページ](showcase/module-tablet.webp) |
+| **公開済み、v0.3.5** | **新規追加** | **開発中** |
+
+- **PC**：USB メモリーまたは内蔵ディスクから、x86-64 の PC で Googlebook OS を起動します。Acer Chromebook Spin 714（KANO）の試作機 1 台で確認済み。[クイックスタート](#pc) · [マニュアル（英語）](docs/PC.en.md)
+- **ブラウザー**：自分で選んだイメージファイルから、arm64 版をブラウザーのタブ一つで起動します。Apple シリコンの Mac と Chrome 159 で確認済み。[クイックスタート](#ブラウザー) · [詳しい説明](web/README.ja.md)
+- **タブレット**：arm64 版をアプリとして、タブレット本来の Android と並べて動かします。root もブートローダーのロック解除も不要です。ダウンロードはまだありません。Galaxy Tab S9 1 台で確認済み。[現在の状況](#タブレット)
 
 ## クイックスタート
 
@@ -37,14 +38,16 @@ sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/
 
 | 実機（KANO）、ようこそ画面 | 実機（KANO）、初期設定 | QEMU、`generic-x86` プロファイル |
 |---|---|---|
-| ![KANO 実機のようこそ画面](docs/images/kano-welcome.png) | ![KANO 実機の初期設定](docs/images/kano-setup.png) | ![QEMU 上の generic-x86 イメージのようこそ画面](docs/images/generic-x86-qemu.png) |
+| ![KANO 実機のようこそ画面（中国語表示）](docs/images/kano-welcome.png) | ![KANO 実機の初期設定（中国語表示）](docs/images/kano-setup.png) | ![QEMU 上の generic-x86 イメージのようこそ画面](docs/images/generic-x86-qemu.png) |
 
 - ダウンロードとリリースノート：[GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases)（現在のバージョン：[リリースノート](docs/RELEASE-NOTES.md)、以前のバージョン：[履歴](docs/RELEASE-HISTORY.md)）
 - マニュアル全文は [docs/PC.en.md](docs/PC.en.md)（英語）にあります：[概要](docs/PC.en.md#at-a-glance) · [スクリーンショット](docs/PC.en.md#screenshots) · [実機での状況](docs/PC.en.md#status-kano-hardware) · [インストール](docs/PC.en.md#installation) · [ほかの x86-64 PC](docs/PC.en.md#other-x86-64-computers-experimental-v02) · [動作報告](docs/PC.en.md#report-your-machine) · [すべての文書](docs/PC.en.md#documentation) · [開発者向け](docs/PC.en.md#developers)
 
 ### ブラウザー
 
-macOS または Linux、Chrome、git、curl、Node.js 24 以降、そして Docker が必要です。このプロジェクト独自の三つの部品はまだリリースに含まれていないため、Docker を使ってソースから作成します。作成に約 15 GB、ダウンロードに約 9 GB のディスクが必要で、そのうち 7.7 GB は Google のファイルです。
+macOS または Linux、Chrome、git、curl、Node.js 24 以降、そして Docker が必要です。このプロジェクト独自の三つの部品はまだリリースに含まれていないため、Docker を使ってソースから作成します。最初の作成には約 40 分かかります。作成に約 15 GB、ダウンロードに約 9 GB のディスクが必要で、そのうち 7.7 GB は Google のファイルです。
+
+これまでに確認したのは、Linux（arm64）の PC での作成と、Apple シリコンの Mac の Chrome 159 でページを開くことです。macOS や x86-64 での作成と、Linux、Windows、ほかのブラウザーでページを開くことは未確認です。
 
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
@@ -60,23 +63,27 @@ web/run.sh --build --download-recovery
 
 ![タブレットの Chrome でページを開く様子。変更前と変更後を並べて 4 倍速で再生：41.5 秒と 8.6 秒](showcase/tablet-chrome.webp)
 
-開発中で、ダウンロードはまだありません。Chrome がページを表示するまでの時間は、変更前が 41.5 秒、変更後が 8.6 秒です（4.8 倍の速さ）。2026 年 12 月 20 日に Galaxy Tab S9 1 台で各 3 回測った中央値で、このとき Android はバックグラウンドプロセス数の制限を適用していませんでした。この制限が適用された状態では、アプリはまだ安定して動きません。[動画全編](showcase/tablet-chrome.mp4)
+開発中で、ダウンロードはまだありません。起動後に初めて Chrome を開くときの速さは、**以前の 3.5〜4.8 倍**になりました。2026 年 12 月 20 日は 41.5 秒から 8.6 秒に、別のビルドで測った 12 月 22 日は 32.0 秒から 9.25 秒に縮まりました。どちらも同じ Galaxy Tab S9 1 台で各 3 回測った中央値です。12 月 22 日の変更後は、1 回ごとに 5.8〜13.5 秒の幅がありました。動画は 12 月 20 日のものです。[動画全編](showcase/tablet-chrome.mp4)
+
+この数字には前提が二つあります。一つは Android のバックグラウンドプロセス数の制限です。12 月 20 日は適用されておらず、12 月 22 日は無効にしていました。制限が適用された状態では、アプリはまだ安定して動かず、時間も測っていません。もう一つは、そのタブレットの Chrome がコンパイル済みだったことです。新しくインストールした場合は、初期設定が終わって約 1 分後にこの状態になります。
 
 ## 測定結果
 
 | 測定項目 | 本プロジェクト | 比較対象 | 回数 |
 |---|---|---|---|
-| ブラウザー、2 回目以降：最初の画面が出るまで | **0.31 秒** | 1.06 秒、[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 各 10 回 |
-| ブラウザー、初回：ホーム画面のプログラムが最前面に出るまで | 41.2 秒、**遅い** | 30.5 秒、wasmdroid | 各 5 回 |
-| タブレット：Chrome がページを表示するまで | **8.6 秒** | 41.5 秒、変更前 | 各 3 回 |
+| ブラウザー、2 回目以降：最初の画面が出るまで | **0.31 秒** | 1.06 秒、[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 交互に 10 回ずつ |
+| ブラウザー、2 回目以降：呼び戻したシステムがコマンドに応答するまで | **0.54 秒** | 1.45 秒、wasmdroid | 同じ 10 回 |
+| タブレット、最初に Chrome を開くとき：ページが出るまで | **8.6 秒**と **9.25 秒** | 41.5 秒と 32.0 秒、変更前 | 2 日間、各 3 回 |
 
-![2 回目以降の表示を並べて比較：このプロジェクトは約 0.5 秒でデスクトップを、wasmdroid は約 1 秒でスマートフォン画面を表示](showcase/browser-race.webp)
+ブラウザーの 2 行の測定条件：Apple シリコン（M6）の Mac 1 台、ヘッドレスの Chromium 159。どちらのファイルも同じ PC から読み、すでにファイルキャッシュに載っています。システムと画面の大きさは異なります。画面は 50 ミリ秒ごとに調べました。数字は中央値で、`web/` のコミット `21e3445` で測りました。[すべての結果](web/bench/results/2026-12-22-return-visit.json)
 
-実際の速度です。同じ PC で別々に実行した 2 回を並べています。[動画全編](showcase/browser-race.mp4)
+![2 回目以降の表示を並べて比較：このプロジェクトは 0.31 秒でデスクトップを、wasmdroid は 1.06 秒でスマートフォン画面を表示](showcase/browser-race.webp)
+
+実際の速度です。同じ PC で別々に実行したうち、それぞれ中央値にいちばん近い回を並べています：0.31 秒と 1.06 秒。[動画全編](showcase/browser-race.mp4)
 
 - **二つのブラウザー用プロジェクトは、動かしているシステムが違います。** こちらは公式のデスクトップ版イメージで、1920x1080、仮想プロセッサー 8 個です。wasmdroid はスマートフォン画面の LineageOS で、仮想プロセッサーは 4 個です。この数字が比べているのは、保存したシステムが戻るまでの速さだけです。
-- **初回はこちらのほうが遅く**、Google のファイルも必要です（読み込むのは一度だけ）。wasmdroid では、保存済みのスマートフォン環境をダウンロードして始めることもできます。こちらでは提供できません。Google のコードが含まれてしまうためです。
-- ブラウザーの数字は、Apple M6 の Mac 1 台で、ヘッドレスの Chromium を使って交互に測った中央値です。ファイルはすべて同じ PC 上にあります。
+- **最初の画面が、そのまま完全なデスクトップです。** タスクバーもアイコンも表示されています。wasmdroid の 3.4 倍の速さです。
+- **どちらもシステムを一から起動する場合、初回は wasmdroid より明らかに遅いです。** さらにその前に、Google のファイルを一度読み込みます（約 12 秒。ダウンロードの時間は別）。wasmdroid の通常の初回は、保存済みのスマートフォン環境をサーバーから読み込みます。こちらでは提供できません。Google のコードが含まれてしまうためです。正式な測定値は後日載せます。アイコンがそろい、クリックに反応するまでを測ります。
 - PC の実機で何が動くか、それぞれどう確認したかは、[PC マニュアルの状況表](docs/PC.en.md#status-kano-hardware)にあります。
 
 ## 仕組み
@@ -122,6 +129,6 @@ web/run.sh --build --download-recovery
 
 ## ライセンス
 
-GPL-3.0-or-later、Copyright 2026 ImL1s（[全文](LICENSE)）。例外は `tools/minigbm/` の一部のファイル（[一覧](docs/PC.en.md#license)）と `web/` です。`web/` の各ファイルは、もとになった作品のライセンスを引き継ぎます（[一覧](web/LICENSES.md)）。ブラウザーモジュールは、Pooya Parsa の [unkernel](https://github.com/pithings/unkernel) と Aditya Salunkhe の [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) を土台にしています。画像の文字は SIL Open Font License のフォントで描いています。
+GPL-3.0-or-later、Copyright 2026 ImL1s（[全文](LICENSE)）。例外は `tools/minigbm/` の一部のファイル（[一覧](docs/PC.en.md#license)）と `web/` です。`web/` のうち、ほかのプロジェクトをもとにしたファイルは、そのライセンスを引き継ぎます（[一覧](web/LICENSES.md)）。ブラウザーモジュールは、Pooya Parsa の [unkernel](https://github.com/pithings/unkernel) と Aditya Salunkhe の [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) を土台にしています。画像の文字は SIL Open Font License のフォントで描いています。
 
 Googlebook、Android、Chrome は Google の製品名です。このプロジェクトは Google とは関係ありません。

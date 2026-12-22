@@ -129,6 +129,10 @@ if [ -f "$ROOT/tools/release/make-release.sh" ] && [ "$(git -C "$ROOT" rev-parse
     else
         bad "the release archive lacks an English, Traditional Chinese or legacy README path"
     fi
+    if [ "$(grep -oE '\]\(README\.[A-Za-z-]+\.md\)' "$ROOT/README.md" | tr -d '()]' | sort -u)" \
+        = "$(sed -n 's,^[^/]*/\(README\.[A-Za-z-]*\.md\)$,\1,p' "$T/rel.list" | grep -vx 'README.en.md' | sort -u)" ]; then
+        ok "the release archive carries the front page in every language README.md links to"
+    else bad "the release archive's front pages are not the languages README.md links to"; fi
     if grep -q "/tools/mesa/build-radv.sh$" "$T/rel.list" && grep -q "/tools/mesa/check-radv-elf.py$" "$T/rel.list" && grep -q "/tools/mesa/NOTICES.txt$" "$T/rel.list"; then
         ok "the release archive carries tools/mesa (including NOTICES.txt)"; else bad "the release archive lacks tools/mesa"; fi
     if grep -q "/tools/minigbm/NOTICES.txt$" "$T/rel.list"; then
@@ -263,6 +267,24 @@ if command -v git > /dev/null && [ -f "$ROOT/tools/release/make-public.sh" ] && 
         -- env GBOS_RELEASE_OUT="$T/rel-modern-broken" bash "$T/r/tools/release/make-release.sh" v9.8.2 HEAD
     git -C "$T/r" checkout -q "$C_MODERN" -- README.zh-TW.md
     git -C "$T/r" commit -q -m restore-modern-readme
+    if ! grep -qE '/README\.(zh-CN|ja)\.md$' "$T/rel-modern.list"; then
+        ok "a release whose README.md links two languages carries no third"; else bad "a release carries a front page README.md does not link to"; fi
+    printf '# Googlebook Anywhere\n\n[繁體中文](README.zh-TW.md) [简体中文](README.zh-CN.md) [日本語](README.ja.md)\n' > "$T/r/README.md"
+    printf '[English](README.md)\n' | tee "$T/r/README.zh-CN.md" > "$T/r/README.ja.md"
+    git -C "$T/r" add README.md README.zh-CN.md README.ja.md
+    git -C "$T/r" commit -q -m four-languages
+    expect "a release with four languages builds" 0 "googlebook-anywhere-v9.8.3.tar.gz" \
+        -- env GBOS_RELEASE_OUT="$T/rel-four" bash "$T/r/tools/release/make-release.sh" v9.8.3 HEAD
+    if tar -tzf "$T/rel-four/googlebook-anywhere-v9.8.3.tar.gz" > "$T/rel-four.list" \
+        && [ "$(grep -cE '^[^/]*/README(\.(zh-TW|en|zh-CN|ja))?\.md$' "$T/rel-four.list")" = 5 ]; then
+        ok "a release with four languages carries all of them and the legacy path"
+    else bad "a release with four languages does not carry all of them"; fi
+    for f in README.zh-CN.md README.ja.md; do
+        git -C "$T/r" rm -q "$f"; git -C "$T/r" commit -q -m "without $f"
+        expect "a release refuses a missing linked $f" 1 "release path missing from .*: $f" \
+            -- env GBOS_RELEASE_OUT="$T/rel-four-broken" bash "$T/r/tools/release/make-release.sh" v9.8.4 HEAD
+        git -C "$T/r" checkout -q HEAD~1 -- "$f"; git -C "$T/r" commit -q -m "restore $f"
+    done
     printf '%064d  docs/images/kano-welcome.png\n' 0 > "$T/r/tools/release/published-images.sha256"
     expect "make-public.sh reads the pin list from the exported commit (ignores dirty working tree)" 0 "personal-data scan clean" \
         -- bash "$T/r/tools/release/make-public.sh" "$C_GOOD" "$T/pub-good"

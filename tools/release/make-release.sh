@@ -7,11 +7,14 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 set_release_paths() {
-    local readme=$1
+    local readme=$1 f
     RELEASE_PATHS=(README.md)
     if grep -qF '](README.zh-TW.md)' <<< "$readme"; then
         RELEASE_PATHS+=(README.zh-TW.md README.en.md)
     fi
+    for f in README.zh-CN.md README.ja.md; do
+        if grep -qF "]($f)" <<< "$readme"; then RELEASE_PATHS+=("$f"); fi
+    done
     RELEASE_PATHS+=(
         LICENSE base builder install profiles docs
         tests/builder tests/install tests/stick tests/probe tests/report tests/update

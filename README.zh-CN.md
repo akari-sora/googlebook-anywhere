@@ -4,9 +4,9 @@
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · **简体中文** · [日本語](README.ja.md)
 
-![浏览器标签页里的 Googlebook OS，实际速度：打开页面半秒后，之前保存的桌面就出现，接着打开“设置”和“文件”](showcase/browser-return.webp)
+![浏览器标签页里的 Googlebook OS，实际速度：打开页面约 0.3 秒后，之前保存的桌面就出现，接着打开“设置”和“文件”](showcase/browser-return.webp)
 
-浏览器标签页，实际速度：恢复之前保存的桌面，再打开“设置”和“文件”。[完整视频（1080p）](showcase/browser-return.mp4)
+浏览器标签页，实际速度：恢复之前保存的桌面，再打开“设置”和“文件”。[完整视频（1080p）](showcase/browser-return.mp4) · 看不到图片时，请到[项目页面](https://gitlab.com/aa22396584/googlebook-anywhere)。
 
 > 这不是 Google 的官方项目。仓库里没有任何 Google 的文件：官方镜像由你自己从 Google 下载，或由脚本在你的电脑上下载，构建和存放也都在你这边。
 
@@ -14,11 +14,12 @@
 
 | 电脑 | 浏览器 | 平板 |
 |---|---|---|
-| ![Acer Chromebook Spin 714 真机的欢迎界面](showcase/module-pc.webp) | ![浏览器标签页里的桌面](showcase/module-browser.webp) | ![Android 平板上的“文件”窗口](showcase/module-tablet.webp) |
-| **已发布，v0.3.5** | **全新** | **开发中，暂无下载** |
-| 让 x86-64 电脑从 U 盘或内置硬盘启动。 | 用你选择的镜像文件，在一个浏览器标签页里启动 arm64 版。 | 以 App 的形式运行 arm64 版，与平板原有的 Android 并存。不需要 root，也不需要解锁 bootloader。 |
-| 我们在一台 Acer Chromebook Spin 714（KANO）工程样机上实测过。 | 我们在 Apple 芯片的 Mac 上用 Chromium 实测过。 | 我们在一台 Galaxy Tab S9 上实测过。 |
-| [快速开始](#电脑) · [完整手册（繁体中文）](docs/PC.md) | [快速开始](#浏览器) · [详细说明](web/README.zh-CN.md) | [当前进展](#平板) |
+| ![Acer Chromebook Spin 714 真机的欢迎界面（繁体中文）](showcase/module-pc.webp) | ![浏览器标签页里的桌面，开着“设置”和“文件”两个窗口](showcase/module-browser.webp) | ![在 Android 平板上用 Chrome 打开网页](showcase/module-tablet.webp) |
+| **已发布，v0.3.5** | **新增** | **开发中** |
+
+- **电脑**：用 U 盘或内置硬盘，让 x86-64 电脑启动进入 Googlebook OS。我们在一台 Acer Chromebook Spin 714（KANO）工程样机上实测过。[快速开始](#电脑) · [完整手册（繁体中文）](docs/PC.md)
+- **浏览器**：用你选择的镜像文件，在一个浏览器标签页里启动 arm64 版。我们用 Chrome 159 在 Apple 芯片的 Mac 上实测过。[快速开始](#浏览器) · [详细说明](web/README.zh-CN.md)
+- **平板**：以 App 的形式运行 arm64 版，与平板原有的 Android 并存，不需要 root，也不需要解锁 bootloader。暂无下载。我们在一台 Galaxy Tab S9 上实测过。[当前进展](#平板)
 
 ## 快速开始
 
@@ -44,7 +45,9 @@ sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/
 
 ### 浏览器
 
-需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 或更新版本，以及 Docker。我们自己的三个组件还没有随任何版本发布，所以要用 Docker 从源代码构建。构建约需 15 GB 磁盘空间，下载约需 9 GB，其中 Google 的文件就有 7.7 GB。
+需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 或更新版本，以及 Docker。我们自己的三个组件还没有随任何版本发布，所以要用 Docker 从源代码构建。第一次构建大约需要 40 分钟。构建约需 15 GB 磁盘空间，下载约需 9 GB，其中 Google 的文件就有 7.7 GB。
+
+目前测试过的是：在 Linux（arm64）电脑上构建，以及在 Apple 芯片的 Mac 上用 Chrome 159 打开页面。尚未测试：在 macOS 或 x86-64 电脑上构建，以及在 Linux、Windows 或其他浏览器上打开页面。
 
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
@@ -60,23 +63,27 @@ web/run.sh --build --download-recovery
 
 ![在平板上用 Chrome 打开网页，修改前后并排，4 倍速播放：41.5 秒与 8.6 秒](showcase/tablet-chrome.webp)
 
-开发中，暂无下载。等到 Chrome 显示出网页：修改前 41.5 秒，修改后 8.6 秒（快 4.8 倍）。各取 3 次的中位数，2026 年 12 月 20 日在一台 Galaxy Tab S9 上测得；当时 Android 没有执行后台进程数量的限制。该限制生效时，这个 App 还不能稳定运行。[完整视频](showcase/tablet-chrome.mp4)
+开发中，暂无下载。启动后第一次打开 Chrome，**速度是原来的 3.5 到 4.8 倍**：2026 年 12 月 20 日从 41.5 秒降到 8.6 秒，12 月 22 日换了版本再测，从 32.0 秒降到 9.25 秒。都在同一台 Galaxy Tab S9 上，各测 3 次取中位数；12 月 22 日修改后的单次结果在 5.8 到 13.5 秒之间。视频是 12 月 20 日的测试。[完整视频](showcase/tablet-chrome.mp4)
+
+这些数字有两个前提。第一，Android 对后台进程数量的限制，12 月 20 日当时没有生效，12 月 22 日则是关闭的；限制生效时，这个 App 还不能稳定运行，时间也还没有测过。第二，那台平板上的 Chrome 已经编译好；全新安装时，大约要等设置完成一分钟后才会是这个状态。
 
 ## 实测结果
 
 | 测量项目 | 本项目 | 比较对象 | 次数 |
 |---|---|---|---|
 | 浏览器，再次访问：到第一个画面 | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 轮，交替运行 |
-| 浏览器，首次访问：到主屏幕程序显示在最前面 | 41.2 秒，**较慢** | 30.5 秒，wasmdroid | 5 轮，交替运行 |
-| 平板：到 Chrome 显示出网页 | **8.6 秒** | 41.5 秒，我们修改之前 | 各 3 次 |
+| 浏览器，再次访问：到恢复的系统响应一条命令 | **0.54 秒** | 1.45 秒，wasmdroid | 同样这 10 轮 |
+| 平板，第一次打开 Chrome：到网页出现 | **8.6 秒**与 **9.25 秒** | 41.5 秒与 32.0 秒，我们修改之前 | 两天，各 3 次 |
 
-![再次访问并排比较：本项目约半秒后显示桌面，wasmdroid 约一秒后显示手机画面](showcase/browser-race.webp)
+浏览器两行的测量条件：一台 Apple 芯片（M6）的 Mac、无头模式的 Chromium 159；两边的文件都从同一台电脑读取，而且已经在文件缓存里；系统和屏幕大小不同；每 50 毫秒采样一次画面。数字是中位数，以 `web/` 的 commit `21e3445` 测得。[每一次的结果](web/bench/results/2026-12-22-return-visit.json)
 
-实际速度，在同一台电脑上分别运行两次。[完整视频](showcase/browser-race.mp4)
+![再次访问并排比较：本项目 0.31 秒后显示桌面，wasmdroid 1.06 秒后显示手机画面](showcase/browser-race.webp)
+
+实际速度，在同一台电脑上分别运行，两边各取最接近中位数的一次：0.31 秒与 1.06 秒。[完整视频](showcase/browser-race.mp4)
 
 - **两个浏览器项目运行的是不同的系统。** 我们用的是官方桌面版镜像，分辨率 1920x1080、8 个虚拟处理器；wasmdroid 是手机屏幕大小的 LineageOS，4 个虚拟处理器。这些数字只比较保存的系统恢复得有多快。
-- **我们的首次访问更慢**，而且需要 Google 的文件（只读取一次）。wasmdroid 也可以下载一份已经保存好的手机系统直接启动；我们不能提供这种文件，因为里面会包含 Google 的代码。
-- 浏览器的数字是中位数，在一台 Apple M6 的 Mac 上用无头模式的 Chromium 测得，所有文件都已在同一台电脑上。
+- **第一个画面就是完整的桌面**，任务栏和图标都在；出现的速度是 wasmdroid 的 3.4 倍。
+- **两边都从头启动系统时，我们的首次访问明显比 wasmdroid 慢**，而且在那之前要先读取一次 Google 的文件，约 12 秒，下载时间另计。wasmdroid 平常的首次访问，是从它的服务器载入一份已经保存好的手机系统；我们不能提供这种文件，因为里面会包含 Google 的代码。正式的测量数字之后补上，会计时到图标都出现、点击有反应为止。
 - 电脑真机上哪些功能可用、分别是怎么确认的，见[电脑手册的现状表](docs/PC.md#現況kano-實機)。
 
 ## 工作原理
@@ -122,6 +129,6 @@ web/run.sh --build --download-recovery
 
 ## 许可证
 
-GPL-3.0-or-later，Copyright 2026 ImL1s（[全文](LICENSE)）。例外：`tools/minigbm/` 的部分文件（[清单](docs/PC.md#授權)），以及 `web/`，其中每个文件沿用原作品的许可证（[清单](web/LICENSES.md)）。浏览器模块基于 Pooya Parsa 的 [unkernel](https://github.com/pithings/unkernel) 和 Aditya Salunkhe 的 [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid)。图片中的文字使用 SIL Open Font License 许可的字体绘制。
+GPL-3.0-or-later，Copyright 2026 ImL1s（[全文](LICENSE)）。例外：`tools/minigbm/` 的部分文件（[清单](docs/PC.md#授權)），以及 `web/`，其中衍生自其他项目的文件沿用原项目的许可证（[清单](web/LICENSES.md)）。浏览器模块基于 Pooya Parsa 的 [unkernel](https://github.com/pithings/unkernel) 和 Aditya Salunkhe 的 [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid)。图片中的文字使用 SIL Open Font License 许可的字体绘制。
 
 Googlebook、Android 和 Chrome 是 Google 产品的名称。本项目与 Google 没有关系。
