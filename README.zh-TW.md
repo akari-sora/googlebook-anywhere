@@ -6,7 +6,7 @@
 
 ![瀏覽器分頁裡的 Googlebook OS，實際速度：開啟頁面約 0.3 秒後，先前存好的桌面就出現，接著開啟「設定」和「檔案」](showcase/browser-return.webp)
 
-瀏覽器分頁，實際速度：叫回先前存好的桌面，再開啟「設定」和「檔案」。第一次使用要花的時間明顯較長。[完整影片（1080p）](showcase/browser-return.mp4) · 看不到圖片時，請到[專案頁面](https://gitlab.com/aa22396584/googlebook-anywhere)。
+瀏覽器分頁，實際速度：再次造訪時，直接從存好的桌面開始，接著開啟「設定」和「檔案」。第一次使用要花的時間明顯較長。[完整影片（1080p）](showcase/browser-return.mp4) · 看不到圖片時，請到[專案頁面](https://gitlab.com/aa22396584/googlebook-anywhere)。
 
 > 這不是 Google 的官方專案。repo 裡沒有任何 Google 的檔案：官方映像由你自己向 Google 下載，或由腳本在你的電腦上下載，建置和存放也都在你這邊。
 
@@ -45,7 +45,7 @@ sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/
 
 ### 瀏覽器
 
-需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 以上，以及 Docker。我們自己的三個元件還沒有放進任何發布版，所以要用 Docker 從原始碼建置。第一次建置，我們實測花了 26 到 40 分鐘。建置約需 15 GB 磁碟空間，下載約需 9 GB，其中 Google 的檔案就占 7.7 GB；另外要留 8 GB 給瀏覽器。
+需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 以上，以及 Docker。我們自己的三個元件還沒有放進任何發布版，所以要用 Docker 從原始碼建置。第一次建置，我們實測花了 26 到 40 分鐘。建置約需 15 GB 磁碟空間，下載約需 9 GB，其中 Google 的檔案就占 7.7 GB；另外要留 11 GB 給瀏覽器。
 
 目前測試過的是：在 Linux（arm64）電腦上建置，以及在 Apple 晶片的 Mac 上用 Chrome 159 開啟頁面。還沒測試過：在 macOS 或 x86-64 電腦上建置，以及在 Linux、Windows 或其他瀏覽器上開啟頁面。
 
@@ -55,7 +55,7 @@ cd googlebook-anywhere
 web/run.sh --build --download-recovery
 ```
 
-在同一台電腦的 Chrome 開啟它印出的網址，再在頁面上選擇 recovery 檔案。怎麼把執行中的桌面留到下次、全部選項，以及目前的限制，見 [web/README.zh-TW.md](web/README.zh-TW.md)。
+在同一台電腦的 Chrome 開啟它印出的網址，再在頁面上選擇 recovery 檔案。瀏覽器會替下次造訪保留什麼、全部選項，以及目前的限制，見 [web/README.zh-TW.md](web/README.zh-TW.md)。
 
 ### 平板
 
@@ -107,7 +107,7 @@ Mac 那一列的測量條件：一台 M6 晶片的 Mac；虛擬機從關機狀�
 ## 安全須知
 
 - **電腦**：寫入隨身碟會清空它；要裝到內建硬碟，請看[專用說明](docs/INSTALL-INTERNAL.md)。更換 Chromebook 的韌體有可能讓機器無法開機。映像已移除已知的韌體更新程式；[擋掉了什麼、還有哪些問題沒解決](docs/SAFETY.md)。
-- **瀏覽器**：伺服器只回應你自己的電腦（127.0.0.1）。Google 的檔案和存好的桌面都放在瀏覽器的私有儲存空間，不會上傳。Android 的 SELinux 保護在這裡只記錄、不阻擋，所以不要在裡面放重要的東西。
+- **瀏覽器**：伺服器只回應你自己的電腦（127.0.0.1）。Google 的檔案和存好的桌面都放在瀏覽器的私有儲存空間，不會上傳。Android 的 SELinux 保護在這裡只記錄、不阻擋，所以不要在裡面輸入重要的資料。在桌面上做的變更不會保留。
 - **平板**：不用 root，也不用解鎖 bootloader。
 
 ## 常見問題

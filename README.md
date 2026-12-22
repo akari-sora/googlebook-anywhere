@@ -6,7 +6,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 ![Googlebook OS in a browser tab, in real time: a saved desktop is on screen about 0.3 seconds after the page opens, then Settings and Files are opened](showcase/browser-return.webp)
 
-Real time, in a browser tab: a saved machine comes back, then Settings and Files open. The first use takes clearly longer. [Full video, 1080p](showcase/browser-return.mp4) · No pictures? See the [project page](https://gitlab.com/aa22396584/googlebook-anywhere).
+Real time, in a browser tab: a later visit, which starts from the saved desktop; then Settings and Files open. The first use takes clearly longer. [Full video, 1080p](showcase/browser-return.mp4) · No pictures? See the [project page](https://gitlab.com/aa22396584/googlebook-anywhere).
 
 > This is not an official Google project. The repo contains no Google files: you download the official image from Google yourself, or a script does it on your computer, and everything is built and kept on your side.
 
@@ -45,7 +45,7 @@ The last line erases the stick. A Spin 714 first needs [UEFI firmware](docs/FIRM
 
 ### Browser
 
-You need macOS or Linux, Chrome, git, curl, Node.js 24 or later, and Docker, which builds our three parts from source because no release holds them yet. The first build took us 26 to 40 minutes. Plan for about 15 GB of disk for the build and 9 GB for the downloads, 7.7 GB of it Google's file, and keep another 8 GB free for the browser.
+You need macOS or Linux, Chrome, git, curl, Node.js 24 or later, and Docker, which builds our three parts from source because no release holds them yet. The first build took us 26 to 40 minutes. Plan for about 15 GB of disk for the build and 9 GB for the downloads, 7.7 GB of it Google's file, and keep another 11 GB free for the browser.
 
 Tested so far: the build on a Linux computer (arm64), and the page in Chrome 159 on Macs with Apple silicon. Not tested: the build on macOS or x86-64, and the page on Linux, on Windows or in other browsers.
 
@@ -55,7 +55,7 @@ cd googlebook-anywhere
 web/run.sh --build --download-recovery
 ```
 
-Open the address it prints in Chrome on the same computer, and choose the recovery file in the page. How to keep a running desktop for the next visit, all options and the limits: [web/README.md](web/README.md).
+Open the address it prints in Chrome on the same computer, and choose the recovery file in the page. What the browser keeps for the next visit, all options and the limits: [web/README.md](web/README.md).
 
 ### Tablet
 
@@ -107,7 +107,7 @@ Real time, two separate runs on the same computer, for each project the one near
 ## Safety
 
 - **PC:** writing the USB stick erases it, and installing to the internal disk has [its own guide](docs/INSTALL-INTERNAL.en.md). Changing the firmware of a Chromebook can leave it unable to start. The image removes the known firmware updaters; [what is blocked, and what is still open](docs/SAFETY.en.md).
-- **Browser:** the server answers only on your own computer (127.0.0.1). Google's file and the saved desktop stay in the browser's private storage, and nothing is uploaded. Android's SELinux protection only logs there and does not block, so do not keep anything important in it.
+- **Browser:** the server answers only on your own computer (127.0.0.1). Google's file and the saved desktop stay in the browser's private storage, and nothing is uploaded. Android's SELinux protection only logs there and does not block, so do not enter anything important in it. What you change on the desktop is not kept.
 - **Tablet:** no root and no unlocked bootloader.
 
 ## FAQ

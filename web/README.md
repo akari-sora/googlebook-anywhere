@@ -6,7 +6,7 @@ Boots Google's official Googlebook OS (arm64 edition) inside one Chrome tab, fro
 
 ![Real time: a saved desktop comes back, then Settings and Files open](../showcase/browser-return.webp)
 
-Real time: a saved desktop comes back, then Settings and Files open. [Full video, 1080p](../showcase/browser-return.mp4)
+Real time: a later visit starts from the saved desktop, then Settings and Files open. [Full video, 1080p](../showcase/browser-return.mp4)
 
 > This is not an official Google project. The repo contains no Google files: you download the official image from Google, and it stays on your computer.
 
@@ -18,7 +18,7 @@ You need:
 - git, curl and Node.js 24 or later.
 - Docker, to build our three parts from source. No release holds them yet, so this step cannot be skipped today. The first build took us 26 to 40 minutes.
 - Free disk space: about 15 GB for the build and 9 GB for the downloads, 7.7 GB of it Google's recovery file.
-- About 4.4 GB of free memory for the browser.
+- For the browser: another 11 GB of free disk space, up to 8 GB for your image and up to 3 GB for the started desktop, and about 4.4 GB of free memory.
 
 Tested so far: the build on a Linux computer (arm64), and the page in Chrome 159 on Macs with Apple silicon. Not tested: the build on macOS or x86-64, and the page on Linux, on Windows or in other browsers.
 
@@ -29,8 +29,8 @@ web/run.sh --build --download-recovery
 ```
 
 1. Open the address it prints in Chrome, on the same computer.
-2. Choose the recovery file in the page. The page reads it once, which needs 8 GB of free disk space, and keeps the parts it needs (3.4 GB) in the browser.
-3. Wait for the desktop. Ctrl-C in the terminal ends the server.
+2. Choose the recovery file in the page. The page reads it once, and keeps the parts it needs (3.4 GB) in the browser.
+3. Wait until the line under the picture says **Ready**. The first start takes about 75 seconds on an Apple M6, and clicks count only after it. Ctrl-C in the terminal ends the server.
 
 ![First visit at 10 times the speed: the page reads the recovery file, Android starts, and the desktop appears](../showcase/browser-first.webp)
 
@@ -42,16 +42,18 @@ If you already have the file, use `--recovery` instead of the download. It is ch
 web/run.sh --build --recovery <recovery.zip>
 ```
 
-## Come back to a running desktop
+## Come back to the started desktop
 
-When nothing on the desktop moves any more, press **Save this desktop** under the picture. The next visit to the same address goes on from there.
+The first start happens once. When the desktop is ready, the page saves it in the browser, before you have touched anything. Every later visit starts from that saved desktop.
 
-![The page after a save: the desktop, below it the button "Save this desktop" and the size of what was saved](../showcase/browser-save.webp)
+![The page after the first start: the desktop, below it the line that says it is saved, and the buttons that delete it](../showcase/browser-saved.webp)
 
-- Give the desktop time to settle first; we waited about three minutes. If something is still moving, the page says so: wait, then press again.
-- The browser keeps one saved desktop, 2.5 to 2.9 GB in our runs; a new save replaces it. What you do after a save is kept only when you save again.
-- Without a save, every visit starts from the beginning.
-- To start afresh, open the address without `&snap=1`. That visit has no save button, and the saved desktop stays as it was.
+- **What you change on the desktop is not kept.** The next visit starts from the same saved desktop again.
+- The saved desktop is not encrypted. It stays in this browser, on this computer.
+- To do without it, clear the box beside the file chooser. Then every visit starts from the beginning, which takes about a minute.
+- The buttons under the picture delete the saved desktop, or your image together with it.
+- After an update of Chrome or of this page, the first start happens once more, and the page saves a new desktop.
+- When a saved desktop does not start twice in a row, or the disk is too slow to save it, the page starts from the beginning on every visit and says so. **Try again** turns saving on again.
 
 ## Options
 
@@ -74,7 +76,7 @@ The cache is `~/.cache/googlebook-web`; `GBOS_WEB_CACHE` moves it.
 | Opening apps | Settings and Files tested by us. Expect several seconds for each |
 | Setup wizard | Skipped by the address `run.sh` prints |
 | Internet, sound, keyboard | Not there yet |
-| Files and settings after closing the tab | Only with a save, see above |
+| Files and settings after closing the tab | Not kept: every visit starts from the same desktop |
 
 Tested by us with recovery build 16560795 in Chrome 159 on Macs with an Apple M6. Not tested: Linux, Windows, other browsers and other processors.
 
@@ -93,7 +95,7 @@ Real time, two separate runs on the same computer, for each project the one near
 - **The systems differ.** Ours is the official desktop image at 1920x1080 with 8 virtual processors; [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) runs LineageOS on a phone screen with 4.
 - **The first picture is the whole desktop**, with the taskbar and the icons. It appears 3.4 times as fast as wasmdroid's (medians: 315.5 and 1065 ms).
 - **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
-- **Conditions:** medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was saved with the button, as described above. Version: commit `4b98708`.
+- **Conditions:** medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was saved by the page itself, as described above. Version: commit `4b98708`.
 - Every run, the noise check (this project against itself) and the checksums of the files used are in [`bench/results/`](bench/results/2026-12-23-return-visit.json).
 - The rules, written before the counted runs, and the one change made to them later are at the top of [`bench/ab.mjs`](bench/ab.mjs).
 
@@ -104,13 +106,13 @@ Real time, two separate runs on the same computer, for each project the one near
 3. [unkernel](https://github.com/pithings/unkernel) runs Linux and an arm64 processor as WebAssembly. Our small boot image starts Android's own first program from the official partitions. On the first visit the image's own tools also compile the SELinux policy, and the browser keeps the result.
 4. The part of the system that belongs to the hardware comes from LineageOS's image for virtual machines, in wasmdroid's release.
 5. Android draws through virglrenderer and WebGL 2 on your graphics card.
-6. A save writes the memory and the picture data of the running machine to the browser's storage. The next visit loads them instead of booting.
+6. After the first start, the page writes the memory and the picture data of the running machine to the browser's storage. The next visit loads them instead of booting.
 
 ## Safety and privacy
 
 - The server listens on 127.0.0.1 only and answers no other address. Nothing is uploaded.
-- Google's partitions and the saved desktop stay in this browser's private storage. To delete them, clear the site data of `127.0.0.1` in Chrome.
-- Android's SELinux protection only logs in this module and does not block. Do not keep anything important in it.
+- Google's partitions and the saved desktop stay in this browser's private storage. The saved desktop is not encrypted. The buttons under the picture delete them.
+- Android's SELinux protection only logs in this module and does not block. Do not enter anything important in it.
 
 ## Files and tests
 
@@ -121,7 +123,7 @@ Real time, two separate runs on the same computer, for each project the one near
 | `kernel/` | Patches for unkernel and Linux, and the build script |
 | `guest/` | Our boot image: the first program and the start-up files |
 | `source/` | List of the source code behind the files we build, and the script that packs it into one archive |
-| `bench/` | The benchmark above, and the result of every run |
+| `bench/` | The benchmark above, the result of every run, and the tests of saving |
 | `tools/` | Puts the vendor partition into the right order |
 
 The tests need no network, Docker or browser. The last one takes checks out of a copy, one at a time, and fails if no test notices:
@@ -130,6 +132,8 @@ The tests need no network, Docker or browser. The last one takes checks out of a
 bash tests/web/run-sh-test.sh
 bash tests/web/source-test.sh      # Linux only
 node --no-warnings tests/web/page-test.mjs
+node --no-warnings web/bench/snap-limit-test.mjs
+node --no-warnings web/bench/snap-sum-test.mjs
 python3 -I tests/web/mutate.py
 ```
 

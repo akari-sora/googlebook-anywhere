@@ -6,7 +6,7 @@
 
 ![浏览器标签页里的 Googlebook OS，实际速度：打开页面约 0.3 秒后，之前保存的桌面就出现，接着打开“设置”和“文件”](showcase/browser-return.webp)
 
-浏览器标签页，实际速度：恢复之前保存的桌面，再打开“设置”和“文件”。首次使用花的时间明显更长。[完整视频（1080p）](showcase/browser-return.mp4) · 看不到图片时，请到[项目页面](https://gitlab.com/aa22396584/googlebook-anywhere)。
+浏览器标签页，实际速度：再次访问时，直接从保存好的桌面开始，接着打开“设置”和“文件”。首次使用花的时间明显更长。[完整视频（1080p）](showcase/browser-return.mp4) · 看不到图片时，请到[项目页面](https://gitlab.com/aa22396584/googlebook-anywhere)。
 
 > 这不是 Google 的官方项目。仓库里没有任何 Google 的文件：官方镜像由你自己从 Google 下载，或由脚本在你的电脑上下载，构建和存放也都在你这边。
 
@@ -45,7 +45,7 @@ sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/
 
 ### 浏览器
 
-需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 或更新版本，以及 Docker。我们自己的三个组件还没有随任何版本发布，所以要用 Docker 从源代码构建。第一次构建，我们实测用了 26 到 40 分钟。构建约需 15 GB 磁盘空间，下载约需 9 GB，其中 Google 的文件就有 7.7 GB；另外要给浏览器留 8 GB。
+需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 或更新版本，以及 Docker。我们自己的三个组件还没有随任何版本发布，所以要用 Docker 从源代码构建。第一次构建，我们实测用了 26 到 40 分钟。构建约需 15 GB 磁盘空间，下载约需 9 GB，其中 Google 的文件就有 7.7 GB；另外要给浏览器留 11 GB。
 
 目前测试过的是：在 Linux（arm64）电脑上构建，以及在 Apple 芯片的 Mac 上用 Chrome 159 打开页面。尚未测试：在 macOS 或 x86-64 电脑上构建，以及在 Linux、Windows 或其他浏览器上打开页面。
 
@@ -55,7 +55,7 @@ cd googlebook-anywhere
 web/run.sh --build --download-recovery
 ```
 
-在同一台电脑的 Chrome 中打开它输出的网址，再在页面上选择 recovery 文件。如何把运行中的桌面留到下次、全部选项以及目前的限制，见 [web/README.zh-CN.md](web/README.zh-CN.md)。
+在同一台电脑的 Chrome 中打开它输出的网址，再在页面上选择 recovery 文件。浏览器会为下次访问保留什么、全部选项以及目前的限制，见 [web/README.zh-CN.md](web/README.zh-CN.md)。
 
 ### 平板
 
@@ -107,7 +107,7 @@ Mac 那一行的测量条件：一台 M6 芯片的 Mac；虚拟机从关机状�
 ## 安全须知
 
 - **电脑**：写入 U 盘会清空它；要安装到内置硬盘，请看[专门的说明](docs/INSTALL-INTERNAL.md)。更换 Chromebook 的固件有可能让机器无法启动。镜像已移除已知的固件更新程序；[拦截了什么、还有哪些问题没有解决](docs/SAFETY.md)。
-- **浏览器**：服务器只响应你自己的电脑（127.0.0.1）。Google 的文件和保存的桌面都放在浏览器的私有存储空间里，不会上传。Android 的 SELinux 保护在这里只记录、不拦截，所以不要在里面存放重要的东西。
+- **浏览器**：服务器只响应你自己的电脑（127.0.0.1）。Google 的文件和保存的桌面都放在浏览器的私有存储空间里，不会上传。Android 的 SELinux 保护在这里只记录、不拦截，所以不要在里面输入重要的数据。在桌面上做的更改不会保留。
 - **平板**：不需要 root，也不需要解锁 bootloader。
 
 ## 常见问题
