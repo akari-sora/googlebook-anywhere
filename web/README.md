@@ -73,7 +73,7 @@ The cache is `~/.cache/googlebook-web`; `GBOS_WEB_CACHE` moves it.
 |---|---|
 | Desktop, windows, taskbar | Works |
 | Mouse and touch | Mouse tested by us; touch is implemented, not tested |
-| Opening apps | Settings and Files tested by us. Expect several seconds for each |
+| Opening apps | Settings and Files tested by us. Slow on every visit: each took more than 10 seconds after the click |
 | Setup wizard | Skipped by the address `run.sh` prints |
 | Internet, sound, keyboard | Not there yet |
 | Files and settings after closing the tab | Not kept: every visit starts from the same desktop |
@@ -86,16 +86,16 @@ Tested by us with recovery build 16560795 in Chrome 159 on Macs with an Apple M6
 |---|---|---|---|
 | First use: import, start and save | clearly slower | faster | none yet |
 | Return visit: until the first picture | **0.32 s** | 1.06 s | 10 each |
-| Return visit: until the restored system answers a command | **0.56 s** | 1.46 s | the same 10 |
+| Return visit: until the restored system answers a command | **1.11 s** | 1.46 s | the same 10 |
 
 ![Return visit side by side: this project shows its desktop after 0.32 s, wasmdroid its phone after 1.06 s](../showcase/browser-race.webp)
 
 Real time, two separate runs on the same computer, for each project the one nearest to its median: 0.32 s and 1.06 s. [Full video](../showcase/browser-race.mp4)
 
 - **The systems differ.** Ours is the official desktop image at 1920x1080 with 8 virtual processors; [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) runs LineageOS on a phone screen with 4.
-- **The first picture is the whole desktop**, with the taskbar and the icons. It appears 3.4 times as fast as wasmdroid's (medians: 315.5 and 1065 ms).
+- **The first picture is the whole desktop**, with the taskbar and the icons; only the calendar card is still loading. It appears 3.3 times as fast as wasmdroid's (medians: 319.5 and 1063.5 ms).
 - **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
-- **Conditions:** medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was saved by the page itself, as described above. Version: commit `4b98708`.
+- **Conditions:** medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was saved by the page itself, as described above. Version: commit `ac9247a`.
 - Every run, the noise check (this project against itself) and the checksums of the files used are in [`bench/results/`](bench/results/2026-12-23-return-visit.json).
 - The rules, written before the counted runs, and the one change made to them later are at the top of [`bench/ab.mjs`](bench/ab.mjs).
 

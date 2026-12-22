@@ -77,11 +77,11 @@ In development, and there is nothing to download yet. The official arm64 image r
 |---|---|---|---|
 | Browser, first use: import, start and save | clearly slower | faster, wasmdroid | none yet |
 | Browser, return visit: until the first picture | **0.32 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 each |
-| Browser, return visit: until the restored system answers a command | **0.56 s** | 1.46 s, wasmdroid | the same 10 |
+| Browser, return visit: until the restored system answers a command | **1.11 s** | 1.46 s, wasmdroid | the same 10 |
 | Tablet, first opening of Chrome: until the page is there | **8.6 s** and **9.25 s** | 41.5 s and 32.0 s, before our changes | 3 each, on two days |
 | Mac, cold start of the virtual machine: until the login screen | **2.38 s** | 17.76 s, with our changes switched off | 4 and 5 |
 
-Conditions of the browser rows: one Mac with Apple silicon (M6), headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, different systems and screen sizes, the screen sampled every 50 ms. The numbers are medians, measured with commit `4b98708` of `web/`. [Every run](web/bench/results/2026-12-23-return-visit.json)
+Conditions of the browser rows: one Mac with Apple silicon (M6), headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, different systems and screen sizes, the screen sampled every 50 ms. The numbers are medians, measured with commit `ac9247a` of `web/`. [Every run](web/bench/results/2026-12-23-return-visit.json)
 
 Conditions of the tablet row: one Galaxy Tab S9, Chrome already compiled on it, Android's limit on background processes not in force. [Every run](tablet/README.md)
 
@@ -92,7 +92,7 @@ Conditions of the Mac row: one Mac with an M6 chip, the virtual machine started 
 Real time, two separate runs on the same computer, for each project the one nearest to its median: 0.32 s and 1.06 s. [Full video](showcase/browser-race.mp4)
 
 - **The two browser projects run different systems.** Ours is the official desktop image at 1920x1080 with 8 virtual processors. wasmdroid runs LineageOS on a phone screen with 4. The numbers compare how fast a saved machine comes back, nothing else.
-- **The first picture is the whole desktop**, with the taskbar and the icons. It appears 3.4 times as fast as wasmdroid's (medians: 315.5 and 1065 ms).
+- **The first picture is the whole desktop**, with the taskbar and the icons; only the calendar card is still loading. It appears 3.3 times as fast as wasmdroid's (medians: 319.5 and 1063.5 ms).
 - **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
 - What works on PC hardware, and how each point was checked, is in the [status table of the PC manual](docs/PC.en.md#status-kano-hardware).
 
