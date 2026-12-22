@@ -5,6 +5,7 @@
 //  2. import-worker.ts, in Node with an in-memory stand-in for the browser's private storage, on a small made-up disk (GPT,
 //     "super" partition, logical-partition metadata), raw and in a zip: the partitions come out byte for byte; a damaged,
 //     cut, foreign or malicious file is refused and leaves no image behind.
+//  3. save-bar.ts and snap.ts: the save button's states and languages, and what a save that fails leaves behind.
 //   node tests/web/page-test.mjs        GBOS_WEB_DIR: another web/ to test (tests/web/mutate.py)
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -139,5 +140,40 @@ await refused("a piece that reaches past \"super\"", disk({ extent: { first: (EN
 await refused("a piece on another device", disk({ extent: { source: 1 } }), /a range the page cannot read/);
 await refused("a cut disk image", good.subarray(0, 8 * MiB), /ends early/);
 await refused("a cut disk image in a zip", zip([["image.bin", good.subarray(0, 8 * MiB)]]), /ends early/);
+
+// --- 3. saving
+const page = async (name, edit = (s) => s) => { const f = path.join(T, `${name}.mjs`); writeFileSync(f, edit(stripTypeScriptTypes(readFileSync(path.join(WEB, `page/${name}.ts`), "utf8")))); return import(f); };
+const { TEXT, language, saveBar } = await page("save-bar");
+await test("the save button has the same texts in all four languages, each with its gaps", () => {
+	assert.deepEqual(Object.keys(TEXT).sort(), ["en", "ja", "zh-CN", "zh-TW"]);
+	for (const [l, w] of Object.entries(TEXT)) { assert.deepEqual(Object.keys(w), Object.keys(TEXT.en), l); for (const v of Object.values(w)) assert(v.trim(), l); assert(w.saved.includes("{size}") && w.failed.includes("{why}"), l); }
+	for (const k of Object.keys(TEXT.en)) assert.equal(new Set(Object.values(TEXT).map((w) => w[k])).size, 4, `${k} is not translated`);
+});
+await test("it takes the first of the visitor's languages that it has", () => {
+	for (const [want, got] of [[["zh-TW"], "zh-TW"], [["zh-Hant-HK"], "zh-TW"], [["zh-HK", "en"], "zh-TW"], [["zh-CN"], "zh-CN"], [["zh"], "zh-CN"], [["zh-Hans-SG"], "zh-CN"], [["ja-JP", "en"], "ja"], [["de-DE", "ja"], "ja"], [["en-GB", "ja"], "en"], [["fr"], "en"], [[], "en"]]) assert.equal(language(want), got, want.join());
+});
+const node = () => ({ hidden: true, textContent: "", dataset: {}, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(k, f) { this[k] = f; } });
+const bar = (save) => { const b = { box: node(), button: node(), said: node() }; b.shown = saveBar(b.box, b.button, b.said, save, ["en"]); return b; };
+await test("the button: hidden until there is a desktop, one save at a time, then the size", async () => {
+	let end, saves = 0; const b = bar(() => { saves++; return new Promise((r) => { end = r; }); });
+	assert(b.box.hidden); assert.equal(b.button.textContent, "Save this desktop"); b.shown.show(true); assert(!b.box.hidden);
+	const p = b.button.click(); assert.equal(b.box.dataset.state, "saving"); assert.equal(b.button.attrs["aria-disabled"], "true"); assert.match(b.said.textContent, /^Saving/);
+	void b.button.click(); assert.equal(saves, 1, "a second press started a second save"); end(2_449_000_000); await p;
+	assert.equal(b.box.dataset.state, "saved"); assert.match(b.said.textContent, /^Saved, 2\.4 GB\./); assert.equal(b.button.attrs["aria-disabled"], "false"); void b.button.click(); assert.equal(saves, 2); b.shown.show(false); assert(b.box.hidden);
+});
+await test("the button says that a save failed, and why", async () => {
+	for (const [e, want] of [[Object.assign(new Error("x"), { name: "NotStillError" }), /^Not saved: the picture kept moving/], [Object.assign(new Error("x"), { name: "QuotaExceededError" }), /no more room on this disk/], [new Error("the browser has no more room for the saved machine"), /no more room on this disk/], [new Error("$& else"), /^Not saved: \$& else$/]]) {
+		const b = bar(() => Promise.reject(e)); await b.button.click(); assert.equal(b.box.dataset.state, "failed"); assert.match(b.said.textContent, want); assert.equal(b.button.attrs["aria-disabled"], "false");
+	}
+});
+const snap = await page("snap", (s) => s.replace(/^import .*snapshot-pieces.*$/m, "const encodeHead = () => new Uint8Array(1), decodeHead = null;"));
+globalThis.location = { href: "http://x/" }; globalThis.Worker = class { postMessage() { queueMicrotask(() => this.onmessage({ data: { error: "the browser has no more room for the saved machine" } })); } terminate() {} };
+await test("a save that finds no room leaves nothing behind", async () => {
+	root = new Dir(); const vm = { snapshot: (o) => o.commit({ memory: new Uint8Array(4096) }) }; await assert.rejects(snap.save(vm, "k"), /no more room/); assert(!root.kids.has("gbos-snap"), "part of a machine was left");
+});
+await test("a picture that never stands still is not saved, and the earlier save stays", async () => {
+	root = new Dir(); root.kids.set("gbos-snap", new Dir()); let n = 0; const vm = { gl: { gpu: { stats: { get commands() { return n++; } } } }, snapshot: () => assert.fail("it was saved") };
+	await assert.rejects(snap.save(vm, "k", { most: 900 }), { name: "NotStillError" }); assert(root.kids.has("gbos-snap"));
+});
 rmSync(T, { recursive: true, force: true });
 console.log(`web/page tests: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

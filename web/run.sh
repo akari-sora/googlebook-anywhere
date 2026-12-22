@@ -147,15 +147,14 @@ cat <<TEXT
 
 Open this in Chrome, on this computer:
 
-  http://127.0.0.1:$PORT/?image=own&cpus=$cpus&add=gbos.setup%3Dskip
+  http://127.0.0.1:$PORT/?image=own&cpus=$cpus&add=gbos.setup%3Dskip&snap=1
 
 Choose the recovery file in the page: ${RECOVERY:-$(row recovery.zip 4)}
 The browser keeps the parts it needs (3.4 GB) for the next visits; while it reads the file it needs 8 GB of free disk.
 Ctrl-C here ends the server.
 
-To come back to a running desktop: open the same address with &snap=1 at its end, and when the desktop is up run
-  await android.save()
-in the browser's developer console. The next visit to that address goes on from there.
+To come back to a running desktop: press "Save this desktop" under the picture. The next visit to the same address goes on
+from there. To start afresh, open the address without &snap=1.
 
 TEXT
 exec node "$here/page/serve.mjs" --port "$PORT" --sdk "$sdk" --kernel "$parts/android.wasm" --virgl "$parts" \

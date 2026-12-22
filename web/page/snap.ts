@@ -20,7 +20,7 @@ export async function quiet(vm, idle = 500, most = 60000) {
 	for (;;) {
 		await new Promise((r) => setTimeout(r, 50)); const t = now(), n1 = gpu.stats.commands, s1 = gpu.scanout?.seq;
 		if (n1 !== n || s1 !== seq) { n = n1; seq = s1; since = t; } else if (t - since >= idle) return t - t0;
-		if (t - t0 > most) throw new Error(`the screen did not stay still for ${idle} ms within ${most} ms`);
+		if (t - t0 > most) throw Object.assign(new Error(`the screen did not stay still for ${idle} ms within ${most} ms`), { name: "NotStillError" });
 	}
 }
 
@@ -43,7 +43,7 @@ export async function save(vm, key, { dropCaches = true, idle = 500, most = 6000
 			} catch (e) { failed = e; throw e; } finally { for (const w of ws) w.terminate(); }
 		},
 		hold: () => (stop ? "stop" : "continue"),
-	}).catch((e) => { throw failed ?? e; });
+	}).catch(async (e) => { await forget().catch(() => {}); throw failed ?? e; }); // half a machine is of no use and takes gigabytes
 	facts.totalMs = Math.round(now() - t0); return facts;
 }
 

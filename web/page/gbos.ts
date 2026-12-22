@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
-// gbos.ts: boot the user's own Googlebook OS partitions in this tab. Query: ?w=1920&h=1080&dpi=160&mem=3072&cpus=4&add=kernel+args&session=0&kernel=NAME&profile=1000000&image=own&snap=1 (keep the booted machine in this browser)
+// gbos.ts: boot the user's own Googlebook OS partitions in this tab. Query: ?w=1920&h=1080&dpi=160&mem=3072&cpus=4&add=kernel+args&session=0&kernel=NAME&profile=1000000&image=own&snap=1 (the desktop can be saved in this browser; the next visit goes on from there)
 import { createKernelOn } from "/sdk/js/core/instance.ts";
 import { webPlatform } from "/sdk/js/web/platform.ts";
 import { preloadGl } from "/sdk/js/core/gl.ts";
 import { ownDisks, ownImage } from "/image.ts";
 import { load, save } from "/snap.ts";
+import { saveBar } from "/save-bar.ts";
 import { policyDisk, preparePolicy } from "/prepare.ts";
 const Q = new URLSearchParams(location.search), num = (k, d) => Number(Q.get(k) ?? d);
 const W = num("w", 1920), H = num("h", 1080), DPI = num("dpi", 160), t = () => performance.now();
@@ -20,7 +21,7 @@ const RULES = [[/Run \/init as init process/, "kernel_up"], [/init second stage 
 const dec = new TextDecoder(); let tail = "";
 function onOutput(b) {
 	tail += dec.decode(b, { stream: true }); const ls = tail.split("\n"); tail = ls.pop();
-	for (const l of ls) { const s = l.replace(/\r/g, ""); lines.push(`${(t() / 1000).toFixed(2)} ${s}`); for (const [re, k] of RULES) if (marks[k] === undefined && re.test(s)) mark(k); }
+	for (const l of ls) { const s = l.replace(/\r/g, ""); lines.push(`${(t() / 1000).toFixed(2)} ${s}`); for (const [re, k] of RULES) if (marks[k] === undefined && re.test(s)) { mark(k); if (k === "home_screen_line") bar?.show(true); } }
 	logEl.textContent = lines.slice(-5).map((l) => l.slice(0, 220)).join("\n");
 }
 const cfg = await (await fetch("/config.json")).json();
@@ -41,11 +42,14 @@ if (Q.get("prepare") === "1" || own?.fresh) {
 const policy = Q.get("prep") === "0" ? null : await policyDisk(policyOf); if (policy) disks.push(policy);
 const cmdline = base + (policy ? `gbos.prep=wd${"abcdefgh"[disks.length - 1]} ` : "") + (Q.get("add") ?? "") +
 	` -- androidboot.hardware=virtio androidboot.selinux=permissive androidboot.verifiedbootstate=orange androidboot.lcd_density=${DPI} androidboot.hwui_renderer=skiagl androidboot.nobootanim=1`;
-// A saved machine starts only on the very files and settings it was made with.
-const key = Q.get("snap") === "1" ? JSON.stringify([cmdline, num("cpus", 4), num("mem", 3072), W, H, DPI, await Promise.all([...[kernelUrl.href, gl.href, new URL("/virgl/virgl.wasm", location.href).href].map(etag), ...disks.map((d) => d.stamp ?? etag(d.url))])]) : null;
+// A saved machine starts only on the very files and settings it was made with. After one that did not start (?why), this visit can save a new one.
+const again = Q.has("why"), key = Q.get("snap") === "1" || again ? JSON.stringify([cmdline, num("cpus", 4), num("mem", 3072), W, H, DPI, await Promise.all([...[kernelUrl.href, gl.href, new URL("/virgl/virgl.wasm", location.href).href].map(etag), ...disks.map((d) => d.stamp ?? etag(d.url))])]) : null;
 if (key) { window.android.save = (o) => save(vm, key, o); mark("r_begin"); }
+const el = document.getElementById("save"), bar = key ? saveBar(el, el.firstChild, el.lastChild, async () => {
+	const f = await window.android.save(), u = new URL(location.href); facts.saved = f; u.searchParams.set("snap", "1"); u.searchParams.delete("why"); history.replaceState(null, "", u); return f.bytes + f.gpuBytes; // the address that comes back here
+}) : null;
 // While the saved memory is read, the rest gets ready: the kernel module and the kernel's worker off this thread, the renderer on it (?early=0: one after the other).
-const early = !!key && Q.get("early") !== "0", sdkLog = (m: string) => lines.push(`[sdk] ${m}`), platform = webPlatform(kernelUrl, { module: gl });
+const early = !!key && !again && Q.get("early") !== "0", sdkLog = (m: string) => lines.push(`[sdk] ${m}`), platform = webPlatform(kernelUrl, { module: gl });
 function compiled() {
 	const w = new Worker(new URL("/kernel-worker.ts", location.href), { type: "module", name: "gbos-kernel-module" }); w.postMessage({ url: kernelUrl.href, smp: num("cpus", 4) > 1 });
 	return new Promise((res) => { w.onmessage = (e) => { if (e.data.module) mark("r_compiled"); else lines.push(`[page] kernel module: ${e.data.error}`); res(e.data.module ?? kernelUrl); }; w.onerror = () => res(kernelUrl); }).finally(() => w.terminate()); // failed: createKernelOn compiles it, or says why not
@@ -56,13 +60,13 @@ function started(spawn) {
 	return () => { if (taken) return spawn(); taken = true; return { post: w.post, terminate: w.terminate, listen(h) { to = h; for (const [k, v] of said.splice(0)) h[k](v); } }; };
 }
 const kernel = early ? compiled() : kernelUrl; if (early) platform.spawnWorker = started(platform.spawnWorker);
-const reading = key ? load(key, mark, Q.get("overlap") !== "0") : null, preloaded = early && Q.get("session") !== "0" ? preloadGl(gl, undefined, sdkLog) : undefined; void preloaded?.then(() => mark("r_renderer"), () => {});
+const reading = key && !again ? load(key, mark, Q.get("overlap") !== "0") : null, preloaded = early && Q.get("session") !== "0" ? preloadGl(gl, undefined, sdkLog) : undefined; void preloaded?.then(() => mark("r_renderer"), () => {});
 const saved = reading ? await reading.catch((e) => { lines.push(`[page] saved machine: ${e?.stack ?? e}`); return null; }) : null;
 const restore = saved?.restore ?? null; facts.restored = !!restore; mark("create");
 // A saved machine that does not start, or whose pictures come back other than they were saved, is kept, and this visit boots the image instead.
 function bootInstead(why: string) { const u = new URL(location.href); u.searchParams.set("snap", "0"); u.searchParams.set("why", why.slice(0, 200)); location.replace(u); }
 // The GPU's contents are compared with the saved ones while Android runs already (?check=now: before it starts).
-const restoreChecked = Q.get("check") === "now" ? undefined : (why?: string) => { if (why) return bootInstead(why); facts.checked = true; mark("checked"); };
+const restoreChecked = Q.get("check") === "now" ? undefined : (why?: string) => { if (why) return bootInstead(why); facts.checked = true; mark("checked"); bar?.show(true); };
 const vm = await createKernelOn(platform, {
 	worker: true, ...(restore ? { restore, transferRestore: true } : {}), cpus: num("cpus", 4), kernel: await kernel, memoryMiB: num("mem", 3072), vsock: true, cmdline,
 	disks,
@@ -76,7 +80,7 @@ const vm = await createKernelOn(platform, {
 });
 window.vm = vm; window.android.exec = (c, ms = 60000) => vm.exec("/system/bin/sh", ["-c", c], { timeout: ms, user: "root" });
 if (restore) void window.android.exec("service call SurfaceFlinger 1004", 10000).then(() => mark("woken"), (e) => lines.push(`[page] wake: ${e}`)); // a still screen draws nothing by itself
-void vm.exited.then((r) => { state.ended = JSON.stringify(r); show(); });
+void vm.exited.then((r) => { state.ended = JSON.stringify(r); show(); bar?.show(false); });
 const ctx = canvas.getContext("2d"); let force = true, shown = -1, image = new ImageData(W, H); facts.pictures = 0;
 const small = document.createElement("canvas");
 (function step() {

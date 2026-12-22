@@ -47,6 +47,11 @@ MUTATIONS = [
     ("hash-in-flight", "page/import-worker.ts", "		await Promise.all(busy); // a hash still being made is no hole\n", "", PAGE),
     ("unknown-file-system-is-kept", "page/import-worker.ts", " || s.getUint32(80, true) & ~3) return out;", ") return out;", PAGE),
     ("only-models-are-dropped", "page/import-worker.ts", 'if (e.name === "preloads") walk(e.nid);', "walk(e.nid);", PAGE),
+    ("one-save-at-a-time", "page/save-bar.ts", 'if (busy) return; say("saving"', 'say("saving"', PAGE),
+    ("a-failed-save-is-said", "page/save-bar.ts", 'catch (e) { say("failed", w.failed.replace("{why}", () => why(e, w))); }', 'catch (e) { say("saved", w.saved); }', PAGE),
+    ("every-text-in-every-language", "page/save-bar.ts", '"保存できませんでした。{why}", still:', '"保存できませんでした。{why}", stil:', PAGE),
+    ("half-a-save-is-removed", "page/snap.ts", "await forget().catch(() => {}); throw failed ?? e;", "throw failed ?? e;", PAGE),
+    ("only-a-still-picture", "page/snap.ts", "if (n1 !== n || s1 !== seq) {", "if (false) {", PAGE),
     ("earlier-image-goes-first", "page/import-worker.ts", "try { await root.removeEntry(DIR, { recursive: true }); }", "try { }", PAGE),
 ]
 
