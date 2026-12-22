@@ -19,7 +19,7 @@ lines (SPDX). Where a file cannot carry a line of its own, a `.license` file sta
 | --- | --- | --- | --- |
 | `run.sh`, `inputs.tsv`, `.gitignore`, `bench/`, `tools/unremap.mjs`, the texts (`README*.md`, `LICENSES.md`) | GPL-3.0-or-later | ours | ImL1s |
 | `page/*.ts`, `page/index.html`, `page/serve.mjs` | GPL-2.0-or-later | ours; they call unkernel's SDK and run with a GPL-2.0-only kernel | ImL1s |
-| `build.sh`, `kernel/build-android-kernel.sh`, `guest/inside-boot.sh`, `guest/mkboot.py`, `page/build-virgl.sh` | GPL-2.0-or-later | ours; the recipes of the files we build, so part of their source | ImL1s |
+| `build.sh`, `kernel/build-android-kernel.sh`, `guest/inside-boot.sh`, `guest/mkboot.py`, `page/build-virgl.sh`, `source/` | GPL-2.0-or-later | ours; the recipes of the files we build, so part of their source | ImL1s |
 | `page/unkernel-js.patch` | MIT | unkernel `js/` | Pooya Parsa; changes ImL1s |
 | `page/unkernel-gl.patch` | GPL-2.0-or-later AND MIT | unkernel `gl/wasm` (GPL), virglrenderer and the SDK's side of it (MIT) | Pooya Parsa; changes ImL1s |
 | `kernel/check-bundle.mjs` | GPL-3.0-or-later | ours | ImL1s |
@@ -50,4 +50,6 @@ None of these is in Git. [`inputs.tsv`](inputs.tsv) has the SHA-256 of each.
 | the recovery file | Google's terms | yours, from dl.google.com; this project never passes it on |
 
 [`NOTICES.txt`](NOTICES.txt) has the notices that must travel with the four files we build. It has to stand beside them
-wherever they are offered for download.
+wherever they are offered for download, and so does their complete source, `googlebook-web-source.tar`: `build.sh source
+OUT` makes it from [`source/list.tsv`](source/list.tsv), the same bytes each time, and `GBOS_WEB_SOURCE=FILE build.sh all
+OUT` builds from it.

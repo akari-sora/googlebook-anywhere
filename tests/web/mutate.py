@@ -15,6 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent.parent / "web"
 RUN, PAGE = ["bash", str(HERE / "run-sh-test.sh")], ["node", "--no-warnings", str(HERE / "page-test.mjs")]
+SOURCE = ["bash", str(HERE / "source-test.sh")]     # Linux only
 
 # (id, file, original text, mutated text, test)
 MUTATIONS = [
@@ -35,6 +36,13 @@ MUTATIONS = [
     ("beside-the-users-file", "run.sh", 'case "$1" in "$CACHE"/*)', 'case "$1" in *)', RUN),
     ("map-is-a-permutation", "tools/unremap.mjs", "if (!(k < chunks) || seen[k])", "if (false)", RUN),
     ("map-is-whole", "tools/unremap.mjs", "if (seen.includes(0))", "if (false)", RUN),
+    ("archive-sums", "source/source.sh", '(cd "$s" && sha256sum -c --quiet SHA256SUMS)', "true", SOURCE),
+    ("archive-tree", "source/source.sh", '[ "tree $(git -C "$t" write-tree)" = "$(head -1 "$f.commit")" ] ||', "true ||", SOURCE),
+    ("archive-commit", "source/source.sh", '[ "$(git -C "$t" hash-object -t commit -w "$f.commit")" = "$commit" ] ||', 'git -C "$t" hash-object -t commit -w "$f.commit" ||', SOURCE),
+    ("source-download-hash", "source/source.sh", '-o "$f.part" "$u" && is "$sum" "$f.part"; then', '-o "$f.part" "$u"; then', SOURCE),
+    ("source-files-hash", "source/source.sh", 'is "$sum" "$t/x.tar" ||', "true ||", SOURCE),
+    ("archive-same-bytes", "source/source.sh", "--mtime=@0 ", "", SOURCE),
+    ("files-as-committed", "source/source.sh", """echo '* -text -ident -filter -working-tree-encoding' > "$t/.git/info/attributes\"""", ': > "$t/.git/info/attributes"', SOURCE),
     ("listen-address", "page/serve.mjs", '.listen(port, "127.0.0.1", ', ".listen(port, ", PAGE),
     ("host-header", "page/serve.mjs", "if (q.headers.host !== `127.0.0.1:${port}`) return end(403);", "", PAGE),
     ("served-directories", "page/serve.mjs", 'const p = path.resolve(root, "." + path.posix.normalize("/" + rel)); return p.startsWith(root + path.sep) ? p : null;',
@@ -79,10 +87,12 @@ def main():
     unknown = set(args) - {m[0] for m in MUTATIONS}
     if unknown:
         sys.exit(f"unknown: {', '.join(sorted(unknown))}")
-    for test in (RUN, PAGE): # a test that is red already proves nothing
+    if sys.platform != "linux":
+        print("SKIP the mutations of source/source.sh: Linux only")
+    for test in (RUN, PAGE, SOURCE): # a test that is red already proves nothing
         if subprocess.run(test, env={**os.environ, "GBOS_WEB_DIR": str(WEB)}, capture_output=True).returncode:
             sys.exit(f"{Path(test[-1]).name} fails without a mutation: run it first")
-    todo = [m for m in MUTATIONS if not args or m[0] in args]
+    todo = [m for m in MUTATIONS if (not args or m[0] in args) and (m[4] is not SOURCE or sys.platform == "linux")]
     with ThreadPoolExecutor(jobs) as pool:
         results = list(pool.map(one, todo))
     for ident, problem in results:
