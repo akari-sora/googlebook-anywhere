@@ -13,7 +13,7 @@
 #   broken   two failed restores in a row, "Try again"       slow     a disk that was too slow once, "Try again"
 #   forget   "Delete the saved desktop", then keep it again  drop     "Delete the image and the saved desktop"
 #   lost     the browser threw everything away; the tab closed before and during the first save
-set -u; cd "$(dirname "$0")/.."; C=${CHROME:?}; F=${FILE:-}; O=${OUT:-run/save}; P=${PROFILE:-run/prof-save}; mkdir -p "$O"; T=${1:?a case, see the first lines}
+set -u; cd "$(dirname "$0")/.." || exit 1; C=${CHROME:?}; F=${FILE:-}; O=${OUT:-run/save}; P=${PROFILE:-run/prof-save}; mkdir -p "$O"; T=${1:?a case, see the first lines}
 URL="${BASE:-http://127.0.0.1:8498}/?cpus=8&image=own&snap=auto&add=gbos.setup%3Dskip"
 R="node bench/page-run.mjs --chrome"
 short() { perl -ne 'if(/^\S+ peakRSS/){ my %m; $m{$1}=$2 while /"(create|first_frame|checked|kernel_up|desktop_drawn|first_saved|first_failed)":(\d+)/g; print join(" ",map{"$_=$m{$_}"} sort{$m{$a}<=>$m{$b}} keys %m),"  "; print "$1 " while /("restored":\w+|"quietMs":\d+|"saveAgain":\d+|"nosave":"[^"]*"|"unsaved":"[^"]*"|"saved":"[^"]*")/g; print "\n" }' "$1"; }
