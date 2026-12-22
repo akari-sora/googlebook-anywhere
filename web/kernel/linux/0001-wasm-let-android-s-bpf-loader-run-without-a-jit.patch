@@ -1,0 +1,127 @@
+From 19452b8d5bdbee2f3b49605281108d5ef27dba6c Mon Sep 17 00:00:00 2001
+From: ImL1s <iml1s@googlebook-anywhere.invalid>
+Date: Tue, 22 Dec 2026 06:48:20 +0000
+Subject: [PATCH] wasm: let Android's BPF loader run without an eBPF JIT
+
+Stub bpf_jit_enable and bpf_jit_kallsyms, report the interpreted program's
+length as its native length, and add kw.uts_release= so that user space which
+chooses a code path by kernel version can be kept on the one without BPF
+callbacks.
+---
+SPDX-License-Identifier: GPL-2.0-only
+SPDX-FileCopyrightText: 2026 ImL1s
+
+ arch/wasm/include/asm/kw_emu.h |  2 ++
+ arch/wasm/kernel/setup.c       | 14 ++++++++++++++
+ kernel/bpf/syscall.c           | 10 ++++++++++
+ net/core/sysctl_net_core.c     | 21 +++++++++++++++++++++
+ 4 files changed, 47 insertions(+)
+
+diff --git a/arch/wasm/include/asm/kw_emu.h b/arch/wasm/include/asm/kw_emu.h
+index 7db679113..a45372a85 100644
+--- a/arch/wasm/include/asm/kw_emu.h
++++ b/arch/wasm/include/asm/kw_emu.h
+@@ -207,6 +207,8 @@ uint32_t kw_abi_version(void);
+ #define KW_ISA_SHA512	(1ULL << 6)	/* SHA512H, SHA512H2, SHA512SU0/1 (HWCAP_SHA512);
+ 					   needs KW_ISA_SHA2: kw_set_isa drops it without */
+ #define KW_ISA_SHA3	(1ULL << 7)	/* EOR3, BCAX, RAX1, XAR (HWCAP_SHA3) */
++#define KW_ISA_DOTPROD	(1ULL << 8)	/* SDOT, UDOT (by element too); not in AT_HWCAP on this kernel */
++#define KW_ISA_FP16	(1ULL << 9)	/* half-precision arithmetic, scalar and AdvSIMD; not in AT_HWCAP on this kernel */
+ 
+ /* The KW_ISA_* features this kwemu build implements. */
+ uint64_t kw_isa_supported(void);
+diff --git a/arch/wasm/kernel/setup.c b/arch/wasm/kernel/setup.c
+index 6b58421e0..b3a0c4411 100644
+--- a/arch/wasm/kernel/setup.c
++++ b/arch/wasm/kernel/setup.c
+@@ -1,6 +1,7 @@
+ /* SPDX-License-Identifier: GPL-2.0-only */
+ 
+ #include <linux/init.h>
++#include <linux/utsname.h>
+ #include <linux/initrd.h>
+ #include <linux/memblock.h>
+ #include <linux/module.h>
+@@ -28,6 +29,19 @@ __visible unsigned long wasm_memory_grow(unsigned long delta_pages)
+ 	return __builtin_wasm_memory_grow(0, delta_pages);
+ }
+ 
++/*
++ * kw.uts_release=R: the release uname() gives. User space that picks a code
++ * path by kernel version (Android's BPF loader: objects with BPF callbacks,
++ * which need a JIT, from 6.6.118 on) can be kept on the older one.
++ */
++static int __init kw_uts_release_param(char *str)
++{
++	if (str && *str)
++		strscpy(init_uts_ns.name.release, str, sizeof(init_uts_ns.name.release));
++	return 0;
++}
++early_param("kw.uts_release", kw_uts_release_param);
++
+ void __init setup_arch(char **cmdline_p)
+ {
+ 	unsigned long kernel_end = PAGE_ALIGN(__pa(_end));
+diff --git a/kernel/bpf/syscall.c b/kernel/bpf/syscall.c
+index 96217b993..9f649b7b3 100644
+--- a/kernel/bpf/syscall.c
++++ b/kernel/bpf/syscall.c
+@@ -5231,6 +5231,16 @@ static int bpf_prog_get_info_by_fd(struct file *file,
+ 		info.jited_prog_len = prog->jited_len;
+ 	}
+ 
++	/*
++	 * wasm has no eBPF JIT and the interpreter runs every program. Android's
++	 * loader takes a program without a native image as a failed load, so
++	 * give the length of what runs; no image is copied out.
++	 */
++	if (IS_ENABLED(CONFIG_WASM) && !info.jited_prog_len) {
++		info.jited_prog_len = info.xlated_prog_len;
++		ulen = 0;
++	}
++
+ 	if (info.jited_prog_len && ulen) {
+ 		if (bpf_dump_raw_ok(file->f_cred)) {
+ 			uinsns = u64_to_user_ptr(info.jited_prog_insns);
+diff --git a/net/core/sysctl_net_core.c b/net/core/sysctl_net_core.c
+index eb35da355..20a6564df 100644
+--- a/net/core/sysctl_net_core.c
++++ b/net/core/sysctl_net_core.c
+@@ -427,6 +427,11 @@ proc_dolongvec_minmax_bpf_restricted(const struct ctl_table *table, int write,
+ }
+ #endif
+ 
++#if defined(CONFIG_WASM) && defined(CONFIG_BPF_SYSCALL) && !defined(CONFIG_BPF_JIT)
++static int kw_bpf_jit_enable;
++static int kw_bpf_jit_kallsyms;
++#endif
++
+ static struct ctl_table net_core_table[] = {
+ 	{
+ 		.procname	= "mem_pcpu_rsv",
+@@ -525,6 +530,22 @@ static struct ctl_table net_core_table[] = {
+ 		.extra1		= SYSCTL_LONG_ONE,
+ 		.extra2		= &bpf_jit_limit_max,
+ 	},
++#elif defined(CONFIG_WASM) && defined(CONFIG_BPF_SYSCALL)
++	/* No eBPF JIT: Android's loader writes these and stops when it cannot. */
++	{
++		.procname	= "bpf_jit_enable",
++		.data		= &kw_bpf_jit_enable,
++		.maxlen		= sizeof(int),
++		.mode		= 0644,
++		.proc_handler	= proc_dointvec,
++	},
++	{
++		.procname	= "bpf_jit_kallsyms",
++		.data		= &kw_bpf_jit_kallsyms,
++		.maxlen		= sizeof(int),
++		.mode		= 0600,
++		.proc_handler	= proc_dointvec,
++	},
+ #endif
+ 	{
+ 		.procname	= "netdev_tstamp_prequeue",
+-- 
+2.47.3
+

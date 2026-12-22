@@ -1,0 +1,704 @@
+SPDX-License-Identifier: GPL-2.0-or-later AND MIT
+SPDX-FileCopyrightText: 2026 Pooya Parsa <pooya@pi0.io>
+SPDX-FileCopyrightText: 2026 ImL1s
+
+Against Aditya1404Sal/unkernel 45b9cf6 (gl/wasm/): save and restore the renderer's GPU state. The hunks of kw_gl.js and
+post.js are MIT, like those files; all others are GPL-2.0-or-later.
+
+diff --git a/gl/wasm/build.sh b/gl/wasm/build.sh
+index ea40fd4..2913dd3 100755
+--- a/gl/wasm/build.sh
++++ b/gl/wasm/build.sh
+@@ -224,7 +224,7 @@ build_module() {
+ 		-sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 \
+ 		-sGL_EMULATE_GLES_VERSION_STRING_FORMAT=1 -sGL_EXTENSIONS_IN_PREFIXED_FORMAT=1 \
+ 		-sGL_SUPPORT_AUTOMATIC_ENABLE_EXTENSIONS=1 \
+-		-sEXPORTED_FUNCTIONS=_kw_virgl_init,_kw_virgl_open,_kw_virgl_close,_kw_virgl_feed,_kw_virgl_poll,_kw_virgl_reply_ptr,_kw_virgl_reply_len,_kw_virgl_consume,_kw_virgl_state,_kw_virgl_stats,_kw_vgpu_command,_kw_vgpu_capset,_kw_vgpu_format,_kw_vgpu_fence,_kw_vgpu_fences_done,_kw_vgpu_gl_errors,_kw_vgpu_info,_kw_vgpu_blit,_kw_vgpu_present,_kw_vgpu_read,_kw_vgpu_set_profile,_kw_vgpu_covers,_kw_vgpu_build_id,_kw_vgpu_save,_kw_vgpu_save_ptr,_kw_vgpu_save_len,_kw_vgpu_save_free,_kw_vgpu_restore,_kw_vgpu_snap_stats,_malloc,_free \
++		-sEXPORTED_FUNCTIONS=_kw_virgl_init,_kw_virgl_open,_kw_virgl_close,_kw_virgl_feed,_kw_virgl_poll,_kw_virgl_reply_ptr,_kw_virgl_reply_len,_kw_virgl_consume,_kw_virgl_state,_kw_virgl_stats,_kw_vgpu_command,_kw_vgpu_capset,_kw_vgpu_format,_kw_vgpu_fence,_kw_vgpu_fences_done,_kw_vgpu_gl_errors,_kw_vgpu_info,_kw_vgpu_blit,_kw_vgpu_present,_kw_vgpu_read,_kw_vgpu_set_profile,_kw_vgpu_covers,_kw_vgpu_build_id,_kw_vgpu_save,_kw_vgpu_save_ptr,_kw_vgpu_save_len,_kw_vgpu_save_free,_kw_vgpu_restore,_kw_vgpu_restore_later,_kw_vgpu_restore_check,_kw_vgpu_snap_stats,_malloc,_free \
+ 		-sEXPORTED_RUNTIME_METHODS=HEAPU8,HEAPU32 \
+ 		'-sDEFAULT_LIBRARY_FUNCS_TO_INCLUDE=$GL' \
+ 		--js-library "$here/kw_gl.js" --post-js "$here/post.js" ${KW_LDFLAGS:-}
+diff --git a/gl/wasm/epoxy/include/epoxy/gl.h b/gl/wasm/epoxy/include/epoxy/gl.h
+index d34b41b..a2a4ad0 100644
+--- a/gl/wasm/epoxy/include/epoxy/gl.h
++++ b/gl/wasm/epoxy/include/epoxy/gl.h
+@@ -39,6 +39,7 @@
+ #define glBufferData kw_glBufferData
+ #define glBufferSubData kw_glBufferSubData
+ #define glGetBufferSubData kw_glGetBufferSubData
++#define glReadPixels kw_glReadPixels /* a restore's check may take it later (kw_later_on) */
+ #define glCopyBufferSubData kw_glCopyBufferSubData
+ #define glDeleteBuffers kw_glDeleteBuffers
+ #define glDrawElements kw_glDrawElements
+@@ -64,6 +65,7 @@ void kw_glBindBuffer(GLenum target, GLuint buffer);
+ void kw_glBufferData(GLenum target, GLsizeiptr size, const void *data, GLenum usage);
+ void kw_glBufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, const void *data);
+ void kw_glGetBufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, void *data);
++void kw_glReadPixels(GLint x, GLint y, GLsizei w, GLsizei h, GLenum format, GLenum type, void *data);
+ void kw_glCopyBufferSubData(GLenum readTarget, GLenum writeTarget, GLintptr readOffset,
+                             GLintptr writeOffset, GLsizeiptr size);
+ void kw_glDeleteBuffers(GLsizei n, const GLuint *buffers);
+diff --git a/gl/wasm/kw_gl.js b/gl/wasm/kw_gl.js
+index 3e2b78e..1f7dafa 100644
+--- a/gl/wasm/kw_gl.js
++++ b/gl/wasm/kw_gl.js
+@@ -56,6 +56,9 @@ addToLibrary({
+   $kwgl: {
+     ELEMENT: 0x8893, COPY_READ: 0x8F36, COPY_WRITE: 0x8F37,
+     maps: {}, // target -> the mapped range: { ptr, offset, length, access }
++    // Reads left on the GPU (kw_later_on): [on] takes them, [got] by the
++    // current piece, [bufs] all, by number, [sync] the fence after them.
++    later: { on: 0, got: [], bufs: {}, n: 0, sync: null },
+     twins: {}, // buffer name -> its element twin (a WebGLBuffer: .kwOrig, .kwStale)
+     ntwins: 0,
+     stale: 0, // twins marked stale
+@@ -100,6 +103,14 @@ addToLibrary({
+       const b = e ? GLctx.getParameter(e) : null;
+       return { buf: b, twin: b ? kwgl.twins[b.name] : null };
+     },
++    // A new buffer of SIZE bytes for a read left on the GPU.
++    keep(size) {
++      const b = GLctx.createBuffer(), l = kwgl.later;
++      kwgl.withCopy(kwgl.COPY_WRITE, b, () => GLctx.bufferData(kwgl.COPY_WRITE, size, 0x88E1 /* STREAM_READ */));
++      l.bufs[++l.n] = b;
++      l.got.push(l.n);
++      return b;
++    },
+     // Run FN with BUF bound to the copy target TARGET, then put that back.
+     withCopy(target, buf, fn) {
+       const old = GLctx.getParameter(target);
+@@ -251,6 +262,12 @@ addToLibrary({
+ 
+   kw_glGetBufferSubData__deps: ['$kwgl', 'glGetBufferSubData'],
+   kw_glGetBufferSubData: (target, offset, size, data) => {
++    if (kwgl.later.on) {
++      const to = kwgl.keep(size), from = kwgl.bound(target);
++      kwgl.withCopy(kwgl.COPY_READ, from, () => kwgl.withCopy(kwgl.COPY_WRITE, to, () =>
++        GLctx.copyBufferSubData(kwgl.COPY_READ, kwgl.COPY_WRITE, offset, 0, size)));
++      return;
++    }
+     if (target !== kwgl.ELEMENT) return _glGetBufferSubData(target, offset, size, data);
+     const orig = kwgl.bound(target);
+     kwgl.withCopy(kwgl.COPY_READ, orig, () => _glGetBufferSubData(kwgl.COPY_READ, offset, size, data));
+@@ -406,6 +423,71 @@ addToLibrary({
+     else kwgl.shifted(0, baseinstance, () => GLctx.drawArraysInstanced(mode, first, count, instances));
+   },
+ 
++  // --- reads taken later (a restore's check, kw_snap.c) ---
++  //
++  // glReadPixels and getBufferSubData wait until the GPU has done all that
++  // was asked before. Between kw_later_on(size) and kw_later_take() a read
++  // goes to a buffer of its own on the GPU instead (SIZE bytes for pixels;
++  // the caller's memory is left as it is): in the order of the commands, so
++  // it has what the object holds now, whatever is drawn later. After
++  // kw_later_fence(), kw_later_ready() says when they can be fetched
++  // without a wait.
++
++  kw_glReadPixels__deps: ['$kwgl', 'glReadPixels'],
++  kw_glReadPixels: (x, y, w, h, format, type, ptr) => {
++    if (!kwgl.later.on) return _glReadPixels(x, y, w, h, format, type, ptr);
++    const b = kwgl.keep(kwgl.later.on), PACK = 0x88EB /* PIXEL_PACK_BUFFER */;
++    const old = GLctx.getParameter(kwgl.binding(PACK));
++    GLctx.bindBuffer(PACK, b);
++    GLctx.readPixels(x, y, w, h, format, type, 0);
++    GLctx.bindBuffer(PACK, old);
++  },
++
++  kw_later_on__deps: ['$kwgl'],
++  kw_later_on: (size) => {
++    kwgl.later.on = size;
++    kwgl.later.got = [];
++  },
++
++  // The buffer of the one read since kw_later_on(), 0 if there was none, or
++  // -1 if there were several (all dropped).
++  kw_later_take__deps: ['$kwgl', 'kw_later_free'],
++  kw_later_take: () => {
++    const { got } = kwgl.later;
++    kwgl.later.on = 0;
++    if (got.length < 2) return got[0] ?? 0;
++    got.forEach(_kw_later_free);
++    return -1;
++  },
++
++  kw_later_fence__deps: ['$kwgl'],
++  kw_later_fence: () => {
++    const l = kwgl.later;
++    if (l.sync) GLctx.deleteSync(l.sync);
++    l.sync = GLctx.fenceSync(0x9117 /* SYNC_GPU_COMMANDS_COMPLETE */, 0);
++    GLctx.flush();
++  },
++
++  // 1 when the GPU has done the reads before the fence, 0 not yet, -1 no fence.
++  kw_later_ready__deps: ['$kwgl'],
++  kw_later_ready: () => {
++    const { sync } = kwgl.later;
++    if (!sync) return -1;
++    return GLctx.getSyncParameter(sync, 0x9114 /* SYNC_STATUS */) === 0x9119 /* SIGNALED */ ? 1 : 0;
++  },
++
++  kw_later_fetch__deps: ['$kwgl'],
++  kw_later_fetch: (n, ptr, size) => {
++    kwgl.withCopy(kwgl.COPY_READ, kwgl.later.bufs[n], () => GLctx.getBufferSubData(kwgl.COPY_READ, 0, HEAPU8, ptr, size));
++  },
++
++  kw_later_free__deps: ['$kwgl'],
++  kw_later_free: (n) => {
++    const { bufs } = kwgl.later;
++    if (bufs[n]) GLctx.deleteBuffer(bufs[n]);
++    delete bufs[n];
++  },
++
+   // --- framebuffers ---
+ 
+   // a layer of a 3D texture (GL_OES_texture_3D, desktop GL 3.0)
+diff --git a/gl/wasm/kw_snap.c b/gl/wasm/kw_snap.c
+index 6589085..2b6554c 100644
+--- a/gl/wasm/kw_snap.c
++++ b/gl/wasm/kw_snap.c
+@@ -788,6 +788,25 @@ static uint32_t saved_len;
+ static uint32_t snap_stats[4];  // kw_vgpu_snap_stats
+ static uint32_t replay_ctx;     // the context kw_journal_replay runs for
+ 
++// kw_gl.js: reads left on the GPU
++void kw_later_on(uint32_t size);
++int kw_later_take(void);
++void kw_later_fence(void);
++int kw_later_ready(void);
++void kw_later_fetch(int n, uint8_t *to, uint32_t size);
++void kw_later_free(int n);
++
++// a restored content to compare later (kw_vgpu_restore_check)
++struct late {
++	uint64_t hash;
++	int buf;
++	uint32_t size, stride, res, level, layer;
++	uint16_t format;
++	bool bgra, invert; // what vrend's read does to the pixels after GL gave them
++};
++static struct late *late;
++static uint32_t nlate, late_at, late_biggest;
++
+ // XXH64 with seed 0 (xxHash's spec), over the bytes as they are
+ #define XP1 0x9E3779B185EBCA87ull
+ #define XP2 0xC2B2AE3D27D4EB4Full
+@@ -1058,6 +1077,119 @@ static int piece_transfer(const res_args *a, const struct piece *p, uint8_t *byt
+ 		    : virgl_renderer_transfer_write_iov(a->handle, 0, p->level, stride, layer_stride, &box, 0, &iov, 1);
+ }
+ 
++static void late_drop(void)
++{
++	for (; late_at < nlate; late_at++)
++		kw_later_free(late[late_at].buf);
++	free(late);
++	late = NULL;
++	nlate = late_at = late_biggest = 0;
++}
++
++// Read piece P of A into a buffer on the GPU, to compare with HASH later:
++// 1, 0 when it has to be read now instead, or -1 (it cannot be read).
++// vrend_transfer_send_readpixels() works on the pixels after GL gave them
++// (here on nothing: SCRATCH is garbage after this), which late_check() does
++// again: BGRA is kept as RGBA on GLES, and the rows of a Y_0_TOP resource
++// are the other way round (WebGL has no GL_MESA_pack_invert).
++static int late_piece(const res_args *a, const struct piece *p, uint64_t hash, uint8_t *scratch)
++{
++	struct late *l = &late[nlate];
++	bool texture = a->target != PIPE_BUFFER;
++	int r;
++
++	if (!p->size || p->size > UINT32_MAX / 2)
++		return 0;
++	if (texture) {
++		enum pipe_format f = (enum pipe_format)a->format;
++		uint32_t bytes = util_format_get_blocksize(f);
++
++		// the rows in GL's buffer are as long as here only for these
++		if (bytes > 16 || (bytes & (bytes - 1)) || util_format_get_blockwidth(f) != 1 || util_format_get_blockheight(f) != 1)
++			return 0;
++	}
++	kw_later_on((uint32_t)p->size);
++	r = piece_transfer(a, p, scratch, true);
++	l->buf = kw_later_take();
++	if (r) {
++		if (l->buf > 0)
++			kw_later_free(l->buf);
++		return -1;
++	}
++	if (l->buf <= 0)
++		return 0;
++	l->hash = hash;
++	l->size = (uint32_t)p->size;
++	l->stride = p->stride;
++	l->res = a->handle;
++	l->level = p->level;
++	l->layer = p->layer;
++	l->format = (uint16_t)a->format;
++	l->bgra = texture && (a->format == VIRGL_FORMAT_B8G8R8X8_UNORM || a->format == VIRGL_FORMAT_B8G8R8A8_UNORM ||
++			      a->format == VIRGL_FORMAT_B8G8R8X8_SRGB || a->format == VIRGL_FORMAT_B8G8R8A8_SRGB);
++	l->invert = texture && (a->flags & VIRGL_RESOURCE_Y_0_TOP);
++	late_biggest = MAX(late_biggest, l->size);
++	nlate++;
++	return 1;
++}
++
++EMSCRIPTEN_KEEPALIVE int kw_vgpu_restore_check(uint32_t budget)
++{
++	uint8_t *got, *rows;
++	uint32_t done = 0;
++	int ready, left;
++
++	if (late_at == nlate)
++		return 0;
++	if (kw_vgpu_gl_lost()) {
++		late_drop();
++		return 0;
++	}
++	ready = kw_later_ready();
++	if (!ready)
++		return (int)(nlate - late_at);
++	got = ready > 0 ? malloc(2 * (size_t)late_biggest) : NULL;
++	if (!got) {
++		fprintf(stderr, "kw_virgl: restore: the contents cannot be compared: %s\n", ready > 0 ? "out of memory" : "no fence");
++		late_drop();
++		return -KW_VGPU_EIO;
++	}
++	rows = got + late_biggest;
++	do {
++		const struct late *l = &late[late_at];
++		const uint8_t *is = got;
++
++		kw_later_fetch(l->buf, got, l->size);
++		if (l->bgra) {
++			for (uint32_t i = 0; i + 4 <= l->size; i += 4) {
++				uint8_t b = got[i];
++
++				got[i] = got[i + 2];
++				got[i + 2] = b;
++			}
++		}
++		if (l->invert) {
++			for (uint32_t at = 0; at < l->size; at += l->stride)
++				memcpy(rows + at, got + l->size - l->stride - at, l->stride);
++			is = rows;
++		}
++		if (xxh64(is, l->size) != l->hash) {
++			fprintf(stderr, "kw_virgl: restore: resource %u (%s) level %u layer %u reads back other contents than were saved\n",
++				l->res, format_name(l->format), l->level, l->layer);
++			free(got);
++			late_drop();
++			return -KW_VGPU_EIO;
++		}
++		kw_later_free(l->buf);
++		done += l->size;
++	} while (++late_at < nlate && done < budget);
++	free(got);
++	left = (int)(nlate - late_at);
++	if (!left)
++		late_drop();
++	return left;
++}
++
+ // --- save ---
+ 
+ static bool replay_res_alive(uint32_t res)
+@@ -1166,6 +1298,10 @@ EMSCRIPTEN_KEEPALIVE int kw_vgpu_save(void)
+ 		fprintf(stderr, "kw_virgl: save: not a snapshot session (no capset profile: kw_vgpu_set_profile)\n");
+ 		return -KW_VGPU_ENOTSUP;
+ 	}
++	if (nlate) {
++		fprintf(stderr, "kw_virgl: save: %u restored contents are not compared yet\n", nlate - late_at);
++		return -KW_VGPU_EBUSY;
++	}
+ 	pending = kw_vgpu_host_begin(&wait_ctx, &wait_handle);
+ 	if (kw_vgpu_gl_lost()) {
+ 		fprintf(stderr, "kw_virgl: save: the WebGL context is lost\n");
+@@ -1564,7 +1700,7 @@ fail:
+ 	return -KW_VGPU_EINVAL;
+ }
+ 
+-EMSCRIPTEN_KEEPALIVE int kw_vgpu_restore(const uint8_t *b, uint32_t len)
++static int restore(const uint8_t *b, uint32_t len, bool later)
+ {
+ 	struct blob_ctx *bc = NULL;
+ 	struct blob_res *br = NULL;
+@@ -1577,6 +1713,7 @@ EMSCRIPTEN_KEEPALIVE int kw_vgpu_restore(const uint8_t *b, uint32_t len)
+ 	int ret;
+ 
+ 	memset(snap_stats, 0, sizeof(snap_stats));
++	late_drop();
+ 	if (!b || len < H_SIZE || memcmp(b, magic, sizeof(magic))) {
+ 		fprintf(stderr, "kw_virgl: restore: not a KWGPU1 blob (%u bytes)\n", len);
+ 		return -KW_VGPU_EINVAL;
+@@ -1728,7 +1865,16 @@ EMSCRIPTEN_KEEPALIVE int kw_vgpu_restore(const uint8_t *b, uint32_t len)
+ 	}
+ 	// every content read back against its hash, buffers' and textures':
+ 	// it checks the uploads, and makes WebGL apply them before the guest
+-	// writes to a texture
++	// writes to a texture. Later: into buffers on the GPU, for
++	// kw_vgpu_restore_check().
++	if (later) {
++		uint32_t n = 0;
++
++		for (uint32_t i = 0; i < nr; i++)
++			n += br[i].kind == KIND_CLEARED ? 0 : br[i].npieces;
++		late = n ? malloc(n * sizeof(*late)) : NULL;
++		later = late != NULL;
++	}
+ 	for (uint32_t i = 0; i < nr; i++) {
+ 		const struct blob_res *x = &br[i];
+ 		struct piece p;
+@@ -1738,8 +1884,12 @@ EMSCRIPTEN_KEEPALIVE int kw_vgpu_restore(const uint8_t *b, uint32_t len)
+ 		piece_at(&x->a, 0, 0, &p);
+ 		for (uint32_t j = 0; j < x->npieces; j++, piece_next(&x->a, &p)) {
+ 			const struct content *k = &bk[get32(x->pieces + 12 * (size_t)j + 8)];
+-			int r = piece_transfer(&x->a, &p, scratch, true);
++			int r = later ? late_piece(&x->a, &p, k->hash, scratch) : 0;
+ 
++			if (r > 0)
++				continue;
++			if (!r)
++				r = piece_transfer(&x->a, &p, scratch, true);
+ 			if (r || xxh64(scratch, p.size) != k->hash) {
+ 				fprintf(stderr, "kw_virgl: restore: resource %u (%s) level %u layer %u %s\n", x->a.handle,
+ 					format_name(x->a.format), p.level, p.layer,
+@@ -1748,12 +1898,20 @@ EMSCRIPTEN_KEEPALIVE int kw_vgpu_restore(const uint8_t *b, uint32_t len)
+ 				goto out;
+ 			}
+ 		}
+-		if (kw_vgpu_host_errors("restore: reading back resource", x->a.handle)) {
++		if (!later && kw_vgpu_host_errors("restore: reading back resource", x->a.handle)) {
+ 			fprintf(stderr, "kw_virgl: restore: reading back resource %u failed\n", x->a.handle);
+ 			ret = -KW_VGPU_EIO;
+ 			goto out;
+ 		}
+ 	}
++	if (nlate) {
++		// one check for all: it waits as well
++		if (kw_vgpu_host_errors("restore: reading back; contents", nlate)) {
++			ret = -KW_VGPU_EIO;
++			goto out;
++		}
++		kw_later_fence();
++	}
+ 	if (kw_vgpu_gl_lost()) {
+ 		fprintf(stderr, "kw_virgl: restore: the WebGL context is lost\n");
+ 		ret = -KW_VGPU_EIO;
+@@ -1765,9 +1923,21 @@ EMSCRIPTEN_KEEPALIVE int kw_vgpu_restore(const uint8_t *b, uint32_t len)
+ 		snap_stats[2] += bk[i].size;
+ 	snap_stats[3] = journal;
+ out:
++	if (ret)
++		late_drop();
+ 	free(bc);
+ 	free(br);
+ 	free(bk);
+ 	free(scratch);
+ 	return ret;
+ }
++
++EMSCRIPTEN_KEEPALIVE int kw_vgpu_restore(const uint8_t *b, uint32_t len)
++{
++	return restore(b, len, false);
++}
++
++EMSCRIPTEN_KEEPALIVE int kw_vgpu_restore_later(const uint8_t *b, uint32_t len)
++{
++	return restore(b, len, true);
++}
+diff --git a/gl/wasm/kw_virgl.h b/gl/wasm/kw_virgl.h
+index e5508d9..0ab74c4 100644
+--- a/gl/wasm/kw_virgl.h
++++ b/gl/wasm/kw_virgl.h
+@@ -199,6 +199,20 @@ void kw_vgpu_save_free(void);
+ // extra or differs, an upload or a replay failed, a content reads back
+ // otherwise, the WebGL context lost); -KW_VGPU_ENOMEM; -KW_VGPU_ENODEV.
+ int kw_vgpu_restore(const uint8_t *blob, uint32_t len);
++// kw_vgpu_restore(), but the contents are read back into buffers on the GPU
++// and compared later, by kw_vgpu_restore_check(): the wait for the GPU is
++// not the caller's. The buffers take what was restored, before anything the
++// guest draws. Until the check has ended the renderer runs on contents
++// nobody has compared: when it fails, the caller must end this instance
++// (nothing made from it may be kept: kw_vgpu_save() answers EBUSY until
++// then).
++int kw_vgpu_restore_later(const uint8_t *blob, uint32_t len);
++// Compare up to about BUDGET bytes of what kw_vgpu_restore_later() left: the
++// number of contents still to compare (ask again from a later task; the GPU
++// may not have them yet), 0 when all were as saved or the WebGL context was
++// lost (the contents with it), or -KW_VGPU_EIO (one was not; the reason in
++// the log).
++int kw_vgpu_restore_check(uint32_t budget);
+ // Counts of the last save or restore that succeeded (zeros after a failed
+ // one): resources saved with their content, resources CLEARED (depth,
+ // stencil, multisample), content bytes (each stored once), journal bytes.
+diff --git a/gl/wasm/post.js b/gl/wasm/post.js
+index abfa5e2..e47faff 100644
+--- a/gl/wasm/post.js
++++ b/gl/wasm/post.js
+@@ -187,14 +187,19 @@ Module['virgl'] = (() => {
+       // -22 not KWGPU1, -116 another build, -95 capsets not covered, -5 a
+       // context or resource missing or extra, a replay or a check failed, -12,
+       // -19.
+-      restore(bytes) {
++      // With LATER the contents are compared by restoreCheck() instead
++      // (kw_vgpu_restore_later): ask it until it gives 0 or an error.
++      restore(bytes, later) {
+         const p = _malloc(bytes.length || 1);
+         if (!p) return -12;
+         HEAPU8.set(bytes, p);
+-        const r = _kw_vgpu_restore(p, bytes.length);
++        const r = later ? _kw_vgpu_restore_later(p, bytes.length) : _kw_vgpu_restore(p, bytes.length);
+         _free(p);
+         return r;
+       },
++      // Compare about BUDGET bytes of what restore(bytes, true) left: how
++      // many contents are left, 0 (all as saved), or -5 (one is not).
++      restoreCheck: (budget) => _kw_vgpu_restore_check(budget),
+       // The last save's or restore's counts (zeros after a failed one).
+       snapStats() {
+         const p = _kw_vgpu_snap_stats() >> 2;
+diff --git a/gl/wasm/test/snap-test.c b/gl/wasm/test/snap-test.c
+index 1d148cf..9af8b42 100644
+--- a/gl/wasm/test/snap-test.c
++++ b/gl/wasm/test/snap-test.c
+@@ -4,7 +4,8 @@
+ // format table and the module's helpers are stubbed here. A round trip, a
+ // save refused while a YV12 resource is alive, the profile against the GPUs
+ // of wasmdroid.dev's visitor reports (kw_vgpu_covers), the restore's refusals,
+-// damaged contents and uploads that go wrong, contents that overlap (refused
++// damaged contents and uploads that go wrong, contents compared after the
++// restore (kw_vgpu_restore_later), contents that overlap (refused
+ // at once), then hostile blobs: cut at every section edge, every header and
+ // table word set to extreme values, and seeded random flips, words and cuts,
+ // each in an allocation of exactly its length. Each must answer 0 or a
+@@ -103,9 +104,11 @@ int kw_virgl_clients(void)
+ 	return 0;
+ }
+ 
++static bool gl_lost;
++
+ bool kw_vgpu_gl_lost(void)
+ {
+-	return false;
++	return gl_lost;
+ }
+ 
+ bool kw_vgpu_host_begin(uint32_t *ctx, uint32_t *handle)
+@@ -162,6 +165,70 @@ static struct cell *cell(uint32_t h, uint32_t l, uint32_t z, size_t n)
+ 	return &cells[ncells++];
+ }
+ 
++// kw_gl.js's reads left on the GPU: what GL gives, before vrend works on it
++static struct { uint8_t *b; size_t n; } kept[256];
++static int nkept, taken, held, late_ready;
++static uint32_t late_size;
++
++void kw_later_on(uint32_t size)
++{
++	late_size = size;
++	taken = 0;
++}
++
++int kw_later_take(void)
++{
++	late_size = 0;
++	return taken;
++}
++
++void kw_later_fence(void)
++{
++}
++
++int kw_later_ready(void)
++{
++	return late_ready;
++}
++
++void kw_later_fetch(int n, uint8_t *to, uint32_t size)
++{
++	assert(n > 0 && n <= nkept && kept[n - 1].b && kept[n - 1].n == size);
++	memcpy(to, kept[n - 1].b, size);
++}
++
++void kw_later_free(int n)
++{
++	assert(n > 0 && n <= nkept && kept[n - 1].b);
++	free(kept[n - 1].b);
++	kept[n - 1].b = NULL;
++	held--;
++}
++
++static const struct virgl_renderer_resource_create_args *spec(uint32_t handle);
++
++// the read of C left on the GPU: RGBA for a BGRA format, the last row first
++// for a Y_0_TOP one
++static void keep(const struct cell *c, uint32_t w)
++{
++	const struct virgl_renderer_resource_create_args *a = spec(c->h);
++	size_t row = a->target == PIPE_BUFFER ? c->n : c->n / (c->n / (w * (a->format == 64 ? 1 : 4)));
++	uint8_t *b = malloc(c->n);
++
++	assert(b && nkept < 256 && c->n == late_size);
++	for (size_t i = 0; i < c->n; i++) {
++		size_t from = a->flags & VIRGL_RESOURCE_Y_0_TOP ? c->n - row - i / row * row + i % row : i;
++
++		if (a->format == VIRGL_FORMAT_B8G8R8A8_UNORM && !(from & 1))
++			from ^= 2;
++		b[i] = c->b[from];
++	}
++	kept[nkept].b = b;
++	kept[nkept].n = c->n;
++	taken = ++nkept;
++	held++;
++}
++
+ int virgl_renderer_transfer_read_iov(uint32_t handle, uint32_t ctx_id, uint32_t level, uint32_t stride,
+ 				     uint32_t layer_stride, struct virgl_box *box, uint64_t offset, struct iovec *iov,
+ 				     int cnt)
+@@ -172,6 +239,11 @@ int virgl_renderer_transfer_read_iov(uint32_t handle, uint32_t ctx_id, uint32_t
+ 	(void)layer_stride;
+ 	assert(ctx_id == 0 && offset == 0 && cnt == 1 && box->d == 1 && box->x == 0 && box->y == 0);
+ 	c = cell(handle, level, box->z, iov->iov_len);
++	if (late_size) {
++		keep(c, box->w);
++		memset(iov->iov_base, 0xEE, c->n);
++		return 0;
++	}
+ 	memcpy(iov->iov_base, c->b, c->n);
+ 	return 0;
+ }
+@@ -227,9 +299,20 @@ static struct virgl_renderer_resource_create_args specs[] = {
+ 	{ 16, PIPE_TEXTURE_2D, 16, 9, 8, 8, 1, 1, 0, 0, 0 }, // depth: CLEARED
+ 	{ 17, PIPE_TEXTURE_2D, 67, 2, 8, 8, 1, 1, 0, 4, 0 }, // 4 samples: CLEARED
+ 	{ 18, PIPE_TEXTURE_RECT, 64, 10, 3, 5, 1, 1, 0, 0, 0 },
++	{ 20, PIPE_TEXTURE_2D, VIRGL_FORMAT_B8G8R8A8_UNORM, 10, 5, 6, 1, 1, 0, 0, 0 },
++	{ 21, PIPE_TEXTURE_2D, VIRGL_FORMAT_B8G8R8A8_UNORM, 10, 5, 6, 1, 1, 0, 0, VIRGL_RESOURCE_Y_0_TOP },
++	{ 22, PIPE_TEXTURE_2D, 67, 10, 5, 7, 1, 1, 0, 0, VIRGL_RESOURCE_Y_0_TOP },
+ };
+ #define NSPECS (sizeof(specs) / sizeof(specs[0]))
+ 
++static const struct virgl_renderer_resource_create_args *spec(uint32_t handle)
++{
++	for (size_t i = 0; i < NSPECS; i++)
++		if (specs[i].handle == handle)
++			return &specs[i];
++	abort();
++}
++
+ #define CMD0(c, o, l) ((uint32_t)(c) | (uint32_t)(o) << 8 | (uint32_t)(l) << 16)
+ 
+ static int ok;
+@@ -299,13 +382,13 @@ static void round_trip(void)
+ 	kw_vgpu_submit(1, pkt, sizeof(pkt) / 4);
+ 	assert(kw_vgpu_save() == 0);
+ 	memcpy(st, kw_vgpu_snap_stats(), sizeof(st));
+-	assert(st[0] == 7 && st[1] == 2 && st[3] > 0);
++	assert(st[0] == 10 && st[1] == 2 && st[3] > 0);
+ 	len = kw_vgpu_save_len();
+ 	blob = malloc(len);
+ 	m = malloc(len); // exactly: ASan sees a read just past it
+ 	assert(blob && m);
+ 	memcpy(blob, kw_vgpu_save_ptr(), len);
+-	assert(!memcmp(blob, "KWGPU1\n", 8) && get(blob, 84) == 26); // 27 pieces, 14's and 15's bytes once
++	assert(!memcmp(blob, "KWGPU1\n", 8) && get(blob, 84) == 29); // 30 pieces, 14's and 15's bytes once
+ 	// into the same resources emptied, with another context made and never used
+ 	for (int i = 0; i < ncells; i++) {
+ 		was[i] = malloc(cells[i].n + 1);
+@@ -433,6 +516,68 @@ static void contents(void)
+ 	ok++;
+ }
+ 
++// the contents compared after the restore: not before the GPU has them, some
++// at a time, as they were then whatever is written since; no save until all
++// are; an upload that goes wrong is found and named; nothing stays behind
++static void compared_later(void)
++{
++	char log[4096], want[32];
++	int left, last, r;
++
++	fresh_context();
++	nkept = 0;
++	late_ready = 0;
++	assert(kw_vgpu_restore_later(blob, len) == 0 && held == 30);
++	assert(kw_vgpu_restore_check(1 << 20) == 30 && held == 30 && kw_vgpu_save() == -KW_VGPU_EBUSY);
++	for (int i = 0; i < ncells; i++)
++		cells[i].b[0] ^= 0xff; // the guest draws
++	late_ready = 1;
++	for (last = 30; (left = kw_vgpu_restore_check(1)); last = left)
++		assert(left == last - 1 && held == left);
++	assert(last == 1 && !held && kw_vgpu_restore_check(1) == 0);
++	for (int i = 0; i < ncells; i++)
++		cells[i].b[0] ^= 0xff;
++	assert(kw_vgpu_save() == 0 && kw_vgpu_save_len() == len && !memcmp(kw_vgpu_save_ptr(), blob, len));
++	for (size_t i = 0; i < NSPECS; i++) {
++		FILE *f = tmpfile();
++		int fd = dup(2);
++
++		if (specs[i].nr_samples > 1 || specs[i].format == 16)
++			continue;
++		spoil = specs[i].handle;
++		fresh_context();
++		nkept = 0;
++		assert(kw_vgpu_restore_later(blob, len) == 0 && held == 30);
++		fflush(stderr);
++		dup2(fileno(f), 2);
++		r = kw_vgpu_restore_check(1 << 20);
++		fflush(stderr);
++		dup2(fd, 2);
++		close(fd);
++		rewind(f);
++		log[fread(log, 1, sizeof(log) - 1, f)] = 0;
++		fclose(f);
++		snprintf(want, sizeof(want), "resource %u (", spoil);
++		assert(r == -KW_VGPU_EIO && !held && strstr(log, want) && strstr(log, "reads back other contents than were saved"));
++		assert(kw_vgpu_restore_check(1) == 0);
++	}
++	spoil = 0;
++	// the context lost before the end: the contents went with it
++	fresh_context();
++	nkept = 0;
++	assert(kw_vgpu_restore_later(blob, len) == 0 && held == 30);
++	gl_lost = true;
++	assert(kw_vgpu_restore_check(1) == 0 && !held);
++	gl_lost = false;
++	// a second restore drops what the first left; a refused one leaves nothing
++	fresh_context();
++	nkept = 0;
++	assert(kw_vgpu_restore_later(blob, len) == 0 && held == 30);
++	fresh_context();
++	assert(kw_vgpu_restore(blob, len) == 0 && !held && kw_vgpu_restore_check(1) == 0);
++	ok++;
++}
++
+ // XXH64, seed 0, written apart from kw_snap.c's: a hash a crafted blob gets right
+ static uint64_t rotl(uint64_t x, int r)
+ {
+@@ -547,6 +692,20 @@ static int try(uint32_t n)
+ 	fresh_context();
+ 	r = restore_cut(m, n);
+ 	assert(r <= 0 && r > -256);
++	fresh_context();
++	nkept = 0;
++	{
++		uint8_t *b = malloc(n);
++
++		assert(b || !n);
++		if (n)
++			memcpy(b, m, n);
++		assert(kw_vgpu_restore_later(b, n) == r);
++		free(b);
++	}
++	for (int left; (left = kw_vgpu_restore_check(64));)
++		assert(left > 0);
++	assert(!held);
+ 	codes[-r]++;
+ 	zeros += !r;
+ 	return r;
+@@ -775,6 +934,7 @@ int main(int argc, char **argv)
+ 	visitors();
+ 	refusals();
+ 	contents();
++	compared_later();
+ 	overlapping_contents();
+ 	hostile(argc > 1 ? atoi(argv[1]) : 20000);
+ 	kw_vgpu_save_free();

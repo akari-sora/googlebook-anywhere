@@ -1,0 +1,451 @@
+SPDX-License-Identifier: MIT
+SPDX-FileCopyrightText: 2026 Pooya Parsa <pooya@pi0.io>
+SPDX-FileCopyrightText: 2026 ImL1s
+
+Against Aditya1404Sal/unkernel 45b9cf6 (js/ and its test): start a saved machine in the memory it is read into, while it is
+being read; disks from files in the browser's private storage; the renderer made ahead of the kernel.
+
+diff --git a/js/core/devices.ts b/js/core/devices.ts
+index 44702fd..83c74ec 100644
+--- a/js/core/devices.ts
++++ b/js/core/devices.ts
+@@ -117,7 +117,17 @@ export interface DataDiskSpec extends SpecCommon {
+ 	size?: number;
+ }
+ 
+-export type DiskSpec = FileDiskSpec | HttpDiskSpec | DataDiskSpec;
++/** A read-only image in one file of the origin private file system (browsers, the kernel worker: read synchronously). */
++export interface OpfsFileDiskSpec extends SpecCommon {
++	kind: "opfs-file";
++	/** "/"-separated, under the OPFS root. */
++	path: string;
++	/** What is in it (a hash), for a snapshot's check that the disk is the same. */
++	stamp: string;
++	readOnly: true;
++}
++
++export type DiskSpec = FileDiskSpec | HttpDiskSpec | DataDiskSpec | OpfsFileDiskSpec;
+ 
+ /** The network device: a NetStack over a backend. */
+ export interface NetSpec extends SpecCommon {
+diff --git a/js/core/gl-gpu.ts b/js/core/gl-gpu.ts
+index 51744bc..989d445 100644
+--- a/js/core/gl-gpu.ts
++++ b/js/core/gl-gpu.ts
+@@ -938,7 +938,8 @@ export interface VirglGpuApi {
+ 	setProfile?(id: number): number;
+ 	buildId?(): string;
+ 	save?(): { code: number; data?: Uint8Array };
+-	restore?(blob: Uint8Array): number;
++	restore?(blob: Uint8Array, later?: boolean): number;
++	restoreCheck?(budget: number): number;
+ 	snapStats?(): { saved: number; cleared: number; contentBytes: number; journalBytes: number };
+ }
+ 
+@@ -1073,6 +1074,15 @@ export interface GpuRendererOptions {
+ 	 * renderer), so that save() and restore() work.
+ 	 */
+ 	snapshots?: boolean;
++	/**
++	 * Restore without waiting for the GPU: the contents are compared with
++	 * the saved ones while the guest runs already, a few ms at a time, and
++	 * this is told once, with nothing (all as saved) or the reason. After a
++	 * reason the caller must end the instance and boot fresh, as after a
++	 * failed restore(); save() waits for the answer. Without it (or with a
++	 * module from before it) restore() compares them itself.
++	 */
++	restoreChecked?: (why?: string) => void;
+ }
+ 
+ /** After a renewal failed, the next new GL context tries again only this much later (ms). */
+@@ -1081,6 +1091,9 @@ const RENEW_RETRY_MS = 1000;
+ /** How long save() waits for queued commands, fences and a busy module (ms; the kernel's snapshot point bounds its wait by it). */
+ const SAVE_WAIT_MS = GPU_SAVE_WAIT_MS;
+ 
++/** How much of a restore's contents one task compares (bytes; 8 MiB take some 5 ms). */
++const RESTORE_CHECK_BYTES = 8 << 20;
++
+ /** kw_vgpu_set_profile()'s profile of snapshot sessions (KW_VGPU_PROFILE_WEBGL2_V1). */
+ const PROFILE_WEBGL2_V1 = 1;
+ 
+@@ -1227,6 +1240,8 @@ export class GpuRenderer {
+ 	#wake: MessagePort | null = null;
+ 	/** GpuRendererOptions.snapshots. */
+ 	#snapshots: boolean;
++	/** GpuRendererOptions.restoreChecked. */
++	#restoreChecked?: (why?: string) => void;
+ 	/** restore() was asked: a second one is refused (a failed one leaves the module half restored). */
+ 	#restoring = false;
+ 	/** dispose() was called: a context's loss is not listened for. */
+@@ -1243,6 +1258,7 @@ export class GpuRenderer {
+ 		this.#strict = !!opts.strictWaits;
+ 		this.#log = opts.log ?? (() => {});
+ 		this.#snapshots = !!opts.snapshots;
++		this.#restoreChecked = opts.restoreChecked;
+ 		const core = new Promise<GpuRendererCore>((resolve, reject) => (this.#settle = { resolve, reject }));
+ 		this.init = core.then((c) => {
+ 			// Before the first capset: the guest's are the profile's.
+@@ -1434,14 +1450,33 @@ export class GpuRenderer {
+ 		if (why) throw new Error(why);
+ 		this.#restoring = true;
+ 		const t0 = performance.now();
+-		const { result: code, lines } = this.#printed(c, () => c.gpu.restore!(blob));
++		const later = !!this.#restoreChecked && !!c.gpu.restoreCheck;
++		const { result: code, lines } = this.#printed(c, () => c.gpu.restore!(blob, later));
+ 		if (code) throw new Error(snapReason("restore", code, lines));
++		if (later) void this.#checkRestored(c);
+ 		this.#snapStats(c, { restoreMs: performance.now() - t0 });
+ 		// Contexts with a replay stream hold objects now: after a loss they are stale, not made again (#loseContext).
+ 		for (const id of replayed(blob) ?? this.#contexts) if (this.#contexts.has(id)) this.#submitted.add(id);
+ 		if (this.#scanout) this.#present();
+ 	}
+ 
++	/** Compare what restore() left on the GPU, RESTORE_CHECK_BYTES a task, and tell restoreChecked. */
++	async #checkRestored(c: GpuRendererCore): Promise<void> {
++		let why: string | undefined;
++		try {
++			for (;;) {
++				await new Promise((resolve) => setTimeout(resolve, 8));
++				const { result: left, lines } = this.#printed(c, () => c.gpu.restoreCheck!(RESTORE_CHECK_BYTES));
++				if (left < 0) why = snapReason("restore", left, lines);
++				if (left <= 0) break;
++			}
++		} catch (e) {
++			why = `comparing the restored contents: ${(e as Error)?.message ?? e}`;
++		}
++		if (why) this.#log(`[virtio-gpu] ${why}: this instance must end`);
++		this.#restoreChecked!(why);
++	}
++
+ 	/** The core for save() and restore(), once up; throws why there is none. */
+ 	async #snapCore(): Promise<GpuRendererCore> {
+ 		try {
+diff --git a/js/core/gl.ts b/js/core/gl.ts
+index 9057d4c..39d1b97 100644
+--- a/js/core/gl.ts
++++ b/js/core/gl.ts
+@@ -123,6 +123,29 @@ export interface GlOptions {
+ 	 * createKernel with a GpuRestoreError.
+ 	 */
+ 	snapshots?: boolean;
++	/**
++	 * With `snapshots`: start the guest before the restored contents are
++	 * compared with the saved ones, and tell the result here, once
++	 * (gl-gpu.ts, GpuRendererOptions.restoreChecked). With a reason, end
++	 * the instance and boot fresh.
++	 */
++	restoreChecked?: (why?: string) => void;
++	/** The first renderer, already being loaded from the same `module` and `wasm` (preloadGl()): used in place of a load of its own. */
++	preloaded?: GlPreloaded;
++}
++
++/** preloadGl()'s renderer on its way. */
++export type GlPreloaded = Promise<GlCore>;
++
++/**
++ * Load the renderer before createKernel is called (its module, its WebGL2
++ * context: some 80 ms of this thread), for `gl: { module, wasm, preloaded }`:
++ * a page that reads a snapshot first can do both at once.
++ */
++export function preloadGl(module: string | URL, wasm?: string | URL, log: (msg: string) => void = () => {}): GlPreloaded {
++	const p = loadGlCore(String(module), wasm === undefined ? undefined : String(wasm), log);
++	p.catch(() => {});
++	return p;
+ }
+ 
+ /** createKernel's `gl`: true, or options. */
+@@ -462,10 +485,13 @@ export class GlLoader {
+ 	#onLost = new Set<(c: GlCore) => void>();
+ 	/** The current renderer's context watch (#up()). */
+ 	#watch: AbortController | null = null;
++	/** GlOptions.preloaded, for the first load. */
++	#preloaded: GlPreloaded | undefined;
+ 
+ 	/** `wasm`: the module's virgl.wasm, if not the one next to it. `failed`: it cannot be had at all (no WebGL2 context when probed), so load() rejects with that. */
+-	constructor(url: string, wasm: string | undefined, log: (msg: string) => void, eager: boolean, failed?: string) {
++	constructor(url: string, wasm: string | undefined, log: (msg: string) => void, eager: boolean, failed?: string, preloaded?: GlPreloaded) {
+ 		this.#url = url;
++		this.#preloaded = preloaded;
+ 		this.#wasm = wasm;
+ 		this.#log = log;
+ 		this.status = { state: failed ? "failed" : "idle", eager, startedAt: null, loadMs: null, error: failed || null, what: null, webgl: null, losses: 0, renewals: 0 };
+@@ -484,7 +510,7 @@ export class GlLoader {
+ 		st.state = "loading";
+ 		st.startedAt = t0;
+ 		if (!st.eager) this.#log("[host] gl: the guest's first GL use: loading the renderer (virgl.mjs, virgl.wasm, a WebGL2 context)");
+-		loadGlCore(this.#url, this.#wasm, this.#log).then((c) => {
++		(this.#preloaded ?? loadGlCore(this.#url, this.#wasm, this.#log)).then((c) => {
+ 			st.loadMs = performance.now() - t0;
+ 			this.#up(c);
+ 			this.#log(`[host] gl: renderer loaded in ${(st.loadMs / 1000).toFixed(2)} s: ${st.what}; ${st.webgl}`);
+@@ -775,14 +801,14 @@ export function prepareGl(opt: GlOption | undefined, gpu: boolean, vsock: boolea
+ 		const ms = (performance.now() - t0).toFixed(1);
+ 		log(failed ? `[host] gl: ${failed} (probed in ${ms} ms): no renderer` : `[host] gl: WebGL2 is there (probed in ${ms} ms); the renderer loads on the guest's first GL use`);
+ 	}
+-	const loader = new GlLoader(String(module), wasm === undefined ? undefined : String(wasm), log, eager, failed || undefined);
++	const loader = new GlLoader(String(module), wasm === undefined ? undefined : String(wasm), log, eager, failed || undefined, opts.preloaded);
+ 	if (eager) loader.load().catch(() => {});
+ 	if (!gpu) return { opts: prepOpts, loader };
+ 	if (failed) {
+ 		log(`[host] gpu: 2D only: ${failed}`);
+ 		return { opts: prepOpts, loader };
+ 	}
+-	const renderer = new GpuRenderer(() => loader.load(), { strictWaits: opts.strictWaits, log, renew: () => loader.get(), snapshots: session });
++	const renderer = new GpuRenderer(() => loader.load(), { strictWaits: opts.strictWaits, log, renew: () => loader.get(), snapshots: session, restoreChecked: opts.restoreChecked });
+ 	if (eager) renderer.start();
+ 	return { opts: prepOpts, loader, gpu: renderer, session };
+ }
+diff --git a/js/core/kernel.ts b/js/core/kernel.ts
+index 3a5323c..635b1ea 100644
+--- a/js/core/kernel.ts
++++ b/js/core/kernel.ts
+@@ -379,6 +379,17 @@ export interface KernelPoller {
+ 	awake(): void;
+ }
+ 
++/** Resolves once a snapshot's memory is complete (KernelSnapshot.ready). */
++async function filled(word: Int32Array): Promise<void> {
++	const until = performance.now() + 120000;
++	while (Atomics.load(word, 0) === 0) {
++		const w = (Atomics as unknown as { waitAsync(a: Int32Array, i: number, v: number, ms: number): { value: Promise<string> | string } }).waitAsync(word, 0, 0, 1000);
++		await w.value;
++		if (performance.now() > until) throw new Error("snapshot: its memory did not arrive");
++	}
++	if (Atomics.load(word, 0) !== 1) throw new Error("snapshot: its memory could not be read");
++}
++
+ /**
+  * One kernel instance. boot() resolves with an ExitResult when the kernel
+  * halts, panics, traps, hits a host invariant or is stopped.
+@@ -1051,7 +1062,8 @@ export class Kernel {
+ 		// Overwrites the data segments that instantiation applied; the
+ 		// kernel then enters at kw_resume, never at _start.
+ 		const end = this.exports._end;
+-		restoreSnapshotMemory(this.u8(), s.memory, end instanceof WebAssembly.Global ? Number(end.value) : undefined);
++		if (!s.adopt) restoreSnapshotMemory(this.u8(), s.memory, end instanceof WebAssembly.Global ? Number(end.value) : undefined);
++		else if (this.memory !== s.adopt) throw new Error("snapshot: the memory to adopt was not taken");
+ 		// Requests raised before the snapshot are gone; a console of another
+ 		// size makes hvc_wasm read the new one.
+ 		const resized = !!this.consoleSize && this.consoleSize !== s.consoleSize;
+@@ -1511,8 +1523,15 @@ export class Kernel {
+ 		this.sharedMemory = moduleIsSharedMemory(module);
+ 		if (restore) {
+ 			// No fallback sizes: the kernel sized RAM from this memory at boot.
+-			this.memory = Kernel.newMemory(restore.memory.byteLength / 65536, this.memory64, this.sharedMemory);
++			if (restore.adopt && (!this.sharedMemory || restore.memory.byteLength !== restore.adopt.buffer.byteLength))
++				throw new Error("snapshot: `adopt` needs a kernel with a shared memory, and `memory` to be all of it");
++			this.memory = restore.adopt ?? Kernel.newMemory(restore.memory.byteLength / 65536, this.memory64, this.sharedMemory);
+ 			this.onStage("memory", { mib: memoryMiB, requestedMiB: memoryMiB, failures: [], memory64: this.memory64 });
++			if (restore.ready) {
++				if (!restore.adopt) throw new Error("snapshot: `ready` needs `adopt`");
++				if (snapshotHoldsGpu(restore)) this.gpu?.begin3d(restore.devices?.gpu?.virgl, restore.gpu);
++				await filled(restore.ready);
++			}
+ 		} else {
+ 			this.memory = this.allocateMemory(memoryMiB, initrd?.length ?? 0);
+ 		}
+diff --git a/js/core/snapshot.ts b/js/core/snapshot.ts
+index b6b3f3e..a9a5c6f 100644
+--- a/js/core/snapshot.ts
++++ b/js/core/snapshot.ts
+@@ -110,6 +110,21 @@ export interface KernelSnapshot {
+ 	 * its free pages as they are (`freePages`).
+ 	 */
+ 	memory: Uint8Array;
++	/**
++	 * For a restore only: the shared WebAssembly.Memory `memory` is all of. The
++	 * kernel then runs in it as it is, without a memory of its own and a copy
++	 * (its data segments are passive, and the flag in the saved memory says
++	 * they are applied). Used once: the running kernel writes it. The kernel's
++	 * fingerprint is then the saved one, read from that memory, so whoever
++	 * gives `adopt` checks that the snapshot is of this very kernel file.
++	 */
++	adopt?: WebAssembly.Memory;
++	/**
++	 * With `adopt`: the memory is still being filled. One shared word: 0 until
++	 * it is complete, then 1 (or 2: it could not be read) and Atomics.notify.
++	 * boot() starts the renderer's restore, which reads none of it, meanwhile.
++	 */
++	ready?: Int32Array;
+ 	/** Bytes of free pages left out of `memory` (0 if the kernel reported none). */
+ 	freeBytes?: number;
+ 	/**
+diff --git a/js/core/virtio-gpu.ts b/js/core/virtio-gpu.ts
+index dc1c34d..dea9711 100644
+--- a/js/core/virtio-gpu.ts
++++ b/js/core/virtio-gpu.ts
+@@ -398,6 +398,16 @@ export class VirtioGpu implements VirtioDeviceModel {
+ 		return this.#backend?.saveState?.() ?? Promise.resolve(null);
+ 	}
+ 
++	#early: Promise<void> | null = null;
++
++	/** Starts restore3d()'s work in the renderer now; restore3d(), called with the same state, then waits for it and reports its failure. */
++	begin3d(state: VirglDeviceState | undefined, blob: Uint8Array | undefined): void {
++		const b = this.#backend;
++		if (!b?.snapshots || !b.restoreState) return;
++		this.#early = b.restoreState(state!, blob, this.#ctx);
++		this.#early.catch(() => {});
++	}
++
+ 	/**
+ 	 * A restored snapshot's 3D state, before the guest resumes: the
+ 	 * backend makes its contexts and resources again and the renderer's
+@@ -410,7 +420,9 @@ export class VirtioGpu implements VirtioDeviceModel {
+ 	async restore3d(state: VirglDeviceState | undefined, blob: Uint8Array | undefined): Promise<void> {
+ 		const b = this.#backend;
+ 		if (!b?.snapshots || !b.restoreState) throw new GpuRestoreError(NO_SESSION_RENDERER);
+-		await b.restoreState(state!, blob, this.#ctx);
++		const early = this.#early;
++		this.#early = null;
++		await (early ?? b.restoreState(state!, blob, this.#ctx));
+ 		const s = scanoutOf(state?.scanout);
+ 		const size = s && b.resource(s.id);
+ 		if (s && size && s.rect.x + s.rect.width <= size.width && s.rect.y + s.rect.height <= size.height) this.#setScanout3d(s);
+diff --git a/js/web/devices.ts b/js/web/devices.ts
+index de11661..54bad64 100644
+--- a/js/web/devices.ts
++++ b/js/web/devices.ts
+@@ -17,9 +17,9 @@
+ 
+ import { BaseDisk, CowDisk, HttpBase } from "../core/block.ts";
+ import { bundledBoot } from "../core/kernel.ts";
+-import { coreDevices, extendDevices, type DataDiskSpec, type DeviceContext, type DeviceRegistry, type HttpDiskSpec } from "../core/devices.ts";
++import { coreDevices, extendDevices, type DataDiskSpec, type DeviceContext, type DeviceRegistry, type HttpDiskSpec, type OpfsFileDiskSpec } from "../core/devices.ts";
+ import { IdbStore, openDataDisk } from "./disk.ts";
+-import { opfsFrontReader } from "./opfs.ts";
++import { openOpfsFile, opfsFrontReader } from "./opfs.ts";
+ import { RemapBase } from "../core/remap.ts";
+ 
+ export const webDevices: DeviceRegistry = extendDevices(coreDevices, {
+@@ -45,6 +45,17 @@ export const webDevices: DeviceRegistry = extendDevices(coreDevices, {
+ 			const store = spec.persist && typeof indexedDB !== "undefined" ? new IdbStore(spec.persist, { log: ctx.log }) : null;
+ 			return new CowDisk(base, { store, log: ctx.log, onError: (e) => ctx.onDiskError(ctx.index, e) }).open({ onMismatch: "clear" });
+ 		},
++		async "opfs-file"(spec: OpfsFileDiskSpec) {
++			const f = await openOpfsFile(spec.path);
++			return new BaseDisk({
++				size: f.getSize(), identity: `opfs ${spec.path} ${spec.stamp}`,
++				read(off: number, len: number) {
++					const b = new Uint8Array(len);
++					if (f.read(b, { at: off }) !== len) throw new Error(`${spec.path}: short read at ${off}`);
++					return b;
++				},
++			});
++		},
+ 		async data(spec: DataDiskSpec, ctx: DeviceContext) {
+ 			const template = spec.template === "bundled" ? bundledBoot(ctx.module).datadisk : spec.template;
+ 			if (!template) throw new Error("no template (the kernel has no unkernel.datadisk section)");
+diff --git a/js/web/opfs.ts b/js/web/opfs.ts
+index e0f49b4..c943aa0 100644
+--- a/js/web/opfs.ts
++++ b/js/web/opfs.ts
+@@ -69,6 +69,17 @@ export async function opfsAvailable(): Promise<boolean> {
+ 	}
+ }
+ 
++/** The file `path` ("/"-separated, under the OPFS root) for synchronous reads; several workers and tabs may read it at once. Dedicated workers only. */
++export async function openOpfsFile(path: string): Promise<{ getSize(): number; read(b: Uint8Array, o: { at: number }): number; close(): void }> {
++	const why = opfsDiskBlocker();
++	if (why) throw new OpfsUnavailableError(why);
++	let dir = await root();
++	const names = path.split("/"), leaf = names.pop()!;
++	for (const n of names) dir = await dir.getDirectoryHandle(n);
++	const h = await dir.getFileHandle(leaf) as unknown as { createSyncAccessHandle(o: { mode: string }): Promise<{ getSize(): number; read(b: Uint8Array, o: { at: number }): number; close(): void }> };
++	return h.createSyncAccessHandle({ mode: "read-only" });
++}
++
+ /**
+  * The first `bytes` bytes of the file `path` ("/"-separated, under `root`, default the OPFS root) as a
+  * FrontReader (HttpBaseOptions.front), or null if OPFS is unavailable or the file is missing or shorter.
+diff --git a/test/gl-gpu.test.ts b/test/gl-gpu.test.ts
+index d5680e7..d8bf418 100644
+--- a/test/gl-gpu.test.ts
++++ b/test/gl-gpu.test.ts
+@@ -630,9 +630,11 @@ test("a reset forgets creates still waiting for an answer", async (t) => {
+  * asked in order; its fences retire `lag` polls late; save() answers the
+  * codes of `saves` in turn (the last one again), each refusal with a
+  * stderr line as the module's; restore() answers `restore`; with `throws`
+- * both throw, as an aborted module does.
++ * both throw, as an aborted module does. With `checks` it can compare a
++ * restore's contents later: restoreCheck() answers those in turn, and a save
++ * before the last is refused as busy, as the module's is.
+  */
+-function snapCore(opts: { lag?: number; saves?: number[]; restore?: number; lost?: boolean; throws?: boolean } = {}) {
++function snapCore(opts: { lag?: number; saves?: number[]; restore?: number; lost?: boolean; throws?: boolean; checks?: number[] } = {}) {
+ 	const events: string[] = [];
+ 	const ran: string[] = [];
+ 	const blob = Uint8Array.of(0x4b, 0x57, 0x47, 0x50, 0x55, 0x31, 0x0a, 0);
+@@ -676,17 +678,23 @@ function snapCore(opts: { lag?: number; saves?: number[]; restore?: number; lost
+ 		buildId: () => "5eab0f68f0a995fd",
+ 		save() {
+ 			if (opts.throws) throw new Error("Aborted(OOM)");
+-			const code = saves.length > 1 ? saves.shift()! : saves[0]!;
++			const code = opts.checks?.length ? -16 : saves.length > 1 ? saves.shift()! : saves[0]!;
+ 			events.push(`save ${code}`);
+ 			if (code) core.stderr?.(why[code]!);
+ 			return code ? { code } : { code, data: blob };
+ 		},
+-		restore(b: Uint8Array) {
++		restore(b: Uint8Array, later?: boolean) {
+ 			if (opts.throws) throw new Error("Aborted(OOM)");
+-			events.push(`restore ${b.length}`);
++			events.push(`restore ${b.length}${later ? " later" : ""}`);
+ 			if (opts.restore) core.stderr?.("kw_virgl: restore: resource 9 (B8G8R8X8_UNORM) level 0 layer 0 differs");
+ 			return opts.restore ?? 0;
+ 		},
++		...(opts.checks ? { restoreCheck() {
++			const left = opts.checks!.shift()!;
++			events.push(`check ${left}`);
++			if (left < 0) core.stderr?.("kw_virgl: restore: resource 9 (B8G8R8X8_UNORM) level 0 layer 0 reads back other contents than were saved");
++			return left;
++		} } : {}),
+ 		snapStats: () => ({ saved: 3, cleared: 1, contentBytes: 100, journalBytes: 12 }),
+ 	};
+ 	const core = { gpu, gl: { canvas: new EventTarget(), isContextLost: () => !!opts.lost } } as unknown as GpuRendererCore;
+@@ -713,7 +721,7 @@ function kwgpu(contexts: Array<[id: number, attached: number[], words: number]>)
+ 	return b;
+ }
+ 
+-async function snapRenderer(s: ReturnType<typeof snapCore>, opts: { renew?: () => Promise<GpuRendererCore> } = {}) {
++async function snapRenderer(s: ReturnType<typeof snapCore>, opts: { renew?: () => Promise<GpuRendererCore>; restoreChecked?: (why?: string) => void } = {}) {
+ 	const r = new GpuRenderer(async () => s.core, { snapshots: true, ...opts });
+ 	r.start();
+ 	await r.init;
+@@ -796,6 +804,36 @@ test("renderer.restore fills its sets", async () => {
+ 	assert.equal(await send(r2, cmd(GPU_CMD.SUBMIT_3D, 1, [0]), true), GPU_RESP.ERR_UNSPEC);
+ });
+ 
++test("restoreChecked: restore does not wait for the comparison, and its end is told once", async () => {
++	const told: Array<string | undefined> = [];
++	const run = async (checks: number[] | undefined) => {
++		told.length = 0;
++		const s = snapCore({ checks });
++		let done!: () => void;
++		const end = new Promise<void>((resolve) => (done = resolve));
++		const r = await snapRenderer(s, { restoreChecked: (why) => (told.push(why), done()) });
++		await r.restore(kwgpu([]));
++		return { s, r, end };
++	};
++	// all as saved: a save asked meanwhile waits for the end
++	const a = await run([2, 2, 1, 0]);
++	assert.ok(a.s.events.includes("restore 96 later") && !told.length && !a.s.events.some((e) => e.startsWith("check")), a.s.events.join());
++	await a.r.save();
++	await a.end;
++	assert.deepEqual(told, [undefined]);
++	assert.deepEqual(a.s.events.filter((e) => e.startsWith("check")), ["check 2", "check 2", "check 1", "check 0"]);
++	assert.ok(a.s.events.indexOf("save 0") > a.s.events.indexOf("check 0"), a.s.events.join());
++	// one is not: the reason, and no more questions
++	const b = await run([1, -5, 0]);
++	await b.end;
++	assert.equal(told.length, 1);
++	assert.match(told[0]!, /resource 9 .* reads back other contents than were saved \(-5 EIO\)/);
++	assert.equal(b.s.events.at(-1), "check -5");
++	// a module from before it compares in restore()
++	const c = await run(undefined);
++	assert.ok(c.s.events.includes("restore 96") && !told.length, c.s.events.join());
++});
++
+ test("a failed device saves nothing silently", async () => {
+ 	const { gctx } = guestMemory();
+ 	// a restore that failed: the guest holds what the snapshot made again, and nothing can save it

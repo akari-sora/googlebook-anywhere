@@ -1,0 +1,7 @@
+SPDX-License-Identifier: GPL-2.0-only
+SPDX-FileCopyrightText: 2026 Pooya Parsa <pooya@pi0.io>
+
+erofs-decompress-lz4-through-a-bounce-buffer-with-fl.patch is a byte-for-byte copy of
+kernel/patches/linux/erofs-decompress-lz4-through-a-bounce-buffer-with-fl.patch of https://github.com/pithings/unkernel at
+d5006d38994c036c48f8fe9e5d5861d0206b9a0c. build-android-kernel.sh checks its SHA-256, so its licence is written here and
+not in the file.

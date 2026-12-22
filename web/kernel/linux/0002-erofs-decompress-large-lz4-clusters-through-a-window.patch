@@ -1,0 +1,225 @@
+From 2fe1c67658b7736aed2648e8fea6c4c64f09dfa7 Mon Sep 17 00:00:00 2001
+From: ImL1s <iml1s@googlebook-anywhere.invalid>
+Date: Tue, 22 Dec 2026 07:30:43 +0000
+Subject: [PATCH] erofs: decompress large LZ4 clusters through a window on a
+ flat vmalloc
+
+With CONFIG_VMALLOC_FLAT the output of a pcluster is decompressed into one
+contiguous buffer. Images packed with a large maximum extent have clusters
+of 2 MiB and more of output, and such an allocation fails once memory is
+fragmented: the read ends in -ENOMEM, and a process that mapped the file
+gets a SIGBUS. An LZ4 match reaches back 64 KiB at most, so decode through
+a 256 KiB window and copy it to the scattered output pages as it fills.
+The contiguous buffer stays for outputs of up to 32 pages.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+SPDX-License-Identifier: GPL-2.0-only
+SPDX-FileCopyrightText: 2026 ImL1s
+
+ fs/erofs/decompressor.c | 168 ++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 162 insertions(+), 6 deletions(-)
+
+diff --git a/fs/erofs/decompressor.c b/fs/erofs/decompressor.c
+index 4fd256559..8f735a9e4 100644
+--- a/fs/erofs/decompressor.c
++++ b/fs/erofs/decompressor.c
+@@ -171,6 +171,160 @@ const char *z_erofs_fixup_insize(struct z_erofs_decompress_req *rq,
+ 	return NULL;
+ }
+ 
++/*
++ * LZ4 through a sliding window, for CONFIG_VMALLOC_FLAT: the output of one
++ * pcluster can be several megabytes, and a contiguous bounce buffer of that
++ * size is not to be had once memory is fragmented (the read then failed with
++ * -ENOMEM, a SIGBUS for whoever mapped the file). A match reaches back 64 KiB
++ * at most, so a small window is all the decoder needs; it is written to the
++ * scattered output pages as it fills.
++ */
++#define Z_EROFS_LZ4_HISTORY	65536U
++#define Z_EROFS_LZ4_WINDOW	(4 * Z_EROFS_LZ4_HISTORY)
++/* Up to this many output pages one contiguous bounce buffer is tried first. */
++#define Z_EROFS_LZ4_BOUNCE_PAGES	32
++
++struct z_erofs_lz4_window {
++	struct z_erofs_decompress_req *rq;
++	u8 *buf;
++	unsigned int pos;	/* next byte of buf to write */
++	unsigned int done;	/* bytes of buf already in the output pages */
++	unsigned int cur;	/* where they end in the output pages */
++};
++
++static void z_erofs_lz4_window_flush(struct z_erofs_lz4_window *w)
++{
++	unsigned int cnt;
++
++	for (; w->done < w->pos; w->done += cnt, w->cur += cnt) {
++		cnt = min(w->pos - w->done,
++			  (unsigned int)PAGE_SIZE - offset_in_page(w->cur));
++		memcpy_to_page(w->rq->out[w->cur >> PAGE_SHIFT],
++			       offset_in_page(w->cur), w->buf + w->done, cnt);
++	}
++	if (w->pos == Z_EROFS_LZ4_WINDOW) {
++		memcpy(w->buf, w->buf + w->pos - Z_EROFS_LZ4_HISTORY,
++		       Z_EROFS_LZ4_HISTORY);
++		w->pos = w->done = Z_EROFS_LZ4_HISTORY;
++	}
++}
++
++static void z_erofs_lz4_window_literals(struct z_erofs_lz4_window *w,
++					const u8 *src, unsigned int len)
++{
++	unsigned int cnt;
++
++	for (; len; len -= cnt, src += cnt) {
++		cnt = min(len, Z_EROFS_LZ4_WINDOW - w->pos);
++		memcpy(w->buf + w->pos, src, cnt);
++		w->pos += cnt;
++		if (w->pos == Z_EROFS_LZ4_WINDOW)
++			z_erofs_lz4_window_flush(w);
++	}
++}
++
++static void z_erofs_lz4_window_match(struct z_erofs_lz4_window *w,
++				     unsigned int offset, unsigned int len)
++{
++	while (len) {
++		unsigned int run = min(len, Z_EROFS_LZ4_WINDOW - w->pos);
++		const u8 *from = w->buf + w->pos - offset;
++		unsigned int have = offset, cnt;
++
++		/* an overlapping match repeats: what is copied can be copied on */
++		for (len -= run; run; run -= cnt, have += cnt) {
++			cnt = min(run, have);
++			memcpy(w->buf + w->pos, from, cnt);
++			w->pos += cnt;
++		}
++		if (w->pos == Z_EROFS_LZ4_WINDOW)
++			z_erofs_lz4_window_flush(w);
++	}
++}
++
++/* The bytes written, or -EINVAL for corrupted data (as LZ4_decompress_safe*). */
++static int z_erofs_lz4_window_decode(struct z_erofs_decompress_req *rq,
++				     const u8 *ip, u8 *buf)
++{
++	struct z_erofs_lz4_window w = {
++		.rq = rq, .buf = buf, .cur = rq->pageofs_out,
++	};
++	const u8 *const iend = ip + rq->inputsize;
++	unsigned int left = rq->outputsize, len, offset;
++	bool partial = rq->partial_decoding;
++	u8 token, b;
++
++	while (ip < iend) {
++		token = *ip++;
++		len = token >> 4;
++		if (len == 15) {
++			do {
++				if (ip >= iend)
++					return -EINVAL;
++				b = *ip++;
++				len += b;
++			} while (b == 255);
++		}
++		if (len > iend - ip || len > left) {
++			if (!partial)
++				return -EINVAL;
++			len = min3(len, (unsigned int)(iend - ip), left);
++		}
++		z_erofs_lz4_window_literals(&w, ip, len);
++		ip += len;
++		left -= len;
++		if (ip == iend || (partial && !left))
++			break;
++		if (iend - ip < 2)
++			return -EINVAL;
++		offset = get_unaligned_le16(ip);
++		ip += 2;
++		if (!offset || offset > rq->outputsize - left)
++			return -EINVAL;
++		len = token & 15;
++		if (len == 15) {
++			do {
++				if (ip >= iend)
++					return -EINVAL;
++				b = *ip++;
++				len += b;
++			} while (b == 255);
++		}
++		len += 4;
++		if (len > left) {
++			if (!partial)
++				return -EINVAL;
++			len = left;
++		}
++		z_erofs_lz4_window_match(&w, offset, len);
++		left -= len;
++		if (partial && !left)
++			break;
++	}
++	z_erofs_lz4_window_flush(&w);
++	return rq->outputsize - left;
++}
++
++static int z_erofs_lz4_decode_by_window(struct z_erofs_decompress_req *rq,
++					const u8 *src)
++{
++	static u8 spare[Z_EROFS_LZ4_WINDOW];
++	static DEFINE_SPINLOCK(spare_lock);	/* the caller may hold a gbuf's */
++	u8 *buf = kmalloc(Z_EROFS_LZ4_WINDOW,
++			  GFP_NOWAIT | __GFP_NORETRY | __GFP_NOWARN);
++	int ret;
++
++	if (buf) {
++		ret = z_erofs_lz4_window_decode(rq, src, buf);
++		kfree(buf);
++		return ret;
++	}
++	spin_lock(&spare_lock);
++	ret = z_erofs_lz4_window_decode(rq, src, spare);
++	spin_unlock(&spare_lock);
++	return ret;
++}
++
+ static const char *__z_erofs_lz4_decompress(struct z_erofs_decompress_req *rq,
+ 					    u8 *dst, bool bounced)
+ {
+@@ -199,7 +353,9 @@ static const char *__z_erofs_lz4_decompress(struct z_erofs_decompress_req *rq,
+ 		return ERR_CAST(src);
+ 
+ 	out = dst + rq->pageofs_out;
+-	if (rq->partial_decoding)
++	if (IS_ENABLED(CONFIG_VMALLOC_FLAT) && !dst)
++		ret = z_erofs_lz4_decode_by_window(rq, src + inputmargin);
++	else if (rq->partial_decoding)
+ 		ret = LZ4_decompress_safe_partial(src + inputmargin, out,
+ 				rq->inputsize, rq->outputsize, rq->outputsize);
+ 	else
+@@ -264,10 +420,10 @@ static const char *z_erofs_lz4_decompress(struct z_erofs_decompress_req *rq,
+ 			dst = page_address(*rq->out);
+ 			dst_maptype = 1;
+ 		} else if (IS_ENABLED(CONFIG_VMALLOC_FLAT)) {
+-			dst = kmalloc(rq->outpages << PAGE_SHIFT,
+-				      rq->gfp | __GFP_NOWARN);
+-			if (!dst)
+-				return ERR_PTR(-ENOMEM);
++			/* none: through a window (z_erofs_lz4_decode_by_window) */
++			dst = rq->outpages > Z_EROFS_LZ4_BOUNCE_PAGES ? NULL :
++				kmalloc(rq->outpages << PAGE_SHIFT, rq->gfp |
++					__GFP_NORETRY | __GFP_NOWARN);
+ 			dst_maptype = 3;
+ 		} else {
+ 			dst = erofs_vm_map_ram(rq->out, rq->outpages);
+@@ -281,7 +437,7 @@ static const char *z_erofs_lz4_decompress(struct z_erofs_decompress_req *rq,
+ 		kunmap_local(dst);
+ 	} else if (dst_maptype == 2) {
+ 		vm_unmap_ram(dst, rq->outpages);
+-	} else if (dst_maptype == 3) {
++	} else if (dst_maptype == 3 && dst) {
+ 		if (!reason)
+ 			z_erofs_lz4_copy_out(rq, dst);
+ 		kfree(dst);
+-- 
+2.47.3
+

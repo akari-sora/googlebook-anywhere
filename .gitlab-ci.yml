@@ -214,6 +214,37 @@ harness:
     - useradd -m tester && chown -R tester:tester "$CI_PROJECT_DIR"
     - runuser -u tester -- bash tests/harness/run.sh
 
+web:
+  stage: test
+  image: node:26.15.1-trixie-slim   # run.sh and serve.mjs need Node.js 24 or later; Debian trixie has 20
+  <<: *deps
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "api"
+    - if: $CI_PIPELINE_SOURCE == "trigger"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: &web_paths
+        - web/**/*
+        - tests/web/**/*
+        - .gitlab-ci.yml
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - if: $CI_COMMIT_BRANCH
+      changes:
+        paths: *web_paths
+        compare_to: refs/heads/main
+  script:
+    # made-up inputs only: no network, no docker, no browser
+    - useradd -m tester && chown -R tester:tester "$CI_PROJECT_DIR"
+    - for f in $(git ls-files 'web/*.sh' 'tests/web/*.sh'); do bash -n "$f" || exit 1; done
+    - for f in $(git ls-files 'web/*.mjs' 'tests/web/*.mjs'); do node --check "$f" || exit 1; done
+    - runuser -u tester -- bash tests/web/run-sh-test.sh
+    - runuser -u tester -- node --no-warnings tests/web/page-test.mjs   # the server's guards, and the import of a made-up recovery disk
+    - runuser -u tester -- python3 -I tests/web/mutate.py   # each listed guard taken out in a copy must turn its test red
+
 # The container build: the Dockerfile's packages, and nothing else, are what install.sh asks for. No download from Google.
 container-packages:
   stage: test

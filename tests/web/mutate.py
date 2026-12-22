@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 ImL1s
+"""Mutation check for the guards of web/: each mutation takes one guard out of a temporary copy of web/ - never in place -
+and runs the test that covers it against the copy (GBOS_WEB_DIR). A mutation that leaves the test green is a failure of
+this check, and so is one whose text is no longer there exactly once (STALE), or a test that ends without a failed check
+(NO-FAIL: a crash proves nothing).
+
+usage: tests/web/mutate.py [-j N] [ID ...]      (default: all, 4 in parallel)
+"""
+import os, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+WEB = HERE.parent.parent / "web"
+RUN, PAGE = ["bash", str(HERE / "run-sh-test.sh")], ["node", "--no-warnings", str(HERE / "page-test.mjs")]
+
+# (id, file, original text, mutated text, test)
+MUTATIONS = [
+    ("part-hash", "run.sh", 'good "$parts/$f.part" "$f" || {', 'good "$parts/$f.part" "$f" || cp "$parts/$f.part" "$parts/$f.part.ok" || {', RUN),
+    ("cached-hash", "run.sh", '[ "$(sha "$1")" = "$want" ] || return 1', "true || return 1", RUN),
+    ("changed-since-checked", "run.sh", '!= "$want $(stamp "$1")" ] || return 0', '= "" ] || return 0', RUN),
+    ("manifest-without-hash", "run.sh", '[[ $want =~ ^[0-9a-f]{64}$ ]] ||', "true ||", RUN),
+    ("sdk-hash", "run.sh", '[ "$(tree "$t/js" "$t/files.sha256")" = "$(row sdk 2)" ] ||', "true ||", RUN),
+    ("vendor-download-hash", "run.sh", 'good "$served" vendor-served.erofs || { rm', "true || { rm", RUN),
+    ("vendor-image-hash", "run.sh", 'good "$CACHE/vendor.erofs.part" vendor.erofs || {', 'cp "$CACHE/vendor.erofs.part" "$CACHE/vendor.erofs.part.ok" || {', RUN),
+    ("recovery-hash", "run.sh", 'good "$RECOVERY" recovery.zip || die', "true || die", RUN),
+    ("https-only", "run.sh", "--proto '=https' --proto-redir '=https' ", "", RUN),
+    ("node-feature", "run.sh", """node -e 'process.exit(typeof require("node:module").stripTypeScriptTypes === "function" ? 0 : 1)' 2>/dev/null""", "true", RUN),
+    ("missing-tools", "run.sh", "for c in curl git node; do", "for c in node; do", RUN),
+    ("git-that-runs", "run.sh", '"$c" --version >/dev/null 2>&1 || missing', 'command -v "$c" >/dev/null || missing', RUN),
+    ("comma-in-cache", "run.sh", 'case "$CACHE" in *,*)', 'case "$CACHE" in *,,*)', RUN),
+    ("port-in-use", "run.sh", 'then die "port $PORT is in use', 'then : "port $PORT is in use', RUN),
+    ("beside-the-users-file", "run.sh", 'case "$1" in "$CACHE"/*)', 'case "$1" in *)', RUN),
+    ("map-is-a-permutation", "tools/unremap.mjs", "if (!(k < chunks) || seen[k])", "if (false)", RUN),
+    ("map-is-whole", "tools/unremap.mjs", "if (seen.includes(0))", "if (false)", RUN),
+    ("listen-address", "page/serve.mjs", '.listen(port, "127.0.0.1", ', ".listen(port, ", PAGE),
+    ("host-header", "page/serve.mjs", "if (q.headers.host !== `127.0.0.1:${port}`) return end(403);", "", PAGE),
+    ("served-directories", "page/serve.mjs", 'const p = path.resolve(root, "." + path.posix.normalize("/" + rel)); return p.startsWith(root + path.sep) ? p : null;',
+     "return path.join(root, rel);", PAGE),
+    ("isolation", "page/serve.mjs", '"Cross-Origin-Embedder-Policy": "require-corp", ', "", PAGE),
+    ("header-hash", "page/import-worker.ts", "if (!same(new Uint8Array(await sha(zeroed)), slot.slice(12, 44)))", "if (false)", PAGE),
+    ("tables-hash", "page/import-worker.ts", "if (!same(new Uint8Array(await sha(tables)), slot.slice(48, 80)))", "if (false)", PAGE),
+    ("piece-inside-super", "page/import-worker.ts", " || at + n > end", "", PAGE),
+    ("piece-on-this-device", "page/import-worker.ts", "v.getUint32(x + 20, true) !== 0 || ", "", PAGE),
+    ("hash-in-flight", "page/import-worker.ts", "		await Promise.all(busy); // a hash still being made is no hole\n", "", PAGE),
+    ("earlier-image-goes-first", "page/import-worker.ts", "try { await root.removeEntry(DIR, { recursive: true }); }", "try { }", PAGE),
+]
+
+
+def one(m):
+    ident, name, old, new, test = m
+    with tempfile.TemporaryDirectory(prefix="gbos-web-mutate.") as tmp:
+        copy = Path(tmp) / "web"
+        shutil.copytree(WEB, copy)
+        text = (copy / name).read_text(encoding="utf-8")
+        if text.count(old) != 1:
+            return ident, f"STALE ({text.count(old)} times in {name})"
+        (copy / name).write_text(text.replace(old, new), encoding="utf-8")
+        run = subprocess.run(test, env={**os.environ, "GBOS_WEB_DIR": str(copy), "TMPDIR": tmp}, capture_output=True, text=True)
+    failed = [line for line in run.stdout.splitlines() if line.startswith("FAIL ")]
+    if run.returncode == 0:
+        return ident, "NOT CAUGHT: the test stays green"
+    return ident, "" if failed else f"NO-FAIL: exit {run.returncode} without a failed check"
+
+
+def main():
+    args, jobs = sys.argv[1:], 4
+    if args[:1] == ["-j"]:
+        jobs, args = int(args[1]), args[2:]
+    unknown = set(args) - {m[0] for m in MUTATIONS}
+    if unknown:
+        sys.exit(f"unknown: {', '.join(sorted(unknown))}")
+    for test in (RUN, PAGE): # a test that is red already proves nothing
+        if subprocess.run(test, env={**os.environ, "GBOS_WEB_DIR": str(WEB)}, capture_output=True).returncode:
+            sys.exit(f"{Path(test[-1]).name} fails without a mutation: run it first")
+    todo = [m for m in MUTATIONS if not args or m[0] in args]
+    with ThreadPoolExecutor(jobs) as pool:
+        results = list(pool.map(one, todo))
+    for ident, problem in results:
+        print(f"{'FAIL' if problem else 'PASS'} {ident}{': ' + problem if problem else ''}")
+    bad = sum(1 for _, problem in results if problem)
+    print(f"web mutations: {len(results) - bad} caught, {bad} not")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

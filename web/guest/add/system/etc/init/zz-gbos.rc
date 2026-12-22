@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-FileCopyrightText: 2026 Aditya Salunkhe
+# SPDX-FileCopyrightText: 2026 ImL1s
+# Derived from wasmdroid's zz-kw-android.rc: what an unmodified Googlebook OS needs
+# on unkernel's kernel. Ours, laid over the official system image by overlayfs; the image itself is not edited.
+
+service unkwatch /system/bin/sh /usr/lib/gbos/watch.sh
+    seclabel u:r:shell:s0
+    user root
+    group root log readproc shell
+    oneshot
+    disabled
+
+service gbos_postfs /system/bin/sh /usr/lib/gbos/postfs.sh
+    seclabel u:r:shell:s0
+    user root
+    group root
+    oneshot
+    disabled
+
+# After the image's BPF loader: maps whose programs need tracepoints, for readers that abort without them.
+service gbos_bpfmaps /system/bin/sh /usr/lib/gbos/bpfmaps.sh
+    seclabel u:r:shell:s0
+    user root
+    group root
+    oneshot
+    disabled
+
+# The host's exec service (unkernel's kwbox, from the base initramfs).
+service kwtty /usr/bin/kwbox tty serve
+    seclabel u:r:shell:s0
+    user root
+    group root
+    disabled
+
+# No kernel modules here (CONFIG_MODULES off); parsed first, so the vendor's definition is a duplicate.
+service vendor.dlkm_loader_mainline /system/bin/true
+    seclabel u:r:toolbox:s0
+    class main
+    user root
+    disabled
+    oneshot
+
+on early-init
+    setprop ro.hw_timeout_multiplier 30
+    setprop ro.lockscreen.disable.default true
+    # no ashmem device: shared memory as memfd in every process
+    setprop sys.use_memfd true
+    setprop config.disable_cameraservice true
+    # no KVM here, so the image's security VM cannot start (off, not replaced)
+    setprop trusty.security_vm.enabled 0
+    # the first boot would compile every app without artifacts on the emulated CPU, for minutes: apps start from their dex
+    # code (interpreter and JIT) and idle maintenance may compile them later
+    setprop pm.dexopt.first-boot skip
+    setprop pm.dexopt.boot-after-ota skip
+    setprop pm.dexopt.boot-after-mainline-update skip
+    # the exec service and the watcher, before anything of Android's can fail
+    start kwtty
+
+on post-fs-data
+    # an in-memory copy of one vendor file, bound over it: see postfs.sh; no image is written
+    exec_start gbos_postfs
+    setprop service.sf.prime_shader_cache 0
+    start unkwatch
+    trigger nonencrypted
+
+on property:bpf.progs_loaded=1
+    exec_start gbos_bpfmaps

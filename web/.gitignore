@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 ImL1s
+# built or fetched files never belong in git (the root .gitignore has *.img and *.zip)
+*.wasm
+*.erofs

@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-FileCopyrightText: 2026 ImL1s
+# Laid over the image's gscutil.rc: the start-up tool for the laptop's security chip. There is no such chip here, and the
+# image's version waits 10 s for /dev/tpm0 before it gives up. Off, not replaced.

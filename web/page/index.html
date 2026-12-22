@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- SPDX-FileCopyrightText: 2026 ImL1s -->
+<html lang="en">
+<meta charset="utf-8">
+<title>googlebook-web</title>
+<style>
+html,body{margin:0;height:100%;background:#16181d;color:#c9ced8;font:13px/1.5 ui-monospace,Menlo,monospace}
+#s{display:block;width:100%;max-height:calc(100vh - 9em);object-fit:contain;background:#000;touch-action:none;outline:none}
+#bring{padding:16px 10px;max-width:60ch}#bring input{font:inherit;color:inherit;margin:8px 0}
+#st{padding:4px 10px;white-space:pre}#log{height:6.5em;overflow:hidden;padding:0 10px;color:#8b93a3;white-space:pre}
+</style>
+<div id="bring" hidden><label for="file">Choose your Googlebook OS recovery file (the .zip you downloaded from Google). It stays in this browser.</label><br>
+<input id="file" type="file" accept=".zip,.bin,.img"><div id="note" role="status"></div></div>
+<canvas id="s" tabindex="0"></canvas>
+<div id="st">loading</div>
+<div id="log"></div>
+<script type="module" src="/gbos.ts"></script>
+</html>

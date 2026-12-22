@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 ImL1s
+// serve.mjs: a dependency-free local server for the page, 127.0.0.1 only.
+//   node serve.mjs --sdk UNKERNEL_DIR --kernel FILE --virgl DIR --disks boot.erofs,system.img,... [--port 8498] [--kernels DIR]
+// /sdk/**: unkernel's js/ (TypeScript, types stripped here, so no bundler); /kernel.wasm; /virgl/*; /disk/N with Range.
+// The disks are the user's own files on this computer. Nothing is served to any other machine.
+import { createServer } from "node:http";
+import { createReadStream, readFileSync, statSync } from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
+import path from "node:path";
+const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
+const here = import.meta.dirname, sdk = path.resolve(A.get("sdk")), virgl = path.resolve(A.get("virgl")), disks = A.get("disks").split(","), port = +(A.get("port") ?? 8498);
+const HEAD = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin", "Cache-Control": "no-store" };
+const TYPE = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript", ".js": "text/javascript", ".ts": "text/javascript", ".wasm": "application/wasm" };
+const cache = new Map();
+function inside(root, rel) { const p = path.resolve(root, "." + path.posix.normalize("/" + rel)); return p.startsWith(root + path.sep) ? p : null; }
+createServer((q, r) => {
+	const u = decodeURIComponent(new URL(q.url, "http://x").pathname);
+	const end = (c, h = {}, b) => { r.writeHead(c, { ...HEAD, ...h }); r.end(b); };
+	try {
+		if (q.headers.host !== `127.0.0.1:${port}`) return end(403);
+		let f = null, m;
+		if (u === "/") f = path.join(here, "index.html");
+		else if (u === "/config.json") return end(200, { "Content-Type": "application/json" }, JSON.stringify({ disks: disks.map((_, i) => `/disk/${i}`) }));
+		else if (u === "/kernel.wasm") f = A.get("kernel");
+		else if (A.has("kernels") && (m = /^\/kernel\/([\w-]+\.wasm)$/.exec(u))) f = path.join(A.get("kernels"), m[1]); // ?kernel=NAME: another build, to compare
+		else if ((m = /^\/disk\/(\d+)$/.exec(u))) f = disks[+m[1]];
+		else if (u.startsWith("/virgl/")) f = inside(virgl, u.slice(7));
+		else if (u.startsWith("/sdk/js/")) f = inside(path.join(sdk, "js"), u.slice(8));
+		else if (/^\/[\w-]+\.ts$/.test(u)) f = path.join(here, u.slice(1));
+		if (!f) return end(404);
+		const st = statSync(f), type = TYPE[path.extname(f)] ?? "application/octet-stream";
+		if (f.endsWith(".ts")) {
+			const k = `${f}:${st.mtimeMs}`; let c = cache.get(k); if (!c) cache.set(k, (c = stripTypeScriptTypes(readFileSync(f, "utf8"), { mode: "strip" })));
+			return end(200, { "Content-Type": type }, c);
+		}
+		const etag = `"${st.size}-${Math.floor(st.mtimeMs)}"`, R = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range ?? "");
+		const h = { "Content-Type": type, "Accept-Ranges": "bytes", ETag: etag, "Last-Modified": st.mtime.toUTCString() };
+		if (R) {
+			const a = +R[1], b = Math.min(R[2] ? +R[2] : st.size - 1, st.size - 1); if (a > b) return end(416, { "Content-Range": `bytes */${st.size}` });
+			r.writeHead(206, { ...HEAD, ...h, "Content-Range": `bytes ${a}-${b}/${st.size}`, "Content-Length": b - a + 1 });
+			if (q.method === "HEAD") return r.end(); return createReadStream(f, { start: a, end: b }).pipe(r);
+		}
+		r.writeHead(200, { ...HEAD, ...h, "Content-Length": st.size }); if (q.method === "HEAD") return r.end(); createReadStream(f).pipe(r);
+	} catch (e) { console.error(u, e?.message); if (!r.headersSent) end(e?.code === "ENOENT" ? 404 : 500); else r.destroy(); }
+}).listen(port, "127.0.0.1", () => console.log(`http://127.0.0.1:${port}`));

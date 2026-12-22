@@ -1,0 +1,1814 @@
+SPDX-License-Identifier: GPL-2.0-or-later
+SPDX-FileCopyrightText: 2026 Pooya Parsa <pooya@pi0.io>
+SPDX-FileCopyrightText: 2026 ImL1s
+
+Against Aditya1404Sal/unkernel 45b9cf6 (src/, include/, test/guest/): the emulated AArch64 CPU runs LDAPR (after upstream
+pithings/unkernel caaf1d7), LDAPUR/STLUR, SDOT and UDOT (after upstream 2629c4e) and half-precision arithmetic.
+
+diff --git a/include/kw_emu.h b/include/kw_emu.h
+index 7db6791..a45372a 100644
+--- a/include/kw_emu.h
++++ b/include/kw_emu.h
+@@ -207,6 +207,8 @@ uint32_t kw_abi_version(void);
+ #define KW_ISA_SHA512	(1ULL << 6)	/* SHA512H, SHA512H2, SHA512SU0/1 (HWCAP_SHA512);
+ 					   needs KW_ISA_SHA2: kw_set_isa drops it without */
+ #define KW_ISA_SHA3	(1ULL << 7)	/* EOR3, BCAX, RAX1, XAR (HWCAP_SHA3) */
++#define KW_ISA_DOTPROD	(1ULL << 8)	/* SDOT, UDOT (by element too); not in AT_HWCAP on this kernel */
++#define KW_ISA_FP16	(1ULL << 9)	/* half-precision arithmetic, scalar and AdvSIMD; not in AT_HWCAP on this kernel */
+ 
+ /* The KW_ISA_* features this kwemu build implements. */
+ uint64_t kw_isa_supported(void);
+diff --git a/src/a64/branch.zig b/src/a64/branch.zig
+index 4313893..ed55a7f 100644
+--- a/src/a64/branch.zig
++++ b/src/a64/branch.zig
+@@ -187,7 +187,7 @@ pub const id_aa64mmfr0: u64 = 0x0000_0111_ff00_0000;
+ /// follows common.implemented and kw_set_isa like AT_HWCAP does): AES 1
+ /// (2 with PMULL; PMULL without AES cannot be expressed and shows 0), SHA1
+ /// 1, SHA2 1 (2 with SHA512, which needs SHA2), CRC32 1, Atomic 2 (LSE),
+-/// SHA3 1. RDM, SM3/SM4, DotProd, FHM, TS, RNDR are 0.
++/// SHA3 1, DP 1 (DOTPROD). RDM, SM3/SM4, FHM, TS, RNDR are 0.
+ pub fn idAa64isar0(s: c.St) u64 {
+     var v: u64 = 0;
+     if (c.has(s, .aes)) v |= @as(u64, if (c.has(s, .pmull)) 2 else 1) << 4;
+@@ -196,6 +196,7 @@ pub fn idAa64isar0(s: c.St) u64 {
+     if (c.has(s, .crc32)) v |= 1 << 16;
+     if (c.has(s, .lse)) v |= 2 << 20;
+     if (c.has(s, .sha3)) v |= 1 << 32;
++    if (c.has(s, .dotprod)) v |= 1 << 44;
+     return v;
+ }
+ 
+diff --git a/src/a64/common.zig b/src/a64/common.zig
+index f135fd0..cb610c4 100644
+--- a/src/a64/common.zig
++++ b/src/a64/common.zig
+@@ -55,12 +55,12 @@ pub const St = struct {
+ // `has(s, .x)` (else `ill`), test it, then add it to `implemented`; the
+ // kernel then advertises it (AT_HWCAP) through kw_set_isa.
+ 
+-pub const Feature = enum(u6) { aes = 0, pmull = 1, sha1 = 2, sha2 = 3, crc32 = 4, lse = 5, sha512 = 6, sha3 = 7 };
++pub const Feature = enum(u6) { aes = 0, pmull = 1, sha1 = 2, sha2 = 3, crc32 = 4, lse = 5, sha512 = 6, sha3 = 7, dotprod = 8, fp16 = 9 };
+ pub inline fn featureBit(f: Feature) u64 {
+     return @as(u64, 1) << @intFromEnum(f);
+ }
+ /// The features this build implements (kw_isa_supported()).
+-pub const implemented: u64 = featureBit(.aes) | featureBit(.pmull) | featureBit(.sha1) | featureBit(.sha2) | featureBit(.crc32) | featureBit(.lse) | featureBit(.sha512) | featureBit(.sha3);
++pub const implemented: u64 = featureBit(.aes) | featureBit(.pmull) | featureBit(.sha1) | featureBit(.sha2) | featureBit(.crc32) | featureBit(.lse) | featureBit(.sha512) | featureBit(.sha3) | featureBit(.dotprod) | featureBit(.fp16);
+ /// The features of `isa` that can be on together: SHA512 needs SHA2 (the
+ /// architecture has no SHA-512 without SHA-256, and ID_AA64ISAR0_EL1.SHA2
+ /// = 2 means both), so a set without SHA2 loses SHA512.
+@@ -453,9 +453,9 @@ pub const FPCR_FZ: u32 = 1 << 24;
+ pub const FPCR_DN: u32 = 1 << 25;
+ pub const FPCR_AHP: u32 = 1 << 26;
+ /// FPCR bits that exist in ARMv8.0 without trapping support (the trap
+-/// enables IOE..IXE, IDE read as zero: they are not implemented; FZ16 is
+-/// FEAT_FP16, Len and Stride AArch32 only: RES0).
+-pub const FPCR_MASK: u32 = FPCR_AHP | FPCR_DN | FPCR_FZ | (3 << FPCR_RMODE_SHIFT);
++/// enables IOE..IXE, IDE read as zero: they are not implemented; Len and
++/// Stride AArch32 only: RES0), and FZ16 of FEAT_FP16.
++pub const FPCR_MASK: u32 = FPCR_FZ16 | FPCR_AHP | FPCR_DN | FPCR_FZ | (3 << FPCR_RMODE_SHIFT);
+ 
+ pub const FPSR_IOC: u32 = 1 << 0;
+ pub const FPSR_DZC: u32 = 1 << 1;
+diff --git a/src/a64/excl.zig b/src/a64/excl.zig
+index a717da2..1952c94 100644
+--- a/src/a64/excl.zig
++++ b/src/a64/excl.zig
+@@ -160,6 +160,41 @@ pub fn loadAcquire(s: c.St, size: u2, n: u32, t: u32) c.Error!c.Exit {
+     return .next;
+ }
+ 
++/// LDAPUR/LDAPURS/STLUR (FEAT_LRCPC2): load-acquire RCpc / store-release with a signed 9-bit unscaled offset:
++/// size 011001 opc 0 imm9 00 Rn Rt (ldst.zig routes them here). Ordered like LDAR/STLR (stronger than RCpc, so
++/// correct); an unaligned address takes the same alignment check as LDAR/STLR.
++pub fn rcpcUnscaled(s: c.St, inst: u32) c.Error!c.Exit {
++    const size: u2 = @intCast(c.bits(inst, 31, 30));
++    const opc = c.bits(inst, 23, 22);
++    const t = c.rd(inst);
++    const va = c.xsp(s, c.rn(inst)) +% c.sextN(c.bits(inst, 20, 12), 9);
++    if (!c.checkAlign(s, va, @as(u64, 1) << size)) return .trap;
++    switch (opc) {
++        0 => {
++            const v = c.xr(s, t);
++            switch (size) {
++                0 => try storeAtomic(s, u8, va, @truncate(v)),
++                1 => try storeAtomic(s, u16, va, @truncate(v)),
++                2 => try storeAtomic(s, u32, va, @truncate(v)),
++                3 => try storeAtomic(s, u64, va, v),
++            }
++        },
++        1 => c.setX(s, t, try loadAtomic(s, size, va)),
++        2 => {
++            if (size == 3) return c.ill(s, inst);
++            const bitsz: u7 = @as(u7, 8) << size;
++            c.setX(s, t, c.sextN(try loadAtomic(s, size, va), bitsz));
++        },
++        3 => {
++            if (size >= 2) return c.ill(s, inst);
++            const bitsz: u7 = @as(u7, 8) << size;
++            c.setX(s, t, c.sextN(try loadAtomic(s, size, va), bitsz) & 0xffff_ffff);
++        },
++        else => unreachable,
++    }
++    return .next;
++}
++
+ /// STLR: an aligned store-release of the low 1 << size bytes of Xt.
+ pub fn storeRelease(s: c.St, size: u2, n: u32, t: u32) c.Error!c.Exit {
+     const va = c.xsp(s, n);
+diff --git a/src/a64/fp.zig b/src/a64/fp.zig
+index a9dc4c8..25f6e11 100644
+--- a/src/a64/fp.zig
++++ b/src/a64/fp.zig
+@@ -6,9 +6,10 @@
+ //! compare, conditional select, and FP immediate (FMOV).
+ //!
+ //! Everything of ARMv8.0 is implemented for single and double precision,
+-//! plus FCVT to and from half precision. The arithmetic and all Arm rules
+-//! (NaNs, FPCR.FZ/DN/AHP/RMode, flags) are fparith.zig. ILLEGAL: half
+-//! precision arithmetic and moves (ftype 11: FEAT_FP16), FRINT32/64[ZX]
++//! plus FCVT to and from half precision, and half precision everywhere
++//! (ftype 11) behind the FP16 feature. The arithmetic and all Arm rules
++//! (NaNs, FPCR.FZ/DN/AHP/RMode, flags) are fparith.zig. ILLEGAL:
++//! ftype 11 other than FCVT while FP16 is off, FRINT32/64[ZX]
+ //! (FEAT_FRINTTS), FJCVTZS (FEAT_JSCVT), BFCVT (FEAT_BF16) and every
+ //! unallocated encoding. A scalar result zeroes the rest of the V
+ //! register; FPSR is updated once, at the end.
+@@ -35,6 +36,12 @@ pub fn exec(s: c.St, inst: u32) c.Error!c.Exit {
+     };
+ }
+ 
++/// The operand format of `ftype` (inst<23:22>): 0 single, 1 double, 3 half
++/// (FEAT_FP16). False: UNDEFINED.
++inline fn known(s: c.St, ftype: u32) bool {
++    return ftype <= 1 or (ftype == 3 and c.has(s, .fp16));
++}
++
+ // ---- operands ------------------------------------------------------------------
+ 
+ /// The scalar FP register n in format B (the low bits of Vn).
+@@ -74,11 +81,15 @@ fn intConv(s: c.St, inst: u32) c.Error!c.Exit {
+             0b0_00_00 => if (to_gpr) c.setX(s, d, c.vs(s, n)) else c.setVs(s, d, c.wr(s, n)),
+             0b1_01_00 => if (to_gpr) c.setX(s, d, c.vd(s, n)) else c.setVd(s, d, c.xr(s, n)),
+             0b1_10_01 => if (to_gpr) c.setX(s, d, c.lane(u64, c.vq(s, n), 1)) else c.setVq(s, d, c.setLane(u64, c.vq(s, d), 1, c.xr(s, n))),
+-            else => return c.ill(s, inst), // half precision (FEAT_FP16), FJCVTZS, unallocated
++            0b0_11_00, 0b1_11_00 => {
++                if (!c.has(s, .fp16)) return c.ill(s, inst);
++                if (to_gpr) c.setX(s, d, get(u16, s, n)) else put(u16, s, d, @truncate(c.xr(s, n)));
++            },
++            else => return c.ill(s, inst), // FJCVTZS, unallocated
+         }
+         return .next;
+     }
+-    if (ftype > 1) return c.ill(s, inst); // 10 unallocated, 11 FEAT_FP16
++    if (!known(s, ftype)) return c.ill(s, inst);
+     switch (opcode) {
+         0, 1 => { // FCVT[NPMZ][SU]: rmode is the rounding
+             const rnd: fa.Rounding = switch (rm) {
+@@ -109,7 +120,7 @@ fn fixedConv(s: c.St, inst: u32) c.Error!c.Exit {
+     const ftype = c.bits(inst, 23, 22);
+     const scale = c.bits(inst, 15, 10);
+     if (!sf and scale < 32) return c.ill(s, inst); // more fraction bits than a W register has
+-    if (ftype > 1) return c.ill(s, inst); // 10 unallocated, 11 FEAT_FP16
++    if (!known(s, ftype)) return c.ill(s, inst);
+     const fbits = 64 - scale;
+     const d = c.rd(inst);
+     const n = c.rn(inst);
+@@ -126,10 +137,11 @@ fn fixedConv(s: c.St, inst: u32) c.Error!c.Exit {
+ fn toInt(s: c.St, ftype: u32, sf: bool, d: u32, n: u32, fbits: u32, unsigned: bool, rnd: fa.Rounding) void {
+     var fl: u32 = 0;
+     const size: u7 = if (sf) 64 else 32;
+-    const r = if (ftype == 0)
+-        fa.toFixed(u32, get(u32, s, n), fbits, unsigned, size, rnd, fpcr(s), &fl)
+-    else
+-        fa.toFixed(u64, get(u64, s, n), fbits, unsigned, size, rnd, fpcr(s), &fl);
++    const r = switch (ftype) {
++        0 => fa.toFixed(u32, get(u32, s, n), fbits, unsigned, size, rnd, fpcr(s), &fl),
++        1 => fa.toFixed(u64, get(u64, s, n), fbits, unsigned, size, rnd, fpcr(s), &fl),
++        else => fa.toFixed(u16, get(u16, s, n), fbits, unsigned, size, rnd, fpcr(s), &fl),
++    };
+     c.setX(s, d, r); // zero-extended from 32 bits for Wd
+     raise(s, fl);
+ }
+@@ -140,10 +152,11 @@ fn fromInt(s: c.St, ftype: u32, sf: bool, d: u32, n: u32, fbits: u32, unsigned:
+     var fl: u32 = 0;
+     const size: u7 = if (sf) 64 else 32;
+     const v = c.xr(s, n);
+-    if (ftype == 0)
+-        put(u32, s, d, fa.fromFixed(u32, v, size, fbits, unsigned, rmode(s), fpcr(s), &fl))
+-    else
+-        put(u64, s, d, fa.fromFixed(u64, v, size, fbits, unsigned, rmode(s), fpcr(s), &fl));
++    switch (ftype) {
++        0 => put(u32, s, d, fa.fromFixed(u32, v, size, fbits, unsigned, rmode(s), fpcr(s), &fl)),
++        1 => put(u64, s, d, fa.fromFixed(u64, v, size, fbits, unsigned, rmode(s), fpcr(s), &fl)),
++        else => put(u16, s, d, fa.fromFixed(u16, v, size, fbits, unsigned, rmode(s), fpcr(s), &fl)),
++    }
+     raise(s, fl);
+ }
+ 
+@@ -177,7 +190,8 @@ fn dp1(s: c.St, inst: u32) c.Error!c.Exit {
+     return switch (ftype) {
+         0 => dp1T(u32, s, inst, opcode, d, n),
+         1 => dp1T(u64, s, inst, opcode, d, n),
+-        else => c.ill(s, inst), // 10 unallocated, 11 FEAT_FP16
++        3 => if (c.has(s, .fp16)) dp1T(u16, s, inst, opcode, d, n) else c.ill(s, inst),
++        else => c.ill(s, inst),
+     };
+ }
+ 
+@@ -218,6 +232,7 @@ fn compare(s: c.St, inst: u32) c.Error!c.Exit {
+     s.r.nzcv = switch (c.bits(inst, 23, 22)) {
+         0 => fa.compare(u32, get(u32, s, n), if (zero) 0 else get(u32, s, m), signal, fpcr(s), &fl),
+         1 => fa.compare(u64, get(u64, s, n), if (zero) 0 else get(u64, s, m), signal, fpcr(s), &fl),
++        3 => if (c.has(s, .fp16)) fa.compare(u16, get(u16, s, n), if (zero) 0 else get(u16, s, m), signal, fpcr(s), &fl) else return c.ill(s, inst),
+         else => return c.ill(s, inst),
+     };
+     raise(s, fl);
+@@ -228,7 +243,7 @@ fn compare(s: c.St, inst: u32) c.Error!c.Exit {
+ /// (`M 0 S 11110 ftype 1 Rm cond 01 Rn op nzcv`).
+ fn condCompare(s: c.St, inst: u32) c.Error!c.Exit {
+     const ftype = c.bits(inst, 23, 22);
+-    if (ftype > 1) return c.ill(s, inst);
++    if (!known(s, ftype)) return c.ill(s, inst);
+     if (!c.condHolds(s.r.nzcv, @intCast(c.bits(inst, 15, 12)))) {
+         s.r.nzcv = c.bits(inst, 3, 0) << 28;
+         return .next;
+@@ -237,10 +252,11 @@ fn condCompare(s: c.St, inst: u32) c.Error!c.Exit {
+     const n = c.rn(inst);
+     const m = c.rm(inst);
+     var fl: u32 = 0;
+-    s.r.nzcv = if (ftype == 0)
+-        fa.compare(u32, get(u32, s, n), get(u32, s, m), signal, fpcr(s), &fl)
+-    else
+-        fa.compare(u64, get(u64, s, n), get(u64, s, m), signal, fpcr(s), &fl);
++    s.r.nzcv = switch (ftype) {
++        0 => fa.compare(u32, get(u32, s, n), get(u32, s, m), signal, fpcr(s), &fl),
++        1 => fa.compare(u64, get(u64, s, n), get(u64, s, m), signal, fpcr(s), &fl),
++        else => fa.compare(u16, get(u16, s, n), get(u16, s, m), signal, fpcr(s), &fl),
++    };
+     raise(s, fl);
+     return .next;
+ }
+@@ -250,9 +266,13 @@ fn condCompare(s: c.St, inst: u32) c.Error!c.Exit {
+ /// FP conditional select: FCSEL (`M 0 S 11110 ftype 1 Rm cond 11 Rn Rd`).
+ fn condSelect(s: c.St, inst: u32) c.Error!c.Exit {
+     const ftype = c.bits(inst, 23, 22);
+-    if (ftype > 1) return c.ill(s, inst);
++    if (!known(s, ftype)) return c.ill(s, inst);
+     const src = if (c.condHolds(s.r.nzcv, @intCast(c.bits(inst, 15, 12)))) c.rn(inst) else c.rm(inst);
+-    if (ftype == 0) put(u32, s, c.rd(inst), get(u32, s, src)) else put(u64, s, c.rd(inst), get(u64, s, src));
++    switch (ftype) {
++        0 => put(u32, s, c.rd(inst), get(u32, s, src)),
++        1 => put(u64, s, c.rd(inst), get(u64, s, src)),
++        else => put(u16, s, c.rd(inst), get(u16, s, src)),
++    }
+     return .next;
+ }
+ 
+@@ -263,6 +283,7 @@ fn imm(s: c.St, inst: u32) c.Error!c.Exit {
+     switch (c.bits(inst, 23, 22)) {
+         0 => put(u32, s, c.rd(inst), fa.expandImm(u32, imm8)),
+         1 => put(u64, s, c.rd(inst), fa.expandImm(u64, imm8)),
++        3 => if (c.has(s, .fp16)) put(u16, s, c.rd(inst), fa.expandImm(u16, imm8)) else return c.ill(s, inst),
+         else => return c.ill(s, inst),
+     }
+     return .next;
+@@ -278,6 +299,7 @@ fn dp2(s: c.St, inst: u32) c.Error!c.Exit {
+     return switch (c.bits(inst, 23, 22)) {
+         0 => dp2T(u32, s, inst, opcode),
+         1 => dp2T(u64, s, inst, opcode),
++        3 => if (c.has(s, .fp16)) dp2T(u16, s, inst, opcode) else c.ill(s, inst),
+         else => c.ill(s, inst),
+     };
+ }
+@@ -310,6 +332,7 @@ fn dp3(s: c.St, inst: u32) c.Error!c.Exit {
+     return switch (c.bits(inst, 23, 22)) {
+         0 => dp3T(u32, s, inst),
+         1 => dp3T(u64, s, inst),
++        3 => if (c.has(s, .fp16)) dp3T(u16, s, inst) else c.ill(s, inst),
+         else => c.ill(s, inst),
+     };
+ }
+@@ -330,15 +353,15 @@ fn dp3T(comptime B: type, s: c.St, inst: u32) c.Exit {
+ 
+ // ---- tests ---------------------------------------------------------------------
+ 
+-test "a64 fp: encodings outside ARMv8.0 FP stay ILLEGAL, results zero the V register" {
++test "a64 fp: encodings outside ARMv8.0 FP and FP16 stay ILLEGAL, results zero the V register" {
+     const t = std.testing;
+     const mach = @import("machine.zig");
+     var m = try mach.Machine.init(t.allocator);
+     defer m.deinit();
+     for ([_]u32{
+-        0x1ee22800, // fadd h0, h0, h2 (FEAT_FP16)
+-        0x1ee04000, // fmov h0, h0 (FEAT_FP16)
+-        0x1ee20000, // scvtf h0, w0 (FEAT_FP16)
++        0x1ee84000, // frint32z h0, h0 (no half form)
++        0x1ee3c000, // fcvt h0, h0 (same type)
++        0x1eee0001, // fmov w1, h0 with rmode 01
+         0x1e7e0000, // fjcvtzs w0, d0 (FEAT_JSCVT)
+         0x1e284000, // frint32z s0, s0 (FEAT_FRINTTS)
+         0x1e634000, // bfcvt h0, s0 (FEAT_BF16)
+diff --git a/src/a64/fparith.zig b/src/a64/fparith.zig
+index d4666d5..21d779a 100644
+--- a/src/a64/fparith.zig
++++ b/src/a64/fparith.zig
+@@ -6,9 +6,8 @@
+ //!
+ //! API. Every primitive is a pure function of raw bits and FPCR: no CPU
+ //! state. B is the operand format as raw bits, `u32` (single) or `u64`
+-//! (double); `u16` (half) only where named (conversions, `expandImm`,
+-//! `abs`/`neg`). `fpcr` is the FPCR value (only RMode, FZ, DN and AHP
+-//! matter). `fl` accumulates FPSR cumulative exception bits (common.FPSR_
++//! (double) or `u16` (half, FEAT_FP16). `fpcr` is the FPCR value (only
++//! RMode, FZ, FZ16, DN and AHP matter). `fl` accumulates FPSR cumulative exception bits (common.FPSR_
+ //! IOC, DZC, OFC, UFC, IXC, IDC): the function ORs in what the operation
+ //! raises and never clears anything, so a vector op passes one `fl` for all
+ //! its lanes and then does `fpsr |= fl` once, after everything that can
+@@ -55,8 +54,9 @@
+ //!  - FPCR.FZ: single and double denormal inputs read as a zero of the same
+ //!    sign and raise IDC (also for compares, min/max, conversions); a result
+ //!    whose exact value is below the smallest normal becomes a zero of its
+-//!    sign and raises UFC only (no IXC). Halves are never flushed (FZ16
+-//!    belongs to FEAT_FP16; conversions ignore it).
++//!    sign and raises UFC only (no IXC). Halves follow FPCR.FZ16 instead,
++//!    and a flushed half input raises nothing; conversions between formats
++//!    ignore it.
+ //!  - Underflow: tininess is detected before rounding. fpu.zig detects it
+ //!    after rounding; the two differ only for a result that rounds to the
+ //!    smallest normal, which `arith` resolves by asking fpu for the result
+@@ -65,7 +65,11 @@
+ //!    Inf or NaN encodings: NaN converts to zero with IOC, Inf and
+ //!    overflow to the largest value with IOC).
+ //!
+-//! Not here: FP16 arithmetic, FRINT32/64, FJCVTZS, BF16, FEAT_RPRES.
++//!  - Half arithmetic is computed in double, rounded to odd (53 bits hold
++//!    every sum, product, quotient and root of halves with the two bits a
++//!    second rounding needs), then rounded once to half.
++//!
++//! Not here: FRINT32/64, FJCVTZS, BF16, FEAT_RPRES.
+ 
+ const std = @import("std");
+ const c = @import("common.zig");
+@@ -149,12 +153,17 @@ pub inline fn neg(comptime B: type, a: B) B {
+     return a ^ P(B).sign;
+ }
+ 
+-/// The FZ part of FPUnpack: a single or double denormal reads as a zero of
+-/// the same sign under FPCR.FZ and raises IDC. Halves are not flushed.
++/// Whether denormals of format B are flushed: FPCR.FZ16 for halves,
++/// FPCR.FZ for the rest.
++inline fn flushes(comptime B: type, fpcr: u32) bool {
++    return fpcr & (if (B == u16) c.FPCR_FZ16 else c.FPCR_FZ) != 0;
++}
++/// The FZ part of FPUnpack: a denormal reads as a zero of the same sign
++/// when its format is flushed, and raises IDC (a half does not).
+ inline fn flushIn(comptime B: type, x: B, fpcr: u32, fl: *u32) B {
+-    if (B == u16 or fpcr & c.FPCR_FZ == 0) return x;
++    if (!flushes(B, fpcr)) return x;
+     if (x & (P(B).inf) == 0 and x & P(B).mmask != 0) {
+-        fl.* |= IDC;
++        if (B != u16) fl.* |= IDC;
+         return x & P(B).sign;
+     }
+     return x;
+@@ -207,6 +216,7 @@ inline fn run(comptime B: type, comptime op: Op, x: B, y: B, z: B, rm: u32, f: *
+ /// and its IOC/DZC/OFC/IXC agree with the pseudocode; only UFC (tininess
+ /// before rounding) and FZ's flush of tiny results differ.
+ inline fn arith(comptime B: type, comptime op: Op, x: B, y: B, z: B, fpcr: u32, fl: *u32) B {
++    if (B == u16) return arithHalf(op, x, y, z, fpcr, fl);
+     var f: u32 = 0;
+     var r = run(B, op, x, y, z, fpuMode(fpcrRounding(fpcr)), &f);
+     if (r & ~P(B).sign <= P(B).min_normal) r = tiny(B, op, r, &f, x, y, z, fpcr);
+@@ -214,6 +224,39 @@ inline fn arith(comptime B: type, comptime op: Op, x: B, y: B, z: B, fpcr: u32,
+     return r;
+ }
+ 
++/// The double with the value of a half that is not a NaN.
++inline fn widen(x: u16) u64 {
++    var none: u32 = 0;
++    return convert(u64, u16, x, .tieeven, 0, &none);
++}
++/// `arith` for halves (NaN-free operands): in double, rounded to odd, then
++/// FPRound to half.
++fn arithHalf(comptime op: Op, x: u16, y: u16, z: u16, fpcr: u32, fl: *u32) u16 {
++    const a = widen(x);
++    const b = widen(y);
++    const d = widen(z);
++    var f: u32 = 0;
++    var r = run(u64, op, a, b, d, fpu.RTZ, &f);
++    // an exact zero takes its sign from the real rounding mode
++    if (isZero(u64, r)) r = run(u64, op, a, b, d, fpuMode(fpcrRounding(fpcr)), &f);
++    return narrowOdd(r, f, fpcr, fl);
++}
++/// FPRound to half of a double computed towards zero with fpu flags `f`.
++fn narrowOdd(r: u64, f: u32, fpcr: u32, fl: *u32) u16 {
++    const sb: u16 = if (signOf(u64, r)) P(u16).sign else 0;
++    if (isNaN(u64, r)) {
++        fl.* |= IOC; // no operand was a NaN
++        return defaultNaN(u16);
++    }
++    if (isInf(u64, r)) {
++        fl.* |= c.fpsrBits(f); // from an infinite operand, or DZC
++        return sb | P(u16).inf;
++    }
++    if (isZero(u64, r)) return sb;
++    const u = unpack(u64, if (f & fpu.NX != 0) r | 1 else r);
++    return roundArm(u16, u.s, u.e, u.m, fpcrRounding(fpcr), flushes(u16, fpcr), false, fl);
++}
++
+ /// A result of at most the smallest normal magnitude: decide whether the
+ /// exact value was below 2^emin (tiny before rounding) and apply FZ or UFC.
+ fn tiny(comptime B: type, comptime op: Op, r: B, f: *u32, x: B, y: B, z: B, fpcr: u32) B {
+@@ -292,6 +335,10 @@ pub fn sqrt(comptime B: type, a: B, fpcr: u32, fl: *u32) B {
+     const x = flushIn(B, a, fpcr, fl);
+     if (isNaN(B, x)) return processNaN(B, x, fpcr, fl);
+     var f: u32 = 0;
++    if (B == u16) {
++        const w = fpu.Fmt(u64).sqrt(widen(x), fpu.RTZ, &f);
++        return narrowOdd(w, f, fpcr, fl);
++    }
+     const r = fpu.Fmt(B).sqrt(x, fpuMode(fpcrRounding(fpcr)), &f);
+     fl.* |= c.fpsrBits(f);
+     return r;
+@@ -301,10 +348,17 @@ pub fn sqrt(comptime B: type, a: B, fpcr: u32, fl: *u32) B {
+ 
+ /// x > y for non-NaN values (-0 == +0).
+ inline fn gtv(comptime B: type, x: B, y: B) bool {
++    if (B == u16) return ordHalf(x) > ordHalf(y);
+     const H = fpu.Fmt(B).H;
+     return @as(H, @bitCast(x)) > @as(H, @bitCast(y));
+ }
+ 
++/// A half that is not a NaN as an integer of the same order.
++inline fn ordHalf(x: u16) i32 {
++    const m: i32 = x & 0x7fff;
++    return if (x >> 15 != 0) -m else m;
++}
++
+ /// FPMax: NaNs propagate; of two zeros +0 wins.
+ pub fn max(comptime B: type, a: B, b: B, fpcr: u32, fl: *u32) B {
+     const x = flushIn(B, a, fpcr, fl);
+@@ -467,7 +521,7 @@ pub fn recipEstimate(comptime B: type, a: B, fpcr: u32, fl: *u32) B {
+         };
+         return sb | (if (to_inf) p.inf else p.inf - 1);
+     }
+-    if (fpcr & c.FPCR_FZ != 0 and e >= 2 * p.bias - 1) { // the result would be denormal
++    if (flushes(B, fpcr) and e >= 2 * p.bias - 1) { // the result would be denormal
+         fl.* |= UFC;
+         return sb;
+     }
+@@ -541,6 +595,12 @@ pub fn roundInt(comptime B: type, a: B, rnd: Rounding, exact: bool, fpcr: u32, f
+     const x = flushIn(B, a, fpcr, fl);
+     if (isNaN(B, x)) return processNaN(B, x, fpcr, fl);
+     var f: u32 = 0;
++    if (B == u16) { // exact both ways: every half and its integral value are singles
++        var none: u32 = 0;
++        const w = fpu.Fmt(u32).roundInt(convert(u32, u16, x, .tieeven, 0, &none), fpuMode(rnd), exact, &f);
++        fl.* |= c.fpsrBits(f);
++        return convert(u16, u32, w, .tieeven, 0, &none);
++    }
+     const r = fpu.Fmt(B).roundInt(x, fpuMode(rnd), exact, &f);
+     fl.* |= c.fpsrBits(f);
+     return r;
+@@ -650,7 +710,7 @@ pub fn convert(comptime To: type, comptime From: type, a: From, rnd: Rounding, f
+     const from_ahp = From == u16 and ahp;
+     const to_ahp = To == u16 and ahp;
+     const pt = P(To);
+-    const x = flushIn(From, a, fpcr, fl);
++    const x = if (From == u16) a else flushIn(From, a, fpcr, fl);
+     const sb: To = if (signOf(From, x)) pt.sign else 0;
+     if (!from_ahp and isNaN(From, x)) {
+         if (isSnan(From, x) or to_ahp) fl.* |= IOC;
+@@ -672,9 +732,9 @@ pub fn convert(comptime To: type, comptime From: type, a: From, rnd: Rounding, f
+ }
+ 
+ /// FPToFixed: `a` * 2^fbits (fbits 0..64) rounded with `rnd` (not .odd) to
+-/// an `n`-bit (32 or 64) signed or unsigned integer, zero-extended to 64
++/// an `n`-bit (16, 32 or 64) signed or unsigned integer, zero-extended to 64
+ /// bits. NaN gives 0, out-of-range values saturate; both raise IOC (and
+-/// then never IXC). B is u32 or u64.
++/// then never IXC).
+ pub fn toFixed(comptime B: type, a: B, fbits: u32, unsigned: bool, n: u7, rnd: Rounding, fpcr: u32, fl: *u32) u64 {
+     const nmask = c.ones(n);
+     const smax: u64 = nmask >> 1; // 2^(n-1) - 1
+@@ -718,7 +778,7 @@ pub fn toFixed(comptime B: type, a: B, fbits: u32, unsigned: bool, n: u7, rnd: R
+     return (if (s) 0 -% mag else mag) & nmask;
+ }
+ 
+-/// FixedToFP: the `n`-bit (32 or 64) signed or unsigned integer `v` / 2^fbits
++/// FixedToFP: the `n`-bit (16, 32 or 64) signed or unsigned integer `v` / 2^fbits
+ /// (fbits 0..64) rounded to format B with `rnd`. Zero is +0.
+ pub fn fromFixed(comptime B: type, v: u64, n: u7, fbits: u32, unsigned: bool, rnd: Rounding, fpcr: u32, fl: *u32) B {
+     const x = v & c.ones(n);
+@@ -728,8 +788,7 @@ pub fn fromFixed(comptime B: type, v: u64, n: u7, fbits: u32, unsigned: bool, rn
+     const lz: u32 = @clz(mag);
+     const e: i32 = 63 - @as(i32, @intCast(lz)) - @as(i32, @intCast(fbits));
+     const m = if (lz == 0) shrJam(mag, 1) else mag << @intCast(lz - 1);
+-    const flush = B != u16 and fpcr & c.FPCR_FZ != 0;
+-    return roundArm(B, s, e, m, rnd, flush, B == u16 and fpcr & c.FPCR_AHP != 0, fl);
++    return roundArm(B, s, e, m, rnd, flushes(B, fpcr), false, fl);
+ }
+ 
+ /// VFPExpandImm: the FMOV immediate imm8 (sign, 3-bit exponent, 4-bit
+@@ -956,10 +1015,10 @@ test "a64 fparith: every primitive over random operands and FPCR values (safety
+     const rnds = [_]Rounding{ .tieeven, .posinf, .neginf, .zero, .tieaway };
+     var sink: u64 = 0;
+     for (0..60_000) |_| {
+-        const fc: u32 = @as(u32, r.uintLessThan(u32, 32)) << c.FPCR_RMODE_SHIFT;
++        const fc: u32 = (@as(u32, r.uintLessThan(u32, 32)) << c.FPCR_RMODE_SHIFT) | (if (r.boolean()) c.FPCR_FZ16 else 0);
+         const rnd = rnds[r.uintLessThan(usize, rnds.len)];
+         var fl: u32 = 0;
+-        inline for (.{ u32, u64 }) |B| {
++        inline for (.{ u16, u32, u64 }) |B| {
+             const a = rndFp(B, r);
+             const b = rndFp(B, r);
+             const d = rndFp(B, r);
+@@ -974,10 +1033,10 @@ test "a64 fparith: every primitive over random operands and FPCR values (safety
+             sink +%= toFixed(B, a, fb, r.boolean(), 64, rnd, fc, &fl) +% toFixed(B, a, fb % 33, r.boolean(), 32, rnd, fc, &fl);
+             sink +%= fromFixed(B, r.int(u64), 64, fb, r.boolean(), rnd, fc, &fl);
+             sink +%= fromFixed(B, r.int(u64), 32, fb % 33, r.boolean(), rnd, fc, &fl);
+-            sink +%= convert(u16, B, a, rnd, fc, &fl) +% convert(B, u16, rndFp(u16, r), rnd, fc, &fl);
++            if (B != u16) sink +%= convert(u16, B, a, rnd, fc, &fl) +% convert(B, u16, rndFp(u16, r), rnd, fc, &fl);
+             // integral round trips: an integral value converts back exactly
+             const ri = roundInt(B, a, .zero, false, 0, &fl);
+-            if (!isNaN(B, ri) and !isInf(B, ri) and abs(B, ri) < (@as(B, @intCast(P(B).bias + 52)) << P(B).mb)) {
++            if (!isNaN(B, ri) and !isInf(B, ri) and (B == u16 or abs(B, ri) < (@as(u64, @intCast(P(B).bias + 52)) << P(B).mb))) {
+                 var f2: u32 = 0;
+                 const iv = toFixed(B, ri, 0, false, 64, .zero, 0, &f2);
+                 if (f2 == 0) try t.expectEqual(ri & ~@as(B, if (iv == 0) P(B).sign else 0), fromFixed(B, iv, 64, 0, false, .zero, 0, &f2));
+diff --git a/src/a64/jit/atomic.zig b/src/a64/jit/atomic.zig
+index b8f4c0d..8c08a96 100644
+--- a/src/a64/jit/atomic.zig
++++ b/src/a64/jit/atomic.zig
+@@ -111,6 +111,8 @@ pub fn decode(raw: u32) ?A {
+     if (raw & 0xffff_f0df == 0xd503_309f) return .{ .kind = .barrier, .size = 0, .t = 31, .n = 31 }; // DSB, DMB (any option)
+     if (raw & 0xffff_f0ff == 0xd503_30df) return .{ .kind = .isb, .size = 0, .t = 31, .n = 31 };
+     if (raw & 0xffff_ffe0 == 0xd50b_7420) return .{ .kind = .dczva, .size = 3, .t = t, .n = 31 }; // DC ZVA, Xt
++    // LDAPR{B,H} (FEAT_LRCPC): as LDAR (lse.zig atomicOp).
++    if (raw & 0x3fff_fc00 == 0x38bf_c000) return .{ .kind = .ldar, .size = size, .t = t, .n = n };
+     // Atomic memory operations: size 111 V 00 A R 1 Rs o3 opc 00 Rn Rt (V = 0)
+     if (raw & 0x3f20_0c00 == 0x3820_0000) {
+         const opc: u4 = @intCast((raw >> 12) & 7);
+@@ -521,6 +523,9 @@ fn stxrW(size: u32, rel: bool, s: u32, n: u32, t: u32) u32 {
+ fn ldarW(size: u32, n: u32, t: u32) u32 {
+     return (size << 30) | 0x08df_fc00 | (n << 5) | t;
+ }
++fn ldaprW(size: u32, n: u32, t: u32) u32 {
++    return (size << 30) | 0x38bf_c000 | (n << 5) | t;
++}
+ fn stlrW(size: u32, n: u32, t: u32) u32 {
+     return (size << 30) | 0x089f_fc00 | (n << 5) | t;
+ }
+@@ -604,7 +609,11 @@ fn genAtomic(r: std.Random, out: []u32, pc: u64) usize {
+             i += 1;
+         },
+         4 => {
+-            out[i] = if (r.uintLessThan(u32, 3) == 0) 0xd50b_7420 | (if (r.uintLessThan(u32, 8) == 0) r.uintLessThan(u32, 32) else n) else ldarW(size, n, dataReg(r)); // dc zva, xN (any register now and then)
++            out[i] = switch (r.uintLessThan(u32, 3)) {
++                0 => 0xd50b_7420 | (if (r.uintLessThan(u32, 8) == 0) r.uintLessThan(u32, 32) else n), // dc zva, xN (any register now and then)
++                1 => ldaprW(size, n, dataReg(r)),
++                else => ldarW(size, n, dataReg(r)),
++            };
+             i += 1;
+         },
+         5 => {
+@@ -655,7 +664,12 @@ test "a64 jit atomic: decode against the reference" {
+     try std.testing.expect(decode(0x4820_7c00) == null); // casp
+     try std.testing.expect(decode(0xf8e0_0000).?.kind == .ldop); // ldaddal
+     try std.testing.expect(decode(0xf8e0_8000).?.op == .swp); // swpal
+-    try std.testing.expect(decode(0xf8e0_9000) == null); // o3 = 1, opc != 0 (LDAPR, ...)
++    try std.testing.expect(decode(0xf8e0_9000) == null); // o3 = 1, opc = 001 (RCWCLR, ...)
++    try std.testing.expect(decode(0xf8bf_c000).?.kind == .ldar); // ldapr x0, [x0]
++    try std.testing.expect(decode(0x38bf_c3e1).?.size == 0); // ldaprb w1, [sp]
++    try std.testing.expect(decode(0xf8a0_c000) == null); // LDAPR with Rs != 31
++    try std.testing.expect(decode(0xf8ff_c000) == null); // R = 1
++    try std.testing.expect(decode(0xf83f_c000) == null); // A = 0
+     try std.testing.expect(decode(0xfce0_0000) == null); // V = 1
+     try std.testing.expect(decode(0xc8e0_fc00).?.kind == .cas); // casal
+     try std.testing.expect(decode(0xc8e0_fc00 & ~@as(u32, 0x7c00)) == null); // Rt2 != 31
+diff --git a/src/a64/jit/vec.zig b/src/a64/jit/vec.zig
+index 11b88dd..c7500c8 100644
+--- a/src/a64/jit/vec.zig
++++ b/src/a64/jit/vec.zig
+@@ -88,6 +88,11 @@ pub const Kind = enum(u8) {
+     pair,
+     /// ADDP (scalar): Dd = Vn.d[0] + Vn.d[1]
+     paird,
++    /// SDOT (x 0), UDOT (x 1), vector and by element (FEAT_DotProd): each
++    /// 32-bit lane of Vd plus the products of its four bytes, as two
++    /// i32x4.dot_i16x8_s of the even and the odd byte pairs (the bytes
++    /// regrouped by a shuffle and widened to 16 bits)
++    dot,
+     /// three different: x 0 MULL, 1 MLAL, 2 MLSL (code: extmul, code2: add
+     /// or sub), 3 ADDL/SUBL, 4 ADDW/SUBW (code: extend, code2: add or sub)
+     long,
+@@ -305,6 +310,7 @@ const i8x16_popcnt = 0x62;
+ const i8x16_swizzle = 0x0e;
+ const i8x16_lt_u = 0x26;
+ const i32x4_splat = 0x11;
++const i32x4_dot_i16x8_s = 0xba;
+ const i64x2_splat = 0x12;
+ const i8x16_extract_u = 0x16;
+ const i8x16_extract_s = 0x15;
+@@ -386,9 +392,19 @@ fn arith(raw: u32) ?V {
+     if (raw & 0x9f20_0c00 == 0x0e20_0000) return threeDiff(raw);
+     if (raw & 0x9f80_0400 == 0x0f00_0400) return shiftImm(raw, false);
+     if (raw & 0x9f00_0400 == 0x0f00_0000) return byElem(raw);
++    if (raw & 0x9f20_8400 == 0x0e00_8400) return dotVec(raw);
+     return null;
+ }
+ 
++/// simd_arith.threeSameExtra: SDOT, UDOT (vector; opcode 0010, size 10).
++fn dotVec(raw: u32) ?V {
++    if (bits(raw, 14, 11) != 0b0010 or bits(raw, 23, 22) != 2) return null;
++    var v = regs3(raw, .dot);
++    v.x = @intFromBool(bit(raw, 29));
++    v.feat = .dotprod;
++    return v;
++}
++
+ /// simd_long.indexed (vector): MUL, MLA, MLS, [SU]MULL, [SU]MLAL, [SU]MLSL,
+ /// and FP FMUL, FMLA, FMLS by element, as the vector op with the element
+ /// of Vm broadcast.
+@@ -446,6 +462,12 @@ fn byElem(raw: u32) ?V {
+             v.k = .bin;
+             v.code = op_mul[z];
+         },
++        0b1110 => { // SDOT, UDOT (by element: S lanes only)
++            if (z != 2) return null;
++            v.k = .dot;
++            v.x = @intFromBool(u);
++            v.feat = .dotprod;
++        },
+         0b0010, 0b0110, 0b1010 => { // [SU]MLAL, [SU]MLSL, [SU]MULL
+             v.k = .long;
+             v.x = if (opcode == 0b1010) 0 else if (opcode == 0b0010) 1 else 2;
+@@ -1682,7 +1704,7 @@ pub fn usage(v: V) Use {
+         .bin, .shlreg, .cmtst, .cmhu64, .pair, .pmull, .fp_bin, .fp_addp, .fp_minmax, .fp_cmp => nm.with(vw(v.d)),
+         .un, .cmz, .shift, .shll, .across, .paird, .aesmc, .aesimc, .sha1h, .fp_sqrt, .fp_cmp0, .fp_cvtf, .fp_cvtz => vr(v.n).with(vw(v.d)),
+         .sra, .ins_shift, .narrow, .aese, .aesd, .sha256su0, .sha1su1, .sha512su0 => vr(v.n).with(vr(v.d)).with(vw(v.d)),
+-        .bsl, .long, .mla, .fp_mla, .sha1c, .sha1p, .sha1m, .sha1su0, .sha256h, .sha256h2, .sha256su1, .sha512h, .sha512h2, .sha512su1 => nm.with(vr(v.d)).with(vw(v.d)),
++        .bsl, .long, .mla, .dot, .fp_mla, .sha1c, .sha1p, .sha1m, .sha1su0, .sha256h, .sha256h2, .sha256su1, .sha512h, .sha512h2, .sha512su1 => nm.with(vr(v.d)).with(vw(v.d)),
+         .shuf => (switch (v.x) {
+             0 => nm,
+             1, 3 => vr(v.n),
+@@ -1808,6 +1830,39 @@ fn shrLanes(e: *Emit, l: u32, k: u8, wide: bool) void {
+     e.vop(if (wide) op_shr_u[3] else op_shr_u[2]);
+ }
+ 
++/// SDOT/UDOT: Vd + (even byte pairs . even pairs) + (odd pairs . odd
++/// pairs). Shuffle `half` gathers bytes {0,1,4,5,8,9,12,13} (0) or
++/// {2,3,6,7,10,11,14,15} (1) into the low 8 bytes, which widen to 16 bits
++/// (signed or unsigned); i32x4.dot_i16x8_s then adds the products of each
++/// pair: lane i gets bytes 4i, 4i+1 (half 0) or 4i+2, 4i+3 (half 1). The
++/// products fit in i32 (|-128 * -128| * 2, 255 * 255 * 2), the sums wrap
++/// like the reference. Vm's bytes go through the by-element broadcast
++/// (bidx) first.
++fn dot(e: *Emit, v: V) void {
++    const ext: u16 = if (v.x == 1) op_ext[0][2] else op_ext[0][0];
++    get(e, v.d);
++    for (0..2) |half| {
++        var a: [16]u8 = undefined;
++        for (0..16) |i| a[i] = @intCast(4 * ((i % 8) / 2) + 2 * half + i % 2);
++        var b = a;
++        if (v.bc) for (&b) |*x| {
++            x.* = v.bidx[x.*];
++        };
++        get(e, v.n);
++        get(e, v.n);
++        shuffle(e, a);
++        vop(e, ext);
++        get(e, v.m);
++        get(e, v.m);
++        shuffle(e, b);
++        vop(e, ext);
++        vop(e, i32x4_dot_i16x8_s);
++    }
++    vop(e, op_add[2]);
++    vop(e, op_add[2]);
++    cm.setVq(e, v.d, v.q);
++}
++
+ const lq = cm.l_q;
+ const lw = cm.l_w;
+ const lu = cm.l_u;
+@@ -2019,6 +2074,7 @@ pub fn emit(e: *Emit, v: V, at: At) void {
+             vop(e, op_add[3]);
+             cm.setV64(e, v.d);
+         },
++        .dot => dot(e, v),
+         .long => {
+             switch (v.x) {
+                 0, 1, 2 => {
+@@ -5073,7 +5129,7 @@ fn genArith(r: std.Random, out: []u32, pc: u64) usize {
+     const u = r.uintLessThan(u32, 2) << 29;
+     const size = r.uintLessThan(u32, 4) << 22;
+     const rr = (vm << 16) | (vn << 5) | vd;
+-    out[0] = switch (r.uintLessThan(u32, 13)) {
++    out[0] = switch (r.uintLessThan(u32, 14)) {
+         0, 1 => 0x0e20_0400 | q | u | size | (pick(r, u32, &.{ 0b10000, 0b10001, 0b00110, 0b00111, 0b01100, 0b01101, 0b10011, 0b00010, 0b10100, 0b10101, 0b10111, 0b01000, r.uintLessThan(u32, 24) }) << 11) | rr, // three same
+         2 => 0x5e20_0400 | u | (if (r.uintLessThan(u32, 4) == 0) size else 3 << 22) | (pick(r, u32, &.{ 0b10000, 0b10001, 0b00110, 0b00111, 0b01100, 0b01000 }) << 11) | rr, // scalar three same
+         3, 4 => 0x0e20_0800 | q | u | size | (pick(r, u32, &.{ 0, 1, 5, 8, 9, 10, 11, 18, 4 }) << 12) | (vn << 5) | vd, // two-reg misc
+@@ -5089,6 +5145,8 @@ fn genArith(r: std.Random, out: []u32, pc: u64) usize {
+         else 0x0f00_0000 | q | u | (r.uintLessThan(u32, 4) << 22) | (r.uintLessThan(u32, 8) << 20) | (pick(r, u32, &.{ 0, 4, 8, 2, 6, 10, 1 }) << 12) | (r.uintLessThan(u32, 2) << 11) | (vm << 16) | (vn << 5) | vd, // by element
+         10 => edgeV(r),
+         11 => 0x0e20_1c00 | q | (1 << 29) | (r.uintLessThan(u32, 4) << 22) | rr, // EOR, BSL, BIT, BIF
++        12 => if (r.boolean()) 0x0e80_9400 | q | u | rr // SDOT, UDOT (vector)
++        else 0x0f80_e000 | q | u | (r.uintLessThan(u32, 2) << 21) | (r.uintLessThan(u32, 2) << 11) | rr, // SDOT, UDOT (by element)
+         else => 0x0f00_0400 | q | (r.uintLessThan(u32, 2) << 29) | (r.uintLessThan(u32, 8) << 16) | ((r.uintLessThan(u32, 6) * 2 + 1) << 12) | (r.uintLessThan(u32, 32) << 5) | vd, // ORR, BIC (immediate)
+     };
+     return 1;
+diff --git a/src/a64/ldst.zig b/src/a64/ldst.zig
+index e0b7f4f..0c0db6d 100644
+--- a/src/a64/ldst.zig
++++ b/src/a64/ldst.zig
+@@ -13,7 +13,7 @@
+ //! Load/store exclusive and ordered (LDXR, STXR, LDAXR, STLXR, LDXP, STXP,
+ //! LDAXP, STLXP, LDAR, STLR and the B/H forms) are excl.zig; the LSE
+ //! atomics (LDADD and the other atomic memory operations, SWP; CAS and
+-//! CASP through excl.zig) are lse.zig. ILLEGAL: LDAPR/RCpc, MTE tag
++//! CASP through excl.zig) are lse.zig. ILLEGAL: LDAPUR (FEAT_LRCPC2), MTE tag
+ //! loads/stores, LDRAA/LDRAB, LDLAR/STLLR.
+ 
+ const std = @import("std");
+@@ -23,6 +23,8 @@ const lse = @import("lse.zig");
+ 
+ pub fn exec(s: c.St, inst: u32) c.Error!c.Exit {
+     if (inst & 0x3f00_0000 == 0x0800_0000) return exclusive(s, inst);
++    // LDAPUR/LDAPURS/STLUR (FEAT_LRCPC2): size 011001 opc 0 imm9 00 Rn Rt.
++    if (inst & 0x3f20_0c00 == 0x1900_0000) return excl.rcpcUnscaled(s, inst);
+     if (inst & 0x3b00_0000 == 0x1800_0000) return literal(s, inst);
+     if (inst & 0x3800_0000 == 0x2800_0000) return pair(s, inst);
+     if (inst & 0x3800_0000 == 0x3800_0000) return single(s, inst);
+diff --git a/src/a64/lse.zig b/src/a64/lse.zig
+index 19c0c77..0de8e49 100644
+--- a/src/a64/lse.zig
++++ b/src/a64/lse.zig
+@@ -9,8 +9,9 @@
+ //! 1 Rs o0 11111 Rn Rt`).
+ //!
+ //! ILLEGAL: everything while `.lse` is off; the rest of the atomic memory
+-//! operation space (V = 1, FEAT_LSFE; o3 = 1 with opc != 000: LDAPR
+-//! (FEAT_LRCPC), ST64B/LD64B, the RCW forms); CAS and CASP with Rt2 (the
++//! operation space (V = 1, FEAT_LSFE; o3 = 1 with opc != 000 other than
++//! LDAPR: ST64B/LD64B, the RCW forms); LDAPR (FEAT_LRCPC) runs here as
++//! LDAR (excl.loadAcquire), also while `.lse` is off; CAS and CASP with Rt2 (the
+ //! should-be-one field) != 11111, CASP with an odd Rs or Rt (UNDEFINED in
+ //! the Arm ARM).
+ //!
+@@ -59,6 +60,10 @@ pub const Op = enum(u4) { add = 0, clr = 1, eor = 2, set = 3, smax = 4, smin = 5
+ /// Atomic memory operations: size 111 V 00 A R 1 Rs o3 opc 00 Rn Rt
+ /// (ldst.zig routes bit 24 = 0, bit 21 = 1, bits 11..10 = 00 here).
+ pub fn atomicOp(s: c.St, inst: u32) c.Error!c.Exit {
++    // LDAPR{B,H} (FEAT_LRCPC): A = 1, R = 0, Rs = 11111, o3 = 1, opc = 100.
++    // A load-acquire whose ordering (RCpc) is weaker than LDAR's (RCsc), so
++    // LDAR's semantics are a correct implementation. Not part of LSE.
++    if (inst & 0x3fff_fc00 == 0x38bf_c000) return excl.loadAcquire(s, @intCast(c.bits(inst, 31, 30)), c.rn(inst), c.rd(inst));
+     if (!c.has(s, .lse) or c.bit(inst, 26) or c.bit(inst, 25)) return c.ill(s, inst);
+     const opc = c.bits(inst, 14, 12);
+     const op: Op = if (!c.bit(inst, 15)) @enumFromInt(opc) else if (opc == 0) .swp else return c.ill(s, inst);
+diff --git a/src/a64/run.zig b/src/a64/run.zig
+index 0dd2689..5d6f44a 100644
+--- a/src/a64/run.zig
++++ b/src/a64/run.zig
+@@ -40,9 +40,9 @@ comptime {
+     // common.zig's register views rely on sp following x30.
+     std.debug.assert(@offsetOf(Regs, "sp") == 31 * 8);
+     // Optional features: common.Feature matches the KW_ISA_* bits.
+-    for (.{ "aes", "pmull", "sha1", "sha2", "crc32", "lse", "sha512", "sha3" }, .{ kw_h.KW_ISA_AES, kw_h.KW_ISA_PMULL, kw_h.KW_ISA_SHA1, kw_h.KW_ISA_SHA2, kw_h.KW_ISA_CRC32, kw_h.KW_ISA_LSE, kw_h.KW_ISA_SHA512, kw_h.KW_ISA_SHA3 }) |name, v|
++    for (.{ "aes", "pmull", "sha1", "sha2", "crc32", "lse", "sha512", "sha3", "dotprod", "fp16" }, .{ kw_h.KW_ISA_AES, kw_h.KW_ISA_PMULL, kw_h.KW_ISA_SHA1, kw_h.KW_ISA_SHA2, kw_h.KW_ISA_CRC32, kw_h.KW_ISA_LSE, kw_h.KW_ISA_SHA512, kw_h.KW_ISA_SHA3, kw_h.KW_ISA_DOTPROD, kw_h.KW_ISA_FP16 }) |name, v|
+         std.debug.assert(c.featureBit(@field(c.Feature, name)) == v);
+-    std.debug.assert(@typeInfo(c.Feature).@"enum".fields.len == 8);
++    std.debug.assert(@typeInfo(c.Feature).@"enum".fields.len == 10);
+ }
+ 
+ fn event(cpu: *Cpu, kind: core.Kind, access: u32, addr: u64, insn: u64) u32 {
+diff --git a/src/a64/simd_arith.zig b/src/a64/simd_arith.zig
+index 88edd4b..3150fd0 100644
+--- a/src/a64/simd_arith.zig
++++ b/src/a64/simd_arith.zig
+@@ -13,11 +13,14 @@
+ //! the element primitives; simd_fp.zig the FP slot of every class.
+ //!
+ //! Implemented: every ARMv8.0 instruction of these classes, integer and FP
+-//! (single and double precision, simd_fp.zig), vector and scalar. ILLEGAL:
++//! (single and double precision, simd_fp.zig), vector and scalar, and SDOT
++//! and UDOT (vector and by element) behind the DOTPROD feature, the FP16
++//! classes and forms behind FP16. ILLEGAL:
+ //! PMULL/PMULL2 on 64-bit lanes while the PMULL feature is off (crypto.zig's
+-//! `pmull64`), and everything after v8.0: three same extra (SQRDMLAH,
+-//! SQRDMLSH, SDOT, UDOT, FCMLA, FCADD, ...), the FP16 classes and forms,
+-//! FRINT32/64, by-element SQRDMLAH/SQRDMLSH, DOT and FMLAL.
++//! `pmull64`), SDOT/UDOT while DOTPROD is off, and everything else after
++//! v8.0: the rest of three same extra (SQRDMLAH, SQRDMLSH, USDOT, FCMLA,
++//! FCADD, ...), FRINT32/64, by-element
++//! SQRDMLAH/SQRDMLSH, SUDOT/USDOT and FMLAL.
+ 
+ const std = @import("std");
+ const c = @import("common.zig");
+@@ -36,12 +39,26 @@ pub fn exec(s: c.St, inst: u32) c.Error!c.Exit {
+     if (inst & 0x9f20_0c00 == 0x0e20_0000) return long.threeDiff(s, inst, false);
+     if (inst & 0x9f80_0400 == 0x0f00_0400) return shift.shiftImm(s, inst, false); // immh != 0 (else modified immediate)
+     if (inst & 0x9f00_0400 == 0x0f00_0000) return long.indexed(s, inst, false);
+-    return c.ill(s, inst); // three same extra, FP16 three same / two-reg misc, unallocated
++    if (inst & 0x9f20_8400 == 0x0e00_8400) return threeSameExtra(s, inst);
++    if (inst & 0x9f60_c400 == 0x0e40_0400) return fp.halfThreeSame(s, inst, false);
++    if (inst & 0x9f7e_0c00 == 0x0e78_0800) return fp.halfTwoRegMisc(s, inst, false);
++    return c.ill(s, inst); // unallocated
++}
++
++/// AdvSIMD three same extra (`0 Q U 01110 size 0 Rm 1 opcode 1 Rn Rd`):
++/// SDOT (U = 0) and UDOT (U = 1), opcode 0010 with size 10 (FEAT_DotProd).
++/// Every other form (SQRDMLAH, SQRDMLSH, USDOT, FCMLA, FCADD, BFDOT, ...)
++/// is ILLEGAL.
++fn threeSameExtra(s: c.St, inst: u32) c.Exit {
++    if (c.bits(inst, 14, 11) != 0b0010 or c.bits(inst, 23, 22) != 2 or !c.has(s, .dotprod)) return c.ill(s, inst);
++    const d = c.rd(inst);
++    c.setVq(s, d, si.dot(c.vq(s, c.rn(inst)), c.vq(s, c.rm(inst)), c.vq(s, d), !c.bit(inst, 29), if (c.bit(inst, 30)) 4 else 2));
++    return .next;
+ }
+ 
+ /// AdvSIMD scalar (op0 = 01x1): three same, three different, two-reg misc,
+-/// pairwise, shift by immediate, x indexed element (three same extra and
+-/// FP16 are ILLEGAL).
++/// pairwise, shift by immediate, x indexed element, FP16 (three same extra
++/// is ILLEGAL).
+ fn scalar(s: c.St, inst: u32) c.Exit {
+     if (inst & 0xdf20_0400 == 0x5e20_0400) return threeSame(s, inst, true);
+     if (inst & 0xdf3e_0c00 == 0x5e30_0800) return scalarPairwise(s, inst);
+@@ -49,6 +66,8 @@ fn scalar(s: c.St, inst: u32) c.Exit {
+     if (inst & 0xdf20_0c00 == 0x5e20_0000) return long.threeDiff(s, inst, true);
+     if (inst & 0xdf80_0400 == 0x5f00_0400) return shift.shiftImm(s, inst, true);
+     if (inst & 0xdf00_0400 == 0x5f00_0000) return long.indexed(s, inst, true);
++    if (inst & 0xdf60_c400 == 0x5e40_0400) return fp.halfThreeSame(s, inst, true);
++    if (inst & 0xdf7e_0c00 == 0x5e78_0800) return fp.halfTwoRegMisc(s, inst, true);
+     return c.ill(s, inst);
+ }
+ 
+diff --git a/src/a64/simd_fp.zig b/src/a64/simd_fp.zig
+index 60a80a4..2404d8b 100644
+--- a/src/a64/simd_fp.zig
++++ b/src/a64/simd_fp.zig
+@@ -1,12 +1,13 @@
+ // SPDX-License-Identifier: GPL-2.0-or-later
+ // Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>
+ //! AdvSIMD floating point, vector and scalar, single and double precision
+-//! (ARMv8.0). simd_arith.zig, simd_shift.zig and simd_long.zig decode the
++//! (ARMv8.0) and half precision (FEAT_FP16). simd_arith.zig, simd_shift.zig and simd_long.zig decode the
+ //! integer part of each AdvSIMD class and hand the FP part of the class,
+ //! undecoded beyond the listed fields, to one function here, which decodes
+-//! the rest strictly from the Arm ARM tables. ILLEGAL: the FP16 forms
++//! the rest strictly from the Arm ARM tables. The FP16 forms
+ //! (size 00 in by element, U = 0 in across lanes and scalar pairwise, immh
+-//! 001x in shift by immediate; the FP16 classes never reach this file),
++//! 001x in shift by immediate, and the FP16 classes `halfThreeSame` and
++//! `halfTwoRegMisc`) are ILLEGAL while FP16 is off. Always ILLEGAL:
+ //! FRINT32/64 (FEAT_FRINTTS), FMLAL/FMLSL (FEAT_FHM), FCMLA/FCADD
+ //! (FEAT_FCMA), BFCVTN (FEAT_BF16), and reserved size/Q/immh combinations.
+ //!
+@@ -205,6 +206,28 @@ fn threeSameAny(s: c.St, inst: u32, sc: bool) c.Exit {
+     return .next;
+ }
+ 
++/// Three same (FP16), vector (`0 Q U 01110 a 10 Rm 00 opcode 1 Rn Rd`) and
++/// scalar (`01 U 11110 a 10 Rm 00 opcode 1 Rn Rd`): the ops of three same
++/// opcode 11:opcode on halves.
++pub fn halfThreeSame(s: c.St, inst: u32, sc: bool) c.Exit {
++    if (!c.has(s, .fp16)) return c.ill(s, inst);
++    const info = tsFp(c.bit(inst, 29), c.bit(inst, 23), 0b11000 | c.bits(inst, 13, 11)) orelse return c.ill(s, inst);
++    if (sc and !info.scalar) return c.ill(s, inst);
++    const n = c.vq(s, c.rn(inst));
++    const m = c.vq(s, c.rm(inst));
++    const d = c.rd(inst);
++    const fc = fpcr(s);
++    var fl: u32 = 0;
++    const nl = halves(inst, sc);
++    c.setVq(s, d, if (info.pair) mapPair(u16, info.op, n, m, nl, fc, &fl) else mapBin(u16, info.op, n, m, c.vq(s, d), null, nl, fc, &fl));
++    raise(s, fl);
++    return .next;
++}
++/// The number of half lanes: 1 (scalar), 4 (Q = 0) or 8.
++inline fn halves(inst: u32, sc: bool) usize {
++    return if (sc) 1 else if (c.bit(inst, 30)) 8 else 4;
++}
++
+ /// Three same, vector (`0 Q U 01110 size 1 Rm opcode 1 Rn Rd`), opcode
+ /// 11000..11111: FMAXNM, FMLA, FADD, FMULX, FCMEQ, FMAX, FRECPS, FMINNM,
+ /// FMLS, FSUB, FMIN, FRSQRTS, FMAXNMP, FADDP, FMUL, FCMGE, FACGE, FMAXP,
+@@ -347,19 +370,45 @@ pub fn scalarTwoRegMisc(s: c.St, inst: u32) c.Exit {
+     return .next;
+ }
+ 
++/// Two-register misc (FP16), vector (`0 Q U 01110 a 111100 opcode 10 Rn
++/// Rd`) and scalar (`01 U 11110 a 111100 opcode 10 Rn Rd`): the same-size
++/// ops of two-register misc on halves.
++pub fn halfTwoRegMisc(s: c.St, inst: u32, sc: bool) c.Exit {
++    if (!c.has(s, .fp16)) return c.ill(s, inst);
++    const fc = fpcr(s);
++    const info = miscFp(c.bit(inst, 29), c.bit(inst, 23), c.bits(inst, 16, 12), fc) orelse return c.ill(s, inst);
++    if (info.where == @as(Where, if (sc) .vector else .scalar)) return c.ill(s, inst);
++    var fl: u32 = 0;
++    c.setVq(s, c.rd(inst), mapUn(u16, info.op, c.vq(s, c.rn(inst)), halves(inst, sc), fc, &fl));
++    raise(s, fl);
++    return .next;
++}
++
+ // ---- across lanes, scalar pairwise ---------------------------------------------
+ 
+ /// Across lanes (`0 Q U 01110 size 11000 opcode 10 Rn Rd`), opcode 01100 and
+-/// 01111: FMAXNMV, FMINNMV, FMAXV, FMINV. Only 4S exists in ARMv8.0 (U = 0
+-/// is FEAT_FP16). The pseudocode's Reduce halves the vector recursively:
++/// 01111: FMAXNMV, FMINNMV, FMAXV, FMINV. Only 4S exists in ARMv8.0; U = 0
++/// is 4H and 8H (FEAT_FP16). The pseudocode's Reduce halves the vector recursively:
+ /// op(op(e0, e1), op(e2, e3)).
+ pub fn acrossLanes(s: c.St, inst: u32) c.Exit {
+-    if (!c.bit(inst, 29) or !c.bit(inst, 30) or c.bit(inst, 22)) return c.ill(s, inst);
++    const u = c.bit(inst, 29);
++    if ((u and !c.bit(inst, 30)) or c.bit(inst, 22)) return c.ill(s, inst);
+     const a = c.bit(inst, 23);
+     const op: Bin = if (c.bits(inst, 16, 12) == 0b01100) (if (a) .minnm else .maxnm) else (if (a) .min else .max);
+-    const e = c.lanes(u32, c.vq(s, c.rn(inst)));
+     const fc = fpcr(s);
+     var fl: u32 = 0;
++    if (!u) {
++        if (!c.has(s, .fp16)) return c.ill(s, inst);
++        var e = c.lanes(u16, c.vq(s, c.rn(inst)));
++        var nl = halves(inst, false);
++        while (nl > 1) : (nl /= 2) {
++            for (0..nl / 2) |i| e[i] = bin(u16, op, e[2 * i], e[2 * i + 1], 0, fc, &fl);
++        }
++        c.setVq(s, c.rd(inst), e[0]);
++        raise(s, fl);
++        return .next;
++    }
++    const e = c.lanes(u32, c.vq(s, c.rn(inst)));
+     const lo = bin(u32, op, e[0], e[1], 0, fc, &fl);
+     const hi = bin(u32, op, e[2], e[3], 0, fc, &fl);
+     c.setVs(s, c.rd(inst), bin(u32, op, lo, hi, 0, fc, &fl));
+@@ -369,9 +418,10 @@ pub fn acrossLanes(s: c.St, inst: u32) c.Exit {
+ 
+ /// Scalar pairwise (`01 U 11110 size 11000 opcode 10 Rn Rd`), opcode 01100,
+ /// 01101, 01111: FMAXNMP, FMINNMP, FADDP, FMAXP, FMINP (scalar): op(Vn[0],
+-/// Vn[1]) of 2S or 2D. U = 0 is FEAT_FP16.
++/// Vn[1]) of 2S or 2D, or with U = 0 2H (FEAT_FP16).
+ pub fn scalarPairwise(s: c.St, inst: u32) c.Exit {
+-    if (!c.bit(inst, 29)) return c.ill(s, inst);
++    const u = c.bit(inst, 29);
++    if (!u and (c.bit(inst, 22) or !c.has(s, .fp16))) return c.ill(s, inst);
+     const a = c.bit(inst, 23);
+     const op: Bin = switch (c.bits(inst, 16, 12)) {
+         0b01100 => if (a) .minnm else .maxnm,
+@@ -382,7 +432,10 @@ pub fn scalarPairwise(s: c.St, inst: u32) c.Exit {
+     const n = c.vq(s, c.rn(inst));
+     const fc = fpcr(s);
+     var fl: u32 = 0;
+-    if (c.bit(inst, 22)) {
++    if (!u) {
++        const e = c.lanes(u16, n);
++        c.setVq(s, c.rd(inst), bin(u16, op, e[0], e[1], 0, fc, &fl));
++    } else if (c.bit(inst, 22)) {
+         const e = c.lanes(u64, n);
+         c.setVd(s, c.rd(inst), bin(u64, op, e[0], e[1], 0, fc, &fl));
+     } else {
+@@ -398,8 +451,8 @@ pub fn scalarPairwise(s: c.St, inst: u32) c.Exit {
+ /// Shift by immediate, vector and scalar (`0 Q U 011110 immh immb opcode 1
+ /// Rn Rd`, `01 U 111110 ...`), opcode 11100 and 11111: SCVTF, UCVTF,
+ /// FCVTZS, FCVTZU (fixed-point). immh 1xxx is double with fbits = 128 -
+-/// immh:immb, 01xx single with fbits = 64 - immh:immb; 001x is FEAT_FP16,
+-/// 0001 reserved.
++/// immh:immb, 01xx single with fbits = 64 - immh:immb, 001x half
++/// (FEAT_FP16) with fbits = 32 - immh:immb, 0001 reserved.
+ pub fn shiftImm(s: c.St, inst: u32) c.Exit {
+     const sc = c.bit(inst, 28);
+     const q = c.bit(inst, 30);
+@@ -407,9 +460,10 @@ pub fn shiftImm(s: c.St, inst: u32) c.Exit {
+     const immh = c.bits(inst, 22, 19);
+     const immhb = c.bits(inst, 22, 16);
+     const dbl = immh & 0b1000 != 0;
+-    if (!dbl and immh & 0b0100 == 0) return c.ill(s, inst);
++    const half = immh & 0b1100 == 0;
++    if (half and (immh == 1 or !c.has(s, .fp16))) return c.ill(s, inst);
+     if (dbl and !sc and !q) return c.ill(s, inst);
+-    const fbits: u32 = (if (dbl) @as(u32, 128) else 64) - immhb;
++    const fbits: u32 = (if (dbl) @as(u32, 128) else if (half) @as(u32, 32) else 64) - immhb;
+     const op: Un = if (c.bits(inst, 15, 11) == 0b11100)
+         .{ .from_int = .{ .unsigned = u, .fbits = fbits } }
+     else
+@@ -419,6 +473,8 @@ pub fn shiftImm(s: c.St, inst: u32) c.Exit {
+     var fl: u32 = 0;
+     const r = if (dbl)
+         mapUn(u64, op, n, if (sc) 1 else 2, fc, &fl)
++    else if (half)
++        mapUn(u16, op, n, halves(inst, sc), fc, &fl)
+     else
+         mapUn(u32, op, n, if (sc) 1 else if (q) 4 else 2, fc, &fl);
+     c.setVq(s, c.rd(inst), r);
+@@ -430,8 +486,8 @@ pub fn shiftImm(s: c.St, inst: u32) c.Exit {
+ 
+ /// By element, vector and scalar (`0 Q U 01111 size L M Rm opcode H 0 Rn
+ /// Rd`, `01 U 11111 ...`), opcode 0001, 0101, 1001: FMLA, FMLS, FMUL, FMULX
+-/// (by element). size 1x only (00 is FEAT_FP16); single: index H:L, double:
+-/// index H with L = 0; Vm is M:Rm. U = 1 with 0001/0101 is FCMLA (FEAT_FCMA).
++/// (by element). Size 10 single: index H:L, 11 double: index H with L = 0,
++/// Vm is M:Rm; 00 half (FEAT_FP16): index H:L:M, Vm is Rm. U = 1 with 0001/0101 is FCMLA (FEAT_FCMA).
+ pub fn indexed(s: c.St, inst: u32) c.Exit {
+     const sc = c.bit(inst, 28);
+     const q = c.bit(inst, 30);
+@@ -442,7 +498,16 @@ pub fn indexed(s: c.St, inst: u32) c.Exit {
+         0b1001 => if (u) .mulx else .mul,
+         else => return c.ill(s, inst),
+     };
+-    if (!c.bit(inst, 23)) return c.ill(s, inst);
++    if (!c.bit(inst, 23)) {
++        if (c.bit(inst, 22) or !c.has(s, .fp16)) return c.ill(s, inst);
++        const i = (c.bits(inst, 11, 11) << 2) | c.bits(inst, 21, 20);
++        const e = c.lanes(u16, c.vq(s, c.bits(inst, 19, 16)))[i];
++        const rd = c.rd(inst);
++        var flh: u32 = 0;
++        c.setVq(s, rd, mapBin(u16, op, c.vq(s, c.rn(inst)), 0, c.vq(s, rd), e, halves(inst, sc), fpcr(s), &flh));
++        raise(s, flh);
++        return .next;
++    }
+     const dbl = c.bit(inst, 22);
+     const h: usize = @intFromBool(c.bit(inst, 11));
+     const l: usize = @intFromBool(c.bit(inst, 21));
+@@ -523,14 +588,17 @@ test "a64 simd_fp: reserved and post-v8.0 encodings raise ILLEGAL" {
+         0x2e217800, // FCVTL with U = 1
+         0x5ea0f800, // fabs (scalar): not in AdvSIMD scalar
+         0x7e216800, // fcvtxn h, s
+-        0x0e30c800, // fmaxnmv .4h (FEAT_FP16)
++        0x0e70c800, // fmaxnmv, U = 0 size 01
+         0x2e30c800, // fmaxnmv .2s (Q = 0)
+         0x6e70c800, // fmaxnmv .2d
+-        0x5e30d800, // faddp h (FEAT_FP16)
++        0x5e70d800, // scalar pairwise, U = 0 size 01
++        0x0e402c00, // three same (FP16) U=0 a=0 101
++        0x5e401400, // fadd h (AdvSIMD scalar has none)
++        0x0e79e800, // two-reg misc (FP16) opcode 11110
+         0x7eb0d800, // scalar pairwise U=1 a=1 01101
+-        0x0f10e400, // scvtf .4h, #imm (FEAT_FP16)
++        0x0f08e400, // scvtf, immh 0001
+         0x0f40e400, // scvtf .1d, #imm (Q = 0)
+-        0x0f001000, // fmla .4h by element (FEAT_FP16)
++        0x2f001000, // fmla .4h by element with U = 1
+         0x0f401000, // fmla size 01
+         0x4fe01000, // fmla .2d by element, L = 1
+         0x0fc01000, // fmla .1d by element (Q = 0)
+diff --git a/src/a64/simd_int.zig b/src/a64/simd_int.zig
+index 62f1815..d457ef5 100644
+--- a/src/a64/simd_int.zig
++++ b/src/a64/simd_int.zig
+@@ -285,6 +285,25 @@ pub fn bcast(v: u128, size: u2, i: usize) u128 {
+     const r = c.replicate(x, @as(u7, 8) << size);
+     return c.v128(r, r);
+ }
++/// SDOT, UDOT (FEAT_DotProd): each 32-bit lane of d plus the four products
++/// of the bytes of n and m in that lane (signed x signed or unsigned x
++/// unsigned), wrapping; `nl` lanes (2 or 4), the others zero.
++pub fn dot(n: u128, m: u128, d: u128, signed: bool, nl: usize) u128 {
++    const a = c.lanes(u8, n);
++    const b = c.lanes(u8, m);
++    const acc = c.lanes(u32, d);
++    var r: [4]u32 = @splat(0);
++    for (0..nl) |i| {
++        var sum: i32 = 0;
++        for (0..4) |j| {
++            const x: i32 = if (signed) @as(i8, @bitCast(a[4 * i + j])) else a[4 * i + j];
++            const y: i32 = if (signed) @as(i8, @bitCast(b[4 * i + j])) else b[4 * i + j];
++            sum += x * y; // at most 4 * 255 * 255: no overflow
++        }
++        r[i] = acc[i] +% @as(u32, @bitCast(sum));
++    }
++    return c.fromLanes(u32, r);
++}
+ /// FPSR.QC |= qc (call after the last thing that can trap).
+ pub inline fn setQc(s: c.St, qc: bool) void {
+     if (qc) s.r.fpsr |= c.FPSR_QC;
+@@ -486,3 +505,47 @@ test "simd_int: doubling multiplies on 16-bit boundaries" {
+         }
+     };
+ }
++
++test "simd_int: dot products against an i128 reference" {
++    const t = std.testing;
++    var rng = std.Random.DefaultPrng.init(11);
++    const r = rng.random();
++    const edges = [_]u8{ 0, 1, 0x7f, 0x80, 0x81, 0xff, 0xfe, 0x40, 0xc0 };
++    for (0..4096) |k| {
++        var nb: [16]u8 = undefined;
++        var mb: [16]u8 = undefined;
++        for (&nb, &mb) |*x, *y| {
++            x.* = if (k % 3 == 0) edges[r.uintLessThan(usize, edges.len)] else r.int(u8);
++            y.* = if (k % 3 == 0) edges[r.uintLessThan(usize, edges.len)] else r.int(u8);
++        }
++        if (k == 0) {
++            nb = @splat(0x80);
++            mb = @splat(0x80);
++        } else if (k == 1) {
++            nb = @splat(0xff);
++            mb = @splat(0xff);
++        }
++        const acc: [4]u32 = if (k < 4) .{ 0x7fff_ffff, 0xffff_ffff, 0x8000_0000, 0xffff_0000 } else .{ r.int(u32), r.int(u32), r.int(u32), r.int(u32) };
++        const n = c.fromLanes(u8, nb);
++        const m = c.fromLanes(u8, mb);
++        const d = c.fromLanes(u32, acc);
++        for ([_]bool{ false, true }) |signed| for ([_]usize{ 2, 4 }) |nl| {
++            const got = c.lanes(u32, dot(n, m, d, signed, nl));
++            for (0..4) |i| {
++                var want: i128 = 0;
++                if (i < nl) {
++                    want = acc[i];
++                    for (0..4) |j| want += int(u8, nb[4 * i + j], signed) * int(u8, mb[4 * i + j], signed);
++                }
++                try t.expectEqual(@as(u32, @truncate(@as(u128, @bitCast(want)))), got[i]);
++            }
++        };
++    }
++    // -128 * -128 * 4 = 65536 and 255 * 255 * 4 = 260100 added to 0xffffffff wrap
++    const all80 = c.fromLanes(u8, @splat(0x80));
++    const allff = c.fromLanes(u8, @splat(0xff));
++    const ones = c.fromLanes(u32, @splat(0xffff_ffff));
++    try t.expectEqual(c.fromLanes(u32, @splat(65535)), dot(all80, all80, ones, true, 4));
++    try t.expectEqual(c.fromLanes(u32, .{ 260099, 260099, 0, 0 }), dot(allff, allff, ones, false, 2));
++    try t.expectEqual(c.fromLanes(u32, @splat(4)), dot(allff, allff, 0, true, 4)); // -1 * -1, four times
++}
+diff --git a/src/a64/simd_long.zig b/src/a64/simd_long.zig
+index bdba3ef..ac292d3 100644
+--- a/src/a64/simd_long.zig
++++ b/src/a64/simd_long.zig
+@@ -10,10 +10,11 @@
+ //!    SQDMULL;
+ //!  - by element (`0 Q U 01111 size L M Rm opcode H 0 Rn Rd`): MUL, MLA,
+ //!    MLS, [SU]MULL, [SU]MLAL, [SU]MLSL, SQDMULL, SQDMLAL, SQDMLSL, SQDMULH,
+-//!    SQRDMULH; scalar SQDMULL, SQDMLAL, SQDMLSL, SQDMULH, SQRDMULH. A
+-//!    by-element op is the vector op with the element broadcast as Vm.
+-//! FMLA, FMLS, FMUL, FMULX (by element) are simd_fp.zig's; the v8.1+
+-//! by-element ops (SQRDMLAH, SQRDMLSH, SDOT, UDOT, FMLAL, ...) are ILLEGAL.
++//!    SQRDMULH, and SDOT, UDOT behind the DOTPROD feature; scalar SQDMULL,
++//!    SQDMLAL, SQDMLSL, SQDMULH, SQRDMULH. A by-element op is the vector op
++//!    with the element broadcast as Vm.
++//! FMLA, FMLS, FMUL, FMULX (by element) are simd_fp.zig's; the other v8.1+
++//! by-element ops (SQRDMLAH, SQRDMLSH, SUDOT, USDOT, FMLAL, ...) are ILLEGAL.
+ 
+ const std = @import("std");
+ const c = @import("common.zig");
+@@ -153,6 +154,7 @@ pub fn indexed(s: c.St, inst: u32, sc: bool) c.Exit {
+     const size: u2 = @intCast(c.bits(inst, 23, 22));
+     const opcode = c.bits(inst, 15, 12);
+     if (opcode == 0b0001 or opcode == 0b0101 or opcode == 0b1001) return fp.indexed(s, inst);
++    if (opcode == 0b1110 and !sc) return dotIndexed(s, inst);
+     const Kind = union(enum) { same: si.Op2, long: LOp };
+     const kind: Kind = switch (opcode) {
+         0b0000 => if (u and !sc) .{ .same = .mla } else return c.ill(s, inst),
+@@ -166,7 +168,7 @@ pub fn indexed(s: c.St, inst: u32, sc: bool) c.Exit {
+         0b1011 => if (!u) .{ .long = .sqdmull } else return c.ill(s, inst),
+         0b1100 => if (!u) .{ .same = .sqdmulh } else return c.ill(s, inst),
+         0b1101 => if (!u) .{ .same = .sqrdmulh } else return c.ill(s, inst), // U = 1: SQRDMLAH (v8.1)
+-        else => return c.ill(s, inst), // DOT (v8.2), SQRDMLSH (v8.1), FMLAL (FP16)
++        else => return c.ill(s, inst), // SQRDMLSH (v8.1), SUDOT/USDOT (I8MM), FMLAL (FP16)
+     };
+     // H: index H:L:M, Vm in V0..V15; S: index H:L, Vm in V0..V31
+     const h: u32 = @intFromBool(c.bit(inst, 11));
+@@ -188,3 +190,15 @@ pub fn indexed(s: c.St, inst: u32, sc: bool) c.Exit {
+     si.setQc(s, qc);
+     return .next;
+ }
++
++/// SDOT (U = 0), UDOT (U = 1) by element (`0 Q U 01111 size L M Rm 1110 H 0
++/// Rn Rd`, size 10, FEAT_DotProd): the 32-bit element H:L of Vm (M:Rm, any
++/// of V0..V31) as the four bytes of every lane.
++fn dotIndexed(s: c.St, inst: u32) c.Exit {
++    if (c.bits(inst, 23, 22) != 2 or !c.has(s, .dotprod)) return c.ill(s, inst);
++    const index = (@as(usize, @intFromBool(c.bit(inst, 11))) << 1) | @intFromBool(c.bit(inst, 21));
++    const m = si.bcast(c.vq(s, c.bits(inst, 20, 16)), 2, index);
++    const d = c.rd(inst);
++    c.setVq(s, d, si.dot(c.vq(s, c.rn(inst)), m, c.vq(s, d), !c.bit(inst, 29), if (c.bit(inst, 30)) 4 else 2));
++    return .next;
++}
+diff --git a/src/a64/simd_move.zig b/src/a64/simd_move.zig
+index 34e03ac..c113d97 100644
+--- a/src/a64/simd_move.zig
++++ b/src/a64/simd_move.zig
+@@ -7,7 +7,7 @@
+ //! extract (EXT). decode.zig routes exactly these classes here.
+ //!
+ //! Complete for ARMv8.0. The FP16 FMOV (vector, immediate) (o2 = 1) is
+-//! FEAT_FP16 and stays ILLEGAL, as do the reserved neighbours of each class
++//! behind the FP16 feature. ILLEGAL are the reserved neighbours of each class
+ //! (imm5 = x0000, the size/Q and imm4 combinations the Arm ARM marks
+ //! reserved or unallocated, op2 != 00 of TBL/TBX and EXT).
+ 
+@@ -134,11 +134,16 @@ pub fn expandImm(op: bool, cmode: u4, imm8: u8, q: bool) ?u64 {
+ }
+ 
+ fn modifiedImm(s: c.St, inst: u32) c.Exit {
+-    if (c.bit(inst, 11)) return c.ill(s, inst); // o2: FMOV (half), FEAT_FP16
+     const q = c.bit(inst, 30);
+     const op = c.bit(inst, 29);
+     const cmode: u4 = @intCast(c.bits(inst, 15, 12));
+     const imm8: u8 = @intCast((c.bits(inst, 18, 16) << 5) | c.bits(inst, 9, 5));
++    if (c.bit(inst, 11)) { // o2: only FMOV (vector, half), FEAT_FP16
++        if (op or cmode != 15 or !c.has(s, .fp16)) return c.ill(s, inst);
++        const h = c.replicate(@import("fparith.zig").expandImm(u16, imm8), 16);
++        c.setVec(s, c.rd(inst), q, c.v128(h, h));
++        return .next;
++    }
+     const imm64 = expandImm(op, cmode, imm8, q) orelse return c.ill(s, inst);
+     const imm = c.v128(imm64, imm64);
+     const d = c.rd(inst);
+diff --git a/src/a64/tests.zig b/src/a64/tests.zig
+index 6f50f7b..3dc1e9c 100644
+--- a/src/a64/tests.zig
++++ b/src/a64/tests.zig
+@@ -11,6 +11,7 @@ const t = std.testing;
+ const c = @import("common.zig");
+ const decode = @import("decode.zig");
+ const mach = @import("machine.zig");
++const run_mod = @import("run.zig");
+ const Machine = mach.Machine;
+ const fpu = c.fpu;
+ 
+@@ -406,8 +407,8 @@ test "a64 run: tpidr_el0, nzcv, fpcr, dczid, dc zva, ldr literal, q-register loa
+ test "a64 run: unimplemented groups raise ILLEGAL with the raw word" {
+     var m = try Machine.init(t.allocator);
+     defer m.deinit();
+-    // fadd (half precision): FP16 arithmetic is not ARMv8.0
+-    for ([_]u32{0x1ee22800}) |w| {
++    // fjcvtzs: FEAT_JSCVT
++    for ([_]u32{0x1e7e0000}) |w| {
+         m.code(0x10000, &.{w});
+         try t.expectEqual(@as(u32, mach.EV_ILLEGAL), m.run(10));
+         try t.expectEqual(@as(u64, w), m.cpu.ev.insn);
+@@ -505,7 +506,7 @@ test "a64 simd_move, simd_ldst: reserved encodings raise ILLEGAL" {
+         0x0e011c00, // ins (general), Q = 0
+         0x4e013c00, // umov x, .b
+         0x0e042c00, // smov w, .s
+-        0x0f00fc00, // fmov .4h (FEAT_FP16)
++        0x0f00ec00, // modified immediate, o2 = 1 with cmode 1110
+         0x2f00f400, // fmov .1d (Q = 0)
+         0x5e010c00, // scalar copy, imm4 != 0
+         0x0e000400, // dup, imm5 = 00000
+@@ -518,3 +519,132 @@ test "a64 simd_move, simd_ldst: reserved encodings raise ILLEGAL" {
+         try t.expectEqual(@as(u64, w), m.cpu.ev.insn);
+     }
+ }
++
++// ---- simd_arith: SDOT, UDOT (FEAT_DotProd) ----------------------------------------
++
++/// SDOT/UDOT written from the Arm ARM pseudocode: element e of Vd plus the
++/// four byte products of element e of Vn and of Vm (by element: element
++/// `idx` of Vm for every e), modulo 2^32; the upper half zeroed for Q = 0.
++fn refDot(d: u128, n: u128, m: u128, q: bool, u: bool, idx: ?usize) u128 {
++    const nb: [16]u8 = @bitCast(n);
++    const mb: [16]u8 = @bitCast(m);
++    var r: [4]u32 = @bitCast(d);
++    for (0..4) |e| {
++        if (!q and e >= 2) {
++            r[e] = 0;
++            continue;
++        }
++        var sum: i64 = r[e];
++        for (0..4) |k| {
++            const a = nb[4 * e + k];
++            const b = mb[4 * (idx orelse e) + k];
++            sum += if (u) @as(i64, a) * b else @as(i64, @as(i8, @bitCast(a))) * @as(i8, @bitCast(b));
++        }
++        r[e] = @truncate(@as(u64, @bitCast(sum)));
++    }
++    return @bitCast(r);
++}
++
++test "a64 simd_arith: SDOT, UDOT vector and by element against the pseudocode" {
++    var m = try Machine.init(t.allocator);
++    defer m.deinit();
++    var rng = std.Random.DefaultPrng.init(0xd07);
++    const r = rng.random();
++    const edges = [_]u8{ 0x00, 0x01, 0x7f, 0x80, 0x81, 0xff };
++    m.code(0x10000, &.{ 0, mach.svc0 }); // one code page, rewritten for each word
++    for (0..3000) |k| {
++        const q = r.boolean();
++        const u = r.boolean();
++        const byelem = k % 2 == 1;
++        // every register number, V16..V31 and aliased operands included
++        const rd: u32 = r.uintLessThan(u32, 32);
++        const rn: u32 = if (k % 7 == 0) rd else r.uintLessThan(u32, 32);
++        const rm: u32 = if (k % 11 == 0) rn else r.uintLessThan(u32, 32);
++        const idx: usize = r.uintLessThan(usize, 4);
++        const w: u32 = if (byelem)
++            0x0f80_e000 | (@as(u32, @intFromBool(q)) << 30) | (@as(u32, @intFromBool(u)) << 29) | (@as(u32, @intCast(idx & 1)) << 21) | (rm << 16) | (@as(u32, @intCast(idx >> 1)) << 11) | (rn << 5) | rd
++        else
++            0x0e80_9400 | (@as(u32, @intFromBool(q)) << 30) | (@as(u32, @intFromBool(u)) << 29) | (rm << 16) | (rn << 5) | rd;
++        for (0..32) |i| {
++            var b: [16]u8 = undefined;
++            for (&b) |*x| x.* = if (k % 3 == 0) edges[r.uintLessThan(usize, edges.len)] else r.int(u8);
++            m.regs.v[i] = @bitCast(b);
++        }
++        if (k < 8) { // all -128 or all 255, accumulators that wrap
++            const fill: u8 = if (k & 1 == 0) 0x80 else 0xff;
++            m.regs.v[rn] = @bitCast(@as([16]u8, @splat(fill)));
++            m.regs.v[rm] = m.regs.v[rn];
++            if (rd != rn and rd != rm) m.regs.v[rd] = @bitCast(@as([4]u32, @splat(0xffff_ff00)));
++        }
++        const before = m.regs.v;
++        const want = refDot(before[rd], before[rn], before[rm], q, u, if (byelem) idx else null);
++        std.mem.writeInt(u32, m.at(0x10000)[0..4], w, .little);
++        m.cpu.resetCache(); // drop the decoded block of the previous word
++        m.regs.pc = 0x10000;
++        try t.expectEqual(@as(u32, mach.EV_SYSCALL), m.run(10));
++        for (0..32) |i| try t.expectEqual(if (i == rd) want else before[i], m.regs.v[i]);
++    }
++    // known answers: sdot v0.4s, v1.16b, v2.16b; udot v0.2s, v1.8b, v2.4b[3]
++    m.regs.v[0] = @bitCast(@as([4]u32, .{ 1, 2, 3, 0xffff_ffff }));
++    m.regs.v[1] = @bitCast(@as([16]u8, @splat(0x80)));
++    m.regs.v[2] = @bitCast(@as([16]u8, @splat(0x80)));
++    m.code(0x10000, &.{ 0x4e829420, mach.svc0 });
++    try t.expectEqual(@as(u32, mach.EV_SYSCALL), m.run(10));
++    try t.expectEqual(@as(u128, @bitCast(@as([4]u32, .{ 65537, 65538, 65539, 65535 }))), m.regs.v[0]);
++    m.regs.v[0] = @bitCast(@as([4]u32, .{ 0xffff_ffff, 7, 9, 9 }));
++    m.regs.v[1] = @bitCast(@as([16]u8, @splat(0xff)));
++    m.regs.v[2] = @bitCast(@as([16]u8, .{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 0xff }));
++    m.code(0x10000, &.{ 0x2fa2e820, mach.svc0 });
++    try t.expectEqual(@as(u32, mach.EV_SYSCALL), m.run(10));
++    try t.expectEqual(@as(u128, @bitCast(@as([4]u32, .{ 261 * 255 - 1, 7 + 261 * 255, 0, 0 }))), m.regs.v[0]);
++}
++
++test "a64 simd_arith: SDOT, UDOT ILLEGAL while DOTPROD is off, reserved neighbours, ID_AA64ISAR0_EL1.DP" {
++    var m = try Machine.init(t.allocator);
++    defer m.deinit();
++    const mrs_isar0: u32 = 0xd538_0600; // mrs x0, id_aa64isar0_el1
++    m.code(0x10000, &.{ mrs_isar0, mach.svc0 });
++    try t.expectEqual(@as(u32, mach.EV_SYSCALL), m.run(10));
++    try t.expectEqual(@as(u64, 1), (m.regs.x[0] >> 44) & 0xf);
++    const dots = [_]u32{
++        0x4e829420, // sdot v0.4s, v1.16b, v2.16b
++        0x2e829420, // udot v0.2s, v1.8b, v2.8b
++        0x4f82e020, // sdot v0.4s, v1.16b, v2.4b[0]
++        0x6fbfebfe, // udot v30.4s, v31.16b, v31.4b[3]
++    };
++    for (0..32) |i| m.regs.v[i] = @as(u128, 0x0123_4567_89ab_cdef_fedc_ba98_7654_3210) +% i;
++    const before = m.regs.v;
++    try t.expectEqual(c.implemented & ~c.featureBit(.dotprod), run_mod.setIsa(m.cpu, ~c.featureBit(.dotprod)));
++    for (dots) |w| {
++        m.code(0x11000, &.{ w, mach.svc0 });
++        try t.expectEqual(@as(u32, mach.EV_ILLEGAL), m.run(10));
++        try t.expectEqual(@as(u64, w), m.cpu.ev.insn);
++        try t.expectEqual(before, m.regs.v);
++    }
++    m.code(0x12000, &.{ mrs_isar0, mach.svc0 });
++    try t.expectEqual(@as(u32, mach.EV_SYSCALL), m.run(10));
++    try t.expectEqual(@as(u64, 0), (m.regs.x[0] >> 44) & 0xf);
++    try t.expectEqual(c.implemented, run_mod.setIsa(m.cpu, std.math.maxInt(u64)));
++    for (dots) |w| {
++        m.code(0x13000, &.{ w, mach.svc0 });
++        try t.expectEqual(@as(u32, mach.EV_SYSCALL), m.run(10));
++    }
++    const reserved = [_]u32{
++        0x4e429420, // three same extra opcode 0010, size 01
++        0x4ec29420, // size 11
++        0x4e029420, // size 00
++        0x4e829c20, // usdot v0.4s, v1.16b, v2.16b (FEAT_I8MM)
++        0x6e828420, // sqrdmlah v0.4s, v1.4s, v2.4s (FEAT_RDM)
++        0x4f42e020, // by element opcode 1110, size 01
++        0x4fc2e020, // by element opcode 1110, size 11
++        0x4f02f020, // sudot v0.4s, v1.16b, v2.4b[0] (FEAT_I8MM)
++        0x4f82f020, // usdot v0.4s, v1.16b, v2.4b[0] (FEAT_I8MM)
++        0x5f82e020, // scalar by element opcode 1110: unallocated
++        0x5e829420, // scalar three same extra opcode 0010, size 10: unallocated
++    };
++    for (reserved) |w| {
++        m.code(0x14000, &.{ w, mach.svc0 });
++        try t.expectEqual(@as(u32, mach.EV_ILLEGAL), m.run(10));
++        try t.expectEqual(@as(u64, w), m.cpu.ev.insn);
++    }
++}
+diff --git a/src/a64/tests_excl.zig b/src/a64/tests_excl.zig
+index 2f2208d..094d958 100644
+--- a/src/a64/tests_excl.zig
++++ b/src/a64/tests_excl.zig
+@@ -397,12 +397,13 @@ test "a64 system: ID registers, read-only registers, FPCR/FPSR masks" {
+     if (isa & fb(.crc32) != 0) isar0 |= 1 << 16;
+     if (isa & fb(.lse) != 0) isar0 |= 2 << 20;
+     if (isa & fb(.sha3) != 0) isar0 |= 1 << 32;
++    if (isa & fb(.dotprod) != 0) isar0 |= 1 << 44;
+     try t.expectEqual(isar0, m.regs.x[4]);
+     try t.expectEqual(@as(u64, 0x0000_0111_ff00_0000), m.regs.x[5]);
+     try t.expectEqual(@as(u64, 6), m.regs.x[6]);
+     try t.expectEqual(@as(u64, 0), m.regs.x[7]);
+     try t.expectEqual(@as(u64, 0), m.regs.x[8]);
+-    try t.expectEqual(@as(u64, 0x07c0_0000), m.regs.x[10]); // AHP, DN, FZ, RMode
++    try t.expectEqual(@as(u64, 0x07c8_0000), m.regs.x[10]); // AHP, DN, FZ, RMode, and FZ16 (FEAT_FP16)
+     try t.expectEqual(@as(u64, 0x0800_009f), m.regs.x[11]); // QC, IDC, IXC..IOC
+     try t.expectEqual(@as(u64, 0xf000_0000), m.regs.x[12]);
+     try t.expectEqual(@as(u64, 0), m.regs.x[13]);
+diff --git a/src/a64/tests_fp16.zig b/src/a64/tests_fp16.zig
+new file mode 100644
+index 0000000..3ed81df
+--- /dev/null
++++ b/src/a64/tests_fp16.zig
+@@ -0,0 +1,278 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++//! FEAT_FP16 against the CPU the tests run on: every half-precision
++//! encoding of the scalar FP and AdvSIMD spaces, over random operands and
++//! FPCR values, executed natively and by kwemu. Results, FPSR, NZCV and
++//! which encodings are UNDEFINED must agree. Runs on aarch64 Linux hosts
++//! with FP16 (AT_HWCAP fphp and asimdhp); known answers for the others.
++
++const std = @import("std");
++const builtin = @import("builtin");
++const t = std.testing;
++const c = @import("common.zig");
++const fa = @import("fparith.zig");
++const mach = @import("machine.zig");
++const linux = std.os.linux;
++
++const native = builtin.cpu.arch == .aarch64 and builtin.os.tag == .linux;
++
++/// What the stub loads and stores (offsets used in the asm below).
++const Ctx = extern struct {
++    v: [32]u128 = @splat(0),
++    x0: u64 = 0, // 512
++    x1: u64 = 0, // 520
++    fpcr: u64 = 0, // 528
++    fpsr: u64 = 0, // 536
++    nzcv: u64 = 0, // 544
++};
++
++comptime {
++    if (native) asm (
++        \\.balign 16
++        \\.global kw_fp16_stub
++        \\kw_fp16_stub:
++        \\  stp d8, d9, [sp, #-64]!
++        \\  stp d10, d11, [sp, #16]
++        \\  stp d12, d13, [sp, #32]
++        \\  stp d14, d15, [sp, #48]
++        \\  mov x9, x0
++        \\  ldp q0, q1, [x9]
++        \\  ldp q2, q3, [x9, #32]
++        \\  ldp q4, q5, [x9, #64]
++        \\  ldp q6, q7, [x9, #96]
++        \\  ldp q8, q9, [x9, #128]
++        \\  ldp q10, q11, [x9, #160]
++        \\  ldp q12, q13, [x9, #192]
++        \\  ldp q14, q15, [x9, #224]
++        \\  ldp q16, q17, [x9, #256]
++        \\  ldp q18, q19, [x9, #288]
++        \\  ldp q20, q21, [x9, #320]
++        \\  ldp q22, q23, [x9, #352]
++        \\  ldp q24, q25, [x9, #384]
++        \\  ldp q26, q27, [x9, #416]
++        \\  ldp q28, q29, [x9, #448]
++        \\  ldp q30, q31, [x9, #480]
++        \\  ldr x1, [x9, #520]
++        \\  ldr x0, [x9, #512]
++        \\  ldr x10, [x9, #528]
++        \\  msr fpcr, x10
++        \\  msr fpsr, xzr
++        \\  ldr x10, [x9, #544]
++        \\  msr nzcv, x10
++        \\.global kw_fp16_slot
++        \\kw_fp16_slot:
++        \\  nop
++        \\  mrs x10, nzcv
++        \\  str x10, [x9, #544]
++        \\  mrs x10, fpsr
++        \\  str x10, [x9, #536]
++        \\  msr fpcr, xzr
++        \\  str q0, [x9]
++        \\  str x0, [x9, #512]
++        \\  ldp d10, d11, [sp, #16]
++        \\  ldp d12, d13, [sp, #32]
++        \\  ldp d14, d15, [sp, #48]
++        \\  ldp d8, d9, [sp], #64
++        \\  ret
++        \\.global kw_fp16_end
++        \\kw_fp16_end:
++    );
++}
++const sym = struct {
++    extern const kw_fp16_stub: u32;
++    extern const kw_fp16_slot: u32;
++    extern const kw_fp16_end: u32;
++};
++
++var undefined_seen: bool = false;
++fn onIll(_: linux.SIG, _: *const linux.siginfo_t, uc: ?*anyopaque) callconv(.c) void {
++    undefined_seen = true;
++    // step over the slot: the pc of struct ucontext's sigcontext (arm64:
++    // flags, link, stack, sigmask to 168, aligned to 176; fault_address, 31
++    // registers, sp, pc)
++    const pc: *u64 = @ptrFromInt(@intFromPtr(uc.?) + 176 + 8 + 31 * 8 + 8);
++    pc.* += 4;
++}
++
++const Host = struct {
++    page: []align(4096) u8,
++    slot: *u32,
++    entry: *const fn (*Ctx) callconv(.c) void,
++
++    fn init() !Host {
++        const page = try std.posix.mmap(null, 4096, .{ .READ = true, .WRITE = true, .EXEC = true }, .{ .TYPE = .PRIVATE, .ANONYMOUS = true }, -1, 0);
++        const a = @intFromPtr(&sym.kw_fp16_stub);
++        const n = @intFromPtr(&sym.kw_fp16_end) - a;
++        const src: [*]const u8 = @ptrFromInt(a);
++        @memcpy(page[0..n], src[0..n]);
++        const act: linux.Sigaction = .{ .handler = .{ .sigaction = onIll }, .mask = @splat(0), .flags = linux.SA.SIGINFO };
++        _ = linux.sigaction(.ILL, &act, null);
++        return .{ .page = page, .slot = @ptrFromInt(@intFromPtr(page.ptr) + @intFromPtr(&sym.kw_fp16_slot) - a), .entry = @ptrCast(page.ptr) };
++    }
++    fn set(h: Host, w: u32) void {
++        h.slot.* = w;
++        const p = @intFromPtr(h.page.ptr);
++        var a = p;
++        while (a < p + 1024) : (a += 16) {
++            asm volatile ("dc cvau, %[a]\n dsb ish\n ic ivau, %[a]\n dsb ish\n isb"
++                :
++                : [a] "r" (a),
++                : .{ .memory = true });
++        }
++    }
++    /// false: the word is UNDEFINED here.
++    fn run(h: Host, x: *Ctx) bool {
++        undefined_seen = false;
++        h.entry(x);
++        return !undefined_seen;
++    }
++};
++
++fn half(r: std.Random) u16 {
++    const s: u16 = @as(u16, r.int(u1)) << 15;
++    return s | switch (r.uintLessThan(u32, 12)) {
++        0 => 0,
++        1 => 0x7c00, // infinity
++        2 => 0x7c00 | @as(u16, r.int(u10)), // NaNs
++        3 => @as(u16, r.int(u10)), // denormals
++        4 => 0x0400 + r.uintLessThan(u16, 4),
++        5 => 0x7bff - r.uintLessThan(u16, 4),
++        6 => 0x3c00 + @as(u16, r.uintLessThan(u16, 8)) * 0x80, // around 1
++        7 => 0x3800 - 2 + r.uintLessThan(u16, 5), // around 0.5
++        8 => @as(u16, 25 + r.uintLessThan(u16, 6)) << 10 | @as(u16, r.int(u10)), // integers
++        9 => @as(u16, r.uintLessThan(u16, 6)) << 10 | @as(u16, r.int(u10)), // small
++        else => @as(u16, r.int(u15)),
++    };
++}
++fn vec(r: std.Random) u128 {
++    var e: [8]u16 = undefined;
++    for (&e) |*x| x.* = half(r);
++    return @bitCast(e);
++}
++
++const Checker = struct {
++    h: Host,
++    m: mach.Machine,
++    r: std.Random,
++    words: usize = 0,
++    legal: usize = 0,
++
++    fn check(k: *Checker, w: u32, sets: usize) !void {
++        k.h.set(w);
++        if (k.words % 256 == 255) { // code pages are never given back
++            k.m.deinit();
++            k.m = try mach.Machine.init(t.allocator);
++        }
++        k.m.code(0x10000, &.{w});
++        k.words += 1;
++        for (0..sets) |i| {
++            var x: Ctx = .{};
++            for (&x.v) |*v| v.* = vec(k.r);
++            x.x0 = k.r.int(u64);
++            x.x1 = switch (k.r.uintLessThan(u32, 4)) {
++                0 => k.r.int(u64),
++                1 => k.r.int(u64) >> k.r.int(u6),
++                2 => 0 -% (k.r.int(u64) >> k.r.int(u6)),
++                else => half(k.r),
++            };
++            x.fpcr = if (i < 4) 0 else (@as(u64, k.r.int(u5)) << 22) | (@as(u64, k.r.int(u1)) << 19);
++            x.nzcv = @as(u64, k.r.int(u4)) << 28;
++            const m = &k.m;
++            m.regs.v = x.v;
++            m.regs.x[0] = x.x0;
++            m.regs.x[1] = x.x1;
++            m.regs.fpcr = @truncate(x.fpcr);
++            m.regs.fpsr = 0;
++            m.regs.nzcv = @truncate(x.nzcv);
++            m.regs.pc = 0x10000;
++            const in = x;
++            const ok = k.h.run(&x);
++            const ev = m.run(1);
++            if (ok != (ev != mach.EV_ILLEGAL)) {
++                std.debug.print("{x:0>8}: native {s}, kwemu event {d}\n", .{ w, if (ok) "runs" else "undefined", ev });
++                return error.LegalityDiffers;
++            }
++            if (!ok) return;
++            if (i == 0) k.legal += 1;
++            if (m.regs.v[0] != x.v[0] or m.regs.x[0] != x.x0 or m.regs.fpsr != x.fpsr or m.regs.nzcv != x.nzcv) {
++                std.debug.print("{x:0>8} fpcr {x}: n {x} m {x} a {x} d {x} x1 {x} nzcv {x}\n native v {x} x {x} fpsr {x} nzcv {x}\n kwemu  v {x} x {x} fpsr {x} nzcv {x}\n", .{
++                    w, in.fpcr, in.v[1], in.v[2], in.v[3], in.v[0], in.x1, in.nzcv,
++                    x.v[0], x.x0, x.fpsr, x.nzcv, m.regs.v[0], m.regs.x[0], m.regs.fpsr, m.regs.nzcv,
++                });
++                return error.ResultDiffers;
++            }
++        }
++    }
++};
++
++test "a64 fp16: every encoding matches the host CPU" {
++    if (!native) return error.SkipZigTest;
++    const hw = if (builtin.link_libc) std.c.getauxval(std.elf.AT_HWCAP) else linux.getauxval(std.elf.AT_HWCAP);
++    if (hw & (1 << 9) == 0 or hw & (1 << 10) == 0) return error.SkipZigTest; // fphp, asimdhp
++    var prng = std.Random.DefaultPrng.init(0xf916);
++    var k: Checker = .{ .h = try Host.init(), .m = try mach.Machine.init(t.allocator), .r = prng.random() };
++    defer k.m.deinit();
++    const rr: u32 = 1 << 5; // Rn = 1, Rd = 0
++    // scalar FP, ftype 11: bits 31, 24, 21, 20..10 (Rm, opcodes, scale)
++    for (0..1 << 14) |i| {
++        const x: u32 = @intCast(i);
++        try k.check(0x1ec0_0000 | rr | ((x >> 13) << 31) | (((x >> 12) & 1) << 24) | (((x >> 11) & 1) << 21) | ((x & 0x7ff) << 10), 48);
++    }
++    const scalar_words = k.legal;
++    for ([_]u32{ 0x0e00_0000, 0x4e00_0000, 0x5e00_0000 }) |base| { // Q = 0, Q = 1, scalar
++        for (0..4) |ua| {
++            const u: u32 = @intCast(((ua >> 1) << 29) | ((ua & 1) << 23));
++            for (0..8) |op| { // three same (FP16)
++                if (ua & 1 == 1 and op == 3) continue; // FAMAX, FAMIN: FEAT_FAMINMAX, which the host may have
++                if (ua == 3 and op == 7) continue; // FSCALE: FEAT_FP8
++                try k.check(base | u | 0x0042_0400 | rr | @as(u32, @intCast(op << 11)), 400);
++            }
++            for (0..32) |op| try k.check(base | u | 0x0078_0800 | rr | @as(u32, @intCast(op << 12)), 400); // two-reg misc (FP16)
++            for ([_]u32{ 0b01100, 0b01101, 0b01111 }) |op| { // across lanes, scalar pairwise: U = 0
++                if (u & (1 << 29) != 0) continue;
++                try k.check(base | u | 0x0030_0800 | rr | (op << 12), 400);
++                try k.check(base | u | 0x0070_0800 | rr | (op << 12), 1);
++            }
++        }
++        for (0..2) |ui| {
++            const u: u32 = @intCast(ui << 29);
++            for ([_]u32{ 1, 5, 9 }) |op| { // by element, size 00: H, L, M, Rm
++                for (0..128) |i| {
++                    const x: u32 = @intCast(i);
++                    try k.check(base | 0x0100_0000 | u | rr | (op << 12) | ((x >> 6) << 11) | ((x & 63) << 16), 100);
++                }
++            }
++            for (16..32) |imm| { // shift by immediate, immh 001x
++                for ([_]u32{ 0b11100, 0b11111 }) |op| try k.check(base | 0x0100_0400 | u | rr | @as(u32, @intCast(imm << 16)) | (op << 11), 400);
++            }
++            for (0..256) |imm| { // modified immediate, o2 = 1
++                if (base & 0x1000_0000 != 0) continue;
++                const x: u32 = @intCast(imm);
++                try k.check(base | 0x0100_fc00 | u | ((x >> 5) << 16) | ((x & 31) << 5), 1);
++            }
++        }
++    }
++    std.debug.print("fp16: {d} words tried, {d} legal ({d} scalar FP)\n", .{ k.words, k.legal, scalar_words });
++    try t.expect(k.legal > 2000);
++}
++
++test "a64 fp16: known answers" {
++    var fl: u32 = 0;
++    try t.expectEqual(@as(u16, 0x4200), fa.add(u16, 0x3c00, 0x4000, 0, &fl)); // 1 + 2 = 3
++    try t.expectEqual(@as(u16, 0x3555), fa.div(u16, 0x3c00, 0x4200, 0, &fl)); // 1 / 3
++    try t.expectEqual(c.FPSR_IXC, fl);
++    fl = 0;
++    try t.expectEqual(@as(u16, 0x3da8), fa.sqrt(u16, 0x4000, 0, &fl)); // sqrt 2
++    fl = 0;
++    try t.expectEqual(@as(u16, 0x7c00), fa.mul(u16, 0x7bff, 0x4000, 0, &fl)); // overflow
++    try t.expectEqual(c.FPSR_OFC | c.FPSR_IXC, fl);
++    fl = 0;
++    // one rounding: 2^-24 * 1 added to 1 rounds to 1, upwards to the next half
++    try t.expectEqual(@as(u16, 0x3c00), fa.mulAdd(u16, 0x3c00, 0x0001, 0x3c00, 0, &fl));
++    try t.expectEqual(@as(u16, 0x3c01), fa.mulAdd(u16, 0x3c00, 0x0001, 0x0001, 1 << c.FPCR_RMODE_SHIFT, &fl));
++    fl = 0;
++    // FZ16 flushes a denormal input silently, a denormal result with UFC
++    try t.expectEqual(@as(u16, 0), fa.add(u16, 0x0001, 0, c.FPCR_FZ16, &fl));
++    try t.expectEqual(@as(u32, 0), fl);
++    try t.expectEqual(@as(u16, 0), fa.mul(u16, 0x0400, 0x3800, c.FPCR_FZ16, &fl));
++    try t.expectEqual(c.FPSR_UFC, fl);
++}
+diff --git a/src/a64/tests_lse.zig b/src/a64/tests_lse.zig
+index a414c89..a4501f2 100644
+--- a/src/a64/tests_lse.zig
++++ b/src/a64/tests_lse.zig
+@@ -262,6 +262,7 @@ test "a64 lse: alignment faults, write faults (also a failing CAS), no effect" {
+         .{ .inst = casw(1, 0, 0, 1, 3, 2), .addr = 0x20003 },
+         .{ .inst = caspw(false, 0, 0, 0, 3, 4), .addr = 0x20004 }, // a W pair needs 8
+         .{ .inst = caspw(true, 0, 0, 0, 3, 4), .addr = 0x20008 }, // an X pair needs 16
++        .{ .inst = ldop(1, 1, 0, .add, 31, 3, 2) | (1 << 15) | (4 << 12), .addr = 0x20001 }, // LDAPRH (FEAT_LRCPC)
+     };
+     for (mis) |cs| {
+         for (0..6) |r| m.regs.x[r] = 0xa0 + r;
+@@ -332,7 +333,9 @@ test "a64 lse: ILLEGAL while disabled, reserved neighbours ILLEGAL, ID_AA64ISAR0
+         ldop(3, 0, 0, .add, 1, 3, 2) | (1 << 15) | (1 << 12), // o3 = 1, opc = 001 (ST64BV0, RCWCLR)
+         ldop(3, 0, 0, .add, 1, 3, 2) | (1 << 15) | (2 << 12),
+         ldop(3, 0, 0, .add, 1, 3, 2) | (1 << 15) | (3 << 12), // ST64B, LD64B
+-        ldop(3, 1, 0, .add, 31, 3, 2) | (1 << 15) | (4 << 12), // LDAPR (FEAT_LRCPC)
++        ldop(3, 1, 0, .add, 1, 3, 2) | (1 << 15) | (4 << 12), // LDAPR with Rs != 11111
++        ldop(3, 1, 1, .add, 31, 3, 2) | (1 << 15) | (4 << 12), // LDAPR with R = 1
++        ldop(3, 0, 0, .add, 31, 3, 2) | (1 << 15) | (4 << 12), // LDAPR with A = 0
+         ldop(3, 0, 0, .add, 1, 3, 2) | (1 << 15) | (5 << 12),
+         ldop(3, 0, 0, .add, 1, 3, 2) | (1 << 15) | (7 << 12),
+         casw(3, 0, 0, 1, 3, 2) & ~@as(u32, 1 << 10), // CAS with Rt2 != 11111
+@@ -504,3 +507,63 @@ test "a64 lse: shared-memory atomics on host threads: counters, a CAS lock, 128-
+     try t.expectEqual(@as(u64, per * nthreads / 2 - 1), sh.pair[0]);
+     try t.expectEqual(@as(u64, 8), sh.pair[1]);
+ }
++
++test "a64 lrcpc: LDAPR loads like LDAR (X, W, B), also while LSE is off" {
++    var m = try Machine.init(t.allocator);
++    defer m.deinit();
++    m.mapData(0x20000, 1);
++    m.regs.x[3] = 0x20000;
++    put64(&m, 0x20000, 0x1122_3344_5566_7788);
++    const lrcpc: u32 = (1 << 15) | (4 << 12); // o3 = 1, opc = 100
++    const ldapr_x = ldop(3, 1, 0, .add, 31, 3, 2) | lrcpc; // ldapr x2, [x3]
++    const ldapr_w = ldop(2, 1, 0, .add, 31, 3, 5) | lrcpc; // ldapr w5, [x3]
++    const ldapr_b = ldop(0, 1, 0, .add, 31, 3, 6) | lrcpc; // ldaprb w6, [x3]
++    for ([_]bool{ true, false }) |lse_on| {
++        if (!lse_on) _ = run.setIsa(m.cpu, c.implemented & ~c.featureBit(.lse));
++        m.regs.x[2] = 0;
++        m.regs.x[5] = ~@as(u64, 0);
++        m.regs.x[6] = ~@as(u64, 0);
++        m.code(if (lse_on) 0x10000 else 0x11000, &.{ ldapr_x, ldapr_w, ldapr_b, svc0 });
++        try t.expectEqual(@as(u32, mach.EV_SYSCALL), m.run(10));
++        try t.expectEqual(@as(u64, 0x1122_3344_5566_7788), m.regs.x[2]);
++        try t.expectEqual(@as(u64, 0x5566_7788), m.regs.x[5]);
++        try t.expectEqual(@as(u64, 0x88), m.regs.x[6]);
++    }
++    // a load: a read-only page is enough (LSE forms need write permission)
++    const ro = m.frame();
++    m.map(0x30000, ro, 2); // R
++    m.bytes(ro)[8] = 0x5a;
++    m.regs.x[3] = 0x30008;
++    m.code(0x12000, &.{ ldapr_x, svc0 });
++    try t.expectEqual(@as(u32, mach.EV_SYSCALL), m.run(10));
++    try t.expectEqual(@as(u64, 0x5a), m.regs.x[2]);
++}
++
++test "a64 lrcpc2: LDAPUR/LDAPURS/STLUR with signed unscaled offsets" {
++    var m = try Machine.init(t.allocator);
++    defer m.deinit();
++    m.mapData(0x20000, 1);
++    m.regs.x[3] = 0x20010;
++    put64(&m, 0x20008, 0x1122_3344_5566_77f8);
++    // size 011001 opc 0 imm9 00 Rn Rt
++    const rcpc2 = struct {
++        fn f(size: u32, opc: u32, imm9: i32, rn: u32, rt: u32) u32 {
++            return (size << 30) | (0x19 << 24) | (opc << 22) | ((@as(u32, @bitCast(imm9)) & 0x1ff) << 12) | (rn << 5) | rt;
++        }
++    }.f;
++    const ldapur_x = rcpc2(3, 1, -8, 3, 2); // ldapur x2, [x3, #-8]
++    const ldapurb = rcpc2(0, 1, -8, 3, 4); // ldapurb w4, [x3, #-8]
++    const ldapursb_x = rcpc2(0, 2, -8, 3, 5); // ldapursb x5, [x3, #-8]
++    const ldapursb_w = rcpc2(0, 3, -8, 3, 6); // ldapursb w6, [x3, #-8]
++    const stlur_w = rcpc2(2, 0, 8, 3, 2); // stlur w2, [x3, #8]
++    const ldapur_w = rcpc2(2, 1, 8, 3, 7); // ldapur w7, [x3, #8]
++    m.regs.x[4] = ~@as(u64, 0);
++    m.regs.x[7] = ~@as(u64, 0);
++    m.code(0x10000, &.{ ldapur_x, ldapurb, ldapursb_x, ldapursb_w, stlur_w, ldapur_w, svc0 });
++    try t.expectEqual(@as(u32, mach.EV_SYSCALL), m.run(20));
++    try t.expectEqual(@as(u64, 0x1122_3344_5566_77f8), m.regs.x[2]);
++    try t.expectEqual(@as(u64, 0xf8), m.regs.x[4]);
++    try t.expectEqual(@as(u64, 0xffff_ffff_ffff_fff8), m.regs.x[5]);
++    try t.expectEqual(@as(u64, 0xffff_fff8), m.regs.x[6]);
++    try t.expectEqual(@as(u64, 0x5566_77f8), m.regs.x[7]);
++}
+diff --git a/src/tests_a64.zig b/src/tests_a64.zig
+index ea069a1..f2b2f25 100644
+--- a/src/tests_a64.zig
++++ b/src/tests_a64.zig
+@@ -8,6 +8,7 @@ test {
+     _ = @import("a64/crypto_tests.zig");
+     _ = @import("a64/tests_excl.zig");
+     _ = @import("a64/tests_lse.zig");
++    _ = @import("a64/tests_fp16.zig");
+     _ = @import("a64/tier_tests.zig");
+     _ = @import("a64/jit/emit.zig");
+     _ = @import("a64/jit/tests.zig");
+diff --git a/test/guest/a64/atomictest.c b/test/guest/a64/atomictest.c
+index 348cfd8..96d8e8c 100644
+--- a/test/guest/a64/atomictest.c
++++ b/test/guest/a64/atomictest.c
+@@ -134,6 +134,8 @@ static void musl_patterns(void) {
+ #define STLX(sfx, reg, p, v) ({ u32 _s; __asm__ volatile("stlxr" sfx " %w0, %" reg "2, [%1]" : "=&r"(_s) : "r"(p), "r"((u64)(v)) : "memory"); _s; })
+ #define LDA(sfx, reg, p) ({ u64 _v; __asm__ volatile("ldar" sfx " %" reg "0, [%1]" : "=&r"(_v) : "r"(p) : "memory"); _v; })
+ #define STL(sfx, reg, p, v) __asm__ volatile("stlr" sfx " %" reg "1, [%0]" : : "r"(p), "r"((u64)(v)) : "memory")
++/* LDAPR (FEAT_LRCPC), which kwemu runs as LDAR without advertising it */
++#define LDAP(sfx, reg, p) ({ u64 _v; __asm__ volatile(".arch_extension rcpc\n\tldapr" sfx " %" reg "0, [%1]" : "=&r"(_v) : "r"(p) : "memory"); _v; })
+ 
+ static u64 mem[8] __attribute__((aligned(64)));
+ 
+@@ -187,6 +189,13 @@ static void sizes(void) {
+     printf("ldar                             %llx %llx %llx %llx\n", (unsigned long long)a0, (unsigned long long)a1,
+            (unsigned long long)a2, (unsigned long long)a3);
+     SHOW("stlr", mem[7]);
++    /* LDAPR, LDAPRB, LDAPRH: zero-extended like LDAR; an X load from SP */
++    u64 p0 = LDAP("b", "w", b + 51), p1 = LDAP("h", "w", b + 54), p2 = LDAP("", "w", b + 60), p3 = LDAP("", "x", &mem[6]);
++    u64 p4;
++    __asm__ volatile(".arch_extension rcpc\n\tsub sp, sp, #16\n\tstr %1, [sp]\n\tldapr %0, [sp]\n\tadd sp, sp, #16"
++                     : "=&r"(p4) : "r"(0xfedcba9876543210ull) : "memory");
++    printf("ldapr                            %llx %llx %llx %llx %llx\n", (unsigned long long)p0, (unsigned long long)p1,
++           (unsigned long long)p2, (unsigned long long)p3, (unsigned long long)p4);
+ }
+ 
+ /* ---- pairs ---------------------------------------------------------------------- */
