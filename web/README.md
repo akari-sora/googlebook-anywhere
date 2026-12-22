@@ -73,7 +73,7 @@ The cache is `~/.cache/googlebook-web`; `GBOS_WEB_CACHE` moves it.
 |---|---|
 | Desktop, windows, taskbar | Works |
 | Mouse and touch | Mouse tested by us; touch is implemented, not tested |
-| Opening apps | Settings and Files tested by us. Slow on every visit: clicked at once, they took 18 to 24 seconds |
+| Opening apps | Settings and Files tested by us. Slow for now: each takes several seconds, on every visit |
 | Setup wizard | Skipped by the address `run.sh` prints |
 | Internet, sound, keyboard | Not there yet |
 | Files and settings after closing the tab | Not kept: every visit starts from the same desktop |
