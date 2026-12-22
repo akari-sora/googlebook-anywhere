@@ -84,7 +84,6 @@ Tested by us with recovery build 16560795 in Chrome 159 on Macs with an Apple M6
 
 | What was measured | This project | wasmdroid | Runs |
 |---|---|---|---|
-| First use: import, start and save | clearly slower | faster | none yet |
 | Return visit: until the first picture | **0.32 s** | 1.06 s | 10 each |
 | Return visit: until the restored system answers a command | **1.11 s** | 1.46 s | the same 10 |
 

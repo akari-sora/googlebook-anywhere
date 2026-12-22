@@ -75,7 +75,6 @@ In development, and there is nothing to download yet. The official arm64 image r
 
 | What was measured | This project | Compared with | Runs |
 |---|---|---|---|
-| Browser, first use: import, start and save | clearly slower | faster, wasmdroid | none yet |
 | Browser, return visit: until the first picture | **0.32 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 each |
 | Browser, return visit: until the restored system answers a command | **1.11 s** | 1.46 s, wasmdroid | the same 10 |
 | Tablet, first opening of Chrome: until the page is there | **8.6 s** and **9.25 s** | 41.5 s and 32.0 s, before our changes | 3 each, on two days |
