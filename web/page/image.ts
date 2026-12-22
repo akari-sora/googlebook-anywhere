@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: GPL-2.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 // image.ts: the official image the user brought, kept in this browser (import-worker.ts makes it). A partition's stamp is the
 // SHA-256 of the SHA-256s of its 4 MiB chunks.
