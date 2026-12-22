@@ -67,6 +67,10 @@ web/run.sh --build --download-recovery
 
 这些数字有两个前提：Android 对后台进程数量的限制当时没有生效，而且那台平板上的 Chrome 已经编译好。限制生效时，这个 App 还不能稳定运行。每一次的结果和目前的限制：[tablet/README.zh-CN.md](tablet/README.zh-CN.md)。
 
+### Mac
+
+开发中，目前没有可以下载的内容。官方 arm64 镜像在 M6 芯片 Mac 的虚拟机里运行。从关机状态启动，2.38 秒后就出现登录画面；关闭我们的修改则需要 17.76 秒。
+
 ## 实测结果
 
 | 测量项目 | 本项目 | 比较对象 | 次数 |
@@ -75,10 +79,13 @@ web/run.sh --build --download-recovery
 | 浏览器，再次访问：到第一个画面 | **0.32 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 轮，交替运行 |
 | 浏览器，再次访问：到恢复的系统响应一条命令 | **0.56 秒** | 1.46 秒，wasmdroid | 同样这 10 轮 |
 | 平板，第一次打开 Chrome：到网页出现 | **8.6 秒**与 **9.25 秒** | 41.5 秒与 32.0 秒，我们修改之前 | 两天，各 3 次 |
+| Mac，虚拟机从关机状态启动：到登录画面 | **2.38 秒** | 17.76 秒，关闭我们的修改 | 4 次与 5 次 |
 
 浏览器两行的测量条件：一台 Apple 芯片（M6）的 Mac、无头模式的 Chromium 159；两边的文件都从同一台电脑读取，而且已经在文件缓存里；系统和屏幕大小不同；每 50 毫秒采样一次画面。数字是中位数，以 `web/` 的 commit `4b98708` 测得。[每一次的结果](web/bench/results/2026-12-23-return-visit.json)
 
 平板那一行的测量条件：一台 Galaxy Tab S9，上面的 Chrome 已经编译好，Android 的后台进程数量限制没有生效。[每一次的结果](tablet/README.zh-CN.md)
+
+Mac 那一行的测量条件：一台 M6 芯片的 Mac；虚拟机从关机状态启动，没有使用保存的状态；虚拟机的磁盘事先设置过（完成设置向导、设好 PIN）；文件已经在 Mac 的缓存里；两种版本交替运行。数字是中位数。我们的第五次因为 Mac 内存不足而不计入；算进去的话，中位数是 2.39 秒。[每一次的结果](showcase/results/2026-12-23-mac-start.json)
 
 ![再次访问并排比较：本项目 0.32 秒后显示桌面，wasmdroid 1.06 秒后显示手机画面](showcase/browser-race.webp)
 

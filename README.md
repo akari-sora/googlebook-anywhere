@@ -67,6 +67,10 @@ The first opening of Chrome after a start became **3.5 to 4.8 times faster**: fr
 
 Two conditions belong to these numbers: Android's limit on background processes was not in force, and Chrome was already compiled on that tablet. With the limit on, the app does not run reliably yet. Every run and the known limits: [tablet/README.md](tablet/README.md).
 
+### Mac
+
+In development, and there is nothing to download yet. The official arm64 image runs in a virtual machine on a Mac with an M6 chip. From a cold start, the login screen is there after 2.38 s; with our changes switched off it takes 17.76 s.
+
 ## Measured results
 
 | What was measured | This project | Compared with | Runs |
@@ -75,10 +79,13 @@ Two conditions belong to these numbers: Android's limit on background processes 
 | Browser, return visit: until the first picture | **0.32 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 each |
 | Browser, return visit: until the restored system answers a command | **0.56 s** | 1.46 s, wasmdroid | the same 10 |
 | Tablet, first opening of Chrome: until the page is there | **8.6 s** and **9.25 s** | 41.5 s and 32.0 s, before our changes | 3 each, on two days |
+| Mac, cold start of the virtual machine: until the login screen | **2.38 s** | 17.76 s, with our changes switched off | 4 and 5 |
 
 Conditions of the browser rows: one Mac with Apple silicon (M6), headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, different systems and screen sizes, the screen sampled every 50 ms. The numbers are medians, measured with commit `4b98708` of `web/`. [Every run](web/bench/results/2026-12-23-return-visit.json)
 
 Conditions of the tablet row: one Galaxy Tab S9, Chrome already compiled on it, Android's limit on background processes not in force. [Every run](tablet/README.md)
+
+Conditions of the Mac row: one Mac with an M6 chip, the virtual machine started from off without a saved state, its disk set up before (setup wizard done, PIN set), its files already in the Mac's cache, both versions taking turns. The numbers are medians. A fifth run of ours is left out because the Mac was short of memory; with it, the median is 2.39 s. [Every run](showcase/results/2026-12-23-mac-start.json)
 
 ![Return visit side by side: this project shows its desktop after 0.32 s, wasmdroid its phone after 1.06 s](showcase/browser-race.webp)
 

@@ -1,0 +1,74 @@
+{
+  "what": "Cold start of the virtual machine on a Mac, until the login screen: the same build with our changes on and off, 5 runs each, taking turns",
+  "date": "2026-12-23",
+  "login_screen_s": "from the start of the virtual machine's program to the first picture of the login screen from which the picture stays as it is (from the program's own log of its pictures)",
+  "login_app_first_picture_s": "the first picture the login app drew, before it stays as it is",
+  "computer": {
+    "chip": "Apple M6",
+    "memory_gb": 24,
+    "macos": "27.0"
+  },
+  "virtual_machine": {
+    "image": "official arm64 image",
+    "processors": 6,
+    "memory_gb": 6,
+    "screen": "1280x800",
+    "start": "from off: no saved state, no resume",
+    "disk": "set up before: setup wizard done, PIN set"
+  },
+  "conditions": [
+    "the image's files were in the Mac's file cache; the first start after a restart of the Mac was not measured",
+    "the Mac's screen was on and unlocked",
+    "in every run the PIN then opened the desktop"
+  ],
+  "arms": {
+    "changes_off": "all of our changes for the start switched off",
+    "all_but_the_last_change": "without the last change, which shortens three waits of the first program",
+    "all_changes": "as it is by default"
+  },
+  "statistics": {
+    "changes_off": {
+      "n": 5,
+      "median_s": 17.756,
+      "min_s": 17.686,
+      "max_s": 17.81
+    },
+    "all_but_the_last_change": {
+      "n": 5,
+      "median_s": 2.632,
+      "min_s": 2.585,
+      "max_s": 2.66
+    },
+    "all_changes": {
+      "n": 4,
+      "median_s": 2.381,
+      "min_s": 2.37,
+      "max_s": 2.395
+    }
+  },
+  "statistics_with_the_run_left_out": {
+    "all_changes": {
+      "n": 5,
+      "median_s": 2.39,
+      "min_s": 2.37,
+      "max_s": 2.429
+    }
+  },
+  "runs": [
+    {"run": 1, "arm": "changes_off", "login_screen_s": 17.747, "login_app_first_picture_s": 16.452, "memory_pressure": false, "left_out": false},
+    {"run": 2, "arm": "all_but_the_last_change", "login_screen_s": 2.66, "login_app_first_picture_s": 2.66, "memory_pressure": false, "left_out": false},
+    {"run": 3, "arm": "all_changes", "login_screen_s": 2.429, "login_app_first_picture_s": 2.429, "memory_pressure": true, "left_out": true, "why": "macOS packed or unpacked more than 100 MiB of memory during the run; that rule was set before the measurement"},
+    {"run": 4, "arm": "all_changes", "login_screen_s": 2.373, "login_app_first_picture_s": 2.373, "memory_pressure": false, "left_out": false},
+    {"run": 5, "arm": "all_but_the_last_change", "login_screen_s": 2.629, "login_app_first_picture_s": 2.629, "memory_pressure": false, "left_out": false},
+    {"run": 6, "arm": "changes_off", "login_screen_s": 17.792, "login_app_first_picture_s": 16.46, "memory_pressure": false, "left_out": false},
+    {"run": 7, "arm": "changes_off", "login_screen_s": 17.81, "login_app_first_picture_s": 16.511, "memory_pressure": false, "left_out": false},
+    {"run": 8, "arm": "all_but_the_last_change", "login_screen_s": 2.585, "login_app_first_picture_s": 2.585, "memory_pressure": false, "left_out": false},
+    {"run": 9, "arm": "all_changes", "login_screen_s": 2.37, "login_app_first_picture_s": 2.37, "memory_pressure": false, "left_out": false},
+    {"run": 10, "arm": "all_changes", "login_screen_s": 2.395, "login_app_first_picture_s": 2.395, "memory_pressure": false, "left_out": false},
+    {"run": 11, "arm": "all_but_the_last_change", "login_screen_s": 2.632, "login_app_first_picture_s": 2.632, "memory_pressure": false, "left_out": false},
+    {"run": 12, "arm": "changes_off", "login_screen_s": 17.686, "login_app_first_picture_s": 16.36, "memory_pressure": false, "left_out": false},
+    {"run": 13, "arm": "changes_off", "login_screen_s": 17.756, "login_app_first_picture_s": 16.413, "memory_pressure": false, "left_out": false},
+    {"run": 14, "arm": "all_but_the_last_change", "login_screen_s": 2.654, "login_app_first_picture_s": 2.654, "memory_pressure": false, "left_out": false},
+    {"run": 15, "arm": "all_changes", "login_screen_s": 2.39, "login_app_first_picture_s": 2.39, "memory_pressure": false, "left_out": false}
+  ]
+}

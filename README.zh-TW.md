@@ -67,6 +67,10 @@ web/run.sh --build --download-recovery
 
 這些數字有兩個前提：Android 對背景行程數量的限制當時沒有生效，而且那台平板上的 Chrome 已經編譯好。限制生效時，這個 App 還不能穩定執行。每一次的結果和目前的限制：[tablet/README.zh-TW.md](tablet/README.zh-TW.md)。
 
+### Mac
+
+開發中，目前還沒有東西可以下載。官方 arm64 映像在 M6 晶片 Mac 的虛擬機裡執行。從關機狀態啟動，2.38 秒後就出現登入畫面；關閉我們的修改則要 17.76 秒。
+
 ## 實測結果
 
 | 測量項目 | 本專案 | 比較對象 | 次數 |
@@ -75,10 +79,13 @@ web/run.sh --build --download-recovery
 | 瀏覽器，再次造訪：到第一個畫面 | **0.32 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 輪，輪流執行 |
 | 瀏覽器，再次造訪：到叫回的系統回應一個指令 | **0.56 秒** | 1.46 秒，wasmdroid | 同樣這 10 輪 |
 | 平板，第一次開啟 Chrome：到網頁出現 | **8.6 秒**與 **9.25 秒** | 41.5 秒與 32.0 秒，我們修改之前 | 兩天，各 3 次 |
+| Mac，虛擬機從關機狀態啟動：到登入畫面 | **2.38 秒** | 17.76 秒，關閉我們的修改 | 4 次與 5 次 |
 
 瀏覽器兩列的測量條件：一台 Apple 晶片（M6）的 Mac、無視窗模式的 Chromium 159；兩邊的檔案都從同一台電腦讀取，而且已經在檔案快取裡；系統和螢幕大小不同；每 50 毫秒取樣一次畫面。數字是中位數，以 `web/` 的 commit `4b98708` 測得。[每一次的結果](web/bench/results/2026-12-23-return-visit.json)
 
 平板那一列的測量條件：一台 Galaxy Tab S9，上面的 Chrome 已經編譯好，Android 的背景行程數量限制沒有生效。[每一次的結果](tablet/README.zh-TW.md)
+
+Mac 那一列的測量條件：一台 M6 晶片的 Mac；虛擬機從關機狀態啟動，沒有使用存好的狀態；虛擬機的磁碟事先設定過（跑完設定精靈、設好 PIN）；檔案已經在 Mac 的快取裡；兩種版本輪流執行。數字是中位數。我們的第五次因為 Mac 記憶體不足而不計入；算進去的話，中位數是 2.39 秒。[每一次的結果](showcase/results/2026-12-23-mac-start.json)
 
 ![再次造訪並排比較：本專案 0.32 秒後顯示桌面，wasmdroid 1.06 秒後顯示手機畫面](showcase/browser-race.webp)
 
