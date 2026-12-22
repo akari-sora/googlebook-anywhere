@@ -157,7 +157,7 @@ await refused("a cut disk image in a zip", zip([["image.bin", good.subarray(0, 8
 
 // --- 3. saving
 const page = async (name, edit = (s) => s) => { const f = path.join(T, `${name}.mjs`); writeFileSync(f, edit(stripTypeScriptTypes(readFileSync(path.join(WEB, `page/${name}.ts`), "utf8")))); return import(f); };
-const { TEXT, firstStart, language, remembered, settled } = await page("first-start");
+const { TEXT, firstStart, language, remembered, resting, settled } = await page("first-start");
 await test("the first start has the same texts in all four languages, each with its gap", () => {
 	assert.deepEqual(Object.keys(TEXT).sort(), ["en", "ja", "zh-CN", "zh-TW"]);
 	for (const [l, w] of Object.entries(TEXT)) { assert.deepEqual(Object.keys(w), Object.keys(TEXT.en), l); for (const v of Object.values(w)) assert(v.trim(), l); assert(w.failed.includes("{why}"), l); for (const k of ["before", "without"]) assert(w[k].includes("8 GB"), l); assert(w.before.includes("11 GB") && w.before.includes("0.3") && !w.without.includes("11 GB"), l); }
@@ -196,6 +196,13 @@ await test("the line under the picture shows the buttons that fit", () => {
 await test("the line says why the desktop was not saved", () => {
 	for (const [e, want] of [[Object.assign(new Error("x"), { name: "SaveTooSlowError" }), /took longer than two minutes/], [Object.assign(new Error("x"), { name: "QuotaExceededError" }), /no more room on this disk/], [new Error("the browser has no more room for the saved machine"), /no more room on this disk/], [new Error("$& else"), /could not be saved: \$& else\. The next/]]) { const l = line(remembered(store())); l.say("failed", e); assert.match(l.text.textContent, want); }
 });
+await test("the wish to leave the desktop alone stands behind the line, and only when asked for", () => {
+	const l = line(remembered(store())); for (const k of ["saved", "restored"]) { l.say(k, undefined, true); assert.equal(l.text.textContent, TEXT.en[k] + TEXT.en.leave); l.say(k); assert.equal(l.text.textContent, TEXT.en[k]); }
+});
+await test("a second save that did not work is not tried again, until a new first save or \"try again\"", () => {
+	const s = store(), late = () => remembered(s).late; assert.equal(late(), false); remembered(s).noLater(true); assert.equal(late(), true); assert.equal(remembered(s).stop, null, "the first save still counts"); remembered(s).noLater(false); assert.equal(late(), false);
+	for (const k of ["again", "fresh"]) { remembered(s).noLater(true); remembered(s)[k](); assert.equal(late(), false, k); }
+});
 await test("a deleted desktop stays deleted: the next visits boot, until the visitor asks for it again", async () => {
 	const s = store(); let gone = 0; const l = line(remembered(s), async () => { gone++; }); l.say("saved"); l.one.click(); await new Promise((r) => setTimeout(r)); assert.equal(gone, 1); assert.equal(l.box.dataset.state, "forgotten"); assert.equal(remembered(s).stop, "off");
 	l.more.click(); assert.deepEqual(l.did, ["restart"]); assert.equal(remembered(s).stop, null); l.all.click(); assert.deepEqual(l.did, ["restart", "drop"]);
@@ -214,6 +221,17 @@ await test("the desktop is finished when it was drawn once more and rests, not b
 	assert.deepEqual(await settles([...built, [7000, 4], [9000, 5], [9400, 4], [11800, 6], [13400, 4]]), [13400, 16400], "it moved again after the redraw");
 	assert.deepEqual(await settles([...built, [7000, 4]]), [7000, 19000], "no redraw: 12 s of rest"); assert.deepEqual(await settles([[0, 4]], 75000), [75000, 87000], "a hidden tab says nothing");
 	const [at, clock] = await settles(Array.from({ length: 200 }, (_, i) => [i * 800, i % 7])); assert.equal(at, null, "it never rests"); assert(clock > 90000 && clock < 91000);
+});
+/** What resting() answers, and when, for a machine whose share of busy time changes as `plan` says: [ms, share]..., in made-up time. */
+async function rests(plan, { hidden = () => false, over = () => false, most } = {}) {
+	const real = { performance: globalThis.performance, setTimeout: globalThis.setTimeout, document: globalThis.document }; let clock = 0, busy = 0, all = 0; const share = (ms) => plan.reduce((v, [at, s]) => (at <= ms ? s : v), 0);
+	Object.defineProperty(globalThis, "performance", { value: { now: () => clock }, configurable: true, writable: true }); globalThis.setTimeout = (f, ms) => { for (let i = 0; i < ms; i += 100) { busy += 100 * share(clock); all += 100; clock += 100; } queueMicrotask(f); }; globalThis.document = { get hidden() { return hidden(clock); } };
+	try { return [await resting(async () => [busy, all], () => over(clock), 20000, 0.1, most), clock]; } finally { Object.assign(globalThis, real); }
+}
+await test("the second save waits for a machine that has nothing left to do, and never comes after a touch", async () => {
+	assert.deepEqual(await rests([[0, 0.5], [60000, 0.01]]), [true, 80000]); assert.deepEqual(await rests([[0, 0.5], [30000, 0.01], [45000, 0.3], [50000, 0.02]]), [true, 70000], "work in between starts the rest again");
+	assert.deepEqual(await rests([[0, 0.5], [60000, 0.01]], { over: (ms) => ms >= 71000 }), [false, 75000], "touched"); assert.deepEqual(await rests([[0, 0.5]], { most: 100000 }), [true, 105000], "it never rests");
+	const [ok, at] = await rests([[0, 0.01]], { hidden: (ms) => ms < 50000 }); assert.equal(ok, true); assert(at >= 70000, "rest in a hidden tab was counted"); assert.deepEqual(await rests([[0, 0.5]], { most: 100000, hidden: (ms) => ms >= 90000, over: (ms) => ms >= 200000 }), [false, 200000], "saved in a hidden tab");
 });
 await test("the page knows an image that the browser threw away from one that was deleted here", async () => {
 	const image = await page("image", (s) => s.replace(/^import .*$/m, "const freed = (f) => f();")), s = store(), asked = []; root = new Dir(); Object.defineProperty(globalThis, "localStorage", { value: { ...s, removeItem: (k) => void s.m.delete(k) }, configurable: true }); globalThis.document = { getElementById: () => ({}) };

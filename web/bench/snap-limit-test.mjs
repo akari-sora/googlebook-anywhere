@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
-// snap-limit-test.mjs: a save that takes longer than the kernel waits must leave the save before it as it was.
+// snap-limit-test.mjs: a save that takes longer than the kernel waits must leave the save before it as it was; and the second save
+// (`settled`) only takes the place of a first one.
 //   node web/bench/snap-limit-test.mjs        GBOS_WEB_DIR: another web/ to test (tests/web/mutate.py)
 // Runs snap.ts in Node against stand-ins for the browser's storage and for what the SDK promises: past the limit the guest runs
 // on in the memory that is being saved, snapshot() rejects and the signal aborts (maybe a moment later). In a browser the same is
@@ -35,4 +36,15 @@ await one("in time", 50, 0, "saved, next visit: the new save, whole, 3 files");
 await one("too slow", 500, 0, "not saved, next visit: the old save, whole, 3 files");
 await one("too slow, and the signal is heard after the last read", 250, 120, "not saved, next visit: the old save, whole, 3 files");
 await one("the memory in time, the head too slow", 50, 0, "not saved, next visit: the old save, whole, 3 files", 250);
+/** The second save over what is there: `was` is the record of the save before it (null: deleted), `extra` a file that a closed tab left. */
+async function second(name, was, want) {
+	disk = 5; slow = 0; root = new D(); const d = new D(); if (was !== undefined) { root.kids.set("gbos-snap", d); const f = new F(); f.data = json(was); d.kids.set("meta.json", f); for (const n of ["head-old.bin", "mem-old-0.bin", "mem-cut-0.bin"]) d.kids.set(n, new F()); }
+	let seen = null; const vm = { snapshot: async (o) => { seen = [...d.kids.keys()].filter((n) => n.includes("cut")).length; await o.commit({ memory: new Uint8Array(8192).fill(1) }, new AbortController().signal); } }, r = await save(vm, "k", { settled: true, limit: 5000 }), now = root.kids.get("gbos-snap")?.kids.get("meta.json"), meta = now && JSON.parse(new TextDecoder().decode(now.data));
+	const got = `${r ? "saved" : "not saved"}, ${meta ? (meta.head === "head-old.bin" ? "the save before it" : "the new one") : "none"} is there${meta?.settled ? ", settled" : ""}${seen === null ? "" : `, ${seen} cut files beside it`}`, ok = got === want; if (!ok) bad++; console.log(ok ? "PASS" : "FAIL", name, "|", got, ok ? "" : `| wanted: ${want}`);
+}
+const first = { v: 4, key: "k", head: "head-old.bin", parts: [{ file: "mem-old-0.bin", bytes: 8192, runs: 1 }] };
+await second("the second save takes the place of the first", first, "saved, the new one is there, settled, 0 cut files beside it");
+await second("the first save was deleted meanwhile", undefined, "not saved, none is there");
+await second("another tab was quicker", { ...first, settled: true }, "not saved, the save before it is there, settled");
+await second("another page made its own first save", { ...first, key: "other" }, "not saved, the save before it is there");
 process.exit(bad ? 1 : 0);

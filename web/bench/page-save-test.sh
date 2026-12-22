@@ -13,6 +13,7 @@
 #   broken   two failed restores in a row, "Try again"       slow     a disk that was too slow once, "Try again"
 #   forget   "Delete the saved desktop", then keep it again  drop     "Delete the image and the saved desktop"
 #   lost     the browser threw everything away; the tab closed before and during the first save
+#   later    the second save: the tab closed before it and during it, a touch while the page waits for it, and the save itself
 set -u; cd "$(dirname "$0")/.." || exit 1; C=${CHROME:?}; F=${FILE:-}; O=${OUT:-run/save}; P=${PROFILE:-run/prof-save}; mkdir -p "$O"; T=${1:?a case, see the first lines}
 URL="${BASE:-http://127.0.0.1:8498}/?cpus=8&image=own&snap=auto&add=gbos.setup%3Dskip"
 R="node bench/page-run.mjs --chrome"
@@ -90,4 +91,14 @@ slow) # the first start may take 200 ms to save: not saved, and the next visit d
  perl -e 'alarm 200; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/sl2 --secs 110 --eval "$LOOK" > $O/sl2.out 2>&1; grep ^eval $O/sl2.out; short $O/sl2.out
  perl -e 'alarm 200; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/sl3 --secs 8 --eval "$AGAIN" --after 120 > $O/sl3.out 2>&1; grep ^eval $O/sl3.out; short $O/sl3.out
  perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/sl4 --secs 5 --eval "$LOOK" > $O/sl4.out 2>&1; grep ^eval $O/sl4.out; short $O/sl4.out ;;
+esac
+case $T in
+later) # the first save must do until the second one is whole; the second comes once, and never after a touch
+ S='(async () => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-snap"), n = []; for await (const k of d.keys()) n.push(k); const m = window.android; return [JSON.parse(await (await (await d.getFileHandle("meta.json")).getFile()).text()).settled ? "settled" : "first save", n.length + " files", "restored", m.facts.restored, m.facts.settled, m.facts.later?.totalMs ?? null, m.facts.notLater ?? null, document.querySelector("#first span").textContent, localStorage["gbos-first"]]; })()'
+ V() { local n=$1; shift; perl -e 'alarm 420; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out "$O/$n" "$@" > "$O/$n.out" 2>&1; grep -E "^(eval|click)" "$O/$n.out" | cut -c1-900; short "$O/$n.out"; grep -oE '"(later_saved)":[0-9]+' "$O/$n.out"; }
+ gone; echo "-- first start, closed right after the first save"; V la0 --until first_saved --secs 170 --eval "$S" --after 0
+ echo "-- closed while the second save is written"; V la1 --until first_frame --secs 20 --eval '(async () => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-snap"), names = async () => { const n = []; for await (const k of d.keys()) n.push(k); return n; }, old = new Set(await names()), t0 = performance.now(); while (performance.now() - t0 < 390000) { const n = (await names()).filter((k) => !old.has(k)); if (n.some((k) => k.startsWith("mem-"))) return ["closed with", n.length, "new files after", Math.round(performance.now() / 1000), "s"]; await new Promise((r) => setTimeout(r, 3)); } return "no second save came"; })()' --kill 1
+ echo "-- a touch 5 s into the visit, looked at after 240 s"; V la2 --clicks "5:0.5,0.5" --secs 240 --eval "$S"
+ echo "-- left alone"; V la3 --until later_saved --secs 400 --eval "$S"
+ echo "-- the visit after it, 60 s"; V la4 --secs 60 --eval "$S" ;;
 esac

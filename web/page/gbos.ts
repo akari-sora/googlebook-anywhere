@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
-// gbos.ts: boot the user's own Googlebook OS partitions in this tab. Query: ?w=1920&h=1080&dpi=160&mem=3072&cpus=4&add=kernel+args&session=0&kernel=NAME&profile=1000000&image=own&snap=auto (the first start saves itself, before any input, and later visits go on from it, if the visitor's choice says so; see first-start.ts), dev=1 (window.vm, a root console and android.save for tests), sum=0 (a saved machine is read without comparing its checksums, to measure them), limit=200 (the first start may take so many ms to save: a test of a slow disk)
+// gbos.ts: boot the user's own Googlebook OS partitions in this tab. Query: ?w=1920&h=1080&dpi=160&mem=3072&cpus=4&add=kernel+args&session=0&kernel=NAME&profile=1000000&image=own&snap=auto (the first start saves itself, before any input, and later visits go on from it, if the visitor's choice says so; see first-start.ts), dev=1 (window.vm, a root console and android.save for tests), sum=0 (a saved machine is read without comparing its checksums, to measure them), limit=200 (the first start may take so many ms to save: a test of a slow disk), rest=20000 (so many ms without work before the second save)
 import { createKernelOn } from "/sdk/js/core/instance.ts";
 import { webPlatform } from "/sdk/js/web/platform.ts";
 import { preloadGl } from "/sdk/js/core/gl.ts";
 import { dropImage, ownDisks, ownImage } from "/image.ts";
 import { forget, load, save } from "/snap.ts";
-import { firstStart, remembered, settled } from "/first-start.ts";
+import { firstStart, remembered, resting, settled } from "/first-start.ts";
 import { policyDisk, preparePolicy } from "/prepare.ts";
 const Q = new URLSearchParams(location.search), num = (k, d) => Number(Q.get(k) ?? d);
 const W = num("w", 1920), H = num("h", 1080), DPI = num("dpi", 160), t = () => performance.now();
@@ -67,7 +67,7 @@ function started(spawn) {
 const kernel = early ? compiled() : kernelUrl; if (early) platform.spawnWorker = started(platform.spawnWorker);
 const reading = key && !again ? load(key, mark, Q.get("overlap") !== "0", Q.get("sum") !== "0") : null, preloaded = early && Q.get("session") !== "0" ? preloadGl(gl, undefined, sdkLog) : undefined; void preloaded?.then(() => mark("r_renderer"), () => {});
 const saved = reading ? await reading.catch(async (e) => { lines.push(`[page] saved machine: ${e?.stack ?? e}`); state.saved = `not used: ${e?.message ?? e}`; await badOneGoes(); if ((stop = mind.stop)) { facts.stop = stop; auto = false; } return null; }) : null; // the second in a row: this visit makes no new one either
-const restore = saved?.restore ?? null; facts.restored = !!restore; mark("create");
+const restore = saved?.restore ?? null; facts.restored = !!restore; if (saved) facts.settled = saved.settled; mark("create");
 // A saved machine that does not start, or whose pictures come back other than they were saved: this visit boots the image instead, and
 // the bad one goes at once, as the new one needs its room. After the second in a row no new one is made (first-start.ts, `stop`).
 function badOneGoes() { mind.failed(); return Promise.race([forget(), new Promise((r) => setTimeout(r, 5000))]).catch((e) => void lines.push(`[page] delete: ${e?.stack ?? e}`)); }
@@ -87,7 +87,7 @@ const vm = await createKernelOn(platform, {
 });
 const sh = (c, ms = 60000) => vm.exec("/system/bin/sh", ["-c", c], { timeout: ms, user: "root" }); if (Q.get("dev") === "1") { window.vm = vm; window.android.exec = sh; }
 // ?snap=auto and nothing to go on from: this start is the first. Clicks wait until it is saved, so the save holds nothing of the visitor's.
-const STUCK = num("stuck", 90000); let open = !auto || !!restore; if (stop) say(stop); else if (restore) say("restored"); else if (auto) void first();
+const STUCK = num("stuck", 90000); let open = !auto || !!restore, touched = false, held: (() => void)[] | null = null; if (stop) say(stop); else if (restore) { if (saved.settled) say("restored"); else void later("restored"); } else if (auto) void first();
 async function first() {
 	say("starting");
 	try {
@@ -100,9 +100,26 @@ async function first() {
 		marks.desktop_drawn = await settled(canvas) ?? undefined; // the calendar on it may still be loading: waiting for that took over 45 s more in 2 of 3 starts, and on a later visit it takes 5 to 30 s
 		// A texture in a format that cannot be read back exactly (RGB565 seen) makes a save refuse; such a surface is often gone soon.
 		for (let left = 5; ; left--) try { facts.saved = await save(vm, key, { replace: true, idle: 0, limit: num("limit", 120000) }); break; } catch (e) { if (!left || !/not saved approximately/.test(e?.message)) throw e; facts.saveAgain = 6 - left; await new Promise((r) => setTimeout(r, 3000)); }
-		mark("first_saved"); say("saved");
+		mark("first_saved"); mind.noLater(false); void later("saved");
 	} catch (e) { facts.unsaved = String(e?.message ?? e); mark("first_failed"); lines.push(`[page] first start: ${e?.stack ?? e}`); if (e?.name === "SaveTooSlowError") mind.tooSlow(); say("failed", e); }
 	open = true; const u = new URL(location.href); if (u.searchParams.has("why")) { u.searchParams.delete("why"); history.replaceState(null, "", u); }
+}
+/**
+ * The first save catches Android in the middle of the work of its first start, and every visit from it does that work again: apps
+ * open slowly. So the machine is saved once more when it has nothing left to do, on the first start or on a later visit, whichever
+ * comes to it. Never after a touch: what the visitor did is not kept. The first save stays until this one is whole.
+ */
+async function later(state: "saved" | "restored") {
+	if (mind.late) return say(state); say(state, undefined, true);
+	const ticks = async (): Promise<[number, number]> => { const n = (await sh("head -n 1 /proc/stat", 20000)).stdout.trim().split(/\s+/).slice(1, 9).map(Number), all = n.reduce((a, b) => a + b, 0); return [all - n[3] - n[4], all]; };
+	try {
+		for (let left = 5; await resting(ticks, () => touched || !!state.ended || mind.stop !== null, num("rest", 20000)); left--) {
+			open = false; held = []; // a click in the second that the save takes waits for its end
+			try { facts.later = await save(vm, key, { settled: true, idle: 0, limit: num("limit", 120000) }); mark("later_saved"); break; }
+			catch (e) { if (left && /not saved approximately/.test(e?.message)) continue; mind.noLater(true); throw e; } finally { open = true; const all = held; held = null; for (const f of all) f(); }
+		}
+	} catch (e) { facts.notLater = String(e?.message ?? e); lines.push(`[page] second save: ${e?.stack ?? e}`); }
+	if (mind.stop === null) say(state);
 }
 if (restore) void sh("service call SurfaceFlinger 1004", 10000).then(() => mark("woken"), (e) => lines.push(`[page] wake: ${e}`)); // a still screen draws nothing by itself
 void vm.exited.then((r) => { state.ended = JSON.stringify(r); show(); });
@@ -130,6 +147,7 @@ if (Q.get("dev") === "1") window.android.respond = async (x, y, share = 0.2, mos
 	return out;
 };
 const BTN_LEFT = 0x110, pos = (e) => { const r = canvas.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H), w = W * k, h = H * k; return [(e.clientX - r.left - (r.width - w) / 2) / w, (e.clientY - r.top - (r.height - h) / 2) / h].map((v) => Math.min(1, Math.max(0, v))); };
-canvas.addEventListener("pointerdown", (e) => { if (!open) return; canvas.setPointerCapture(e.pointerId); vm.evdev?.moveTo(...pos(e)); vm.evdev?.tabletButton(BTN_LEFT, true); });
-canvas.addEventListener("pointermove", (e) => { if (open && e.buttons) vm.evdev?.moveTo(...pos(e)); });
-for (const k of ["pointerup", "pointercancel"]) canvas.addEventListener(k, () => open && vm.evdev?.tabletButton(BTN_LEFT, false));
+const input = (f: () => void) => { if (open) f(); else held?.push(f); }; // before the first save nothing gets through
+canvas.addEventListener("pointerdown", (e) => { if (!open && !held) return; touched = true; canvas.setPointerCapture(e.pointerId); const p = pos(e); input(() => { vm.evdev?.moveTo(...p); vm.evdev?.tabletButton(BTN_LEFT, true); }); });
+canvas.addEventListener("pointermove", (e) => { if (e.buttons) { const p = pos(e); input(() => vm.evdev?.moveTo(...p)); } });
+for (const k of ["pointerup", "pointercancel"]) canvas.addEventListener(k, () => input(() => vm.evdev?.tabletButton(BTN_LEFT, false)));

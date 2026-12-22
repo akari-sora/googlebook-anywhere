@@ -40,12 +40,14 @@ export async function quiet(vm, idle = 500, most = 60000) {
 	}
 }
 
-/** Saves the running machine under `key` (what it was booted from). The guest waits only while its memory is written, then runs on. `replace`: a save made from anything else goes first (it can never start again, and takes gigabytes). `limit`: the guest waits at most so many ms, then runs on and nothing is saved. */
+/** Saves the running machine under `key` (what it was booted from). The guest waits only while its memory is written, then runs on. `replace`: a save made from anything else goes first (it can never start again, and takes gigabytes). `limit`: the guest waits at most so many ms, then runs on and nothing is saved. `settled`: the second save (gbos.ts, later()): it only takes the place of a first one, and returns null when that one is gone or another tab was quicker. */
 export async function save(vm, key, o = {}) { const quietMs = Math.round(await quiet(vm, o.idle, o.most)); return locked("exclusive", () => write1(vm, key, quietMs, o)); }
-async function write1(vm, key, quietMs, { dropCaches = true, stop = false, replace = false, limit = 120000 } = {}) {
-	const facts = { quietMs }; let failed = null, storing = null;
-	if (replace && (await record().catch(() => null))?.key !== key) await gone();
-	const d = await dir(true), id = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, "0")).join(""), head = `head-${id}.bin`; // the save before this one stays whole until this one is
+async function write1(vm, key, quietMs, { dropCaches = true, stop = false, replace = false, settled = false, limit = 120000 } = {}) {
+	const facts = { quietMs }, was = await record().catch(() => null); let failed = null, storing = null;
+	if (settled && (was?.key !== key || was.settled)) return null;
+	if (replace && was?.key !== key) await gone();
+	const d = await dir(true); await tidy(d).catch(() => {}); // a tab closed in the middle of a save leaves gigabytes
+	const id = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, "0")).join(""), head = `head-${id}.bin`; // the save before this one stays whole until this one is
 	const t0 = now();
 	await vm.snapshot({
 		inPlace: true, dropCaches, commitTimeoutMs: limit,
@@ -62,7 +64,7 @@ async function write1(vm, key, quietMs, { dropCaches = true, stop = false, repla
 				const parts = all.map((r) => r.value);
 				facts.memMs = Math.round(now() - t); facts.bytes = parts.reduce((a, p) => a + p.bytes, 0); facts.runs = parts.reduce((a, p) => a + p.runs, 0); facts.freeBytes = s.freeBytes ?? 0; facts.gpuBytes = s.gpu?.byteLength ?? 0;
 				const h = encodeHead(s, 1), front = h.length - (s.gpu?.byteLength ?? 0); await write(d, head, h); // the front, then the renderer's bytes, which have hashes of their own
-				const done = { v: 4, key, made: Date.now(), head, front: { bytes: front, sha256: await sha256(h.subarray(0, front)) }, parts: parts.map((p, i) => ({ file: `mem-${id}-${i}.bin`, bytes: p.bytes, runs: p.runs, sum: p.sum })) };
+				const done = { v: 4, key, made: Date.now(), settled, head, front: { bytes: front, sha256: await sha256(h.subarray(0, front)) }, parts: parts.map((p, i) => ({ file: `mem-${id}-${i}.bin`, bytes: p.bytes, runs: p.runs, sum: p.sum })) };
 				signal.throwIfAborted(); await write(d, META, JSON.stringify(done)); // the switch to the new save: META is replaced whole or not at all
 				facts.commitMs = Math.round(now() - t);
 			} catch (e) { failed = e; throw e; } finally { for (const w of ws) w.terminate(); }
@@ -78,7 +80,7 @@ async function write1(vm, key, quietMs, { dropCaches = true, stop = false, repla
 
 /**
  * The saved machine for `key` as createKernel's `restore`, or null (none, or saved from other files or settings). Its memory
- * is still being read then: `restore.ready` tells the kernel when it is complete, `filled` tells the caller. A file that does not
+ * is still being read then: `restore.ready` tells the kernel when it is complete, `filled` tells the caller; `settled`: it is the second save. A file that does not
  * hold what was saved: it throws, or the kernel does not start and `filled` rejects.
  */
 export function load(key, mark = () => {}, overlap = true, check = true) {
@@ -94,6 +96,6 @@ async function read1(key, mark, overlap, check) {
 	const adopt = new WebAssembly.Memory(wide ? { initial: BigInt(n), maximum: BigInt(n), address: "i64", shared: true } : { initial: n, maximum: n, shared: true }), memory = new Uint8Array(adopt.buffer), ready = new Int32Array(new SharedArrayBuffer(4)); mark("r_head");
 	const tell = (v) => { Atomics.store(ready, 0, v); Atomics.notify(ready, 0); };
 	const filled = Promise.all(ws.map((w, i) => ask(w, { t: "load", dir: DIR, ...meta.parts[i], ...(check ? {} : { sum: undefined }), memory }))).finally(() => { for (const w of ws) w.terminate(); }).then(() => { mark("r_memory"); tell(1); }, (e) => { tell(2); throw e; });
-	if (!overlap) { await filled; return { restore: { ...head.snapshot, memory, adopt }, filled }; }
-	filled.catch(() => {}); return { restore: { ...head.snapshot, memory, adopt, ready }, filled };
+	const settled = meta.settled === true; if (!overlap) { await filled; return { restore: { ...head.snapshot, memory, adopt }, filled, settled }; }
+	filled.catch(() => {}); return { restore: { ...head.snapshot, memory, adopt, ready }, filled, settled };
 }
