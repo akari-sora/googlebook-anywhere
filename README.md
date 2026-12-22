@@ -111,7 +111,7 @@ Real time, two separate runs on the same computer, for each project the one near
 
 **Where does the operating system come from?** From Google's own download server, to your computer. This repo has scripts, patches and documents, and no Google files.
 
-**Does the browser version have internet, sound or a keyboard?** Not yet. The mouse works.
+**Does the browser version have internet, sound or a keyboard?** Not yet. The mouse works. The tablet version has no sound yet either.
 
 **When can I get the tablet app?** There is no date.
 
