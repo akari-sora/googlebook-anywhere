@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { stripTypeScriptTypes } from "node:module";
 import net from "node:net";
@@ -25,7 +25,7 @@ const sha = (b) => createHash("sha256").update(b).digest();
 
 // --- 1. the server
 for (const d of ["sdk/js", "virgl"]) mkdirSync(path.join(T, d), { recursive: true });
-writeFileSync(path.join(T, "sdk/js/a.ts"), "export const a: number = 1;"); writeFileSync(path.join(T, "secret.txt"), "SECRET"); writeFileSync(path.join(T, "sdk/secret.txt"), "SECRET");
+writeFileSync(path.join(T, "sdk/js/a.ts"), "export const a: number = 1;"); symlinkSync("../vendor/build/none.mjs", path.join(T, "sdk/js/none.mjs")); // the SDK has such links, to files of its own build writeFileSync(path.join(T, "secret.txt"), "SECRET"); writeFileSync(path.join(T, "sdk/secret.txt"), "SECRET");
 writeFileSync(path.join(T, "disk"), "0123456789"); writeFileSync(path.join(T, "kernel.wasm"), "kernel"); writeFileSync(path.join(T, "virgl/virgl.mjs"), "gl");
 const port = await new Promise((r) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); });
 const server = spawn(process.execPath, [path.join(WEB, "page/serve.mjs"), "--port", String(port), "--sdk", path.join(T, "sdk"), "--virgl", path.join(T, "virgl"), "--kernel", path.join(T, "kernel.wasm"), "--disks", path.join(T, "disk")], { stdio: ["ignore", "pipe", "ignore"] });

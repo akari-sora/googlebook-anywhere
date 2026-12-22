@@ -58,6 +58,7 @@ MUTATIONS = [
     ("unknown-file-system-is-kept", "page/import-worker.ts", " || s.getUint32(80, true) & ~3) return out;", ") return out;", PAGE),
     ("only-models-are-dropped", "page/import-worker.ts", 'if (e.name === "preloads") walk(e.nid);', "walk(e.nid);", PAGE),
     ("page-code-hash", "page/serve.mjs", '.update("\\0").update(readFileSync(path.join(root, n)))', "", PAGE),
+    ("links-to-nothing", "page/serve.mjs", " && existsSync(path.join(root, n))", "", PAGE),
     ("every-text-in-every-language", "page/first-start.ts", 'retry: "もう一度試す"', 'retri: "もう一度試す"', PAGE),
     ("two-failures-stop-it", "page/first-start.ts", 'm.fails >= 2 ? "broken" : ', "", PAGE),
     ("one-failure-per-visit", "page/first-start.ts", "if (!counted) {", "if (true) {", PAGE),

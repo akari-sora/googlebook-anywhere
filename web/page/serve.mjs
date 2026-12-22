@@ -6,7 +6,7 @@
 // The disks are the user's own files on this computer. Nothing is served to any other machine.
 import { createServer } from "node:http";
 import { createHash } from "node:crypto";
-import { createReadStream, readFileSync, readdirSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
@@ -14,8 +14,9 @@ const here = import.meta.dirname, sdk = path.resolve(A.get("sdk")), virgl = path
 const HEAD = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin", "Cache-Control": "no-store" };
 const TYPE = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript", ".js": "text/javascript", ".ts": "text/javascript", ".wasm": "application/wasm" };
 const cache = new Map();
-// The page's own code, as one hash: a saved machine is taken up again only by the code that saved it.
-const build = createHash("sha256"); for (const [root, names] of [[here, readdirSync(here)], [path.join(sdk, "js"), readdirSync(path.join(sdk, "js"), { recursive: true })]]) for (const n of names.filter((n) => /\.(ts|mjs|js|html)$/.test(n)).sort()) build.update(n).update("\0").update(readFileSync(path.join(root, n)));
+// The page's own code, as one hash: a saved machine is taken up again only by the code that saved it. (The SDK has links to files of its
+// own build, which are not here: they cannot be served either.)
+const build = createHash("sha256"); for (const [root, names] of [[here, readdirSync(here)], [path.join(sdk, "js"), readdirSync(path.join(sdk, "js"), { recursive: true })]]) for (const n of names.filter((n) => /\.(ts|mjs|js|html)$/.test(n) && existsSync(path.join(root, n))).sort()) build.update(n).update("\0").update(readFileSync(path.join(root, n)));
 const BUILD = build.digest("hex");
 function inside(root, rel) { const p = path.resolve(root, "." + path.posix.normalize("/" + rel)); return p.startsWith(root + path.sep) ? p : null; }
 createServer((q, r) => {
