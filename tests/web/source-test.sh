@@ -56,6 +56,7 @@ src() { GBOS_WEB_WORK=$1 bash "$2/source.sh" "${@:3}" > "$T/log" 2>&1; }
 list "$T/code/a"
 mkdir -p "$T/w1"; src "$T/w1" "$T/code/a" pack "$T/one.tar" "$T/recipe.tar" c0ffee
 check "it packs every input" '[ -f "$T/one.tar" ] && [ "$(tar tf "$T/one.tar" | wc -l)" -ge 13 ]'
+sleep 1.1 # another second: a time that got into the archive shows
 mkdir -p "$T/w2"; src "$T/w2" "$T/code/a" pack "$T/two.tar" "$T/recipe.tar" c0ffee
 check "packing again elsewhere gives the same bytes" 'cmp "$T/one.tar" "$T/two.tar"'
 check "a dead address is passed over for the next one" 'tar xOf "$T/one.tar" googlebook-web-source/box.apk | cmp - "$T/net/box.apk"'
