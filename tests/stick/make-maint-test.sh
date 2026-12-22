@@ -16,7 +16,7 @@ expect() {  # expect <name> <exit code> <output regex> -- command...
     local name=$1 code=$2 re=$3
     shift 4
     out=$("$@" 2>&1); rc=$? || true
-    if [ "$rc" = "$code" ] && printf '%s\n' "$out" | grep -Eq -- "$re"; then
+    if [ "$rc" = "$code" ] && grep -Eq -- "$re" <<< "$out"; then
         ok "$name"
     else
         bad "$name (rc=$rc): $(printf '%s\n' "$out" | tail -n 3)"
@@ -121,16 +121,16 @@ else
     printf '%s\n' "$out" | diff -u - <(printf '%s\n' "$want") || true
 fi
 # The copy stops at the last Googlebook sector, not at the image's backup GPT.
-if printf '%s\n' "$out" | grep -qx "googlebook_copy_sectors 4096" \
-        && printf '%s\n' "$out" | grep -qx "image_sectors 8192"; then
+if grep -qx "googlebook_copy_sectors 4096" <<< "$out" \
+        && grep -qx "image_sectors 8192" <<< "$out"; then
     ok "layout copies only up to the last partition, not the image's backup GPT"
 else
     bad "layout copy length followed the file size"
 fi
 
 # 512 MiB XBOOTLDR and 7936 MiB kano-maint: tests/harness/test_real_layout.py
-if printf '%s\n' "$out" | grep -qx "xbootldr_sectors 1048576" \
-        && printf '%s\n' "$out" | grep -qx "kano_maint_sectors 16252928"; then
+if grep -qx "xbootldr_sectors 1048576" <<< "$out" \
+        && grep -qx "kano_maint_sectors 16252928" <<< "$out"; then
     ok "XBOOTLDR is 512 MiB and kano-maint is 7936 MiB"
 else
     bad "maintenance partition sizes drifted"
@@ -1456,17 +1456,17 @@ minimum_stick_sectors 17305633
 xbootldr files 6"
 head8=$(printf '%s\n' "$out" | awk 'NR <= 8 { print }')
 if [ "$rc" = 0 ] && [ "$head8" = "$want" ] && [ ! -s "$T/stick.err" ] \
-        && printf '%s\n' "$out" | grep -q "does not open a block device" \
-        && printf '%s\n' "$out" | grep -q "write-usb.sh" \
-        && printf '%s\n' "$out" | grep -q "disk serial" \
-        && printf '%s\n' "$out" | grep -q "reads the image back" \
-        && printf '%s\n' "$out" | grep -q -- "--keep-data" \
-        && printf '%s\n' "$out" | grep -q "gbos-update.py" \
-        && printf '%s\n' "$out" | grep -q "kano-maint ext4" \
-        && printf '%s\n' "$out" | grep -q "owners uid 0" \
-        && printf '%s\n' "$out" | grep -q "Install Googlebook to the internal disk" \
-        && printf '%s\n' "$out" | grep -Eq '^sha256 [0-9a-f]{64}$' \
-        && ! printf '%s\n' "$out" | grep -q "setup-stick.sh"; then
+        && grep -q "does not open a block device" <<< "$out" \
+        && grep -q "write-usb.sh" <<< "$out" \
+        && grep -q "disk serial" <<< "$out" \
+        && grep -q "reads the image back" <<< "$out" \
+        && grep -q -- "--keep-data" <<< "$out" \
+        && grep -q "gbos-update.py" <<< "$out" \
+        && grep -q "kano-maint ext4" <<< "$out" \
+        && grep -q "owners uid 0" <<< "$out" \
+        && grep -q "Install Googlebook to the internal disk" <<< "$out" \
+        && grep -Eq '^sha256 [0-9a-f]{64}$' <<< "$out" \
+        && ! grep -q "setup-stick.sh" <<< "$out"; then
     ok "installer stick reports the layout and the user steps"
 else
     bad "installer stick report (rc=$rc): $(printf '%s\n' "$out" | tail -n 8) $(tail -n 8 "$T/stick.err")"
@@ -1792,7 +1792,7 @@ PY
 else
     bad "stick image bytes do not match: $(printf '%s\n' "$py" | tail -n 4)"
 fi
-if printf '%s\n' "$py" | grep -qx "helper mode ok"; then
+if grep -qx "helper mode ok" <<< "$py"; then
     ok "a mode-4110 helper is copied and the saved mode is restored"
 else
     bad "mode-4110 helper: $(printf '%s\n' "$py" | tail -n 6)"
@@ -1832,9 +1832,9 @@ then
     # read -p prints its prompt only on a terminal. A wrong word still has to
     # hit the untested check, which exits before the serial check.
     if [ "$gate_rc" = 1 ] \
-            && printf '%s\n' "$gate_out" | grep -F -q "not acknowledged, nothing written" \
-            && printf '%s\n' "$gate_out" | grep -F -q "WARNING:" \
-            && ! printf '%s\n' "$gate_out" | grep -F -q "serial not confirmed"; then
+            && grep -F -q "not acknowledged, nothing written" <<< "$gate_out" \
+            && grep -F -q "WARNING:" <<< "$gate_out" \
+            && ! grep -F -q "serial not confirmed" <<< "$gate_out"; then
         ok "write-usb.sh still requires untested when the assembled marker exists"
     else
         bad "untested confirmation (rc=$gate_rc): $(printf '%s\n' "$gate_out" | tail -n 6)"
@@ -1842,9 +1842,9 @@ then
     gate_out=$(IMG="$T/no-such-marker.img" CHECK_ONLY=0 KEEP=0 I_NODE="disk" I_SERIAL="ABC123" \
         bash "$T/untested-gate.sh" <<< "nope" 2>&1); gate_rc=$? || true
     if [ "$gate_rc" = 1 ] \
-            && printf '%s\n' "$gate_out" | grep -F -q "serial not confirmed, nothing written" \
-            && ! printf '%s\n' "$gate_out" | grep -F -q "not acknowledged, nothing written" \
-            && ! printf '%s\n' "$gate_out" | grep -F -q "WARNING:"; then
+            && grep -F -q "serial not confirmed, nothing written" <<< "$gate_out" \
+            && ! grep -F -q "not acknowledged, nothing written" <<< "$gate_out" \
+            && ! grep -F -q "WARNING:" <<< "$gate_out"; then
         ok "write-usb.sh skips the untested confirmation when the marker is absent"
     else
         bad "marker-absent confirmation (rc=$gate_rc): $(printf '%s\n' "$gate_out" | tail -n 6)"
@@ -1888,7 +1888,7 @@ if [ "$before" = "$after" ]; then ok "a second run leaves the image in place"; e
 out=$(bash "$STICK" --image "$T/full.img" --out "$T/stick-big.img" --xbootldr "$T/xb" --root "$T/root" --pristine "$T/pristine" --disk-sectors 17305634 2>"$T/stick-big.err"); rc=$? || true
 big=$(python3 -c 'import os,sys; print(os.path.getsize(sys.argv[1]))' "$T/stick-big.img" 2>/dev/null || echo missing)
 big_sha=$(printf '%s\n' "$out" | awk '/^sha256 [0-9a-f]{64}$/ { print $2; exit }')
-if [ "$rc" = 0 ] && [ "$big" = "$((17305634 * 512))" ] && printf '%s\n' "$out" | grep -qx "disk_sectors 17305634" \
+if [ "$rc" = 0 ] && [ "$big" = "$((17305634 * 512))" ] && grep -qx "disk_sectors 17305634" <<< "$out" \
         && [ -n "$big_sha" ] && [ "$(cat "$T/stick-big.img.sha256")" = "$big_sha  stick-big.img" ]; then
     ok "a larger disk keeps the partitions and moves the backup GPT"
 else
@@ -1920,7 +1920,7 @@ while IFS= read -r line; do
 done << EOF
 $payload_out
 EOF
-if ! printf '%s\n' "$payload_out" | grep -q '^PASS '; then
+if ! grep -q '^PASS ' <<< "$payload_out"; then
     bad "payload test reported no PASS line"
 fi
 if [ "$payload_rc" != 0 ] && [ "$payload_fail" = 0 ]; then
@@ -1940,7 +1940,7 @@ while IFS= read -r line; do
 done << EOF
 $menu_out
 EOF
-if ! printf '%s\n' "$menu_out" | grep -q '^PASS '; then
+if ! grep -q '^PASS ' <<< "$menu_out"; then
     bad "produced menu replay reported no PASS line"
 fi
 if [ "$menu_rc" != 0 ] && [ "$menu_fail" = 0 ]; then
@@ -1967,7 +1967,7 @@ if [ -s "$T/curl.log" ]; then bad "a command invoked curl"; else ok "no command 
 
 pin_rc=0
 pin_out=$(python3 -I "$ROOT/tests/stick/pin-db-test.py" 2>&1) || pin_rc=$?
-if [ "$pin_rc" = 0 ] && printf '%s\n' "$pin_out" | grep -qx 'pin-db: clean'; then
+if [ "$pin_rc" = 0 ] && grep -qx 'pin-db: clean' <<< "$pin_out"; then
     ok "pin tool checks a pre-pinned database digest before parsing"
 else
     bad "pin tool digest check failed"
@@ -1976,7 +1976,7 @@ fi
 
 docs_rc=0
 docs_out=$(python3 -I "$ROOT/tests/stick/docs-story-test.py" 2>&1) || docs_rc=$?
-if [ "$docs_rc" = 0 ] && printf '%s\n' "$docs_out" | grep -qx 'docs-story: clean'; then
+if [ "$docs_rc" = 0 ] && grep -qx 'docs-story: clean' <<< "$docs_out"; then
     ok "docs name one user sequence and the pinned kernel"
 else
     bad "docs story check failed"
@@ -1985,7 +1985,7 @@ fi
 
 gate_rc=0
 gate_out=$(python3 -I "$ROOT/tests/stick/nvme-confirm-gate.py" 2>&1) || gate_rc=$?
-if [ "$gate_rc" = 0 ] && printf '%s\n' "$gate_out" | grep -qx 'nvme-confirm-gate: clean'; then
+if [ "$gate_rc" = 0 ] && grep -qx 'nvme-confirm-gate: clean' <<< "$gate_out"; then
     ok "nvme confirm gate: no write, mount, or discard before the serial matches"
 else
     bad "nvme confirm gate failed"
@@ -1994,7 +1994,7 @@ fi
 
 asis_rc=0
 asis_out=$(python3 -I "$ROOT/tests/stick/asis-gate.py" 2>&1) || asis_rc=$?
-if [ "$asis_rc" = 0 ] && printf '%s\n' "$asis_out" | grep -qx 'asis-gate: clean'; then
+if [ "$asis_rc" = 0 ] && grep -qx 'asis-gate: clean' <<< "$asis_out"; then
     ok "asis gate: boot copy is hashed itself and the as-is path does not rewrite the menu"
 else
     bad "asis gate failed"
@@ -2003,7 +2003,7 @@ fi
 
 minors_rc=0
 minors_out=$(python3 -I "$ROOT/tests/stick/minors-gate.py" 2>&1) || minors_rc=$?
-if [ "$minors_rc" = 0 ] && printf '%s\n' "$minors_out" | grep -qx 'minors-gate: clean'; then
+if [ "$minors_rc" = 0 ] && grep -qx 'minors-gate: clean' <<< "$minors_out"; then
     ok "minors gate: initramfs record, marker warning, mtools guard, pin line checks"
 else
     bad "minors gate failed"
