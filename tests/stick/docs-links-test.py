@@ -8,7 +8,8 @@
    the same sequence of heading levels, the same number of fenced code blocks, and in each code block the same
    command lines. Comments (from " #" or a leading "#") and <placeholders> may be translated; nothing else may differ.
    Both files of a docs pair carry the language switch line on line 3.
-3. The front page and the browser module's page exist in all four languages of LANGUAGES. A missing one is an error.
+3. The front page and the pages of the browser and tablet modules exist in all four languages of LANGUAGES. A missing
+   one is an error.
    Each keeps the structure of the English one as in 2, and also the same pictures in the same order, the same tables
    (rows and columns) and the same links (each language may link to its own version of a page), and it carries the
    switch line that links the other three.
@@ -30,7 +31,7 @@ HEADING = re.compile(r'^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$')
 CODE_SPAN = re.compile(r'(`+)(?:(?!\1).)+?\1')
 PLACEHOLDER = re.compile(r'<[^<>\n]*>')
 LANGUAGES = (("", "English"), (".zh-TW", "繁體中文"), (".zh-CN", "简体中文"), (".ja", "日本語"))
-PAGES = ("README", "web/README")
+PAGES = ("README", "web/README", "tablet/README")
 
 
 def tracked_markdown():

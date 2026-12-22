@@ -49,7 +49,7 @@ When nothing on the desktop moves any more, press **Save this desktop** under th
 ![The page after a save: the desktop, below it the button "Save this desktop" and the size of what was saved](../showcase/browser-save.webp)
 
 - Give the desktop time to settle first; we waited about three minutes. If something is still moving, the page says so: wait, then press again.
-- The browser keeps one saved desktop, 2.5 to 2.8 GB in our runs; a new save replaces it. What you do after a save is kept only when you save again.
+- The browser keeps one saved desktop, 2.5 to 2.9 GB in our runs; a new save replaces it. What you do after a save is kept only when you save again.
 - Without a save, every visit starts from the beginning.
 - To start afresh, open the address without `&snap=1`. That visit has no save button, and the saved desktop stays as it was.
 
@@ -82,7 +82,8 @@ Tested by us with recovery build 16560795 in Chrome 159 on Macs with an Apple M6
 
 | What was measured | This project | wasmdroid | Runs |
 |---|---|---|---|
-| Return visit: until the first picture | **0.32 s** | 1.06 s | 10 rounds |
+| First use: import, start and save | clearly slower | faster | none yet |
+| Return visit: until the first picture | **0.32 s** | 1.06 s | 10 each |
 | Return visit: until the restored system answers a command | **0.56 s** | 1.46 s | the same 10 |
 
 ![Return visit side by side: this project shows its desktop after 0.32 s, wasmdroid its phone after 1.06 s](../showcase/browser-race.webp)
@@ -91,7 +92,7 @@ Real time, two separate runs on the same computer, for each project the one near
 
 - **The systems differ.** Ours is the official desktop image at 1920x1080 with 8 virtual processors; [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) runs LineageOS on a phone screen with 4.
 - **The first picture is the whole desktop**, with the taskbar and the icons. It appears 3.4 times as fast as wasmdroid's (medians: 315.5 and 1065 ms).
-- **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours reads Google's file once: about 12 seconds, plus the download. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
+- **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
 - **Conditions:** medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was saved with the button, as described above. Version: commit `4b98708`.
 - Every run, the noise check (this project against itself) and the checksums of the files used are in [`bench/results/`](bench/results/2026-12-23-return-visit.json).
 - The rules, written before the counted runs, and the one change made to them later are at the top of [`bench/ab.mjs`](bench/ab.mjs).

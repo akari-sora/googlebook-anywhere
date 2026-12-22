@@ -6,7 +6,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 ![Googlebook OS in a browser tab, in real time: a saved desktop is on screen about 0.3 seconds after the page opens, then Settings and Files are opened](showcase/browser-return.webp)
 
-Real time, in a browser tab: a saved machine comes back, then Settings and Files open. [Full video, 1080p](showcase/browser-return.mp4) · No pictures? See the [project page](https://gitlab.com/aa22396584/googlebook-anywhere).
+Real time, in a browser tab: a saved machine comes back, then Settings and Files open. The first use takes clearly longer. [Full video, 1080p](showcase/browser-return.mp4) · No pictures? See the [project page](https://gitlab.com/aa22396584/googlebook-anywhere).
 
 > This is not an official Google project. The repo contains no Google files: you download the official image from Google yourself, or a script does it on your computer, and everything is built and kept on your side.
 
@@ -19,7 +19,7 @@ Real time, in a browser tab: a saved machine comes back, then Settings and Files
 
 - **PC**: boots an x86-64 computer into Googlebook OS, from a USB stick or from the internal disk. Tested by us on one Acer Chromebook Spin 714 (KANO), an engineering sample. [Quick start](#pc) · [Manual](docs/PC.en.md)
 - **Browser**: boots the arm64 edition inside one browser tab, from the image file you choose. Tested by us with Chrome 159 on Macs with Apple silicon. [Quick start](#browser) · [More](web/README.md)
-- **Tablet**: runs the arm64 edition as an app beside the tablet's own Android, without root and without unlocking the bootloader. No download yet. Tested by us on one Galaxy Tab S9. [What works so far](#tablet)
+- **Tablet**: runs the arm64 edition as an app beside the tablet's own Android, without root and without unlocking the bootloader. No download yet. Tested by us on one Galaxy Tab S9. [What works so far](tablet/README.md)
 
 ## Quick start
 
@@ -45,7 +45,7 @@ The last line erases the stick. A Spin 714 first needs [UEFI firmware](docs/FIRM
 
 ### Browser
 
-You need macOS or Linux, Chrome, git, curl, Node.js 24 or later, and Docker, which builds our three parts from source because no release holds them yet. The first build took us 26 to 40 minutes. Plan for about 15 GB of disk for the build and 9 GB for the downloads; Google's file alone is 7.7 GB.
+You need macOS or Linux, Chrome, git, curl, Node.js 24 or later, and Docker, which builds our three parts from source because no release holds them yet. The first build took us 26 to 40 minutes. Plan for about 15 GB of disk for the build and 9 GB for the downloads, 7.7 GB of it Google's file, and keep another 8 GB free for the browser.
 
 Tested so far: the build on a Linux computer (arm64), and the page in Chrome 159 on Macs with Apple silicon. Not tested: the build on macOS or x86-64, and the page on Linux, on Windows or in other browsers.
 
@@ -59,23 +59,26 @@ Open the address it prints in Chrome on the same computer, and choose the recove
 
 ### Tablet
 
-There is nothing to download yet. An app starts the programs of the official arm64 image as ordinary processes and draws their screen in its own window; the tablet's own Android keeps running underneath.
+In development, and there is nothing to download yet. An app starts the programs of the official arm64 image as ordinary processes and draws their screen in its own window; the tablet's own Android keeps running underneath. There is no sound yet.
 
 ![Opening a page in Chrome on the tablet, before and after our changes, side by side at 4 times the speed: 41.5 s and 8.6 s](showcase/tablet-chrome.webp)
 
-In development, no download yet. The first opening of Chrome after a start became **3.5 to 4.8 times faster**: from 41.5 s to 8.6 s on 20 December 2026, and from 32.0 s to 9.25 s on 22 December with other builds. Medians of 3 runs each, on one Galaxy Tab S9; on 22 December the single runs after our changes took from 5.8 s to 13.5 s. The clip shows 20 December. [Full video](showcase/tablet-chrome.mp4)
+The first opening of Chrome after a start became **3.5 to 4.8 times faster**: from 41.5 s to 8.6 s on 20 December 2026, and from 32.0 s to 9.25 s on 22 December with other builds. Medians of 3 runs each, on one Galaxy Tab S9; on 22 December the single runs after our changes took from 5.8 s to 13.5 s. The clip shows 20 December. [Full video](showcase/tablet-chrome.mp4)
 
-Two conditions belong to these numbers. Android's limit on background processes was not being enforced on 20 December and was switched off on 22 December; with the limit on, the app does not run reliably yet, and the times have not been measured. And Chrome was already compiled on that tablet; on a new installation, that is so from about one minute after the setup.
+Two conditions belong to these numbers: Android's limit on background processes was not in force, and Chrome was already compiled on that tablet. With the limit on, the app does not run reliably yet. Every run and the known limits: [tablet/README.md](tablet/README.md).
 
 ## Measured results
 
 | What was measured | This project | Compared with | Runs |
 |---|---|---|---|
-| Browser, return visit: until the first picture | **0.32 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 rounds |
+| Browser, first use: import, start and save | clearly slower | faster, wasmdroid | none yet |
+| Browser, return visit: until the first picture | **0.32 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 each |
 | Browser, return visit: until the restored system answers a command | **0.56 s** | 1.46 s, wasmdroid | the same 10 |
 | Tablet, first opening of Chrome: until the page is there | **8.6 s** and **9.25 s** | 41.5 s and 32.0 s, before our changes | 3 each, on two days |
 
 Conditions of the browser rows: one Mac with Apple silicon (M6), headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, different systems and screen sizes, the screen sampled every 50 ms. The numbers are medians, measured with commit `4b98708` of `web/`. [Every run](web/bench/results/2026-12-23-return-visit.json)
+
+Conditions of the tablet row: one Galaxy Tab S9, Chrome already compiled on it, Android's limit on background processes not in force. [Every run](tablet/README.md)
 
 ![Return visit side by side: this project shows its desktop after 0.32 s, wasmdroid its phone after 1.06 s](showcase/browser-race.webp)
 
@@ -83,7 +86,7 @@ Real time, two separate runs on the same computer, for each project the one near
 
 - **The two browser projects run different systems.** Ours is the official desktop image at 1920x1080 with 8 virtual processors. wasmdroid runs LineageOS on a phone screen with 4. The numbers compare how fast a saved machine comes back, nothing else.
 - **The first picture is the whole desktop**, with the taskbar and the icons. It appears 3.4 times as fast as wasmdroid's (medians: 315.5 and 1065 ms).
-- **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours reads Google's file once: about 12 seconds, plus the download. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
+- **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
 - What works on PC hardware, and how each point was checked, is in the [status table of the PC manual](docs/PC.en.md#status-kano-hardware).
 
 ## How it works
@@ -120,7 +123,7 @@ Real time, two separate runs on the same computer, for each project the one near
 |---|---|
 | PC | `install/`, `base/`, `builder/`, `profiles/`, `tools/`, `tests/` ([what each one holds](docs/PC.en.md#repo-layout)) |
 | Browser | [`web/`](web/README.md), `tests/web/` |
-| Tablet | not in this repo yet |
+| Tablet | [`tablet/`](tablet/README.md): only its page, the code is not in this repo yet |
 | All | `docs/`, `showcase/` (pictures and clips, and the scripts that made them) |
 
 ## Contributing

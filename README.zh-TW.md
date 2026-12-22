@@ -6,7 +6,7 @@
 
 ![瀏覽器分頁裡的 Googlebook OS，實際速度：開啟頁面約 0.3 秒後，先前存好的桌面就出現，接著開啟「設定」和「檔案」](showcase/browser-return.webp)
 
-瀏覽器分頁，實際速度：叫回先前存好的桌面，再開啟「設定」和「檔案」。[完整影片（1080p）](showcase/browser-return.mp4) · 看不到圖片時，請到[專案頁面](https://gitlab.com/aa22396584/googlebook-anywhere)。
+瀏覽器分頁，實際速度：叫回先前存好的桌面，再開啟「設定」和「檔案」。第一次使用要花的時間明顯較長。[完整影片（1080p）](showcase/browser-return.mp4) · 看不到圖片時，請到[專案頁面](https://gitlab.com/aa22396584/googlebook-anywhere)。
 
 > 這不是 Google 的官方專案。repo 裡沒有任何 Google 的檔案：官方映像由你自己向 Google 下載，或由腳本在你的電腦上下載，建置和存放也都在你這邊。
 
@@ -19,7 +19,7 @@
 
 - **電腦**：用隨身碟或內建硬碟，讓 x86-64 電腦開機進入 Googlebook OS。我們在一台 Acer Chromebook Spin 714（KANO）工程樣機上實測過。[快速開始](#電腦) · [完整手冊](docs/PC.md)
 - **瀏覽器**：用你選的映像檔，在一個瀏覽器分頁裡啟動 arm64 版。我們用 Chrome 159 在 Apple 晶片的 Mac 上實測過。[快速開始](#瀏覽器) · [詳細說明](web/README.zh-TW.md)
-- **平板**：以 App 的形式執行 arm64 版，和平板原本的 Android 並存，不用 root，也不用解鎖 bootloader。還沒有下載檔。我們在一台 Galaxy Tab S9 上實測過。[目前進度](#平板)
+- **平板**：以 App 的形式執行 arm64 版，和平板原本的 Android 並存，不用 root，也不用解鎖 bootloader。還沒有下載檔。我們在一台 Galaxy Tab S9 上實測過。[目前進度](tablet/README.zh-TW.md)
 
 ## 快速開始
 
@@ -45,7 +45,7 @@ sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/
 
 ### 瀏覽器
 
-需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 以上，以及 Docker。我們自己的三個元件還沒有放進任何發布版，所以要用 Docker 從原始碼建置。第一次建置，我們實測花了 26 到 40 分鐘。建置約需 15 GB 磁碟空間，下載約需 9 GB，其中 Google 的檔案就占 7.7 GB。
+需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 以上，以及 Docker。我們自己的三個元件還沒有放進任何發布版，所以要用 Docker 從原始碼建置。第一次建置，我們實測花了 26 到 40 分鐘。建置約需 15 GB 磁碟空間，下載約需 9 GB，其中 Google 的檔案就占 7.7 GB；另外要留 8 GB 給瀏覽器。
 
 目前測試過的是：在 Linux（arm64）電腦上建置，以及在 Apple 晶片的 Mac 上用 Chrome 159 開啟頁面。還沒測試過：在 macOS 或 x86-64 電腦上建置，以及在 Linux、Windows 或其他瀏覽器上開啟頁面。
 
@@ -59,23 +59,26 @@ web/run.sh --build --download-recovery
 
 ### 平板
 
-目前還沒有東西可以下載。我們的 App 會把官方 arm64 映像裡的程式當成一般行程啟動，並把畫面顯示在自己的視窗裡；平板原本的 Android 一直在底下執行。
+開發中，目前還沒有東西可以下載。我們的 App 會把官方 arm64 映像裡的程式當成一般行程啟動，並把畫面顯示在自己的視窗裡；平板原本的 Android 一直在底下執行。目前還沒有聲音。
 
 ![在平板上用 Chrome 開啟網頁，修改前後並排，以 4 倍速播放：41.5 秒與 8.6 秒](showcase/tablet-chrome.webp)
 
-開發中，還沒有下載檔。啟動後第一次開啟 Chrome，**速度是原來的 3.5 到 4.8 倍**：2026 年 12 月 20 日從 41.5 秒降到 8.6 秒，12 月 22 日換了版本再測，從 32.0 秒降到 9.25 秒。都在同一台 Galaxy Tab S9 上，各測 3 次取中位數；12 月 22 日修改後的單次結果落在 5.8 到 13.5 秒之間。影片是 12 月 20 日的測試。[完整影片](showcase/tablet-chrome.mp4)
+啟動後第一次開啟 Chrome，**速度是原來的 3.5 到 4.8 倍**：2026 年 12 月 20 日從 41.5 秒降到 8.6 秒，12 月 22 日換了版本再測，從 32.0 秒降到 9.25 秒。都在同一台 Galaxy Tab S9 上，各測 3 次取中位數；12 月 22 日修改後的單次結果落在 5.8 到 13.5 秒之間。影片是 12 月 20 日的測試。[完整影片](showcase/tablet-chrome.mp4)
 
-這些數字有兩個前提。第一，Android 對背景行程數量的限制，12 月 20 日當時沒有生效，12 月 22 日則是關閉的；限制生效時，這個 App 還不能穩定執行，時間也還沒測過。第二，那台平板上的 Chrome 已經編譯好；新安裝時，大約要等設定完成一分鐘後才會是這個狀態。
+這些數字有兩個前提：Android 對背景行程數量的限制當時沒有生效，而且那台平板上的 Chrome 已經編譯好。限制生效時，這個 App 還不能穩定執行。每一次的結果和目前的限制：[tablet/README.zh-TW.md](tablet/README.zh-TW.md)。
 
 ## 實測結果
 
 | 測量項目 | 本專案 | 比較對象 | 次數 |
 |---|---|---|---|
+| 瀏覽器，第一次使用：匯入、啟動、儲存 | 明顯較慢 | 較快，wasmdroid | 尚無 |
 | 瀏覽器，再次造訪：到第一個畫面 | **0.32 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 輪，輪流執行 |
 | 瀏覽器，再次造訪：到叫回的系統回應一個指令 | **0.56 秒** | 1.46 秒，wasmdroid | 同樣這 10 輪 |
 | 平板，第一次開啟 Chrome：到網頁出現 | **8.6 秒**與 **9.25 秒** | 41.5 秒與 32.0 秒，我們修改之前 | 兩天，各 3 次 |
 
 瀏覽器兩列的測量條件：一台 Apple 晶片（M6）的 Mac、無視窗模式的 Chromium 159；兩邊的檔案都從同一台電腦讀取，而且已經在檔案快取裡；系統和螢幕大小不同；每 50 毫秒取樣一次畫面。數字是中位數，以 `web/` 的 commit `4b98708` 測得。[每一次的結果](web/bench/results/2026-12-23-return-visit.json)
+
+平板那一列的測量條件：一台 Galaxy Tab S9，上面的 Chrome 已經編譯好，Android 的背景行程數量限制沒有生效。[每一次的結果](tablet/README.zh-TW.md)
 
 ![再次造訪並排比較：本專案 0.32 秒後顯示桌面，wasmdroid 1.06 秒後顯示手機畫面](showcase/browser-race.webp)
 
@@ -83,7 +86,7 @@ web/run.sh --build --download-recovery
 
 - **兩個瀏覽器專案執行的是不同的系統。** 我們用的是官方桌面版映像，解析度 1920x1080、8 個虛擬處理器；wasmdroid 是手機螢幕大小的 LineageOS，4 個虛擬處理器。這些數字只比較存好的系統多快回來。
 - **第一個畫面就是完整的桌面**，工作列和圖示都在；出現的速度是 wasmdroid 的 3.4 倍（中位數分別是 315.5 與 1065 毫秒）。
-- **兩邊都從頭啟動系統時，我們的第一次造訪明顯比 wasmdroid 慢**，而且在那之前要先讀取一次 Google 的檔案，約 12 秒，下載時間另計。wasmdroid 平常的第一次造訪，是從它的伺服器載入一份已經存好的手機系統；我們不能提供這種檔案，因為裡面會包含 Google 的程式碼。正式的測量數字之後補上，會計時到圖示都出現、點擊有反應為止。
+- **兩邊都從頭啟動系統時，我們的第一次造訪明顯比 wasmdroid 慢**，而且在那之前要先讀取一次 Google 的檔案。wasmdroid 平常的第一次造訪，是從它的伺服器載入一份已經存好的手機系統；我們不能提供這種檔案，因為裡面會包含 Google 的程式碼。正式的測量數字之後補上，會計時到圖示都出現、點擊有反應為止。
 - 電腦實機上哪些功能能用、各是怎麼確認的，見[電腦手冊的現況表](docs/PC.md#現況kano-實機)。
 
 ## 運作方式
@@ -120,7 +123,7 @@ web/run.sh --build --download-recovery
 |---|---|
 | 電腦 | `install/`、`base/`、`builder/`、`profiles/`、`tools/`、`tests/`（[各目錄的內容](docs/PC.md#repo-結構)） |
 | 瀏覽器 | [`web/`](web/README.zh-TW.md)、`tests/web/` |
-| 平板 | 還不在這個 repo 裡 |
+| 平板 | [`tablet/`](tablet/README.zh-TW.md)：目前只有說明頁，程式碼還不在這個 repo 裡 |
 | 共用 | `docs/`、`showcase/`（圖片與影片，以及產生它們的腳本） |
 
 ## 參與貢獻
