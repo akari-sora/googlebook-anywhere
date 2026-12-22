@@ -11,10 +11,11 @@ bad() { echo "FAIL $1"; fail=$((fail + 1)); }
 expect() {  # expect <name> <exit code> <output regex> -- command...
     local name=$1 code=$2 re=$3; shift 4
     out=$("$@" 2>&1); rc=$?
-    if [ "$rc" = "$code" ] && printf '%s' "$out" | grep -Eq -- "$re"; then
+    if [ "$rc" = "$code" ] && grep -Eq -- "$re" <<< "$out"; then
         ok "$name"
     else
         bad "$name (rc=$rc)"
+        grep '^FAIL' <<< "$out" | sed 's/^/  inside: /'
         printf '%s\n' "$out" | tail -n 80
     fi
 }
@@ -75,7 +76,7 @@ ran=$(printf '%s\n' "$out" | sed -nE 's/^Ran ([0-9]+) tests? in .*/\1/p')
 skipped=$(printf '%s\n' "$out" | sed -nE 's/^OK \(skipped=([0-9]+)\)$/\1/p')
 if [ "$rc" = 0 ] && [ -n "$ran" ] && [ "$ran" = "$skipped" ]; then
     echo "SKIP shared controller regular-image integration (all $ran tests skipped)"
-elif [ "$rc" = 0 ] && printf '%s\n' "$out" | grep -Eq '^OK$'; then
+elif [ "$rc" = 0 ] && grep -Eq '^OK$' <<< "$out"; then
     ok "shared controller regular-image integration"
 else
     bad "shared controller regular-image integration (rc=$rc)"
@@ -813,7 +814,7 @@ for pair in "kano|$T/audio-kano" "generic-x86|$T/audio-gx"; do
     model=${pair%%|*}; adir=${pair#*|}
     mkdir -p "$adir" "$T/o-$model"
     out=$( "${B[@]}" GBOS_OUT="$T/o-$model" GBOS_SKIP_SELFTEST=1 GBOS_PROFILE="$ROOT/profiles/$model" GBOS_AUDIO_SRC="$adir" bash "$ROOT/builder/build.sh" 2>&1 ) && rc=0 || rc=$?
-    if [ "$rc" != 0 ] && ! printf '%s\n' "$out" | grep -q 'libminigbm' && ! printf '%s\n' "$out" | grep -q 'could not read \[gralloc\]'; then
+    if [ "$rc" != 0 ] && ! grep -q 'libminigbm' <<< "$out" && ! grep -q 'could not read \[gralloc\]' <<< "$out"; then
         ok "$model build.sh does not ask for libminigbm_gralloc.so"
     else
         bad "$model build.sh does not ask for libminigbm_gralloc.so (rc=$rc): $(printf '%s\n' "$out" | tail -n 3)"
@@ -1047,7 +1048,7 @@ expect "vendor.sh switch off writes no autooff files" 0 "^VENDOR OFF OK$" -- pyt
 noota_out=$(python3 -B "$ROOT/tests/builder/noota/run.py" 2>&1); noota_rc=$?
 if [ "$noota_rc" = 77 ]; then
     echo "$noota_out"
-elif [ "$noota_rc" = 0 ] && printf '%s\n' "$noota_out" | grep -q '^PASS duplicate/null/malformed/capacity/dead-reclaim/unbind/deny-OTA$'; then
+elif [ "$noota_rc" = 0 ] && grep -q '^PASS duplicate/null/malformed/capacity/dead-reclaim/unbind/deny-OTA$' <<< "$noota_out"; then
     ok "read-only update engine Binder lifecycle"
 else
     bad "read-only update engine Binder lifecycle (rc=$noota_rc)"
