@@ -44,8 +44,8 @@ tarsum() { printf '* -text -ident -export-subst -export-ignore\n' > "$T/repos/$1
 list() { # list DIR: a copy of web/source with a list of the made-up inputs
 	mkdir -p "$1"; cp "$WEB/source/source.sh" "$1/"
 	{
-		echo "# a comment"
-		printf '%s\t%s\tMIT\tx\t%s\tgit %s %s\n' unkernel-1.tar.xz unkernel "$(tarsum unkernel "$K")" "$T/repos/unkernel" "$K" linux-1.tar.xz linux "$(tarsum linux "$L")" "$T/repos/linux" "$L" \
+		echo "# a comment" # Linux before unkernel, as in the real list: unkernel is the directory the others go into
+		printf '%s\t%s\tMIT\tx\t%s\tgit %s %s\n' linux-1.tar.xz linux "$(tarsum linux "$L")" "$T/repos/linux" "$L" unkernel-1.tar.xz unkernel "$(tarsum unkernel "$K")" "$T/repos/unkernel" "$K" \
 			llvm-1.tar.xz llvm "$(tarsum llvm "$V")" "$T/repos/llvm" "$V" virglrenderer-1.tar.xz virgl "$(tarsum virgl "$G")" "$T/repos/virgl" "$G"
 		printf 'box.apk\tbox\tGPL\tx\t%s\thttps://gone.invalid/no.apk https://there.invalid/box.apk\n' "$(sum < "$T/net/box.apk")"
 		printf 'tool:%s:tool-linux.tar.gz\ttool\tMIT\tnone\t%s\thttps://there.invalid/tool-linux.tar.gz\n' "$(uname -m)" "$(sum < "$T/net/tool-linux.tar.gz")"

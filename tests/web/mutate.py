@@ -39,6 +39,7 @@ MUTATIONS = [
     ("archive-sums", "source/source.sh", '(cd "$s" && sha256sum -c --quiet SHA256SUMS)', "true", SOURCE),
     ("archive-tree", "source/source.sh", '[ "tree $(git -C "$t" write-tree)" = "$(head -1 "$f.commit")" ] ||', "true ||", SOURCE),
     ("archive-commit", "source/source.sh", '[ "$(git -C "$t" hash-object -t commit -w "$f.commit")" = "$commit" ] ||', 'git -C "$t" hash-object -t commit -w "$f.commit" ||', SOURCE),
+    ("unkernel-first", "source/source.sh", """grep '^unkernel-' "$s/list.tsv"; grep -Ev '^(#|tool:|unkernel-)'""", "grep -Ev '^(#|tool:)'", SOURCE),
     ("source-download-hash", "source/source.sh", '-o "$f.part" "$u" && is "$sum" "$f.part"; then', '-o "$f.part" "$u"; then', SOURCE),
     ("source-files-hash", "source/source.sh", 'is "$sum" "$t/x.tar" ||', "true ||", SOURCE),
     ("archive-same-bytes", "source/source.sh", "--mtime=@0 ", "", SOURCE),

@@ -68,7 +68,7 @@ repo() {
 	[ "tree $(git -C "$t" write-tree)" = "$(head -1 "$f.commit")" ] || { echo "source.sh: ${f##*/} is not the tree of its commit" >&2; return 1; }
 	[ "$(git -C "$t" hash-object -t commit -w "$f.commit")" = "$commit" ] || { echo "source.sh: ${f##*/}.commit is not $commit" >&2; return 1; }
 	echo "$commit" > "$t/.git/shallow"; git -C "$t" update-ref --no-deref HEAD "$commit"; rm "$t/.git/info/attributes"
-	chmod 755 "$t"; mv "$t" "$dir"
+	chmod 755 "$t"; mv -T "$t" "$dir"
 }
 
 unpack() {
@@ -85,7 +85,7 @@ unpack() {
 		virglrenderer-*) repo "$U/vendor/src/virglrenderer-wasm" "$s/${file%.tar.xz}" "$2" "$3"; grep -q "$3" "$U/gl/wasm/pins.sh" ;;
 		*.apk|libva-*|vulkan-headers-*) mkdir -p "$U/vendor/downloads"; cp "$s/$file" "$U/vendor/downloads/" ;;
 		esac
-	done < <(grep -Ev '^(#|tool:)' "$s/list.tsv")
+	done < <(grep '^unkernel-' "$s/list.tsv"; grep -Ev '^(#|tool:|unkernel-)' "$s/list.tsv") # the others go into unkernel
 	for file in "$D"/*-linux*.tar.*; do [ ! -f "$file" ] || cp "$file" "$U/vendor/downloads/"; done # tools fetched before
 }
 
