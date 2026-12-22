@@ -2,15 +2,18 @@
 // SPDX-FileCopyrightText: 2026 ImL1s
 // image.ts: the official image the user brought, kept in this browser (import-worker.ts makes it). A partition's stamp is the
 // SHA-256 of the SHA-256s of its 4 MiB chunks.
+import { freed } from "/snap.ts";
 const WANT = ["system_a", "system_ext_a", "product_a"], ALSO = ["system_b"]; // system_b: the apps' own precompiled code
 export async function imported() { try { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-img"); const m = JSON.parse(await (await (await d.getFileHandle("image.json")).getFile()).text()); return m.v === 1 ? m : null; } catch { return null; } }
 export function bring(file, progress = () => {}) {
 	const w = new Worker(new URL("/import-worker.ts", location.href), { type: "module", name: "gbos-import" });
 	return new Promise((res, rej) => { w.onmessage = ({ data }) => { if (data.progress !== undefined) progress(data.progress); else if (data.error) rej(new Error(data.error)); else res(data.done); }; w.onerror = (e) => { e.preventDefault(); rej(new Error(`import: ${e.message || "the worker did not start"}`)); }; w.postMessage({ file, want: WANT, also: ALSO }); }).finally(() => w.terminate());
 }
-/** The imported image, or the user is asked for the file and it is imported now. */
-export async function ownImage(say) {
-	const have = await imported(); if (have) return have; void navigator.storage.persist?.();
+/** Removes the image and the policy made for it. A tab that still uses them: it throws after 3 s. */
+export async function dropImage() { const d = await navigator.storage.getDirectory(); for (const n of ["gbos-img", "gbos-prep"]) await freed(() => d.removeEntry(n, { recursive: true })).catch((e) => { if (e?.name !== "NotFoundError") throw e; }); }
+/** The imported image, or the user is asked for the file (`asking` is called then) and it is imported now. */
+export async function ownImage(say, asking = () => {}) {
+	const have = await imported(); if (have) return have; asking(); void navigator.storage.persist?.();
 	const box = document.getElementById("bring"), pick = document.getElementById("file"), note = document.getElementById("note"); box.hidden = false;
 	for (;;) {
 		const file = await new Promise((r) => { pick.disabled = false; pick.onchange = () => pick.files[0] && r(pick.files[0]); }); pick.disabled = true;

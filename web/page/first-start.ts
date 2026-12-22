@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 ImL1s
+// first-start.ts: the choice beside the file chooser, what the page says around the first start (?snap=auto), and what this browser
+// remembers of both. The import ends with a started desktop, saved in this browser before anyone has touched it; every later visit
+// goes on from that one. Unticked, or after it failed twice in a row, every visit boots. gbos.ts does the work.
+type Words = Record<"keep" | "before" | "without" | "starting" | "saved" | "restored" | "failed" | "room" | "slow" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "busy", string>;
+export const TEXT: Record<string, Words> = {
+	en: {
+		keep: "Keep the started desktop for quick visits. It is saved before you touch anything, and it is not encrypted.",
+		before: "The first start happens once: about 75 seconds on an Apple M6. After that the desktop is there in 0.3 seconds. This needs up to 11 GB of free space on this disk: up to 8 GB for your image and up to 3 GB for the started desktop. All of it stays in this browser and can be deleted here. What you change on the desktop is not kept.",
+		without: "Every visit then starts from the beginning, which takes about a minute. This needs up to 8 GB of free space on this disk for your image. It stays in this browser and can be deleted here. What you change on the desktop is not kept.",
+		starting: "First start. It happens once and takes about a minute. Clicks count only when it is done. Saving it needs up to 3 GB of free space.",
+		saved: "Ready. This desktop is now saved in this browser, unencrypted, on this computer only. Every visit starts from it, so what you change is not kept.",
+		restored: "This is your saved desktop. What you change is not kept.",
+		failed: "Your image is ready, but the started desktop could not be saved: {why} The next visit starts from the beginning.", room: "the browser has no more room on this disk.", slow: "this disk took longer than two minutes.",
+		off: "The started desktop is not kept: every visit starts from the beginning. Keeping it needs up to 3 GB of free space and is not encrypted. What you change is never kept.", again: "Start again and keep the started desktop",
+		broken: "Quick start does not work in this browser, so every visit starts from the beginning. What you change is not kept.", retry: "Try again",
+		slowdisk: "This disk was too slow to save the started desktop, so every visit starts from the beginning. What you change is not kept.",
+		forget: "Delete the saved desktop", forgotten: "The saved desktop is deleted. Your image stays; every visit now starts from the beginning.",
+		drop: "Delete the image and the saved desktop", dropped: "The image and the saved desktop are deleted.", busy: "Another tab still uses them. Close it and try again.",
+	},
+	"zh-TW": {
+		keep: "保留啟動好的桌面，下次很快就能打開。它在你操作之前就存好，沒有加密。",
+		before: "第一次啟動只需要一次：在 Apple M6 上大約 75 秒，之後 0.3 秒就能看到桌面。這個磁碟最多需要 11 GB 的空間：你的映像檔最多 8 GB，啟動好的桌面最多 3 GB。全部只存在這個瀏覽器裡，也可以在這裡刪除。你在桌面上做的變更不會保留。",
+		without: "這樣每次都會從頭啟動，大約一分鐘。這個磁碟最多需要 8 GB 的空間存放你的映像檔。它只存在這個瀏覽器裡，也可以在這裡刪除。你在桌面上做的變更不會保留。",
+		starting: "第一次啟動，只需要一次，大約一分鐘。完成之前，點擊不會有作用。存下來最多需要 3 GB 的空間。",
+		saved: "準備好了。這個桌面已存在這個瀏覽器裡，沒有加密，只在這台電腦上。每次開啟都從這裡開始，所以你做的變更不會保留。",
+		restored: "這是你存好的桌面。你做的變更不會保留。",
+		failed: "你的映像檔已經可以用，但啟動好的桌面沒有存成：{why}下次會從頭啟動。", room: "這個磁碟已經沒有空間給瀏覽器用了。", slow: "這個磁碟太慢，兩分鐘內寫不完。",
+		off: "沒有保留啟動好的桌面，每次都會從頭啟動。保留它最多需要 3 GB 的空間，而且沒有加密。你做的變更都不會保留。", again: "重新啟動並保留桌面",
+		broken: "快速啟動在這個瀏覽器裡無法使用，所以每次都會從頭啟動。你做的變更不會保留。", retry: "再試一次",
+		slowdisk: "這個磁碟太慢，存不下啟動好的桌面，所以每次都會從頭啟動。你做的變更不會保留。",
+		forget: "刪除存好的桌面", forgotten: "存好的桌面已刪除。你的映像檔還在，之後每次都會從頭啟動。",
+		drop: "刪除映像檔和存好的桌面", dropped: "映像檔和存好的桌面都已刪除。", busy: "另一個分頁還在使用。請先關閉它，再試一次。",
+	},
+	"zh-CN": {
+		keep: "保留启动好的桌面，下次很快就能打开。它在你操作之前就保存好，没有加密。",
+		before: "第一次启动只需要一次：在 Apple M6 上大约 75 秒，之后 0.3 秒就能看到桌面。这个磁盘最多需要 11 GB 的空间：你的映像文件最多 8 GB，启动好的桌面最多 3 GB。全部只保存在这个浏览器里，也可以在这里删除。你在桌面上做的更改不会保留。",
+		without: "这样每次都会从头启动，大约一分钟。这个磁盘最多需要 8 GB 的空间存放你的映像文件。它只保存在这个浏览器里，也可以在这里删除。你在桌面上做的更改不会保留。",
+		starting: "第一次启动，只需要一次，大约一分钟。完成之前，点击不会起作用。保存最多需要 3 GB 的空间。",
+		saved: "准备好了。这个桌面已保存在这个浏览器里，没有加密，只在这台电脑上。每次打开都从这里开始，所以你做的更改不会保留。",
+		restored: "这是你保存的桌面。你做的更改不会保留。",
+		failed: "你的映像文件已经可以用，但启动好的桌面没有保存成功：{why}下次会从头启动。", room: "这个磁盘已经没有空间给浏览器用了。", slow: "这个磁盘太慢，两分钟内写不完。",
+		off: "没有保留启动好的桌面，每次都会从头启动。保留它最多需要 3 GB 的空间，而且没有加密。你做的更改都不会保留。", again: "重新启动并保留桌面",
+		broken: "快速启动在这个浏览器里无法使用，所以每次都会从头启动。你做的更改不会保留。", retry: "再试一次",
+		slowdisk: "这个磁盘太慢，保存不了启动好的桌面，所以每次都会从头启动。你做的更改不会保留。",
+		forget: "删除保存的桌面", forgotten: "保存的桌面已删除。你的映像文件还在，之后每次都会从头启动。",
+		drop: "删除映像文件和保存的桌面", dropped: "映像文件和保存的桌面都已删除。", busy: "另一个标签页还在使用。请先关闭它，再试一次。",
+	},
+	ja: {
+		keep: "起動したデスクトップを残して、次回からすばやく開きます。操作する前の状態で保存され、暗号化はされません。",
+		before: "初回の起動は一度だけです。Apple M6 で約75秒かかり、次回からは0.3秒でデスクトップが表示されます。このディスクに最大 11 GB の空きが必要です。イメージに最大 8 GB、起動したデスクトップに最大 3 GB です。すべてこのブラウザーの中だけに保存され、ここで削除できます。デスクトップで変更した内容は残りません。",
+		without: "毎回最初から起動し、1分ほどかかります。イメージのために、このディスクに最大 8 GB の空きが必要です。このブラウザーの中だけに保存され、ここで削除できます。デスクトップで変更した内容は残りません。",
+		starting: "初回の起動です。一度だけで、1分ほどかかります。終わるまでクリックは反映されません。保存には最大 3 GB の空きが必要です。",
+		saved: "準備ができました。このデスクトップは、このブラウザーの中に暗号化せずに、このコンピューターにだけ保存されました。毎回ここから始まるため、変更した内容は残りません。",
+		restored: "保存したデスクトップです。変更した内容は残りません。",
+		failed: "イメージは使えますが、起動したデスクトップを保存できませんでした。{why}次回は最初から起動します。", room: "このディスクには、ブラウザーが使える空きがもうありません。", slow: "このディスクでは2分以内に書き込めませんでした。",
+		off: "起動したデスクトップは残していないため、毎回最初から起動します。残すには最大 3 GB の空きが必要で、暗号化はされません。変更した内容はどちらの場合も残りません。", again: "もう一度起動してデスクトップを残す",
+		broken: "このブラウザーではクイック起動を使えないため、毎回最初から起動します。変更した内容は残りません。", retry: "もう一度試す",
+		slowdisk: "このディスクは遅く、起動したデスクトップを保存できなかったため、毎回最初から起動します。変更した内容は残りません。",
+		forget: "保存したデスクトップを削除", forgotten: "保存したデスクトップを削除しました。イメージは残っています。これからは毎回最初から起動します。",
+		drop: "イメージと保存したデスクトップを削除", dropped: "イメージと保存したデスクトップを削除しました。", busy: "別のタブがまだ使っています。閉じてから、もう一度試してください。",
+	},
+};
+export const language = (wanted: readonly string[]) => { for (const x of wanted) { const l = x.toLowerCase(); if (/^zh\b/.test(l)) return /hant|-(tw|hk|mo)\b/.test(l) ? "zh-TW" : "zh-CN"; for (const k of ["en", "ja"]) if (l === k || l.startsWith(`${k}-`)) return k; } return "en"; };
+
+/**
+ * What this browser remembers: the visitor's choice (`keep`), restores that failed since the last good one, and a disk that was too
+ * slow for a save. `stop`: why no desktop is kept or used, or null. After two failed restores in a row a browser would boot and write
+ * gigabytes on every visit, and a slow disk would hold every visitor for two minutes: both stop until the visitor says "try again".
+ */
+export function remembered(store: Pick<Storage, "getItem" | "setItem"> = localStorage) {
+	const m = { keep: true, fails: 0, slow: false }; try { const was = JSON.parse(store.getItem("gbos-first") ?? "{}"); m.keep = was.keep !== false; m.fails = Number(was.fails) || 0; m.slow = was.slow === true; } catch {} // unreadable: as on a first visit
+	const put = (c: Partial<typeof m>) => { Object.assign(m, c); try { store.setItem("gbos-first", JSON.stringify(m)); } catch {} }; let counted = false;
+	return {
+		get keep() { return m.keep; }, get stop(): "off" | "broken" | "slowdisk" | null { return !m.keep ? "off" : m.fails >= 2 ? "broken" : m.slow ? "slowdisk" : null; },
+		choose(keep: boolean) { put({ keep }); }, /** This visit's saved desktop did not start (however often that is heard: one failure). */ failed() { if (!counted) { counted = true; put({ fails: m.fails + 1 }); } },
+		worked() { if (m.fails) put({ fails: 0 }); }, tooSlow() { put({ slow: true }); }, again() { put({ keep: true, fails: 0, slow: false }); }, /** The image goes too: only the choice stays. */ fresh() { put({ fails: 0, slow: false }); },
+	};
+}
+
+/**
+ * The choice beside the file chooser (`choice`), the line under the picture (`box`) and its buttons, which delete the saved desktop
+ * (`forget`), delete the image with it (`drop`), or start again and keep the desktop (`restart`). `say(state)`: one of the words above.
+ */
+export function firstStart(box: HTMLElement, choice: HTMLElement, mind: ReturnType<typeof remembered>, forget: () => Promise<void>, drop: () => void, restart: () => void, wanted: readonly string[] = navigator.languages) {
+	const lang = language(wanted), w = TEXT[lang], line = box.querySelector("span")!, [one, all, more] = box.querySelectorAll("button"); box.lang = choice.lang = lang; one.textContent = w.forget; all.textContent = w.drop;
+	const tick = choice.querySelector("input")!, room = choice.querySelector("p")!, needs = () => { room.textContent = tick.checked ? w.before : w.without; }; choice.querySelector("span")!.textContent = w.keep; tick.checked = mind.keep; needs();
+	tick.addEventListener("change", () => { mind.choose(tick.checked); needs(); });
+	const say = (state: "starting" | "saved" | "restored" | "failed" | "off" | "broken" | "slowdisk" | "forgotten" | "dropped" | "busy", e?: any) => {
+		box.hidden = false; box.dataset.state = state; one.hidden = state !== "saved" && state !== "restored"; all.hidden = state === "starting" || state === "dropped"; more.hidden = !["off", "broken", "slowdisk", "forgotten"].includes(state); more.textContent = state === "broken" || state === "slowdisk" ? w.retry : w.again;
+		line.textContent = w[state].replace("{why}", () => (e?.name === "QuotaExceededError" || /no more room|no space available/i.test(e?.message) ? w.room : e?.name === "SaveTooSlowError" ? w.slow : `${String(e?.message ?? e)}.`));
+	};
+	// Deleted is deleted: without this the next visit would write the gigabytes again.
+	one.addEventListener("click", () => void forget().then(() => { mind.choose(false); say("forgotten"); }, (e) => { line.textContent = String(e?.message ?? e); })); all.addEventListener("click", drop); more.addEventListener("click", () => { mind.again(); restart(); });
+	return say;
+}
+
+/**
+ * Waits until the picture has stayed the same for `ms`, but for a spot of up to 1 % of it (this desktop has a small moving one).
+ * While the desktop is being built it never rests longer than 2.2 s (11 boots looked at); its icons come 3 to 5 s before a rest of 3 s.
+ * Time in a background tab does not count. Returns when that picture began (performance.now()), or null after `most` ms without one.
+ */
+export async function settled(canvas: HTMLCanvasElement, ms = 4000, most = 90000) {
+	const c = document.createElement("canvas"), W = 54, H = 96; c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }), begun = performance.now(); let ref: number[] | null = null, since = begun, away = 0;
+	for (;;) {
+		if (document.hidden) { const at = performance.now(); await new Promise((r) => setTimeout(r, 200)); away += performance.now() - at; ref = null; continue; } // a tab in the background is not painted: its picture says nothing
+		x.drawImage(canvas, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, p = Array.from({ length: W * H }, (_, i) => (d[4 * i] >> 5) * 4 + (d[4 * i + 1] >> 6)), t = performance.now();
+		if (!ref || p.reduce((n, v, i) => n + +(v !== ref[i]), 0) > 0.01 * p.length) { ref = p; since = t; } else if (t - since >= ms) return Math.round(since);
+		if (t - begun - away > most) return null; await new Promise((r) => setTimeout(r, 200));
+	}
+}

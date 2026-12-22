@@ -3,3 +3,4 @@
 # built or fetched files never belong in git (the root .gitignore has *.img and *.zip)
 *.wasm
 *.erofs
+run/

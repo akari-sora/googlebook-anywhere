@@ -5,12 +5,13 @@
 //  2. import-worker.ts, in Node with an in-memory stand-in for the browser's private storage, on a small made-up disk (GPT,
 //     "super" partition, logical-partition metadata), raw and in a zip: the partitions come out byte for byte; a damaged,
 //     cut, foreign or malicious file is refused and leaves no image behind.
-//  3. save-bar.ts and snap.ts: the save button's states and languages, and what a save that fails leaves behind.
+//  3. first-start.ts and snap.ts: the choice, the line under the picture and its buttons in every language, when no desktop is
+//     kept any more, and what a save that fails leaves behind.
 //   node tests/web/page-test.mjs        GBOS_WEB_DIR: another web/ to test (tests/web/mutate.py)
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { stripTypeScriptTypes } from "node:module";
 import net from "node:net";
@@ -54,6 +55,15 @@ try {
 		const r = await ask("/"); assert.equal(r.code, 200); assert.equal(r.headers["cross-origin-opener-policy"], "same-origin"); assert.equal(r.headers["cross-origin-embedder-policy"], "require-corp"); assert.equal(r.headers["access-control-allow-origin"], undefined);
 		const d = await ask("/disk/0", { range: "bytes=2-4" }); assert.equal(d.code, 206); assert.equal(d.text, "234"); assert.equal((await ask("/sdk/js/a.ts")).text, "export const a         = 1;");
 	});
+	await test("the hash of the page's own code changes with the page and with the SDK, and with nothing else", async () => {
+		const page = path.join(T, "page"), js = path.join(T, "sdk/js/a.ts"), was = readFileSync(js); cpSync(path.join(WEB, "page"), page, { recursive: true });
+		const build = async () => { // a server of its own each time: it reads its code once, at its start
+			const p = await new Promise((r) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const n = s.address().port; s.close(() => r(n)); }); }), s = spawn(process.execPath, [path.join(page, "serve.mjs"), "--port", String(p), "--sdk", path.join(T, "sdk"), "--virgl", path.join(T, "virgl"), "--kernel", path.join(T, "kernel.wasm"), "--disks", path.join(T, "disk")], { stdio: "ignore" });
+			try { for (let i = 0; ; i++) try { return (await (await fetch(`http://127.0.0.1:${p}/config.json`)).json()).build; } catch (e) { if (i > 100) throw e; await new Promise((r) => setTimeout(r, 50)); } } finally { s.kill(); }
+		};
+		const first = await build(); assert.match(first, /^[0-9a-f]{64}$/); assert.equal(await build(), first); writeFileSync(path.join(page, "a.txt"), "x"); assert.equal(await build(), first);
+		writeFileSync(js, "export const a: number = 2;"); const second = await build(); assert.notEqual(second, first, "another SDK"); writeFileSync(js, was); appendFileSync(path.join(page, "gbos.ts"), "\n"); assert(![first, second].includes(await build()), "another page");
+	});
 } finally { server.kill(); }
 
 // --- 2. the import. The storage: directories and files in memory, with the calls the worker uses.
@@ -61,10 +71,10 @@ const notFound = () => Object.assign(new Error("not found"), { name: "NotFoundEr
 class Dir {
 	kids = new Map();
 	async getDirectoryHandle(n, { create } = {}) { if (!this.kids.has(n)) { if (!create) throw notFound(); this.kids.set(n, new Dir()); } return this.kids.get(n); }
-	async getFileHandle(n, { create } = {}) { if (!this.kids.has(n)) { if (!create) throw notFound(); this.kids.set(n, { data: Buffer.alloc(0) }); } const f = this.kids.get(n); return { createSyncAccessHandle: async () => ({ truncate(k) { const b = Buffer.alloc(k); f.data.copy(b); f.data = b; }, write(b, { at = 0 } = {}) { if (at + b.length > f.data.length) this.truncate(at + b.length); Buffer.from(b.buffer, b.byteOffset, b.length).copy(f.data, at); return b.length; }, read(b, { at = 0 } = {}) { return f.data.copy(b, 0, at); }, flush() {}, close() {} }) }; }
+	async getFileHandle(n, { create } = {}) { if (!this.kids.has(n)) { if (!create) throw notFound(); this.kids.set(n, { data: Buffer.alloc(0) }); } const f = this.kids.get(n); return { createSyncAccessHandle: async () => ({ truncate(k) { const b = Buffer.alloc(k); f.data.copy(b); f.data = b; }, write(b, { at = 0 } = {}) { if (at + b.length > f.data.length) this.truncate(at + b.length); Buffer.from(b.buffer, b.byteOffset, b.length).copy(f.data, at); return b.length; }, read(b, { at = 0 } = {}) { return f.data.copy(b, 0, at); }, getSize: () => f.data.length, flush() {}, close() {} }) }; }
 	async removeEntry(n) { if (!this.kids.delete(n)) throw notFound(); }
 }
-let root = new Dir(), told; Object.defineProperty(globalThis, "navigator", { value: { storage: { getDirectory: async () => root } }, configurable: true });
+let root = new Dir(), told; Object.defineProperty(globalThis, "navigator", { value: { storage: { getDirectory: async () => root }, locks: { request: (_n, _o, f) => f() } }, configurable: true });
 globalThis.self = { postMessage: (m) => { if (m.progress === undefined) told(m); } };
 const mod = path.join(T, "import-worker.mjs"); writeFileSync(mod, stripTypeScriptTypes(readFileSync(path.join(WEB, "page/import-worker.ts"), "utf8"))); await import(mod);
 const bring = (bytes, want = ["system_a", "product_a"], also) => new Promise((r) => { told = r; self.onmessage({ data: { file: new File([bytes], "recovery"), want, also } }); });
@@ -143,37 +153,66 @@ await refused("a cut disk image in a zip", zip([["image.bin", good.subarray(0, 8
 
 // --- 3. saving
 const page = async (name, edit = (s) => s) => { const f = path.join(T, `${name}.mjs`); writeFileSync(f, edit(stripTypeScriptTypes(readFileSync(path.join(WEB, `page/${name}.ts`), "utf8")))); return import(f); };
-const { TEXT, language, saveBar } = await page("save-bar");
-await test("the save button has the same texts in all four languages, each with its gaps", () => {
+const { TEXT, firstStart, language, remembered } = await page("first-start");
+await test("the first start has the same texts in all four languages, each with its gap", () => {
 	assert.deepEqual(Object.keys(TEXT).sort(), ["en", "ja", "zh-CN", "zh-TW"]);
-	for (const [l, w] of Object.entries(TEXT)) { assert.deepEqual(Object.keys(w), Object.keys(TEXT.en), l); for (const v of Object.values(w)) assert(v.trim(), l); assert(w.saved.includes("{size}") && w.failed.includes("{why}"), l); }
+	for (const [l, w] of Object.entries(TEXT)) { assert.deepEqual(Object.keys(w), Object.keys(TEXT.en), l); for (const v of Object.values(w)) assert(v.trim(), l); assert(w.failed.includes("{why}"), l); for (const k of ["before", "without"]) assert(w[k].includes("8 GB"), l); assert(w.before.includes("11 GB") && w.before.includes("0.3") && !w.without.includes("11 GB"), l); }
 	for (const k of Object.keys(TEXT.en)) assert.equal(new Set(Object.values(TEXT).map((w) => w[k])).size, 4, `${k} is not translated`);
 });
 await test("it takes the first of the visitor's languages that it has", () => {
 	for (const [want, got] of [[["zh-TW"], "zh-TW"], [["zh-Hant-HK"], "zh-TW"], [["zh-HK", "en"], "zh-TW"], [["zh-CN"], "zh-CN"], [["zh"], "zh-CN"], [["zh-Hans-SG"], "zh-CN"], [["ja-JP", "en"], "ja"], [["de-DE", "ja"], "ja"], [["en-GB", "ja"], "en"], [["fr"], "en"], [[], "en"]]) assert.equal(language(want), got, want.join());
 });
-const node = () => ({ hidden: true, textContent: "", dataset: {}, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(k, f) { this[k] = f; } });
-const bar = (save) => { const b = { box: node(), button: node(), said: node() }; b.shown = saveBar(b.box, b.button, b.said, save, ["en"]); return b; };
-await test("the button: hidden until there is a desktop, one save at a time, then the size", async () => {
-	let end, saves = 0; const b = bar(() => { saves++; return new Promise((r) => { end = r; }); });
-	assert(b.box.hidden); assert.equal(b.button.textContent, "Save this desktop"); b.shown.show(true); assert(!b.box.hidden);
-	const p = b.button.click(); assert.equal(b.box.dataset.state, "saving"); assert.equal(b.button.attrs["aria-disabled"], "true"); assert.match(b.said.textContent, /^Saving/);
-	void b.button.click(); assert.equal(saves, 1, "a second press started a second save"); end(2_449_000_000); await p;
-	assert.equal(b.box.dataset.state, "saved"); assert.match(b.said.textContent, /^Saved, 2\.4 GB\./); assert.equal(b.button.attrs["aria-disabled"], "false"); void b.button.click(); assert.equal(saves, 2); b.shown.show(false); assert(b.box.hidden);
+const store = (was) => { const m = new Map(was === undefined ? [] : [["gbos-first", was]]); return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) }; };
+await test("a first visit keeps the desktop; so does one whose memory cannot be read", () => {
+	for (const s of [store(), store("not json"), store("null"), { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } }]) { const m = remembered(s); assert.equal(m.keep, true); assert.equal(m.stop, null); m.failed(); m.choose(false); assert.equal(m.stop, "off"); }
 });
-await test("the button says that a save failed, and why", async () => {
-	for (const [e, want] of [[Object.assign(new Error("x"), { name: "NotStillError" }), /^Not saved: the picture kept moving/], [Object.assign(new Error("x"), { name: "QuotaExceededError" }), /no more room on this disk/], [new Error("the browser has no more room for the saved machine"), /no more room on this disk/], [new Error("$& else"), /^Not saved: \$& else$/]]) {
-		const b = bar(() => Promise.reject(e)); await b.button.click(); assert.equal(b.box.dataset.state, "failed"); assert.match(b.said.textContent, want); assert.equal(b.button.attrs["aria-disabled"], "false");
+await test("two failed restores in a row stop it, one good restore between them does not, and \"try again\" starts it", () => {
+	const s = store(); let m = remembered(s); m.failed(); m.failed(); assert.equal(m.stop, null, "one visit counted twice"); m = remembered(s); assert.equal(m.stop, null); m.worked(); m = remembered(s); m.failed(); m = remembered(s); assert.equal(m.stop, null, "a good restore between them was forgotten");
+	m.failed(); assert.equal(m.stop, "broken"); m = remembered(s); assert.equal(m.stop, "broken"); m.again(); assert.equal(remembered(s).stop, null); m = remembered(s); m.failed(); assert.equal(remembered(s).stop, null, "it counts from zero again");
+});
+await test("a disk that was too slow once is not waited for again, until \"try again\"", () => {
+	const s = store(); remembered(s).tooSlow(); assert.equal(remembered(s).stop, "slowdisk"); remembered(s).again(); assert.equal(remembered(s).stop, null);
+	remembered(s).tooSlow(); remembered(s).choose(false); remembered(s).fresh(); assert.equal(remembered(s).stop, "off", "the choice goes with the image"); remembered(s).choose(true); assert.equal(remembered(s).stop, null);
+});
+const node = (kids = {}) => ({ hidden: true, textContent: "", dataset: {}, checked: false, addEventListener(k, f) { this[k] = f; }, querySelector: (q) => kids[q], querySelectorAll: (q) => kids[q] });
+const line = (mind, forget = async () => {}) => {
+	const did = [], b = [node(), node(), node()], box = node({ span: node(), button: b }), choice = node({ span: node(), input: node(), p: node() });
+	return { did, one: b[0], all: b[1], more: b[2], text: box.querySelector("span"), tick: choice.querySelector("input"), needs: choice.querySelector("p"), box, say: firstStart(box, choice, mind, forget, () => did.push("drop"), () => did.push("restart"), ["en"]) };
+};
+await test("the choice is ticked at first, says what it needs, and is remembered", () => {
+	const s = store(), l = line(remembered(s)); assert.equal(l.tick.checked, true); assert.equal(l.needs.textContent, TEXT.en.before); l.tick.checked = false; l.tick.change(); assert.equal(l.needs.textContent, TEXT.en.without); assert.equal(remembered(s).stop, "off");
+	const l2 = line(remembered(s)); assert.equal(l2.tick.checked, false); assert.equal(l2.needs.textContent, TEXT.en.without);
+});
+await test("the line under the picture shows the buttons that fit", () => {
+	const l = line(remembered(store())), shown = () => [l.one, l.all, l.more].map((b) => (b.hidden ? "-" : b.textContent)).join(" | "), del = TEXT.en.forget, all = TEXT.en.drop;
+	for (const [state, want] of [["starting", "- | - | -"], ["saved", `${del} | ${all} | -`], ["restored", `${del} | ${all} | -`], ["failed", `- | ${all} | -`], ["off", `- | ${all} | ${TEXT.en.again}`], ["broken", `- | ${all} | ${TEXT.en.retry}`], ["slowdisk", `- | ${all} | ${TEXT.en.retry}`], ["forgotten", `- | ${all} | ${TEXT.en.again}`], ["dropped", "- | - | -"], ["busy", `- | ${all} | -`]]) {
+		l.say(state, new Error("x")); assert.equal(l.box.hidden, false); assert.equal(l.box.dataset.state, state); assert.equal(shown(), want, state); assert(l.text.textContent.length > 20);
 	}
+});
+await test("the line says why the desktop was not saved", () => {
+	for (const [e, want] of [[Object.assign(new Error("x"), { name: "SaveTooSlowError" }), /took longer than two minutes/], [Object.assign(new Error("x"), { name: "QuotaExceededError" }), /no more room on this disk/], [new Error("the browser has no more room for the saved machine"), /no more room on this disk/], [new Error("$& else"), /could not be saved: \$& else\. The next/]]) { const l = line(remembered(store())); l.say("failed", e); assert.match(l.text.textContent, want); }
+});
+await test("a deleted desktop stays deleted: the next visits boot, until the visitor asks for it again", async () => {
+	const s = store(); let gone = 0; const l = line(remembered(s), async () => { gone++; }); l.say("saved"); l.one.click(); await new Promise((r) => setTimeout(r)); assert.equal(gone, 1); assert.equal(l.box.dataset.state, "forgotten"); assert.equal(remembered(s).stop, "off");
+	l.more.click(); assert.deepEqual(l.did, ["restart"]); assert.equal(remembered(s).stop, null); l.all.click(); assert.deepEqual(l.did, ["restart", "drop"]);
+	const l2 = line(remembered(s), async () => { throw new Error("locked"); }); l2.say("saved"); l2.one.click(); await new Promise((r) => setTimeout(r)); assert.equal(l2.text.textContent, "locked"); assert.equal(l2.box.dataset.state, "saved"); assert.equal(remembered(s).stop, null, "it says deleted, and it is not");
 });
 const snap = await page("snap", (s) => s.replace(/^import .*snapshot-pieces.*$/m, "const encodeHead = () => new Uint8Array(1), decodeHead = null;"));
 globalThis.location = { href: "http://x/" }; globalThis.Worker = class { postMessage() { queueMicrotask(() => this.onmessage({ data: { error: "the browser has no more room for the saved machine" } })); } terminate() {} };
 await test("a save that finds no room leaves nothing behind", async () => {
-	root = new Dir(); const vm = { snapshot: (o) => o.commit({ memory: new Uint8Array(4096) }) }; await assert.rejects(snap.save(vm, "k"), /no more room/); assert(!root.kids.has("gbos-snap"), "part of a machine was left");
+	root = new Dir(); const vm = { snapshot: (o) => o.commit({ memory: new Uint8Array(4096) }, new AbortController().signal) }; await assert.rejects(snap.save(vm, "k"), /no more room/); assert.deepEqual([...root.kids.get("gbos-snap").kids.keys()], [], "part of a machine was left");
 });
 await test("a picture that never stands still is not saved, and the earlier save stays", async () => {
 	root = new Dir(); root.kids.set("gbos-snap", new Dir()); let n = 0; const vm = { gl: { gpu: { stats: { get commands() { return n++; } } } }, snapshot: () => assert.fail("it was saved") };
 	await assert.rejects(snap.save(vm, "k", { most: 900 }), { name: "NotStillError" }); assert(root.kids.has("gbos-snap"));
+});
+globalThis.WorkerGlobalScope = class {}; await page("snap-worker");
+await test("the saved memory comes back page for page, and one changed bit of it or of its map is refused", async () => {
+	root = new Dir(); await root.getDirectoryHandle("d", { create: true }); const work = (m) => new Promise((r) => { told = r; void self.onmessage({ data: { dir: "d", file: "m", ...m } }); }), P = 4096, memory = new Uint8Array(new SharedArrayBuffer(600 * P)); memory.set(noise(550 * P, 6), 8 * P); memory.fill(0, 30 * P, 40 * P);
+	const s = await work({ t: "save", memory, free: null, pages: 600, next: new Int32Array(1) }); assert.equal(s.error, undefined); assert.deepEqual([s.bytes, s.runs], [540 * P, 2]); assert.match(s.sum, /^[0-9a-f]{16}-[0-9a-f]{16}$/);
+	const back = async (sum = s.sum) => { const m = new Uint8Array(new SharedArrayBuffer(600 * P)), r = await work({ t: "load", memory: m, bytes: s.bytes, runs: s.runs, sum }); return r.error ?? (Buffer.from(m.buffer).equals(Buffer.from(memory.buffer)) ? "whole" : "differs"); }, f = root.kids.get("d").kids.get("m"); assert.equal(await back(), "whole");
+	for (const at of [100, 2 * MiB + 5, s.bytes + 4]) { f.data[at] ^= 1; assert.equal(await back(), "m does not hold what was saved", `a bit at ${at}`); f.data[at] ^= 1; } assert.equal(await back(), "whole");
+	f.data = f.data.subarray(0, -8); assert.match(await back(), /^m has \d+ bytes, not the \d+ it was saved with$/);
 });
 rmSync(T, { recursive: true, force: true });
 console.log(`web/page tests: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -243,6 +243,8 @@ web:
     - for f in $(git ls-files 'web/*.mjs' 'tests/web/*.mjs'); do node --check "$f" || exit 1; done
     - runuser -u tester -- bash tests/web/run-sh-test.sh
     - runuser -u tester -- node --no-warnings tests/web/page-test.mjs   # guards of the server, and the import of a made-up recovery disk
+    - runuser -u tester -- node --no-warnings web/bench/snap-limit-test.mjs   # a save that takes too long leaves the one before it as it was
+    - runuser -u tester -- node --no-warnings web/bench/snap-sum-test.mjs   # the checksum of the saved memory
     - apt-get install -y -qq --no-install-recommends xz-utils > /dev/null   # for the next line
     - runuser -u tester -- bash tests/web/source-test.sh   # packs and unpacks a made-up source archive
     - runuser -u tester -- python3 -I tests/web/mutate.py   # each listed guard taken out in a copy must turn its test red

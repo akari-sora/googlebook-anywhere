@@ -147,14 +147,15 @@ cat <<TEXT
 
 Open this in Chrome, on this computer:
 
-  http://127.0.0.1:$PORT/?image=own&cpus=$cpus&add=gbos.setup%3Dskip&snap=1
+  http://127.0.0.1:$PORT/?image=own&cpus=$cpus&add=gbos.setup%3Dskip&snap=auto
 
 Choose the recovery file in the page: ${RECOVERY:-$(row recovery.zip 4)}
 The browser keeps the parts it needs (3.4 GB) for the next visits; while it reads the file it needs 8 GB of free disk.
 Ctrl-C here ends the server.
 
-To come back to a running desktop: press "Save this desktop" under the picture. The next visit to the same address goes on
-from there. To start afresh, open the address without &snap=1.
+The first start happens once. With the box beside the file chooser ticked, the browser then keeps the started desktop too
+(up to 3 GB more, not encrypted), before you touch anything, and every later visit starts from it. What you change on the
+desktop is not kept. The buttons under the picture delete the desktop, or the desktop and your image.
 
 TEXT
 exec node "$here/page/serve.mjs" --port "$PORT" --sdk "$sdk" --kernel "$parts/android.wasm" --virgl "$parts" \

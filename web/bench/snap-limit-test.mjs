@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 ImL1s
+// snap-limit-test.mjs: a save that takes longer than the kernel waits must leave the save before it as it was.
+//   node web/bench/snap-limit-test.mjs        GBOS_WEB_DIR: another web/ to test (tests/web/mutate.py)
+// Runs snap.ts in Node against stand-ins for the browser's storage and for what the SDK promises: past the limit the guest runs
+// on in the memory that is being saved, snapshot() rejects and the signal aborts (maybe a moment later). In a browser the same is
+// `await android.save({ idle: 0, limit: 200 })` in a page with ?dev=1.
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"; import { stripTypeScriptTypes } from "node:module"; import os from "node:os"; import path from "node:path";
+const src = path.join(process.env.GBOS_WEB_DIR ?? path.join(import.meta.dirname, ".."), "page/snap.ts"), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), err = (name) => Object.assign(new Error(name), { name });
+class F { data = new Uint8Array(0); locked = false;
+	async getFile() { const d = this.data; return { arrayBuffer: async () => d.slice().buffer }; }
+	async createWritable() { const b = []; return { write: async (x) => void b.push(typeof x === "string" ? new TextEncoder().encode(x) : new Uint8Array(x)), close: async () => { await sleep(slow); this.data = new Uint8Array(Buffer.concat(b)); } }; } }
+class D { kids = new Map();
+	#at(n, create, C) { if (!this.kids.has(n)) { if (!create) throw err("NotFoundError"); this.kids.set(n, new C()); } return this.kids.get(n); }
+	async getDirectoryHandle(n, o) { return this.#at(n, o?.create, D); } async getFileHandle(n, o) { return this.#at(n, o?.create, F); } async *keys() { yield* [...this.kids.keys()]; }
+	async removeEntry(n) { const k = this.kids.get(n); if (!k) throw err("NotFoundError"); if (k.locked || [...(k.kids?.values() ?? [])].some((f) => f.locked)) throw err("NoModificationAllowedError"); this.kids.delete(n); } }
+let root, disk, slow = 0; let tail = Promise.resolve();
+Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 1, storage: { getDirectory: async () => root }, locks: { request: (_n, _o, f) => { const r = tail.then(f); tail = r.catch(() => {}); return r; } } } });
+globalThis.location = { href: "http://x/" };
+globalThis.Worker = class { terminate() { this.dead = true; if (this.f) setTimeout(() => { this.f.locked = false; }, 150); } // a real one lets go of its file a little later, too
+	async postMessage(m) { const f = (this.f = await (await root.getDirectoryHandle(m.dir)).getFileHandle(m.file, { create: true })); f.locked = true; const half = m.memory.length / 2, a = m.memory.slice(0, half); await sleep(disk); if (this.dead) return; f.data = new Uint8Array(Buffer.concat([a, m.memory.slice(half)])); f.locked = false; this.onmessage({ data: { bytes: f.data.length, runs: 1 } }); } };
+const out = path.join(mkdtempSync(path.join(os.tmpdir(), "snap-")), "snap.mjs"); writeFileSync(out, stripTypeScriptTypes(readFileSync(src, "utf8")).replace(/^import .*snapshot-pieces.*$/m, "const encodeHead = () => new Uint8Array(1), decodeHead = () => ({});"));
+const { save } = await import(out), json = (x) => new TextEncoder().encode(JSON.stringify(x)); let bad = 0;
+/** One save over an old one: the disk needs `ms`, the kernel waits 200, its signal is heard `late` ms after the guest ran on, and the head takes `head` ms. */
+async function one(name, ms, late, want, head = 0) {
+	disk = ms; slow = head; root = new D(); const old = new D(), memory = new Uint8Array(8192).fill(1); root.kids.set("gbos-snap", old);
+	for (const [n, d] of [["head-old.bin", new Uint8Array(1)], ["mem-old-0.bin", new Uint8Array(8192).fill(9)], ["meta.json", json({ v: 4, key: "k", head: "head-old.bin", parts: [{ file: "mem-old-0.bin", bytes: 8192, runs: 1 }] })]]) { const f = new F(); f.data = d; old.kids.set(n, f); }
+	const vm = { snapshot: (o) => new Promise((res, rej) => { const ac = new AbortController(); let over = false, t = setTimeout(() => { over = true; memory.fill(2); setTimeout(() => { const e = Object.assign(new Error("snapshot: not committed"), { name: "SnapshotCommitError", timedOut: true }); ac.abort(e); rej(e); }, late); }, 200);
+		o.commit({ memory }, ac.signal).then(() => { clearTimeout(t); if (!over) res({}); }, (e) => { clearTimeout(t); if (!over) rej(e); }); }) };
+	const said = await save(vm, "k", { limit: 200 }).then(() => "saved", (e) => `not saved (${e.message})`); await sleep(500);
+	const d = root.kids.get("gbos-snap"), meta = JSON.parse(new TextDecoder().decode(d.kids.get("meta.json").data)), mem = d.kids.get(meta.parts[0].file)?.data, whole = !!mem && new Set(mem).size === 1, got = `${said.split(" (")[0]}, next visit: ${meta.head === "head-old.bin" ? "the old save" : "the new save"}, ${whole ? "whole" : "TORN"}, ${d.kids.size} files`;
+	const ok = got === want; if (!ok) bad++; console.log(ok ? "PASS" : "FAIL", name, "|", got, ok ? "" : `| wanted: ${want}`);
+}
+await one("in time", 50, 0, "saved, next visit: the new save, whole, 3 files");
+await one("too slow", 500, 0, "not saved, next visit: the old save, whole, 3 files");
+await one("too slow, and the signal is heard after the last read", 250, 120, "not saved, next visit: the old save, whole, 3 files");
+await one("the memory in time, the head too slow", 50, 0, "not saved, next visit: the old save, whole, 3 files", 250);
+process.exit(bad ? 1 : 0);

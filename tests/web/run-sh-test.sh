@@ -123,7 +123,7 @@ for sh in "${BASHES[@]}"; do
 	for _ in $(seq 100); do get /config.json > /dev/null 2>&1 && break; sleep 0.1; done
 	out=$(cat "$T/server.log")
 	check "[$sh] it prints the page's address" 'grep -q "http://127.0.0.1:$port/?image=own" <<< "$out"'
-	check "[$sh] the address keeps a saved desktop, and it says how to save one" 'grep -q "http://127.0.0.1:$port/?image=own.*&snap=1$" <<< "$out" && grep -q "Save this desktop" <<< "$out"'
+	check "[$sh] the address keeps the started desktop, and it says so" 'grep -q "http://127.0.0.1:$port/?image=own.*&snap=auto$" <<< "$out" && grep -q "keeps the started desktop too" <<< "$out"'
 	check "[$sh] the page, the SDK without types, the parts and the vendor disk are served" \
 'gives / "recovery file" && gives /sdk/js/core/instance.ts "one         = 1" && gives /kernel.wasm "^200 part android.wasm" && gives /virgl/virgl.mjs "part virgl.mjs" && gives /disk/4 "^200 AAAA" && gives /disk/0 "gbos-boot"'
 	check "[$sh] there is no disk 1 to 3: those come from the user's file, in the browser" 'gives /disk/1 ^404 && gives /disk/3 ^404'

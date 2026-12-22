@@ -15,6 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent.parent / "web"
 RUN, PAGE = ["bash", str(HERE / "run-sh-test.sh")], ["node", "--no-warnings", str(HERE / "page-test.mjs")]
+LIMIT = ["node", "--no-warnings", str(WEB / "bench/snap-limit-test.mjs")]
 SOURCE = ["bash", str(HERE / "source-test.sh")]     # Linux only
 
 # (id, file, original text, mutated text, test)
@@ -56,10 +57,19 @@ MUTATIONS = [
     ("hash-in-flight", "page/import-worker.ts", "		await Promise.all(busy); // a hash still being made is no hole\n", "", PAGE),
     ("unknown-file-system-is-kept", "page/import-worker.ts", " || s.getUint32(80, true) & ~3) return out;", ") return out;", PAGE),
     ("only-models-are-dropped", "page/import-worker.ts", 'if (e.name === "preloads") walk(e.nid);', "walk(e.nid);", PAGE),
-    ("one-save-at-a-time", "page/save-bar.ts", 'if (busy) return; say("saving"', 'say("saving"', PAGE),
-    ("a-failed-save-is-said", "page/save-bar.ts", 'catch (e) { say("failed", w.failed.replace("{why}", () => why(e, w))); }', 'catch (e) { say("saved", w.saved); }', PAGE),
-    ("every-text-in-every-language", "page/save-bar.ts", '"保存できませんでした。{why}", still:', '"保存できませんでした。{why}", stil:', PAGE),
-    ("half-a-save-is-removed", "page/snap.ts", "await forget().catch(() => {}); throw failed ?? e;", "throw failed ?? e;", PAGE),
+    ("page-code-hash", "page/serve.mjs", '.update("\\0").update(readFileSync(path.join(root, n)))', "", PAGE),
+    ("every-text-in-every-language", "page/first-start.ts", 'retry: "もう一度試す"', 'retri: "もう一度試す"', PAGE),
+    ("two-failures-stop-it", "page/first-start.ts", 'm.fails >= 2 ? "broken" : ', "", PAGE),
+    ("one-failure-per-visit", "page/first-start.ts", "if (!counted) {", "if (true) {", PAGE),
+    ("a-good-restore-counts", "page/first-start.ts", "if (m.fails) put({ fails: 0 });", "", PAGE),
+    ("a-slow-disk-is-remembered", "page/first-start.ts", "put({ slow: true });", "", PAGE),
+    ("the-choice-is-remembered", "page/first-start.ts", "mind.choose(tick.checked); needs();", "needs();", PAGE),
+    ("deleted-stays-deleted", "page/first-start.ts", "mind.choose(false); say", "say", PAGE),
+    ("a-late-save-is-not-switched-to", "page/snap.ts", "signal.throwIfAborted(); await write(d, META", "await write(d, META", LIMIT),
+    ("a-late-read-is-not-saved", "page/snap.ts", "if (now() - t0 > limit) throw tooSlow(limit);", "", LIMIT),
+    ("half-a-save-is-removed", "page/snap.ts", "await tidy(d).catch(() => {}); throw e?.timedOut", "throw e?.timedOut", LIMIT),
+    ("saved-pages-are-compared", "page/snap-worker.ts", 'if (want && sum.take() !== want.split("-")[1]) throw wrong(); return {};', "return {};", PAGE),
+    ("saved-map-is-compared", "page/snap-worker.ts", 'if (want && sum.take() !== want.split("-")[0]) throw wrong();', "sum.take();", PAGE),
     ("only-a-still-picture", "page/snap.ts", "if (n1 !== n || s1 !== seq) {", "if (false) {", PAGE),
     ("earlier-image-goes-first", "page/import-worker.ts", "try { await root.removeEntry(DIR, { recursive: true }); }", "try { }", PAGE),
 ]
@@ -90,7 +100,7 @@ def main():
         sys.exit(f"unknown: {', '.join(sorted(unknown))}")
     if sys.platform != "linux":
         print("SKIP the mutations of source/source.sh: Linux only")
-    for test in (RUN, PAGE, SOURCE): # a test that is red already proves nothing
+    for test in (RUN, PAGE, LIMIT, SOURCE): # a test that is red already proves nothing
         if subprocess.run(test, env={**os.environ, "GBOS_WEB_DIR": str(WEB)}, capture_output=True).returncode:
             sys.exit(f"{Path(test[-1]).name} fails without a mutation: run it first")
     todo = [m for m in MUTATIONS if (not args or m[0] in args) and (m[4] is not SOURCE or sys.platform == "linux")]

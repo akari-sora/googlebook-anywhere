@@ -5,7 +5,8 @@
 // /sdk/**: unkernel's js/ (TypeScript, types stripped here, so no bundler); /kernel.wasm; /virgl/*; /disk/N with Range.
 // The disks are the user's own files on this computer. Nothing is served to any other machine.
 import { createServer } from "node:http";
-import { createReadStream, readFileSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { createReadStream, readFileSync, readdirSync, statSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
@@ -13,6 +14,9 @@ const here = import.meta.dirname, sdk = path.resolve(A.get("sdk")), virgl = path
 const HEAD = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin", "Cache-Control": "no-store" };
 const TYPE = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript", ".js": "text/javascript", ".ts": "text/javascript", ".wasm": "application/wasm" };
 const cache = new Map();
+// The page's own code, as one hash: a saved machine is taken up again only by the code that saved it.
+const build = createHash("sha256"); for (const [root, names] of [[here, readdirSync(here)], [path.join(sdk, "js"), readdirSync(path.join(sdk, "js"), { recursive: true })]]) for (const n of names.filter((n) => /\.(ts|mjs|js|html)$/.test(n)).sort()) build.update(n).update("\0").update(readFileSync(path.join(root, n)));
+const BUILD = build.digest("hex");
 function inside(root, rel) { const p = path.resolve(root, "." + path.posix.normalize("/" + rel)); return p.startsWith(root + path.sep) ? p : null; }
 createServer((q, r) => {
 	const u = decodeURIComponent(new URL(q.url, "http://x").pathname);
@@ -21,7 +25,7 @@ createServer((q, r) => {
 		if (q.headers.host !== `127.0.0.1:${port}`) return end(403);
 		let f = null, m;
 		if (u === "/") f = path.join(here, "index.html");
-		else if (u === "/config.json") return end(200, { "Content-Type": "application/json" }, JSON.stringify({ disks: disks.map((_, i) => `/disk/${i}`) }));
+		else if (u === "/config.json") return end(200, { "Content-Type": "application/json" }, JSON.stringify({ build: BUILD, disks: disks.map((_, i) => `/disk/${i}`) }));
 		else if (u === "/kernel.wasm") f = A.get("kernel");
 		else if (A.has("kernels") && (m = /^\/kernel\/([\w-]+\.wasm)$/.exec(u))) f = path.join(A.get("kernels"), m[1]); // ?kernel=NAME: another build, to compare
 		else if ((m = /^\/disk\/(\d+)$/.exec(u))) f = disks[+m[1]];
