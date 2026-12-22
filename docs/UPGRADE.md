@@ -77,6 +77,8 @@ install/check-updates.py [--json]   # --hint 只給 install.sh / update.sh 用�
 - 再跑一次同一個更新，會從那個 slot 重新寫完；
 - `rollback` 會拒絕，要先把更新跑完。
 
+從 v0.3.6 起，每一步都確實寫進磁碟之後才做下一步，所以斷電時也是如此。例外有兩個：斷電剛好打斷寫入，讓 ESP 自己的目錄表（FAT）或 `/gbos/update-state.txt` 只寫了一半時，不會自動修復，再跑一次可能被拒絕或停住不動；被舊版工具中斷過、ESP 又只放得下一個版本的碟，若再次斷電，可能兩個版本都開不起來。第二種情況再跑一次同一個更新就會寫完。
+
 ## 隨身碟使用者（Linux／WSL）
 
 用**當初建置的同一個工作目錄**，裡面有你的 AVB 金鑰：
@@ -212,7 +214,8 @@ KANO 的這次 keep-data 更新已有上述有限實機證據；其他機器仍�
   - ESP 放不下時的兩種順序與中間的視窗；
   - 寫入防護。
 - `tests/update/check-updates-test.py`：`check-updates.py` 與 `update.sh` 提示的離線測試（`tests/update/fixtures/updcheck/` 是兩份公開 JSON 的精簡複本，加上較新／較舊的項目；網路錯誤與逾時用本機 socket）。`GBOS_UPDCHECK_LIVE=1` 時多一項讀真正的兩個網址，預設跳過。`install.sh` 摘要裡的提示在 `tests/install/install-sh-test.sh` 測。
-- `tests/update/mutate.py`：把 `gbos-update.py` 列出的 25 項防護逐一在暫存複本裡拿掉，每一項都必須讓 selftest 至少一項檢查失敗（改壞後無法編譯、或 selftest 沒有任何一項失敗就崩潰，都算這個清單的錯誤）。不在清單上的：只在寫入程式本身出錯時才會觸發的事後檢查，以及要真的 block device 才能測的 sysfs 路徑檢查（`tests/install/run.sh` 用 loop 裝置測）。
+- `tests/update/power_loss.py`（selftest 的一部分）：記住 ESP 在上一次 flush 時的內容，每次變更前檢查是否仍有版本能開機，在每一次 flush 之前模擬斷電，再從那個狀態把更新跑完。沒有模擬的：寫到一半的 FAT 表，以及安裝碟的開機分割區。
+- `tests/update/mutate.py`：把 `gbos-update.py` 列出的防護與每一次 flush 逐一在暫存複本裡拿掉，每一項都必須讓 selftest 至少一項檢查失敗（改壞後無法編譯、或 selftest 沒有任何一項失敗就崩潰，都算這個清單的錯誤）。不在清單上的：只在寫入程式本身出錯時才會觸發的事後檢查，以及要真的 block device 才能測的 sysfs 路徑檢查（`tests/install/run.sh` 用 loop 裝置測）。
 - `tests/update/qemu-update.py <空目錄> <N> <N+1>`：真的映像，Linux＋KVM。依序：
   1. N 第一次開機（/data 格式化）；
   2. 更新；

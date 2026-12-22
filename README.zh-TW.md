@@ -109,6 +109,8 @@ Google 的映像不能轉散布，所以每個人都要從官方 zip 自己建�
 | **Windows**（WSL2，建議） | 在 WSL 的 Ubuntu 裡照 Linux 做（缺少的套件與安裝指令會印在畫面上）。沒有 KVM 時加 `--no-selftest`（映像不會經過 QEMU 自我測試）。要用 Docker Desktop 的話，也是在 WSL 裡執行 `install/docker-install.sh`（打開 Docker Desktop 的 WSL 整合）；這個腳本需要 bash，不要在 PowerShell 或 cmd 裡跑 |
 | **macOS**（Docker Desktop） | `install/docker-install.sh --work ~/gbos-work`（Docker 的磁碟上限要 80 GB 以上；Apple 晶片用 x86 模擬，比較慢） |
 
+`install/install.sh --check-host` 會檢查這台電腦是否具備建置需要的一切，並列出缺少的套件，不會下載任何東西；一般執行時也會先做同樣的檢查。容器裡已經有全部套件。
+
 `docker-install.sh` 的路徑（repo、`--work`、`--zip` 等）不能含 `:`；Linux 主機有 KVM 時，容器會帶上 `/dev/kvm` 的群組，照樣做 QEMU 自我測試。
 
 <details>
@@ -319,7 +321,7 @@ tests/install/install-sh-test.sh  # install.sh 的參數與重用防呆
 tests/install/kano-check-test.sh  # 換韌體前的檢查，對假的機器資料
 tests/stick/selftest.py <空目錄>   # 安裝碟安裝程式的核對邏輯（不需要 QEMU、root 或磁碟）
 tests/update/selftest.py <空目錄>  # 保留資料的更新（gbos-update.py），小型合成碟（不需要 QEMU、root 或磁碟）
-tests/update/mutate.py            # gbos-update.py 列出的 25 項防護逐一拿掉，selftest 都必須有檢查失敗
+tests/update/mutate.py            # gbos-update.py 列出的防護與每一次寫入磁碟（flush）逐一拿掉，selftest 都必須有檢查失敗
 tests/probe/probe-test.py        # install/gbos-probe.sh（新機型的唯讀硬體探測）對假的 /sys、/proc
 tests/report/report-test.sh       # install/gbos-report.sh：清除、允許清單的拒絕、假的擷取（不連實機）
 tests/harness/run.sh              # harness 防呆（假的 ssh／序列埠，不碰實機）與 mutation 檢查

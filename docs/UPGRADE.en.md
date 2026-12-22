@@ -79,6 +79,8 @@ When it stops partway (power loss, the cable being pulled, a readback mismatch),
 - running the same update once more writes that slot again from the beginning to completion;
 - `rollback` refuses; the update has to be run to completion first.
 
+Since v0.3.6 each step is on the disk before the next one starts, so this also holds for a power cut. Exceptions: a cut in the middle of a write that leaves the tables of the ESP itself (FAT) or `/gbos/update-state.txt` half written is not repaired, and another run may then be refused or hang; and a disk that an older version left interrupted, whose ESP holds only one version, may start neither version if the power goes again. In the second case, running the same update once more completes it.
+
 ## USB stick users (Linux/WSL)
 
 Use **the same working directory you originally built in**, which contains your AVB key:
@@ -214,7 +216,8 @@ Steps for adding a build:
   - the two orders when the ESP cannot hold both, and the window in between;
   - the write guard.
 - `tests/update/check-updates-test.py`: offline tests of `check-updates.py` and of the `update.sh` hint (`tests/update/fixtures/updcheck/` holds trimmed copies of the two public JSON documents, plus newer/older entries; network errors and timeouts use a local socket). With `GBOS_UPDCHECK_LIVE=1` there is one more item that reads the two real URLs; it is skipped by default. The hint in the `install.sh` summary is tested in `tests/install/install-sh-test.sh`.
-- `tests/update/mutate.py`: removes the 25 guards listed by `gbos-update.py` one by one in a temporary copy; each one must make at least one selftest check fail (if the broken copy cannot be compiled, or it crashes without any selftest check failing, both count as an error in this list). Not on the list: after-the-fact checks that trigger only when the writing program itself goes wrong, and the sysfs path check that needs a real block device to test (`tests/install/run.sh` tests it with a loop device).
+- `tests/update/power_loss.py` (part of the selftest): keeps what the ESP held at the last flush, checks before every change that something would still start, cuts the power before each flush, and finishes the update from there. Not modelled: torn FAT tables and the installer stick's boot partition.
+- `tests/update/mutate.py`: removes the listed guards and each disk flush of `gbos-update.py` one by one in a temporary copy; each one must make at least one selftest check fail (if the broken copy cannot be compiled, or it crashes without any selftest check failing, both count as an error in this list). Not on the list: after-the-fact checks that trigger only when the writing program itself goes wrong, and the sysfs path check that needs a real block device to test (`tests/install/run.sh` tests it with a loop device).
 - `tests/update/qemu-update.py <empty-dir> <N> <N+1>`: real images, Linux + KVM. In order:
   1. first boot of N (/data is formatted);
   2. update;

@@ -1,27 +1,39 @@
-# Googlebook Anywhere v0.3.5
+# Googlebook Anywhere v0.3.6
 
 <!-- release-status: released -->
 
 ## 中文
 
-這一版處理 ASUS CX34（brya／mithrax）內建麥克風，並更新 KANO 內建 SSD 的實測紀錄。
+這一版修好自行建置映像的流程，並讓保留資料的更新更耐得住斷電。沒有新的機型支援，也沒有新功能。
 
-CX34 內建麥克風：`GBOS_CX34_AUDIO=1` 的建置現在有兩項設定。DRAS 的 `CaptureChannelMap` 改寫成 DRAS 讀得懂的 `<FL>2</FL><FR>3</FR>` 元素（Spin 714 維持 `<FL>0</FL><FR>1</FR>`）。核心命令列另外加上 `snd_sof_intel_hda_generic.dmic_num=4`，因為 MrChromebox 韌體的 ACPI 沒有 NHLT 表，SOF 無法自行得知 DMIC 數量。這項參數來自 [issue #15](https://gitlab.com/aa22396584/googlebook-anywhere/-/issues/15) 測試者的回報。旗標未設定或為 `0` 時，所有機型的開機命令列與先前逐字相同，Spin 714 不受影響。
+**自行建置映像恢復正常。** 先前的版本裡，`install/docker-install.sh`（macOS、Docker Desktop），以及沒有開發工具的 Linux 上的 `install/install.sh`，會在中途停止：缺少編譯器與工具，畫面上卻沒有列出來。現在 `install.sh` 會在下載 7.7 GB 之前列出所有缺少的套件，`install/install.sh --check-host` 只做這項檢查。另外修好一個偶發錯誤：`install.sh` 有時會誤報工作目錄是用其他設定或原始碼建的，或在建置 vendor 時誤拒。它不會產生錯誤的映像，通常重跑一次就會過。
 
-為了讓 serial-debug 項目留在 1909 bytes 的命令列上限內，`GBOS_CX34_AUDIO=1` 時預設的 serial-debug 項目會拿掉 `loglevel=8` 與 `ignore_loglevel`（`GBOS_EC=drain` 則拿掉 `trace_instance=boot_mapped^traceoff@trace`）。
+**更新途中斷電。** 保留資料的更新現在每一步都先確實寫進磁碟，才做下一步。先前的版本到最後才把開機分割區的變更確實寫入，斷電時可能留下後面的變更、卻遺失前面的，開機選單因此可能指向不完整的版本。
 
-測試狀態：這兩項變更只在 CI 與隔離環境測試過，包含逐字比對預設命令列與各種 `GBOS_EC` 組合的長度。維護者沒有在 CX34 實機驗證。目前只有 issue #15 的測試者回報，用這組設定內建麥克風可以錄音。
+**已經安裝的人：** 系統開得起來就不用做任何事。會遇到這個問題的，只有用 v0.2.0 到 v0.3.5 做保留資料的更新（`install/update.sh`、`write-usb.sh --keep-data`、安裝碟的「Update Googlebook on the internal disk」），而且更新途中斷電或拔線的情況。如果那之後系統開不起來，用這一版再跑一次同一個更新；若被拒絕，請開 issue。全新安裝不受影響。
 
-KANO 文件：新增 2026-12-02 至 12-03 的內建 SSD 實測紀錄，包含保留資料更新、內建 A 槽開機、相機與麥克風錄製，以及 Android 休眠後再拍。色彩調整、連續物體橫移與模式切換的重複測試仍未完成。
+**仍有的限制：**
+
+- 斷電若剛好打斷開機分割區的寫入，它自己的目錄表（FAT）或更新的進度檔（`/gbos/update-state.txt`）可能只寫了一半。這時即使系統還開得起來，再跑一次更新也可能停住不動或被拒絕，例如顯示進度檔「is damaged」。遇到時請保留 `~/gbos-work/keys/`、不要再改動磁碟，並開 issue；另一條路是全新安裝，但會清掉 `/data`。
+- 安裝碟自己的開機分割區沒有同樣的測試。它若損壞，重寫安裝碟即可，內建碟不受影響。
+- 開機分割區只放得下一個版本時，更新中途有一段時間兩個版本都開不起來，這點和以前一樣。被舊版工具中斷過的磁碟，若再次更新時又斷電，也可能如此。兩種情況都再跑一次同一個更新就會寫完，`/data` 不受影響。
+
+**測試狀態：** 更新程式在小型合成磁碟上，於每一次寫入磁碟之前模擬斷電，再從那個狀態把更新跑完。映像是在容器裡從零建置的，環境是用模擬方式執行 x86 的 ARM 主機。沒有測試：QEMU 開機自我測試（那台主機沒有 KVM）、真正的 x86 電腦、真實磁碟上的真實斷電，以及 KANO 實機。
 
 ## English
 
-This release covers the built-in microphone on the ASUS CX34 (brya, mithrax) and updates the KANO internal-SSD record.
+This release repairs building your own image and makes updates that keep your data more robust against a power cut. It adds no new models and no new features.
 
-CX34 built-in microphone: a build with `GBOS_CX34_AUDIO=1` now carries two settings. The DRAS `CaptureChannelMap` is written as the `<FL>2</FL><FR>3</FR>` elements that DRAS can read (the Spin 714 keeps `<FL>0</FL><FR>1</FR>`). The kernel command line also gains `snd_sof_intel_hda_generic.dmic_num=4`, because the MrChromebox firmware ACPI has no NHLT table and SOF cannot see how many digital microphones are fitted. That parameter comes from the tester's report in [issue #15](https://gitlab.com/aa22396584/googlebook-anywhere/-/issues/15). With the flag unset or `0`, the boot command line of every profile is byte-identical to the previous release, so the Spin 714 is unaffected.
+**Building your own image works again.** In earlier versions `install/docker-install.sh` (macOS, Docker Desktop), and `install/install.sh` on a Linux without developer tools, stopped partway: compilers and tools were missing, and nothing on the screen named them. `install.sh` now names every missing package before it downloads 7.7 GB, and `install/install.sh --check-host` does only that check. A random error is fixed as well: `install.sh` sometimes said that the work directory was made with other settings or sources, or refused while building the vendor partition. It never produced a wrong image, and running it again was usually enough.
 
-To keep the serial-debug entry within the 1909-byte command-line limit, the default serial-debug entry drops `loglevel=8` and `ignore_loglevel` when `GBOS_CX34_AUDIO=1` is set (`GBOS_EC=drain` drops `trace_instance=boot_mapped^traceoff@trace` instead).
+**Power cuts during an update.** An update that keeps your data now makes sure that each step is on the disk before it takes the next one. Earlier versions flushed the changes of the boot partition only at the end, so a power cut could keep a later change and lose an earlier one, and the boot menu could then point at an incomplete version.
 
-Test status: both changes were tested in CI and in isolated tests, including byte-for-byte comparison of the default command lines and their lengths across the `GBOS_EC` combinations. The maintainers have not verified them on CX34 hardware. So far only the issue #15 tester has reported that the built-in microphone records with this configuration.
+**If you already have it installed:** nothing has to be done when the system starts. Only an update that keeps data (`install/update.sh`, `write-usb.sh --keep-data`, or "Update Googlebook on the internal disk" on the installer stick), made with v0.2.0 to v0.3.5 and interrupted by a power cut or a pulled cable, could be affected. If the system has not started since then, run the same update once more with this version; if it is refused, open an issue. Fresh installations are not affected.
 
-KANO documentation: adds the 2026-12-02 to 12-03 internal-SSD record, covering the keep-data update, boot from internal slot A, camera and microphone recording, and a photo after Android sleep. Color tuning, continuous object motion and repeated mode-switch tests remain open.
+**Remaining limits:**
+
+- A power cut in the middle of a write to the boot partition can leave its own tables (FAT) or the update's progress file (`/gbos/update-state.txt`) half written. Another run of the update may then hang or be refused, for example because the file "is damaged", even when the system still starts. In that case keep `~/gbos-work/keys/`, leave the disk as it is, and open an issue. A fresh installation is the other way out, but it erases `/data`.
+- The installer stick's own boot partition has no such test. If it is damaged, write the stick again; the internal disk is not affected.
+- When the boot partition holds only one version, neither version starts for a while during the update, as before. The same can happen on a disk that an older version left interrupted, if the power goes again during the next update. In both cases, running the same update once more completes it, and `/data` is not affected.
+
+**Test status:** the updater was tested on small synthetic disks, with a simulated power cut before every flush to the disk and the update then finished from that state. The image was built from nothing in the container, on an ARM host that emulates x86. Not tested: the QEMU boot self-test (that host has no KVM), a native x86 computer, a real power cut on a real disk, and KANO hardware.
