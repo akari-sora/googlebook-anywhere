@@ -12,6 +12,7 @@
 #   hide     the first start in a background tab             untick   the choice not taken: every visit boots
 #   broken   two failed restores in a row, "Try again"       slow     a disk that was too slow once, "Try again"
 #   forget   "Delete the saved desktop", then keep it again  drop     "Delete the image and the saved desktop"
+#   lost     the browser threw everything away; the tab closed before and during the first save
 set -u; cd "$(dirname "$0")/.."; C=${CHROME:?}; F=${FILE:-}; O=${OUT:-run/save}; P=${PROFILE:-run/prof-save}; mkdir -p "$O"; T=${1:?a case, see the first lines}
 URL="${BASE:-http://127.0.0.1:8498}/?cpus=8&image=own&snap=auto&add=gbos.setup%3Dskip"
 R="node bench/page-run.mjs --chrome"
@@ -65,6 +66,14 @@ harm) # one byte of a memory file, then of the head's front, is changed: the vis
 drop) # both buttons' last one: image and desktop go, the page asks for the file again; then a whole import on the same profile
  perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/dr --secs 4 --eval '(async () => { const e = await navigator.storage.estimate(); setTimeout(() => document.querySelectorAll("#first button")[1].click(), 300); return ["restored", window.android.facts.restored, document.getElementById("first").innerText, "GB used", (e.usage / 1e9).toFixed(1)]; })()' --after 9 > $O/dr.out 2>&1; grep ^eval $O/dr.out
  perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/dr1 --secs 3 --eval '(async () => { const n = []; for await (const k of (await navigator.storage.getDirectory()).keys()) n.push(k); return ["storage", n.join(" "), "GB used", ((await navigator.storage.estimate()).usage / 1e9).toFixed(1), document.getElementById("first").innerText, document.getElementById("bring").hidden]; })()' > $O/dr1.out 2>&1; grep ^eval $O/dr1.out; du -sh "$P" ;;
+lost) # the browser has thrown everything away: the page says so and asks for the file; then the tab closes before and during the first save
+ BLANK="${URL%%\?*}config.json"; L='[document.getElementById("first").innerText.slice(0, 200), "asks for the file: " + !document.getElementById("bring").hidden]'
+ perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$BLANK" --out $O/lo0 --secs 1 --eval '(async () => { const d = await navigator.storage.getDirectory(), n = []; for await (const k of d.keys()) n.push(k); for (const k of n) await d.removeEntry(k, { recursive: true }); return ["removed", ...n]; })()' 2>&1 | grep ^eval
+ perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/lo1 --secs 3 --eval "$L" 2>&1 | grep ^eval
+ perl -e 'alarm 120; exec @ARGV' node bench/page-import.mjs --chrome "$C" --url "$URL" --file "$F" --profile "$P" --until first_frame --secs 100 2>&1 | grep -oE '"(prepared|first_frame|first_saved)":[0-9]+' | tr '\n' ' '; echo "(imported again, closed there)"
+ perl -e 'alarm 200; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/lo2 --secs 1 --eval '(async () => { const names = async () => { const n = []; try { for await (const k of (await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-snap")).keys()) n.push(k.split("-")[0]); } catch {} return n; }; for (;;) { const n = await names(); if (n.includes("mem")) return ["closed while it saves", window.android.facts.restored, n.join()]; await new Promise((r) => setTimeout(r, 3)); } })()' --kill 1 2>&1 | grep ^eval
+ perl -e 'alarm 200; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/lo3 --until first_saved,first_failed --secs 170 > $O/lo3.out 2>&1; echo "the next visit:"; short $O/lo3.out
+ perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/lo4 --secs 4 > $O/lo4.out 2>&1; echo "and the one after it:"; short $O/lo4.out ;;
 untick) # the box beside the file chooser is not ticked: nothing is saved, and the next visit boots too, says why, and offers it
  [ ! -e "$P-untick" ] || { echo "$P-untick is there already: move it away"; exit 2; }; perl -e 'alarm 280; exec @ARGV' node bench/page-import.mjs --chrome "$C" --url "$URL" --file "$F" --profile "$P-untick" --until user_unlocked --secs 240 --untick 1 --shots $O/untick.png 2>&1 | tail -1 | cut -c1-2600
  perl -e 'alarm 200; exec @ARGV' $R "$C" --profile "$P-untick" --url "$URL" --out $O/untick2 --until user_unlocked --secs 150 --eval "$LOOK" > $O/untick2.out 2>&1; grep ^eval $O/untick2.out; short $O/untick2.out ;;

@@ -3,7 +3,7 @@
 // first-start.ts: the choice beside the file chooser, what the page says around the first start (?snap=auto), and what this browser
 // remembers of both. The import ends with a started desktop, saved in this browser before anyone has touched it; every later visit
 // goes on from that one. Unticked, or after it failed twice in a row, every visit boots. gbos.ts does the work.
-type Words = Record<"keep" | "before" | "without" | "starting" | "saved" | "restored" | "failed" | "room" | "slow" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "busy", string>;
+type Words = Record<"keep" | "before" | "without" | "starting" | "saved" | "restored" | "failed" | "room" | "slow" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "lost" | "busy", string>;
 export const TEXT: Record<string, Words> = {
 	en: {
 		keep: "Keep the started desktop for quick visits. It is saved before you touch anything, and it is not encrypted.",
@@ -17,7 +17,7 @@ export const TEXT: Record<string, Words> = {
 		broken: "Quick start does not work in this browser, so every visit starts from the beginning. What you change is not kept.", retry: "Try again",
 		slowdisk: "This disk was too slow to save the started desktop, so every visit starts from the beginning. What you change is not kept.",
 		forget: "Delete the saved desktop", forgotten: "The saved desktop is deleted. Your image stays; every visit now starts from the beginning.",
-		drop: "Delete the image and the saved desktop", dropped: "The image and the saved desktop are deleted.", busy: "Another tab still uses them. Close it and try again.",
+		drop: "Delete the image and the saved desktop", dropped: "The image and the saved desktop are deleted.", lost: "Your image is no longer in this browser. A browser deletes such files by itself when the disk gets full. Please choose the recovery file again.", busy: "Another tab still uses them. Close it and try again.",
 	},
 	"zh-TW": {
 		keep: "保留啟動好的桌面，下次很快就能打開。它在你操作之前就存好，沒有加密。",
@@ -31,7 +31,7 @@ export const TEXT: Record<string, Words> = {
 		broken: "快速啟動在這個瀏覽器裡無法使用，所以每次都會從頭啟動。你做的變更不會保留。", retry: "再試一次",
 		slowdisk: "這個磁碟太慢，存不下啟動好的桌面，所以每次都會從頭啟動。你做的變更不會保留。",
 		forget: "刪除存好的桌面", forgotten: "存好的桌面已刪除。你的映像檔還在，之後每次都會從頭啟動。",
-		drop: "刪除映像檔和存好的桌面", dropped: "映像檔和存好的桌面都已刪除。", busy: "另一個分頁還在使用。請先關閉它，再試一次。",
+		drop: "刪除映像檔和存好的桌面", dropped: "映像檔和存好的桌面都已刪除。", lost: "你的映像檔已經不在這個瀏覽器裡。磁碟空間不足時，瀏覽器會自己刪除這類檔案。請再選一次復原檔。", busy: "另一個分頁還在使用。請先關閉它，再試一次。",
 	},
 	"zh-CN": {
 		keep: "保留启动好的桌面，下次很快就能打开。它在你操作之前就保存好，没有加密。",
@@ -45,7 +45,7 @@ export const TEXT: Record<string, Words> = {
 		broken: "快速启动在这个浏览器里无法使用，所以每次都会从头启动。你做的更改不会保留。", retry: "再试一次",
 		slowdisk: "这个磁盘太慢，保存不了启动好的桌面，所以每次都会从头启动。你做的更改不会保留。",
 		forget: "删除保存的桌面", forgotten: "保存的桌面已删除。你的映像文件还在，之后每次都会从头启动。",
-		drop: "删除映像文件和保存的桌面", dropped: "映像文件和保存的桌面都已删除。", busy: "另一个标签页还在使用。请先关闭它，再试一次。",
+		drop: "删除映像文件和保存的桌面", dropped: "映像文件和保存的桌面都已删除。", lost: "你的映像文件已经不在这个浏览器里。磁盘空间不足时，浏览器会自己删除这类文件。请再选一次恢复文件。", busy: "另一个标签页还在使用。请先关闭它，再试一次。",
 	},
 	ja: {
 		keep: "起動したデスクトップを残して、次回からすばやく開きます。操作する前の状態で保存され、暗号化はされません。",
@@ -59,7 +59,7 @@ export const TEXT: Record<string, Words> = {
 		broken: "このブラウザーではクイック起動を使えないため、毎回最初から起動します。変更した内容は残りません。", retry: "もう一度試す",
 		slowdisk: "このディスクは遅く、起動したデスクトップを保存できなかったため、毎回最初から起動します。変更した内容は残りません。",
 		forget: "保存したデスクトップを削除", forgotten: "保存したデスクトップを削除しました。イメージは残っています。これからは毎回最初から起動します。",
-		drop: "イメージと保存したデスクトップを削除", dropped: "イメージと保存したデスクトップを削除しました。", busy: "別のタブがまだ使っています。閉じてから、もう一度試してください。",
+		drop: "イメージと保存したデスクトップを削除", dropped: "イメージと保存したデスクトップを削除しました。", lost: "イメージはもうこのブラウザーにありません。ディスクの空きが少なくなると、ブラウザーがこのようなファイルを自動で削除することがあります。リカバリーファイルをもう一度選んでください。", busy: "別のタブがまだ使っています。閉じてから、もう一度試してください。",
 	},
 };
 export const language = (wanted: readonly string[]) => { for (const x of wanted) { const l = x.toLowerCase(); if (/^zh\b/.test(l)) return /hant|-(tw|hk|mo)\b/.test(l) ? "zh-TW" : "zh-CN"; for (const k of ["en", "ja"]) if (l === k || l.startsWith(`${k}-`)) return k; } return "en"; };
@@ -87,8 +87,8 @@ export function firstStart(box: HTMLElement, choice: HTMLElement, mind: ReturnTy
 	const lang = language(wanted), w = TEXT[lang], line = box.querySelector("span")!, [one, all, more] = box.querySelectorAll("button"); box.lang = choice.lang = lang; one.textContent = w.forget; all.textContent = w.drop;
 	const tick = choice.querySelector("input")!, room = choice.querySelector("p")!, needs = () => { room.textContent = tick.checked ? w.before : w.without; }; choice.querySelector("span")!.textContent = w.keep; tick.checked = mind.keep; needs();
 	tick.addEventListener("change", () => { mind.choose(tick.checked); needs(); });
-	const say = (state: "starting" | "saved" | "restored" | "failed" | "off" | "broken" | "slowdisk" | "forgotten" | "dropped" | "busy", e?: any) => {
-		box.hidden = false; box.dataset.state = state; one.hidden = state !== "saved" && state !== "restored"; all.hidden = state === "starting" || state === "dropped"; more.hidden = !["off", "broken", "slowdisk", "forgotten"].includes(state); more.textContent = state === "broken" || state === "slowdisk" ? w.retry : w.again;
+	const say = (state: "starting" | "saved" | "restored" | "failed" | "off" | "broken" | "slowdisk" | "forgotten" | "dropped" | "lost" | "busy", e?: any) => {
+		box.hidden = false; box.dataset.state = state; one.hidden = state !== "saved" && state !== "restored"; all.hidden = state === "starting" || state === "dropped" || state === "lost"; more.hidden = !["off", "broken", "slowdisk", "forgotten"].includes(state); more.textContent = state === "broken" || state === "slowdisk" ? w.retry : w.again;
 		line.textContent = w[state].replace("{why}", () => (e?.name === "QuotaExceededError" || /no more room|no space available/i.test(e?.message) ? w.room : e?.name === "SaveTooSlowError" ? w.slow : `${String(e?.message ?? e)}.`));
 	};
 	// Deleted is deleted: without this the next visit would write the gigabytes again.

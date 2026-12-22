@@ -31,7 +31,7 @@ const web = (url) => ({ kind: "http", url: new URL(url, location.href).href, rea
 const wanted = Q.get("snap") === "auto", mind = remembered(), afresh = () => { const u = new URL(location.href); u.searchParams.delete("why"); location.replace(u); }, choice = document.getElementById("keep"); choice.hidden = !wanted;
 const say = wanted ? firstStart(document.getElementById("first"), choice, mind, forget, () => { sessionStorage.setItem("gbos-drop", "1"); location.reload(); }, afresh) : null;
 if (wanted && sessionStorage.getItem("gbos-drop")) { sessionStorage.removeItem("gbos-drop"); try { await forget(); await dropImage(); mind.fresh(); say("dropped"); } catch (e) { lines.push(`[page] delete: ${e?.stack ?? e}`); say("busy"); await new Promise(() => {}); } }
-const own = Q.get("image") === "own" ? await ownImage((k, v) => { state[k] = v; show(); }) : null; if (own) { facts.image = own; mark("image_ready"); }
+const own = Q.get("image") === "own" ? await ownImage((k, v) => { state[k] = v; show(); }, (lost) => { if (lost) say?.("lost"); }) : null; if (own) { facts.image = own; mark("image_ready"); }
 let stop = wanted ? mind.stop : null, auto = wanted && !stop; if (stop) { facts.stop = stop; void forget().catch((e) => lines.push(`[page] delete: ${e?.stack ?? e}`)); } // no desktop is kept: an old one only takes room
 // The last disk, if there is one: the image's system_b, its apps' precompiled code (?other=0: without it).
 const code = Q.get("other") === "0" ? [] : own ? ownDisks(own, true) : cfg.disks.slice(5, 6).map(web), other = code.length > 0, disks = [web(cfg.disks[0]), ...(own ? ownDisks(own) : cfg.disks.slice(1, 4).map(web)), web(cfg.disks[4]), ...code];

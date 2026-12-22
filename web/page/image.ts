@@ -9,15 +9,17 @@ export function bring(file, progress = () => {}) {
 	const w = new Worker(new URL("/import-worker.ts", location.href), { type: "module", name: "gbos-import" });
 	return new Promise((res, rej) => { w.onmessage = ({ data }) => { if (data.progress !== undefined) progress(data.progress); else if (data.error) rej(new Error(data.error)); else res(data.done); }; w.onerror = (e) => { e.preventDefault(); rej(new Error(`import: ${e.message || "the worker did not start"}`)); }; w.postMessage({ file, want: WANT, also: ALSO }); }).finally(() => w.terminate());
 }
+/** Remembers that an image was here (`true`, `false`), or tells it: the browser may delete the image by itself when the disk gets full. */
+const had = (now?: boolean) => { try { if (now === undefined) return localStorage.getItem("gbos-had-image") !== null; if (now) localStorage.setItem("gbos-had-image", "1"); else localStorage.removeItem("gbos-had-image"); } catch {} return false; };
 /** Removes the image and the policy made for it. A tab that still uses them: it throws after 3 s. */
-export async function dropImage() { const d = await navigator.storage.getDirectory(); for (const n of ["gbos-img", "gbos-prep"]) await freed(() => d.removeEntry(n, { recursive: true })).catch((e) => { if (e?.name !== "NotFoundError") throw e; }); }
-/** The imported image, or the user is asked for the file (`asking` is called then) and it is imported now. */
-export async function ownImage(say, asking = () => {}) {
-	const have = await imported(); if (have) return have; asking(); void navigator.storage.persist?.();
+export async function dropImage() { had(false); const d = await navigator.storage.getDirectory(); for (const n of ["gbos-img", "gbos-prep"]) await freed(() => d.removeEntry(n, { recursive: true })).catch((e) => { if (e?.name !== "NotFoundError") throw e; }); }
+/** The imported image, or the user is asked for the file (`asking(lost)` is called then; lost: there was one, and nobody deleted it here) and it is imported now. */
+export async function ownImage(say, asking = (_lost: boolean) => {}) {
+	const have = await imported(); if (have) { had(true); return have; } asking(had()); void navigator.storage.persist?.();
 	const box = document.getElementById("bring"), pick = document.getElementById("file"), note = document.getElementById("note"); box.hidden = false;
 	for (;;) {
 		const file = await new Promise((r) => { pick.disabled = false; pick.onchange = () => pick.files[0] && r(pick.files[0]); }); pick.disabled = true;
-		try { const m = { ...(await bring(file, (p) => { note.textContent = `Reading your image: ${Math.round(p * 100)} %`; say("import", `${Math.round(p * 100)} %`); })), fresh: true }; box.hidden = true; say("import", `done in ${Math.round(m.ms / 1000)} s`); return m; }
+		try { const m = { ...(await bring(file, (p) => { note.textContent = `Reading your image: ${Math.round(p * 100)} %`; say("import", `${Math.round(p * 100)} %`); })), fresh: true }; had(true); box.hidden = true; say("import", `done in ${Math.round(m.ms / 1000)} s`); return m; }
 		catch (e) { note.textContent = `That file did not work: ${e.message}. Choose the recovery file again.`; pick.value = ""; say("import", String(e.message)); }
 	}
 }

@@ -24,13 +24,20 @@ async function test(name, f) { try { await f(); pass++; console.log(`PASS ${name
 const sha = (b) => createHash("sha256").update(b).digest();
 
 // --- 1. the server
+// none.mjs: the SDK has such links, to files of its own build that are not here.
 for (const d of ["sdk/js", "virgl"]) mkdirSync(path.join(T, d), { recursive: true });
-writeFileSync(path.join(T, "sdk/js/a.ts"), "export const a: number = 1;"); symlinkSync("../vendor/build/none.mjs", path.join(T, "sdk/js/none.mjs")); // the SDK has such links, to files of its own build writeFileSync(path.join(T, "secret.txt"), "SECRET"); writeFileSync(path.join(T, "sdk/secret.txt"), "SECRET");
+writeFileSync(path.join(T, "sdk/js/a.ts"), "export const a: number = 1;"); symlinkSync("../vendor/build/none.mjs", path.join(T, "sdk/js/none.mjs")); writeFileSync(path.join(T, "secret.txt"), "SECRET"); writeFileSync(path.join(T, "sdk/secret.txt"), "SECRET");
 writeFileSync(path.join(T, "disk"), "0123456789"); writeFileSync(path.join(T, "kernel.wasm"), "kernel"); writeFileSync(path.join(T, "virgl/virgl.mjs"), "gl");
-const port = await new Promise((r) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); });
-const server = spawn(process.execPath, [path.join(WEB, "page/serve.mjs"), "--port", String(port), "--sdk", path.join(T, "sdk"), "--virgl", path.join(T, "virgl"), "--kernel", path.join(T, "kernel.wasm"), "--disks", path.join(T, "disk")], { stdio: ["ignore", "pipe", "ignore"] });
+/** The server of the page in `page`, on a free port. Another program may take the port first (mutate.py runs this file four times at once): only the server's own line says that it listens. */
+async function serve(page) {
+	for (let left = 5; ; left--) {
+		const port = await new Promise((r) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); });
+		const server = spawn(process.execPath, [path.join(page, "serve.mjs"), "--port", String(port), "--sdk", path.join(T, "sdk"), "--virgl", path.join(T, "virgl"), "--kernel", path.join(T, "kernel.wasm"), "--disks", path.join(T, "disk")], { stdio: ["ignore", "pipe", "ignore"] });
+		if (await new Promise((r) => { server.stdout.once("data", () => r(true)); server.once("exit", () => r(false)); })) return { port, server }; if (!left) return { port, server };
+	}
+}
+const { port, server } = await serve(path.join(WEB, "page"));
 const answers = (host) => new Promise((r) => { const s = net.connect({ port, host }); s.setTimeout(2000); s.on("connect", () => { s.destroy(); r(true); }); for (const e of ["error", "timeout"]) s.on(e, () => { s.destroy(); r(false); }); });
-for (let i = 0; i < 100 && !(await answers("127.0.0.1")); i++) await new Promise((r) => setTimeout(r, 50));
 /** A request exactly as written: fetch() would tidy the path. */
 const ask = (p, headers = {}) => new Promise((res, rej) => http.request({ host: "127.0.0.1", port, path: p, headers: { host: `127.0.0.1:${port}`, ...headers } }, (r) => { const b = []; r.on("data", (d) => b.push(d)); r.on("end", () => res({ code: r.statusCode, headers: r.headers, text: Buffer.concat(b).toString() })); }).on("error", rej).end());
 try {
@@ -57,10 +64,7 @@ try {
 	});
 	await test("the hash of the page's own code changes with the page and with the SDK, and with nothing else", async () => {
 		const page = path.join(T, "page"), js = path.join(T, "sdk/js/a.ts"), was = readFileSync(js); cpSync(path.join(WEB, "page"), page, { recursive: true });
-		const build = async () => { // a server of its own each time: it reads its code once, at its start
-			const p = await new Promise((r) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const n = s.address().port; s.close(() => r(n)); }); }), s = spawn(process.execPath, [path.join(page, "serve.mjs"), "--port", String(p), "--sdk", path.join(T, "sdk"), "--virgl", path.join(T, "virgl"), "--kernel", path.join(T, "kernel.wasm"), "--disks", path.join(T, "disk")], { stdio: "ignore" });
-			try { for (let i = 0; ; i++) try { return (await (await fetch(`http://127.0.0.1:${p}/config.json`)).json()).build; } catch (e) { if (i > 100) throw e; await new Promise((r) => setTimeout(r, 50)); } } finally { s.kill(); }
-		};
+		const build = async () => { const { port, server } = await serve(page); try { return (await (await fetch(`http://127.0.0.1:${port}/config.json`)).json()).build; } finally { server.kill(); } }; // a new server each time: it reads its code once
 		const first = await build(); assert.match(first, /^[0-9a-f]{64}$/); assert.equal(await build(), first); writeFileSync(path.join(page, "a.txt"), "x"); assert.equal(await build(), first);
 		writeFileSync(js, "export const a: number = 2;"); const second = await build(); assert.notEqual(second, first, "another SDK"); writeFileSync(js, was); appendFileSync(path.join(page, "gbos.ts"), "\n"); assert(![first, second].includes(await build()), "another page");
 	});
@@ -185,7 +189,7 @@ await test("the choice is ticked at first, says what it needs, and is remembered
 });
 await test("the line under the picture shows the buttons that fit", () => {
 	const l = line(remembered(store())), shown = () => [l.one, l.all, l.more].map((b) => (b.hidden ? "-" : b.textContent)).join(" | "), del = TEXT.en.forget, all = TEXT.en.drop;
-	for (const [state, want] of [["starting", "- | - | -"], ["saved", `${del} | ${all} | -`], ["restored", `${del} | ${all} | -`], ["failed", `- | ${all} | -`], ["off", `- | ${all} | ${TEXT.en.again}`], ["broken", `- | ${all} | ${TEXT.en.retry}`], ["slowdisk", `- | ${all} | ${TEXT.en.retry}`], ["forgotten", `- | ${all} | ${TEXT.en.again}`], ["dropped", "- | - | -"], ["busy", `- | ${all} | -`]]) {
+	for (const [state, want] of [["starting", "- | - | -"], ["saved", `${del} | ${all} | -`], ["restored", `${del} | ${all} | -`], ["failed", `- | ${all} | -`], ["off", `- | ${all} | ${TEXT.en.again}`], ["broken", `- | ${all} | ${TEXT.en.retry}`], ["slowdisk", `- | ${all} | ${TEXT.en.retry}`], ["forgotten", `- | ${all} | ${TEXT.en.again}`], ["dropped", "- | - | -"], ["lost", "- | - | -"], ["busy", `- | ${all} | -`]]) {
 		l.say(state, new Error("x")); assert.equal(l.box.hidden, false); assert.equal(l.box.dataset.state, state); assert.equal(shown(), want, state); assert(l.text.textContent.length > 20);
 	}
 });
@@ -196,6 +200,11 @@ await test("a deleted desktop stays deleted: the next visits boot, until the vis
 	const s = store(); let gone = 0; const l = line(remembered(s), async () => { gone++; }); l.say("saved"); l.one.click(); await new Promise((r) => setTimeout(r)); assert.equal(gone, 1); assert.equal(l.box.dataset.state, "forgotten"); assert.equal(remembered(s).stop, "off");
 	l.more.click(); assert.deepEqual(l.did, ["restart"]); assert.equal(remembered(s).stop, null); l.all.click(); assert.deepEqual(l.did, ["restart", "drop"]);
 	const l2 = line(remembered(s), async () => { throw new Error("locked"); }); l2.say("saved"); l2.one.click(); await new Promise((r) => setTimeout(r)); assert.equal(l2.text.textContent, "locked"); assert.equal(l2.box.dataset.state, "saved"); assert.equal(remembered(s).stop, null, "it says deleted, and it is not");
+});
+await test("the page knows an image that the browser threw away from one that was deleted here", async () => {
+	const image = await page("image", (s) => s.replace(/^import .*$/m, "const freed = (f) => f();")), s = store(), asked = []; root = new Dir(); Object.defineProperty(globalThis, "localStorage", { value: { ...s, removeItem: (k) => void s.m.delete(k) }, configurable: true }); globalThis.document = { getElementById: () => ({}) };
+	const visit = async () => { let have = null; void image.ownImage(() => {}, (lost) => asked.push(lost)).then((m) => { have = m; }); await new Promise((r) => setTimeout(r, 20)); return have; }, put = async () => { root.kids.set("gbos-img", new Dir()); root.kids.get("gbos-img").getFileHandle = async () => ({ getFile: async () => ({ text: async () => '{"v":1}' }) }); };
+	await visit(); assert.deepEqual(asked, [false], "a first visit"); await put(); assert.deepEqual(await visit(), { v: 1 }); assert.equal(asked.length, 1); root.kids.clear(); await visit(); assert.deepEqual(asked, [false, true], "the browser threw it away"); await put(); await image.dropImage(); assert.equal(root.kids.size, 0); await visit(); assert.deepEqual(asked, [false, true, false], "deleted here");
 });
 const snap = await page("snap", (s) => s.replace(/^import .*snapshot-pieces.*$/m, "const encodeHead = () => new Uint8Array(1), decodeHead = null;"));
 globalThis.location = { href: "http://x/" }; globalThis.Worker = class { postMessage() { queueMicrotask(() => this.onmessage({ data: { error: "the browser has no more room for the saved machine" } })); } terminate() {} };

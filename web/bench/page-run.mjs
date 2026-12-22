@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ImL1s
 // page-run.mjs: one look at a page in headless Chromium over raw CDP (debugging, not a benchmark).
 //   node page-run.mjs --chrome BIN --url URL --out DIR --secs 60 [--shots 10,20,40] [--exec "guest command"] [--memcap MiB] [--probe "guest command" --probeat 30,60] [--eval "page expression" --after S | --kill 1 (the browser at once after it, SIGKILL)] [--profile DIR]
-//     [--clicks "S:X,Y;MARK:X,Y" (real mouse clicks at a part of the picture, at second S or when the page has MARK; prints how many button events reached the guest's tablet so far)] [--version V (the browser says it is version V)] [--hide S (for S seconds the page is a hidden tab: no animation frames)]
+//     [--clicks "S:X,Y;MARK:X,Y" (real mouse clicks at a part of the picture, at second S or when the page has MARK; prints how many button events reached the guest's tablet so far)] [--version V (the browser says it is version V)] [--until MARK[,MARK]] [--hide S (for S seconds the page is a hidden tab: no animation frames)]
 // Writes OUT/console.log (the guest's console from window.android.lines), OUT/page.log, OUT/shot-N.png (the canvas) and prints marks.
 import { spawn, execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
@@ -38,7 +38,7 @@ while (performance.now() - t0 < SECS * 1000) {
 	if (s - last > 3) { last = s; peak = Math.max(peak, mem()); if (peak > CAP) { why = `memcap ${peak}`; break; } }
 	while (probes.length && s >= probes[0]) { const n = probes.shift(), r = await ev(`window.android.exec(${JSON.stringify(g("probe"))}).then((r) => r.stdout + r.stderr, (e) => "probe failed: " + e)`); appendFileSync(path.join(OUT, "probe.txt"), `== ${n} s\n${r}\n`); }
 	await click(s);
-	if (g("until") && (await ev(`window.android?.marks?.${g("until")}`)) !== undefined) { why = g("until"); await click(s); await sleep(5000); await pull(); break; }
+	const hit = g("until") && (await ev(`${JSON.stringify(g("until").split(","))}.find((m) => window.android?.marks?.[m] !== undefined)`)); if (hit) { why = hit; await click(s); await sleep(5000); await pull(); break; }
 }
 if (g("exec")) { const r = await ev(`window.android.exec(${JSON.stringify(g("exec"))}).then((r) => r.stdout + (r.stderr ? "\\n[stderr] " + r.stderr : "") + "\\n[exit " + r.exitCode + "]", (e) => "exec failed: " + e)`); writeFileSync(path.join(OUT, "exec.txt"), String(r)); console.log(String(r).slice(0, 6000)); }
 if (g("eval")) { const r = await ev(`Promise.resolve(${g("eval")}).then((r) => JSON.stringify(r), (e) => "failed: " + (e?.stack ?? e))`); writeFileSync(path.join(OUT, "eval.txt"), String(r)); console.log("eval", String(r).slice(0, 3000)); if (g("kill")) { ch.kill("SIGKILL"); await sleep(1000); process.exit(0); } await sleep(+g("after", 3) * 1000); }
