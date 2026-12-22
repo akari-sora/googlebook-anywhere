@@ -88,7 +88,16 @@ K="$WORK/ksrc"
 "$K/scripts/extract-ikconfig" "$WORK/bzImage" > "$WORK/gki.config"
 [ "$(sha "$WORK/gki.config")" = "$CONFIG_SHA" ] || { echo "config extracted from the GKI bzImage is not the pinned one ($(sha "$WORK/gki.config"))"; exit 1; }
 
+# The GKI config records the version of pahole (1.31) that made the type information of Google's vmlinux. Kconfig asks for that
+# version and drops options when it differs; an external module needs no pahole. So answer the version, and fail on any
+# real use. The pinned SHA-256 of ac.ko below shows that the result is the same.
+printf '%s\n' '#!/bin/sh' '[ "$*" = --version ] && echo v1.31 && exit 0' 'echo "pahole stand-in called with: $*" >&2; exit 1' > "$WORK/bin/pahole"
+chmod 0755 "$WORK/bin/pahole"
 export PATH="$WORK/clang/bin:$WORK/rust/bin:$WORK/bin:$PATH" LIBCLANG_PATH="$WORK/clang/lib"
+# the kernel's own build tools are linked for this host: say what is missing instead of a page of linker errors
+echo 'int main(void) { return 0; }' | clang -x c -o "$WORK/hostcc-test" - 2> /dev/null \
+    || { echo "clang cannot link a program on this host: install gcc and the C library headers (Debian/Ubuntu: apt install gcc libc6-dev)"; exit 2; }
+rm -f "$WORK/hostcc-test"
 # LOCALVERSION gives "-android17-5"; the selected MODVERSIONS GKI skips the release only with an allocated __versions.
 M=(nice -n 19 make -C "$K" -s ARCH=x86_64 LLVM=1 HOSTCC=clang HOSTLD=ld.lld "RUSTC=$WORK/rust/bin/rustc" "BINDGEN=$WORK/bin/bindgen"
    LOCALVERSION=-android17-5 "-j$(nproc)" KBUILD_BUILD_TIMESTAMP=0 KBUILD_BUILD_USER=gbos KBUILD_BUILD_HOST=gbos)

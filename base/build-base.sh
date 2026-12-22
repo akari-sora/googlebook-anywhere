@@ -43,13 +43,14 @@ KEYMINT_MEMBER=VENDOR/apex/com.android.hardware.keymint.rust_nonsecure.apex
 KEYMINT_SHA=01387704ab1ee39d4d70aab09eaf865e83e896ad4f79ed161707ce78da7ef697
 GATEKEEPER_MEMBER=VENDOR/apex/com.android.hardware.gatekeeper.nonsecure.apex
 GATEKEEPER_SHA=17ed9be4744ff86e9151af3fc82aff508a5e4bd54e9b5e679d45ecb499b930b3
-# otatools.zip members used (avbtool 1.4.0, lpmake, erofs-utils 1.8.3, fec + libs)
+# otatools.zip members used (avbtool 1.4.0, lpmake, erofs-utils 1.8.3, fec, zipalign with -P + libs)
 OTA_FILES=(
   bin/avbtool=e32e02591c36e4c2871578c3f57f377766b1366f84e6197b4cfb7f34c63fa6d5
   bin/fec=9149f8c809f20db278b22fe81ec624b1ecfb7908edce27d14088cba6ae06f58e
   bin/fsck.erofs=dd61160aa49a3d63da41ed2ff13e0e42be37d4a09a88f9d459002b2ca0cc2db7
   bin/lpmake=28eb0383c8298bd4bbb6030e6f03e1a8679985e0ad3ecfb81a722868864d529e
   bin/mkfs.erofs=b254640c783f9626b81b90d483c35d0e998c42113ba1259d1f3f5accfd0dc8e0
+  bin/zipalign=bd34157b02addbe7d1b904dd2cda6bc16cedb4eaf4f50fac4df81339bc97d8c4
   lib64/libbase.so=64ed09763bc786598efd694dbed64219704915754859c472db2ca88f89aaae93
   lib64/libc++.so=acca15da090d439bbd4f6d7bbfb43bd53652639ad20487ea87304c8d00edb306
   lib64/libcrypto-host.so=d7ddef4e543fa1c3d00c6d368ba9f2e58b4c01aa8fb4a1f7d883fbec75fbe69a

@@ -4,8 +4,8 @@
 FROM --platform=linux/amd64 debian:trixie-slim
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      ca-certificates curl python3 lz4 dosfstools mtools openssl tar zstd diffutils git file \
-      make perl flex bison libelf-dev libdw-dev libssl-dev \
+      ca-certificates curl python3 lz4 dosfstools mtools openssl tar zstd xz-utils unzip e2fsprogs diffutils git file \
+      make perl flex bison gcc libc6-dev libelf-dev libdw-dev libssl-dev \
       qemu-system-x86 ovmf \
  && rm -rf /var/lib/apt/lists/*
 ENV GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=/repo

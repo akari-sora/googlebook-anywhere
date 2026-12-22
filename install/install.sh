@@ -11,6 +11,7 @@
 #
 # usage: install/install.sh --work DIR [--zip recovery.zip] [--key avb-rsa4096.pem] [--adb-pubkey ~/.android/adbkey.pub]
 #                           [--skip-space-check] [--no-selftest] [--update] [--no-update-check]
+#        install/install.sh --check-host [--no-selftest]     only: does this computer have everything? Nothing is downloaded
 # A finished base or image in DIR is reused only when everything that made it is the same: the files under base/,
 # builder/ and the profile (also uncommitted ones), the keys, and the settings, including the GBOS_* variables that
 # builder/build.sh reads (GBOS_DEFAULT_ENTRY, GBOS_LOADER_EDITOR, ...). Otherwise it stops and says what to delete.
@@ -42,7 +43,7 @@ ZIP_URL=$(sed -n 's/^ZIP_URL=//p' "$ROOT/base/builds/$LAPIS_BUILD.sh"); ZIP_SHA2
 [[ ${ZIP_SHA256:-} =~ ^[0-9a-f]{64}$ ]] && [[ ${ZIP_URL:-} =~ ^https://dl\.google\.com/ ]] || die "base/builds/$LAPIS_BUILD.sh: odd ZIP_URL or ZIP_SHA256"
 log() { printf '\n[%s] == %s\n' "$(date +%H:%M:%S)" "$*"; }
 
-WORK='' ZIP='' KEY='' ADB='' SKIP_SPACE=0 SELFTEST=1 UPDATE=0
+WORK='' ZIP='' KEY='' ADB='' SKIP_SPACE=0 SELFTEST=1 UPDATE=0 CHECK_HOST=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --work) [ $# -ge 2 ] || die "--work needs a directory"; WORK=$2; shift 2 ;;
@@ -53,28 +54,51 @@ while [ $# -gt 0 ]; do
         --skip-space-check) SKIP_SPACE=1; shift ;;
         --no-selftest) SELFTEST=0; shift ;;
         --update) UPDATE=1; shift ;;
+        --check-host) CHECK_HOST=1; shift ;;
         --no-update-check) export GBOS_NO_UPDATE_CHECK=1; shift ;;
-        -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
         *) die "unknown argument $1 (see --help)" ;;
     esac
 done
+[ "$CHECK_HOST" = 0 ] || WORK=${WORK:-.}
 [ -n "$WORK" ] || die "--work DIR is required (about 80 GB of space)"
 [ "$(id -u)" -ne 0 ] || die "run as a normal user; only the final USB write needs root"
 [ "$(uname -s)/$(uname -m)" = Linux/x86_64 ] || die "needs Linux on x86_64 (KVM for the self-test)"
 mkdir -p "$WORK"; WORK="$(cd "$WORK" && pwd)"
 
+# What the profile's kernel modules are built with (builder/kmod/build-ac.sh). Asked with the host check, so that nobody
+# downloads 8 GB first, and again before the modules are built.
+need_kernel_tools() {
+    local c h d found missing=()
+    for c in git make perl flex bison gcc nice xargs base64; do command -v "$c" >/dev/null || missing+=("$c"); done
+    # host headers the kernel build compiles against: the C library, libelf (gelf.h), libdw (dwarf.h), OpenSSL
+    # (GBOS_HOST_INCLUDE: the include directories looked in; tests point it at a fake tree)
+    for h in stdio.h gelf.h dwarf.h openssl/opensslv.h; do
+        found=0
+        for d in ${GBOS_HOST_INCLUDE:-/usr/include /usr/local/include}; do [ ! -f "$d/$h" ] || found=1; done
+        [ "$found" = 1 ] || missing+=("$h")
+    done
+    if [ ${#missing[@]} -gt 0 ]; then
+        echo "missing (to build ac.ko): ${missing[*]}; the kernel build needs these tools and the C library, libelf, libdw (dwarf.h) and OpenSSL headers"
+        echo "Arch:          sudo pacman -S --needed git make perl flex bison gcc libelf openssl"
+        echo "Debian/Ubuntu: sudo apt install git make perl flex bison gcc libc6-dev libelf-dev libdw-dev libssl-dev"
+        echo "Fedora:        sudo dnf install git make perl flex bison gcc glibc-devel elfutils-libelf-devel elfutils-devel openssl-devel"
+        exit 2
+    fi
+}
+
 log "host check"
 missing=()
-for c in curl python3 lz4 mkfs.fat mmd mcopy mtype mdir openssl sha256sum truncate tar zstd cmp; do
+for c in curl python3 lz4 mkfs.fat mmd mcopy mtype mdir openssl sha256sum truncate tar zstd cmp debugfs; do
     command -v "$c" >/dev/null || missing+=("$c")
 done
 QEMU=${GBOS_QEMU:-$(command -v qemu-system-x86_64 || true)}
 [ "$SELFTEST" = 0 ] || [ -n "$QEMU" ] || missing+=(qemu-system-x86_64)
 if [ ${#missing[@]} -gt 0 ]; then
     echo "missing: ${missing[*]}"
-    echo "Arch:          sudo pacman -S --needed curl python lz4 dosfstools mtools openssl coreutils tar zstd diffutils qemu-base edk2-ovmf"
-    echo "Debian/Ubuntu: sudo apt install curl python3 lz4 dosfstools mtools openssl coreutils tar zstd diffutils qemu-system-x86 ovmf"
-    echo "Fedora:        sudo dnf install curl python3 lz4 dosfstools mtools openssl coreutils tar zstd diffutils qemu-system-x86 edk2-ovmf"
+    echo "Arch:          sudo pacman -S --needed curl python lz4 dosfstools mtools openssl coreutils tar zstd diffutils e2fsprogs qemu-base edk2-ovmf"
+    echo "Debian/Ubuntu: sudo apt install curl python3 lz4 dosfstools mtools openssl coreutils tar zstd diffutils e2fsprogs qemu-system-x86 ovmf"
+    echo "Fedora:        sudo dnf install curl python3 lz4 dosfstools mtools openssl coreutils tar zstd diffutils e2fsprogs qemu-system-x86 edk2-ovmf"
     exit 2
 fi
 if [ "$SELFTEST" = 1 ] && [ -z "${GBOS_OVMF_CODE:-}" ]; then
@@ -94,6 +118,21 @@ fi
 if [ "$SKIP_SPACE" != 1 ]; then
     free=$(df -Pk "$WORK" | awk 'NR==2 {print $4}')
     [ "$free" -ge $((80 * 1024 * 1024)) ] || die "less than 80 GB free in $WORK (--skip-space-check if most of it is already built)"
+fi
+# what only this profile needs (one that is not valid is refused in step 3, with the reason)
+profile_says() { python3 "$ROOT/builder/lib/devprofile.py" "$1" "${GBOS_PROFILE:-$ROOT/profiles/kano}" "${@:2}" 2> /dev/null || true; }
+if [ "$(profile_says get display.stack)" = gop-swiftshader ] && ! { command -v unzip && command -v xz; } > /dev/null; then
+    echo "missing (for the generic display): unzip and xz"
+    echo "Arch, Fedora:  install unzip and xz"
+    echo "Debian/Ubuntu: sudo apt install unzip xz-utils"
+    exit 2
+fi
+if [ -z "${GBOS_KMOD_AC:-}" ] && [ ! -f "$WORK/inputs/kmod/ac.ko" ] && grep -qxE 'ac|gbos_wakefilter' <<< "$(profile_says kmods)"; then
+    need_kernel_tools
+fi
+if [ "$CHECK_HOST" = 1 ]; then
+    echo "host check: this computer has what the build needs"
+    exit 0
 fi
 export GBOS_QEMU="$QEMU" GBOS_OVMF_CODE="${GBOS_OVMF_CODE:-}" GBOS_OVMF_VARS="${GBOS_OVMF_VARS:-}"
 [ "$SELFTEST" = 0 ] || echo "QEMU $GBOS_QEMU, OVMF $GBOS_OVMF_CODE"
@@ -240,22 +279,7 @@ if [ "$WANT_AC" = 1 ] || [ "$WANT_WF" = 1 ]; then
         rm -rf "$WORK/inputs/kmod"
     fi
     if [ ! -f "$WORK/inputs/kmod/ac.ko" ] || { [ "$WANT_WF" = 1 ] && [ ! -f "$KMOD_WF" ]; }; then
-        missing=()
-        for c in git make perl flex bison nice xargs base64; do command -v "$c" >/dev/null || missing+=("$c"); done
-        # host headers the kernel build compiles against: libelf (gelf.h), libdw (dwarf.h), OpenSSL
-        # (GBOS_HOST_INCLUDE: the include directories looked in; tests point it at a fake tree)
-        for h in gelf.h dwarf.h openssl/opensslv.h; do
-            found=0
-            for d in ${GBOS_HOST_INCLUDE:-/usr/include /usr/local/include}; do [ ! -f "$d/$h" ] || found=1; done
-            [ "$found" = 1 ] || missing+=("$h")
-        done
-        if [ ${#missing[@]} -gt 0 ]; then
-            echo "missing (to build ac.ko): ${missing[*]}; the kernel build needs these tools and the libelf, libdw (dwarf.h) and OpenSSL headers"
-            echo "Arch:          sudo pacman -S --needed git make perl flex bison libelf openssl"
-            echo "Debian/Ubuntu: sudo apt install git make perl flex bison libelf-dev libdw-dev libssl-dev"
-            echo "Fedora:        sudo dnf install git make perl flex bison elfutils-libelf-devel elfutils-devel openssl-devel"
-            exit 2
-        fi
+        need_kernel_tools
         log "    ac.ko from the pinned kernel source and toolchain (about 2.5 GB to download, 5-15 minutes)"
         rm -rf "$WORK/inputs/kmod.new"
         bash "$ROOT/builder/kmod/build-ac.sh" "$WORK/inputs/kmod-work" "$WORK/inputs/kmod.new" || die "building ac.ko failed (see above)"

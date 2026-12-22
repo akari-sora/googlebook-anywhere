@@ -260,14 +260,14 @@ echo "entry ${GBOS_DEFAULT_ENTRY:-} editor ${GBOS_LOADER_EDITOR:-} adb ${GBOS_AD
 echo build >> "$STUB_LOG/build"
 STUB
 # commands install.sh's host check asks for but the stubs never run (CI images lack some of them)
-for c in curl python3 lz4 mkfs.fat mmd mcopy mtype mdir openssl sha256sum truncate tar zstd cmp git make perl flex bison nice xargs base64; do
+for c in curl python3 lz4 mkfs.fat mmd mcopy mtype mdir openssl sha256sum truncate tar zstd cmp debugfs git make perl flex bison gcc nice xargs base64; do
     command -v "$c" > /dev/null || { printf '#!/bin/sh\nexit 1\n' > "$T/bin/$c"; chmod +x "$T/bin/$c"; }
 done
 Z="$T/fake.zip"; echo zip > "$Z"
 ZSHA=$(sed -n 's/^ZIP_SHA256=//p' "$R/base/builds/16452207.sh")
 echo "$ZSHA $(stat -c '%s %Y' "$Z")" > "$Z.ok"   # the stamp of a verified zip, so the fake zip is not hashed
 mkdir -p "$T/log" "$T/inc/openssl"
-touch "$T/inc/gelf.h" "$T/inc/dwarf.h" "$T/inc/openssl/opensslv.h"   # the host headers the ac.ko build needs
+touch "$T/inc/stdio.h" "$T/inc/gelf.h" "$T/inc/dwarf.h" "$T/inc/openssl/opensslv.h"   # the host headers the ac.ko build needs
 export GBOS_HOST_INCLUDE="$T/inc"
 iexpect() {  # iexpect <name> <exit> <regex> [VAR=value ...] -- <install.sh args>; output in $out
     local name=$1 code=$2 re=$3 rc; shift 3
@@ -470,11 +470,15 @@ check "the kano-noifma copy says patch_ifma = false" '[ "$(python3 "$R/builder/l
 i0=$(ifma_calls); export i0   # the eval use on the next check line is invisible to the linter (SC2034), same as k0 below
 iexpect "patch_ifma = false builds" 0 "^done: " GBOS_PROFILE="$R/profiles/kano-noifma" -- --work "$T/work-noifma"
 check "... without calling ensure_apex_keys_for_startup()" '[ "$(ifma_calls)" = "$i0" ] && [ -f "$T/work-noifma/build/params" ] && ! grep -q "^apex-keys" "$T/work-noifma/build/params"'
-mkdir -p "$T/noinc/openssl"; touch "$T/noinc/gelf.h" "$T/noinc/openssl/opensslv.h"   # libelf and OpenSSL, no libdw
+mkdir -p "$T/noinc/openssl"; touch "$T/noinc/stdio.h" "$T/noinc/gelf.h" "$T/noinc/openssl/opensslv.h"   # libelf and OpenSSL, no libdw
 k0=$(cat "$T/log/kmod" 2>/dev/null | wc -l | tr -d ' '); export k0
 iexpect "no dwarf.h on the host: refused before the kernel build, with the libdw-dev hint" 2 \
     "missing \(to build ac.ko\): dwarf.h$|missing \(to build ac.ko\): dwarf.h;" GBOS_HOST_INCLUDE="$T/noinc" -- --work "$T/work-nodw"
 check "... the hint names libdw-dev for Debian/Ubuntu, and ac.ko was not built" 'grep -q "apt install .*libdw-dev" <<< "$out" && [ "$(cat "$T/log/kmod" 2>/dev/null | wc -l | tr -d " ")" = "$k0" ]'
+check "... and nothing was built or downloaded before" '[ ! -e "$T/work-nodw/base" ] && [ ! -e "$T/work-nodw/downloads" ]'
+iexpect "--check-host: this computer has everything, nothing else happens" 0 "^host check: this computer has what the build needs$" -- --check-host --work "$T/work-host"
+check "... no step ran" '[ -z "$(ls -A "$T/work-host")" ]'
+iexpect "--check-host names what is missing" 2 "missing \(to build ac.ko\): dwarf.h;" GBOS_HOST_INCLUDE="$T/noinc" -- --check-host --work "$T/work-host"
 # Selected backlight module bytes are validated and recorded before a cache hit.
 mkdir -p "$T/kbd-profile"
 cp -R "$R/profiles/kano" "$T/kbd-profile/kano"

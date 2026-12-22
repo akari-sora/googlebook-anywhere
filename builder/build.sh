@@ -11,7 +11,7 @@
 # GBOS_OVMF_CODE, GBOS_OVMF_VARS, GBOS_QEMU_SECONDS (200), GBOS_ALLOW_FIRMWARE_DRIFT=1, GBOS_SKIP_SPACE_CHECK=1,
 # GBOS_SKIP_SELFTEST=1 (no KVM, e.g. Docker on macOS: the image is built but NOT booted in QEMU).
 # APK/APEX validation requires zipalign with -P support: GBOS_ZIPALIGN, otherwise
-# <GBOS_OTATOOLS>/bin/zipalign or PATH. Minimal retained otatools may need Android Build Tools 35+.
+# <GBOS_OTATOOLS>/bin/zipalign (base/build-base.sh fetches it with the other otatools) or PATH.
 # GBOS_KMOD_AC=<ac.ko from builder/kmod/build-ac.sh>: required when the profile lists kmods = ["ac"] (KANO does: the ACPI
 # AC adapter driver, so Android shows the charger); install/install.sh builds it.
 # GBOS_KMOD_WAKEFILTER=<gbos_wakefilter.ko from builder/kmod/build-gbos_wakefilter.sh>: required when the profile lists

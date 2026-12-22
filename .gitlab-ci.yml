@@ -214,6 +214,12 @@ harness:
     - useradd -m tester && chown -R tester:tester "$CI_PROJECT_DIR"
     - runuser -u tester -- bash tests/harness/run.sh
 
+# The container build: the Dockerfile's packages, and nothing else, are what install.sh asks for. No download from Google.
+container-packages:
+  stage: test
+  script:
+    - bash tests/install/container-packages-test.sh
+
 package:
   stage: package
   <<: *deps
