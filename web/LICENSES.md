@@ -18,7 +18,7 @@ lines (SPDX). Where a file cannot carry a line of its own, a `.license` file sta
 | Path | Licence | Derives from | Copyright |
 | --- | --- | --- | --- |
 | `run.sh`, `inputs.tsv`, `.gitignore`, `bench/`, `tools/unremap.mjs`, the texts (`README*.md`, `LICENSES.md`) | GPL-3.0-or-later | ours | ImL1s |
-| `page/*.ts`, `page/index.html`, `page/serve.mjs` | GPL-2.0-or-later | ours; they call unkernel's SDK and run with a GPL-2.0-only kernel | ImL1s |
+| `page/*.ts`, `page/snap-sum.wat`, `page/index.html`, `page/serve.mjs` | GPL-2.0-or-later | ours; they call unkernel's SDK and run with a GPL-2.0-only kernel | ImL1s |
 | `build.sh`, `kernel/build-android-kernel.sh`, `guest/inside-boot.sh`, `guest/mkboot.py`, `page/build-virgl.sh`, `source/` | GPL-2.0-or-later | ours; the recipes of the files we build, so part of their source | ImL1s |
 | `page/unkernel-js.patch` | MIT | unkernel `js/` | Pooya Parsa; changes ImL1s |
 | `page/unkernel-gl.patch` | GPL-2.0-or-later AND MIT | unkernel `gl/wasm` (GPL), virglrenderer and the SDK's side of it (MIT) | Pooya Parsa; changes ImL1s |
