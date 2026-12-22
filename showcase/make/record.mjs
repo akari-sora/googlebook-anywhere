@@ -3,11 +3,12 @@
 // record.mjs: record one real run of a page in headless Chromium, frame by frame, with the time of each frame since the page
 // was opened. No npm packages.
 //   node record.mjs --chrome BIN --profile DIR --out DIR --url URL --do first|return|apps [--file recovery.zip] [--size 1920x1240]
-//        [--session KEY=VALUE] [--linger S] [--limit S] [--quality 92] [--clicks x,y,wait;x,y,wait] [--save button] [--cast 0]
-//        [--dpr 2] [--language ja]
+//        [--session KEY=VALUE] [--linger S] [--limit S] [--quality 92] [--clicks x,y,wait;x,y,wait] [--mark first_saved]
+//        [--cast 0] [--dpr 2] [--language ja]
 // Writes DIR/f00001.jpg ... and DIR/run.json {frames:[[ms, file]], marks, first, rect}. A frame's time is Chromium's own
 // presentation time minus performance.timeOrigin. "first" uses the sampler of the benchmark: a 54x96 thumbnail of the
-// screen every 50 ms, the first one with at least a quarter of its pixels lit.
+// screen every 50 ms, the first one with at least a quarter of its pixels lit. With --do first the recording goes on until the page has
+// --mark: "first_saved" is the end of the first start of our page.
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -40,16 +41,12 @@ try {
 	if (DO === "first") {
 		if (g("file")) { for (;;) { if (await ev("(()=>{const b=document.getElementById('bring'),f=document.getElementById('file');return !!b&&!b.hidden&&!f.disabled})()")) break; if (performance.now() - wall > LIMIT) throw new Error("never asked for the file"); await sleep(100); }
 			await sleep(+g("ask", 1.5) * 1000); const root = (await send("DOM.getDocument")).result.root.nodeId, n = (await send("DOM.querySelector", { nodeId: root, selector: "#file" })).result.nodeId; notes.push(["file", await now()]); await send("DOM.setFileInputFiles", { nodeId: n, files: [g("file")] }); }
-		await until("home_screen_line");
+		await until(g("mark", "first_saved"));
 	} else await until("touchable");
 	await sleep(LINGER);
 	for (const c of g("clicks", "").split(";").filter(Boolean)) { const [x, y, w] = c.split(",").map(Number); await click(x, y); await sleep(w * 1000); }
 	const rect = await ev("(()=>{const c=[...document.querySelectorAll('canvas')].filter(k=>k.width>=700&&k.height>=700)[0];if(!c)return null;const r=c.getBoundingClientRect();return [r.x,r.y,r.width,r.height,c.width,c.height]})()"), origin = await ev("performance.timeOrigin");
 	const marks = await marksOf(), first = await ev("window.__first"), ending = casting; casting = false; if (ending) await send("Page.stopScreencast");
-	if (g("save") === "button") { // the page's own button, pressed with the mouse
-		await sleep(+g("settle", 190) * 1000); const at = await ev("(()=>{const r=document.querySelector('#save button').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()"), state = () => ev("document.getElementById('save').dataset.state");
-		await click(...at); while (["saved", "failed"].indexOf(await state()) < 0) await sleep(200); console.log("the page says:", await ev("document.querySelector('#save [role=status]').textContent")); await sleep(1500);
-	}
 	const list = frames.map(([ms, buf], i) => { const f = `f${String(i + 1).padStart(5, "0")}.jpg`; writeFileSync(path.join(OUT, f), buf); return [+(ms - origin).toFixed(1), f]; });
 	writeFileSync(path.join(OUT, "run.json"), JSON.stringify({ do: DO, url: g("url").replace(/^https?:\/\/[^/]+/, ""), first, marks, notes, rect, size: [W, H], errors, chrome: await ev("navigator.userAgent"), frames: list }));
 	writeFileSync(path.join(OUT, "end.png"), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).result.data, "base64"));
