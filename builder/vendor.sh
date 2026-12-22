@@ -291,7 +291,7 @@ fi
 # charger. It reads the ACPI _PSR method only and sends no EC host command.
 KMODS=$(python3 "$HERE/lib/devprofile.py" kmods "$GBOS_PROFILE") || exit 1
 export GBOS_KMOD_AC="${GBOS_KMOD_AC:-}"
-if printf '%s\n' "$KMODS" | grep -qx ac; then
+if grep -qx ac <<< "$KMODS"; then
     want=$(sed -n 's/^AC_KO_SHA=\([0-9a-f]\{64\}\)$/\1/p' "$HERE/kmod/build-ac.sh")
     [ -n "$want" ] && [ -f "$GBOS_KMOD_AC" ] && [ "$(sha256sum < "$GBOS_KMOD_AC" | cut -c1-64)" = "$want" ] \
         || { echo "the profile ships ac.ko: GBOS_KMOD_AC (${GBOS_KMOD_AC:-unset}) must be the ac.ko pinned in builder/kmod/build-ac.sh"; exit 1; }
@@ -303,7 +303,7 @@ fi
 # gbos_wakefilter: drops the ACPI power button's resume KEY_WAKEUP when the button did not wake the system
 # (GBOS_KMOD_WAKEFILTER = the gbos_wakefilter.ko that builder/kmod/build-gbos_wakefilter.sh made).
 export GBOS_KMOD_WAKEFILTER="${GBOS_KMOD_WAKEFILTER:-}"
-if printf '%s\n' "$KMODS" | grep -qx gbos_wakefilter; then
+if grep -qx gbos_wakefilter <<< "$KMODS"; then
     want=$(sed -n 's/^WAKEFILTER_KO_SHA=\([0-9a-f]\{64\}\)$/\1/p' "$HERE/kmod/build-gbos_wakefilter.sh")
     [ -n "$want" ] && [ -f "$GBOS_KMOD_WAKEFILTER" ] && [ "$(sha256sum < "$GBOS_KMOD_WAKEFILTER" | cut -c1-64)" = "$want" ] \
         || { echo "the profile ships gbos_wakefilter.ko: GBOS_KMOD_WAKEFILTER (${GBOS_KMOD_WAKEFILTER:-unset}) must be the one pinned in builder/kmod/build-gbos_wakefilter.sh"; exit 1; }
@@ -313,7 +313,7 @@ elif [ -n "$GBOS_KMOD_WAKEFILTER" ]; then
     echo "GBOS_KMOD_WAKEFILTER is set but the profile does not list kmods \"gbos_wakefilter\""; exit 1
 fi
 
-if printf '%s\n' "$KMODS" | grep -qx gbos_kbd_backlight; then
+if grep -qx gbos_kbd_backlight <<< "$KMODS"; then
     mkdir -p "$TMP/kmod"
     cp "$GBOS_KMOD_KBD_BACKLIGHT" "$TMP/kmod/gbos_kbd_backlight.ko"
     GBOS_KMOD_KBD_BACKLIGHT="$TMP/kmod/gbos_kbd_backlight.ko" python3 - "$HERE/lib" "$GBOS_PROFILE" "$HERE" <<'PYKBD' || exit 2
@@ -1889,7 +1889,7 @@ for partition in vendor_dlkm system_dlkm; do
     python3 "$HERE/lib/lp-dump.py" "$IMG" "$TMP" "${partition}_a"
     ot fsck.erofs --extract="$TMP/firmware-$partition" --overwrite "$TMP/${partition}_a.img"
 done
-if printf '%s\n' "$KMODS" | grep -qx gbos_kbd_backlight; then
+if grep -qx gbos_kbd_backlight <<< "$KMODS"; then
     provider="$TMP/firmware-vendor_dlkm/lib/modules/cros-ec-proto.ko"
     [ -f "$provider" ] && [ "$(sha256sum < "$provider" | cut -c1-64)" = 5ddce2fcfe24e9f1451783bb42d7bbdb23b99955fae211c8bc1ae8f32098ad48 ] \
         || { echo "stock cros-ec-proto.ko readback does not match pinned provider"; exit 2; }

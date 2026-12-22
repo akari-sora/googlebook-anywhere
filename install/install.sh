@@ -226,9 +226,9 @@ try:
 except (ValueError, OSError) as exc:
     sys.exit(str(exc))
 PYKBD
-WANT_WF=0; printf '%s\n' "$KMODS" | grep -qx gbos_wakefilter && [ -z "$KMOD_WF" ] && WANT_WF=1
+WANT_WF=0; grep -qx gbos_wakefilter <<< "$KMODS" && [ -z "$KMOD_WF" ] && WANT_WF=1
 [ "$WANT_WF" = 0 ] || KMOD_WF="$WORK/inputs/kmod/gbos_wakefilter.ko"
-WANT_AC=0; printf '%s\n' "$KMODS" | grep -qx ac && [ -z "$KMOD_AC" ] && WANT_AC=1
+WANT_AC=0; grep -qx ac <<< "$KMODS" && [ -z "$KMOD_AC" ] && WANT_AC=1
 if [ "$WANT_AC" = 1 ] || [ "$WANT_WF" = 1 ]; then
     # build-ac.sh prepares the pinned kernel tree and always builds ac.ko; it is shipped only if the profile lists it
     [ "$WANT_AC" = 0 ] || KMOD_AC="$WORK/inputs/kmod/ac.ko"
@@ -300,7 +300,7 @@ profile $PROFILE
 firmware ${GBOS_FIRMWARE:-$WORK/inputs/firmware}
 audio-src ${GBOS_AUDIO_SRC:-$WORK/inputs/audio-src}
 firmware-drift ${GBOS_ALLOW_FIRMWARE_DRIFT:-0}"
-if printf '%s\n' "$KMODS" | grep -qx gbos_kbd_backlight; then
+if grep -qx gbos_kbd_backlight <<< "$KMODS"; then
     PARAMS="$PARAMS
 kmod-gbos_kbd_backlight $(sha256sum < "$GBOS_KMOD_KBD_BACKLIGHT" | cut -c1-64)" || die "cannot read $GBOS_KMOD_KBD_BACKLIGHT"
 fi
