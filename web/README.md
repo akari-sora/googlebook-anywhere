@@ -16,7 +16,7 @@ You need:
 
 - macOS or Linux, as a normal user, and Chrome.
 - git, curl and Node.js 24 or later.
-- Docker, to build our three parts from source. No release holds them yet, so this step cannot be skipped today. The first build takes about 40 minutes.
+- Docker, to build our three parts from source. No release holds them yet, so this step cannot be skipped today. The first build took us 26 to 40 minutes.
 - Free disk space: about 15 GB for the build and 9 GB for the downloads, 7.7 GB of it Google's recovery file.
 - About 4.4 GB of free memory for the browser.
 

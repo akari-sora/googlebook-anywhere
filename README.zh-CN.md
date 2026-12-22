@@ -45,7 +45,7 @@ sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/
 
 ### 浏览器
 
-需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 或更新版本，以及 Docker。我们自己的三个组件还没有随任何版本发布，所以要用 Docker 从源代码构建。第一次构建大约需要 40 分钟。构建约需 15 GB 磁盘空间，下载约需 9 GB，其中 Google 的文件就有 7.7 GB。
+需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 或更新版本，以及 Docker。我们自己的三个组件还没有随任何版本发布，所以要用 Docker 从源代码构建。第一次构建，我们实测用了 26 到 40 分钟。构建约需 15 GB 磁盘空间，下载约需 9 GB，其中 Google 的文件就有 7.7 GB。
 
 目前测试过的是：在 Linux（arm64）电脑上构建，以及在 Apple 芯片的 Mac 上用 Chrome 159 打开页面。尚未测试：在 macOS 或 x86-64 电脑上构建，以及在 Linux、Windows 或其他浏览器上打开页面。
 

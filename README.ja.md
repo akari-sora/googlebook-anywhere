@@ -45,7 +45,7 @@ sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/
 
 ### ブラウザー
 
-macOS または Linux、Chrome、git、curl、Node.js 24 以降、そして Docker が必要です。このプロジェクト独自の三つの部品はまだリリースに含まれていないため、Docker を使ってソースから作成します。最初の作成には約 40 分かかります。作成に約 15 GB、ダウンロードに約 9 GB のディスクが必要で、そのうち 7.7 GB は Google のファイルです。
+macOS または Linux、Chrome、git、curl、Node.js 24 以降、そして Docker が必要です。このプロジェクト独自の三つの部品はまだリリースに含まれていないため、Docker を使ってソースから作成します。最初の作成には、私たちの環境で 26〜40 分かかりました。作成に約 15 GB、ダウンロードに約 9 GB のディスクが必要で、そのうち 7.7 GB は Google のファイルです。
 
 これまでに確認したのは、Linux（arm64）の PC での作成と、Apple シリコンの Mac の Chrome 159 でページを開くことです。macOS や x86-64 での作成と、Linux、Windows、ほかのブラウザーでページを開くことは未確認です。
 

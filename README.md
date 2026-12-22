@@ -45,7 +45,7 @@ The last line erases the stick. A Spin 714 first needs [UEFI firmware](docs/FIRM
 
 ### Browser
 
-You need macOS or Linux, Chrome, git, curl, Node.js 24 or later, and Docker, which builds our three parts from source because no release holds them yet. The first build takes about 40 minutes. Plan for about 15 GB of disk for the build and 9 GB for the downloads; Google's file alone is 7.7 GB.
+You need macOS or Linux, Chrome, git, curl, Node.js 24 or later, and Docker, which builds our three parts from source because no release holds them yet. The first build took us 26 to 40 minutes. Plan for about 15 GB of disk for the build and 9 GB for the downloads; Google's file alone is 7.7 GB.
 
 Tested so far: the build on a Linux computer (arm64), and the page in Chrome 159 on Macs with Apple silicon. Not tested: the build on macOS or x86-64, and the page on Linux, on Windows or in other browsers.
 
