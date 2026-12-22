@@ -44,16 +44,14 @@ web/run.sh --build --recovery <recovery.zip>
 
 ## 把執行中的桌面留到下次
 
-開啟網址之前，先在最後面加上 `&snap=1`。等桌面出現、畫面上沒有東西在動了，再開啟瀏覽器的開發人員主控台，執行：
+等桌面上沒有東西在動了，按畫面下方的**儲存這個桌面**。下次開啟同一個網址，就會從那裡繼續。
 
-```js
-await android.save()
-```
+![儲存後的頁面：桌面下方是「儲存這個桌面」按鈕和儲存的大小](../showcase/browser-save.zh-TW.webp)
 
-下次開啟同一個網址，就會從那裡繼續。有兩點要注意：
-
-- 先讓桌面穩定下來，我們的做法是等三分鐘左右。畫面還在動的話，儲存會停下來，並顯示「the screen did not stay still」；晚一點再執行一次就好。
-- 沒有儲存的話，每次造訪都從頭開始，之前做的事不會留下。
+- 先讓桌面穩定下來，我們的做法是等三分鐘左右。畫面還在動的話，頁面會告訴你；等一下再按一次就好。
+- 瀏覽器只留一份存好的桌面，我們測試時是 2.5 到 2.8 GB；再存一次會取代舊的。儲存之後做的事，也要再存一次才會留下。
+- 沒有儲存的話，每次造訪都從頭開始。
+- 想從頭開始，就開啟不含 `&snap=1` 的網址。那次造訪沒有儲存按鈕，原本存好的桌面也會照樣留著。
 
 ## 選項
 
@@ -84,18 +82,18 @@ await android.save()
 
 | 測量項目 | 本專案 | wasmdroid | 次數 |
 |---|---|---|---|
-| 再次造訪：到第一個畫面 | **0.31 秒** | 1.06 秒 | 10 輪，輪流執行 |
-| 再次造訪：到叫回的系統回應一個指令 | **0.54 秒** | 1.45 秒 | 同樣這 10 輪 |
+| 再次造訪：到第一個畫面 | **0.32 秒** | 1.06 秒 | 10 輪，輪流執行 |
+| 再次造訪：到叫回的系統回應一個指令 | **0.56 秒** | 1.46 秒 | 同樣這 10 輪 |
 
-![再次造訪並排比較：本專案 0.31 秒後顯示桌面，wasmdroid 1.06 秒後顯示手機畫面](../showcase/browser-race.webp)
+![再次造訪並排比較：本專案 0.32 秒後顯示桌面，wasmdroid 1.06 秒後顯示手機畫面](../showcase/browser-race.webp)
 
-實際速度，在同一台電腦上分開執行，兩邊各取最接近中位數的一次：0.31 秒與 1.06 秒。[完整影片](../showcase/browser-race.mp4)
+實際速度，在同一台電腦上分開執行，兩邊各取最接近中位數的一次：0.32 秒與 1.06 秒。[完整影片](../showcase/browser-race.mp4)
 
 - **兩邊的系統不同。** 我們用的是官方桌面版映像，解析度 1920x1080、8 個虛擬處理器；[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 是手機螢幕大小的 LineageOS，4 個虛擬處理器。
-- **第一個畫面就是完整的桌面**，工作列和圖示都在；出現的速度是 wasmdroid 的 3.4 倍。
+- **第一個畫面就是完整的桌面**，工作列和圖示都在；出現的速度是 wasmdroid 的 3.4 倍（中位數分別是 315.5 與 1065 毫秒）。
 - **兩邊都從頭啟動系統時，我們的第一次造訪明顯比 wasmdroid 慢**，而且在那之前要先讀取一次 Google 的檔案，約 12 秒，下載時間另計。wasmdroid 平常的第一次造訪，是從它的伺服器載入一份已經存好的手機系統；我們不能提供這種檔案，因為裡面會包含 Google 的程式碼。正式的測量數字之後補上，會計時到圖示都出現、點擊有反應為止。
-- **測量條件**：數字是中位數，在一台 Apple M6 的 Mac 上用無視窗模式的 Chromium 159 測得；兩邊的檔案都從同一台電腦讀取，而且已經在檔案快取裡；每 50 毫秒取樣一次畫面。我們的桌面是照上文的方法，用 `await android.save()` 存下來的。版本：commit `21e3445`。
-- 每一次的結果、雜訊檢查（本專案和自己比）和所用檔案的核對碼，都在 [`bench/results/`](bench/results/2026-12-22-return-visit.json)。
+- **測量條件**：數字是中位數，在一台 Apple M6 的 Mac 上用無視窗模式的 Chromium 159 測得；兩邊的檔案都從同一台電腦讀取，而且已經在檔案快取裡；每 50 毫秒取樣一次畫面。我們的桌面是照上文的方法，用按鈕存下來的。版本：commit `4b98708`。
+- 每一次的結果、雜訊檢查（本專案和自己比）和所用檔案的核對碼，都在 [`bench/results/`](bench/results/2026-12-23-return-visit.json)。
 - 測量規則寫在正式測量之前，後來改過一處；規則和那次修改都寫在 [`bench/ab.mjs`](bench/ab.mjs) 開頭。
 
 ## 運作方式
@@ -121,19 +119,21 @@ await android.save()
 | `page/` | 頁面和它的本機伺服器 |
 | `kernel/` | 對 unkernel 和 Linux 的修補檔，以及建置腳本 |
 | `guest/` | 我們的開機映像：第一支程式和啟動用的檔案 |
+| `source/` | 建置出的檔案所用原始碼的清單，以及把它們打包成一個檔的腳本 |
 | `bench/` | 上面用到的測量程式，以及每一次的結果 |
 | `tools/` | 把 vendor 分割區排成正確的順序 |
 
-測試不需要網路、Docker 或瀏覽器。最後一個會在副本裡逐一拿掉 29 個檢查，沒有測試發現就算失敗：
+測試不需要網路、Docker 或瀏覽器。最後一個會在副本裡逐一拿掉各項檢查，沒有測試發現就算失敗：
 
 ```sh
 bash tests/web/run-sh-test.sh
+bash tests/web/source-test.sh      # Linux only
 node --no-warnings tests/web/page-test.mjs
 python3 -I tests/web/mutate.py
 ```
 
 ## 授權與致謝
 
-這個目錄有不只一種授權，對照表在 [LICENSES.md](LICENSES.md)。我們自己的腳本和頁面與整個 repo 相同，是 GPL-3.0-or-later；衍生自 unkernel、wasmdroid、Linux 和 virglrenderer 的部分沿用原專案的授權。建置出的檔案要附上的聲明在 [NOTICES.txt](NOTICES.txt)。
+這個目錄有不只一種授權，對照表在 [LICENSES.md](LICENSES.md)。我們的頁面、建置腳本和開機映像裡的程式是 GPL-2.0-or-later；`run.sh` 和測速工具與整個 repo 相同，是 GPL-3.0-or-later；衍生自 unkernel、wasmdroid、Linux 和 virglrenderer 的部分沿用原專案的授權。建置出的檔案要附上的聲明在 [NOTICES.txt](NOTICES.txt)。
 
 這個模組以 Pooya Parsa 的 [unkernel](https://github.com/pithings/unkernel) 和 Aditya Salunkhe 的 [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 為基礎。沒有他們的成果，就沒有這個模組。

@@ -44,16 +44,14 @@ web/run.sh --build --recovery <recovery.zip>
 
 ## 把运行中的桌面留到下次
 
-打开网址之前，先在末尾加上 `&snap=1`。等桌面出现、画面上没有东西在动之后，打开浏览器的开发者控制台，运行：
+等桌面上没有东西在动了，点击画面下方的**保存这个桌面**。下次打开同一个网址，就会从那里继续。
 
-```js
-await android.save()
-```
+![保存后的页面：桌面下方是“保存这个桌面”按钮和保存的大小](../showcase/browser-save.zh-CN.webp)
 
-下次打开同一个网址，就会从那里继续。有两点需要注意：
-
-- 先让桌面稳定下来，我们的做法是等大约三分钟。画面还在动的话，保存会停止，并显示“the screen did not stay still”；过一会儿再运行一次即可。
-- 没有保存的话，每次访问都从头开始，之前做的事情不会保留。
+- 先让桌面稳定下来，我们的做法是等大约三分钟。画面还在动的话，页面会告诉你；等一会儿再点一次即可。
+- 浏览器只保留一份保存的桌面，我们测试时是 2.5 到 2.8 GB；再保存一次会取代旧的。保存之后做的事情，也要再保存一次才会保留。
+- 没有保存的话，每次访问都从头开始。
+- 想从头开始，就打开不含 `&snap=1` 的网址。那次访问没有保存按钮，原来保存的桌面也会照样留着。
 
 ## 选项
 
@@ -84,18 +82,18 @@ await android.save()
 
 | 测量项目 | 本项目 | wasmdroid | 次数 |
 |---|---|---|---|
-| 再次访问：到第一个画面 | **0.31 秒** | 1.06 秒 | 10 轮，交替运行 |
-| 再次访问：到恢复的系统响应一条命令 | **0.54 秒** | 1.45 秒 | 同样这 10 轮 |
+| 再次访问：到第一个画面 | **0.32 秒** | 1.06 秒 | 10 轮，交替运行 |
+| 再次访问：到恢复的系统响应一条命令 | **0.56 秒** | 1.46 秒 | 同样这 10 轮 |
 
-![再次访问并排比较：本项目 0.31 秒后显示桌面，wasmdroid 1.06 秒后显示手机画面](../showcase/browser-race.webp)
+![再次访问并排比较：本项目 0.32 秒后显示桌面，wasmdroid 1.06 秒后显示手机画面](../showcase/browser-race.webp)
 
-实际速度，在同一台电脑上分别运行，两边各取最接近中位数的一次：0.31 秒与 1.06 秒。[完整视频](../showcase/browser-race.mp4)
+实际速度，在同一台电脑上分别运行，两边各取最接近中位数的一次：0.32 秒与 1.06 秒。[完整视频](../showcase/browser-race.mp4)
 
 - **两边的系统不同。** 我们用的是官方桌面版镜像，分辨率 1920x1080、8 个虚拟处理器；[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 是手机屏幕大小的 LineageOS，4 个虚拟处理器。
-- **第一个画面就是完整的桌面**，任务栏和图标都在；出现的速度是 wasmdroid 的 3.4 倍。
+- **第一个画面就是完整的桌面**，任务栏和图标都在；出现的速度是 wasmdroid 的 3.4 倍（中位数分别是 315.5 与 1065 毫秒）。
 - **两边都从头启动系统时，我们的首次访问明显比 wasmdroid 慢**，而且在那之前要先读取一次 Google 的文件，约 12 秒，下载时间另计。wasmdroid 平常的首次访问，是从它的服务器载入一份已经保存好的手机系统；我们不能提供这种文件，因为里面会包含 Google 的代码。正式的测量数字之后补上，会计时到图标都出现、点击有反应为止。
-- **测量条件**：数字是中位数，在一台 Apple M6 的 Mac 上用无头模式的 Chromium 159 测得；两边的文件都从同一台电脑读取，而且已经在文件缓存里；每 50 毫秒采样一次画面。我们的桌面是按上文的方法，用 `await android.save()` 保存的。版本：commit `21e3445`。
-- 每一次的结果、噪声检查（本项目和自己比）和所用文件的校验值，都在 [`bench/results/`](bench/results/2026-12-22-return-visit.json)。
+- **测量条件**：数字是中位数，在一台 Apple M6 的 Mac 上用无头模式的 Chromium 159 测得；两边的文件都从同一台电脑读取，而且已经在文件缓存里；每 50 毫秒采样一次画面。我们的桌面是按上文的方法，用按钮保存的。版本：commit `4b98708`。
+- 每一次的结果、噪声检查（本项目和自己比）和所用文件的校验值，都在 [`bench/results/`](bench/results/2026-12-23-return-visit.json)。
 - 测量规则写在正式测量之前，后来改过一处；规则和那次修改都写在 [`bench/ab.mjs`](bench/ab.mjs) 开头。
 
 ## 工作原理
@@ -121,19 +119,21 @@ await android.save()
 | `page/` | 页面和它的本地服务器 |
 | `kernel/` | 对 unkernel 和 Linux 的补丁，以及构建脚本 |
 | `guest/` | 我们的启动镜像：第一个程序和启动用的文件 |
+| `source/` | 构建出的文件所用源代码的清单，以及把它们打包成一个文件的脚本 |
 | `bench/` | 上面用到的测量程序，以及每一次的结果 |
 | `tools/` | 把 vendor 分区排成正确的顺序 |
 
-测试不需要网络、Docker 或浏览器。最后一个会在副本里逐一去掉 29 个检查，没有测试发现就算失败：
+测试不需要网络、Docker 或浏览器。最后一个会在副本里逐一去掉各项检查，没有测试发现就算失败：
 
 ```sh
 bash tests/web/run-sh-test.sh
+bash tests/web/source-test.sh      # Linux only
 node --no-warnings tests/web/page-test.mjs
 python3 -I tests/web/mutate.py
 ```
 
 ## 许可证与致谢
 
-这个目录有不止一种许可证，对照表在 [LICENSES.md](LICENSES.md)。我们自己的脚本和页面与整个仓库相同，是 GPL-3.0-or-later；衍生自 unkernel、wasmdroid、Linux 和 virglrenderer 的部分沿用原项目的许可证。构建出的文件需要附带的声明在 [NOTICES.txt](NOTICES.txt)。
+这个目录有不止一种许可证，对照表在 [LICENSES.md](LICENSES.md)。我们的页面、构建脚本和启动镜像里的程序是 GPL-2.0-or-later；`run.sh` 和测速工具与整个仓库相同，是 GPL-3.0-or-later；衍生自 unkernel、wasmdroid、Linux 和 virglrenderer 的部分沿用原项目的许可证。构建出的文件需要附带的声明在 [NOTICES.txt](NOTICES.txt)。
 
 这个模块基于 Pooya Parsa 的 [unkernel](https://github.com/pithings/unkernel) 和 Aditya Salunkhe 的 [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid)。没有他们的成果，就没有这个模块。

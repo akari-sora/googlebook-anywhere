@@ -71,18 +71,18 @@ Two conditions belong to these numbers. Android's limit on background processes 
 
 | What was measured | This project | Compared with | Runs |
 |---|---|---|---|
-| Browser, return visit: until the first picture | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 rounds |
-| Browser, return visit: until the restored system answers a command | **0.54 s** | 1.45 s, wasmdroid | the same 10 |
+| Browser, return visit: until the first picture | **0.32 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 rounds |
+| Browser, return visit: until the restored system answers a command | **0.56 s** | 1.46 s, wasmdroid | the same 10 |
 | Tablet, first opening of Chrome: until the page is there | **8.6 s** and **9.25 s** | 41.5 s and 32.0 s, before our changes | 3 each, on two days |
 
-Conditions of the browser rows: one Mac with Apple silicon (M6), headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, different systems and screen sizes, the screen sampled every 50 ms. The numbers are medians, measured with commit `21e3445` of `web/`. [Every run](web/bench/results/2026-12-22-return-visit.json)
+Conditions of the browser rows: one Mac with Apple silicon (M6), headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, different systems and screen sizes, the screen sampled every 50 ms. The numbers are medians, measured with commit `4b98708` of `web/`. [Every run](web/bench/results/2026-12-23-return-visit.json)
 
-![Return visit side by side: this project shows its desktop after 0.31 s, wasmdroid its phone after 1.06 s](showcase/browser-race.webp)
+![Return visit side by side: this project shows its desktop after 0.32 s, wasmdroid its phone after 1.06 s](showcase/browser-race.webp)
 
-Real time, two separate runs on the same computer, for each project the one nearest to its median: 0.31 s and 1.06 s. [Full video](showcase/browser-race.mp4)
+Real time, two separate runs on the same computer, for each project the one nearest to its median: 0.32 s and 1.06 s. [Full video](showcase/browser-race.mp4)
 
 - **The two browser projects run different systems.** Ours is the official desktop image at 1920x1080 with 8 virtual processors. wasmdroid runs LineageOS on a phone screen with 4. The numbers compare how fast a saved machine comes back, nothing else.
-- **The first picture is the whole desktop**, with the taskbar and the icons. It appears 3.4 times as fast as wasmdroid's.
+- **The first picture is the whole desktop**, with the taskbar and the icons. It appears 3.4 times as fast as wasmdroid's (medians: 315.5 and 1065 ms).
 - **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours reads Google's file once: about 12 seconds, plus the download. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
 - What works on PC hardware, and how each point was checked, is in the [status table of the PC manual](docs/PC.en.md#status-kano-hardware).
 

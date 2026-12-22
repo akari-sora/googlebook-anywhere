@@ -4,6 +4,7 @@
 // was opened. No npm packages.
 //   node record.mjs --chrome BIN --profile DIR --out DIR --url URL --do first|return|apps [--file recovery.zip] [--size 1920x1240]
 //        [--session KEY=VALUE] [--linger S] [--limit S] [--quality 92] [--clicks x,y,wait;x,y,wait] [--save button] [--cast 0]
+//        [--dpr 2] [--language ja]
 // Writes DIR/f00001.jpg ... and DIR/run.json {frames:[[ms, file]], marks, first, rect}. A frame's time is Chromium's own
 // presentation time minus performance.timeOrigin. "first" uses the sampler of the benchmark: a 54x96 thumbnail of the
 // screen every 50 ms, the first one with at least a quarter of its pixels lit.
@@ -26,7 +27,8 @@ try {
 		if (d.method === "Runtime.exceptionThrown") errors.push(JSON.stringify(d.params.exceptionDetails).slice(0, 300));
 	};
 	const ev = async (e) => (await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true })).result?.result?.value;
-	await send("Runtime.enable"); await send("Page.enable"); await send("DOM.enable"); await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+	await send("Runtime.enable"); await send("Page.enable"); await send("DOM.enable"); await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: +g("dpr", 1), mobile: false });
+	if (g("language")) await send("Emulation.setUserAgentOverride", { userAgent: await ev("navigator.userAgent"), acceptLanguage: g("language") });
 	await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: g("scheme", "light") }] });
 	if (g("session")) { const [k, ...v] = g("session").split("="); await send("Page.addScriptToEvaluateOnNewDocument", { source: `try { if (!performance.__s) { performance.__s = 1; sessionStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(v.join("="))}); } } catch {}` }); }
 	await send("Page.addScriptToEvaluateOnNewDocument", { source: `(()=>{if(window.__th)return;const T=window.__th=[];const c=document.createElement('canvas');c.width=54;c.height=96;const x=c.getContext('2d',{willReadFrequently:true});let src=null;setInterval(()=>{if(!src||!src.isConnected){src=[...document.querySelectorAll('canvas')].filter(k=>k.width>=700&&k.height>=700)[0];if(!src)return}x.drawImage(src,0,0,54,96);const d=x.getImageData(0,0,54,96).data;let n=0;for(let i=0;i<d.length;i+=4)if((d[i]>>5)*4+(d[i+1]>>6)>=5)n++;const s=n/(d.length/4);T.push([Math.round(performance.now()),s]);if(T.length>4000)T.shift();if(window.__first===undefined&&s>=0.25)window.__first=Math.round(performance.now())},50)})()` });

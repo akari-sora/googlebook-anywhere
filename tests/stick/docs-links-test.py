@@ -55,7 +55,7 @@ def slug(title):
 def neutral(target):
     """A link target without its language and heading: docs/X.en.md is docs/X.md, README.ja.md is README.md."""
     path = target.partition('#')[0] if not re.match(r'^[A-Za-z][A-Za-z0-9+.-]*:', target) else target
-    return re.sub(r'\.(?:en|zh-TW|zh-CN|ja)(?=\.(?:md|svg)$)', '', path)
+    return re.sub(r'\.(?:en|zh-TW|zh-CN|ja)(?=\.(?:md|svg|webp)$)', '', path)
 
 
 def shape(path):
