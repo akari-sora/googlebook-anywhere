@@ -195,6 +195,12 @@ with tempfile.TemporaryDirectory() as td:
           rc == 7 and "NOTE" not in out and "STUB install.sh" in out and "--no-update-check" not in out, out)
     rc, out = upd(GBOS_UPDCHECK_GOOGLE_URL=closed_port(), GBOS_UPDCHECK_RELEASES_URL=closed_port())
     check("update.sh network error: no notice, install.sh still runs", rc == 7 and "NOTE" not in out and "STUB install.sh" in out, out)
+    # The key given as --key: more arguments after it than a pipe holds, so that a reader that stops at --key would end its writer.
+    (t / "bare").mkdir(); many = [f"--x{i:03}{'x' * 1000}" for i in range(400)]
+    rc, out = upd("--no-update-check", "--work", str(t / "bare"), "--key", "k.pem", *many)
+    check("update.sh --key: the key is seen however many arguments follow", rc == 7 and "STUB install.sh" in out, f"rc={rc} {out[:300]}")
+    rc, out = upd("--no-update-check", "--work", str(t / "bare"), *many)
+    check("update.sh without any key: refused before install.sh", rc not in (0, 7) and "no AVB key" in out and "STUB" not in out, f"rc={rc} {out[:300]}")
 
 # --- install.sh: the hook in the final summary (its full runs are in tests/install/install-sh-test.sh)
 src = (ROOT / "install/install.sh").read_text()
