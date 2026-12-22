@@ -53,11 +53,13 @@ def main():
     text = CI.read_text(encoding="utf-8")
     body = job_body(text, "stick")
     script = [line.strip() for line in body if line.strip().startswith("- ")]
+    # What the job runs: its list items, and the lines of a "- |" block.
+    commands = [line.strip().removeprefix("- ") for line in body]
     joined = "\n".join(body)
     if "stage: test" not in joined or "<<: *deps" not in joined:
         fail("stick job is not a test-stage job with the shared deps")
     for line in STICK_LINES:
-        if not any(line in item for item in script):
+        if not any(command.startswith(line) for command in commands):
             fail(f"stick job no longer runs {line}")
     if not any(item == "- " + MAINT_LINE for item in script):
         fail("stick job does not run the offline make-maint suite as tester")
