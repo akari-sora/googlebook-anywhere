@@ -28,7 +28,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$WORK" ] || die "--work DIR is required: the work directory that built the installed system"
 [ -d "$WORK" ] || die "$WORK does not exist; an update needs the work directory (and AVB key) of the installed system"
-[ -f "$WORK/keys/vbmeta.pem" ] || [ -f "$WORK/base/keys/vbmeta.pem" ] || printf '%s\n' "${PASS[@]}" | grep -qx -- --key \
+[ -f "$WORK/keys/vbmeta.pem" ] || [ -f "$WORK/base/keys/vbmeta.pem" ] || grep -qx -- --key <<< "$(printf '%s\n' "${PASS[@]}")" \
     || die "no AVB key in $WORK (keys/ or base/keys/): an update must be signed with the key that built the installed system (--key)"
 [ "$(id -u)" -ne 0 ] || die "run as a normal user; the write asks for sudo"
 # non-blocking notice; install.sh skips its own check after this one (GBOS_UPDATE_CHECKED)
