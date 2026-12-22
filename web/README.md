@@ -135,6 +135,6 @@ python3 -I tests/web/mutate.py
 
 ## License and thanks
 
-This directory has more than one license; the table is in [LICENSES.md](LICENSES.md). Our page, build scripts and boot image programs are GPL-2.0-or-later; `run.sh` and the benchmark are GPL-3.0-or-later, like the rest of the repo. What derives from unkernel, wasmdroid, Linux and virglrenderer keeps the licenses of those projects. The notices for the built files are in [NOTICES.txt](NOTICES.txt).
+This directory has more than one license; the table is in [LICENSES.md](LICENSES.md). Our page, build scripts and boot image programs are GPL-2.0-or-later; `run.sh` and the benchmark are GPL-3.0-or-later, like the rest of the repo. What derives from unkernel, wasmdroid, Linux and virglrenderer keeps the licenses of those projects. The notices for the built files are in [NOTICES.txt](NOTICES.txt). `web/build.sh source OUT` packs the complete source of the built files into one archive of about 370 MB in the folder `OUT`; it needs Docker and a git checkout without uncommitted changes in `web/`.
 
 This module stands on [unkernel](https://github.com/pithings/unkernel) by Pooya Parsa and [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) by Aditya Salunkhe. Without their work it would not exist.
