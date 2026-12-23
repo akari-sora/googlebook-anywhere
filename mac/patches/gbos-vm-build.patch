@@ -1,0 +1,75 @@
+Changes to gbos-vm for the Mac module. Licence: MIT, like gbos-vm itself. (c) 2026 ImL1s
+
+diff --git a/build-guest.sh b/build-guest.sh
+index 095c1c4..6cad487 100755
+--- a/build-guest.sh
++++ b/build-guest.sh
+@@ -1,12 +1,11 @@
+ #!/bin/bash
+ # Build the pieces that go inside the guest image, plus the host-side SELinux policy tool:
+ #   Mesa VirGL GLES libraries, Mesa Venus Vulkan driver (with the Android mapper patch),
+-#   the pointer/clipboard helper, a Vulkan self-test, and guest_graphics_memfd_policy.
+-# Needs the Android NDK, SDK build-tools and platform, and a JDK. Output: $WORK/guest, $WORK/tools.
++#   a Vulkan self-test, and guest_graphics_memfd_policy.
++# Needs the Android NDK. Output: $WORK/guest, $WORK/tools.
+ . "$(dirname "$0")/lib.sh"
+ find_android
+-[ -n "$ANDROID_NDK" ] && [ -n "$D8" ] && [ -n "$ANDROID_JAR" ] && [ -n "$JAVA_HOME" ] \
+-  || die "Android build tools are missing. Run ./prereqs.sh to see what, and to install it."
++[ -n "$ANDROID_NDK" ] || die "The Android NDK is missing. Run ./prereqs.sh to see what, and to install it."
+ [ "$(basename "$ANDROID_NDK")" = "$NDK_TESTED" ] || echo "note: NDK $NDK_TESTED not installed; using $(basename "$ANDROID_NDK")"
+ NDK_BIN="$ANDROID_NDK/toolchains/llvm/prebuilt/darwin-x86_64/bin"
+ [ -x "$WORK/env/bin/meson" ] || die "run build-host.sh first (it creates the meson environment)"
+@@ -52,7 +51,7 @@ endian = 'little'
+ needs_exe_wrapper = true
+ pkg_config_libdir = '$WORK/android-pkgconfig'
+ CROSS
+-COMMON=(--cross-file "$WORK/android-aarch64.cross" --buildtype=release -Dforce_fallback_for=libdrm,expat
++COMMON=(--wrap-mode=nodownload --cross-file "$WORK/android-aarch64.cross" --buildtype=release -Dforce_fallback_for=libdrm,expat
+   -Dallow-fallback-for=libdrm -Dplatforms=android -Dplatform-sdk-version=35 -Dandroid-stub=true
+   -Dandroid-libbacktrace=disabled -Dllvm=disabled -Dglx=disabled -Dgbm=disabled -Dvideo-codecs=
+   -Dgallium-va=disabled -Dzstd=disabled)
+@@ -79,17 +78,12 @@ if [ "$(cat "$VENUS_SRC/.gbos-patch" 2>/dev/null)" != "$PATCH_ID" ]; then
+   echo "$PATCH_ID" > "$VENUS_SRC/.gbos-patch"
+ fi
+ [ -f "$WORK/build/mesa-venus/build.ninja" ] || meson setup "$WORK/build/mesa-venus" "$VENUS_SRC" "${COMMON[@]}" \
+-  --wrap-mode=nodownload -Dgallium-drivers= -Dvulkan-drivers=virtio -Degl=disabled -Dgles1=disabled \
++  -Dgallium-drivers= -Dvulkan-drivers=virtio -Degl=disabled -Dgles1=disabled \
+   -Dgles2=disabled -Dopengl=false >"$WORK/build/mesa-venus.configure.log" 2>&1
+ ninja -j "$JOBS" -C "$WORK/build/mesa-venus" src/virtio/vulkan/libvulkan_virtio.so >"$WORK/build/mesa-venus.build.log" 2>&1 \
+   || { tail -20 "$WORK/build/mesa-venus.build.log"; die "Mesa Venus build failed"; }
+ cp "$WORK/build/mesa-venus/src/virtio/vulkan/libvulkan_virtio.so" "$WORK/guest/libvulkan_virtio.so"
+ 
+-say "Pointer and clipboard helper"
+-rm -rf "$WORK/build/input"; mkdir -p "$WORK/build/input"
+-"$JAVA_HOME/bin/javac" -source 11 -target 11 -Xlint:-options -cp "$ANDROID_JAR" -d "$WORK/build/input" "$ROOT/guest/input/vm/Input.java"
+-"$D8" --min-api 34 --lib "$ANDROID_JAR" --output "$WORK/guest/vm-input.jar" "$WORK"/build/input/vm/*.class
+-
+ say "Guest Vulkan self-test"
+ "$NDK_BIN/aarch64-linux-android35-clang" -O2 -I"$MESA_SRC/include/drm-uapi" "$ROOT/guest/guest_vulkan_probe.c" \
+   -lvulkan -lnativewindow -lEGL -lGLESv2 -o "$WORK/guest/guest-vulkan-probe"
+diff --git a/build-host.sh b/build-host.sh
+index 6ee7d31..2fea32b 100755
+--- a/build-host.sh
++++ b/build-host.sh
+@@ -66,7 +66,9 @@ otool -arch arm64 -L "$WORK/host/qemu-aarch64-softmmu" | grep -q "@loader_path/l
+   || die "could not repoint QEMU at the patched renderer"
+ codesign --force --sign - "$WORK/host/qemu-aarch64-softmmu" 2>/dev/null
+ 
+-say "QEMU launcher with the hypervisor entitlement"
++say "Runner, and QEMU launcher with the hypervisor entitlement"
++clang -O2 "$ROOT/host/gbos-run.c" -o "$WORK/host/gbos-run"
++codesign --force --sign - "$WORK/host/gbos-run" 2>/dev/null
+ clang -O2 "$ROOT/host/qemu-launcher.c" -o "$WORK/host/qemu-interop"
+ codesign --force --sign - --entitlements "$ROOT/host/hypervisor.entitlements.plist" "$WORK/host/qemu-interop" 2>/dev/null
+ 
+@@ -74,7 +76,8 @@ say "Googlebook VM app"
+ checkout "$COCOASPICE_REPO" "$COCOASPICE_COMMIT" "$WORK/src/CocoaSpice"
+ apply_patch "$WORK/src/CocoaSpice" "$ROOT/patches/cocoaspice-viewer.patch"
+ rm -rf "$WORK/host/Googlebook Viewer.app"
+-python3 "$ROOT/host/build_viewer.py" "$WORK/src/CocoaSpice" "$FW" "$ROOT/host/viewer.m" "$WORK/host" "$ROOT/run" "$WORK" >/dev/null
++# A caller that still has a CocoaSpice patch to add (the frame log, which viewer.m uses) builds the app itself.
++[ -n "${GBOS_VIEWER_LATER:-}" ] || python3 "$ROOT/host/build_viewer.py" "$WORK/src/CocoaSpice" "$FW" "$ROOT/host/viewer.m" "$WORK/host" "$WORK" >/dev/null
+ 
+ say "Host build complete: $WORK/host"
+ ls -l "$WORK/host"

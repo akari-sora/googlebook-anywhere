@@ -1,0 +1,133 @@
+Changes to CocoaSpice for the Mac module. Licence: Apache-2.0, like CocoaSpice itself. (c) 2026 ImL1s
+
+diff --git a/Sources/CocoaSpice/CSDisplay.m b/Sources/CocoaSpice/CSDisplay.m
+index 31f9b29..75fe85e 100644
+--- a/Sources/CocoaSpice/CSDisplay.m
++++ b/Sources/CocoaSpice/CSDisplay.m
+@@ -62,6 +62,46 @@ static void vm_dump_scanout(id<MTLBuffer> source, id<MTLBuffer> shadow,
+     }
+ }
+ 
++// Opt-in frame log (VM_FRAME_LOG=path): one record per frame the guest shows, for "click to visible" timing without
++// touching the guest. Record: 8-byte host CLOCK_REALTIME in ns, 1 type byte, 7 zero bytes, then for type 'F' (a new
++// guest frame) a 64x40 luma grid, 4 point samples per cell. Type 'P' = the viewer put a frame on screen, 'p' = it drew
++// one but the display is asleep or the window is hidden, 'C' = a scanout arrived, 'L' = process start.
++void vm_frame_record(char type, const unsigned char *grid) {
++    static FILE *file; static dispatch_once_t once; static NSLock *lock;
++    dispatch_once(&once, ^{
++        const char *path = getenv("VM_FRAME_LOG");
++        if (path) { file = fopen(path, "ab"); lock = [NSLock new]; }
++    });
++    if (!file) return;
++    unsigned char head[16] = {0};
++    uint64_t now = clock_gettime_nsec_np(CLOCK_REALTIME);
++    memcpy(head, &now, 8); head[8] = (unsigned char)type;
++    [lock lock];
++    fwrite(head, 1, 16, file); if (grid) fwrite(grid, 1, 64*40, file); fflush(file);
++    [lock unlock];
++}
++// The viewer looks at the same small grid of every new frame while its start picture is up; NULL otherwise.
++void (*volatile vm_frame_watcher)(const unsigned char *grid);
++static void vm_frame_sample(IOSurfaceRef surface, NSUInteger width, NSUInteger height) {
++    void (*watcher)(const unsigned char *) = vm_frame_watcher;
++    if ((!watcher && !getenv("VM_FRAME_LOG")) || !surface) return;
++    if (IOSurfaceLock(surface, kIOSurfaceLockReadOnly, NULL) != kIOReturnSuccess) return;
++    const unsigned char *base = IOSurfaceGetBaseAddress(surface); size_t stride = IOSurfaceGetBytesPerRow(surface);
++    unsigned char grid[64*40];
++    for (unsigned gy = 0; gy < 40; gy++) for (unsigned gx = 0; gx < 64; gx++) {
++        unsigned sum = 0;
++        for (unsigned k = 0; k < 4; k++) {
++            size_t x = (gx*4 + (k&1)*2 + 1) * width / 256, y = (gy*4 + (k>>1)*2 + 1) * height / 160;
++            const unsigned char *px = base + y*stride + x*4;
++            sum += px[0] + 2*px[1] + px[2];      // R and B weigh the same, so BGRA and RGBA surfaces compare equal
++        }
++        grid[gy*64+gx] = (unsigned char)(sum / 16);
++    }
++    IOSurfaceUnlock(surface, kIOSurfaceLockReadOnly, NULL);
++    vm_frame_record('F', grid);
++    if (watcher) watcher(grid);
++}
++
+ @interface CSDisplay ()
+ 
+ @property (nonatomic, assign) BOOL ready;
+@@ -509,12 +549,22 @@ - (void)rebuildScanoutTextureWithScanout:(SpiceGlScanout)scanout {
+         perror("poll");
+         return;
+     }
+-    if ((ufd.revents & (POLLHUP | POLLIN)) != POLLIN) {
++    // The surface ID comes through a pipe that lives as long as the scanout, and the first viewer to connect takes the
++    // four bytes out of it. A viewer that reconnects later finds the pipe open but empty: it uses the ID the last
++    // viewer of this VM noted (VM_SCANOUT_NOTE, set by the app to a file in the run folder).
++    const char *note = getenv("VM_SCANOUT_NOTE");
++    struct { uint32_t surface, width, height; } noted = {0};
++    if ((ufd.revents & (POLLHUP | POLLIN)) == 0 && note) {
++        FILE *f = fopen(note, "rb");
++        if (f) { if (fread(&noted, sizeof noted, 1, f) != 1) noted.surface = 0; fclose(f); }
++        if (noted.width == scanout.width && noted.height == scanout.height) iosurfaceid = noted.surface;
++    }
++    if (!iosurfaceid && (ufd.revents & (POLLHUP | POLLIN)) != POLLIN) {
+         SPICE_DEBUG("[CocoaSpice] Ignoring scanout from stale fd %d", scanout.fd);
+         return;
+     }
+ 
+-    if (read(scanout.fd, &iosurfaceid, sizeof(iosurfaceid)) != sizeof(iosurfaceid)) {
++    if (!iosurfaceid && read(scanout.fd, &iosurfaceid, sizeof(iosurfaceid)) != sizeof(iosurfaceid)) {
+         SPICE_DEBUG("[CocoaSpice] Failed to read scanout fd: %d", scanout.fd);
+         perror("read");
+         return;
+@@ -523,6 +573,11 @@ - (void)rebuildScanoutTextureWithScanout:(SpiceGlScanout)scanout {
+         SPICE_DEBUG("[CocoaSpice] Failed to lookup surface: %d", iosurfaceid);
+         return;
+     }
++    if (note && iosurfaceid != noted.surface) {
++        noted.surface = iosurfaceid; noted.width = scanout.width; noted.height = scanout.height;
++        FILE *f = fopen(note, "wb");
++        if (f) { fwrite(&noted, sizeof noted, 1, f); fclose(f); }
++    }
+     if (self.device) {
+         [self rebuildScanoutTextureWithSurface:iosurface width:scanout.width height:scanout.height];
+         [self rebuildDisplayVertices];
+@@ -556,6 +611,10 @@ - (void)rebuildScanoutTextureWithSurface:(IOSurfaceRef)surface width:(NSUInteger
+     // scanout, so the first copy out of a new one has to be whole
+     self.shadowNeedsFullCopy = YES;
+     cs_update_monitor_area(self.channel, NULL, (__bridge void *)self);
++    vm_frame_record('C', NULL);
++    // Show the scanout we were just handed at once. A parked (paused) or idle guest draws nothing new, so waiting for
++    // its next frame would leave a freshly opened window black until something on the guest's screen changes.
++    [self copyScanoutRect:self.canvasArea withCompletion:^{ [self invalidate]; }];
+ }
+ 
+ /// Allocate the private texture the scanout is copied into. See
+@@ -671,6 +730,7 @@ - (void)copyScanoutRect:(CGRect)rect withCompletion:(nonnull completionCallback_
+ 
+     [commandBuffer addCompletedHandler:^(id<MTLCommandBuffer> commandBuffer) {
+         BOOL succeeded = commandBuffer.error == nil;
++        if (succeeded) vm_frame_sample(source.iosurface, source.width, source.height);   // the server still waits for us
+         if(succeeded && sampleNumber) vm_dump_scanout(sampleSource,sampleShadow,source.width,source.height,sampleStride,source.pixelFormat==MTLPixelFormatBGRA8Unorm,damaged,sampleNumber);
+         [CSMain.sharedInstance asyncWith:^{
+             // A failed copy leaves the shadow undefined, and a copy that was
+diff --git a/Sources/CocoaSpiceRenderer/CSMetalRenderer.m b/Sources/CocoaSpiceRenderer/CSMetalRenderer.m
+--- a/Sources/CocoaSpiceRenderer/CSMetalRenderer.m
++++ b/Sources/CocoaSpiceRenderer/CSMetalRenderer.m
+@@ -203,6 +203,7 @@ - (void)mtkView:(nonnull MTKView *)view drawableSizeWillChange:(CGSize)size {
+     // Save the size of the drawable as we'll pass these
+     //   values to our vertex shader when we draw
+     [self _setViewportCGSize:size];
++    self.renderNeedsUpdate = YES;   // the scale may be the same as before (a wide screen, full screen): without a new picture the old one is stretched
+ }
+ 
+ - (void)setViewportOrigin:(CGPoint)viewportOrigin {
+@@ -306,6 +307,12 @@ - (void)drawInMTKView:(nonnull MTKView *)view
+                  sampler:self.renderSampler
+     renderPassDescriptor:renderPassDescriptor];
+ 
++    if (getenv("VM_FRAME_LOG")) {
++        extern void vm_frame_record(char type, const unsigned char *grid);
++        [currentDrawable addPresentedHandler:^(id<MTLDrawable> shown) {
++            vm_frame_record(shown.presentedTime > 0 ? 'P' : 'p', NULL);
++        }];
++    }
+     [commandBuffer presentDrawable:currentDrawable];
+ 
+     [commandBuffer addCompletedHandler:^(id<MTLCommandBuffer> commandBuffer) {
