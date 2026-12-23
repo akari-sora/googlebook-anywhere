@@ -66,7 +66,7 @@ On 23 December we measured two larger sessions with newer builds: 72 starts in 6
 |---|---|---|---|
 | A, that day's build | off | 10.3 (11 starts) | 6.74, 8.89, 12.21, 10.47, no page, 12.31, 10.33, 11.10, 10.82, 5.16, 9.24, 9.16 |
 | A, with our faster path for system calls | off | **8.6** | 8.77, 9.91, 9.13, 5.91, 9.59, 6.50, 7.45, 4.93, 8.16, 9.54, 9.45, 8.53 |
-| A, with Chrome's page processes from our own pool | off | 10.6 | 11.36, 12.22, 8.67, 8.83, 9.88, 10.75, 9.67, 10.62, 11.63, 10.02, 10.61, 11.17 |
+| A, with Chrome's page processes always from our own pool | off | 10.6 | 11.36, 12.22, 8.67, 8.83, 9.88, 10.75, 9.67, 10.62, 11.63, 10.02, 10.61, 11.17 |
 | B, that day's build | off | 11.1 (11 starts) | 11.81, no page, 9.67, 10.55, 11.66, 12.34, 13.59, 10.25, 10.55, 11.13, 12.74, 11.10 |
 | B, that day's build | on, Android's default | 11.6 | 13.72, 10.34, 11.20, 12.54, 11.33, 11.15, 13.40, 14.23, 10.22, 11.85, 10.77, 12.28 |
 | B, with a reserve of processes prepared in advance; not adopted, because the login became slower | on | 10.4 | 9.54, 10.60, 8.17, 7.37, 10.49, 10.40, 11.73, 9.59, 10.91, 9.41, 11.24, 11.36 |
@@ -84,6 +84,8 @@ In the start of 7.38 s, too, the recording ended before the whole page could be 
 - **Android's limit on background processes** was in force in the two settings marked "on" and in the comparison of our newest settings. On 20 December it was not being enforced; on 22 December, in the night after it and in the other settings of 23 December it was switched off. With the limit on, 12 starts were about as fast as without it (medians 11.6 and 11.1 s), and the limit ended none of our processes. In one test with everything open and then 21 minutes in the background, the limit again ended none of them, the desktop was back in 0.7 s, and page, touch, keys and files worked. Android had ended some programs inside for lack of memory, among them the Terminal with its open shell. While the app is in the background, Android pauses it, so programs inside do not keep working there.
 - **In 2 of the 72 starts no page appeared.** In one of them, the system process of Googlebook OS had crashed.
 - **Chrome was already compiled on that tablet.** On a new installation, that is so from about one minute after the setup.
+- **Chrome wrote logs while we measured.** On 22 December, in the night after it and in the comparison of our newest settings, Chrome also wrote a network log and a startup trace, and its developer access was on so that we could read its own timings. In the comparison of our newest settings (12.4 to 6.95 s), Chrome also ran with the renderer setting that our app makes (`--javaless-renderers=disabled`). The starts of 20 December ran without the log and the trace, with developer access on. All of this was the same on both sides.
+- **The two larger sessions of 23 December** ran with the network log, the startup trace and developer access too. For the start in B in which no page appeared, there is no record of this. The renderer setting was on in all of B. In A it was on only in the row with Chrome's page processes always from our own pool; it is what sets that row apart. Without that setting Chrome decides for itself, and in the other two rows of A it chose our pool in 9 of 12 starts each.
 - The clip on the [tablet page](../tablet/README.md) shows the two runs of 20 December that are the medians. After 28 seconds the side with the speed settings off still shows an empty window; the other side has shown the page since 8.6 seconds.
 
 ## Mac
