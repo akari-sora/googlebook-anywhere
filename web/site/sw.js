@@ -7,7 +7,7 @@
 // make.mjs fills in FILES (path: SHA-256 in base64) and BUILD. It reads and sends nothing of yours.
 const BUILD = "", FILES = {};
 const CACHE = `gbos-site-${BUILD}`, SCOPE = new URL("./", location.href).href;
-const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json", wasm: "application/wasm", svg: "image/svg+xml", webp: "image/webp", jpg: "image/jpeg", png: "image/png" };
+const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json", wasm: "application/wasm", svg: "image/svg+xml", webp: "image/webp", jpg: "image/jpeg", png: "image/png", woff2: "font/woff2", mp4: "video/mp4", webm: "video/webm" };
 const POLICY = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self'; media-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const headers = (path) => ({
 	"Content-Type": TYPES[path.split(".").pop()] ?? "application/octet-stream", ETag: `"${FILES[path]}"`, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",

@@ -4,7 +4,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Licences and source code</title>
 <link rel="icon" href="@V@/icon.svg" type="image/svg+xml">
@@ -13,7 +13,7 @@
 <header><a class="name" href="./">Googlebook Anywhere</a></header>
 <main class="text"><div>
 <h1>Licences and source code</h1>
-<p>Everything this address hands out is open source. It holds no file of Google's recovery image. There is no warranty, to the extent the law permits.</p>
+<p>Everything this address hands out is open source. Nothing from Google's recovery image is stored here. There is no warranty, to the extent the law permits.</p>
 <h2>What this address hands out</h2>
 <table>
 <tr><th>File</th><th>What it is</th><th>Licence</th></tr>
@@ -22,6 +22,7 @@
 <tr><td>the start-up image</td><td>our first process and start-up files</td><td><a href="LICENSES/GPL-2.0.txt">GPL-2.0-or-later</a> and <a href="LICENSES/GPL-3.0.txt">GPL-3.0-or-later</a>, file by file</td></tr>
 <tr><td>the driver image</td><td>the vendor partition of LineageOS 24 for a virtual machine, from <a href="https://github.com/Aditya1404Sal/wasmdroid/releases/tag/v0.0.1">wasmdroid's release v0.0.1</a>, without its kernel modules, its two software Vulkan drivers and its other partitions</td><td>mostly Apache-2.0; two libraries, alsa-lib and libexif, are <a href="LICENSES/LGPL-2.1.txt">LGPL-2.1-or-later</a>. Each project's own licence is in the notices inside the image (<code>vendor/etc/NOTICE.xml.gz</code>)</td></tr>
 <tr><td><code>sdk/</code></td><td>unkernel's browser SDK, with our patch</td><td><a href="LICENSES/MIT-unkernel.txt">MIT</a></td></tr>
+<tr><td><code>fonts/</code></td><td>Anybody and Instrument Sans, cut down to Latin letters</td><td><a href="LICENSES/OFL-1.1.txt">SIL Open Font License 1.1</a></td></tr>
 <tr><td>the page itself</td><td>our own code</td><td><a href="LICENSES/GPL-3.0.txt">GPL-3.0-or-later</a></td></tr>
 </table>
 <p>The full notices: <a href="NOTICES.txt">NOTICES.txt</a>. The parts taken from wasmdroid are <a href="LICENSES/MIT-wasmdroid.txt">MIT</a>.</p>

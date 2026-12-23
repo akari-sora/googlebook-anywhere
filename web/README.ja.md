@@ -126,6 +126,7 @@ web/run.sh --build --recovery <recovery.zip>
 |---|---|
 | `run.sh`、`build.sh`、`inputs.tsv` | 起動、ソースからの作成、すべての入力とその SHA-256 |
 | `page/` | ページとローカルサーバー |
+| `site/` | 同じページを、専用のサーバーなしでウェブアドレスに置けるファイルにしたもの。`build.sh vendor` のあとに `build.sh site` を実行します |
 | `kernel/` | unkernel と Linux へのパッチ、作成スクリプト |
 | `guest/` | 起動イメージ：最初のプログラムと起動用のファイル |
 | `source/` | 作成したファイルのソースコードの一覧と、一つのアーカイブにまとめるスクリプト |
@@ -138,6 +139,7 @@ web/run.sh --build --recovery <recovery.zip>
 bash tests/web/run-sh-test.sh
 bash tests/web/source-test.sh      # Linux only
 node --no-warnings tests/web/page-test.mjs
+node --no-warnings tests/web/site-test.mjs
 node --no-warnings web/bench/snap-limit-test.mjs
 node --no-warnings web/bench/snap-sum-test.mjs
 python3 -I tests/web/mutate.py

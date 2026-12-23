@@ -117,3 +117,9 @@ two Vulkan drivers that draw on the processor. Every file in it is unchanged. Mo
 texts of all its projects are in the image itself (vendor/etc/NOTICE.xml.gz, */etc/NOTICE.xml.gz, and in each APEX).
 Two of its libraries are LGPL-2.1-or-later, linked dynamically: alsa-lib (libasound, vendor/etc/alsa) and libexif
 (vendor/lib64/libexif.so). Their source is in googlebook-web-source.tar, the licence in web/LICENSES/LGPL-2.1.txt.
+
+7. The two fonts of the page on a web address (web/site/fonts)
+--------------------------------------------------------------
+Anybody: Copyright 2020 The Anybody Project Authors (https://github.com/Etcetera-Type-Co/Anybody). Instrument Sans: Copyright
+2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans). Both are under the SIL Open Font
+License 1.1 (web/LICENSES/OFL-1.1.txt), and both are cut down to Latin letters.

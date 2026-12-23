@@ -18,7 +18,7 @@ def table(text):
     """[(patterns, licence or None)] of the section about the files in Git; a pattern that ends in / is a directory."""
     part = text.split("## Files in this directory", 1)[1].split("\n## ", 1)[0]
     rows = [[c.strip() for c in line.strip("|").split("|")] for line in part.splitlines() if line.startswith("| ")][1:]
-    rows = [(re.findall(r"`([^`]+)`", r[0]), re.match(r"(?:GPL|MIT)[\w.+-]*(?: (?:AND|OR|WITH) [\w.+-]+)*", r[1])) for r in rows if "---" not in r[0]]
+    rows = [(re.findall(r"`([^`]+)`", r[0]), re.match(r"(?:GPL|MIT|OFL)[\w.+-]*(?: (?:AND|OR|WITH) [\w.+-]+)*", r[1])) for r in rows if "---" not in r[0]]
     return [(p, m and m[0]) for p, m in rows]
 
 

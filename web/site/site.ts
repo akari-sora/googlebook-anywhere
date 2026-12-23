@@ -3,20 +3,25 @@
 // site.ts: the page around the machine when it comes from a web address. It says what is needed, asks the browser before anyone
 // downloads 7.7 GB, gets the page "cross-origin isolated" through sw.js (one reload, on the first visit only), and then starts gbos.ts.
 import { type Finding, look, verdict } from "/checks.ts";
+import { end, play } from "/recording.ts";
 import { language } from "/first-start.ts";
 import { have, hear } from "/parts.ts";
 import { type Key, WORDS } from "/words.ts";
-const root = document.documentElement, by = (id: string) => document.getElementById(id)!, bring = by("bring"), pick = by("file") as HTMLInputElement, film = by("film") as HTMLVideoElement;
-const kept = (k: string, v?: string | null, store: Storage = localStorage) => { try { if (v === undefined) return store.getItem(k); if (v === null) store.removeItem(k); else store.setItem(k, v); } catch {} return null; };
+const root = document.documentElement, by = (id: string) => document.getElementById(id)!, bring = by("bring"), pick = by("file") as HTMLInputElement;
+const kept = (k: string, v?: string | null, store: Storage = localStorage) => { try { if (v === undefined) return store.getItem(k); if (v === null) store.removeItem(k); else store.setItem(k, v); } catch {} return null; }, TERMS = "https://developers.google.com/googlebook";
 
 // --- the words
 let lang = kept("gbos-lang") ?? language(navigator.languages); if (!Object.hasOwn(WORDS, lang)) lang = "en";
 let said: [Key, Record<string, string>][] = [["checking", {}]], tone = "";
 const word = (k: Key, fill: Record<string, string> = {}) => WORDS[lang][k].replace(/\{(\w+)\}/g, (_, n) => fill[n] ?? "");
 function write() {
-	root.lang = lang; document.title = word("title"); Object.defineProperty(navigator, "languages", { configurable: true, get: () => [lang] }); // first-start.ts asks there
-	for (const e of document.querySelectorAll<HTMLElement>("[data-w]")) { e.textContent = word(e.dataset.w as Key); if (e.dataset.w === "termsQuote") e.lang = "en"; if (e.dataset.w === "termsMeaning") e.hidden = !e.textContent; }
-	film.setAttribute("aria-label", word("filmLabel")); by("langs").setAttribute("aria-label", word("language"));
+	root.lang = lang; document.title = word("pageTitle"); Object.defineProperty(navigator, "languages", { configurable: true, get: () => [lang] }); // first-start.ts asks there
+	for (const e of document.querySelectorAll<HTMLElement>("[data-w]")) {
+		const [text, rest] = word(e.dataset.w as Key, { link: "\0" }).split("\0"); e.textContent = text; // {link}: the way to Google's own page with the terms
+		if (rest !== undefined) e.append(Object.assign(document.createElement("a"), { href: TERMS, target: "_blank", rel: "noopener noreferrer", textContent: word("termsLink") }), rest);
+	}
+	for (const e of document.querySelectorAll<HTMLElement>("[data-n]")) e.textContent = word("seconds", { n: e.dataset.n! });
+	by("film").setAttribute("aria-label", word("filmLabel")); by("langs").setAttribute("aria-label", word("language"));
 	for (const b of document.querySelectorAll<HTMLElement>("#langs button")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
 	const fit = by("fit"); fit.dataset.tone = tone; fit.replaceChildren(...said.map(([k, f]) => Object.assign(document.createElement("p"), { textContent: word(k, f) }))); delete root.dataset.words;
 }
@@ -39,11 +44,11 @@ let share = 1; const fetching = () => { const p = by("parts"); p.hidden = share 
 hear((s) => { share = s; fetching(); });
 
 // --- the page
+/** The three steps: one is open, those before it are done. */
+const step = (id: "get" | "choose") => { let past = true; for (const li of document.querySelectorAll("#steps > li")) { if (li.id === id) past = false; li.className = li.id === id ? "now" : past ? "done" : ""; } };
 let started = false;
-const view = () => { root.dataset.view = started && bring.hidden && kept("gbos-had-image") ? "desktop" : "start"; if (root.dataset.view === "desktop") film.pause(); fetching(); };
-function stop(no: Finding | "helper") { tell("stop", no); root.dataset.view = "start"; root.dataset.fit = "no"; play(); }
-/** The film runs by itself only for those who have not asked for less motion. */
-function play() { if (root.dataset.view === "start" && !matchMedia("(prefers-reduced-motion: reduce)").matches) film.play().catch(() => {}); }
+const view = () => { root.dataset.view = started && bring.hidden && kept("gbos-had-image") ? "desktop" : "start"; if (root.dataset.view === "desktop") end(); fetching(); };
+function stop(no: Finding | "helper") { tell("stop", no); root.dataset.view = "start"; root.dataset.fit = "no"; void play(); }
 
 /** True when the page may use shared memory. Else the service worker is made ready, which sends the headers for it, and the page loads once more. */
 async function isolated() {
@@ -71,10 +76,12 @@ async function main() {
 	// kw.smp=boot: else the kernel starts its other processors when the first one rests. With every disk in this browser it never waits for
 	// one, so it never rests: the whole first start ran on one processor and took 4.5 times as long.
 	set("image", "own"); set("cpus", navigator.hardwareConcurrency >= 8 ? "8" : "4"); set("add", "gbos.setup=skip kw.smp=boot"); set("snap", "auto"); if (given.has("why")) q.set("why", given.get("why")!); history.replaceState(null, "", `?${q}`);
-	new MutationObserver(view).observe(bring, { attributes: true, attributeFilter: ["hidden"] }); started = true; if (root.dataset.view === "start") play();
-	by("google").addEventListener("click", ahead); pick.addEventListener("change", ahead);
+	new MutationObserver(view).observe(bring, { attributes: true, attributeFilter: ["hidden"] }); started = true; if (root.dataset.view === "start") void play();
+	by("google").addEventListener("click", () => { ahead(); setTimeout(step, 400, "choose"); }); by("have").addEventListener("click", () => { ahead(); step("choose"); pick.focus(); }); by("need").addEventListener("click", () => { step("get"); by("google").focus(); });
+	pick.addEventListener("change", () => { ahead(); step("choose"); });
 	for (const k of ["dragover", "drop"]) addEventListener(k, (e: any) => { e.preventDefault(); if (k !== "drop" || bring.hidden || pick.disabled || !e.dataTransfer?.files.length) return; pick.files = e.dataTransfer.files; pick.dispatchEvent(new Event("change")); });
 	await import("/gbos.ts");
 }
+by("host").textContent = location.host; by("path").textContent = location.pathname.replace(/\/(index\.html)?$/, ""); // in the drawn window
 by("full").addEventListener("click", () => void by("s").requestFullscreen({ navigationUI: "hide" }).then(() => by("s").focus(), () => {}));
 main().catch((e) => { root.dataset.view = "start"; tell("stop", [/^parts\//.test(e?.message) ? "partsFailed" : "broken", { why: why(e) }]); });

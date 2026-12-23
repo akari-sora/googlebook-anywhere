@@ -41,7 +41,7 @@ START.forEach(add);
 const files = new Map(); // path from the root of the site: bytes
 const ver = new Map([...code].map(([p, s]) => [p, Buffer.from(s)])); // the same below v/BUILD/
 ver.set("kernel.wasm", input("android.wasm", path.join(parts, "android.wasm"))); for (const f of ["virgl.mjs", "virgl.wasm"]) ver.set(`virgl/${f}`, input(f, path.join(parts, f)));
-for (const f of ["early.js", "style.css", "icon.svg"]) ver.set(f, readFileSync(path.join(site, f)));
+for (const f of ["early.js", "style.css", "icon.svg"]) ver.set(f, readFileSync(path.join(site, f))); for (const f of ["anybody", "instrument"]) ver.set(`fonts/${f}.woff2`, readFileSync(path.join(site, "fonts", `${f}.woff2`)));
 const filmName = `film${path.extname(film)}`, posterName = `poster${path.extname(poster)}`; ver.set(filmName, readFileSync(film)); ver.set(posterName, readFileSync(poster));
 
 // --- the open-source disks, in pieces
@@ -52,9 +52,12 @@ const stored = [["gbos-boot", input("gbos-boot.erofs", path.join(parts, "gbos-bo
 const [boot, drivers] = stored.map((p) => ({ kind: "opfs-file", path: `gbos-parts/${p.file}`, stamp: p.sha256, readOnly: true }));
 const config = { disks: [boot, null, null, null, drivers], parts: stored }; // the three empty places: the visitor's own partitions
 
-// --- the version: one hash over all of it
-const all = createHash("sha256"); for (const [p, b] of [...ver].sort(([a], [b]) => (a < b ? -1 : 1))) all.update(p).update("\0").update(sha(b)); all.update(JSON.stringify(config)); const build = all.digest("hex"), V = `v/${build.slice(0, 12)}`;
-ver.set("config.json", Buffer.from(JSON.stringify({ build, ...config }))); for (const [p, b] of ver) files.set(`${V}/${p}`, b);
+// --- the version: one hash over all of it. And one without what only surrounds the machine: a visitor's saved desktop belongs to that one
+// (gbos.ts: cfg.build), so that another word or colour on the page does not cost everybody a first start. A file nobody thought of counts as the machine's.
+const AROUND = /^(site|words|checks|recording|early|parts)\.js$|^style\.css$|^icon\.svg$|^fonts\/|^(film|poster)\.\w+$/;
+const hashOf = (list) => { const h = createHash("sha256"); for (const [p, b] of [...list].sort(([a], [b]) => (a < b ? -1 : 1))) h.update(p).update("\0").update(sha(b)); return h.update(JSON.stringify(config)).digest("hex"); };
+const build = hashOf(ver), V = `v/${build.slice(0, 12)}`, machine = hashOf([...ver].filter(([p]) => !AROUND.test(p)));
+ver.set("config.json", Buffer.from(JSON.stringify({ build: machine, ...config }))); for (const [p, b] of ver) files.set(`${V}/${p}`, b);
 const fill = { V, REPO: repo, RECOVERY: rows.get("recovery.zip").from, FILM: `${V}/${filmName}`, POSTER: `${V}/${posterName}`, SOURCE: source, SOURCE_SHA256: sourceSha, COMMIT: commit };
 const page = (f) => Buffer.from(readFileSync(path.join(site, f), "utf8").replace(/@([A-Z0-9_]+)@/g, (_, k) => fill[k] ?? die(`${f}: @${k}@`)));
 for (const f of ["index.html", "licences.html"]) files.set(f, page(f));

@@ -126,6 +126,7 @@ web/run.sh --build --recovery <recovery.zip>
 |---|---|
 | `run.sh`、`build.sh`、`inputs.tsv` | 启动、从源代码构建，以及所有输入文件和它们的 SHA-256 |
 | `page/` | 页面和它的本地服务器 |
+| `site/` | 同一个网页，做成可以放在网址上的纯文件，不需要自己的服务器：先运行 `build.sh vendor`，再运行 `build.sh site` |
 | `kernel/` | 对 unkernel 和 Linux 的补丁，以及构建脚本 |
 | `guest/` | 我们的启动镜像：第一个程序和启动用的文件 |
 | `source/` | 构建出的文件所用源代码的清单，以及把它们打包成一个文件的脚本 |
@@ -138,6 +139,7 @@ web/run.sh --build --recovery <recovery.zip>
 bash tests/web/run-sh-test.sh
 bash tests/web/source-test.sh      # Linux only
 node --no-warnings tests/web/page-test.mjs
+node --no-warnings tests/web/site-test.mjs
 node --no-warnings web/bench/snap-limit-test.mjs
 node --no-warnings web/bench/snap-sum-test.mjs
 python3 -I tests/web/mutate.py

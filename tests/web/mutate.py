@@ -52,6 +52,8 @@ MUTATIONS = [
     ("site-empty-folder", "site/make.mjs", "if (existsSync(out) && readdirSync(out).length) die(", "if (false) die(", SITE),
     ("site-source-needed", "site/make.mjs", 'sourceSha = need("source-sha256")', 'sourceSha = A.get("source-sha256") ?? "0".repeat(64)', SITE),
     ("all-processors", "site/site.ts", "gbos.setup=skip kw.smp=boot", "gbos.setup=skip", SITE),
+    ("saved-desktop-outlives-a-word", "site/make.mjs", "filter(([p]) => !AROUND.test(p))", "filter(() => true)", SITE),
+    ("saved-desktop-belongs-to-its-machine", "site/make.mjs", "|parts)\\.js$", "|parts|snap)\\.js$", SITE),
     ("sw-file-hash", "site/sw.js", ", integrity: `sha256-${FILES[path]}`", "", SITE),
     ("sw-embedder-policy", "site/sw.js", '"Cross-Origin-Embedder-Policy": "require-corp", ', "", SITE),
     ("sw-opener-policy", "site/sw.js", '"Cross-Origin-Opener-Policy": "same-origin", ', "", SITE),

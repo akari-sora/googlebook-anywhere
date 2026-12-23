@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self'; media-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Googlebook Anywhere in the browser</title>
+<title>Googlebook OS, in this tab</title>
 <meta name="description" content="Google's Googlebook OS inside one Chrome tab, from the recovery file you download from Google. Not an official Google project.">
 <link rel="icon" href="@V@/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="@V@/style.css">
@@ -19,40 +19,49 @@
 </header>
 <main>
 <section id="tell">
-<h1 data-w="title">Googlebook OS, in this tab</h1>
-<p class="lead" data-w="lead">Google's desktop system starts inside Chrome, from the file you download from Google. The file stays on your computer; nothing is uploaded.</p>
+<h1 data-w="title">Googlebook OS,
+in this tab</h1>
+<p class="lead" data-w="lead">Google's desktop system, the real one, starts right here in Chrome. Nothing to install, and nothing is uploaded.</p>
 <div id="fit" role="status"></div>
 <ol id="steps">
-<li id="get"><h2 data-w="getTitle">Download the recovery file from Google</h2>
-<p data-w="getText">It is Google's own file, 7.7 GB, and comes straight from Google. This page does not hold a copy.</p>
-<p><a id="google" class="main" href="@RECOVERY@" rel="noopener noreferrer" data-w="getButton">Download from Google (7.7 GB)</a></p>
-<div id="terms"><h3><a href="https://developers.google.com/googlebook" rel="noopener noreferrer" data-w="termsTitle">Google's terms for this file</a></h3><blockquote data-w="termsQuote"></blockquote><p data-w="termsMeaning" hidden></p><p data-w="termsOurs"></p></div></li>
+<li id="get" class="now"><h2 data-w="getTitle">Download the system from Google</h2>
+<p data-w="getText">One file, 7.7 GB, straight from Google. Google's server lets no other web page read it, so you download it yourself, once.</p>
+<p class="terms"><span data-w="termsBefore">Google's terms for this file: </span><q lang="en" data-w="termsQuote"></q><span data-w="termsAfter"> This project has no permission from Google. Read the <a href="https://developers.google.com/googlebook" target="_blank" rel="noopener noreferrer">terms</a> and decide for yourself.</span></p>
+<p class="act"><a id="google" class="main" href="@RECOVERY@" rel="noopener noreferrer" data-w="getButton">Download from Google (7.7 GB)</a><button type="button" class="plain" id="have" data-w="haveIt">I already have the file</button></p></li>
 <li id="choose"><h2 data-w="chooseTitle">Choose the file here</h2>
-<div id="bring" hidden><label for="file">Choose your Googlebook OS recovery file (the .zip you downloaded from Google). It stays in this browser.</label>
+<p id="notyet" data-w="notyet">This opens when the check above is done.</p>
+<div id="bring" hidden><label for="file"></label>
 <input id="file" type="file" accept=".zip,.bin,.img"><div id="note" role="status"></div>
-<p id="drop" data-w="drop">You can also drop the file anywhere on this page.</p>
+<p id="drop" data-w="drop"></p>
 <div id="keep" hidden><label><input type="checkbox"><span></span></label><p></p></div></div>
-<p id="notyet" data-w="notyet">The file chooser appears here when this browser has passed the check above.</p></li>
-<li id="wait"><h2 data-w="waitTitle">Wait about 75 seconds, once</h2>
-<p data-w="waitText">That is the first start on an Apple M6. Later visits show the desktop in about 0.3 seconds.</p></li>
+<p class="act"><button type="button" class="plain" id="need" data-w="needIt">I still need the file</button></p></li>
+<li id="wait"><h2 data-w="waitTitle">Wait about 75 seconds, once</h2><p data-w="waitText">That is the first start on an Apple M6. After that the desktop is there in 0.3 seconds.</p></li>
 </ol>
 <noscript><p>This page needs JavaScript: the computer that Googlebook OS runs on is built inside the browser.</p></noscript>
 </section>
 <section id="screen">
-<video id="film" poster="@POSTER@" muted loop playsinline controls preload="none" data-label="filmLabel"><source src="@FILM@" type="video/mp4"></video>
-<canvas id="s" tabindex="0"></canvas>
-<p id="caption" data-w="caption">A recording of a later visit, in real time.</p>
-<p id="parts" role="status" hidden></p>
-<div id="bar">
-<div id="first" hidden><span role="status"></span> <button type="button" hidden></button> <button type="button" hidden></button> <button type="button" hidden></button></div>
-<button type="button" id="full" data-w="full">Full screen</button>
+<div id="window" data-scene="open" data-desktop="0.31">
+<div class="tabs" aria-hidden="true"><i></i><i></i><i></i><b class="tab new"><span data-w="newTab">New tab</span></b><b class="tab os"><svg viewBox="0 0 16 16" width="16" height="16"><rect width="16" height="16" rx="4" fill="#0b1420"/><path d="M2.5 9.5c2.2-4.4 4-4.4 5.5-1.5s3.300 2.900 5.500-1.500" fill="none" stroke="#8fe3dc" stroke-width="1.8" stroke-linecap="round"/></svg><span>Googlebook OS</span></b></div>
+<div class="tools" aria-hidden="true"><svg viewBox="0 0 64 20" width="64" height="20" fill="none" stroke="#5a6675" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10H3m4-4-4 4 4 4"/><path d="M52.500 6.200a5.500 5.500 0 1 0 1 5.300M53.500 4v3.500H50"/></svg><span class="address"><span><b id="host"></b><span id="path"></span></span></span></div>
+<div class="glass"><video id="film" poster="@POSTER@" muted playsinline preload="none"><source src="@FILM@" type="video/mp4"></video><canvas id="s" tabindex="0"></canvas><div class="blank" aria-hidden="true"><i></i></div></div>
+<svg class="hand" aria-hidden="true" viewBox="0 0 22 28" width="22" height="28"><path d="M2 2v20l5.300-4.700 3.500 8.200 3.700-1.600-3.500-8H18z" fill="#0b1420" stroke="#fff" stroke-width="1.800" stroke-linejoin="round"/></svg>
 </div>
+<div class="under"><p id="clock"><b><span id="t">0.31</span><span data-w="unit"> s</span></b> <span data-w="clockText">from the click on the tab to the desktop</span></p>
+<p id="caption" data-w="caption">Real recording of a later visit, in real time, in Chrome on a Mac (Apple M6). Only the window frame is drawn.</p></div>
+<p id="parts" role="status" hidden></p>
+<div id="bar"><div id="first" hidden><span role="status"></span> <button type="button" hidden></button> <button type="button" hidden></button> <button type="button" hidden></button></div><button type="button" id="full" data-w="full">Full screen</button></div>
 <details id="more"><summary data-w="details">Technical details</summary><div id="st">loading</div><div id="log"></div></details>
 </section>
 </main>
+<section class="rest"><h2 data-w="scaleTitle">The long wait happens once</h2><p data-w="scaleText">Measured on an Apple M6 with Chrome, after the download. The bars are drawn to scale.</p>
+<div class="scale"><div><b><b data-w="scaleFirst">First start</b> <span data-w="scaleFirstTime">75 seconds</span></b><i></i></div><div class="later"><b><b data-w="scaleLater">Every later visit</b> <span data-w="scaleLaterTime">0.31 seconds</span></b><i></i></div>
+<p class="ticks" aria-hidden="true"><span>0</span><span>15</span><span>30</span><span>45</span><span>60</span><span data-n="75">75 s</span></p></div></section>
+<section class="rest"><h2 data-w="worksTitle">What works today</h2>
+<div class="pair"><section><h3 data-w="works">Works</h3><ul><li data-w="w1">Desktop, windows and taskbar</li><li data-w="w2">Mouse</li><li><b data-w="w3">Settings and Files</b> <span data-w="w3b">open in about 3.7 seconds</span></li></ul></section>
+<section><h3 data-w="not">Not yet</h3><ul><li data-w="n1">Network, sound and keyboard</li><li><b data-w="n2">Keeping your changes</b> <span data-w="n2b">each visit starts from the same saved desktop</span></li><li data-w="n3">Phones, and browsers other than Chrome</li><li><b data-w="n4">Other computers</b> <span data-w="n4b">tried so far: a Mac with Apple M6</span></li></ul></section></div></section>
 <footer>
-<p data-w="notGoogle">This is not an official Google project. This address holds no Google files: Google's system comes only from the file you choose.</p>
-<p><a href="licences.html" data-w="licences">Licences and source code</a> <a href="@REPO@" data-w="project">The project, with the measured numbers</a></p>
+<p data-w="notGoogle">Not an official Google project. Nothing from Google's recovery image is stored at this address; it comes only from the file you choose, and stays in this browser.</p>
+<p class="links"><a href="@REPO@" data-w="project">The project and all measurements</a> <a href="@REPO@/tree/main/web" data-w="build">Build and run it yourself</a> <a href="licences.html" data-w="licences">Licences and source code</a></p>
 </footer>
 </body>
 </html>
