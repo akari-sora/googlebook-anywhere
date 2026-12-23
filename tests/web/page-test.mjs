@@ -435,7 +435,7 @@ async function visit({ query = "", edit = (s) => s, at = "http://127.0.0.1:8498/
 	const loc = new URL(`?snap=${how}${query}`, at), el = () => ({ style: {}, addEventListener: nothing, getContext: () => ({}) }), store = { getItem: () => null, setItem: nothing, removeItem: nothing }, asked = []; let go, name; const given = new Promise((r) => (go = r));
 	loc.replace = (u) => { went.push(new URL(u).searchParams); }; const mind = { stop, late: false, failed: nothing, worked: nothing, noLater: nothing, tooSlow: nothing, fresh: nothing };
 	const stubs = { "/sdk/js/core/instance.ts": { createKernelOn: async (_platform, o) => { go(o); return machine ?? new Promise(nothing); } }, "/sdk/js/web/platform.ts": { webPlatform: () => ({ spawnWorker: () => ({ listen: nothing, post: nothing, terminate: nothing }) }) }, "/sdk/js/core/gl.ts": { preloadGl: async () => ({}) },
-		"/machine.ts": { named: (...a) => (name = named(...a)) }, "/snap.ts": { FORMAT: snap.FORMAT, forget: async () => {}, save: nothing, load: async (key) => { asked.push(key); return saved ? { restore: { memory: 1 }, filled: Promise.resolve(), settled: true } : null; } }, "/first-start.ts": { remembered: () => mind, firstStart: () => (...a) => said.push(a) }, "/prepare.ts": { policyDisk: async () => ({ kind: "opfs-file", path: "gbos-prep/p.bin", stamp: "policy", readOnly: true }) }, "/timers.ts": { patience: () => { let n = 0; return () => still && ++n > 2; }, atWork: () => nothing, onTime: nothing } };
+		"/machine.ts": { named: (...a) => (name = named(...a)) }, "/snap.ts": { FORMAT: snap.FORMAT, forget: async () => {}, save: nothing, load: async (key) => { asked.push(key); return saved ? { restore: { memory: 1 }, filled: Promise.resolve(), settled: true } : null; } }, "/first-start.ts": { remembered: () => mind, firstStart: () => (...a) => said.push(a) }, "/prepare.ts": { policyDisk: async () => ({ kind: "opfs-file", path: "gbos-prep/p.bin", stamp: "policy", readOnly: true }) }, "/timers.ts": { patience: (ms) => { let n = 0; went.waits = ms; return () => still && ++n > 2; }, atWork: () => nothing, onTime: nothing } };
 	const config = { build: "code", disks: [0, 1, 2, 3, 4].map((i) => `/disk/${i}`), ...cfg }, fetch = async (u) => { u = String(u); if (u.endsWith("/config.json")) return { json: async () => config }; const p = new URL(u, loc).pathname; return { headers: { get: () => (p === without ? null : etags[p] ?? `"${p}"`) } }; };
 	const world = { location: loc, document: { getElementById: el, querySelector: el, createElement: el, addEventListener: nothing }, navigator: { userAgent: "a browser 1", ...cfg.navigator }, localStorage: store, sessionStorage: store, history: { replaceState: (_s, _t, u) => { loc.search = new URL(u).search; } }, window: {}, fetch, Worker: class { postMessage() { setTimeout(() => this.onmessage?.({ data: { module: "the kernel" } })); } terminate() {} }, ImageData: class {}, requestAnimationFrame: nothing };
 	const f = path.join(T, `visit-${visits++}.mjs`), source = edit(stripTypeScriptTypes(readFileSync(path.join(WEB, "page/gbos.ts"), "utf8"))).replace(/^import (\{.*?\}) from "(.*?)";$/gm, (_, names, from) => `const ${names} = stubs[${JSON.stringify(from)}] ?? new Proxy({}, { get: () => () => {} });`);
@@ -466,10 +466,10 @@ await test("the key names what the machine is really given, on a first start and
 	for (const [k, v] of [["onSound", nothing], ["address", new URL("http://a/")], ["nothing", undefined], ["bytes", new Uint8Array(1)]]) assert.throws(() => named({ [k]: v, ...o }, []), new RegExp(`options\\.${k}: a machine cannot be named by this`));
 });
 await test("without a stamp of any one file no saved machine is looked for", async () => { for (const without of ["/kernel.wasm", "/virgl/virgl.wasm", "/disk/2"]) assert.equal((await visit({ without })).key, null, without); });
-/** One visit whose machine writes `lines` and then ends (`ends`), or stands still: where the page goes, what it says at last, and its address. */
-async function starts({ lines = [], ends = true, ...o }) {
-	let end; const said = [], went = [], machine = { exited: new Promise((r) => (end = r)), exec: async () => ({ stdout: "" }) }, v = await visit({ machine, said, went, still: !ends, edit: (s) => s.replaceAll("setTimeout(r, 200)", "setTimeout(r, 1)"), ...o }); await new Promise((r) => setTimeout(r, 5));
-	v.options.onOutput(new TextEncoder().encode(lines.map((l) => `${l}\n`).join(""))); if (ends) end({ code: 0 }); await new Promise((r) => setTimeout(r, 60)); return { times: went.map((p) => p.get("times")), why: went[0]?.get("why"), said: said.at(-1), left: v.address.searchParams.get("why") };
+/** One visit whose machine writes `lines` and then ends (`ends`), or stands still, and may write a line `later`: where the page goes, what it says at last, and its address. */
+async function starts({ lines = [], ends = true, later = null, ...o }) {
+	let end; const said = [], went = Object.assign([], { waits: 0 }), machine = { exited: new Promise((r) => (end = r)), exec: async () => ({ stdout: "" }) }, v = await visit({ machine, said, went, still: !ends, edit: (s) => s.replaceAll("setTimeout(r, 200)", "setTimeout(r, 1)"), ...o }); await new Promise((r) => setTimeout(r, 5));
+	v.options.onOutput(new TextEncoder().encode(lines.map((l) => `${l}\n`).join(""))); if (ends) end({ code: 0 }); await new Promise((r) => setTimeout(r, 60)); if (later) v.options.onOutput(new TextEncoder().encode(`${later}\n`)); return { times: went.map((p) => p.get("times")), why: went[0]?.get("why"), said: said.at(-1), waits: went.waits, left: v.address.searchParams.get("why") };
 }
 const HOME = "unkwatch: home screen", INIT = "Run /init as init process";
 await test("Android that ends while it starts is started again by the page itself, twice at most; then the page says so, whether a desktop is kept or not", async () => {
@@ -479,9 +479,15 @@ await test("Android that ends while it starts is started again by the page itsel
 		const c = await starts({ stop, lines: [INIT], query: "&why=x&times=2" }); assert.deepEqual([c.times, c.said?.[0], c.left], [[], "dead", null], `${stop}: a third time`);
 	}
 });
-await test("a start that stands still is started again once, and only where the page waits for it", async () => {
-	assert.deepEqual((await starts({ ends: false })).times, ["1"]); const b = await starts({ ends: false, query: "&why=x&times=1" }); assert.deepEqual([b.times, b.said?.[0]], [[], "dead"]);
-	assert.deepEqual((await starts({ ends: false, stop: "off" })).times, []);
+await test("a start that stands still is started again once, then the page says so; a visit that keeps no desktop is given twice the time", async () => {
+	for (const [stop, waits] of [[null, 90000], ["off", 180000], ["broken", 180000]]) {
+		const a = await starts({ stop, ends: false }); assert.deepEqual([a.times, a.waits], [["1"], waits], String(stop)); assert.match(a.why, /stopped after/); const b = await starts({ stop, ends: false, query: "&why=x&times=1" }); assert.deepEqual([b.times, b.said?.[0], b.left], [[], "dead", null], String(stop));
+	}
+	assert.equal((await starts({ stop: "off", ends: false, query: "&why=x&times=1", later: [HOME] })).said?.[0], "off", "it came after all");
+});
+await test("Android that starts its screen and its zygote a second time by itself is left alone", async () => {
+	const again = ["starting service 'surfaceflinger'", "starting service 'zygote'", "Service 'surfaceflinger' (pid 201) received signal 6", "Service 'zygote' (pid 202) received signal 9", "starting service 'surfaceflinger'", "starting service 'zygote'"].map((l) => `init: ${l}...`);
+	for (const stop of [null, "off"]) { const a = await starts({ stop, ends: false, still: false, lines: [INIT, ...again] }); assert.deepEqual([a.times, a.said?.[0] === "dead"], [[], false], String(stop)); }
 });
 await test("a machine that ends after its home screen, or in a measurement, is not started again; a start that came up leaves no count in the address", async () => {
 	for (const o of [{ stop: "off", lines: [INIT, HOME] }, { snap: "0", lines: [INIT] }]) { const a = await starts(o); assert.deepEqual([a.times, a.said?.[0] === "dead"], [[], false], JSON.stringify(o)); }

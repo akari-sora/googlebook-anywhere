@@ -17,7 +17,7 @@ const canvas = document.getElementById("s"), st = document.getElementById("st"),
 const marks = {}, state = {}, facts = {}, lines = [];
 window.android = { marks, state, facts, lines };
 if (Q.get("why")) { state.saved = `not used: ${Q.get("why")}`; lines.push(`[page] the saved machine was not used: ${Q.get("why")}`); }
-const mark = (k) => { if (marks[k] === undefined) { marks[k] = Math.round(t()); show(); if (k === "home_screen_line" && stop) plain(); } };
+const mark = (k) => { if (marks[k] === undefined) { marks[k] = Math.round(t()); show(); if (k === "home_screen_line" && stop) { plain(); say(stop); } } };
 const show = () => { st.textContent = Object.entries(state).map(([k, v]) => `${k}: ${v}`).join("  |  ") + "\n" + Object.entries(marks).map(([k, v]) => `${k} ${(v / 1000).toFixed(1)}s`).join("  "); };
 const RULES = [[/Run \/init as init process/, "kernel_up"], [/init second stage started/, "init_second_stage"], [/starting service 'zygote'/, "zygote_start"], [/boot_progress_preload_end/, "preload_end"],
 	[/boot_progress_system_run/, "system_server"], [/boot_progress_ams_ready/, "ams_ready"], [/boot_progress_enable_screen/, "enable_screen"], [/unkwatch: home screen/, "home_screen_line"], [/ boot=1 /, "boot_completed"], [/uc_finish_user_unlocked_completed: \[?10\b/, "user_unlocked"]];
@@ -98,15 +98,25 @@ const vm = await createKernelOn(platform, {
 const sh = (c, ms = 60000) => vm.exec("/system/bin/sh", ["-c", c], { timeout: ms, user: "root" }); if (Q.get("dev") === "1") { window.vm = vm; window.android.exec = sh; }
 // ?snap=auto and nothing to go on from: this start is the first. Clicks wait until it is saved, so the save holds nothing of the visitor's.
 const STUCK = num("stuck", 90000); let open = !auto || !!restore, touched = false, held: (() => void)[] | null = null; if (stop) say(stop); else if (restore) { if (saved.settled) say("restored"); else void later("restored"); } else if (auto) void first();
+/**
+ * Waits until `there` says that the start is through. A start can also stand still for good (seen once in about 50, in the package manager):
+ * no new step for `ms` in sight of the visitor, and the page starts it again, once. False: it did not come, and the page starts no other.
+ * The sign of an end is the machine's own; Android that starts its screen or its zygote a second time is not started again.
+ */
+async function comes(there: () => boolean, ms: number) {
+	for (let n = 0, late = patience(ms); !there(); await new Promise((r) => setTimeout(r, 200))) {
+		const m = Object.keys(marks).length; if (m !== n) { n = m; late = patience(ms); } if (!state.ended && !late()) continue;
+		if (startOver(`the start ${state.ended ? "ended" : "stopped"} after ${newest()}`, state.ended ? 2 : 1)) await new Promise(() => {}); return false;
+	}
+	return true;
+}
+// A visit that keeps no desktop, for whatever reason. It is given twice the time: on a slow computer another start is worse than a wait. With ?snap=0 nothing starts again, or a measurement would not see it.
+if (stop) void comes(() => marks.home_screen_line !== undefined, 2 * STUCK).then((yes) => { if (!yes) { say("dead"); plain(); } });
 async function first() {
 	say("starting"); busy ??= atWork(); setTimeout(idle, 1200000);
 	try {
 		if (!key) throw new Error(facts.nosave);
-		// A start can stop for good (seen once in about 50, in the package manager): no new step for STUCK ms, and the page starts it once more.
-		for (let n = 0, late = patience(STUCK); marks.home_screen_line === undefined || marks.user_unlocked === undefined; await new Promise((r) => setTimeout(r, 200))) {
-			const m = Object.keys(marks).length; if (m !== n) { n = m; late = patience(STUCK); } if (!state.ended && !late()) continue;
-			if (startOver(`the first start ${state.ended ? "ended" : "stopped"} after ${newest()}`, state.ended ? 2 : 1)) await new Promise(() => {}); throw Object.assign(new Error("Android did not start"), { name: "NoStartError" });
-		}
+		if (!(await comes(() => marks.home_screen_line !== undefined && marks.user_unlocked !== undefined, STUCK))) throw Object.assign(new Error("Android did not start"), { name: "NoStartError" });
 		// Asked again right before the save: the launcher may have begun its redraw just then.
 		const whole = async () => complete((await sh(WINDOWS, 20000).catch(() => null))?.stdout ?? ""), last = patience(num("whole", 300000)), pace = Math.min(6, Math.max(1, (marks.user_unlocked - marks.kernel_up) / 40000));
 		do marks.desktop_drawn = await settled(canvas, desktop(whole, last), pace) ?? undefined; while (!(await whole())); // the calendar on it may still be loading: waiting for that took over 45 s more in 2 of 3 starts, and on a later visit it takes 5 to 30 s
@@ -134,8 +144,7 @@ async function later(state: "saved" | "restored") {
 	if (mind.stop === null) say(state);
 }
 if (restore) void sh("service call SurfaceFlinger 1004", 10000).then(() => mark("woken"), (e) => lines.push(`[page] wake: ${e}`)); // a still screen draws nothing by itself
-// first() sees to a first start. This is for a visit that keeps no desktop; with ?snap=0 nothing starts again, or a measurement would not see it.
-void vm.exited.then((r) => { state.ended = JSON.stringify(r); show(); if (stop && marks.home_screen_line === undefined && !startOver(`the start ended after ${newest()}`, 2)) { say("dead"); plain(); } });
+void vm.exited.then((r) => { state.ended = JSON.stringify(r); show(); });
 const ctx = canvas.getContext("2d"); let force = true, shown = -1, image = new ImageData(W, H); facts.pictures = 0;
 const small = document.createElement("canvas");
 function draw() {
