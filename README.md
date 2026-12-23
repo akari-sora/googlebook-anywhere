@@ -114,10 +114,10 @@ Each of them needs a different file from Google, 7.7 to 7.9 GB. What you need fi
 |---|---|---|
 | Browser: the saved desktop is back (M6 Mac) | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system |
 | Browser: the first start (otherwise idle M6 Mac) | **about 70 s** | wasmdroid is clearly faster here |
-| Tablet: the first start of Chrome after Googlebook OS boots (Galaxy Tab S9, three sessions) | **8.6 to 9.25 s** | 32.0 to 41.5 s with our speed settings switched off |
+| Tablet: the first start of Chrome after Googlebook OS boots (Galaxy Tab S9) | **8.05 s** | 42.3 s with our speed settings switched off |
 | Mac: from off to the login screen (M6 Mac, virtual machine with 4 GB, 1920x1080) | **2.75 s** | 18.06 s with all five changes switched off |
 
-These are medians. Conditions, ranges and every single run: [docs/BENCHMARKS.md](docs/BENCHMARKS.md). On the tablet, with the speed settings off, our own start script also compiled seven apps again after every boot. That may have made this side slower. With them on, 25 background packages of Googlebook OS do not run. A large part of the gain comes from that, but the other settings alone also make the start much faster.
+These are medians. Conditions, ranges and every single run: [docs/BENCHMARKS.md](docs/BENCHMARKS.md). On the tablet, with the speed settings on, 24 background packages of Googlebook OS do not run. A large part of the gain comes from that, but the other settings alone also make the start much faster.
 
 ## How it works
 

@@ -13,13 +13,16 @@ How fast the browser, tablet and Mac modules are: every time on the other pages 
 | Browser, return visit: opening Settings, and opening Files | **3.7 s** and **3.6 s**, after the second save | 11 to 25 s, before the second save | 8 each |
 | Browser, return visit to the published page: until the desktop with its taskbar | **0.27 s** | not compared | 5 |
 | Browser, first start: from choosing the image file until the desktop is there and saved | **about 70 s** | not compared | 3 |
-| Tablet, first start of Chrome after Googlebook OS boots: from the launch command to the finished page | **8.6 to 9.25 s**, medians of three sessions | 32.0 to 41.5 s, the same builds with our speed settings switched off | 3 each per session |
-| Tablet, the same, 6 settings of 23 December | **8.6 to 11.6 s** | not measured with the speed settings off | 11 or 12 each |
-| Tablet, the same, our newest settings of 23 December | **6.95 s** | 12.4 s, our own earlier settings | 20 pairs |
+| Tablet, first start of Chrome after Googlebook OS boots: from the launch command to the finished page | **8.05 s** | 42.3 s, the same build with our speed settings switched off | 12 each |
+| Tablet, first start of Chrome, three earlier sessions | **8.6 to 9.25 s** | 32.0 to 41.5 s, the same builds with our speed settings switched off | 3 each per session |
+| Tablet, first start of Chrome, 6 settings of 23 December | **8.6 to 11.6 s** | not measured with the speed settings off | 11 or 12 each |
+| Tablet, first start of Chrome, our newer settings of 23 December | **6.95 s** | 12.4 s, our own earlier settings | 20 pairs |
 | Mac, from opening the app to the login screen, the machine being off | **2.75 s** | 18.06 s, with all five changes switched off | 5 each |
 | Mac, from opening the app again to the lock screen, the machine being paused | **0.20 s** | 0.20 s: the changes are about the start only | 5 each |
 
-In the tablet's starts of 32.0 to 41.5 s, our own start script also compiled seven apps again after every boot. That may have made them slower. With the speed settings on, 25 background packages of Googlebook OS are switched off. A large part of the gain comes from that, but the other settings alone also make the start much faster. [Details](#tablet)
+In the tablet's starts of 32.0 to 41.5 s, our own start script also compiled seven apps again after every boot. That may have made them slower. With the speed settings on, 24 background packages of Googlebook OS are switched off (25 in the earlier sessions). A large part of the gain comes from that, but the other settings alone also make the start much faster. [Details](#tablet)
+
+The tablet's sessions were recorded in different ways: compare only times from the same session.
 
 ## Browser
 
@@ -63,6 +66,32 @@ The files that the web address serves, counted on 23 December on an Apple M6 wit
 
 The first start of Chrome after Googlebook OS boots, from the launch command to the finished example.com page, in seconds, on one Galaxy Tab S9 (December 2026). A test tool gave the launch command; it was not a tap on the screen. In each session both sides are the same build of our app, with our speed settings switched off and with them on. So "off" is no older version, and it is not Google's system on a Googlebook.
 
+### Speed settings off and on, 23 December
+
+| 23 December | Finished page, median | First text, median | Finished page, every start, in seconds |
+|---|---|---|---|
+| Speed settings off | 42.3 | 42.3 | 42.08, 41.98, 46.92, 42.37, 42.15, 43.90, 45.75, 46.12, 48.04, 42.25, 37.29, 37.44 |
+| Speed settings on | **8.05**, 5.2 times as fast | 7.54 | 5.78, 8.96, 8.90, 8.07, 6.91, 6.18, 8.31, 8.11, 8.03, 5.58, 6.52, 8.95 |
+
+**Much of the gain comes from programs that do not run.** With the speed settings on, 24 background packages of Googlebook OS are switched off, among them those for speech recognition and reading aloud and for certificates that apps ask for. This session does not show how much of the gain that is. In earlier sessions we measured this setting alone: it brought 46.0 s down to 24.6 s, and 45.8 s down to 20.8 s (table under “Earlier sessions”). Our other settings save a lot of time on their own too, and the two effects overlap; how much they bring with this build without this setting is not measured yet.
+
+The multiple is calculated from the unrounded medians and then rounded down. Its 95% interval, calculated over the 12 pairs of starts, is 4.9 to 6.6; both ends are rounded down too. The time until the first text is not used for it.
+
+- **Start:** a test tool gives the launch command about 37 s after Googlebook OS has reported that it is up. The time begins with a mark in the same recording, shown just before the command.
+- **End:** the first picture that shows the whole page, with its icon and every paragraph. A program finds it by comparing the recording with fixed pictures of the finished page.
+- **The rules were written down before the first of these starts.** 12 starts on each side, the sides taking turns, each one the first start of Chrome after a new start of Googlebook OS. Every start that got as far as the launch command counts, unless the check afterwards showed the wrong build or a wrong setting; such a start is repeated and listed here. That never happened. A few more starts, before and after these, only tested the setup; they are not in the list, and their times were not used.
+- **A start counts as 80 s** if no finished page appears within 80 s, if the page was not complete when the recording ended, or if the recording was lost. That never happened.
+- **"Off" covers every setting that is there for speed.** Two exceptions, to our own disadvantage: a step of our own start script that compiled Chrome and six other apps again after every boot, and a wait of 5 s during the boot that comes from our own start order, are switched off on both sides. Leaving them in could have made "off" slower. Settings that only make something work are the same on both sides. One of them brings the effect of one speed setting with it, so the "off" side has that too. Android's limit on background processes was on for both sides, as Android has it by default.
+- **Some background work is only postponed.** With the settings on, the work that apps do after a boot waits until the app is started for another reason.
+- **Chrome had been compiled on the tablet before.**
+- **Chrome's profile stays the same** from start to start, on both sides alike. So a part of the example.com page may come from Chrome's own cache.
+- **Chrome ran** with the renderer setting that our app makes (`--javaless-renderers=disabled`), and without logs, startup trace and developer access. The app was a test build, so that our tool could read the settings back from the running system.
+- **The tablet lowers its own CPU clocks when it gets warm.** In our logs that begins at about 35 to 37 °C at its surface. We did not change this. During these starts the fast core ran at 2254 MHz with the settings off and 2244 MHz with them on (medians; its top speed is 3360 MHz). Before Googlebook OS was started, the tablet's surface was at 38.5 °C and 39.5 °C.
+
+### Earlier sessions
+
+These were recorded in other ways than the session above: Chrome's time ended with the last change of the picture, and Chrome ran with other settings. Compare only times from the same session.
+
 | | Speed settings off | Speed settings on |
 |---|---|---|
 | 20 December, every start | 39.3, 41.5, 44.2 | 8.53, 8.59, 9.20 |
@@ -90,7 +119,7 @@ Two starts with the speed settings off, 30.3 s on 22 December and 30.4 s in the 
 
 A third session on 20 December gave 46.5 s with all speed settings off and 26.2 s with only this one on (medians of three starts). It is not in the table, because seven of the changes could not be undone after each start with this setting on. A fourth set of settings in the first session (median 23.9 s) was not kept.
 
-Our own compile step ran in all starts of the table except those with the others on as well. In the comparison of our newest settings, both sides had this setting on, so it plays no part in 12.4 s → 6.95 s. All 25 names are in the list below.
+Our own compile step ran in all starts of the table except those with the others on as well. In the comparison of our newer settings, both sides had this setting on, so it plays no part in 12.4 s → 6.95 s. All 25 names are in the list below.
 
 **Without this setting, the others also save a lot of time.** The two effects overlap, so neither has a fixed share. In the night of 19 to 20 December we measured the others on and this one off, with an older build. These times end with Chrome's first picture:
 
@@ -113,21 +142,21 @@ On 23 December we measured two larger sessions with newer builds: 72 starts in 6
 | B, that day's build | on, Android's default | 11.6 | 13.72, 10.34, 11.20, 12.54, 11.33, 11.15, 13.40, 14.23, 10.22, 11.85, 10.77, 12.28 |
 | B, with a reserve of processes prepared in advance; not adopted, because the login became slower | on | 10.4 | 9.54, 10.60, 8.17, 7.37, 10.49, 10.40, 11.73, 9.59, 10.91, 9.41, 11.24, 11.36 |
 
-Later on 23 December we compared our newest settings with our own earlier ones, taking turns, with Android's limit on background processes on. First Chrome start after boot, from launch command to the finished example.com page: median 12.4 s → 6.95 s against our own earlier settings, 20 pairs of runs. First text on screen: 11.8 s → 6.9 s, faster in 19 of 20.
+Later on 23 December we compared our newer settings with our own earlier ones, taking turns, with Android's limit on background processes on. First Chrome start after boot, from launch command to the finished example.com page: median 12.4 s → 6.95 s against our own earlier settings, 20 pairs of runs. First text on screen: 11.8 s → 6.9 s, faster in 19 of 20.
 
 | Finished page | Median | Every start, in seconds |
 |---|---|---|
 | Our earlier settings | 12.4 | 9.67, 14.08, 12.86, 9.50, 11.59, 12.54, 12.28, 10.68, 12.27, 13.03, 11.43, 11.42, 12.10, 18.25, 13.55, 16.98, 13.30, 18.26, 12.12, 14.70 |
-| Our newest settings | **6.95** | 9.01, 5.96, 6.87, 6.04, 9.17, 6.22, 7.64, 7.45, 6.50, 9.11, 7.27, 6.94, 7.38, 6.96, 6.64, 9.17, 6.26, 6.45, 5.80, 7.22 |
+| Our newer settings | **6.95** | 9.01, 5.96, 6.87, 6.04, 9.17, 6.22, 7.64, 7.45, 6.50, 9.11, 7.27, 6.94, 7.38, 6.96, 6.64, 9.17, 6.26, 6.45, 5.80, 7.22 |
 
 In the start of 7.38 s, too, the recording ended before the whole page could be seen, so it took at least that long. The median stays the same.
 
 - **Compare within one session only.** The builds of 20 December, 22 December and the night after it are three different ones, and those of the later sessions of 23 December are newer again. Within the two larger sessions, compare A with A and B with B.
-- **Android's limit on background processes** was in force in the two settings marked "on" and in the comparison of our newest settings. On 20 December it was not being enforced; on 22 December, in the night after it and in the other settings of 23 December it was switched off. With the limit on, 12 starts were about as fast as without it (medians 11.6 and 11.1 s), and the limit ended none of our processes. In one test with everything open and then 21 minutes in the background, the limit again ended none of them, the desktop was back in 0.7 s, and page, touch, keys and files worked. Android had ended some programs inside for lack of memory, among them the Terminal with its open shell. While the app is in the background, Android pauses it, so programs inside do not keep working there.
+- **Android's limit on background processes** was in force in the two settings marked "on" and in the comparison of our newer settings. On 20 December it was not being enforced; on 22 December, in the night after it and in the other settings of 23 December it was switched off. With the limit on, 12 starts were about as fast as without it (medians 11.6 and 11.1 s), and the limit ended none of our processes. In one test with everything open and then 21 minutes in the background, the limit again ended none of them, the desktop was back in 0.7 s, and page, touch, keys and files worked. Android had ended some programs inside for lack of memory, among them the Terminal with its open shell. While the app is in the background, Android pauses it, so programs inside do not keep working there.
 - **In 2 of the 72 starts no page appeared.** In one of them, the system process of Googlebook OS had crashed.
 - **Chrome was already compiled on that tablet.** On a new installation, that is so from about one minute after the setup.
-- **The 25 packages that this setting switches off:** `com.google.android.tts`, `com.android.keychain`, `com.google.android.healthconnect.controller`, `com.google.android.apps.restore`, `com.google.ambient.streaming`, `com.google.android.apps.aiwallpapers`, `com.google.android.configupdater`, `com.android.printspooler`, `com.google.android.as`, `com.google.android.as.oss`, `com.google.android.desktop.alai`, `com.google.android.adservices.api`, `com.google.android.ondevicepersonalization.services`, `com.google.android.federatedcompute`, `com.google.android.partnersetup`, `com.google.android.apps.setupwizard.searchselector`, `com.android.providers.partnerbookmarks`, `com.android.localtransport`, `com.android.devicelockcontroller`, `com.android.devicediagnostics`, `com.android.dynsystem`, `com.android.traceur`, `com.google.android.desktop.repairmode`, `com.qti.diagservices`, `com.qualcomm.qti.services.systemhelper`. The same setting stops the Play Store and Settings before the login; they start when something opens them. Our newest build no longer switches off printing (`com.android.printspooler`).
-- **Chrome wrote logs while we measured.** On 22 December, in the night after it and in the comparison of our newest settings, Chrome also wrote a network log and a startup trace, and its developer access was on so that we could read its own timings. In the comparison of our newest settings (12.4 to 6.95 s), Chrome also ran with the renderer setting that our app makes (`--javaless-renderers=disabled`). The starts of 20 December ran without the log and the trace, with developer access on. All of this was the same on both sides.
+- **The 25 packages that this setting switches off:** `com.google.android.tts`, `com.android.keychain`, `com.google.android.healthconnect.controller`, `com.google.android.apps.restore`, `com.google.ambient.streaming`, `com.google.android.apps.aiwallpapers`, `com.google.android.configupdater`, `com.android.printspooler`, `com.google.android.as`, `com.google.android.as.oss`, `com.google.android.desktop.alai`, `com.google.android.adservices.api`, `com.google.android.ondevicepersonalization.services`, `com.google.android.federatedcompute`, `com.google.android.partnersetup`, `com.google.android.apps.setupwizard.searchselector`, `com.android.providers.partnerbookmarks`, `com.android.localtransport`, `com.android.devicelockcontroller`, `com.android.devicediagnostics`, `com.android.dynsystem`, `com.android.traceur`, `com.google.android.desktop.repairmode`, `com.qti.diagservices`, `com.qualcomm.qti.services.systemhelper`. The same setting stops the Play Store and Settings before the login; they start when something opens them. In the newest session (23 December) printing (`com.android.printspooler`) stayed on, so 24 were switched off.
+- **Chrome wrote logs while we measured.** On 22 December, in the night after it and in the comparison of our newer settings, Chrome also wrote a network log and a startup trace, and its developer access was on so that we could read its own timings. In the comparison of our newer settings (12.4 to 6.95 s), Chrome also ran with the renderer setting that our app makes (`--javaless-renderers=disabled`). The starts of 20 December ran without the log and the trace, with developer access on. All of this was the same on both sides.
 - **The two larger sessions of 23 December** ran with the network log, the startup trace and developer access too. For the start in B in which no page appeared, there is no record of this. The renderer setting was on in all of B. In A it was on only in the row with Chrome's page processes always from our own pool; it is what sets that row apart. Without that setting Chrome decides for itself, and in the other two rows of A it chose our pool in 9 of 12 starts each.
 - The clip on the [tablet page](../tablet/README.md) shows the two runs of 20 December that are the medians. After 28 seconds the side with the speed settings off still shows an empty window; the other side has shown the page since 8.6 seconds.
 

@@ -114,10 +114,10 @@ install/install.sh --work ~/gbos-work
 |---|---|---|
 | 瀏覽器：叫回存好的桌面（M6 Mac） | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 的手機系統 |
 | 瀏覽器：第一次啟動（沒有其他工作的 M6 Mac） | **約 70 秒** | 這一項 wasmdroid 明顯較快 |
-| 平板：Googlebook OS 開機後第一次啟動 Chrome（Galaxy Tab S9，三組測試） | **8.6 到 9.25 秒** | 關閉我們的加速設定是 32.0 到 41.5 秒 |
+| 平板：Googlebook OS 開機後第一次啟動 Chrome（Galaxy Tab S9） | **8.05 秒** | 關閉我們的加速設定是 42.3 秒 |
 | Mac：從關機到登入畫面（M6 Mac，虛擬機 4 GB、1920x1080） | **2.75 秒** | 五項修改全部關閉是 18.06 秒 |
 
-數字都是中位數。測量條件、範圍和每一次的結果：[docs/BENCHMARKS.zh-TW.md](docs/BENCHMARKS.zh-TW.md)。平板關閉加速設定時，我們自己的啟動腳本在每次開機後，還會重新編譯七個 App，這一邊可能因此比較慢。開啟時，Googlebook OS 有 25 個背景套件不會執行。省下的時間有很大一部分來自這裡，但不靠這一項，其他設定也能讓啟動快很多。
+數字都是中位數。測量條件、範圍和每一次的結果：[docs/BENCHMARKS.zh-TW.md](docs/BENCHMARKS.zh-TW.md)。平板開啟加速設定時，Googlebook OS 有 24 個背景套件不會執行。省下的時間有很大一部分來自這裡，但不靠這一項，其他設定也能讓啟動快很多。
 
 ## 運作方式
 
