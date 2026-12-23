@@ -14,9 +14,11 @@
 5. Every time in website/numbers.json stands on the benchmarks page of every language.
 6. The converter gives the HTML written here for small samples, and stops on what it does not know. The build stops on a slot or a word
    that does not exist, on a dead link, and on a folder that is not empty.
+7. The build that gets published, without --draft, in a copy of this repository: it works there with and without the film, and stops
+   while an address is only a placeholder, on a file that differs from the commit, and on a picture that Git does not know.
 
 usage: python3 -I tests/stick/website-test.py [OUT]     (prints "website: clean" and exits 0, or lists every problem)
-       with OUT it reads a site that is already built there, without 4 to 6
+       with OUT it reads a site that is already built there, without 4 to 7
 Outside a git checkout the script reports that and exits 0.
 """
 import contextlib
@@ -315,6 +317,65 @@ def stops(folder):
         problem("website/build.py", "it writes into a folder that is not empty")
 
 
+def published(folder):
+    """Check 7."""
+    copy = folder / "copy"
+    names = subprocess.run(["git", "-C", str(REPO), "ls-files", "-z"], capture_output=True, text=True, check=True).stdout.split("\0")
+    for name in names:
+        if name and (REPO / name).is_file():
+            (copy / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(REPO / name, copy / name)
+
+    def git(*args):
+        subprocess.run(["git", "-C", str(copy), "-c", "user.name=test", "-c", "user.email=test@example.org", *args], capture_output=True, check=True)
+
+    def run(what, stops=None):
+        out = folder / f"published-{len(list(folder.glob('published-*')))}"
+        done = subprocess.run([sys.executable, "-I", str(copy / "website/build.py"), str(out)], capture_output=True, text=True, check=False)
+        if stops:
+            if done.returncode != 1 or stops not in done.stderr:
+                problem("website/build.py", f"{what}: it should stop with “{stops}”, it said “{(done.stdout + done.stderr).strip()[-300:]}”")
+        elif done.returncode:
+            problem("website/build.py", f"{what}: {done.stderr.strip()[-300:]}")
+        else:
+            before = len(problems)
+            look(out)
+            problems[before:] = [f"{what}: {line}" for line in problems[before:]]
+            return (out / "index.html").read_text(encoding="utf-8")
+        return ""
+
+    git("init", "-q")
+    page, home_page = copy / "web/README.md", copy / "website/home.html"
+    for file in copy.glob("web/README*.md"):    # as soon as the address is there, this changes nothing
+        file.write_text(file.read_text(encoding="utf-8").replace("https://hosted-page.invalid/", build.OPEN), encoding="utf-8")
+    for file in copy.glob("showcase/film*"):
+        file.unlink()
+    git("add", "-A", "-f")
+    git("commit", "-q", "-m", "x")
+    if "<video controls" in run("without the film"):
+        problem("website/home.html", "the part about the film is there without the film")
+    for code in build.LANGUAGES:
+        suffix = "" if code == "en" else f".{code}"
+        shutil.copyfile(copy / "showcase/browser-first.mp4", copy / f"showcase/film{suffix}.mp4")
+        shutil.copyfile(copy / "website/assets/browser-poster.webp", copy / f"showcase/film-poster{suffix}.webp")
+    git("add", "-A")
+    git("commit", "-q", "-m", "x")
+    text = run("with the film")
+    if not all(name in text for name in ("assets/film.en.mp4", "assets/film-poster.en.webp", 'href="#film"')):
+        problem("website/home.html", "the film is in showcase/, but not on the start page")
+    text = page.read_text(encoding="utf-8")
+    page.write_text(text + "\nMore\n", encoding="utf-8")
+    run("a page that is not committed", "differ from commit")
+    page.write_text(text + "\n[x](https://hosted-page.invalid/)\n", encoding="utf-8")
+    git("commit", "-q", "-a", "-m", "x")
+    run("a placeholder", "only a placeholder")
+    page.write_text(text, encoding="utf-8")
+    home_page.write_text(home_page.read_text(encoding="utf-8").replace("</main>", '<img src="{{up}}assets/new.webp" alt=""></main>'), encoding="utf-8")
+    git("commit", "-q", "-a", "-m", "x")
+    shutil.copyfile(copy / "website/assets/browser-poster.webp", copy / "website/assets/new.webp")
+    run("a picture that is not in Git", "there is no assets/new.webp")
+
+
 def main(argv):
     if argv:
         pages = look(Path(argv[0]).resolve())
@@ -331,6 +392,7 @@ def main(argv):
             numbers()
             samples()
             stops(Path(folder).resolve())
+            published(Path(folder).resolve())
     for line in problems:
         print(line)
     print(f"website: {len(problems)} problems" if problems else f"website: clean ({len(pages)} pages)")

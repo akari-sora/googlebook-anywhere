@@ -13,7 +13,8 @@ usage: python3 -I website/build.py [--draft] OUT        OUT is a folder that doe
   assets/            style sheets, script, pictures; what is not there comes from the folders in ASSETS
 
 A template names what it wants as {{name}}; slots() below has them all, and a name that does not exist stops the build. The end of a page
-names the commit it was made from, so a page that differs from it stops the build too; --draft allows that, and says "draft" there.
+names the commit it was made from, so a file that differs from it, or that Git does not know, stops the build too. --draft allows both, puts
+the later address where a page still has a placeholder, and says "draft" at the end of each page.
 Test: python3 -I tests/stick/website-test.py
 """
 import html
@@ -86,7 +87,9 @@ class Site:
         self.commit = git("rev-parse", "HEAD").strip()
         self.tracked = set(git("ls-files", "-z").split("\0")) - {""}
         self.folders = {str(p) for name in self.tracked for p in Path(name).parents}
-        self.changed = {line[3:] for line in git("status", "--porcelain", "--untracked-files=no").split("\n") if line}
+        changed = git("status", "--porcelain", "--untracked-files=no").splitlines()
+        if changed and not draft:
+            raise Unknown(f"{len(changed)} files differ from commit {self.commit[:7]}, {changed[0][3:]} for example; commit them first, or use --draft")
         self.pages = {name: versions(base) for _, name, base in PAGES}
         self.of_file = {file: (name, code) for name, files in self.pages.items() for code, file in files.items()}
         self.of_file.update({f"README{'' if code == 'en' else '.' + code}.md": ("index", code) for code in LANGUAGES})
@@ -131,7 +134,7 @@ class Site:
 
     def take(self, file):
         """Take a file of the repository along; its address, seen from the root."""
-        if file not in self.tracked and not (self.draft and file.startswith("website/") and (REPO / file).is_file()):
+        if file not in self.tracked:
             raise Unknown(f"{file}: not a file of this repository")
         name = Path(file).name
         if self.assets.setdefault(name, file) != file and (REPO / file).read_bytes() != (REPO / self.assets[name]).read_bytes():
@@ -139,9 +142,9 @@ class Site:
         return f"assets/{quote(name)}"
 
     def find(self, name, wanted_by):
-        """Take along what a template or a style sheet calls assets/NAME. NAME.en.webp may be NAME.webp, as in showcase/."""
-        for file in (f"{folder}/{n}" for folder in ASSETS for n in (name, name.replace(".en.", "."))):
-            if (REPO / file).is_file():
+        """Take along what a template or a style sheet calls assets/NAME. NAME.en.webp is NAME.webp in showcase/."""
+        for file in (f"{folder}/{name.replace('.en.', '.')}" for folder in ASSETS):
+            if file in self.tracked or self.draft and (REPO / file).is_file():
                 self.assets.setdefault(name, file)
                 return self.assets[name]
         raise Unknown(f"{wanted_by}: there is no assets/{name}")
@@ -300,8 +303,6 @@ def summary(blocks, file):
 def text_page(site, name, code, file):
     page = Page(site, name, code, file)
     page.code = code
-    if file in site.changed and not site.draft:
-        raise Unknown(f"{file} differs from commit {site.commit[:7]}; commit it first, or use --draft")
     converter = type("Links", (), {"link": page.link, "picture": page.picture, "anchor": page.anchor, "table": staticmethod(page.table),
                                    "code": staticmethod(page.code_block)})
     blocks, headings, title, join = render((REPO / file).read_text(encoding="utf-8"), file, converter)
