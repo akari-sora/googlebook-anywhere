@@ -21,7 +21,7 @@ Real time, in a browser tab: a later visit. It starts from the saved desktop, wh
 
 - **PC**: boots an x86-64 computer into Googlebook OS, from a USB stick or from the internal disk. Tested by us on one Acer Chromebook Spin 714 (KANO), an engineering sample. [Quick start](#pc) · [Manual](docs/PC.en.md)
 - **Browser**: boots the arm64 edition inside one browser tab, from the image file you choose. Tested by us with Chrome 159 on Macs with Apple silicon. [Quick start](#browser) · [More](web/README.md)
-- **Mac**: runs the arm64 edition in a virtual machine, in a window of its own. Built from source on your Mac; run only on one Mac mini M6 with macOS 27.0 so far. [Quick start](#mac) · [More](mac/README.md)
+- **Mac**: runs the arm64 edition in a virtual machine, in a window of its own. Built from source on your Mac; used on one Mac mini M6 with macOS 27.0 so far. [Quick start](#mac) · [More](mac/README.md)
 - **Tablet**: runs the arm64 edition as an app beside the tablet's own Android, without root and without unlocking the bootloader. No download yet. Tested by us on one Galaxy Tab S9. [What works so far](tablet/README.md)
 
 ## Quick start
@@ -64,7 +64,7 @@ Open the address it prints in Chrome on the same computer, and choose the recove
 
 You need a Mac with Apple silicon, macOS 14 or later, Apple's Command Line Tools (`xcode-select --install`) and about 35 GB of free disk space. The downloads are about 10.7 GB, 7.9 GB of it Google's file. The build took us 8 to 10 minutes on an M5 Ultra. There is no finished app to download; everything is built on your Mac.
 
-Tested so far: the build on an M5 Ultra, and the virtual machine on a Mac mini M6 with macOS 27.0. Built for macOS 14 or later, run only on macOS 27.0 (M6).
+Tested so far: the build on an M5 Ultra, and the virtual machine on a Mac mini M6 with macOS 27.0. Built for macOS 14 or later, but not tried on anything older than 27.0.
 
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git

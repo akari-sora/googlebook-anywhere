@@ -21,7 +21,7 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 - **PC**：USB メモリーまたは内蔵ディスクから、x86-64 の PC で Googlebook OS を起動します。Acer Chromebook Spin 714（KANO）の試作機 1 台で確認済み。[クイックスタート](#pc) · [マニュアル（英語）](docs/PC.en.md)
 - **ブラウザー**：自分で選んだイメージファイルから、arm64 版をブラウザーのタブ一つで起動します。Apple シリコンの Mac と Chrome 159 で確認済み。[クイックスタート](#ブラウザー) · [詳しい説明](web/README.ja.md)
-- **Mac**：arm64 版を仮想マシンで動かし、専用のウィンドウに表示します。自分の Mac でソースから作成します。動かしたのは、まだ Mac mini M6 1 台（macOS 27.0）だけです。[クイックスタート](#mac) · [詳しい説明](mac/README.ja.md)
+- **Mac**：arm64 版を仮想マシンで動かし、専用のウィンドウに表示します。自分の Mac でソースから作成します。使ったのは、まだ Mac mini M6 1 台（macOS 27.0）です。[クイックスタート](#mac) · [詳しい説明](mac/README.ja.md)
 - **タブレット**：arm64 版をアプリとして、タブレット本来の Android と並べて動かします。root もブートローダーのロック解除も不要です。ダウンロードはまだありません。Galaxy Tab S9 1 台で確認済み。[現在の状況](tablet/README.ja.md)
 
 ## クイックスタート
@@ -64,7 +64,7 @@ web/run.sh --build --download-recovery
 
 Apple シリコンの Mac、macOS 14 以降、Apple の Command Line Tools（`xcode-select --install`）、約 35 GB のディスクの空きが必要です。ダウンロードは約 10.7 GB で、そのうち 7.9 GB は Google のファイルです。作成には M5 Ultra で 8～10 分かかりました。完成したアプリの配布はなく、すべて自分の Mac で作成します。
 
-これまでに確認したのは、M5 Ultra での作成と、Mac mini M6（macOS 27.0）での仮想マシンの動作です。macOS 14 以降向けに作成していますが、ほかの版ではまだ動かしていません。
+これまでに確認したのは、M5 Ultra での作成と、Mac mini M6（macOS 27.0）での仮想マシンの動作です。macOS 14 以降向けに作成していますが、27.0 より古い版ではまだ動かしていません。
 
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git

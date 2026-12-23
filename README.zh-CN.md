@@ -21,7 +21,7 @@
 
 - **电脑**：用 U 盘或内置硬盘，让 x86-64 电脑启动进入 Googlebook OS。我们在一台 Acer Chromebook Spin 714（KANO）工程样机上实测过。[快速开始](#电脑) · [完整手册（繁体中文）](docs/PC.md)
 - **浏览器**：用你选择的镜像文件，在一个浏览器标签页里启动 arm64 版。我们用 Chrome 159 在 Apple 芯片的 Mac 上实测过。[快速开始](#浏览器) · [详细说明](web/README.zh-CN.md)
-- **Mac**：在虚拟机里运行 arm64 版，显示在自己的窗口里，由你的 Mac 从源代码构建；目前只在一台 Mac mini M6（macOS 27.0）上运行过。[快速开始](#mac) · [详细说明](mac/README.zh-CN.md)
+- **Mac**：在虚拟机里运行 arm64 版，显示在自己的窗口里，由你的 Mac 从源代码构建；目前在一台 Mac mini M6（macOS 27.0）上使用过。[快速开始](#mac) · [详细说明](mac/README.zh-CN.md)
 - **平板**：以 App 的形式运行 arm64 版，与平板原有的 Android 并存，不需要 root，也不需要解锁 bootloader。暂无下载。我们在一台 Galaxy Tab S9 上实测过。[当前进展](tablet/README.zh-CN.md)
 
 ## 快速开始
@@ -64,7 +64,7 @@ web/run.sh --build --download-recovery
 
 需要一台 Apple 芯片的 Mac、macOS 14 或更新版本、Apple 的 Command Line Tools（`xcode-select --install`），以及约 35 GB 可用磁盘空间。下载量约 10.7 GB，其中 Google 的文件占 7.9 GB。构建在 M5 Ultra 上用了 8 到 10 分钟。没有做好的 App 可以下载，全部都在你的 Mac 上构建。
 
-目前测试过的是：在 M5 Ultra 上构建，以及在 Mac mini M6（macOS 27.0）上运行虚拟机。它以 macOS 14 及以上为目标构建，但还没有在其他版本上运行过。
+目前测试过的是：在 M5 Ultra 上构建，以及在 Mac mini M6（macOS 27.0）上运行虚拟机。它以 macOS 14 及以上为目标构建，但还没有在比 27.0 旧的版本上运行过。
 
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git

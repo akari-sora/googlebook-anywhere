@@ -23,8 +23,8 @@ shader = (S / 'CocoaSpiceRenderer/CSShaders.metal').read_text().replace(
     'CFBundleIdentifier': 'local.googlebook.viewer', 'CFBundleName': 'Googlebook VM', 'GBOSWork': str(work),
     'CFBundleExecutable': 'GooglebookViewer', 'CFBundlePackageType': 'APPL', 'LSMinimumSystemVersion': '14.0', 'NSHighResolutionCapable': True,
     # macOS shows this when it asks about the local network, which happens during Android's setup
-    'NSLocalNetworkUsageDescription': 'Android uses this Mac\'s network. Without this it reaches no device on your local network, '
-        'and may have no internet if your router is the DNS server.'}))
+    'NSLocalNetworkUsageDescription': 'With Allow, Android\'s apps can reach the devices on your local network. '
+        'Android\'s internet access does not need it.'}))
 skip = {'CSUSBDevice.m', 'CSUSBManager.m', 'CSSession+Sharing.m', 'gst_ios_init.m'}
 sources = [str(p) for p in sorted((S / 'CocoaSpice').glob('*.m')) if p.name not in skip]
 sources += [str(S / 'CocoaSpiceRenderer/CSMetalRenderer.m'), str(viewer_m)]

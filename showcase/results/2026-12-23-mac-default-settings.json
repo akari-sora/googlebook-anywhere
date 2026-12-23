@@ -580,6 +580,92 @@
   },
   "result": "the check at the end says that the hardware partition is the same as ours"
  },
+ "the_present_app": {
+  "what": "after the runs above the app changed twice more: a key pressed together with Command comes up again in Android, and the sentence in macOS's question about the local network. The same measurement again, with bench/app-cycle.py; nothing else was running for it",
+  "first_run": "the first start of a newly copied app: its window came after 1.6 s instead of 0.15 s",
+  "runs": [
+   {
+    "run": 1,
+    "cold_start_to_login_screen_s": 5.695,
+    "login_screen_first_drawn_s": 5.545,
+    "paused_after_closing": true,
+    "opened_again_to_lock_screen_s": 0.214,
+    "shut_down_cleanly": true,
+    "processes_checked": 8,
+    "listening_tcp_ports": 0,
+    "memory_pages_stored_occupied_unpacked": [
+     -2284,
+     -969,
+     2420
+    ],
+    "short_of_memory": false
+   },
+   {
+    "run": 2,
+    "cold_start_to_login_screen_s": 2.752,
+    "login_screen_first_drawn_s": 2.615,
+    "paused_after_closing": true,
+    "opened_again_to_lock_screen_s": 0.219,
+    "shut_down_cleanly": true,
+    "processes_checked": 8,
+    "listening_tcp_ports": 0,
+    "memory_pages_stored_occupied_unpacked": [
+     -9181,
+     -4818,
+     9539
+    ],
+    "short_of_memory": true
+   },
+   {
+    "run": 3,
+    "cold_start_to_login_screen_s": 2.729,
+    "login_screen_first_drawn_s": 2.597,
+    "paused_after_closing": true,
+    "opened_again_to_lock_screen_s": 0.197,
+    "shut_down_cleanly": true,
+    "processes_checked": 8,
+    "listening_tcp_ports": 0,
+    "memory_pages_stored_occupied_unpacked": [
+     -310,
+     -119,
+     962
+    ],
+    "short_of_memory": false
+   },
+   {
+    "run": 4,
+    "cold_start_to_login_screen_s": 2.749,
+    "login_screen_first_drawn_s": 2.61,
+    "paused_after_closing": true,
+    "opened_again_to_lock_screen_s": 0.216,
+    "shut_down_cleanly": true,
+    "processes_checked": 8,
+    "listening_tcp_ports": 0,
+    "memory_pages_stored_occupied_unpacked": [
+     -759,
+     -341,
+     892
+    ],
+    "short_of_memory": false
+   },
+   {
+    "run": 5,
+    "cold_start_to_login_screen_s": 2.704,
+    "login_screen_first_drawn_s": 2.604,
+    "paused_after_closing": true,
+    "opened_again_to_lock_screen_s": 0.192,
+    "shut_down_cleanly": true,
+    "processes_checked": 8,
+    "listening_tcp_ports": 0,
+    "memory_pages_stored_occupied_unpacked": [
+     -1237,
+     -522,
+     1436
+    ],
+    "short_of_memory": false
+   }
+  ]
+ },
  "android_and_the_network_while_macos_waits_for_an_answer": {
   "how": "the app opened by macOS, the question about the local network open and unanswered, commands sent from inside Android; the Mac itself uses a DNS server on the internet",
   "dns_queries_answered": {
@@ -593,6 +679,28 @@
    "the router and the stand-in": "No route to host"
   },
   "a_program_listening_on_the_mac_s_own_127.0.0.1_reached_at_10.0.2.2": true,
+  "after_dont_allow": "not tested"
+ },
+ "the_same_on_a_mac_that_uses_its_router_for_dns": {
+  "computer": {
+   "chip": "Apple M5 Ultra",
+   "memory_gb": 256,
+   "macos": "27.2.1",
+   "dns_server": "the router, by DHCP; no setting changed"
+  },
+  "how": "the app opened by macOS, a new disk, Android's setup on the screen, the question unanswered, commands sent from inside Android",
+  "dns_queries_answered": {
+   "Android's own setting (the Mac's DNS server)": "3 of 3",
+   "the router, asked directly": "3 of 3",
+   "a server on the internet": "3 of 3"
+  },
+  "a_web_page_over_https": "3 of 3",
+  "another_mac_on_the_local_network": {
+   "udp": "0 of 3",
+   "tcp": "0 of 3, No route to host"
+  },
+  "the_router_s_settings_page_tcp_port_80": "connected, 3 of 3",
+  "after_allow": "not tested",
   "after_dont_allow": "not tested"
  }
 }
