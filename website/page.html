@@ -1,21 +1,30 @@
 <!doctype html>
 <html lang="{{lang}}">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{title}} · Googlebook Anywhere</title>
+<title>{{title}} | Googlebook Anywhere</title>
 <meta name="description" content="{{description}}">
+<meta name="theme-color" content="#0b1420">
 {{alternates}}
-<link rel="stylesheet" href="{{root}}static/site.css">
-<script defer src="{{root}}static/site.js"></script>
+<link rel="icon" href="{{up}}assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="{{up}}assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{up}}assets/base.css">
+<link rel="stylesheet" href="{{up}}assets/page.css">
+</head>
 <body data-page="{{page}}">
-<header><a href="{{to.index}}">Googlebook Anywhere</a><nav aria-label="{{w.language}}">{{languages}}</nav></header>
-<div class="columns">
-<nav class="pages" aria-label="{{w.all_pages}}">{{pages}}</nav>
-<main><h1>{{title}}</h1>
+<a class="skip" href="#text">{{skip}}</a>
+{{header}}
+<div class="head"><img class="lines" src="{{up}}assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>{{title}}</h1>{{device}}</div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="{{all_pages}}">{{pages}}</nav>
+<details class="headings" open><summary>{{on_this_page}}</summary><nav aria-label="{{on_this_page}}">{{headings}}</nav></details>
+<main id="text">
 {{body}}
+<p class="source">{{made_from}} {{source}}</p>
 </main>
-<nav class="headings" aria-label="{{w.on_this_page}}"><h2>{{w.on_this_page}}</h2>{{headings}}</nav>
 </div>
-<footer><p>{{w.not_official}}</p><p>{{w.made_from}} {{source}}</p></footer>
+{{footer}}
+<script src="{{up}}assets/site.js" data-copy="{{copy}}" data-copied="{{copied}}" defer></script>
 </body>
 </html>

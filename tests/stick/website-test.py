@@ -11,11 +11,12 @@
 3. The language switch of a page leads to the same page in every language that has it, and marks this one. Every page is in the side list
    of every other one and in sitemap.xml; every file of the site is used somewhere.
 4. Every heading of a Markdown file is on its page, in order, and every code block word for word.
-5. The converter gives the HTML written here for small samples, and stops on what it does not know. The build stops on a slot or a word
+5. Every time in website/numbers.json stands on the benchmarks page of every language.
+6. The converter gives the HTML written here for small samples, and stops on what it does not know. The build stops on a slot or a word
    that does not exist, on a dead link, and on a folder that is not empty.
 
 usage: python3 -I tests/stick/website-test.py [OUT]     (prints "website: clean" and exits 0, or lists every problem)
-       with OUT it reads a site that is already built there, without 4 and 5
+       with OUT it reads a site that is already built there, without 4 to 6
 Outside a git checkout the script reports that and exits 0.
 """
 import contextlib
@@ -74,6 +75,8 @@ class Reader(HTMLParser):
             self.lang = a.get("lang")
         if tag == "meta" and a.get("name") == "description":
             self.description = a.get("content")
+        if tag == "meta" and a.get("property") == "og:image":
+            self.addresses.append((tag, "content", a["content"], a))
         if tag == "img" and "alt" not in a:
             problem(self.name, f"no alt for {a.get('src')}")
         if tag == "video" and not a.get("aria-label") and not any("aria-hidden" in x for x in a):
@@ -124,6 +127,8 @@ def look(out):
 
     def find(name, address, loads):
         """The file of the site behind an address, or None for one elsewhere."""
+        if address.startswith(build.SITE):    # the full address of a page or picture of this site
+            name, address, loads = "index.html", address[len(build.SITE):] or "index.html", False
         if re.match(r"[a-zA-Z][\w+.-]*:|//", address):
             if loads and not address.startswith("data:"):
                 problem(name, f"loads {address[:80]} from elsewhere")
@@ -160,7 +165,7 @@ def look(out):
             problem(name, f"title or description is missing, too short or too long: {page.title!r}, {page.description!r}")
         targets = set()
         for tag, key, address, attributes in page.addresses:
-            loads = tag != "a" and not (tag == "link" and attributes.get("rel") in ("canonical", "alternate"))
+            loads = tag not in ("a", "meta") and attributes.get("rel") not in ("canonical", "alternate")
             targets.add(find(name, address, loads))
             if tag == "a" and attributes.get("target"):
                 problem(name, f"{address} opens a new window")
@@ -181,7 +186,7 @@ def look(out):
     wanted = {build.SITE + re.sub(r"(^|/)index\.html$", r"\1", name) for name in pages}
     for address in sorted(listed ^ wanted):
         problem("sitemap.xml", f"{address} is {'no page' if address in listed else 'missing'}")
-    for name in sorted(files - used):
+    for name in sorted(f for f in files - used if re.sub(r"\.license$", "", f) not in used and f != "assets/OFL-1.1.txt"):
         problem(name, "nothing on the site uses it")
     return pages
 
@@ -215,6 +220,16 @@ def compare(pages):
             squeeze = [re.sub(r"\s+", " ", "\n".join(c)).strip() for c in codes]
             if squeeze != [re.sub(r"\s+", " ", c).strip() for c in page.codes]:
                 problem(file, "a code block is not the same on its page")
+
+
+def numbers():
+    """Check 5."""
+    times = json.loads((build.HERE / "numbers.json").read_text(encoding="utf-8"))
+    for file in build.versions("docs/BENCHMARKS").values():
+        text = (REPO / file).read_text(encoding="utf-8")
+        for time in [time for race in times["races"] for lane in race for time in lane] + [times["first_start"]]:
+            if not re.search(rf"(?<![\d.]){re.escape(time)}(?![\d.]*\d)", text):
+                problem(file, f"the start page shows {time} s, this page does not")
 
 
 SAMPLES = (
@@ -266,12 +281,10 @@ def samples():
 def stops(folder):
     """What must stop the build, tried on copies of website/."""
     start = build.HERE
-    first = next(iter(json.loads((start / "words.json").read_text(encoding="utf-8"))))
     cases = (
         ("a slot that does not exist", "page.html", lambda t: t.replace("{{body}}", "{{body}}{{nobody}}")),
-        ("a page that does not exist", "page.html", lambda t: t.replace("{{body}}", "{{body}}{{to.nowhere}}")),
-        ("a picture that does not exist", "page.html", lambda t: t.replace("{{body}}", "{{body}}{{media.nothing.webp}}")),
-        ("a word without one of its languages", "words.json", lambda t: json.dumps({**json.loads(t), first: {"en": "x"}})),
+        ("a picture that does not exist", "page.html", lambda t: t.replace("{{body}}", '{{body}}<img src="{{up}}assets/nothing.webp" alt="">')),
+        ("a word that one language does not have", "words.ja.json", lambda t: json.dumps({k: v for k, v in json.loads(t).items() if k != "lead"})),
     )
     for index, (what, name, change) in enumerate(cases):
         copy = folder / f"website-{index}"
@@ -314,6 +327,7 @@ def main(argv):
                 return 1
             pages = look(out)
             compare(pages)
+            numbers()
             samples()
             stops(Path(folder).resolve())
     for line in problems:

@@ -5,11 +5,14 @@
 
 usage: python3 -I website/build.py [--draft] OUT        OUT is a folder that does not exist yet, or an empty one
 
-  landing.html    template of the start page          page.html    template of all pages made from Markdown
-  words.json      every word of the two templates     static/      style sheet, script, fonts: copied as they are
-  markdown.py     the converter                       PAGES below  which file becomes which page
+  home.html          template of the start page            home.py      its parts that are more than words
+  page.html          template of the pages from Markdown   markdown.py  the converter
+  part.NAME.html     {{NAME}} in both of them              PAGES below  which file becomes which page
+  words.LANG.json    every word of the start page          words.json   the words around the pages, in all languages
+  numbers.json       every measured time on it             machines.json  the drawn machines (make/machines.mjs)
+  assets/            style sheets, script, pictures; what is not there comes from the folders in ASSETS
 
-A template names what it wants as {{name}}; slots() below has them all, and a name that does not exist stops the build. The footer of a page
+A template names what it wants as {{name}}; slots() below has them all, and a name that does not exist stops the build. The end of a page
 names the commit it was made from, so a page that differs from it stops the build too; --draft allows that, and says "draft" there.
 Test: python3 -I tests/stick/website-test.py
 """
@@ -27,11 +30,13 @@ from urllib.parse import quote, unquote
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
+import home  # noqa: E402
 from markdown import Unknown, plain, render  # noqa: E402
 
 REPO = HERE.parent
 SITE = "https://akari-sora.github.io/googlebook-anywhere/"
 SOURCE = "https://gitlab.com/aa22396584/googlebook-anywhere"
+OPEN = "https://akari-sora.github.io/gbos-web/"    # the browser version, ready to use
 LANGUAGES = {"en": "English", "zh-TW": "繁體中文", "zh-CN": "简体中文", "ja": "日本語"}
 INSTEAD = {"en": ("zh-TW",), "zh-TW": ("en",), "zh-CN": ("zh-TW", "en"), "ja": ("en", "zh-TW")}    # a page that a language does not have
 # group in the side list, short name (its title there is in words.json), file without its language
@@ -43,6 +48,7 @@ PAGES = (
     ("project", "benchmarks", "docs/BENCHMARKS"), ("project", "build", "web/BUILD"), ("project", "contributing", "docs/CONTRIBUTING"),
 )
 MEDIA = (".webp", ".png", ".svg", ".mp4")
+ASSETS = ("website/assets", "web/site/fonts", "showcase")
 
 
 def git(*args):
@@ -81,14 +87,26 @@ class Site:
         self.tracked = set(git("ls-files", "-z").split("\0")) - {""}
         self.folders = {str(p) for name in self.tracked for p in Path(name).parents}
         self.changed = {line[3:] for line in git("status", "--porcelain", "--untracked-files=no").split("\n") if line}
-        self.words = json.loads((HERE / "words.json").read_text(encoding="utf-8"))
-        for name, texts in self.words.items():
-            if set(texts) != set(LANGUAGES):
-                raise Unknown(f"website/words.json: {name} has {sorted(texts)}, not {sorted(LANGUAGES)}")
         self.pages = {name: versions(base) for _, name, base in PAGES}
         self.of_file = {file: (name, code) for name, files in self.pages.items() for code, file in files.items()}
         self.of_file.update({f"README{'' if code == 'en' else '.' + code}.md": ("index", code) for code in LANGUAGES})
-        self.media, self.written = {}, []
+        self.assets, self.written = {}, []
+        self.numbers = json.loads((HERE / "numbers.json").read_text(encoding="utf-8"))
+        self.words = self.read_words()
+
+    def read_words(self):
+        """{language: {name: words}}; every language has the same names."""
+        around = json.loads((HERE / "words.json").read_text(encoding="utf-8"))
+        words = {code: {name: texts[code] for name, texts in around.items() if code in texts} for code in LANGUAGES}
+        for code in LANGUAGES:
+            file = HERE / f"words.{code}.json"
+            text = file.read_text(encoding="utf-8").replace("{{first_start}}", self.numbers["first_start"])
+            words[code].update(json.loads(self.links(text, code, file.name)))
+        for code in LANGUAGES:
+            other = set(words["en"]) ^ set(words[code])
+            if other:
+                raise Unknown(f"website/words: not in both English and {LANGUAGES[code]}: {', '.join(sorted(other))}")
+        return words
 
     def address(self, name, code):
         """Where a page is, seen from the root of the site."""
@@ -99,14 +117,49 @@ class Site:
         have = self.pages.get(name, LANGUAGES)
         return next(c for c in (code, *INSTEAD[code]) if c in have)
 
+    def to(self, name, code, reader):
+        """The address of a page for a reader who stands in the folder of another language, or of the same."""
+        return f"{name}.html" if code == reader else ("" if reader == "en" else "../") + self.address(name, code)
+
+    def links(self, text, code, where):
+        """{{to.NAME}}: that page in this language, or in the nearest one that has it."""
+        def link(match):
+            if match[1] not in self.pages:
+                raise Unknown(f"website/{where}: there is no page {match[1]}")
+            return self.to(match[1], self.nearest(match[1], code), code)
+        return re.sub(r"\{\{to\.([\w-]+)\}\}", link, text)
+
     def take(self, file):
-        """Take a picture or a clip along; its address, seen from the root."""
-        if file not in self.tracked:
+        """Take a file of the repository along; its address, seen from the root."""
+        if file not in self.tracked and not (self.draft and file.startswith("website/") and (REPO / file).is_file()):
             raise Unknown(f"{file}: not a file of this repository")
         name = Path(file).name
-        if self.media.setdefault(name, file) != file:
-            raise Unknown(f"{file} and {self.media[name]} have the same name")
-        return f"media/{quote(name)}"
+        if self.assets.setdefault(name, file) != file and (REPO / file).read_bytes() != (REPO / self.assets[name]).read_bytes():
+            raise Unknown(f"{file} and {self.assets[name]} have the same name")
+        return f"assets/{quote(name)}"
+
+    def find(self, name, wanted_by):
+        """Take along what a template or a style sheet calls assets/NAME. NAME.en.webp may be NAME.webp, as in showcase/."""
+        for file in (f"{folder}/{n}" for folder in ASSETS for n in (name, name.replace(".en.", "."))):
+            if (REPO / file).is_file():
+                self.assets.setdefault(name, file)
+                return self.assets[name]
+        raise Unknown(f"{wanted_by}: there is no assets/{name}")
+
+    def copy_assets(self):
+        """Copy what the pages use, and what the style sheets among it use."""
+        waiting = list(self.assets)
+        (self.out / "assets").mkdir()
+        while waiting:
+            name = waiting.pop()
+            file = REPO / self.assets[name]
+            shutil.copyfile(file, self.out / "assets" / name)
+            if name.endswith(".css"):
+                more = [n for n in re.findall(r"url\(([\w.-]+)\)", file.read_text(encoding="utf-8")) if n not in self.assets]
+                waiting += [Path(self.find(n, name)).name for n in more]
+            if (REPO / f"{self.assets[name]}.license").is_file():
+                shutil.copyfile(f"{file}.license", self.out / "assets" / f"{name}.license")
+                shutil.copyfile(REPO / "web/LICENSES/OFL-1.1.txt", self.out / "assets/OFL-1.1.txt")    # the only one of them so far
 
     def write(self, name, text):
         path = self.out / name
@@ -117,28 +170,26 @@ class Site:
     def fill(self, template, page, extra):
         """Put the slots into a template."""
         have = {**page.slots(), **extra}
-        suffix = "" if page.code == "en" else f".{page.code}"
-
-        def wanted(match):
-            """<!-- if FILE --> ... <!-- end -->: a part that needs a file of showcase/ is left out as long as the file is not there."""
-            return match[2] if "showcase/" + match[1].replace("{lang}", suffix) in self.tracked else ""
+        words = self.words[page.code]
 
         def slot(match):
-            kind, _, rest = match[1].partition(".")
-            if match[1] in have:
-                return have[match[1]]
-            if (HERE / f"part.{match[1]}.html").is_file():
-                return self.fill(f"part.{match[1]}.html", page, extra).rstrip("\n")
-            if kind == "w" and rest in self.words:
-                return html.escape(self.words[rest][page.code], quote=True)
-            if kind == "to" and (rest in self.pages or rest == "index"):
-                return page.to(rest)
-            if kind == "media" and rest:
-                return page.root + self.take("showcase/" + rest.replace("{lang}", suffix))
-            raise Unknown(f"website/{template}: there is no {{{{{match[1]}}}}}")
+            name = match[1]
+            if name in have:
+                return have[name]
+            if (HERE / f"part.{name}.html").is_file():
+                return self.fill(f"part.{name}.html", page, extra).rstrip("\n")
+            if isinstance(words.get(name), str):
+                return words[name]
+            raise Unknown(f"website/{template}: there is no {{{{{name}}}}}")
         text = (HERE / template).read_text(encoding="utf-8")
-        text = re.sub(r"<!-- if (\S+) -->\n?(.*?)<!-- end -->\n?", wanted, text, flags=re.S)
-        return re.sub(r"\{\{([^{}\s]+(?:\{lang\})?[^{}\s]*)\}\}", slot, text)
+        # <!-- if film --> ... <!-- end -->: this part waits until the film of this language is in showcase/
+        film = f"showcase/film{'' if page.code == 'en' else '.' + page.code}.mp4" in self.tracked
+        text = re.sub(r"<!-- if film -->\n?(.*?)<!-- end -->\n?", lambda m: m[1] if film else "", text, flags=re.S)
+        text = re.sub(r"\{\{([\w-]+)\}\}", slot, self.links(text, page.code, template))
+        for name in re.findall(r"assets/([\w.-]+)", text):
+            if name not in self.assets:
+                self.find(name, f"website/{template}")
+        return text
 
 
 class Page:
@@ -149,15 +200,19 @@ class Page:
         self.root = root if root is not None else "" if code == "en" else "../"
 
     def word(self, name):
-        return html.escape(self.site.words[name][self.code], quote=True)
+        return html.escape(self.site.words[self.code][name], quote=True)
 
     def to(self, name, code=None):
-        return self.root + self.site.address(name, code or self.site.nearest(name, self.code))
+        return self.site.to(name, code or self.site.nearest(name, self.code), self.code)
 
     # --- for the converter
 
     def link(self, target):
         """A link of the Markdown, as it must be on the site."""
+        if ".invalid/" in target:    # an address that does not exist yet; a draft shows the page as it will be
+            if not self.site.draft:
+                raise Unknown(f"{self.file}: {target} is only a placeholder")
+            return OPEN
         if re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:", target) or target.startswith("#"):
             return target
         path, _, fragment = target.partition("#")
@@ -189,15 +244,14 @@ class Page:
         if button:
             return f'<a class="button" href="{address}">{button[1]}</a>'
         if clip and target.endswith(".mp4"):    # a moving picture that opens its video: here it can be the video
-            self.site.media.pop(Path(unquote(clip[1])).name, None)
+            self.site.assets.pop(Path(unquote(clip[1])).name, None)
             return f'<video src="{address}" aria-label="{clip[2]}" {clip[3]} controls loop muted playsinline preload="metadata"></video>'
         extra = f' title="{html.escape(title, quote=True)}"' if title else ""
         return f'<a href="{address}"{extra}>{inner}</a>'
 
     def code_block(self, text, language):
         kind = f' class="language-{language}"' if language else ""
-        return (f'<div class="code"><button type="button" class="copy" data-done="{self.word("copied")}" hidden>{self.word("copy")}</button>'
-                f'<pre><code{kind}>{html.escape(text, quote=False)}\n</code></pre></div>')
+        return f'<div class="code"><pre tabindex="0"><code{kind}>{html.escape(text, quote=False)}\n</code></pre></div>'
 
     @staticmethod
     def table(text):
@@ -208,7 +262,7 @@ class Page:
     def slots(self):
         site, files = self.site, self.site.pages.get(self.name, LANGUAGES)
         languages = "".join(
-            f'<a href="{self.to(self.name, code)}" lang="{code}" hreflang="{code}"' + (' aria-current="true"' if code == self.code else "") + f">{name}</a>"
+            f'<li><a href="{self.to(self.name, code)}" lang="{code}" hreflang="{code}"' + (' aria-current="true"' if code == self.code else "") + f">{name}</a></li>"
             for code, name in LANGUAGES.items() if code in files)
         groups = []
         for group in dict.fromkeys(g for g, _, _ in PAGES):
@@ -222,7 +276,10 @@ class Page:
         address = {code: SITE + site.address(self.name, code) for code in files}
         address = {code: re.sub(r"index\.html$", "", a) for code, a in address.items()}
         alternates = "".join(f'<link rel="alternate" hreflang="{code}" href="{a}">\n' for code, a in address.items())
-        return {"lang": self.code, "root": self.root, "page": self.name, "languages": languages, "pages": "\n".join(groups), "repo": SOURCE,
+        links = "".join(f'<li><a href="{address}">{text}</a></li>' for address, text in site.words[self.code]["foot_links"])
+        return {"lang": self.code, "up": self.root, "page": self.name, "langs": languages, "lang_name": LANGUAGES[self.code], "pages": "\n".join(groups),
+                "index": "" if self.name == "index" else self.to("index"), "site": SITE, "open": OPEN, "foot_links": links,
+                **{f"on_{name}": ' aria-current="page"' if name == self.name else "" for name in site.pages},
                 "alternates": f'<link rel="canonical" href="{address[self.code]}">\n{alternates}'.rstrip("\n")}
 
 
@@ -259,7 +316,7 @@ def text_page(site, name, code, file):
     source = f'<a href="{SOURCE}/-/blob/{site.commit}/{quote(file)}">{html.escape(where)}</a>'
     site.write(site.address(name, code), site.fill("page.html", page, {
         "title": html.escape(plain(title), quote=True), "description": html.escape(summary(blocks, file), quote=True),
-        "headings": f"<ul>{contents}</ul>", "body": join(blocks), "source": source}))
+        "headings": f"<ul>{contents}</ul>", "body": join(blocks), "source": source, "device": home.device(name, page.root)}))
 
 
 def build(out, draft):
@@ -271,11 +328,8 @@ def build(out, draft):
             text_page(site, name, code, file)
     for code in LANGUAGES:
         page = Page(site, "index", code)
-        site.write(site.address("index", code), site.fill("landing.html", page, {}))
-    for name, file in site.media.items():
-        (out / "media").mkdir(exist_ok=True)
-        shutil.copyfile(REPO / file, out / "media" / name)
-    shutil.copytree(HERE / "static", out / "static")
+        site.write(site.address("index", code), site.fill("home.html", page, home.slots(site.words[code], site.numbers)))
+    site.copy_assets()
     places = "".join(f"<url><loc>{SITE}{re.sub(r'index.html$', '', name)}</loc></url>\n" for name in sorted(site.written))
     (out / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{places}</urlset>\n')
     (out / ".nojekyll").touch()    # GitHub Pages: take the files as they are
@@ -297,7 +351,7 @@ def main(argv):
         print(f"website: {problem}", file=sys.stderr)
         return 1
     total = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
-    print(f"website: {len(site.written)} pages, {len(site.media)} pictures and clips, {total / 1e6:.1f} MB, from {site.commit[:7]}{' (draft)' if draft else ''}")
+    print(f"website: {len(site.written)} pages, {len(site.assets)} files with them, {total / 1e6:.1f} MB, from {site.commit[:7]}{' (draft)' if draft else ''}")
     return 0
 
 

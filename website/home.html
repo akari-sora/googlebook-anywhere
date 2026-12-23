@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#0b1420">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Googlebook Anywhere">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="{{site}}assets/social.png">
+{{alternates}}
+<link rel="icon" href="{{up}}assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="{{up}}assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{up}}assets/base.css">
+<link rel="stylesheet" href="{{up}}assets/home.css">
+</head>
+<body>
+<a class="skip" href="#ways">{{skip}}</a>
+{{header}}
+<main>
+<section class="first" id="ways">
+<div class="wall" aria-hidden="true"><img src="{{up}}assets/waves.svg" alt="" width="2400" height="760"></div>
+<div class="desk" aria-hidden="true"></div>
+<div class="say">
+<h1>{{h1}}</h1>
+<div class="next">
+<p class="lead">{{lead}}</p>
+<p class="acts"><a class="go" href="{{open}}">{{open_do}}</a><!-- if film --><a class="more" href="#film">{{film_do}}</a><!-- end --></p>
+<p class="not">{{unofficial}}</p>
+</div>
+</div>
+<article class="way">
+<figure class="machine">{{monitor}}<div class="glass" style="{{monitor_at}}"><video muted playsinline preload="metadata" width="1920" height="1080" poster="{{up}}assets/browser-poster.webp" data-from="0.7" aria-label="{{web_pic}}"><source src="{{up}}assets/browser-return.mp4" type="video/mp4"></video></div></figure>
+<div class="tell">
+<h2>{{web_name}}</h2>
+<p class="state new">{{web_state}}</p>
+<dl><div><dt>{{need}}</dt><dd>{{web_need}}</dd></div><div><dt>{{change}}</dt><dd>{{web_change}}</dd></div></dl>
+<p class="acts"><a class="go second" href="{{to.browser}}">{{web_read}}</a></p>
+</div>
+</article>
+<article class="way">
+<figure class="machine">{{laptop}}<div class="glass two" style="{{laptop_at}}"><img src="{{up}}assets/pc-welcome.webp" width="960" height="600" alt="{{pc_pic}}"><img src="{{up}}assets/pc-setup.webp" width="960" height="600" alt=""></div></figure>
+<div class="tell">
+<h2>{{pc_name}}</h2>
+<p class="state out">{{pc_state}}</p>
+<dl><div><dt>{{need}}</dt><dd>{{pc_need}}</dd></div><div><dt>{{change}}</dt><dd>{{pc_change}}</dd></div></dl>
+<p class="acts"><a class="go second" href="{{to.pc}}">{{pc_read}}</a></p>
+</div>
+</article>
+<article class="way">
+<figure class="machine">{{tablet}}<div class="glass round" style="{{tablet_at}}"><video muted playsinline preload="metadata" width="640" height="400" poster="{{up}}assets/tablet-poster.webp" data-from="0" aria-label="{{tab_pic}}"><source src="{{up}}assets/tablet-open.mp4" type="video/mp4"></video></div></figure>
+<div class="tell">
+<h2>{{tab_name}}</h2>
+<p class="state soon">{{tab_state}}</p>
+<dl><div><dt>{{need}}</dt><dd>{{tab_need}}</dd></div><div><dt>{{change}}</dt><dd>{{tab_change}}</dd></div></dl>
+<p class="acts"><a class="more" href="{{to.tablet}}">{{tab_read}}</a></p>
+</div>
+</article>
+<p class="drawn">{{drawn}} <button type="button" id="still" data-on="{{still}}" data-off="{{moving}}">{{still}}</button></p>
+</section>
+
+<section class="speed" id="speed">
+<div class="in">
+<h2>{{speed_h}}</h2>
+<p class="intro">{{speed_p}}</p>
+<div class="races">
+{{races}}
+</div>
+<p class="fair">{{speed_fair}}</p>
+</div>
+</section>
+
+<!-- if film -->
+<section class="film" id="film">
+<div class="in">
+<div class="words"><h2>{{film_h}}</h2><p>{{film_p}}</p></div>
+<div class="screen"><video controls playsinline preload="none" width="1920" height="1080" poster="{{up}}assets/film-poster.{{lang}}.webp" aria-label="{{film_h}}"><source src="{{up}}assets/film.{{lang}}.mp4" type="video/mp4"></video><button type="button" class="play" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.500v17l15-8.500z" fill="currentColor"/></svg>{{film_play}}</button></div>
+</div>
+</section>
+<!-- end -->
+
+<section class="how" id="how">
+<div class="in">
+<h2>{{how_h}}</h2>
+<p class="intro">{{how_p}}</p>
+{{layers}}
+</div>
+</section>
+
+<section class="start" id="start">
+<div class="in">
+<div class="terms" id="terms">
+<h2>{{terms_h}}</h2>
+{{terms}}
+</div>
+<div class="build">
+<h2>{{build_h}}</h2>
+<p>{{build_p}}</p>
+<h3>{{build_web}}</h3>
+<div class="code"><pre tabindex="0"><code>git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+web/run.sh --build --download-recovery</code></pre></div>
+<p>{{build_web_p}}</p>
+<h3>{{build_pc}}</h3>
+<div class="code"><pre tabindex="0"><code>git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+install/install.sh --work ~/gbos-work</code></pre></div>
+<p>{{build_pc_p}}</p>
+</div>
+</div>
+</section>
+
+<section class="know">
+<div class="in">
+<div><h2>{{safe_h}}</h2>{{safe}}</div>
+<div><h2>{{help_h}}</h2>{{help}}</div>
+</div>
+</section>
+</main>
+{{footer}}
+<script src="{{up}}assets/site.js" data-copy="{{copy}}" data-copied="{{copied}}" defer></script>
+</body>
+</html>

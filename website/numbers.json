@@ -1,0 +1,9 @@
+{
+ "note": "The measured times that the start page shows, in seconds. Each one stands on docs/BENCHMARKS.md with its conditions, and website-test.py checks that. A race has one or two times for each lane; the words say with # where they go.",
+ "races": [
+  [["0.31"], ["1.06"]],
+  [["2.38"], ["17.76"]],
+  [["8.6", "11.6"], ["32.0", "41.5"]]
+ ],
+ "first_start": "75"
+}

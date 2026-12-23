@@ -1,0 +1,70 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-FileCopyrightText: 2026 ImL1s */
+/* base.css: colours, type and the parts that every page has. The two fonts: SIL Open Font License, OFL-1.1.txt in this folder. */
+@font-face{font-family:Anybody;src:url(anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:Instrument;src:url(instrument.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
+:root{
+--ink:#0b1420;--deck:#101d2e;--line:#2b405a;--ice:#d3f5ee;--mint:#8fe3dc;--azure:#6fa8ff;--quiet:#a3b5c9;--paper:#f4fbfa;
+--desk:#e9f1f3;--edge:#c4d3d9;--slate:#43566a;--blue:#1d4fbd;--rule:#cbd8de;
+--gut:max(20px,calc((100vw - 1320px)/2));
+--cjk:"PingFang TC","Noto Sans TC","Microsoft JhengHei";
+--text:Instrument,var(--cjk),system-ui,sans-serif;--big:Anybody,Instrument,var(--cjk),system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+:root:lang(zh-CN){--cjk:"PingFang SC","Noto Sans SC","Microsoft YaHei"}
+:root:lang(ja){--cjk:"Hiragino Sans","Noto Sans JP","Yu Gothic UI"}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 17px/1.65 var(--text);overflow-wrap:break-word}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,pre{margin:0;padding:0}
+h1,h2,h3{text-wrap:balance}p,li,dd{text-wrap:pretty}
+h1,h2{font-family:var(--big);font-stretch:116%;font-weight:760;letter-spacing:-.012em}
+:root:lang(zh) :is(h1,h2),:root:lang(ja) :is(h1,h2){letter-spacing:0}
+img,video,svg{display:block;max-width:100%;height:auto}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.2em}a:hover{text-decoration-thickness:2px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--azure);outline-offset:3px;border-radius:4px}
+.in{padding-inline:var(--gut)}
+.skip{position:absolute;left:16px;top:-80px;z-index:9;padding:12px 18px;background:var(--mint);color:var(--ink);border-radius:8px}.skip:focus{top:12px}
+
+/* the bar at the top */
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--paper)}
+.top .in{display:flex;align-items:center;gap:8px 28px;min-height:68px}
+.top a{color:inherit;text-decoration:none}
+.name{display:flex;align-items:center;gap:10px;margin-right:auto;font:700 18px/1.2 var(--big);font-stretch:114%;white-space:nowrap}
+.top nav{display:flex;gap:2px}
+.top nav a{padding:12px 13px;font-size:16px;line-height:20px;color:var(--quiet);white-space:nowrap}
+.top nav a:hover,.lang summary:hover{color:var(--paper)}
+.top nav a[aria-current]{color:var(--paper);box-shadow:inset 0 -3px var(--mint)}
+.lang{position:relative}
+.lang summary{display:flex;align-items:center;gap:8px;padding:12px 0 12px 12px;font-size:16px;line-height:20px;color:var(--quiet);cursor:pointer;list-style:none;white-space:nowrap}
+.lang summary::-webkit-details-marker{display:none}
+.lang ul{position:absolute;right:0;top:calc(100% + 4px);list-style:none;min-width:168px;padding:6px;background:var(--deck);border-radius:10px;box-shadow:0 0 0 1px var(--line),0 18px 40px -12px #000}
+.lang li a{display:block;padding:10px 14px;border-radius:6px;font-size:16px}
+.lang li a:hover{background:var(--line)}.lang li a[aria-current]{color:var(--mint)}
+
+/* what one can press */
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.go{display:inline-block;padding:13px 22px;border-radius:10px;background:var(--mint);color:var(--ink);font-weight:680;line-height:1.35;text-decoration:none}
+.go:hover{background:var(--ice)}
+.more{padding-block:10px;font-weight:550}
+
+/* commands */
+.code{position:relative;min-width:0;padding-top:46px;border-radius:10px;background:#060d16;box-shadow:inset 0 0 0 1px var(--line)}
+.code pre{overflow-x:auto;padding:0 20px 18px;color:var(--ice);font:400 15px/1.7 var(--mono)}
+.code pre code{font:inherit;color:inherit;background:none;padding:0}
+.code button{position:absolute;right:8px;top:7px;min-height:34px;padding:5px 13px;border:1px solid var(--line);border-radius:7px;background:var(--deck);color:var(--ice);font-size:14px;line-height:1.4;cursor:pointer}
+.code button:hover{border-color:var(--mint)}
+
+/* the end of every page */
+.foot{background:var(--ink);color:var(--quiet);font-size:16px}
+.foot .in{padding-block:56px 64px;display:grid;gap:12px}
+.foot p{max-width:52em}.foot a{color:var(--mint)}
+.who{font:700 18px/1.3 var(--big);font-stretch:114%;color:var(--paper)}
+.foot ul{display:flex;flex-wrap:wrap;gap:4px 26px;list-style:none;margin-top:10px}.foot li a{display:inline-block;padding:8px 0}
+
+@media(max-width:860px){
+.top .in{flex-wrap:wrap;gap:0 16px;padding-block:10px 0;min-height:0}
+.top nav{order:3;width:calc(100% + 26px);margin-inline:-13px;overflow-x:auto;scrollbar-width:none}
+.top{position:static}html{scroll-padding-top:16px}
+}
+@media(max-width:480px){body{font-size:16.5px}.name{font-size:15px;gap:8px}.top .in{column-gap:10px}.lang summary{padding-left:4px;font-size:15px}.lang summary svg{display:none}.top nav a{padding-inline:10px;font-size:15px}.top nav{margin-inline:-10px;width:calc(100% + 20px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
