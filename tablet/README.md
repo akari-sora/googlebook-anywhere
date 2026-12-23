@@ -8,6 +8,8 @@ Google's official Googlebook OS (arm64 edition) as an app, beside the tablet's o
 
 [![Install an app: a drawn Galaxy Tab S9 with a real screenshot of the Googlebook desktop, where Chrome shows iana.org](../showcase/way-app.webp)](../showcase/way-app.mp4)
 
+Cut out of this recording: the login, waiting time, and about 9 seconds in which Chrome says that it loads settings from a file. Our app sets one of them.
+
 > This is not an official Google project.
 >
 > **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." The page also says that downloading and using the software is subject to the [Google Terms of Service](https://policies.google.com/terms) and the [Google Privacy Policy](https://policies.google.com/privacy). This project contains no file from Google's recovery image and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.
@@ -18,6 +20,7 @@ Google's official Googlebook OS (arm64 edition) as an app, beside the tablet's o
 |---|---|
 | Desktop, windows, taskbar | Work in our tests |
 | Chrome | Opens web pages |
+| A line that Chrome shows | "Chrome is loading flags from a command-line file. Stability and security may be affected." The cause is one Chrome setting that our app sets (`--javaless-renderers=disabled`) |
 | Android's limit on background processes | Can stay on: 12 starts and one 21-minute stay in the background |
 | In the background | Android pauses the app, and may end programs inside, for example an open Terminal |
 | Sound | Not there yet |

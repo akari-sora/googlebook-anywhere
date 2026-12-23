@@ -8,6 +8,8 @@
 
 [![安装 App：绘制的 Galaxy Tab S9，屏幕上是 Googlebook 桌面的真机截图，Chrome 开着 iana.org](../showcase/way-app.zh-CN.webp)](../showcase/way-app.zh-CN.mp4)
 
+这段录屏剪掉了：登录、等待的时间，以及大约 9 秒，这段时间 Chrome 会显示它从文件加载设置。其中一项是我们的 App 设置的。
+
 > 这不是 Google 的官方项目。
 >
 > **Google 对镜像的条款**。Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：恢复镜像文件（recovery image）仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
@@ -18,6 +20,7 @@
 |---|---|
 | 桌面、窗口、任务栏 | 我们测试时可用 |
 | Chrome | 可以打开网页 |
+| Chrome 会显示的一行字 | "Chrome is loading flags from a command-line file. Stability and security may be affected."（Chrome 正从命令行文件加载标志，稳定性和安全性可能受影响。）原因是我们的 App 设置了一个 Chrome 选项（`--javaless-renderers=disabled`） |
 | Android 的后台进程数量限制 | 可以保持开启：测过启动 12 次，以及一次在后台放 21 分钟 |
 | 放在后台 | Android 会暂停这个 App，也可能结束里面的程序，例如开着的“终端” |
 | 声音 | 还没有 |

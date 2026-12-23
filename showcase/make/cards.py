@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 ImL1s
-"""The picture at the top of the PC manual, the browser page and the tablet page, cut to one shape: 960x600, round corners, a thin line around it.
+"""The picture at the top of the browser page, cut to one shape: 960x600, round corners, a thin line around it. film.sh makes the ones of the other two pages.
 
 usage: uv run --no-project --with pillow python cards.py OUT.webp SCREENSHOT LEFT TOP WIDTH
        WIDTH: the part of the screenshot to show, from (LEFT, TOP); its height follows, 16:10
 
-way-pc    docs/images/kano-welcome.png 0 0 1920         a screenshot of the real machine, 1920x1200
 way-web   the last frame of a `return` run 172 0 1728    the screen in the page is 1920x1080, so its left edge is cut
-way-app   the app's window on the tablet 0 0 2560        a screenshot of the tablet, 2560x1600
 """
 import sys
 from PIL import Image, ImageDraw

@@ -8,6 +8,8 @@ Google 公式の Googlebook OS（arm64 版）をアプリとして、タブレ�
 
 [![アプリを入れる：Galaxy Tab S9 の絵に、実機の Googlebook デスクトップのスクリーンショット。Chrome が iana.org を表示](../showcase/way-app.ja.webp)](../showcase/way-app.ja.mp4)
 
+この録画から省いたもの：ログイン、待ち時間、そして Chrome が「ファイルから設定を読み込んでいる」と表示する約 9 秒間。設定の一つは、このアプリが入れているものです。
+
 > Google の公式プロジェクトではありません。
 >
 > **イメージについての Google の規約**。Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）同じページには、ソフトウェアのダウンロードと使用には [Google 利用規約](https://policies.google.com/terms)と [Google プライバシー ポリシー](https://policies.google.com/privacy)が適用されるとも書かれています。このプロジェクトは Google のリカバリーイメージのファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。
@@ -18,6 +20,7 @@ Google 公式の Googlebook OS（arm64 版）をアプリとして、タブレ�
 |---|---|
 | デスクトップ、ウィンドウ、タスクバー | 私たちのテストでは動作 |
 | Chrome | ウェブページを開ける |
+| Chrome が表示する 1 行 | "Chrome is loading flags from a command-line file. Stability and security may be affected."（Chrome はコマンドラインファイルからフラグを読み込んでいます。安定性とセキュリティに影響する可能性があります。）このアプリが Chrome の設定を一つ入れているためです（`--javaless-renderers=disabled`） |
 | Android のバックグラウンドプロセス数の制限 | 有効のままでよい：起動 12 回と、21 分間のバックグラウンド 1 回で確認 |
 | バックグラウンド | Android がアプリを一時停止し、中のプログラム（開いたままの「ターミナル」など）を終了させることもある |
 | 音 | まだ出ない |
