@@ -10,7 +10,7 @@ Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the 
 
 ## Quick start
 
-You need Chrome on a computer, about 4.4 GB of free memory, and free disk space: 7.7 GB for the file and up to 11 GB for the browser.
+You need Chrome on a computer, about 4.4 GB of free memory, and free disk space: 7.7 GB for the file and up to 7 GB for the browser.
 
 1. **Download the system from Google.** One file, [recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip), 7.7 GB, straight from Google. Google's server lets no other web page read it, and we do not pass it on, so you download it yourself, once. Read [Google's terms](https://developers.google.com/googlebook) first.
 2. **Choose the file on the page.** The page reads it once.
@@ -62,12 +62,12 @@ First visit at 10 times the speed. [Video](../showcase/browser-first.mp4)
 - The buttons under the picture delete the saved desktop, or your image together with it.
 - After an update of Chrome or of this page, the first start happens once more.
 - When a saved desktop does not start twice in a row, or the disk is too slow to save it, the page says so and stops saving. **Try again** turns saving on again.
-- The browser needs up to 11 GB of disk space: up to 8 GB for your image and up to 3 GB for the started desktop. The page keeps only the 3.4 GB of the image it needs. If there is no room for the second save, the first one stays.
+- The browser needs up to 7 GB of disk space. We measured 3.3 GB after the page had read the file, and 6.0 GB after the first save. If there is no room for the second save, the first one stays.
 
 ## How it works
 
 1. The page brings the open source parts: the kernel, the renderer, our boot image and the drivers. None of them comes from Google's recovery image.
-2. The page unpacks three partitions from Google's file (system, system_ext and product) into the browser's private storage. They stay unchanged and are only read. From a fourth, system_b, it keeps the apps' precompiled code and leaves out the large AI model files.
+2. The page reads the 2.95 GB it needs from Google's file, not all 7.7 GB, and unpacks three partitions (system, system_ext and product) into the browser's private storage. They stay unchanged and are only read. From a fourth, system_b, it keeps the apps' precompiled code and leaves out the large AI model files.
 3. [unkernel](https://github.com/pithings/unkernel) runs Linux and an arm64 processor as WebAssembly. Our small boot image starts Android's own first program from the official partitions. On the first visit the image's own tools also compile the SELinux policy, and the browser keeps the result.
 4. The part of the system that belongs to the hardware comes from LineageOS's image for virtual machines, in wasmdroid's release.
 5. Android draws through virglrenderer and WebGL 2 on your graphics card.

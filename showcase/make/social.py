@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 ImL1s
 # social.py HERO.svg OUT.svg: the 1280x640 picture for link previews: the drawing of the front page and two lines of text, as outlines.
+# No page shows ../social.png. GitHub takes it only by hand: repository settings, "Social preview". After a change, upload it again there.
 # Run: uv run --no-project --with fonttools python social.py ../hero.svg social.svg; then take a picture of it in a browser, 1280x640
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

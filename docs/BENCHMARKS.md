@@ -32,6 +32,7 @@ Real time, two separate runs on the same computer, for each project the one near
 ### First visit
 
 - The first start takes about 75 s on an otherwise idle M6 Mac, longer on a slower or busy computer: 72, 77 and 82 s in three runs. The second save followed 116 to 126 s later. [Every run](../web/bench/results/2026-12-23-app-times.json)
+- **Reading Google's file: 2.5 s instead of 13.6 s**, because the page now reads only the 2.95 GB it needs, in several threads. From opening the page until the desktop is finished: 63.5 s instead of 78.0 s; the single runs took 61.7 to 71.4 s and 72.4 to 78.5 s. Medians of three runs each, taken in turn, on an Apple M5 Ultra, in Chrome for Testing 159 without a window, drawn by the CPU. The file came from memory, because it had been read before, and a virtual machine ran on the same computer. Do not compare this with the 75 s above: that was another chip, and its graphics chip did the drawing. [Every run](../web/bench/results/2026-12-23-import.json)
 - **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
 
 ### Opening apps

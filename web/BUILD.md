@@ -6,24 +6,26 @@ This builds the parts of the [browser module](README.md) from source and serves 
 
 ## Build and start
 
-You need macOS or Linux, Chrome, git, curl, Node.js 24 or later, and Docker. Free disk space: 15 GB for the build, 9 GB for the downloads and 11 GB for the browser. The first build took us 26 to 40 minutes.
+You need macOS or Linux, Chrome, git, curl, Node.js 24 or later, and Docker. Free disk space: 15 GB for the build, 1 GB for the downloads and up to 7 GB for the browser. The first build took us 26 to 40 minutes.
 
-`--download-recovery` downloads Google's recovery file from Google. Read [Google's terms for it](README.md#google-terms) first.
+After the build, the page gets the parts it needs from Google's recovery file. Read [Google's terms for it](README.md#google-terms) first.
 
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
 cd googlebook-anywhere
-web/run.sh --build --download-recovery
+web/run.sh --build
 ```
 
 1. Open the address it prints in Chrome, on the same computer. This address skips the setup wizard.
-2. Choose the recovery file in the page, and go on as in the [quick start](README.md#quick-start).
-3. Ctrl-C in the terminal ends the server.
+2. Press the button in the page. It gets 2.95 GB from Google, not all 7.7 GB, through the server on your own computer, which keeps nothing of it. After an interruption, press it again: it goes on where it stopped.
+3. Wait for the first start, as in the [quick start](README.md#quick-start).
+4. Ctrl-C in the terminal ends the server.
 
-If you already have the recovery file, use it instead of the download:
+If you already have the recovery file, or want to download all of it, use one of these. The page then asks for the file and shows no button:
 
 ```sh
 web/run.sh --build --recovery <recovery.zip>
+web/run.sh --build --download-recovery
 ```
 
 - **Tested by us:** the build on a Linux computer (arm64).
@@ -34,8 +36,8 @@ web/run.sh --build --recovery <recovery.zip>
 | Option | What it does |
 |---|---|
 | `--build` | Builds the kernel, the renderer and the boot image from source in a Docker container. A second run uses what is already built. |
-| `--recovery FILE` | Checks that the file is the one this was tested with. |
-| `--download-recovery` | Downloads that file from Google first (7.7 GB). Run it again to continue after an interruption. |
+| `--recovery FILE` | For a recovery file you already have: checks that it is the one this was tested with. You then choose it in the page. |
+| `--download-recovery` | Downloads the whole file from Google into the cache first (7.7 GB). Run it again to continue after an interruption. |
 | `--port N` | Another port than 8498. |
 | `--check` | Gets and checks everything, but does not start the server. |
 
@@ -44,9 +46,9 @@ The cache is `~/.cache/googlebook-web`; `GBOS_WEB_CACHE` moves it.
 ## Disk space
 
 - **Build:** about 15 GB. Docker builds our three parts from source, because no release holds them yet.
-- **Downloads:** about 9 GB, 7.7 GB of it Google's recovery file. A file given with `--recovery` is checked, and never copied.
+- **Downloads:** about 1 GB, and 7.7 GB more with `--download-recovery`. What the button gets goes straight into the browser. A file given with `--recovery` is checked, and never copied.
 
-What the browser needs is on the [page of the module](README.md#later-visits).
+What the browser needs is on the [page of the module](README.md#later-visits). A recovery file of another build is unpacked whole first, and needs up to 8 GB for that.
 
 ## How it works
 

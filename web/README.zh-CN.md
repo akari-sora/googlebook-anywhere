@@ -6,11 +6,11 @@
 
 用你从 Google 下载的恢复文件（recovery），在一个 Chrome 标签页里启动 Google 官方的 Googlebook OS（arm64 版）。不用安装，也不用构建。这是 [Googlebook Anywhere](../README.zh-CN.md) 的一部分。
 
-![浏览器标签页里的桌面，开着“设置”和“文件”两个窗口](../showcase/way-web.zh-CN.webp)
+![浏览器标签页里的桌面，开着“设置”和“文件”两个窗口](../showcase/way-web.webp)
 
 ## 快速开始
 
-需要一台电脑和 Chrome、大约 4.4 GB 可用内存，以及可用磁盘空间：文件 7.7 GB，浏览器最多 11 GB。
+需要一台电脑和 Chrome、大约 4.4 GB 可用内存，以及可用磁盘空间：文件 7.7 GB，浏览器最多 7 GB。
 
 1. **从 Google 下载系统文件**。一个文件，[recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip)，7.7 GB，直接从 Google 下载。Google 的服务器不让其他网页读取它，我们也不分发它，所以要由你自己下载一次。请先读过 [Google 的条款](https://developers.google.com/googlebook)。
 2. **在页面上选择文件**。页面只读取一次。
@@ -62,12 +62,12 @@
 - 画面下方的按钮可以删除保存的桌面，或把你的镜像文件一起删除。
 - Chrome 或这个页面更新之后，会再做一次第一次启动。
 - 保存的桌面连续两次无法启动，或磁盘太慢而保存不下来时，页面会告诉你，并且不再保存。点击**再试一次**就会重新开始保存。
-- 浏览器最多需要 11 GB 磁盘空间：你的镜像文件最多 8 GB，启动好的桌面最多 3 GB。页面只保留镜像里需要的 3.4 GB。没有空间保存第二次时，就保留第一次保存的桌面。
+- 浏览器最多需要 7 GB 磁盘空间。我们测到页面读完文件后用了 3.3 GB，第一次保存桌面后用了 6.0 GB。没有空间保存第二次时，就保留第一次保存的桌面。
 
 ## 工作原理
 
 1. 页面带来开源的部分：内核、图形组件、我们的启动镜像和驱动程序，没有一个来自 Google 的恢复镜像。
-2. 页面从 Google 的文件中解出三个分区（system、system_ext、product），放进浏览器的私有存储空间。内容不做任何修改，只供读取。另外从第四个分区 system_b 保留应用预先编译好的代码，不保留大型 AI 模型文件。
+2. 页面只读取 Google 文件里需要的 2.95 GB，不必读完 7.7 GB，再解出三个分区（system、system_ext、product），放进浏览器的私有存储空间。内容不做任何修改，只供读取。另外从第四个分区 system_b 保留应用预先编译好的代码，不保留大型 AI 模型文件。
 3. [unkernel](https://github.com/pithings/unkernel) 以 WebAssembly 运行 Linux 和一颗 arm64 处理器。我们的小型启动镜像会启动官方分区里 Android 自己的第一个程序。首次访问时，还会用镜像自己的工具编译 SELinux 策略，结果留在浏览器里。
 4. 系统中与硬件有关的部分，来自 wasmdroid 发布版附带的 LineageOS 虚拟机镜像。
 5. Android 的画面通过 virglrenderer 和 WebGL 2，在你的显卡上绘制。

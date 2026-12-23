@@ -6,24 +6,26 @@
 
 ## 建置並啟動
 
-需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 以上，以及 Docker。可用磁碟空間：建置 15 GB、下載 9 GB、瀏覽器 11 GB。第一次建置，我們實測花了 26 到 40 分鐘。
+需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 以上，以及 Docker。可用磁碟空間：建置 15 GB、下載 1 GB、瀏覽器最多 7 GB。第一次建置，我們實測花了 26 到 40 分鐘。
 
-`--download-recovery` 會向 Google 下載 Google 的復原檔。請先看 [Google 對它的條款](README.zh-TW.md#google-terms)。
+建置完成後，頁面會從 Google 的復原檔取得需要的部分。請先看 [Google 對它的條款](README.zh-TW.md#google-terms)。
 
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
 cd googlebook-anywhere
-web/run.sh --build --download-recovery
+web/run.sh --build
 ```
 
 1. 在同一台電腦的 Chrome 開啟它印出的網址。這個網址會略過設定精靈。
-2. 在頁面上選擇復原檔，接著照[快速開始](README.zh-TW.md#快速開始)做。
-3. 在終端機按 Ctrl-C 就會結束伺服器。
+2. 按頁面上的按鈕。它經由你自己電腦上的伺服器向 Google 下載 2.95 GB，不必下載完整的 7.7 GB；伺服器不會留下任何內容。中斷後再按一次，會從停下的地方繼續。
+3. 等第一次啟動完成，和[快速開始](README.zh-TW.md#快速開始)一樣。
+4. 在終端機按 Ctrl-C 就會結束伺服器。
 
-已經有復原檔的話，用它代替下載：
+已經有復原檔，或想下載完整的檔案，請用下面其中一個指令。這時頁面會請你選擇檔案，不顯示按鈕：
 
 ```sh
 web/run.sh --build --recovery <recovery.zip>
+web/run.sh --build --download-recovery
 ```
 
 - **我們實測過**：在 Linux（arm64）電腦上建置。
@@ -34,8 +36,8 @@ web/run.sh --build --recovery <recovery.zip>
 | 選項 | 作用 |
 |---|---|
 | `--build` | 在 Docker 容器裡從原始碼建置核心、繪圖元件和開機映像。第二次執行會沿用已經建好的檔案。 |
-| `--recovery FILE` | 核對這個檔案是不是我們測試用的那一份。 |
-| `--download-recovery` | 先從 Google 下載那個檔案（7.7 GB）。中斷後再執行一次就會接著下載。 |
+| `--recovery FILE` | 已經有復原檔時使用：核對它是不是我們測試用的那一份，之後在頁面上選擇它。 |
+| `--download-recovery` | 先從 Google 把完整的檔案下載到快取（7.7 GB）。中斷後再執行一次就會接著下載。 |
 | `--port N` | 改用 8498 以外的連接埠。 |
 | `--check` | 把所有檔案準備好並核對，但不啟動伺服器。 |
 
@@ -44,9 +46,9 @@ web/run.sh --build --recovery <recovery.zip>
 ## 磁碟空間
 
 - **建置**：約 15 GB。我們自己的三個元件還沒有放進任何發布版，所以要用 Docker 從原始碼建置。
-- **下載**：約 9 GB，其中 Google 的復原檔占 7.7 GB。用 `--recovery` 指定的檔案只會核對，不會複製。
+- **下載**：約 1 GB，加上 `--download-recovery` 時再多 7.7 GB。按鈕取得的內容直接進入瀏覽器。用 `--recovery` 指定的檔案只會核對，不會複製。
 
-瀏覽器需要多少空間，寫在[模組頁面](README.zh-TW.md#再次造訪)。
+瀏覽器需要多少空間，寫在[模組頁面](README.zh-TW.md#再次造訪)。其他版本的復原檔要先整個解開，最多需要 8 GB。
 
 ## 運作方式
 

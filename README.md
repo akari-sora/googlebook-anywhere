@@ -14,7 +14,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 **New.** Tested on Macs with an Apple M6
 
-**You need** Chrome on a computer, about 4.4 GB of free memory, and disk space: 7.7 GB for the download, up to 11 GB in the browser
+**You need** Chrome on a computer, about 4.4 GB of free memory, and disk space: 7.7 GB for the download, up to 7 GB in the browser
 
 **On your machine:** nothing changes outside the browser
 
