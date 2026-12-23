@@ -23,7 +23,7 @@
 | Chrome 会显示的一行字 | "Chrome is loading flags from a command-line file. Stability and security may be affected."（Chrome 正从命令行文件加载标志，稳定性和安全性可能受影响。）原因是我们的 App 设置了一个 Chrome 选项（`--javaless-renderers=disabled`） |
 | Android 的后台进程数量限制 | 可以保持开启：测过启动 12 次，以及一次在后台放 21 分钟 |
 | 放在后台 | Android 会暂停这个 App，也可能结束里面的程序，例如开着的“终端” |
-| 我们为了加快启动而停用的部分 | Googlebook OS 的 25 个后台软件包。所以少了这些功能：语音识别和朗读、App 要求选择的证书（密钥链）、健康数据共享、Android Switch、跨设备服务、AI 壁纸，以及部分系统列表的更新。我们没有逐一试过。这里列出的每次启动，打印也是停用的；最新的版本不再停用打印，但我们还没有试过打印。[完整名单](../docs/BENCHMARKS.zh-CN.md#平板) |
+| 我们为了加快启动而停用的部分 | Googlebook OS 的 25 个后台软件包。所以少了这些功能：语音识别和朗读、App 要求选择的证书（密钥链）、健康数据共享、Android Switch、跨设备服务、AI 壁纸，以及部分系统列表的更新。我们没有逐一试过。这里列出的启动中，凡是打开加速设置的，打印也是停用的；最新的版本不再停用打印，但我们还没有试过打印。[完整名单](../docs/BENCHMARKS.zh-CN.md#平板) |
 | 声音 | 还没有 |
 | Google 的录音应用“Recorder” | 启动大约一秒后就自己关闭（看到过一次）。可能是它会检查运行环境，这部分我们不改动 |
 | 下载 | 还没有 |

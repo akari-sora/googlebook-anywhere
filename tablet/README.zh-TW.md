@@ -23,7 +23,7 @@
 | Chrome 會顯示的一行字 | "Chrome is loading flags from a command-line file. Stability and security may be affected."（Chrome 正從命令列檔案載入旗標，穩定性和安全性可能受影響。）原因是我們的 App 設定了一個 Chrome 選項（`--javaless-renderers=disabled`） |
 | Android 的背景行程數量限制 | 可以維持開啟：測過啟動 12 次，以及一次在背景放 21 分鐘 |
 | 放在背景 | Android 會暫停這個 App，也可能結束裡面的程式，例如開著的「終端機」 |
-| 我們為了加快啟動而停用的部分 | Googlebook OS 的 25 個背景套件。所以少了這些功能：語音辨識和朗讀、App 要求選擇的憑證（金鑰鏈）、健康資料同步、Android Switch、跨裝置服務、AI 桌布，以及部分系統清單的更新。我們沒有逐一試過。這裡列出的每次啟動，列印也是停用的；最新的版本不再停用列印，但我們還沒有試過列印。[完整名單](../docs/BENCHMARKS.zh-TW.md#平板) |
+| 我們為了加快啟動而停用的部分 | Googlebook OS 的 25 個背景套件。所以少了這些功能：語音辨識和朗讀、App 要求選擇的憑證（金鑰鏈）、健康資料同步、Android Switch、跨裝置服務、AI 桌布，以及部分系統清單的更新。我們沒有逐一試過。這裡列出的啟動中，凡是開啟加速設定的，列印也是停用的；最新的版本不再停用列印，但我們還沒有試過列印。[完整名單](../docs/BENCHMARKS.zh-TW.md#平板) |
 | 聲音 | 還沒有 |
 | Google 的錄音程式「Recorder」 | 啟動大約一秒後就自己關閉（看過一次）。可能是它會檢查執行環境，這部分我們不更動 |
 | 下載 | 還沒有 |

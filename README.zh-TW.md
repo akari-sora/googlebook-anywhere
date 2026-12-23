@@ -117,7 +117,7 @@ install/install.sh --work ~/gbos-work
 | 平板：Googlebook OS 開機後第一次啟動 Chrome（Galaxy Tab S9，三組測試） | **8.6 到 9.25 秒** | 關閉我們的加速設定是 32.0 到 41.5 秒 |
 | Mac：從關機到登入畫面（M6 Mac，虛擬機 4 GB、1920x1080） | **2.75 秒** | 五項修改全部關閉是 18.06 秒 |
 
-數字都是中位數。測量條件、範圍和每一次的結果：[docs/BENCHMARKS.zh-TW.md](docs/BENCHMARKS.zh-TW.md)。平板關閉加速設定時，我們自己的啟動腳本在每次開機後，還會重新編譯七個 App，這一邊可能因此比較慢。開啟時，Googlebook OS 有 25 個背景套件不會執行，省下的時間有很大一部分來自這裡。
+數字都是中位數。測量條件、範圍和每一次的結果：[docs/BENCHMARKS.zh-TW.md](docs/BENCHMARKS.zh-TW.md)。平板關閉加速設定時，我們自己的啟動腳本在每次開機後，還會重新編譯七個 App，這一邊可能因此比較慢。開啟時，Googlebook OS 有 25 個背景套件不會執行；在 12 月 20 日的一次測試裡，負責停用它們的那項設定占了省下時間的一半以上。
 
 ## 運作方式
 
