@@ -70,7 +70,7 @@ web/run.sh --build --download-recovery
 </ul>
 <p>瀏覽器需要多少空間，寫在<a href="browser.html#再次造訪">模組頁面</a>。其他版本的復原映像檔要先整個解開，最多需要 8 GB。</p>
 <h2 id="運作方式">運作方式</h2>
-<p><code>run.sh</code> 下載或建置開源的部分，依 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/inputs.tsv"><code>inputs.tsv</code></a> 逐一核對 SHA-256，再於 127.0.0.1 提供頁面。伺服器不回應其他位址。</p>
+<p><code>run.sh</code> 下載或建置開源的部分，依 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/inputs.tsv"><code>inputs.tsv</code></a> 逐一核對 SHA-256，再於 127.0.0.1 提供頁面。伺服器不回應其他位址。</p>
 <p>頁面接下來做的事：<a href="browser.html#運作方式">運作方式</a>。</p>
 <h2 id="檔案與測試">檔案與測試</h2>
 <div class="table"><table>
@@ -97,8 +97,9 @@ python3 -I tests/web/mutate.py
 </code></pre></div>
 <h2 id="建置出的檔案的原始碼">建置出的檔案的原始碼</h2>
 <p><code>web/build.sh source OUT</code> 會把這些檔案的完整原始碼打包成一個約 370 MB 的封存檔，放進資料夾 <code>OUT</code>；需要 Docker，以及 <code>web/</code> 裡沒有未提交變更的 git checkout。</p>
-<p>所有檔案的授權在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/LICENSES.md">LICENSES.md</a>，建置出的檔案要附上的聲明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/NOTICES.txt">NOTICES.txt</a>。</p>
-<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/BUILD.zh-TW.md">web/BUILD.zh-TW.md · 420031d</a></p>
+<p>我們測試過 2026 年 12 月 23 日發布的頁面所附的那個封存檔（SHA-256 <code>00b1ef2da6eded820acb5a71261ebbc534e5f8820a03668de38074b0d7bd8564</code>）：編譯器裝好之後切斷網路，只用這個封存檔建置，四個檔案（<code>gbos-boot.erofs</code>、<code>virgl.mjs</code>、<code>virgl.wasm</code>、<code>android.wasm</code>）都和發布的檔案逐位元組相同。測試用的是 arm64 的 Linux 電腦，以及 Debian 在 2026 年 12 月 23 日的編譯器套件；換成更新的 Debian 版本，結果可能會不同。還沒有在 x86-64 上試過。</p>
+<p>所有檔案的授權在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/LICENSES.md">LICENSES.md</a>，建置出的檔案要附上的聲明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/NOTICES.txt">NOTICES.txt</a>。</p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/BUILD.zh-TW.md">web/BUILD.zh-TW.md · 59120e3</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

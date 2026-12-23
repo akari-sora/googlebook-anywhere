@@ -70,7 +70,7 @@ web/run.sh --build --download-recovery
 </ul>
 <p>ブラウザー用に必要な空きは、<a href="browser.html#2-回目以降">モジュールのページ</a>にあります。別のビルドのリカバリーイメージは、先に全体を展開するため、最大 8 GB が必要です。</p>
 <h2 id="仕組み">仕組み</h2>
-<p><code>run.sh</code> がオープンソースの部分をダウンロードまたはビルドし、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/inputs.tsv"><code>inputs.tsv</code></a> の SHA-256 と一つずつ照合してから、127.0.0.1 でページを公開します。サーバーはほかのアドレスには応答しません。</p>
+<p><code>run.sh</code> がオープンソースの部分をダウンロードまたはビルドし、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/inputs.tsv"><code>inputs.tsv</code></a> の SHA-256 と一つずつ照合してから、127.0.0.1 でページを公開します。サーバーはほかのアドレスには応答しません。</p>
 <p>そのあとページがすること：<a href="browser.html#仕組み">仕組み</a>。</p>
 <h2 id="ファイルとテスト">ファイルとテスト</h2>
 <div class="table"><table>
@@ -97,8 +97,9 @@ python3 -I tests/web/mutate.py
 </code></pre></div>
 <h2 id="ビルドしたファイルのソースコード">ビルドしたファイルのソースコード</h2>
 <p><code>web/build.sh source OUT</code> は、これらのファイルの完全なソースコードを約 370 MB の一つのアーカイブにまとめ、フォルダー <code>OUT</code> に置きます。Docker と、<code>web/</code> に未コミットの変更がない git checkout が必要です。</p>
-<p>すべてのファイルのライセンスは <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/LICENSES.md">LICENSES.md</a> に、ビルドしたファイルに添える表示は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/NOTICES.txt">NOTICES.txt</a> にあります。</p>
-<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/BUILD.ja.md">web/BUILD.ja.md · 420031d</a></p>
+<p>2026 年 12 月 23 日に公開したページに付いているアーカイブ（SHA-256 <code>00b1ef2da6eded820acb5a71261ebbc534e5f8820a03668de38074b0d7bd8564</code>）を確認しました。コンパイラーを入れたあとはネットワークを切り、このアーカイブだけからビルドしたところ、四つのファイル（<code>gbos-boot.erofs</code>、<code>virgl.mjs</code>、<code>virgl.wasm</code>、<code>android.wasm</code>）はすべて、公開したものとバイト単位で一致しました。環境は arm64 の Linux の PC と、2026 年 12 月 23 日時点の Debian のコンパイラーのパッケージです。新しい Debian では結果が変わることがあります。x86-64 では試していません。</p>
+<p>すべてのファイルのライセンスは <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/LICENSES.md">LICENSES.md</a> に、ビルドしたファイルに添える表示は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/NOTICES.txt">NOTICES.txt</a> にあります。</p>
+<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/BUILD.ja.md">web/BUILD.ja.md · 59120e3</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

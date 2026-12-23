@@ -46,37 +46,34 @@
 <tr><td>Chrome が表示する 1 行</td><td>"Chrome is loading flags from a command-line file. Stability and security may be affected."（Chrome はコマンドラインファイルからフラグを読み込んでいます。安定性とセキュリティに影響する可能性があります。）このアプリが Chrome の設定を一つ入れているためです（<code>--javaless-renderers=disabled</code>）</td></tr>
 <tr><td>Android のバックグラウンドプロセス数の制限</td><td>有効のままでよい：起動 12 回と、21 分間のバックグラウンド 1 回で確認</td></tr>
 <tr><td>バックグラウンド</td><td>Android がアプリを一時停止し、中のプログラム（開いたままの「ターミナル」など）を終了させることもある</td></tr>
-<tr><td>起動を速くするために無効にしたもの</td><td>Googlebook OS のバックグラウンド用パッケージ 25 個。そのため、次の機能がない：音声認識と読み上げ、アプリが選択を求める証明書（キーチェーン）、ヘルスコネクト、Android Switch、複数デバイス間サービス、AI 壁紙、システムの一部のリストの更新。一つずつは試していない。このページの起動のうち、高速化の設定がオンのものでは印刷も無効だった。最新のビルドでは無効にしないが、印刷はまだ試していない。<a href="benchmarks.html#タブレット">すべての名前</a></td></tr>
+<tr><td>起動を速くするために無効にしたもの</td><td>Googlebook OS のバックグラウンド用パッケージ 24 個。そのため、次の機能がない：音声認識と読み上げ、アプリが選択を求める証明書（キーチェーン）、ヘルスコネクト、Android Switch、複数デバイス間サービス、AI 壁紙、システムの一部のリストの更新。一つずつは試していない。以前の測定のうち、高速化の設定がオンのものでは印刷も無効だった。今は無効にしないが、印刷はまだ試していない。<a href="benchmarks.html#タブレット">すべての名前</a></td></tr>
 <tr><td>音</td><td>まだ出ない</td></tr>
-<tr><td>Google の録音アプリ「Recorder」</td><td>起動の約 1 秒後に自分で終了する（1 回確認）。実行環境を確かめているためと思われ、そこには手を加えない</td></tr>
+<tr><td>Google の録音アプリ「Recorder」</td><td>起動から約 2 秒以内に自分で終了する。Googlebook OS も起動後に自動でこのアプリを起動し、12 月 23 日は 24 回の OS の起動のうち 14 回で終了を確認した。実行環境を確かめているためと思われ、そこには手を加えない</td></tr>
+<tr><td>アプリのインストールと更新</td><td>Googlebook OS の中でインストールまたは更新したアプリは、Android 14 以降向けに作られたものだと、まだ起動しない。内蔵アプリの更新も同じで、Chrome を更新すると開かなくなる。インターネットにつながってしばらくすると、ログインしていなくても、Play ストアが自分自身と Google Play 開発者サービスを更新し、どちらも使えなくなる。イメージに最初から入っているままのアプリには影響しない。Android エミュレーターで確認したもので、タブレットでは見られなかった。対応中</td></tr>
+<tr><td>アプリどうしの分離</td><td>まだない。Googlebook OS の中のアプリは、ほかのアプリの非公開ファイルを読める。大切なアカウントでログインしないこと。Android エミュレーターで確認したもの。対応中</td></tr>
 <tr><td>ダウンロード</td><td>まだない</td></tr>
 </tbody>
 </table></div>
 <p>Galaxy Tab S9（1 台）で確認しました。ほかのタブレットでは、まだ試していません。</p>
 <h2 id="速さ">速さ</h2>
-<video src="../assets/tablet-chrome.mp4" aria-label="タブレットの Chrome でページを開く様子。高速化の設定オフとオンを並べて 4 倍速で再生：41.5 秒と 8.6 秒" width="1280" height="536" controls loop muted playsinline preload="metadata"></video>
-<p>左は高速化の設定をオフ、右はオンにしたもので、4 倍速で再生しています（2026 年 12 月 20 日）。<a href="../assets/tablet-chrome.mp4">動画</a></p>
-<p>Googlebook OS の起動後、最初に Chrome を起動したときの、起動コマンドからページが表示し終わるまでの時間です。数字はすべて中央値で、同じ 1 台の Galaxy Tab S9 で測りました。Chrome はコンパイル済みでした。起動コマンドはテスト用のツールが送っています。どの行も、二つの列はアプリの同じビルドです。</p>
+<video src="../assets/tablet-chrome.mp4" aria-label="タブレットで Googlebook OS の起動後、最初に Chrome を起動する様子。高速化の設定オフとオンを並べて実際の速さで再生：42.37 秒と 8.07 秒" width="960" height="406" controls loop muted playsinline preload="metadata"></video>
+<p>左は高速化の設定をオフ、右はオンにしたもので、どちらも実際の速さで再生しています（12 月 23 日）。0 秒のときのピンクの画面は、テスト用のツールが起動コマンドを送る目印です。それぞれの側で中央値にいちばん近い回を選び、同じ近さなら早いほうにしました：オフの 4 回目（AA4）、42.37 秒と、オンの 4 回目（AB4）、8.07 秒。画面に出る Chrome のメッセージ「Chrome is loading flags from a command-line file …」は、このアプリが入れるレンダラーの設定によるもので、どちらの側にも出ます。<a href="../assets/tablet-chrome.mp4">動画</a></p>
+<p>Googlebook OS の起動後、最初に Chrome を起動したときの、起動コマンドから example.com のページが表示し終わるまでの時間です。Galaxy Tab S9 1 台で 12 回ずつ測った中央値で、二つの列はアプリの同じテスト用ビルドです。</p>
 <div class="table"><table>
 <thead><tr><th scope="col"></th><th scope="col">高速化の設定オフ</th><th scope="col">高速化の設定オン</th></tr></thead>
 <tbody>
-<tr><td>12 月 20 日</td><td>41.5 秒</td><td><strong>8.6 秒</strong>、4.8 倍の速さ</td></tr>
-<tr><td>12 月 22 日</td><td>32.0 秒</td><td><strong>9.25 秒</strong>、3.5 倍の速さ</td></tr>
-<tr><td>12 月 22 日の夜から 23 日</td><td>37.1 秒</td><td><strong>8.85 秒</strong>、4.2 倍の速さ</td></tr>
-<tr><td>12 月 23 日、6 通りの設定</td><td>測っていない</td><td><strong>8.6〜11.6 秒</strong></td></tr>
+<tr><td>12 月 23 日</td><td>42.3 秒</td><td><strong>8.05 秒</strong>、5.2 倍の速さ（95% 信頼区間 4.9〜6.6 倍）</td></tr>
 </tbody>
 </table></div>
-<p>高速化の設定オフの側では、Googlebook OS を起動するたびに、私たち自身の起動スクリプトが Chrome とほかの六つのアプリをコンパイルし直していました。これは 12 月 10 日に私たちが自分で加えた処理で、高速化の設定の一つがこれを止めます。こちらの側はそのぶん遅くなっていた可能性があります。</p>
-<p>短くなった時間の多くは、動かなくなったプログラムの分です。高速化の設定の一つが、上の表にある 25 個のパッケージを無効にします。12 月 20 日の早い時間に測った組の中央値は、すべてオフで 46.0 秒、この設定だけオンで 24.6 秒、ほかの設定もオンで 9.0 秒でした。この設定がなくても、ほかの設定だけで時間は大きく短くなり、二つの効果は重なります：<a href="benchmarks.html#タブレット">詳しい説明</a>。</p>
-<p><strong>最新の設定、12 月 23 日</strong>。起動後、最初の Chrome の起動。起動コマンドから example.com のページが表示し終わるまでの中央値は、以前の自分たちの設定と比べて 12.4 秒 → 6.95 秒、2 回 1 組の測定を 20 組。最初の文字が画面に出るまでは 11.8 秒 → 6.9 秒で、20 組のうち 19 組で速くなりました。</p>
-<p>6 通りの設定での 72 回の起動のうち、2 回はページが出ませんでした。比べられるのは同じ行の中だけです。すべての起動と条件：<a href="benchmarks.html#タブレット">docs/BENCHMARKS.ja.md</a>。</p>
+<p>設定オンでは、上の表にあるバックグラウンド用パッケージ 24 個が動きません。短くなった時間の多くはその分ですが、この設定がなくても、ほかの設定だけで起動はかなり速くなります。それぞれがどのくらいを占めるかは、この組からは分かりません。以前の測定の結果：<a href="benchmarks.html#タブレット">詳しい説明</a>。</p>
+<p>起動コマンドはテスト用のツールが送り、Chrome は以前からコンパイル済みでした。動画は両側それぞれ 1 回の起動で、表の数字は中央値です。すべての起動、条件、以前の測定：<a href="benchmarks.html#タブレット">docs/BENCHMARKS.ja.md</a>。</p>
 <h2 id="仕組み">仕組み</h2>
 <ol>
 <li>アプリが公式 arm64 イメージ内のプログラムを普通のプロセスとして起動します。仮想マシンは使わず、タブレットのプロセッサーとカーネルの上で直接動きます。</li>
 <li>その画面をアプリ自身のウィンドウに表示します。描画には、このタブレットの GPU 用ドライバーである Mesa の Turnip を使います。</li>
 <li>タブレット本来の Android はそのままで、その下で動き続けます。root もブートローダーのロック解除も不要です。</li>
 </ol>
-<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/tablet/README.ja.md">tablet/README.ja.md · 420031d</a></p>
+<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/tablet/README.ja.md">tablet/README.ja.md · 59120e3</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
