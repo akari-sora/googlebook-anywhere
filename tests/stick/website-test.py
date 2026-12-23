@@ -7,7 +7,8 @@
    with the same capitals, and a #fragment is an id of the page it points into. Nothing leaves the folder of the site, which is not the
    root of its host; an address elsewhere is https. Nothing is loaded from elsewhere.
 2. Every page: one h1, a title, a description, no id twice, tags that close in order, a text for every picture (alt="" is allowed only
-   where it is hidden from readers or stands beside a text), no {{slot}} left, and the language of its folder.
+   where it is hidden from readers or stands beside a text), a picture to show until a clip plays, no {{slot}} left, and the language
+   of its folder.
 3. The language switch of a page leads to the same page in every language that has it, and marks this one. Every page is in the side list
    of every other one and in sitemap.xml; every file of the site is used somewhere.
 4. Every heading of a Markdown file is on its page, in order, and every code block word for word.
@@ -90,6 +91,8 @@ class Reader(HTMLParser):
             problem(self.name, f"no alt for {a.get('src')}")
         if tag == "video" and not a.get("aria-label") and not any("aria-hidden" in x for x in a):
             problem(self.name, f"no aria-label for the clip {a.get('src')}")
+        if tag == "video" and not a.get("poster"):
+            problem(self.name, f"nothing to show until the clip {a.get('src')} plays")
         if tag == "a" and a.get("hreflang"):
             self.languages[a["hreflang"]] = (a["href"], "aria-current" in a)
         if tag in ("title", "h1", "h2", "h3", "h4", "h5", "h6", "pre") and "svg" not in self.open:
@@ -319,6 +322,15 @@ def stops(folder):
             build.HERE = start
     site = build.Site(folder / "none", True)
     page = build.Page(site, "browser", "en", "web/README.md")
+    clip = build.REPO / "showcase/tablet-chrome.webp"    # it moves: a page shows its first picture, and only that, until the clip plays
+    (folder / "first.webp").write_bytes(build.first_picture(clip))
+    if b"ANMF" in (folder / "first.webp").read_bytes() or build.size(folder / "first.webp") != build.size(clip):
+        problem("website/build.py", "the first picture of a moving picture is not one whole picture")
+    try:
+        build.first_picture(folder / "first.webp")
+        problem("website/build.py", "a picture that does not move does not stop the build")
+    except build.Unknown:
+        pass
     for target in ("nothing.md", "../docs/nothing/", "../../outside.md", "javascript:alert(1)", "JavaScript:x", "data:text/html,x", "file:///etc/hosts", "http://a.org", "//a.org/x"):
         try:
             problem("website/build.py", f"the dead link {target} became {page.link(target)}")

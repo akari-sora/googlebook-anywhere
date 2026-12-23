@@ -3,7 +3,8 @@
 // compose.mjs: put recorded frames into one picture with a clock that is driven by the frames' own times.
 //   node compose.mjs --chrome BIN --scene scene.json --fonts DIR --out DIR
 // scene (scenes.py writes it): { w, h, fps, speed, seconds, tail, panes: [{ x, y, w, h, frames: [[ms, file]], crop: [x, y, w, h], size: [W, H], from,
-//   name, sub, stop, cover: [ms, ms], radius }], badge, title } (times in ms of the recorded run; `from` is the pane's zero).
+//   name, sub, stop, cover: [ms, ms], radius, device, final }], badge, title, lines: [{ x, y, text, dim }] } (times in ms of the recorded run; `from` is
+//   the pane's zero). device: a machine of film/devices.js drawn around the pane. final: the text of the clock once it has stopped; the picture stops with it.
 // Writes DIR/c00001.png ... at a constant frame rate: picture n shows, in every pane, the last frame recorded before
 // n / fps * speed seconds after that pane's zero. The clock stops at `stop`, the moment the caption gives.
 import { spawn } from "node:child_process";
@@ -19,7 +20,7 @@ writeFileSync(page, `<!doctype html><meta charset="utf-8"><style>${face("M", "ma
 .v{position:absolute;inset:0;background:#101d2e}.h{position:absolute;display:flex;align-items:baseline;gap:.7em;white-space:nowrap}.n{font-weight:650}.s{color:#8ea3ba;font-size:.82em}
 .c{margin-left:auto;font:600 ${S.clock ?? 34}px/1 M;font-stretch:87%;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.c.on{color:#8fe3dc}
 .b{position:absolute;font:600 ${Math.round((S.clock ?? 34) * 0.62)}px/1 M;font-stretch:87%;color:#0b1420;background:#8fe3dc;padding:.32em .55em;border-radius:5px}
-.l{position:absolute;height:3px;background:#22344a}.l i{position:absolute;left:0;top:0;bottom:0;background:#6fa8ff}</style><body></body>`);
+.l{position:absolute;height:3px;background:#22344a}.l i{position:absolute;left:0;top:0;bottom:0;background:#6fa8ff}${S.panes.some((p) => p.device) ? `.d{position:absolute;inset:0}</style><body><script src="${url(path.join(import.meta.dirname, "film/devices.js"))}"></script>` : "</style><body>"}</body>`);
 const prof = path.join(work, "profile"), port = 21000 + Math.floor(Math.random() * 9000);
 const ch = spawn(A.get("chrome"), ["--headless=new", "--hide-scrollbars", "--no-first-run", "--allow-file-access-from-files", "--force-color-profile=srgb", `--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1", `--user-data-dir=${prof}`, pathToFileURL(page).href], { stdio: "ignore" });
 try {
@@ -32,11 +33,12 @@ try {
 	await ev(`(async()=>{const S=${JSON.stringify({ ...S, panes: S.panes.map((p) => ({ ...p, frames: p.frames.map(([ms, f]) => [ms, url(f)]) })) })};window.S=S;await document.fonts.load("600 30px M");await document.fonts.load("500 20px I");
 const el=(c,o,t)=>{const e=document.createElement("div");e.className=c;Object.assign(e.style,o);if(t!==undefined)e.textContent=t;document.body.append(e);return e},px=(v)=>v+"px";
 if(S.title)el("h",{left:px(S.title.x),top:px(S.title.y),fontSize:px(S.title.size)},S.title.text);
-for(const p of S.panes){const k=p.w/p.crop[2];p.box=el("p",{left:px(p.x),top:px(p.y),width:px(p.w),height:px(p.h),borderRadius:px(p.radius??6)});p.img=document.createElement("img");Object.assign(p.img.style,{width:px(p.size[0]*k),height:px(p.size[1]*k),left:px(-p.crop[0]*k),top:px(-p.crop[1]*k)});p.box.append(p.img);p.veil=document.createElement("div");p.veil.className="v";p.box.append(p.veil);
+for(const q of S.lines??[])el(q.dim?"h s":"h",{left:px(q.x),top:px(q.y),fontSize:px(S.text)},q.text);
+for(const p of S.panes){const k=p.w/p.crop[2];if(p.device){document.body.insertAdjacentHTML("beforeend",'<svg class="d" width="'+S.w+'" height="'+S.h+'">'+DEVICE[p.device]([p.x,p.y,p.w,p.h],{})+"</svg>");p.radius=CORNER[p.device](p.w)[0]}p.box=el("p",{left:px(p.x),top:px(p.y),width:px(p.w),height:px(p.h),borderRadius:px(p.radius??6),...(p.device?{outline:"0"}:{})});p.img=document.createElement("img");Object.assign(p.img.style,{width:px(p.size[0]*k),height:px(p.size[1]*k),left:px(-p.crop[0]*k),top:px(-p.crop[1]*k)});p.box.append(p.img);p.veil=document.createElement("div");p.veil.className="v";p.box.append(p.veil);
 p.clock=document.createElement("span");if(p.name===undefined)continue;const h=el("h",{left:px(p.hx??p.x),top:px(p.hy),width:px(p.hw??p.w)});for(const[c,t]of[["n",p.name],["s",p.sub??""]]){const e=document.createElement("span");e.className=c;e.textContent=t;h.append(e)}p.clock.className="c";if(!p.noclock)h.append(p.clock)}
 if(S.badge){const b=el("b",{left:px(S.badge.x),top:px(S.badge.y)},S.badge.text);if(S.badge.right){b.style.left="auto";b.style.right=px(S.badge.right)}}
-window.at=async(ms)=>{for(const p of S.panes){const r=ms+p.from;let f=null;for(const x of p.frames){if(x[0]<=r)f=x;else break}const hide=!f||(p.cover&&r>=p.cover[0]&&r<p.cover[1]);p.veil.style.display=hide?"block":"none";if(f&&p.cur!==f[1]){p.cur=f[1];p.img.src=f[1];await p.img.decode()}
-const done=p.stop!==undefined&&ms>=p.stop,v=(done?p.stop:ms)/1000;p.clock.textContent=v.toFixed(p.digits??2)+" s";p.clock.classList.toggle("on",done)}await new Promise(requestAnimationFrame)}})()`);
+window.at=async(ms)=>{for(const p of S.panes){const r=(p.final?Math.min(ms,p.stop)+.001:ms)+p.from;let f=null;for(const x of p.frames){if(x[0]<=r)f=x;else break}const hide=!f||(p.cover&&r>=p.cover[0]&&r<p.cover[1]);p.veil.style.display=hide?"block":"none";if(f&&p.cur!==f[1]){p.cur=f[1];p.img.src=f[1];await p.img.decode()}
+const done=p.stop!==undefined&&ms>=p.stop,v=(done?p.stop:ms)/1000;p.clock.textContent=(p.final?done?p.final:(Math.floor(v*10+1e-6)/10).toFixed(1):v.toFixed(p.digits??2))+" s";p.clock.classList.toggle("on",done)}await new Promise(requestAnimationFrame)}})()`);
 	const n = Math.round((S.seconds + (S.tail ?? 0)) * S.fps);
 	for (let i = 0; i < n; i++) {
 		await ev(`at(${Math.min(i / S.fps, S.seconds) * 1000 * (S.speed ?? 1)})`);

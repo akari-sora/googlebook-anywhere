@@ -86,4 +86,6 @@ python3 -I tests/web/mutate.py
 
 `web/build.sh source OUT` 会把这些文件的完整源代码打包成一个约 370 MB 的归档文件，放进文件夹 `OUT`；需要 Docker，以及 `web/` 里没有未提交更改的 git checkout。
 
+我们测试过 2026 年 12 月 23 日发布的页面所附的那个归档文件（SHA-256 `00b1ef2da6eded820acb5a71261ebbc534e5f8820a03668de38074b0d7bd8564`）：编译器装好之后断开网络，只用这个归档文件构建，四个文件（`gbos-boot.erofs`、`virgl.mjs`、`virgl.wasm`、`android.wasm`）都和发布的文件逐字节相同。测试用的是 arm64 的 Linux 电脑，以及 Debian 在 2026 年 12 月 23 日的编译器软件包；换成更新的 Debian 版本，结果可能会不同。还没有在 x86-64 上试过。
+
 所有文件的许可证在 [LICENSES.md](LICENSES.md)，构建出的文件需要附带的声明在 [NOTICES.txt](NOTICES.txt)。

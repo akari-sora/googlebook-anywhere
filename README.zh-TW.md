@@ -16,7 +16,7 @@
 
 **需要**：電腦上的 Chrome、約 4.4 GB 可用記憶體、約 15 GB 磁碟空間（在 Windows 上估計 19 GB）
 
-**還不能用**：網路、聲音、打字
+**還不能用**：網路、聲音
 
 **對你的裝置**：瀏覽器以外都不會改變
 
@@ -114,10 +114,10 @@ install/install.sh --work ~/gbos-work
 |---|---|---|
 | 瀏覽器：叫回存好的桌面（M6 Mac） | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 的手機系統 |
 | 瀏覽器：第一次啟動（沒有其他工作的 M6 Mac） | **約 70 秒** | 這一項 wasmdroid 明顯較快 |
-| 平板：Googlebook OS 開機後第一次啟動 Chrome（Galaxy Tab S9，三組測試） | **8.6 到 9.25 秒** | 關閉我們的加速設定是 32.0 到 41.5 秒 |
+| 平板：Googlebook OS 開機後第一次啟動 Chrome（Galaxy Tab S9） | **8.05 秒** | 關閉我們的加速設定是 42.3 秒 |
 | Mac：從關機到登入畫面（M6 Mac，虛擬機 4 GB、1920x1080） | **2.75 秒** | 五項修改全部關閉是 18.06 秒 |
 
-數字都是中位數。測量條件、範圍和每一次的結果：[docs/BENCHMARKS.zh-TW.md](docs/BENCHMARKS.zh-TW.md)。平板關閉加速設定時，我們自己的啟動腳本在每次開機後，還會重新編譯七個 App，這一邊可能因此比較慢。開啟時，Googlebook OS 有 25 個背景套件不會執行。省下的時間有很大一部分來自這裡，但不靠這一項，其他設定也能讓啟動快很多。
+數字都是中位數。測量條件、範圍和每一次的結果：[docs/BENCHMARKS.zh-TW.md](docs/BENCHMARKS.zh-TW.md)。平板開啟加速設定時，Googlebook OS 有 24 個背景套件不會執行。省下的時間有很大一部分來自這裡，但不靠這一項，其他設定也能讓啟動快很多。
 
 ## 運作方式
 
@@ -132,7 +132,7 @@ install/install.sh --work ~/gbos-work
 
 - **電腦**：寫入隨身碟會清空它；更換韌體有可能讓 Chromebook 變磚。[安全說明](docs/SAFETY.md)
 - **瀏覽器**：不會上傳任何東西，做過的變更也不會保留。[安全與隱私](web/README.zh-TW.md#安全與隱私)
-- **瀏覽器**：Android 的 SELinux 在這裡只記錄、不阻擋，請不要輸入重要的資料。
+- **瀏覽器**：Android 的 SELinux 保護在這裡有開啟，但驗證開機沒有作用，請不要輸入重要的資料。
 - **Mac**：虛擬磁碟是一般的檔案，金鑰由軟體保管；Mac 遺失時，保護它的是 FileVault。[詳細說明](mac/README.zh-TW.md#安全與隱私)
 - **平板**：不用 root，也不用解鎖 bootloader。[詳細說明](tablet/README.zh-TW.md#運作方式)
 

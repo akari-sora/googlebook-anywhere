@@ -86,4 +86,6 @@ python3 -I tests/web/mutate.py
 
 `web/build.sh source OUT` 會把這些檔案的完整原始碼打包成一個約 370 MB 的封存檔，放進資料夾 `OUT`；需要 Docker，以及 `web/` 裡沒有未提交變更的 git checkout。
 
+我們測試過 2026 年 12 月 23 日發布的頁面所附的那個封存檔（SHA-256 `00b1ef2da6eded820acb5a71261ebbc534e5f8820a03668de38074b0d7bd8564`）：編譯器裝好之後切斷網路，只用這個封存檔建置，四個檔案（`gbos-boot.erofs`、`virgl.mjs`、`virgl.wasm`、`android.wasm`）都和發布的檔案逐位元組相同。測試用的是 arm64 的 Linux 電腦，以及 Debian 在 2026 年 12 月 23 日的編譯器套件；換成更新的 Debian 版本，結果可能會不同。還沒有在 x86-64 上試過。
+
 所有檔案的授權在 [LICENSES.md](LICENSES.md)，建置出的檔案要附上的聲明在 [NOTICES.txt](NOTICES.txt)。

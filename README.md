@@ -16,7 +16,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 **You need** Chrome on a computer, about 4.4 GB of free memory and 15 GB of disk space (an estimated 19 GB on Windows)
 
-**Not yet:** internet, sound, typing
+**Not yet:** internet, sound
 
 **On your machine:** nothing changes outside the browser
 
@@ -114,10 +114,10 @@ Each of them needs a different file from Google, 7.7 to 7.9 GB. What you need fi
 |---|---|---|
 | Browser: the saved desktop is back (M6 Mac) | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system |
 | Browser: the first start (otherwise idle M6 Mac) | **about 70 s** | wasmdroid is clearly faster here |
-| Tablet: the first start of Chrome after Googlebook OS boots (Galaxy Tab S9, three sessions) | **8.6 to 9.25 s** | 32.0 to 41.5 s with our speed settings switched off |
+| Tablet: the first start of Chrome after Googlebook OS boots (Galaxy Tab S9) | **8.05 s** | 42.3 s with our speed settings switched off |
 | Mac: from off to the login screen (M6 Mac, virtual machine with 4 GB, 1920x1080) | **2.75 s** | 18.06 s with all five changes switched off |
 
-These are medians. Conditions, ranges and every single run: [docs/BENCHMARKS.md](docs/BENCHMARKS.md). On the tablet, with the speed settings off, our own start script also compiled seven apps again after every boot. That may have made this side slower. With them on, 25 background packages of Googlebook OS do not run. A large part of the gain comes from that, but the other settings alone also make the start much faster.
+These are medians. Conditions, ranges and every single run: [docs/BENCHMARKS.md](docs/BENCHMARKS.md). On the tablet, with the speed settings on, 24 background packages of Googlebook OS do not run. A large part of the gain comes from that, but the other settings alone also make the start much faster.
 
 ## How it works
 
@@ -132,7 +132,7 @@ These are medians. Conditions, ranges and every single run: [docs/BENCHMARKS.md]
 
 - **PC:** writing the USB stick erases it, and a firmware change can brick a Chromebook. [Safety notes](docs/SAFETY.en.md)
 - **Browser:** nothing is uploaded, and what you change is not kept. [Safety and privacy](web/README.md#safety-and-privacy)
-- **Browser:** Android's SELinux only logs there, so enter nothing important.
+- **Browser:** Android's SELinux protection is on there, but its verified boot is not, so enter nothing important.
 - **Mac:** the virtual disk is a plain file, and its keys are kept by software. FileVault is what protects it on a lost Mac. [Details](mac/README.md#safety-and-privacy)
 - **Tablet:** no root, no unlocked bootloader. [Details](tablet/README.md#how-it-works)
 

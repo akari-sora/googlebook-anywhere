@@ -7,7 +7,7 @@
   "Chrome for Testing 159.0.8154.112, headless, with the graphics chip, unless a run says otherwise",
   "nothing else running",
   "page served from the same computer, so the internet is not in the times, unless a run says otherwise",
-  "a new browser profile for every first start, a new browser for every visit"
+  "a new browser profile for every first start, a new browser for every visit; only the first visit from the public address was a new tab in the browser of its first start"
  ],
  "numbers": [
   {
@@ -26,7 +26,7 @@
    "lowest": 0.263,
    "highest": 0.293,
    "count": 14,
-   "conditions": "A new browser each time; from the opening of the page until the desktop with its taskbar is in the picture. 4 from the second save, 10 from the first; three of all in a window, from the public address"
+   "conditions": "A new browser each time, except one new tab in the browser of the first start (the first of the three from the public address); from the opening of the page until the desktop with its taskbar is in the picture. 4 from the second save, 10 from the first; three of all in a window, from the public address"
   },
   {
    "name": "later_visit_window_settings",
@@ -71,7 +71,7 @@
    "lowest": 13.5,
    "highest": 22.3,
    "count": 9,
-   "conditions": "From the click until the window looks as it does 30 s after the click (within 2 %); Settings (5) or Files (4), the desktop was saved only once so far. One of them in a window, from the public address"
+   "conditions": "From the click until the window looks as it does 30 s after the click (within 2 %); Settings (5) or Files (4), the desktop was saved only once so far. One of them, the slowest, in a window, from the public address, in a new tab"
   },
   {
    "name": "second_save_after_first",

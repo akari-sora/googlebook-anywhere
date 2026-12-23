@@ -6,8 +6,7 @@
 usage: scenes.py return RUN END            a run at full size, in real time, up to END seconds
        scenes.py first RUN READY           a first visit at 10 times the speed, no clock; READY: when the desktop is there (s)
        scenes.py race OURS OTHER           two return visits side by side, in real time
-       scenes.py tablet OFF ON             two screen recordings at 4 times the speed: DIR/f00001.png ..., DIR/pts.txt and
-                                           DIR/clock.txt (start, end of the start mark, page finished; in s)
+       scenes.py tablet OFF ON             two screen recordings of the tablet side by side, in real time; sides.py makes the two folders
 """
 import json, sys
 from pathlib import Path
@@ -29,9 +28,11 @@ elif kind == "race":
                     dict(x=944, y=92, w=round(495 * w / h), h=495, hx=944, hw=312, hy=30, name="wasmdroid", frames=f2, crop=[x, y, w, h], size=d2["size"], stop=d2["first"], radius=6, **{"from": 0})])
 else:
     def pane(run, x, name):
-        r = Path(run).resolve(); zero, end, stop = map(float, (r / "clock.txt").read_text().split())
+        r = Path(run).resolve(); zero, end, final = (r / "clock.txt").read_text().split(); zero, end = float(zero) * 1000, float(end) * 1000
         fr = [[float(v) * 1000, str(r / f"f{i:05d}.png")] for i, v in enumerate((r / "pts.txt").read_text().split(), 1)]
-        return dict(x=x, y=84, w=608, h=380, frames=fr, crop=[0, 0, 640, 400], size=[640, 400], cover=[zero * 1000 - 1, end * 1000], stop=(stop - zero) * 1000, name=name, hy=30, digits=1, radius=8, **{"from": zero * 1000})
-    p = [pane(a[0], 16, "Speed settings off"), pane(a[1], 656, "Speed settings on")]
-    s = dict(w=1280, h=536, fps=15, speed=4, seconds=(max(q["stop"] for q in p) + 1000) / 4000, tail=1.6, text=24, clock=36, badge=dict(x=16, y=484, text="4x speed"), panes=p)
+        return dict(x=x, y=96, w=640, h=400, frames=fr, crop=[0, 0, 640, 400], size=[640, 400], stop=end - zero, final=final, name=name, hy=26, device="slab", **{"from": zero})
+    p = [pane(a[0], 49, "Our speed settings off"), pane(a[1], 751, "Our speed settings on")]
+    s = dict(w=1440, h=608, fps=15, seconds=(max(q["stop"] for q in p) // 200 + 1) / 5, tail=3, text=25, clock=40, panes=p, lines=[
+        dict(x=49, y=525, text="Samsung Galaxy Tab S9. Real recordings, real time: the first start of Chrome after Googlebook OS boots."),
+        dict(x=49, y=558, dim=1, text="The time counts from the launch command, which our test tool marks with a pink picture, to the finished page.")])
 json.dump(s, sys.stdout)

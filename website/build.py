@@ -83,6 +83,22 @@ def size(path):
     return struct.unpack("<HH", data[26:30])[0] & 0x3FFF, struct.unpack("<HH", data[26:30])[1] & 0x3FFF
 
 
+def first_picture(path):
+    """The first picture of a moving WebP as a WebP of its own. A clip's moving picture begins with its result, see showcase/make/clip.sh."""
+    data, at = path.read_bytes(), 12
+    while at < len(data):
+        kind, length = data[at:at + 4], int.from_bytes(data[at + 4:at + 8], "little")
+        if kind == b"ANMF":
+            corner, inside = data[at + 8:at + 14], data[at + 24:at + 8 + length]
+            end = 8 + int.from_bytes(inside[4:8], "little")
+            picture = b"WEBP" + inside[:end + end % 2]
+            if not any(corner) and inside[:4] == b"VP8 " and struct.unpack("<HH", inside[14:18]) == size(path):
+                return b"RIFF" + len(picture).to_bytes(4, "little") + picture
+            break
+        at += 8 + length + length % 2
+    raise Unknown(f"{path.name}: it does not begin with a whole picture, so there is nothing to show until the clip plays")
+
+
 class Site:
     def __init__(self, out, draft):
         self.out, self.draft = out, draft
@@ -143,6 +159,11 @@ class Site:
             raise Unknown(f"{file} and {self.assets[name]} have the same name")
         return f"assets/{quote(name)}"
 
+    def still(self, name):
+        """In place of a moving picture that is taken along: its first picture; the address, seen from the root."""
+        self.assets[f"{name.removesuffix('.webp')}.still.webp"] = self.assets.pop(name)
+        return f"assets/{quote(name.removesuffix('.webp'))}.still.webp"
+
     def find(self, name, wanted_by):
         """Take along what a template or a style sheet calls assets/NAME. NAME.en.webp is NAME.webp in showcase/."""
         for file in (f"{folder}/{name.replace('.en.', '.')}" for folder in ASSETS):
@@ -158,6 +179,9 @@ class Site:
         while waiting:
             name = waiting.pop()
             file = REPO / self.assets[name]
+            if name.endswith(".still.webp"):
+                (self.out / "assets" / name).write_bytes(first_picture(file))
+                continue
             shutil.copyfile(file, self.out / "assets" / name)
             if name.endswith(".css"):
                 more = [n for n in re.findall(r"url\(([\w.-]+)\)", file.read_text(encoding="utf-8")) if n not in self.assets]
@@ -251,8 +275,8 @@ class Page:
         if button:
             return f'<a class="button" href="{address}">{button[1]}</a>'
         if clip and target.endswith(".mp4"):    # a moving picture that opens its video: here it can be the video
-            self.site.assets.pop(Path(unquote(clip[1])).name, None)
-            return f'<video src="{address}" aria-label="{clip[2]}" {clip[3]} controls loop muted playsinline preload="metadata"></video>'
+            still = self.root + self.site.still(Path(unquote(clip[1])).name)
+            return f'<video src="{address}" poster="{still}" aria-label="{clip[2]}" {clip[3]} controls loop muted playsinline preload="metadata"></video>'
         extra = f' title="{html.escape(title, quote=True)}"' if title else ""
         return f'<a href="{address}"{extra}>{inner}</a>'
 
