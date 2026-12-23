@@ -10,7 +10,7 @@
 
 > 這不是 Google 的官方專案。
 >
-> **Google 對映像的條款**。Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
+> **Google 對映像的條款**。Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：復原映像檔（recovery image）僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
 ## 哪些能用，哪些還不能
 
@@ -41,7 +41,7 @@ Googlebook OS 開機後第一次啟動 Chrome，從送出啟動指令到網頁�
 | 12 月 22 日深夜到 23 日 | 37.1 秒 | **8.85 秒**，4.2 倍速 |
 | 12 月 23 日，6 種設定 | 沒有測 | **8.6 到 11.6 秒** |
 
-**最新的設定，12 月 23 日**。開機後第一次啟動 Chrome，從送出啟動指令到 example.com 網頁完整顯示：和我們自己先前的設定相比，中位數 12.4 秒 → 7.0 秒，成對測試 20 次。畫面上出現第一段文字：11.8 秒 → 6.9 秒，20 次裡有 19 次較快。
+**最新的設定，12 月 23 日**。開機後第一次啟動 Chrome，從送出啟動指令到 example.com 網頁完整顯示：和我們自己先前的設定相比，中位數 12.4 秒 → 6.95 秒，成對測試 20 次。畫面上出現第一段文字：11.8 秒 → 6.9 秒，20 次裡有 19 次較快。
 
 那 6 種設定的 72 次啟動裡，有 2 次網頁沒有出現。只適合在同一列裡比較。每一次啟動的時間和所有條件：[docs/BENCHMARKS.zh-TW.md](../docs/BENCHMARKS.zh-TW.md#平板)。
 

@@ -113,7 +113,7 @@ install/install.sh --work ~/gbos-work     # 电脑：构建 U 盘要用的镜像
 <a id="repo-layout"></a>
 ## 参与贡献
 
-最需要的是其他机器的测试反馈。请从[贡献说明（繁体中文）](docs/CONTRIBUTING.md)和里面的[适合入门的工作](docs/CONTRIBUTING.md#適合入門的工作)开始。Issue 和 merge request 请提交到 [GitLab](https://gitlab.com/aa22396584/googlebook-anywhere)；[GitHub](https://github.com/akari-sora/googlebook-anywhere) 是只读镜像。最近改了什么：[CHANGELOG.md](CHANGELOG.md)。
+最需要的是其他机器的测试反馈。请从[参与贡献（繁体中文）](docs/CONTRIBUTING.md)和里面的[适合入门的工作](docs/CONTRIBUTING.md#適合入門的工作)开始。Issue 和 merge request 请提交到 [GitLab](https://gitlab.com/aa22396584/googlebook-anywhere)；[GitHub](https://github.com/akari-sora/googlebook-anywhere) 是只读镜像。最近改了什么：[CHANGELOG.md](CHANGELOG.md)。
 
 ## 许可证与致谢
 

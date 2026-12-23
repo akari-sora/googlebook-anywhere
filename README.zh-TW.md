@@ -113,7 +113,7 @@ install/install.sh --work ~/gbos-work     # 電腦：建置隨身碟要用的映
 <a id="repo-結構"></a>
 ## 參與貢獻
 
-最需要的是其他機器的測試回報。請從[貢獻說明](docs/CONTRIBUTING.md)和裡面的[適合入門的工作](docs/CONTRIBUTING.md#適合入門的工作)開始。Issue 和 merge request 請送到 [GitLab](https://gitlab.com/aa22396584/googlebook-anywhere)；[GitHub](https://github.com/akari-sora/googlebook-anywhere) 是唯讀鏡像。最近改了什麼：[CHANGELOG.md](CHANGELOG.md)。
+最需要的是其他機器的測試回報。請從[參與貢獻](docs/CONTRIBUTING.md)和裡面的[適合入門的工作](docs/CONTRIBUTING.md#適合入門的工作)開始。Issue 和 merge request 請送到 [GitLab](https://gitlab.com/aa22396584/googlebook-anywhere)；[GitHub](https://github.com/akari-sora/googlebook-anywhere) 是唯讀鏡像。最近改了什麼：[CHANGELOG.md](CHANGELOG.md)。
 
 ## 授權與致謝
 

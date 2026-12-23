@@ -13,7 +13,8 @@
 4. Every heading of a Markdown file is on its page, in order, and every code block word for word.
 5. Every time in website/numbers.json stands on the benchmarks page of every language.
 6. The converter gives the HTML written here for small samples, and stops on what it does not know. The build stops on a slot or a word
-   that does not exist, on a dead link, and on a folder that is not empty.
+   that does not exist, on a dead link, and on a folder that is not empty; an empty folder is
+   filled, also through a link.
 7. The build that gets published, without --draft, in a copy of this repository: it works there with and without the film, and stops
    while an address is only a placeholder, on a file that differs from the commit, and on a picture that Git does not know.
 
@@ -323,6 +324,12 @@ def stops(folder):
         full = build.main(["--draft", str(folder)])
     if full != 2:
         problem("website/build.py", "it writes into a folder that is not empty")
+    (folder / "empty").mkdir()
+    (folder / "to-empty").symlink_to("empty")
+    with contextlib.redirect_stdout(io.StringIO()):
+        full = build.main(["--draft", str(folder / "to-empty")])
+    if full or not (folder / "empty/index.html").is_file() or list(folder.glob(".empty*")):
+        problem("website/build.py", "it does not fill an empty folder that a link names")
 
 
 def published(folder):

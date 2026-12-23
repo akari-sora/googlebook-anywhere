@@ -326,12 +326,15 @@ def text_page(site, name, code, file):
 
 def build(out, draft):
     """Write the whole site into OUT, or nothing at all."""
+    out = out.resolve()    # also for "." and for a link to an empty folder
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=f".{out.name}-", dir=out.parent) as folder:
         site = write(Path(folder) / "site", draft)
-        if out.exists():
-            out.rmdir()    # it is empty, main() has looked
-        site.out.rename(out)
+        if out.exists():    # it is empty, main() has looked
+            for file in sorted(site.out.iterdir()):
+                file.rename(out / file.name)
+        else:
+            site.out.rename(out)
         site.out = out
     return site
 

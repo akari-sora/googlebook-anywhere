@@ -14,7 +14,7 @@ How fast the browser, tablet and Mac modules are: every time on the other pages 
 | Browser, first start: from choosing the image file until the desktop is there and saved | **about 75 s** | not compared | 3 |
 | Tablet, first start of Chrome after Googlebook OS boots: from the launch command to the finished page | **8.6 to 9.25 s**, medians of three sessions | 32.0 to 41.5 s, the same builds with our speed settings switched off | 3 each per session |
 | Tablet, the same, 6 settings of 23 December | **8.6 to 11.6 s** | not measured with the speed settings off | 11 or 12 each |
-| Tablet, the same, our newest settings of 23 December | **7.0 s** | 12.4 s, our own earlier settings | 20 pairs |
+| Tablet, the same, our newest settings of 23 December | **6.95 s** | 12.4 s, our own earlier settings | 20 pairs |
 | Mac, cold start of the virtual machine: until the login screen | **2.38 s** | 17.76 s, with our changes switched off | 4 and 5 |
 
 ## Browser
@@ -71,12 +71,14 @@ On 23 December we measured two larger sessions with newer builds: 72 starts in 6
 | B, that day's build | on, Android's default | 11.6 | 13.72, 10.34, 11.20, 12.54, 11.33, 11.15, 13.40, 14.23, 10.22, 11.85, 10.77, 12.28 |
 | B, with a reserve of processes prepared in advance; not adopted, because the login became slower | on | 10.4 | 9.54, 10.60, 8.17, 7.37, 10.49, 10.40, 11.73, 9.59, 10.91, 9.41, 11.24, 11.36 |
 
-Later on 23 December we compared our newest settings with our own earlier ones, taking turns, with Android's limit on background processes on. First Chrome start after boot, from launch command to the finished example.com page: median 12.4 s → 7.0 s against our own earlier settings, 20 pairs of runs. First text on screen: 11.8 s → 6.9 s, faster in 19 of 20.
+Later on 23 December we compared our newest settings with our own earlier ones, taking turns, with Android's limit on background processes on. First Chrome start after boot, from launch command to the finished example.com page: median 12.4 s → 6.95 s against our own earlier settings, 20 pairs of runs. First text on screen: 11.8 s → 6.9 s, faster in 19 of 20.
 
 | Finished page | Median | Every start, in seconds |
 |---|---|---|
 | Our earlier settings | 12.4 | 9.67, 14.08, 12.86, 9.50, 11.59, 12.54, 12.28, 10.68, 12.27, 13.03, 11.43, 11.42, 12.10, 18.25, 13.55, 16.98, 13.30, 18.26, 12.12, 14.70 |
-| Our newest settings | **7.0** | 9.01, 5.96, 6.87, 6.04, 9.17, 6.22, 7.64, 7.45, 6.50, 9.11, 7.27, 6.94, 7.38, 6.96, 6.64, 9.17, 6.26, 6.45, 5.80, 7.22 |
+| Our newest settings | **6.95** | 9.01, 5.96, 6.87, 6.04, 9.17, 6.22, 7.64, 7.45, 6.50, 9.11, 7.27, 6.94, 7.38, 6.96, 6.64, 9.17, 6.26, 6.45, 5.80, 7.22 |
+
+In the start of 7.38 s, too, the recording ended before the whole page could be seen, so it took at least that long. The median stays the same.
 
 - **Compare within one session only.** The builds of 20 December, 22 December and the night after it are three different ones, and those of the later sessions of 23 December are newer again. Within the two larger sessions, compare A with A and B with B.
 - **Android's limit on background processes** was in force in the two settings marked "on" and in the comparison of our newest settings. On 20 December it was not being enforced; on 22 December, in the night after it and in the other settings of 23 December it was switched off. With the limit on, 12 starts were about as fast as without it (medians 11.6 and 11.1 s), and the limit ended none of our processes. In one test with everything open and then 21 minutes in the background, the limit again ended none of them, the desktop was back in 0.7 s, and page, touch, keys and files worked. Android had ended some programs inside for lack of memory, among them the Terminal with its open shell. While the app is in the background, Android pauses it, so programs inside do not keep working there.

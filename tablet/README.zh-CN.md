@@ -10,7 +10,7 @@
 
 > 这不是 Google 的官方项目。
 >
-> **Google 对镜像的条款**。Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
+> **Google 对镜像的条款**。Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：恢复镜像文件（recovery image）仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
 
 ## 哪些可用，哪些还不行
 
@@ -41,7 +41,7 @@ Googlebook OS 开机后第一次启动 Chrome，从发出启动命令到网页�
 | 12 月 22 日深夜到 23 日 | 37.1 秒 | **8.85 秒**，4.2 倍速 |
 | 12 月 23 日，6 种设置 | 没有测 | **8.6 到 11.6 秒** |
 
-**最新的设置，12 月 23 日**。开机后第一次启动 Chrome，从发出启动命令到 example.com 网页完整显示：和我们自己先前的设置相比，中位数 12.4 秒 → 7.0 秒，成对测试 20 次。画面上出现第一段文字：11.8 秒 → 6.9 秒，20 次里有 19 次更快。
+**最新的设置，12 月 23 日**。开机后第一次启动 Chrome，从发出启动命令到 example.com 网页完整显示：和我们自己先前的设置相比，中位数 12.4 秒 → 6.95 秒，成对测试 20 次。画面上出现第一段文字：11.8 秒 → 6.9 秒，20 次里有 19 次更快。
 
 那 6 种设置的 72 次启动里，有 2 次网页没有出现。只适合在同一行里比较。每一次启动的时间和所有条件：[docs/BENCHMARKS.zh-CN.md](../docs/BENCHMARKS.zh-CN.md#平板)。
 
