@@ -46,6 +46,7 @@
 <tr><td>Chrome が表示する 1 行</td><td>"Chrome is loading flags from a command-line file. Stability and security may be affected."（Chrome はコマンドラインファイルからフラグを読み込んでいます。安定性とセキュリティに影響する可能性があります。）このアプリが Chrome の設定を一つ入れているためです（<code>--javaless-renderers=disabled</code>）</td></tr>
 <tr><td>Android のバックグラウンドプロセス数の制限</td><td>有効のままでよい：起動 12 回と、21 分間のバックグラウンド 1 回で確認</td></tr>
 <tr><td>バックグラウンド</td><td>Android がアプリを一時停止し、中のプログラム（開いたままの「ターミナル」など）を終了させることもある</td></tr>
+<tr><td>起動を速くするために無効にしたもの</td><td>Googlebook OS のバックグラウンド用パッケージ 25 個。そのため、次の機能がない：音声認識と読み上げ、アプリが選択を求める証明書（キーチェーン）、ヘルスコネクト、Android Switch、複数デバイス間サービス、AI 壁紙、システムの一部のリストの更新。一つずつは試していない。このページの起動のうち、高速化の設定がオンのものでは印刷も無効だった。最新のビルドでは無効にしないが、印刷はまだ試していない。<a href="benchmarks.html#タブレット">すべての名前</a></td></tr>
 <tr><td>音</td><td>まだ出ない</td></tr>
 <tr><td>Google の録音アプリ「Recorder」</td><td>起動の約 1 秒後に自分で終了する（1 回確認）。実行環境を確かめているためと思われ、そこには手を加えない</td></tr>
 <tr><td>ダウンロード</td><td>まだない</td></tr>
@@ -65,6 +66,8 @@
 <tr><td>12 月 23 日、6 通りの設定</td><td>測っていない</td><td><strong>8.6〜11.6 秒</strong></td></tr>
 </tbody>
 </table></div>
+<p>高速化の設定オフの側では、Googlebook OS を起動するたびに、私たち自身の起動スクリプトが Chrome とほかの六つのアプリをコンパイルし直していました。これは 12 月 10 日に私たちが自分で加えた処理で、高速化の設定の一つがこれを止めます。こちらの側はそのぶん遅くなっていた可能性があります。</p>
+<p>短くなった時間の多くは、動かなくなったプログラムの分です。高速化の設定の一つが、上の表にある 25 個のパッケージを無効にします。12 月 20 日の早い時間に測った組の中央値は、すべてオフで 46.0 秒、この設定だけオンで 24.6 秒、ほかの設定もオンで 9.0 秒でした。この設定がなくても、ほかの設定だけで時間は大きく短くなり、二つの効果は重なります：<a href="benchmarks.html#タブレット">詳しい説明</a>。</p>
 <p><strong>最新の設定、12 月 23 日</strong>。起動後、最初の Chrome の起動。起動コマンドから example.com のページが表示し終わるまでの中央値は、以前の自分たちの設定と比べて 12.4 秒 → 6.95 秒、2 回 1 組の測定を 20 組。最初の文字が画面に出るまでは 11.8 秒 → 6.9 秒で、20 組のうち 19 組で速くなりました。</p>
 <p>6 通りの設定での 72 回の起動のうち、2 回はページが出ませんでした。比べられるのは同じ行の中だけです。すべての起動と条件：<a href="benchmarks.html#タブレット">docs/BENCHMARKS.ja.md</a>。</p>
 <h2 id="仕組み">仕組み</h2>
@@ -73,7 +76,7 @@
 <li>その画面をアプリ自身のウィンドウに表示します。描画には、このタブレットの GPU 用ドライバーである Mesa の Turnip を使います。</li>
 <li>タブレット本来の Android はそのままで、その下で動き続けます。root もブートローダーのロック解除も不要です。</li>
 </ol>
-<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/tablet/README.ja.md">tablet/README.ja.md · 252114b</a></p>
+<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/tablet/README.ja.md">tablet/README.ja.md · 420031d</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

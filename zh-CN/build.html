@@ -70,7 +70,7 @@ web/run.sh --build --download-recovery
 </ul>
 <p>浏览器需要多少空间，写在<a href="browser.html#再次访问">模块页面</a>。其他版本的恢复镜像文件要先整个解开，最多需要 8 GB。</p>
 <h2 id="工作原理">工作原理</h2>
-<p><code>run.sh</code> 下载或构建开源的部分，按 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/inputs.tsv"><code>inputs.tsv</code></a> 逐一校验 SHA-256，再在 127.0.0.1 上提供页面。服务器不响应其他地址。</p>
+<p><code>run.sh</code> 下载或构建开源的部分，按 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/inputs.tsv"><code>inputs.tsv</code></a> 逐一校验 SHA-256，再在 127.0.0.1 上提供页面。服务器不响应其他地址。</p>
 <p>页面接下来做的事：<a href="browser.html#工作原理">工作原理</a>。</p>
 <h2 id="文件与测试">文件与测试</h2>
 <div class="table"><table>
@@ -97,8 +97,8 @@ python3 -I tests/web/mutate.py
 </code></pre></div>
 <h2 id="构建出的文件的源代码">构建出的文件的源代码</h2>
 <p><code>web/build.sh source OUT</code> 会把这些文件的完整源代码打包成一个约 370 MB 的归档文件，放进文件夹 <code>OUT</code>；需要 Docker，以及 <code>web/</code> 里没有未提交更改的 git checkout。</p>
-<p>所有文件的许可证在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/LICENSES.md">LICENSES.md</a>，构建出的文件需要附带的声明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/NOTICES.txt">NOTICES.txt</a>。</p>
-<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/BUILD.zh-CN.md">web/BUILD.zh-CN.md · 252114b</a></p>
+<p>所有文件的许可证在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/LICENSES.md">LICENSES.md</a>，构建出的文件需要附带的声明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/NOTICES.txt">NOTICES.txt</a>。</p>
+<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/BUILD.zh-CN.md">web/BUILD.zh-CN.md · 420031d</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

@@ -70,7 +70,7 @@ web/run.sh --build --download-recovery
 </ul>
 <p>What the browser needs is on the <a href="browser.html#later-visits">page of the module</a>. A recovery file of another build is unpacked whole first, and needs up to 8 GB for that.</p>
 <h2 id="how-it-works">How it works</h2>
-<p><code>run.sh</code> fetches or builds the open parts, checks each one by SHA-256 against <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/inputs.tsv"><code>inputs.tsv</code></a>, and serves the page on 127.0.0.1. The server answers no other address.</p>
+<p><code>run.sh</code> fetches or builds the open parts, checks each one by SHA-256 against <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/inputs.tsv"><code>inputs.tsv</code></a>, and serves the page on 127.0.0.1. The server answers no other address.</p>
 <p>What the page does from there: <a href="browser.html#how-it-works">how it works</a>.</p>
 <h2 id="files-and-tests">Files and tests</h2>
 <div class="table"><table>
@@ -97,8 +97,8 @@ python3 -I tests/web/mutate.py
 </code></pre></div>
 <h2 id="source-code-of-the-built-files">Source code of the built files</h2>
 <p><code>web/build.sh source OUT</code> packs the complete source of the built files into one archive of about 370 MB in the folder <code>OUT</code>; it needs Docker and a git checkout without uncommitted changes in <code>web/</code>.</p>
-<p>The licenses of all files are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/LICENSES.md">LICENSES.md</a>, the notices for the built files in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/NOTICES.txt">NOTICES.txt</a>.</p>
-<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/BUILD.md">web/BUILD.md · 252114b</a></p>
+<p>The licenses of all files are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/LICENSES.md">LICENSES.md</a>, the notices for the built files in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/NOTICES.txt">NOTICES.txt</a>.</p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/BUILD.md">web/BUILD.md · 420031d</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

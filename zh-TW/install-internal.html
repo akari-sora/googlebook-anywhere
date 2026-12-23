@@ -50,7 +50,7 @@
 </ol>
 <p>之後的更新經 <code>tools/harness/kano-nvme-update.sh</code>：推送前與真正推送前各掃一次新映像的 super（同一套檢查，必須印出 <code>vendor clean</code>），是 TEST 就拒絕，不開機、不寫入。實際寫區塊的是 <code>tools/harness/kano-delta-push-nvme.py</code>，只寫 super、vbmeta_a/b 裡有變動的區塊；userdata、GPT 或其他分割有變動就拒絕。直接呼叫這支推送程式不會掃描 vendor。它寫不了 userdata，也就建不出 <code>/data/kano-autooff.nonce</code>。更新不會清 userdata 上已經存在的 nonce。ESP initrd 只換 bootconfig（會先從目標碟讀 boot_a GUID 核對）。</p>
 <p>nonce 只寫到已核對身份的 USB 隨身碟 userdata（<code>install/write-usb.sh</code> 的 <code>/dev/disk/by-id/usb-...</code>），必須是一般檔，用完刪除。不要寫到內建 NVMe 的 <code>/data</code>。<code>install.sh</code>／<code>docker-install.sh</code> 不寫內建碟；它們在建置 USB 映像之前拒絕這個開關。<code>install/update.sh</code> 先呼叫 <code>install.sh</code>；帶 <code>--disk</code> 時接著 <code>exec sudo install/write-usb.sh --keep-data</code>，寫的是 USB 隨身碟，不是內建 NVMe。安裝碟 <code>gbos-install.sh</code> 的全新安裝不複製隨身碟 userdata（新的 <code>/data</code> 開頭 16 MiB 為零）；更新模式呼叫 <code>gbos-update.py apply</code>（<code>guard_ranges</code> 含 userdata，<code>rollback</code> 只改 ESP 選單）。這兩條都不拒絕 TEST vendor，也無法自行武裝斷電。</p>
-<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/docs/INSTALL-INTERNAL.md">docs/INSTALL-INTERNAL.md · 252114b</a></p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/docs/INSTALL-INTERNAL.md">docs/INSTALL-INTERNAL.md · 420031d</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

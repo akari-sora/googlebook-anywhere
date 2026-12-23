@@ -25,7 +25,7 @@ h1{font-size:clamp(36px,4.6vw,66px);line-height:1.08;white-space:pre-line}
 .glass video,.glass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tell{padding:34px 0 0}
 .tell h2{font-size:clamp(24px,2.1vw,31px);line-height:1.25}
-.way:first-of-type .tell h2{font-size:clamp(26px,2.7vw,40px)}
+.way:first-of-type .tell h2{font-size:clamp(26px,2.5vw,34px)}
 .state{margin-top:6px;font-weight:600;line-height:1.5;color:var(--slate)}
 .state.new,.state.out{color:var(--blue)}
 .tell dl{margin-top:16px;display:grid;gap:12px;color:var(--slate);font-size:16px;line-height:1.6}
@@ -70,6 +70,7 @@ section>.in>h2,.words h2,.start h2,.know h2{font-size:clamp(28px,3.1vw,46px);lin
 /* the film */
 .film{background:var(--ink);color:var(--paper)}
 .film .in{padding-block:clamp(64px,10vh,112px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:28px 56px;align-items:center}
+:root:lang(zh) .film h2,:root:lang(ja) .film h2{word-break:keep-all;overflow-wrap:anywhere}
 .film p{margin-top:14px;color:var(--quiet)}
 .film .screen{position:relative}
 .play{position:absolute;inset:0;width:100%;border:0;border-radius:10px;background:none;cursor:pointer}.play:hover{box-shadow:inset 0 0 0 2px var(--mint)}

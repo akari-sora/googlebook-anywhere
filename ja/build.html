@@ -70,7 +70,7 @@ web/run.sh --build --download-recovery
 </ul>
 <p>ブラウザー用に必要な空きは、<a href="browser.html#2-回目以降">モジュールのページ</a>にあります。別のビルドのリカバリーイメージは、先に全体を展開するため、最大 8 GB が必要です。</p>
 <h2 id="仕組み">仕組み</h2>
-<p><code>run.sh</code> がオープンソースの部分をダウンロードまたはビルドし、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/inputs.tsv"><code>inputs.tsv</code></a> の SHA-256 と一つずつ照合してから、127.0.0.1 でページを公開します。サーバーはほかのアドレスには応答しません。</p>
+<p><code>run.sh</code> がオープンソースの部分をダウンロードまたはビルドし、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/inputs.tsv"><code>inputs.tsv</code></a> の SHA-256 と一つずつ照合してから、127.0.0.1 でページを公開します。サーバーはほかのアドレスには応答しません。</p>
 <p>そのあとページがすること：<a href="browser.html#仕組み">仕組み</a>。</p>
 <h2 id="ファイルとテスト">ファイルとテスト</h2>
 <div class="table"><table>
@@ -97,8 +97,8 @@ python3 -I tests/web/mutate.py
 </code></pre></div>
 <h2 id="ビルドしたファイルのソースコード">ビルドしたファイルのソースコード</h2>
 <p><code>web/build.sh source OUT</code> は、これらのファイルの完全なソースコードを約 370 MB の一つのアーカイブにまとめ、フォルダー <code>OUT</code> に置きます。Docker と、<code>web/</code> に未コミットの変更がない git checkout が必要です。</p>
-<p>すべてのファイルのライセンスは <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/LICENSES.md">LICENSES.md</a> に、ビルドしたファイルに添える表示は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/NOTICES.txt">NOTICES.txt</a> にあります。</p>
-<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/BUILD.ja.md">web/BUILD.ja.md · 252114b</a></p>
+<p>すべてのファイルのライセンスは <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/LICENSES.md">LICENSES.md</a> に、ビルドしたファイルに添える表示は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/NOTICES.txt">NOTICES.txt</a> にあります。</p>
+<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/web/BUILD.ja.md">web/BUILD.ja.md · 420031d</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

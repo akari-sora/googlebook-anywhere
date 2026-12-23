@@ -46,6 +46,7 @@
 <tr><td>Chrome 會顯示的一行字</td><td>"Chrome is loading flags from a command-line file. Stability and security may be affected."（Chrome 正從命令列檔案載入旗標，穩定性和安全性可能受影響。）原因是我們的 App 設定了一個 Chrome 選項（<code>--javaless-renderers=disabled</code>）</td></tr>
 <tr><td>Android 的背景行程數量限制</td><td>可以維持開啟：測過啟動 12 次，以及一次在背景放 21 分鐘</td></tr>
 <tr><td>放在背景</td><td>Android 會暫停這個 App，也可能結束裡面的程式，例如開著的「終端機」</td></tr>
+<tr><td>我們為了加快啟動而停用的部分</td><td>Googlebook OS 的 25 個背景套件。所以少了這些功能：語音辨識和朗讀、App 要求選擇的憑證（金鑰鏈）、健康資料同步、Android Switch、跨裝置服務、AI 桌布，以及部分系統清單的更新。我們沒有逐一試過。這裡列出的啟動中，凡是開啟加速設定的，列印也是停用的；最新的版本不再停用列印，但我們還沒有試過列印。<a href="benchmarks.html#平板">完整名單</a></td></tr>
 <tr><td>聲音</td><td>還沒有</td></tr>
 <tr><td>Google 的錄音程式「Recorder」</td><td>啟動大約一秒後就自己關閉（看過一次）。可能是它會檢查執行環境，這部分我們不更動</td></tr>
 <tr><td>下載</td><td>還沒有</td></tr>
@@ -65,6 +66,8 @@
 <tr><td>12 月 23 日，6 種設定</td><td>沒有測</td><td><strong>8.6 到 11.6 秒</strong></td></tr>
 </tbody>
 </table></div>
+<p>關閉加速設定的那一邊，我們自己的啟動腳本在每次開機後，還會把 Chrome 和另外六個 App 重新編譯一遍。這個步驟是我們自己在 12 月 10 日加的，其中一項加速設定會把它關掉。這一邊可能因此比較慢。</p>
+<p>省下的時間，有很大一部分來自不再執行的程式：其中一項加速設定會停用上面列出的 25 個套件。12 月 20 日較早的一組測試，中位數是：全部關閉 46.0 秒，只開啟這一項 24.6 秒，其他設定也開啟 9.0 秒。不靠這一項，其他設定也能省下很多時間，兩者的效果有重疊：<a href="benchmarks.html#平板">詳細說明</a>。</p>
 <p><strong>最新的設定，12 月 23 日</strong>。開機後第一次啟動 Chrome，從送出啟動指令到 example.com 網頁完整顯示：和我們自己先前的設定相比，中位數 12.4 秒 → 6.95 秒，成對測試 20 次。畫面上出現第一段文字：11.8 秒 → 6.9 秒，20 次裡有 19 次較快。</p>
 <p>那 6 種設定的 72 次啟動裡，有 2 次網頁沒有出現。只適合在同一列裡比較。每一次啟動的時間和所有條件：<a href="benchmarks.html#平板">docs/BENCHMARKS.zh-TW.md</a>。</p>
 <h2 id="運作方式">運作方式</h2>
@@ -73,7 +76,7 @@
 <li>它們的畫面顯示在 App 自己的視窗裡，繪圖經由 Mesa 專案的 Turnip，也就是這台平板繪圖晶片的驅動程式。</li>
 <li>平板原本的 Android 維持原樣，一直在底下執行。App 不用 root，也不用解鎖 bootloader。</li>
 </ol>
-<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/tablet/README.zh-TW.md">tablet/README.zh-TW.md · 252114b</a></p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/420031d97fc4a406e58ed35fa09c48cf068e0d84/tablet/README.zh-TW.md">tablet/README.zh-TW.md · 420031d</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
