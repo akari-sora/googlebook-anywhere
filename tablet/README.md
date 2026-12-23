@@ -27,6 +27,7 @@ Cut out of this recording: the login, waiting time, and about 9 seconds in which
 | Sound | Not there yet |
 | Google's Recorder app | Closes itself about a second after its start (seen once). It probably checks its surroundings; we do not change that |
 | Installing and updating apps | Apps installed or updated inside Googlebook OS do not start yet if they were made for Android 14 or newer. This includes updates of its own apps: once Chrome is updated, it no longer opens. The apps in the image as they come are not affected. Seen on an Android emulator, not tried on the tablet; we are working on it |
+| Separation between apps | Missing: an app inside Googlebook OS can read the private files of another one. Do not sign in there with an account that matters to you. Seen on an Android emulator; we are working on it |
 | Download | None yet |
 
 Tested by us on one Galaxy Tab S9. Not tested: any other tablet.
