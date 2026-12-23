@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- SPDX-FileCopyrightText: 2026 ImL1s -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self'; media-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Googlebook Anywhere in the browser</title>
+<meta name="description" content="Google's Googlebook OS inside one Chrome tab, from the recovery file you download from Google. Not an official Google project.">
+<link rel="icon" href="@V@/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="@V@/style.css">
+<script src="@V@/early.js"></script>
+<script type="module" src="@V@/site.js"></script>
+<body>
+<header>
+<a class="name" href="@REPO@">Googlebook Anywhere</a>
+<nav id="langs" aria-label="Language"><button type="button" data-lang="en">English</button><button type="button" data-lang="zh-TW">繁體中文</button><button type="button" data-lang="zh-CN">简体中文</button><button type="button" data-lang="ja">日本語</button></nav>
+</header>
+<main>
+<section id="tell">
+<h1 data-w="title">Googlebook OS, in this tab</h1>
+<p class="lead" data-w="lead">Google's desktop system starts inside Chrome, from the file you download from Google. The file stays on your computer; nothing is uploaded.</p>
+<div id="fit" role="status"></div>
+<ol id="steps">
+<li id="get"><h2 data-w="getTitle">Download the recovery file from Google</h2>
+<p data-w="getText">It is Google's own file, 7.7 GB, and comes straight from Google. This page does not hold a copy.</p>
+<p><a id="google" class="main" href="@RECOVERY@" rel="noopener noreferrer" data-w="getButton">Download from Google (7.7 GB)</a></p>
+<div id="terms"><h3><a href="https://developers.google.com/googlebook" rel="noopener noreferrer" data-w="termsTitle">Google's terms for this file</a></h3><blockquote data-w="termsQuote"></blockquote><p data-w="termsMeaning" hidden></p><p data-w="termsOurs"></p></div></li>
+<li id="choose"><h2 data-w="chooseTitle">Choose the file here</h2>
+<div id="bring" hidden><label for="file">Choose your Googlebook OS recovery file (the .zip you downloaded from Google). It stays in this browser.</label>
+<input id="file" type="file" accept=".zip,.bin,.img"><div id="note" role="status"></div>
+<p id="drop" data-w="drop">You can also drop the file anywhere on this page.</p>
+<div id="keep" hidden><label><input type="checkbox"><span></span></label><p></p></div></div>
+<p id="notyet" data-w="notyet">The file chooser appears here when this browser has passed the check above.</p></li>
+<li id="wait"><h2 data-w="waitTitle">Wait about 75 seconds, once</h2>
+<p data-w="waitText">That is the first start on an Apple M6. Later visits show the desktop in about 0.3 seconds.</p></li>
+</ol>
+<noscript><p>This page needs JavaScript: the computer that Googlebook OS runs on is built inside the browser.</p></noscript>
+</section>
+<section id="screen">
+<video id="film" poster="@POSTER@" muted loop playsinline controls preload="none" data-label="filmLabel"><source src="@FILM@" type="video/mp4"></video>
+<canvas id="s" tabindex="0"></canvas>
+<p id="caption" data-w="caption">A recording of a later visit, in real time. Your own desktop appears in this place.</p>
+<p id="parts" role="status" hidden></p>
+<div id="bar">
+<div id="first" hidden><span role="status"></span> <button type="button" hidden></button> <button type="button" hidden></button> <button type="button" hidden></button></div>
+<button type="button" id="full" data-w="full">Full screen</button>
+</div>
+<details id="more"><summary data-w="details">Technical details</summary><div id="st">loading</div><div id="log"></div></details>
+</section>
+</main>
+<footer>
+<p data-w="notGoogle">This is not an official Google project. This address holds no Google files: Google's system comes only from the file you choose.</p>
+<p><a href="licences.html" data-w="licences">Licences and source code</a> <a href="@REPO@" data-w="project">The project, with the measured numbers</a></p>
+</footer>
+</body>
+</html>
