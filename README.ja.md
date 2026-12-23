@@ -11,6 +11,8 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 2 回目以降の表示（実際の速度）：約 0.3 秒でデスクトップが戻ります。初回の起動は、Google のファイルを選んでから約 75 秒かかります。[動画（1080p）](showcase/browser-return.mp4)
 
 > Google の公式プロジェクトではありません。このリポジトリに Google のファイルは含まれていません。システムは Google のサーバーから直接自分の PC に届きます。
+>
+> **イメージについての Google の規約。** Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）このプロジェクトは Google のファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。
 
 ## 動かす機器を選ぶ
 

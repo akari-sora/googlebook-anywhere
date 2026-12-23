@@ -11,6 +11,8 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 A later visit, in real time: the desktop is back after about 0.3 s. The first start takes about 75 s after you have picked Google's file. [Video, 1080p](showcase/browser-return.mp4)
 
 > This is not an official Google project. The repo contains no Google files: the system goes from Google's server straight to your computer.
+>
+> **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." This project contains no Google file and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.
 
 ## Pick your machine
 

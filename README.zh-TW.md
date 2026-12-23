@@ -11,6 +11,8 @@
 再次造訪，實際速度：大約 0.3 秒，桌面就回到畫面上。第一次啟動時，選好 Google 的檔案後大約要 75 秒。[影片（1080p）](showcase/browser-return.mp4)
 
 > 這不是 Google 的官方專案。repo 裡沒有任何 Google 的檔案：系統從 Google 的伺服器直接下載到你的電腦。
+>
+> **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）本專案不含任何 Google 的檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
 ## 選一種裝置
 
