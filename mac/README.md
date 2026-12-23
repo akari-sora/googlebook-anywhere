@@ -18,7 +18,7 @@ You need:
 
 - A Mac with Apple silicon. We ran it with 24 GB of memory; the virtual machine takes 4 GB by default.
 - macOS 14 or later. **Built for macOS 14 or later, used only on macOS 27.0 (M6)** so far. On an M5 Ultra with macOS 27.2.1 we started it once, to test the network. Everything our programs use asks for macOS 14 at most. UTM.app also holds a library for Windows games (D3DMetal) that asks for 15.4; it was not loaded in the run we checked.
-- Apple's Command Line Tools: `xcode-select --install`. No Homebrew and no administrator password.
+- Apple's Command Line Tools: `xcode-select --install`. No Homebrew and no sudo.
 - About 35 GB of free disk space. The downloads are about 10.4 GB, 7.9 GB of it Google's recovery file.
 - Android tools from Google: `setup.sh` downloads the Android NDK and adb. Read the [Android SDK licence agreement](https://developer.android.com/studio/terms) first; it applies to them.
 
@@ -29,7 +29,7 @@ mac/setup.sh --check
 mac/setup.sh --download-recovery
 ```
 
-The last line builds everything from source and took us 8 to 12 minutes on an M5 Ultra, downloads included; expect more on a smaller Mac and with a slower connection. It ends with the line that opens the app:
+The last line builds the app and its disk on your Mac, from Google's file and open source parts. QEMU and the parts of Cuttlefish come ready-made ([how it works](#how-it-works)). It took us 8 to 12 minutes on an M5 Ultra, downloads included; expect more on a smaller Mac and with a slower connection. It ends with the line that opens the app:
 
 ```sh
 open "$HOME/googlebook-mac/gbos-vm/work/host/Googlebook VM.app"
@@ -89,7 +89,7 @@ Not tested or measured: any Mac other than the M6 with macOS 27.0 (apart from th
 - **Conditions:** 23 December 2026, one Mac mini M6 with 24 GB of memory and macOS 27.0. The app as `setup.sh` builds it, with its own settings: 4 GB, 6 processors, the Mac's resolution (1920x1080). The app was built on an M5 Ultra and copied to the M6; its disk was made on the M6, with the same system files by hash. macOS opened the app, as after a double-click. Medians, with the range in brackets. A cold start is a real one, from off and without a saved state. The disk was set up before (setup done, PIN set), and its files were in the Mac's cache. Both versions took turns: the same app, with and without the five switches below. A run would have been left out if macOS had packed or unpacked more than 100 MiB of memory during it; none was.
 - **After these runs** the app changed once more: keys pressed together with Command, and the sentence in macOS's question about the local network. Measured again: 5.70 s for the first start of the newly copied app, then 2.70 to 2.75 s (n=3); opened again 0.19 to 0.22 s (n=4). One round is left out by the rule above.
 - **An earlier version of the app** gave the last two rows (started by a test tool, with 6 GB and 1280x800), the first start above and the two times in the next two points. Since then we removed a clipboard port, a memory-saving option and a software security chip, and changed the window and the second start after a failure. With that tool and those settings a cold start takes 2.39 s with the present version (2.34 to 2.40 s, n=4, one more left out by the rule above); before it was 2.38 s against 17.76 s (n=4 and 5).
-- **"Login screen"** is the first picture after which the screen stays as it is, from the app's own record of every frame ([`bench/visible.py`](bench/visible.py)). Pictures of the Mac's display showed it within 0.2 s of that.
+- **"Login screen"** is the first picture after which the screen stays as it is, apart from the line with the clock at the top: in three recorded starts, that line was complete 0.3 to 0.4 s later. The time comes from the app's own record of every frame ([`bench/visible.py`](bench/visible.py)). Pictures of the Mac's display showed the login screen within 0.2 s of that.
 - **After opening it again** you first see the lock screen as it was when the window was closed. Android's own next picture, with the current time, came 1.17 s after opening (0.20 to 1.19, n=6).
 - Every run: [with the app's own settings, and each change alone](../showcase/results/2026-12-23-mac-default-settings.json); from the earlier version, [cold starts](../showcase/results/2026-12-23-mac-start.json) and [pauses and checks](../showcase/results/2026-12-23-mac-app.json).
 

@@ -18,7 +18,7 @@
 
 - 一台 Apple 晶片的 Mac。我們用 24 GB 記憶體的機器執行；虛擬機預設占 4 GB。
 - macOS 14 以上。**以 macOS 14 以上為目標建置，但目前只在 macOS 27.0（M6）上使用過。** 在 M5 Ultra（macOS 27.2.1）上只啟動過一次，用來測試網路。 我們的程式用到的元件最高只要求 macOS 14。UTM.app 另外帶有一個給 Windows 遊戲用的程式庫（D3DMetal），要求 15.4；在我們檢查的那次執行中沒有載入它。
-- Apple 的 Command Line Tools：`xcode-select --install`。不需要 Homebrew，也不需要管理者密碼。
+- Apple 的 Command Line Tools：`xcode-select --install`。不需要 Homebrew，也不用 sudo。
 - 約 35 GB 可用磁碟空間。下載量約 10.4 GB，其中 Google 的 recovery 檔案占 7.9 GB。
 - Google 的 Android 工具：`setup.sh` 會下載 Android NDK 和 adb。請先閱讀適用於它們的 [Android SDK 授權協議](https://developer.android.com/studio/terms)。
 
@@ -29,7 +29,7 @@ mac/setup.sh --check
 mac/setup.sh --download-recovery
 ```
 
-最後一行會從原始碼建置所有東西，我們在 M5 Ultra 上花了 8 到 12 分鐘，包含下載；較小的 Mac 或較慢的網路會更久。完成後會印出開啟 App 的指令：
+最後一行會用 Google 的檔案和開放原始碼元件，在你的 Mac 上建置 App 和它的磁碟。其中 QEMU 和 Cuttlefish 的元件是現成的（[運作方式](#運作方式)）。我們在 M5 Ultra 上花了 8 到 12 分鐘，包含下載；較小的 Mac 或較慢的網路會更久。完成後會印出開啟 App 的指令：
 
 ```sh
 open "$HOME/googlebook-mac/gbos-vm/work/host/Googlebook VM.app"
@@ -89,7 +89,7 @@ mac/setup.sh --recovery <recovery.zip>
 - **條件**：2026 年 12 月 23 日，一台 Mac mini M6（24 GB 記憶體、macOS 27.0）。App 就是 `setup.sh` 建出來的那一個，用它自己的預設值：4 GB 記憶體、6 個處理器、Mac 的解析度（1920x1080）。App 在一台 M5 Ultra 上建置，再複製到 M6；它的磁碟是在 M6 上製作的，系統檔案的雜湊值相同。由 macOS 打開 App，和連按兩下相同。數字是中位數，括號裡是範圍。這裡的啟動是真正從關機開始，沒有使用存好的狀態。磁碟事先設定過（跑完設定、設好 PIN），檔案已經在 Mac 的快取裡。兩種版本輪流執行：同一個 App，差別只在下面五個開關。如果某一次執行期間 macOS 壓縮或解壓縮超過 100 MiB 記憶體，那一次就不計入；這次一次都沒有發生。
 - **在這些測量之後**，App 又改了一次：和 Command 一起按的鍵，以及 macOS 區域網路詢問裡的說明文字。再測一次：剛複製過去的 App 第一次啟動 5.70 秒，之後 2.70 到 2.75 秒（n=3）；再次打開 0.19 到 0.22 秒（n=4）。有一輪依照上面的規則不計入。
 - **較早版本的 App** 測得的有：最後兩列（由測試工具啟動，虛擬機有 6 GB 記憶體、1280x800 的螢幕）、上面提到的第一次啟動，以及下面兩點裡的時間。之後我們移除了一個剪貼簿連接埠、一個節省記憶體的選項和軟體安全晶片，也改了視窗，以及失敗後的第二次啟動。用同樣的工具和設定，現在的版本從關機啟動是 2.39 秒（2.34 到 2.40 秒，n=4，另有一次依上面的標準不計入）；當時是 2.38 秒對 17.76 秒（n=4 與 5）。
-- 「**登入畫面**」是指畫面從那一張開始就不再改變，依據是 App 自己對每一張畫面的紀錄（[`bench/visible.py`](bench/visible.py)）。對 Mac 螢幕連續拍照的結果，都在那之後 0.2 秒以內出現。
+- 「**登入畫面**」是指畫面從那一張開始就不再改變，只有最上方顯示時鐘的那一列例外：在三次有錄影的啟動裡，那一列晚了 0.3 到 0.4 秒才完整出現。時間依據的是 App 自己對每一張畫面的紀錄（[`bench/visible.py`](bench/visible.py)）。對 Mac 螢幕連續拍照的結果，都在那之後 0.2 秒以內出現。
 - **再次開啟後**，最先看到的是關閉視窗當時的鎖定畫面。Android 自己畫的下一張（時間已更新）在開啟後 1.17 秒出現（0.20 至 1.19，n=6）。
 - 每一次的結果：[App 的預設值，以及每項修改單獨的影響](../showcase/results/2026-12-23-mac-default-settings.json)；較早版本的[啟動](../showcase/results/2026-12-23-mac-start.json)，以及[暫停和檢查](../showcase/results/2026-12-23-mac-app.json)。
 

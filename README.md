@@ -34,7 +34,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 **You need** a Mac with Apple silicon, macOS 14 or later, about 35 GB of disk space
 
-**On your machine:** one folder, no sudo. Built from source
+**On your machine:** one folder, no sudo. One script builds the app
 
 </td></tr><tr><td>
 

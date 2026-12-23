@@ -9,7 +9,7 @@
 "unofficial":"非公式のプロジェクトです。Google とは関係がなく、Google の許可も得ていません。使う前に <a href=\"#terms\">Google の規約</a>をお読みください。",
 "need":"必要なもの","change":"お使いの機器",
 "web_name":"ブラウザーで","web_state":"新規追加、Apple M6 の Mac で確認","web_need":"パソコンの Chrome と、約 5 GB の空きメモリー。ディスクの空きは、ダウンロード用に 7.7 GB、ブラウザー用に一時的に最大 6 GB、その後は 4.7 GB。","web_change":"ブラウザーの外は何も変わりません。","web_not":"まだ使えないもの","web_not_what":"インターネット、音。マウスとキーボード（US 配列）は使えます。","web_read":"開き方","web_pic":"録画：ブラウザーのタブで動く Googlebook OS が「設定」と「ファイル」を開く",
-"mac_name":"Mac で","mac_state":"新規追加、Mac mini M6（1 台）で確認","mac_need":"Apple シリコンの Mac、macOS 14 以降、約 35 GB の空きディスク。macOS 27.0 で確認。","mac_change":"フォルダーが一つ増えます。sudo は不要です。アプリはソースから作ります。","mac_read":"作り方","mac_pic":"録画：Mac の仮想マシンで動く Googlebook OS。ロック画面のあと、Chrome を開いたデスクトップ",
+"mac_name":"Mac で","mac_state":"新規追加、Mac mini M6（1 台）で確認","mac_need":"Apple シリコンの Mac、macOS 14 以降、約 35 GB の空きディスク。macOS 27.0 で確認。","mac_change":"フォルダーが一つ増えます。sudo は不要です。スクリプト一つでアプリを作ります。","mac_read":"作り方","mac_pic":"録画：Mac の仮想マシンで動く Googlebook OS。ロック画面のあと、Chrome を開いたデスクトップ",
 "pc_name":"PC に入れる","pc_state":"公開済み v0.3.6","pc_need":"x86-64 の PC と USB メモリー。Acer Chromebook Spin 714（試作機 1 台）で確認。","pc_change":"USB メモリーと、インストール先の内蔵ディスクの中身は消えます。Spin 714 はファームウェアの入れ替えも必要です。","pc_read":"入れ方（英語）","pc_pic":"スクリーンショット：PC で初めて起動した Googlebook OS（中国語の画面）",
 "tab_name":"タブレットで","tab_state":"開発中、まだダウンロードできません","tab_need":"Android タブレット。Galaxy Tab S9（1 台）で確認。","tab_change":"アプリが一つ増えます。root は不要です。","tab_read":"現在の状況","tab_pic":"録画：Galaxy Tab S9 の Googlebook OS が Chrome を開き、ウェブページを読み込む",
 "drawn":"機器、ブラウザーのウィンドウ、Mac のデスクトップは絵です。その中の Googlebook OS の画面は本物です。ブラウザー、Mac、タブレットは実際の速さの録画（Mac は PIN の入力を、タブレットは<a href=\"{{to.tablet}}\">途中を 1 か所</a>カット）、PC はスクリーンショットです（画面は中国語）。","still":"映像を止める","moving":"映像を動かす",
