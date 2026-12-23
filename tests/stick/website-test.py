@@ -13,7 +13,8 @@
    of every other one and in sitemap.xml; every file of the site is used somewhere.
 4. Every heading of a Markdown file is on its page, in order, and every code block word for word.
 5. Every time in website/numbers.json stands on the benchmarks page of every language, and no other time is written in the words of the
-   start page.
+   start page. Its comparison boxes have as many bars and notes in every language as in English: a note that is missing is a condition
+   that is missing.
 6. The converter gives the HTML written here for small samples, and stops on what it does not know. The build stops on a slot or a word
    that does not exist, on a dead link, and on a folder that is not empty; an empty folder is
    filled, also through a link.
@@ -248,6 +249,21 @@ def numbers():
     for code in build.LANGUAGES:
         for time in re.findall(r"(?<![\w.])\d[\d.]* ?(?:seconds|s\b|秒)", (build.HERE / f"words.{code}.json").read_text(encoding="utf-8")):
             problem(f"website/words.{code}.json", f"the time “{time}” belongs into numbers.json")
+    words = {code: json.loads((build.HERE / f"words.{code}.json").read_text(encoding="utf-8")) for code in build.LANGUAGES}
+    for code in other_boxes(words):
+        problem(f"website/words.{code}.json", "a comparison box has not as many bars or notes as in English")
+    for what, cut in (("one note", lambda box: box["notes"].pop()), ("all notes", lambda box: box.pop("notes")), ("a bar", lambda box: box["lanes"].pop())):
+        less = json.loads(json.dumps(words))
+        for box in [box for box in less["ja"]["races"] if box.get("notes")][:1]:
+            cut(box)
+            if "ja" not in other_boxes(less):
+                problem("tests/stick/website-test.py", f"does not notice that a language lost {what}")
+
+
+def other_boxes(words):
+    """The languages whose comparison boxes are not built like the English ones."""
+    built = {code: [(len(box["lanes"]), len(box.get("notes", ()))) for box in words[code]["races"]] for code in words}
+    return [code for code in built if built[code] != built["en"]]
 
 
 SAMPLES = (
