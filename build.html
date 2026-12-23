@@ -70,7 +70,7 @@ web/run.sh --build --download-recovery
 </ul>
 <p>What the browser needs is on the <a href="browser.html#later-visits">page of the module</a>. A recovery file of another build is unpacked whole first, and needs up to 8 GB for that.</p>
 <h2 id="how-it-works">How it works</h2>
-<p><code>run.sh</code> fetches or builds the open parts, checks each one by SHA-256 against <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/web/inputs.tsv"><code>inputs.tsv</code></a>, and serves the page on 127.0.0.1. The server answers no other address.</p>
+<p><code>run.sh</code> fetches or builds the open parts, checks each one by SHA-256 against <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/web/inputs.tsv"><code>inputs.tsv</code></a>, and serves the page on 127.0.0.1. The server answers no other address.</p>
 <p>What the page does from there: <a href="browser.html#how-it-works">how it works</a>.</p>
 <h2 id="files-and-tests">Files and tests</h2>
 <div class="table"><table>
@@ -99,8 +99,8 @@ python3 -I tests/web/mutate.py
 <h2 id="source-code-of-the-built-files">Source code of the built files</h2>
 <p><code>web/build.sh source OUT</code> packs the complete source of the built files into one archive of about 370 MB in the folder <code>OUT</code>; it needs Docker and a git checkout without uncommitted changes in <code>web/</code>.</p>
 <p>We tested the archive that belongs to the page published on 23 December 2026 (SHA-256 <code>00b1ef2da6eded820acb5a71261ebbc534e5f8820a03668de38074b0d7bd8564</code>). Built from it alone, without a network connection once the compilers were there, all four files came out byte for byte as published: <code>gbos-boot.erofs</code>, <code>virgl.mjs</code>, <code>virgl.wasm</code> and <code>android.wasm</code>. That was on an arm64 Linux computer, with Debian's compiler packages of 23 December 2026; a later Debian version may give other bytes. We have not tried it on x86-64.</p>
-<p>The licenses of all files are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/web/LICENSES.md">LICENSES.md</a>, the notices for the built files in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/web/NOTICES.txt">NOTICES.txt</a>.</p>
-<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/web/BUILD.md">web/BUILD.md · 87ca3d6</a></p>
+<p>The licenses of all files are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/web/LICENSES.md">LICENSES.md</a>, the notices for the built files in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/web/NOTICES.txt">NOTICES.txt</a>.</p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/web/BUILD.md">web/BUILD.md · e98f8cd</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

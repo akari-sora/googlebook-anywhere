@@ -40,7 +40,7 @@
 <p>它只讀兩份公開的小 JSON，不下載映像、不帶 cookie 或 token，User-Agent 只有 <code>googlebook-anywhere-check-updates</code>，逾時 10 秒：</p>
 <ul>
 <li><strong>Google</strong>：<code>https://dl.google.com/dl/edgedl/device/recovery/production_recovery.json</code>（<code>base/builds/16452207.sh</code> 註明的 recovery 索引），找 <code>target</code> 為 <code>lapis-user</code> 的項目，<code>buildidentifier</code> 開頭的 build 編號比釘選的（<code>GBOS_LAPIS_BUILD</code>，預設 16452207）新時，印出 <code>newer Google build available: &lt;新&gt; (pinned &lt;舊&gt;)</code>。新 build 要等這個專案加上 <code>base/builds/&lt;build&gt;.sh</code> 才能建置（見「支援 Google 的新 build」）。</li>
-<li><strong>這個專案</strong>：GitLab Releases API（<code>https://gitlab.com/api/v4/projects/aa22396584%2Fgooglebook-anywhere/releases</code>，公開、不需 token），取 <code>upcoming_release</code> 不是 true 的最大 <code>vX.Y.Z</code> <code>tag_name</code>，和這份 checkout 的 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/docs/RELEASE-NOTES.md"><code>docs/RELEASE-NOTES.md</code></a> 第 1 行比較。有新版時印出 <code>newer release available: &lt;新&gt; (this checkout &lt;舊&gt;)</code>，先 <code>git pull</code> 再更新。</li>
+<li><strong>這個專案</strong>：GitLab Releases API（<code>https://gitlab.com/api/v4/projects/aa22396584%2Fgooglebook-anywhere/releases</code>，公開、不需 token），取 <code>upcoming_release</code> 不是 true 的最大 <code>vX.Y.Z</code> <code>tag_name</code>，和這份 checkout 的 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/docs/RELEASE-NOTES.md"><code>docs/RELEASE-NOTES.md</code></a> 第 1 行比較。有新版時印出 <code>newer release available: &lt;新&gt; (this checkout &lt;舊&gt;)</code>，先 <code>git pull</code> 再更新。</li>
 </ul>
 <p>兩份格式都在 2026-10-23 對照實際回應確認過。網路不通或格式不對時印出 <code>could not check</code>，結束碼仍是 0。</p>
 <p><code>update.sh</code> 開始建置前、<code>install.sh</code> 的最後摘要都會呼叫 <code>check-updates.py --hint</code>：只在有新版本時印一行 <code>NOTE (...)</code>，其他情況不印，也不會讓安裝或更新失敗。<code>--no-update-check</code> 或 <code>GBOS_NO_UPDATE_CHECK=1</code> 跳過（離線建置；這兩個只對直接執行的 <code>install.sh</code>／<code>update.sh</code> 有效，<code>docker-install.sh</code> 沒有轉發這個選項與環境變數）；設了 <code>CI</code> 時 <code>--hint</code> 不印任何東西。</p>
@@ -125,7 +125,7 @@ install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-&lt;你的隨身
 </ul>
 <p>想退回時，用舊的映像再跑一次 <code>write-usb.sh --keep-data</code>。舊映像在 <code>~/gbos-work/build.prev/</code>。</p>
 <h2 id="內建碟使用者安裝碟">內建碟使用者（安裝碟）</h2>
-<p>內建碟上的 Googlebook 要用安裝碟更新，不是 <code>write-usb.sh --keep-data</code>（那個指令會拒絕多了 XBOOTLDR 與 kano-maint 的碟）。2026-10-29 已在 KANO 由 16452207 slot a keep-data 更新至 16658739 slot b；套件清單、帳號數、設定、鎖定狀態及主要使用者檔名比對相同，個人檔案內容、逐項 App 資料／登入有效性未驗證，見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/docs/VERIFICATION-v0.3.0.md">驗收紀錄</a>；先備份並保留原有 AVB 與 APEX 簽章身分，確認後再執行：</p>
+<p>內建碟上的 Googlebook 要用安裝碟更新，不是 <code>write-usb.sh --keep-data</code>（那個指令會拒絕多了 XBOOTLDR 與 kano-maint 的碟）。2026-10-29 已在 KANO 由 16452207 slot a keep-data 更新至 16658739 slot b；套件清單、帳號數、設定、鎖定狀態及主要使用者檔名比對相同，個人檔案內容、逐項 App 資料／登入有效性未驗證，見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/docs/VERIFICATION-v0.3.0.md">驗收紀錄</a>；先備份並保留原有 AVB 與 APEX 簽章身分，確認後再執行：</p>
 <ol>
 <li>在自己的電腦建出新映像。用<strong>同一個</strong>映像跑 <code>install/stick/make-pristine.py</code>，再跑 <code>install/make-installer-stick.sh</code>（<code>--root</code> 與 <code>--xbootldr</code> 見 <code>install/stick/README.md</code>）。維護系統會寫進新的安裝碟檔，不必在隨身碟上再跑 <code>setup-stick.sh</code>。</li>
 <li><code>sudo install/write-usb.sh &lt;安裝碟檔&gt; /dev/disk/by-id/usb-&lt;你的隨身碟&gt;</code>。不要加 <code>--keep-data</code>。</li>
@@ -183,7 +183,7 @@ install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-&lt;你的隨身
 </code></pre></div>
 <p>AVB 與 APEX 金鑰必須沿用既有安裝的身分。切換 Google build 會使 base 快取失效，即使 base 原始碼沒有改變；<code>--update</code> 會保存上一份 base，再依選定的 pins 重建。16658739 保留相同 kernel／開機參數；AVB rollback index
 從 1339 更新到 stock 的 1369，分割區 UUID、fingerprint、security patch 與 APEX salts 從該 build 的原始映像核對。KANO 的這次 keep-data 更新已有上述有限實機證據；其他機器仍須按上述跨 Google build 的驗證步驟進行，不能以軟體建置或 QEMU 取代。</p>
-<p>實驗性螢幕亮起修正另須明確設定 <code>GBOS_EC=drain</code>；只選 16658739 不會啟用 drain。它不能和其他 EC 功能並用，休眠失敗恢復可能重設 AP 並丟失資料。先決條件見 <a href="safety.html">安全說明</a>，實機結果見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/docs/VERIFICATION-v0.3.0.md">v0.3.0 驗收紀錄</a>。</p>
+<p>實驗性螢幕亮起修正另須明確設定 <code>GBOS_EC=drain</code>；只選 16658739 不會啟用 drain。它不能和其他 EC 功能並用，休眠失敗恢復可能重設 AP 並丟失資料。先決條件見 <a href="safety.html">安全說明</a>，實機結果見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/docs/VERIFICATION-v0.3.0.md">v0.3.0 驗收紀錄</a>。</p>
 <p>新增一個 build 的步驟：</p>
 <ol>
 <li>從 Google 的 recovery 索引（<code>production_recovery.json</code>）取得新 zip 的網址與 SHA-256，複製一份 <code>base/builds/16452207.sh</code> 改名。</li>
@@ -226,7 +226,7 @@ install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-&lt;你的隨身
 <li>在 systemd-boot 選單用按鍵選「(previous version)」。</li>
 </ol></li>
 </ul>
-<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/docs/UPGRADE.md">docs/UPGRADE.md · 87ca3d6</a></p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/docs/UPGRADE.md">docs/UPGRADE.md · e98f8cd</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

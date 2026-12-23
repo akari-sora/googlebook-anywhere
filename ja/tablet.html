@@ -58,7 +58,7 @@
 <h2 id="速さ">速さ</h2>
 <video src="../assets/tablet-chrome.mp4" poster="../assets/tablet-chrome.still.webp" aria-label="タブレットで Googlebook OS の起動後、最初に Chrome を起動する様子。高速化の設定オフとオンを並べて実際の速さで再生。オフ：時計は 42.37 秒で止まる。オン：ページは 8.07 秒で完成し、時計は Chrome のメッセージが消える 11.51 秒で止まる" width="960" height="458" controls loop muted playsinline preload="metadata"></video>
 <p>左は高速化の設定をオフ、右はオンにしたもので、どちらも実際の速さで再生しています（12 月 23 日）。0 秒のときのピンクの画面は、テスト用のツールが起動コマンドを送る目印です。それぞれの側で中央値にいちばん近い回を選び、同じ近さなら早いほうにしました：オフの 4 回目（AA4）、42.37 秒と、オンの 4 回目（AB4）、8.07 秒。画面に出る Chrome のメッセージ「Chrome is loading flags from a command-line file …」は、このアプリが入れるレンダラーの設定によるもので、どちらの側にも出ます。8.07 秒の時点で右側のページは完成していますが、見えている範囲のいちばん下の数行にメッセージがまだ重なっています。時計はメッセージが消えるまで進み、この回は 11.51 秒で止まります。<a href="../assets/tablet-chrome.mp4">動画</a></p>
-<p>Googlebook OS の起動後、最初に Chrome を起動したときの、起動コマンドから example.com のページが表示し終わるまでの時間です。Galaxy Tab S9 1 台で 12 回ずつ測った中央値で、二つの列はアプリの同じテスト用ビルドです。</p>
+<p>Googlebook OS の起動後、最初に Chrome を起動したときの、起動コマンドから example.com のページが表示し終わるまでの時間です。Galaxy Tab S9 1 台で 12 回ずつ（二つ目の表は 20 回ずつ）測った中央値で、二つの列はアプリの同じテスト用ビルドです。</p>
 <div class="table"><table>
 <thead><tr><th scope="col">12 月 23 日</th><th scope="col">高速化の設定オフ</th><th scope="col">高速化の設定オン</th></tr></thead>
 <tbody>
@@ -67,7 +67,15 @@
 </tbody>
 </table></div>
 <p>このメッセージは Chrome が出すもので、このアプリの設定が原因です。設定オンの 12 回すべてで、ページが完成した時点では、見えている範囲のいちばん下の数行にまだ重なっています。倍率はどちらも切り捨てです。12 月 20 日に古いビルドで測ったときは、どの回にもこのメッセージは出ませんでした。設定オフで 41.5 秒、オンで 8.6 秒です。ただし 3 回ずつだけで、録画の方法も違い、私たち自身が加えた処理のために 41.5 秒のほうが長くなっていた可能性があります（<a href="benchmarks.html#タブレット">詳しい説明</a>）。</p>
-<p>設定オンでは、上の表にあるバックグラウンド用パッケージ 24 個が動きません。短くなった時間の多くはその分ですが、この設定がなくても、ほかの設定だけで起動はかなり速くなります。それぞれがどのくらいを占めるかは、この組からは分かりません。以前の測定の結果：<a href="benchmarks.html#タブレット">詳しい説明</a>。</p>
+<p>設定オンでは、上の表にあるバックグラウンド用パッケージ 24 個が動きません。短くなった時間の一部はその分です。以前の測定では、この設定だけで時間がおよそ半分になりました。この設定がなくても、ほかの設定だけで起動はかなり速くなります。次は、同じ測定をこの設定なしで、20 回ずつ行った結果です。</p>
+<div class="table"><table>
+<thead><tr><th scope="col">12 月 23 日の夜から 24 日</th><th scope="col">高速化の設定オフ</th><th scope="col">ほかの高速化の設定オン</th></tr></thead>
+<tbody>
+<tr><td>ページの完成まで</td><td>44.8 秒</td><td><strong>14.5 秒</strong>、3.1 倍の速さ（95% 信頼区間 2.8〜3.3 倍）</td></tr>
+<tr><td>ページが完成し、メッセージも消えるまで</td><td>44.8 秒</td><td><strong>15.1 秒</strong>、2.9 倍の速さ（95% 信頼区間 2.7〜3.1 倍）</td></tr>
+</tbody>
+</table></div>
+<p>この結果は、およそ 3 倍の速さと受け取ってください。ここの倍率も切り捨てです。ほかの設定オンの 20 回のうち 18 回では、ページが完成した時点で、見えている範囲のいちばん下の数行にメッセージがまだ重なっています。完成したページを確認できなかった回：設定オフで 1 回、ほかの設定オンで 0 回。この設定とほかの設定がそれぞれどのくらいを占めるかは、二つの表から計算できません。以前の測定の結果：<a href="benchmarks.html#タブレット">詳しい説明</a>。</p>
 <p>起動コマンドはテスト用のツールが送り、Chrome は以前からコンパイル済みでした。動画は両側それぞれ 1 回の起動で、表の数字は中央値です。すべての起動、条件、以前の測定：<a href="benchmarks.html#タブレット">docs/BENCHMARKS.ja.md</a>。</p>
 <h2 id="仕組み">仕組み</h2>
 <ol>
@@ -75,7 +83,7 @@
 <li>その画面をアプリ自身のウィンドウに表示します。描画には、このタブレットの GPU 用ドライバーである Mesa の Turnip を使います。</li>
 <li>タブレット本来の Android はそのままで、その下で動き続けます。root もブートローダーのロック解除も不要です。</li>
 </ol>
-<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/tablet/README.ja.md">tablet/README.ja.md · 87ca3d6</a></p>
+<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/tablet/README.ja.md">tablet/README.ja.md · e98f8cd</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

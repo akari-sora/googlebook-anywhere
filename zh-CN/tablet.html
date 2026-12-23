@@ -58,7 +58,7 @@
 <h2 id="速度">速度</h2>
 <video src="../assets/tablet-chrome.mp4" poster="../assets/tablet-chrome.still.webp" aria-label="平板上 Googlebook OS 开机后第一次启动 Chrome，关闭和打开我们的加速设置并排，以实际速度播放。关闭时，计时停在 42.37 秒；打开时，网页在 8.07 秒完成，计时到 Chrome 的消息消失才停，是 11.51 秒" width="960" height="458" controls loop muted playsinline preload="metadata"></video>
 <p>左边关闭我们的加速设置，右边打开，两边都以实际速度播放（12 月 23 日）；0 秒时的粉红色画面，是测试工具发出启动命令的记号。视频选的是每一边最接近中位数的那一次，两次同样接近时取较早的：关闭时的第 4 次（AA4），42.37 秒；打开时的第 4 次（AB4），8.07 秒。画面里 Chrome 的消息“Chrome is loading flags from a command-line file …”来自我们 App 的 renderer 设置，两边都有。到 8.07 秒，右边的网页已经完成，但消息还盖住看得到的最后几行；计时继续，到消息消失才停，这一次是 11.51 秒。<a href="../assets/tablet-chrome.mp4">视频</a></p>
-<p>Googlebook OS 开机后第一次启动 Chrome，从发出启动命令到 example.com 网页完整显示：各启动 12 次的中位数，在一台 Galaxy Tab S9 上测得。两列都是我们 App 的同一个测试版本。</p>
+<p>Googlebook OS 开机后第一次启动 Chrome，从发出启动命令到 example.com 网页完整显示：各启动 12 次（第二个表格各 20 次）的中位数，在一台 Galaxy Tab S9 上测得。两列都是我们 App 的同一个测试版本。</p>
 <div class="table"><table>
 <thead><tr><th scope="col">12 月 23 日</th><th scope="col">关闭加速设置</th><th scope="col">打开加速设置</th></tr></thead>
 <tbody>
@@ -67,7 +67,15 @@
 </tbody>
 </table></div>
 <p>这条消息由 Chrome 显示，是我们 App 的设置引起的。打开设置的 12 次启动，网页完成时它都还盖住看得到的最后几行。两个倍数都只舍不入。12 月 20 日用较旧的版本测试时，每一次启动都没有出现这条消息：关闭设置是 41.5 秒，打开设置是 8.6 秒。但两边各只有 3 次，录制方式也不同，而且我们自己加的一个步骤可能让 41.5 秒变长（<a href="benchmarks.html#平板">详细说明</a>）。</p>
-<p>打开设置时，上面列出的 24 个后台软件包不会运行。省下的时间有很大一部分来自这里，但不靠这一项，其他设置也能让启动快很多。这一组测试看不出两者各占多少；先前的测试结果：<a href="benchmarks.html#平板">详细说明</a>。</p>
+<p>打开设置时，上面列出的 24 个后台软件包不会运行。省下的时间有一部分来自这里：在先前的测试里，单独使用这项设置就让时间大约减半。不靠这一项，其他设置也能让启动快很多。以下是同样的测试，但不使用这项设置，两边各启动 20 次：</p>
+<div class="table"><table>
+<thead><tr><th scope="col">12 月 23 日深夜到 24 日</th><th scope="col">关闭加速设置</th><th scope="col">打开其他加速设置</th></tr></thead>
+<tbody>
+<tr><td>网页完成</td><td>44.8 秒</td><td><strong>14.5 秒</strong>，3.1 倍速（95% 置信区间 2.8 到 3.3 倍）</td></tr>
+<tr><td>网页完成，消息也消失</td><td>44.8 秒</td><td><strong>15.1 秒</strong>，2.9 倍速（95% 置信区间 2.7 到 3.1 倍）</td></tr>
+</tbody>
+</table></div>
+<p>这个结果请当作大约三倍速来看；这里的倍数同样只舍不入。打开其他设置的 20 次启动里，有 18 次在网页完成时，消息还盖住看得到的最后几行。没看到完整网页的启动：关闭设置时 1 次，打开其他设置时 0 次。这项设置和其他设置各占多少，不能用这两个表格算出来。先前的测试结果：<a href="benchmarks.html#平板">详细说明</a>。</p>
 <p>启动命令由测试工具发出，Chrome 先前已经编译好。视频里是两边各一次的启动，表格里是中位数。每一次启动的时间、所有条件和先前的测试：<a href="benchmarks.html#平板">docs/BENCHMARKS.zh-CN.md</a>。</p>
 <h2 id="工作原理">工作原理</h2>
 <ol>
@@ -75,7 +83,7 @@
 <li>它们的画面显示在 App 自己的窗口里，绘图经由 Mesa 项目的 Turnip，也就是这台平板图形芯片的驱动程序。</li>
 <li>平板原有的 Android 保持原样，一直在底层运行。App 不需要 root，也不需要解锁 bootloader。</li>
 </ol>
-<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/tablet/README.zh-CN.md">tablet/README.zh-CN.md · 87ca3d6</a></p>
+<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/tablet/README.zh-CN.md">tablet/README.zh-CN.md · e98f8cd</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
