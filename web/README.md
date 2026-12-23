@@ -76,7 +76,7 @@ The cache is `~/.cache/googlebook-web`; `GBOS_WEB_CACHE` moves it.
 |---|---|
 | Desktop, windows, taskbar | Works |
 | Mouse and touch | Mouse tested by us; touch is implemented, not tested |
-| Opening apps | Settings and Files tested by us. After the second save, the complete window is there 4.4 s (Settings) and 3.8 s (Files) after the click; before it, clearly later |
+| Opening apps | Settings and Files tested by us. After the second save, the complete window is there 3.7 s (Settings) and 3.6 s (Files) after the click; before that, it takes 11 to 25 s |
 | Setup wizard | Skipped by the address `run.sh` prints |
 | Internet, sound, keyboard | Not there yet |
 | Files and settings after closing the tab | Not kept: every visit starts from the same desktop |
@@ -97,9 +97,9 @@ Real time, two separate runs on the same computer, for each project the one near
 - **The systems differ.** Ours is the official desktop image at 1920x1080 with 8 virtual processors; [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) runs LineageOS on a phone screen with 4.
 - **The first picture is the whole desktop**, with the taskbar, the icons and the calendar card; only the clock still shows the time when it was saved. It appears 3.4 times as fast as wasmdroid's (medians: 314.5 and 1064.5 ms).
 - **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
-- **Conditions:** medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was the page's own second save, as described above. Version: commit `6de22d8`.
-- **Memory:** at its peak, the whole browser took 4.4 GB with ours and 3.9 GB with wasmdroid (medians).
-- **Opening apps** was counted separately, for the table further up: 5 visits each, one click 1.5 s after the first picture, nothing recorded. The numbers there are medians; the ranges are 4.3 to 4.5 s (Settings) and 3.6 to 4.0 s (Files). The clip at the top is one visit that was recorded, and takes a little longer. [Every run](bench/results/2026-12-23-app-times.json)
+- **Conditions:** medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was the page's own second save, as described above; from the first save, the answer takes about twice as long. Version: commit `6de22d8`.
+- **Memory:** at its peak, the whole browser took 4.4 GB with ours. With wasmdroid it varied between 3.9 and 4.7 GB, in two series of 10 runs on the same day, with the same version and settings; we do not know why.
+- **Opening apps** was counted separately, for the table further up: one click 1.5 s after the first picture, nothing recorded, and the time runs until the last change in the window. The times after the second save are medians of 8 visits each, two from each of four saved desktops; the ranges are 3.5 to 4.6 s (Settings) and 2.7 to 4.7 s (Files). For the time before it there is only the range of all visits, because they differ a lot. The clip at the top is one visit that was recorded, and takes a little longer. [Every run](bench/results/2026-12-23-app-times.json)
 - Every run, the noise check (this project against itself) and the checksums of the files used are in [`bench/results/`](bench/results/2026-12-23-return-visit.json).
 - The rules, written before the counted runs, and the one change made to them later are at the top of [`bench/ab.mjs`](bench/ab.mjs).
 

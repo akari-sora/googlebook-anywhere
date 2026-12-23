@@ -63,9 +63,9 @@ In development, and there is nothing to download yet. An app starts the programs
 
 ![Opening a page in Chrome on the tablet, before and after our changes, side by side at 4 times the speed: 41.5 s and 8.6 s](showcase/tablet-chrome.webp)
 
-The first opening of Chrome after a start became **3.5 to 4.8 times faster**: from 41.5 s to 8.6 s on 20 December 2026, and from 32.0 s to 9.25 s on 22 December with other builds. Medians of 3 runs each, on one Galaxy Tab S9; on 22 December the single runs after our changes took from 5.8 s to 13.5 s. The clip shows 20 December. [Full video](showcase/tablet-chrome.mp4)
+The first opening of Chrome after a start became **3.5 to 4.8 times faster**: from 41.5 s to 8.6 s on 20 December 2026, and from 32.0 s to 9.25 s on 22 December with other builds. Medians of 3 runs each, on one Galaxy Tab S9; on 22 December the single runs after our changes took from 5.8 s to 13.5 s. Two larger sessions on 23 December with newer builds, 72 starts in 6 settings, gave medians from 8.6 to 11.6 s; in 2 starts no page appeared. The version without our changes was not measured again that day, so there is no multiple for them. The clip shows 20 December. [Full video](showcase/tablet-chrome.mp4)
 
-Two conditions belong to these numbers: Android's limit on background processes was not in force, and Chrome was already compiled on that tablet. With the limit on, the app does not run reliably yet. Every run and the known limits: [tablet/README.md](tablet/README.md).
+Two conditions belong to the multiples: Android's limit on background processes was not in force, and Chrome was already compiled on that tablet. With Android's limit on, 12 starts were about as fast as without it (medians 11.6 and 11.1 s), and the limit ended none of our processes. In one test with everything open and then 21 minutes in the background, the limit again ended none of them, the desktop was back in 0.7 s, and page, touch, keys and files worked. Android had ended some programs inside for lack of memory, among them the Terminal with its open shell. While the app is in the background, Android pauses it, so programs inside do not keep working there. Every run and the known limits: [tablet/README.md](tablet/README.md).
 
 ### Mac
 
@@ -77,12 +77,12 @@ In development, and there is nothing to download yet. The official arm64 image r
 |---|---|---|---|
 | Browser, return visit: until the first picture | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 each |
 | Browser, return visit: until the restored system answers a command | **0.54 s** | 1.45 s, wasmdroid | the same 10 |
-| Tablet, first opening of Chrome: until the page is there | **8.6 s** and **9.25 s** | 41.5 s and 32.0 s, before our changes | 3 each, on two days |
+| Tablet, first opening of Chrome: until the page is there | **8.6 to 11.6 s**, medians of four sessions | 32.0 and 41.5 s, before our changes, in the first two | 3 each in the first two, 11 or 12 per setting in the later two |
 | Mac, cold start of the virtual machine: until the login screen | **2.38 s** | 17.76 s, with our changes switched off | 4 and 5 |
 
-Conditions of the browser rows: one Mac with Apple silicon (M6), headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, different systems and screen sizes, the screen sampled every 50 ms. The numbers are medians, measured with commit `6de22d8` of `web/`. [Every run](web/bench/results/2026-12-23-return-visit.json)
+Conditions of the browser rows: one Mac with Apple silicon (M6), headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, different systems and screen sizes, the screen sampled every 50 ms. Our desktop was the page's second save, made after it had been left alone for about two minutes; from the first save, the answer takes about twice as long. The numbers are medians, measured with commit `6de22d8` of `web/`. [Every run](web/bench/results/2026-12-23-return-visit.json)
 
-Conditions of the tablet row: one Galaxy Tab S9, Chrome already compiled on it, Android's limit on background processes not in force. [Every run](tablet/README.md)
+Conditions of the tablet row: one Galaxy Tab S9, Chrome already compiled on it, Android's limit on background processes in force only in two of the six settings of 23 December (medians 11.6 and 10.4 s). [Every run](tablet/README.md)
 
 Conditions of the Mac row: one Mac with an M6 chip, the virtual machine started from off without a saved state, its disk set up before (setup wizard done, PIN set), its files already in the Mac's cache. Both versions took turns, and the numbers are medians. A fifth run of ours is left out because the Mac was short of memory; with it, the median is 2.39 s. The 0.19 s are the median of 5 runs, each after 45 s in memory; a test tool started the app, not a double-click. [Every run](showcase/results/2026-12-23-mac-start.json)
 
