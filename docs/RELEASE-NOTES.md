@@ -14,6 +14,7 @@
 
 **仍有的限制：**
 
+- **更新如果中途停下，先把同一個更新重跑到完成，再安裝別的版本。** 手邊沒有那一版時，用比它新的版本，不要用較舊的。v0.3.6 以前（含）的更新程式，在更新中斷之後不一定會擋下較舊的 Google 組建。新系統可能已經升級過你的資料，換回舊系統後可能無法啟動。
 - 斷電若剛好打斷開機分割區的寫入，它自己的目錄表（FAT）或更新的進度檔（`/gbos/update-state.txt`）可能只寫了一半。這時即使系統還開得起來，再跑一次更新也可能停住不動或被拒絕，例如顯示進度檔「is damaged」。遇到時請保留 `~/gbos-work/keys/`、不要再改動磁碟，並開 issue；另一條路是全新安裝，但會清掉 `/data`。
 - 安裝碟自己的開機分割區沒有同樣的測試。它若損壞，重寫安裝碟即可，內建碟不受影響。
 - 開機分割區只放得下一個版本時，更新中途有一段時間兩個版本都開不起來，這點和以前一樣。被舊版工具中斷過的磁碟，若再次更新時又斷電，也可能如此。兩種情況都再跑一次同一個更新就會寫完，`/data` 不受影響。
@@ -32,6 +33,7 @@ This release repairs building your own image and makes updates that keep your da
 
 **Remaining limits:**
 
+- **If an update stopped partway, run the same update again until it finishes, before you install any other release.** If you no longer have that release, use a newer one, never an older one. Up to v0.3.6 the updater does not always refuse an older Google build after an interrupted update. The newer system may already have upgraded your data, and the older one may then not start with it.
 - A power cut in the middle of a write to the boot partition can leave its own tables (FAT) or the update's progress file (`/gbos/update-state.txt`) half written. Another run of the update may then hang or be refused, for example because the file "is damaged", even when the system still starts. In that case keep `~/gbos-work/keys/`, leave the disk as it is, and open an issue. A fresh installation is the other way out, but it erases `/data`.
 - The installer stick's own boot partition has no such test. If it is damaged, write the stick again; the internal disk is not affected.
 - When the boot partition holds only one version, neither version starts for a while during the update, as before. The same can happen on a disk that an older version left interrupted, if the power goes again during the next update. In both cases, running the same update once more completes it, and `/data` is not affected.

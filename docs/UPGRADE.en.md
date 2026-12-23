@@ -65,7 +65,7 @@ Before it starts writing, it refuses in the following cases, without writing a s
 - the AVB key on the disk differs from the new version's (this would invalidate the KeyMint keys and the screen lock);
 - the model differs;
 - the KeyMint/Gatekeeper choice differs;
-- the Google build is older than the one on the disk;
+- the Google build is older than the one on the disk (not always after an interrupted update, see below);
 - the partition table differs (a fresh installation is needed);
 - the new version has additional dynamic partitions (a fresh installation is needed);
 - it does not fit in super, or it exceeds the group limit of this slot in super;
@@ -78,6 +78,8 @@ When it stops partway (power loss, the cable being pulled, a readback mismatch),
 - the original version is still the default (for the `--without-fallback` exception, see below);
 - running the same update once more writes that slot again from the beginning to completion;
 - `rollback` refuses; the update has to be run to completion first.
+
+**If an update stopped partway, run the same update again until it finishes, before you install any other release.** If you no longer have that release, use a newer one, never an older one. Up to v0.3.6 the updater does not always refuse an older Google build after an interrupted update. The newer system may already have upgraded your data, and the older one may then not start with it.
 
 Since v0.3.6 each step is on the disk before the next one starts, so this also holds for a power cut. Exceptions: a cut in the middle of a write that leaves the tables of the ESP itself (FAT) or `/gbos/update-state.txt` half written is not repaired, and another run may then be refused or hang; and a disk that an older version left interrupted, whose ESP holds only one version, may start neither version if the power goes again. In the second case, running the same update once more completes it.
 
