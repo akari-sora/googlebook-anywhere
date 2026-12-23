@@ -3,6 +3,7 @@
 // page-site.mjs: visits the page that build.sh site makes, as a web host would serve it: from a path, by a server that sends no
 // COOP, COEP or CSP. In headless Chromium with a profile of its own.
 //   node page-site.mjs --chrome BIN --site DIR --out DIR [--file recovery.zip] [--visits N] [--profile DIR] [--size 1440x900] [--lang ja] [--query dev=1] [--rate BYTES_PER_S] [--rest SECONDS] [--gl software]
+//        [--port N] [--base /a/path/] (a saved desktop belongs to its address: with these, another tool can open it later)
 // Without --file: is the page cross-origin isolated, also in a worker, does the content policy hold in both, does anything leave for
 // another address? With it: the import, the first start and N visits after it, each in a new browser. What counts is a desktop that can be
 // used, not a first picture: the taskbar in the picture and in the guest's own list, for the first start and for every visit, its wallpaper, and then an
@@ -12,7 +13,7 @@
 // step; OUT gets pictures of the window and requests.txt, every request that the server and, without --file, the browser saw.
 import { spawn } from "node:child_process"; import { appendFileSync, createReadStream, mkdirSync, statSync, writeFileSync } from "node:fs"; import { createServer } from "node:http"; import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
-const g = (k, d) => A.get(k) ?? d, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), OUT = path.resolve(g("out")), root = path.resolve(g("site")), BASE = "/a/path/", [W, H] = g("size", "1440x900").split("x").map(Number), reqs = path.join(OUT, "requests.txt"), say = (o) => console.log(JSON.stringify(o));
+const g = (k, d) => A.get(k) ?? d, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), OUT = path.resolve(g("out")), root = path.resolve(g("site")), BASE = g("base", "/a/path/"), [W, H] = g("size", "1440x900").split("x").map(Number), reqs = path.join(OUT, "requests.txt"), say = (o) => console.log(JSON.stringify(o));
 mkdirSync(OUT, { recursive: true }); writeFileSync(reqs, ""); let sent = 0, failed = 0, bad = 0; const RATE = +g("rate", 0);
 const TYPE = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".webp": "image/webp", ".mp4": "video/mp4", ".txt": "text/plain" };
 const server = createServer((q, r) => {
@@ -20,10 +21,11 @@ const server = createServer((q, r) => {
 	let st = null; try { if (f.startsWith(root + path.sep)) st = statSync(f); } catch {} if (!st?.isFile()) { failed++; appendFileSync(reqs, `server 404 ${u}\n`); r.writeHead(404); return r.end(); }
 	appendFileSync(reqs, `server 200 ${u} ${st.size}\n`); sent += st.size; r.writeHead(200, { "Content-Type": TYPE[path.extname(f)] ?? "application/octet-stream", "Content-Length": st.size, "Cache-Control": "max-age=600" }); if (q.method === "HEAD") return r.end();
 	const s = createReadStream(f, { highWaterMark: 1 << 16 }); if (RATE) s.on("data", () => { s.pause(); setTimeout(() => s.resume(), (65536 / RATE) * 1000); }); s.pipe(r);
-}); await new Promise((r) => server.listen(0, "127.0.0.1", r)); const origin = `http://127.0.0.1:${server.address().port}`, home = origin + BASE;
+}); await new Promise((r) => server.listen(+g("port", 0), "127.0.0.1", r)); const origin = `http://127.0.0.1:${server.address().port}`, home = origin + BASE;
 
 async function browser() {
 	const port = 21000 + Math.floor(Math.random() * 9000), ch = spawn(g("chrome"), ["--headless=new", ...(g("gl") === "software" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]), "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", `--window-size=${W},${H}`, `--remote-debugging-port=${port}`, `--user-data-dir=${g("profile", path.join(OUT, "profile"))}`, ...(g("lang") ? [`--accept-lang=${g("lang")}`] : []), "about:blank"], { stdio: "ignore" });
+	process.once("exit", () => ch.kill("SIGKILL")); // also when this script itself fails
 	for (const k of ["SIGALRM", "SIGTERM", "SIGINT"]) process.once(k, () => { ch.kill("SIGKILL"); process.exit(1); });
 	let tg; for (let k = 0; k < 200 && !tg; k++) { await sleep(100); try { tg = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch {} }
 	const ws = new WebSocket(tg.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; }); let id = 0, loads = 0; const pend = new Map(), workers = new Map(), away = [], errors = [];
@@ -38,11 +40,11 @@ async function browser() {
 	};
 	const ev = async (e, s) => { const r = (await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true, userGesture: true }, s)).result; return r?.exceptionDetails ? `EXC ${r.exceptionDetails.exception?.description ?? r.exceptionDetails.text}` : r?.result?.value; };
 	await send("Page.enable"); await send("DOM.enable"); if (g("file")) await send("Runtime.enable"); else await watch(); await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: false });
-	/** A click at "x,y" of the machine's screen, 0 to 1. */
-	const click = async (at) => { const [left, top, w, h] = JSON.parse(await ev(`(() => { const r = document.getElementById("s").getBoundingClientRect(); return JSON.stringify([r.left, r.top, r.width, r.height]); })()`)), [x, y] = at.split(",").map(Number), p = { x: left + x * w, y: top + y * h, button: "left", clickCount: 1 }; await send("Input.dispatchMouseEvent", { type: "mousePressed", ...p }); await sleep(60); await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...p }); };
+	/** A click at "x,y" of the machine's screen, 0 to 1. The screen keeps its shape in the canvas, so there can be bars beside it. */
+	const click = async (at) => { const [left, top, w, h] = JSON.parse(await ev(`(() => { const s = document.getElementById("s"), r = s.getBoundingClientRect(), k = Math.min(r.width / s.width, r.height / s.height), w = s.width * k, h = s.height * k; return JSON.stringify([r.left + (r.width - w) / 2, r.top + (r.height - h) / 2, w, h]); })()`)), [x, y] = at.split(",").map(Number), p = { x: left + x * w, y: top + y * h, button: "left", clickCount: 1 }; await send("Input.dispatchMouseEvent", { type: "mousePressed", ...p }); await sleep(60); await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...p }); };
 	const shot = async (name, full = false) => { const r = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: full }); if (r.result) writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(r.result.data, "base64")); };
 	const until = async (e, ms, every = 100) => { for (const t = performance.now(); performance.now() - t < ms; await sleep(every)) { const v = await ev(e); if (v && !String(v).startsWith("EXC")) return v; } return null; };
-	return { send, ev, until, shot, workers, away, errors, get loads() { return loads; }, open: () => send("Page.navigate", { url: home + (g("query") || g("file") ? `?${g("query", "dev=1")}` : "") }), async close() { ws.close(); ch.kill(); await Promise.race([new Promise((r) => ch.once("exit", r)), sleep(6000)]); } };
+	return { send, ev, until, shot, click, workers, away, errors, get loads() { return loads; }, open: () => send("Page.navigate", { url: home + (g("query") || g("file") ? `?${g("query", "dev=1")}` : "") }), async close() { ws.close(); ch.kill(); await Promise.race([new Promise((r) => ch.once("exit", r)), sleep(6000)]); } };
 }
 // In the page: the strip of the screen where the taskbar is, and when it first looked like the strip `ref` (at most 3 % of it differs).
 const STRIP = `(() => { const s = document.getElementById("s"), c = window.stripOf ??= Object.assign(document.createElement("canvas"), { width: 192, height: 12 }), k = c.getContext("2d", { willReadFrequently: true }); k.drawImage(s, 0, s.height * 0.94, s.width, s.height * 0.06, 0, 0, 192, 12); return [...k.getImageData(0, 0, 192, 12).data]; })()`;
