@@ -4,14 +4,14 @@
 //   node page-run.mjs --chrome BIN --url URL --out DIR --secs 60 [--shots 10,20,40] [--exec "guest command"] [--memcap MiB] [--probe "guest command" --probeat 30,60] [--eval "page expression" --after S | --kill 1 (the browser at once after it, SIGKILL)] [--profile DIR]
 //     [--clicks "S:X,Y;MARK:X,Y" (real mouse clicks at a part of the picture, at second S or when the page has MARK; prints how many button events reached the guest's tablet so far)] [--version V (the browser says it is version V)] [--until MARK[,MARK]] [--hide S (for S seconds the page is a hidden tab: no animation frames)] [--room BYTES (the browser has only so much more room than it uses at the start)]
 // Writes OUT/console.log (the guest's console from window.android.lines), OUT/page.log, OUT/shot-N.png (the canvas) and prints marks.
-import { spawn, execFileSync } from "node:child_process";
+import { gl } from "./gl.mjs"; import { spawn, execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
 import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
 const g = (k, d) => A.get(k) ?? d, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), OUT = g("out"), SECS = +g("secs", 60), CAP = +g("memcap", 8192), shots = (g("shots", "") || "").split(",").filter(Boolean).map(Number), probes = g("probe") ? String(g("probeat", "")).split(",").filter(Boolean).map(Number) : [];
 mkdirSync(OUT, { recursive: true }); rmSync(path.join(OUT, "probe.txt"), { force: true });
 const port = 21000 + Math.floor(Math.random() * 9000), keep = g("profile"), prof = keep ?? path.join(OUT, "profile"); // --profile DIR is kept for the next run
-const ch = spawn(g("chrome"), ["--headless=new", "--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--mute-audio", "--window-size=2000,1300", `--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1", `--user-data-dir=${prof}`, "about:blank"], { stdio: ["ignore", "ignore", "ignore"] });
+const ch = spawn(g("chrome"), ["--headless=new", ...gl(g("gl")), "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--mute-audio", "--window-size=2000,1300", `--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1", `--user-data-dir=${prof}`, "about:blank"], { stdio: ["ignore", "ignore", "ignore"] });
 for (const k of ["SIGALRM", "SIGTERM", "SIGINT"]) process.on(k, () => { ch.kill("SIGKILL"); process.exit(1); }); // a browser left behind would hold the profile
 let tg; for (let k = 0; k < 200 && !tg; k++) { await sleep(100); try { tg = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch {} }
 const ws = new WebSocket(tg.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });

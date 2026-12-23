@@ -5,13 +5,13 @@
 //   node page-type.mjs --chrome BIN --profile DIR --url URL --out DIR [--secs 300] [--until MARK]
 // DIR: a browser profile that has the image (page-import.mjs --profile). The page is ready at MARK (first_frame), then it is typed on.
 // Writes OUT/NAME.jpg after each part, OUT/console.log, OUT/result.json; ends with 1 if a text is not what was typed.
-import { spawn } from "node:child_process";
+import { gl } from "./gl.mjs"; import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
 const g = (k, d) => A.get(k) ?? d, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), OUT = g("out"), SECS = +g("secs", 300); mkdirSync(OUT, { recursive: true });
 const port = 21000 + Math.floor(Math.random() * 9000);
-const ch = spawn(g("chrome"), ["--headless=new", "--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--mute-audio", "--window-size=2000,1300", `--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1", `--user-data-dir=${g("profile")}`, "about:blank"], { stdio: "ignore" });
+const ch = spawn(g("chrome"), ["--headless=new", ...gl(g("gl")), "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--mute-audio", "--window-size=2000,1300", `--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1", `--user-data-dir=${g("profile")}`, "about:blank"], { stdio: "ignore" });
 const end = (code) => { ch.kill("SIGKILL"); process.exit(code); }; for (const k of ["SIGALRM", "SIGTERM", "SIGINT"]) process.on(k, () => end(1));
 let tg; for (let k = 0; k < 200 && !tg; k++) { await sleep(100); try { tg = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch {} }
 if (!tg) { console.log("the browser did not start"); end(1); }

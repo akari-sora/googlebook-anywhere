@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ImL1s
 // page-site.mjs: visits the page that build.sh site makes, as a web host would serve it: from a path, by a server that sends no
 // COOP, COEP or CSP. In headless Chromium with a profile of its own.
-//   node page-site.mjs --chrome BIN --site DIR --out DIR [--file recovery.zip] [--visits N] [--profile DIR] [--size 1440x900] [--lang ja] [--query dev=1] [--rate BYTES_PER_S] [--rest SECONDS] [--gl software] [--incognito yes]
+//   node page-site.mjs --chrome BIN --site DIR --out DIR [--file recovery.zip] [--visits N] [--profile DIR] [--size 1440x900] [--lang ja] [--query dev=1] [--rate BYTES_PER_S] [--rest SECONDS] [--gl chip] [--incognito yes]
 //        [--port N] [--base /a/path/] (a saved desktop belongs to its address: with these, another tool can open it later)
 // Without --file: is the page cross-origin isolated, also in a worker, does the content policy hold in both, does anything leave for
 // another address? With --incognito yes: does the page say no in such a window, before the download? With --file: the import, the first start and N visits after it, each in a new browser. What counts is a desktop that can be
@@ -11,7 +11,7 @@
 // --rest: after the first start the page is left alone until it has saved the desktop a second time, at most that long; without it the visits start
 // from the first save. No debugger is attached to the workers then: the machine runs in them. Prints one JSON line for each
 // step; OUT gets pictures of the window and requests.txt, every request that the server and, without --file, the browser saw.
-import { spawn } from "node:child_process"; import { appendFileSync, createReadStream, mkdirSync, statSync, writeFileSync } from "node:fs"; import { createServer } from "node:http"; import path from "node:path";
+import { gl } from "./gl.mjs"; import { spawn } from "node:child_process"; import { appendFileSync, createReadStream, mkdirSync, statSync, writeFileSync } from "node:fs"; import { createServer } from "node:http"; import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
 const g = (k, d) => A.get(k) ?? d, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), OUT = path.resolve(g("out")), root = path.resolve(g("site")), BASE = g("base", "/a/path/"), [W, H] = g("size", "1440x900").split("x").map(Number), reqs = path.join(OUT, "requests.txt"), say = (o) => console.log(JSON.stringify(o));
 mkdirSync(OUT, { recursive: true }); writeFileSync(reqs, ""); let sent = 0, failed = 0, bad = 0; const RATE = +g("rate", 0);
@@ -24,7 +24,7 @@ const server = createServer((q, r) => {
 }); await new Promise((r) => server.listen(+g("port", 0), "127.0.0.1", r)); const origin = `http://127.0.0.1:${server.address().port}`, home = origin + BASE;
 
 async function browser() {
-	const port = 21000 + Math.floor(Math.random() * 9000), ch = spawn(g("chrome"), ["--headless=new", ...(g("incognito") ? ["--incognito"] : []), ...(g("gl") === "software" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]), "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", `--window-size=${W},${H}`, `--remote-debugging-port=${port}`, `--user-data-dir=${g("profile", path.join(OUT, "profile"))}`, ...(g("lang") ? [`--accept-lang=${g("lang")}`] : []), "about:blank"], { stdio: "ignore" });
+	const port = 21000 + Math.floor(Math.random() * 9000), ch = spawn(g("chrome"), ["--headless=new", ...(g("incognito") ? ["--incognito"] : []), ...gl(g("gl")), "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", `--window-size=${W},${H}`, `--remote-debugging-port=${port}`, `--user-data-dir=${g("profile", path.join(OUT, "profile"))}`, ...(g("lang") ? [`--accept-lang=${g("lang")}`] : []), "about:blank"], { stdio: "ignore" });
 	process.once("exit", () => ch.kill("SIGKILL")); // also when this script itself fails
 	for (const k of ["SIGALRM", "SIGTERM", "SIGINT"]) process.once(k, () => { ch.kill("SIGKILL"); process.exit(1); });
 	let tg; for (let k = 0; k < 200 && !tg; k++) { await sleep(100); try { tg = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch {} }

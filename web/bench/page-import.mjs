@@ -3,11 +3,11 @@
 // page-import.mjs: give the page a recovery file as a user would (the file chooser) and time the import.
 //   node page-import.mjs --chrome BIN --url URL (--file recovery.zip | --button 1: the button that gets it from Google) --profile DIR [--until MARK] [--secs 900] [--shots FILE.png] [--room BYTES: from the home screen on, the browser has only so much more room than it uses] [--untick 1: every visit boots]
 // Prints the import's own record (partition sizes, stamps, bytes read, ms) and the page's marks.
-import { spawn, execFileSync } from "node:child_process";
+import { gl } from "./gl.mjs"; import { spawn, execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), port = 21000 + Math.floor(Math.random() * 9000), secs = +(A.get("secs") ?? 900), until = A.get("until") ?? "image_ready";
-const ch = spawn(A.get("chrome"), ["--headless=new", "--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--mute-audio", "--window-size=1920,1200", `--remote-debugging-port=${port}`, `--user-data-dir=${A.get("profile")}`, "about:blank"], { stdio: "ignore" });
+const ch = spawn(A.get("chrome"), ["--headless=new", ...gl(A.get("gl")), "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--mute-audio", "--window-size=1920,1200", `--remote-debugging-port=${port}`, `--user-data-dir=${A.get("profile")}`, "about:blank"], { stdio: "ignore" });
 for (const k of ["SIGALRM", "SIGTERM", "SIGINT"]) process.on(k, () => { ch.kill("SIGKILL"); process.exit(1); }); // a browser left behind would hold the profile
 let code = 1;
 try {

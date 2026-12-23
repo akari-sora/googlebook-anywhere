@@ -15,7 +15,7 @@
 //   home_settled  = first thumbnail from which on every later one (over --linger s, default 20) differs from the last
 //                   one in <= 10 % of the pixels below the top 22 % (status bar and heads-up notices left out)
 // Stops a run when the browser passes --memcap (default 8192) or the host has < 25 % memory free.
-import { spawn, execFileSync } from "node:child_process";
+import { gl } from "./gl.mjs"; import { spawn, execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
 import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
@@ -37,7 +37,7 @@ function mem(root) {
 async function one(i) {
 	const prof = g("keep-profile") ?? path.join(OUT, `profile-${LABEL}-${i}`); if (!g("keep-profile")) rmSync(prof, { recursive: true, force: true });
 	const port = 21000 + Math.floor(Math.random() * 9000);
-	const ch = spawn(CHROME, ["--headless=new", "--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--mute-audio", "--window-size=1500,1250", `--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1", `--user-data-dir=${prof}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+	const ch = spawn(CHROME, ["--headless=new", ...gl(g("gl")), "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--mute-audio", "--window-size=1500,1250", `--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1", `--user-data-dir=${prof}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
 	const errs = []; ch.stderr.on("data", (d) => { if (errs.length < 200) errs.push(String(d)); });
 	let target; for (let k = 0; k < 200 && !target; k++) { await sleep(100); try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch {} }
 	if (!target) { ch.kill(); throw new Error("chrome did not start\n" + errs.join("").slice(-2000)); }

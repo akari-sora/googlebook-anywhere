@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 ImL1s
 # app-times.sh: how long apps take to open on a later visit, from the first save and from the second one, by turns.
-#   CHROME=<browser binary> FIRST=<profile closed right after the first save> SECOND=<profile with the second save> [BASE=http://127.0.0.1:8498] [OUT=run/apps] [APPS="settings files photos"] web/bench/app-times.sh [ROUNDS]
+#   GL=chip CHROME=<browser binary> FIRST=<profile closed right after the first save> SECOND=<profile with the second save> [BASE=http://127.0.0.1:8498] [OUT=run/apps] [APPS="settings files photos"] web/bench/app-times.sh [ROUNDS]
 # One click 1.5 s after the first picture, nothing recorded, every visit a new browser. OUT/results.json has every run, in ms after the click:
 #   open  more than 20 % of the window's area changed (the app's start picture)
 #   done  from then on that area stays within 2 % of what it is 30 s after the click: small text may still be missing

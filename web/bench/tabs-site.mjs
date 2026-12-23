@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ImL1s
 // tabs-site.mjs: what a visitor does with the page that build.sh site makes: reload the start page, and after the first start reload it,
 // open it in a second tab, and have it open while a newer version of the site is put on the server. In headless Chromium with a profile of its own.
-//   node tabs-site.mjs --chrome BIN --site DIR --newer DIR --file recovery.zip --out DIR [--base /gbos-web/] [--gl software]
+//   node tabs-site.mjs --chrome BIN --site DIR --newer DIR --file recovery.zip --out DIR [--base /gbos-web/] [--gl chip]
 //   node tabs-site.mjs --chrome BIN --site DIR --hide file|user_unlocked --away SECONDS [--until later_saved] --file recovery.zip --out DIR [...]
 // --hide: another test: the visitor goes to another tab when the file is chosen, or at that mark of the first start, and comes back after so long, or
 // when the desktop is saved (--until later_saved: for the second time), if that is sooner. The page has to end with a saved desktop, and to say so in its title while nobody looks at it.
@@ -10,7 +10,7 @@
 // --window yes: in a real window on this computer's screen, not headless, to look at with one's own eyes.
 // --newer: another export, with another version of what surrounds the machine: the saved desktop has to outlive it. Each step says what it expects; prints one JSON line for each, and ends with exit code 1
 // when one is not as expected. OUT gets a picture of each.
-import { spawn } from "node:child_process"; import { createReadStream, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs"; import { createServer } from "node:http"; import path from "node:path";
+import { gl } from "./gl.mjs"; import { spawn } from "node:child_process"; import { createReadStream, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs"; import { createServer } from "node:http"; import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
 const need = (k) => A.get(k) ?? (console.error(`tabs-site.mjs: --${k} is missing`), process.exit(2)), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), OUT = path.resolve(need("out")), BASE = A.get("base") ?? "/gbos-web/", OLD = path.resolve(need("site")), HIDE = A.get("hide"), NEW = path.resolve(HIDE ? "." : need("newer"));
 const build = (dir) => readdirSync(path.join(dir, "v"))[0]; if (!HIDE && build(OLD) === build(NEW)) { console.error("tabs-site.mjs: both exports are the same version"); process.exit(2); } mkdirSync(OUT, { recursive: true });
@@ -19,7 +19,7 @@ const server = createServer((q, r) => {
 	const u = decodeURIComponent(new URL(q.url, "http://x").pathname), f = u.startsWith(BASE) ? path.resolve(root, u.slice(BASE.length) || "index.html") : ""; let st = null; try { if (f.startsWith(root + path.sep)) st = statSync(f); } catch {}
 	if (!st?.isFile()) { r.writeHead(404); return r.end(); } sent += st.size; if (f.endsWith("sw.js")) asked++; r.writeHead(200, { "Content-Type": TYPE[path.extname(f)] ?? "application/octet-stream", "Content-Length": st.size, "Cache-Control": "max-age=600" }); if (q.method === "HEAD") return r.end(); createReadStream(f).pipe(r); // ten minutes, like GitHub Pages
 }); await new Promise((r) => server.listen(0, "127.0.0.1", r)); const home = `http://127.0.0.1:${server.address().port}${BASE}`;
-const ch = spawn(need("chrome"), [...(A.get("window") ? [] : ["--headless=new"]), ...(A.get("gl") === "software" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]), "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--window-size=1440,900", "--remote-debugging-port=0", `--user-data-dir=${path.join(OUT, "profile")}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+const ch = spawn(need("chrome"), [...(A.get("window") ? [] : ["--headless=new"]), ...gl(A.get("gl")), "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--window-size=1440,900", "--remote-debugging-port=0", `--user-data-dir=${path.join(OUT, "profile")}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
 for (const k of ["SIGALRM", "SIGTERM", "SIGINT"]) process.once(k, () => { ch.kill("SIGKILL"); process.exit(1); });
 let err = ""; const at = await new Promise((r) => ch.stderr.on("data", (d) => { err += d; const m = /ws:\/\/\S+/.exec(err); if (m) r(m[0]); })), ws = new WebSocket(at); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
 let id = 0; const pend = new Map(), wrong = new Map(); ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { pend.get(d.id)?.(d); pend.delete(d.id); } else if (d.method === "Runtime.exceptionThrown") wrong.get(d.sessionId)?.push(String(d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text).slice(0, 200)); };

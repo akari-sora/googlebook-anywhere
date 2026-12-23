@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 // ab.mjs: the page against wasmdroid, interleaved. The rules below were written before the first counted run.
-//   node ab.mjs run  --plan FILE.json --out DIR --rounds 10     (one page-bench.mjs run per arm and round)
+//   GL=chip node ab.mjs run  --plan FILE.json --out DIR --rounds 10     (one page-bench.mjs run per arm and round; the graphics chip, see gl.mjs)
 //   node ab.mjs stat --out DIR --base ARM --arms ARM,ARM --aa ARM,ARM
 // Rules
 //   Metric 1 (decides): android_first, ms from navigation start to the first Android picture, found by the same sampler

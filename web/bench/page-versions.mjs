@@ -8,7 +8,7 @@
 // --break: the save of step 1 is whole for the page, but the machine in it is dead: `memory`, the kernel's own data is gone; `picture`, what
 // draws the screen is gone. Then step 2 must make a first start by itself, and step 3 must come back from that.
 // Prints a line for each step, writes OUT/ROUND-STEP.jpg and OUT/result.json; ends with 1 if a step went wrong.
-import { spawn, spawnSync } from "node:child_process";
+import { gl } from "./gl.mjs"; import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
@@ -17,7 +17,7 @@ let ch = null; const end = (code) => { ch?.kill("SIGKILL"); process.exit(code); 
 
 /** One visit with the browser `bin`; `f` gets what it can do there. */
 async function visit(bin, profile, more, f) {
-	const port = 21000 + Math.floor(Math.random() * 9000), gone = new Promise((r) => { ch = spawn(bin, ["--headless=new", "--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--mute-audio", "--window-size=2000,1300", `--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" }); ch.once("exit", r); });
+	const port = 21000 + Math.floor(Math.random() * 9000), gone = new Promise((r) => { ch = spawn(bin, ["--headless=new", ...gl(g("gl")), "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--mute-audio", "--window-size=2000,1300", `--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" }); ch.once("exit", r); });
 	let tg; for (let k = 0; k < 200 && !tg; k++) { await sleep(100); try { tg = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch {} } if (!tg) throw new Error("the browser did not start");
 	const ws = new WebSocket(tg.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; }); let id = 0; const pend = new Map(); ws.onmessage = (m) => { const d = JSON.parse(m.data); pend.get(d.id)?.(d); pend.delete(d.id); };
 	const send = (method, params = {}) => new Promise((r) => { pend.set(++id, r); ws.send(JSON.stringify({ id, method, params })); }), ev = async (e) => { const r = (await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true })).result; if (r?.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r?.result?.value; };
