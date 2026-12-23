@@ -182,9 +182,9 @@ class Site:
                 return words[name]
             raise Unknown(f"website/{template}: there is no {{{{{name}}}}}")
         text = (HERE / template).read_text(encoding="utf-8")
-        # <!-- if film --> ... <!-- end -->: this part waits until the film of this language is in showcase/
-        film = f"showcase/film{'' if page.code == 'en' else '.' + page.code}.mp4" in self.tracked
-        text = re.sub(r"<!-- if film -->\n?(.*?)<!-- end -->\n?", lambda m: m[1] if film else "", text, flags=re.S)
+        # <!-- if NAME --> ... <!-- end -->: the film waits until showcase/ has it in this language; a page without headings has no list of them
+        there = {"film": f"showcase/film{'' if page.code == 'en' else '.' + page.code}.mp4" in self.tracked, "headings": bool(have.get("headings"))}
+        text = re.sub(r"<!-- if (\w+) -->\n?(.*?)<!-- end -->\n?", lambda m: m[2] if there[m[1]] else "", text, flags=re.S)
         text = re.sub(r"\{\{([\w-]+)\}\}", slot, self.links(text, page.code, template))
         for name in re.findall(r"assets/([\w.-]+)", text):
             if name not in self.assets:
@@ -316,7 +316,7 @@ def text_page(site, name, code, file):
     source = f'<a href="{SOURCE}/-/blob/{site.commit}/{quote(file)}">{html.escape(where)}</a>'
     site.write(site.address(name, code), site.fill("page.html", page, {
         "title": html.escape(plain(title), quote=True), "description": html.escape(summary(blocks, file), quote=True),
-        "headings": f"<ul>{contents}</ul>", "body": join(blocks), "source": source, "device": home.device(name, page.root)}))
+        "headings": f"<ul>{contents}</ul>" if contents else "", "body": join(blocks), "source": source, "device": home.device(name, page.root)}))
 
 
 def build(out, draft):

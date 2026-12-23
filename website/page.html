@@ -13,12 +13,12 @@
 <link rel="stylesheet" href="{{up}}assets/page.css">
 </head>
 <body data-page="{{page}}">
-<a class="skip" href="#text">{{skip}}</a>
+<a class="skip" href="#text">{{skip_to_text}}</a>
 {{header}}
 <div class="head"><img class="lines" src="{{up}}assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>{{title}}</h1>{{device}}</div></div>
 <div class="sheet in">
 <nav class="pages" aria-label="{{all_pages}}">{{pages}}</nav>
-<details class="headings" open><summary>{{on_this_page}}</summary><nav aria-label="{{on_this_page}}">{{headings}}</nav></details>
+<!-- if headings --><details class="headings" open><summary>{{on_this_page}}</summary><nav aria-label="{{on_this_page}}">{{headings}}</nav></details><!-- end -->
 <main id="text">
 {{body}}
 <p class="source">{{made_from}} {{source}}</p>

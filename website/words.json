@@ -24,10 +24,10 @@
   "ja": "三つの始め方"
  },
  "group_computer": {
-  "en": "On a computer",
-  "zh-TW": "安裝到電腦",
-  "zh-CN": "安装到电脑",
-  "ja": "PC で使う"
+  "en": "More about the PC",
+  "zh-TW": "電腦版說明",
+  "zh-CN": "电脑版说明",
+  "ja": "PC 版の説明"
  },
  "group_project": {
   "en": "The project",
@@ -112,5 +112,11 @@
   "zh-TW": "參與貢獻",
   "zh-CN": "参与贡献",
   "ja": "貢献する"
+ },
+ "skip_to_text": {
+  "en": "Skip to the text",
+  "zh-TW": "跳到內文",
+  "zh-CN": "跳到正文",
+  "ja": "本文へ移動"
  }
 }
