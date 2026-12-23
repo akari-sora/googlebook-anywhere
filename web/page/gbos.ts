@@ -12,7 +12,7 @@ import { atWork, onTime, patience } from "/timers.ts";
 import { policyDisk, policyDue, preparePolicy } from "/prepare.ts";
 import { keyboard } from "/keyboard.ts";
 onTime(new Worker(new URL("/timer-worker.ts", location.href), { type: "module", name: "gbos-timer" }));
-const Q = new URLSearchParams(location.search), num = (k, d) => Number(Q.get(k) ?? d);
+const Q = new URLSearchParams(location.search), num = (k, d) => Number(Q.get(k) ?? d), again = Q.has("why"); // `again`: this page started the machine a moment ago, and that did not work (bootInstead)
 const W = num("w", 1920), H = num("h", 1080), DPI = num("dpi", 160), t = () => performance.now();
 const canvas = document.getElementById("s"), st = document.getElementById("st"), logEl = document.getElementById("log"); canvas.width = W; canvas.height = H;
 const marks = {}, state = {}, facts = {}, lines = [];
@@ -50,7 +50,7 @@ const base = "console=hvc0 rdinit=/init printk.devkmsg=on kwinput.touch=1 kw.uts
 const hadDesktop = async () => { try { await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-snap").then((d) => d.getFileHandle("meta.json")); return true; } catch { return false; } }; // snap.ts keeps it there
 const policyOf = JSON.stringify(await Promise.all(disks.slice(0, 5).map((d) => d.stamp ?? etag(d.url))));
 if (Q.get("prepare") === "1" || (own && (await policyDue(policyOf, own.fresh)))) {
-	state.stage = "preparing your image"; show(); say?.(stop ?? (!own?.fresh && (await hadDesktop()) ? "renewed" : "starting")); // else the page says nothing for about five seconds
+	state.stage = "preparing your image"; show(); say?.(again ? "anew" : stop ?? (!own?.fresh && (await hadDesktop()) ? "renewed" : "starting")); // else the page says nothing for about five seconds
 	await preparePolicy(() => createKernelOn(webPlatform(kernelUrl), { worker: true, cpus: 2, kernel: kernelUrl, memoryMiB: 1024, vsock: true, cmdline: `${base}gbos.prepare=1`, disks, onOutput: (b) => lines.push(...dec.decode(b).split("\n").filter(Boolean).map((l) => `[prepare] ${l.trimEnd()}`)), log: (m) => lines.push(`[prepare sdk] ${m}`) }), policyOf)
 		.then((r) => { facts.prepared = r; }, (e) => { facts.prepared = String(e?.message ?? e); lines.push(`[page] prepare: ${e?.stack ?? e}`); }); mark("prepared");
 }
@@ -61,7 +61,7 @@ const cmdline = base + (Q.get("dev") === "1" ? "gbos.exec=1 " : "") + (policy ? 
 // The machine, as createKernelOn gets it below. What a saved one belongs to is named after this, so whatever is added here counts (machine.ts).
 const machine = { worker: true, cpus: num("cpus", 4), memoryMiB: num("mem", 3072), vsock: true, cmdline, disks, gpu: true, gl: { module: gl, forwarder: false, ...(Q.get("session") === "0" ? {} : { snapshots: true }) }, display: { width: W, height: H, dpi: DPI } };
 // A saved machine starts only on the very files and options it was made with; anything of these unknown: none is saved or used. The key also says which browser made it (machine.ts, fits).
-const again = Q.has("why"), times = num("times", 0), browser = async () => (await navigator.userAgentData?.getHighEntropyValues?.(["fullVersionList"]))?.fullVersionList?.map((b) => `${b.brand} ${b.version}`).sort().join() || navigator.userAgent;
+const times = num("times", 0), browser = async () => (await navigator.userAgentData?.getHighEntropyValues?.(["fullVersionList"]))?.fullVersionList?.map((b) => `${b.brand} ${b.version}`).sort().join() || navigator.userAgent;
 const made = auto ? [cfg.build, await browser(), ...(await Promise.all([kernelUrl.href, gl.href, new URL("/virgl/virgl.wasm", location.href).href].map(etag)))] : [], stamps = auto ? await Promise.all(disks.map((d) => d.stamp ?? etag(d.url))) : [], nameless = [...made, ...stamps].some((s) => !s);
 if (nameless) { facts.nosave = "a file of this machine has no version stamp (ETag), so a saved machine could not be matched to it"; lines.push(`[page] ${facts.nosave}`); }
 const key = auto && !nameless ? JSON.stringify([FORMAT, ...made, named(machine, stamps)]) : null;
@@ -83,7 +83,7 @@ const kernel = early ? compiled() : kernelUrl; if (early) platform.spawnWorker =
 // within 3 s and still shows what was clicked on; else the ring asks for another one, as a click that lands late on something else is worse than none.
 let open = false, touched = false, keeps = !!key && !again, kept: { p: number[]; at: number; seen: Uint8ClampedArray; down: boolean; ring: (again?: boolean) => void } | null = null;
 const still = () => { canvas.style.cursor = ""; const c = kept; kept = null; return c; }, opened = () => {
-	open = true; keeps = false; const c = still(); if (!c) return; if (t() - c.at > 3000 || marks.first_frame === undefined || !alike(c.seen, glance(canvas), c.p)) return c.ring(true);
+	open = !state.ended; keeps = false; const c = still(); if (!c) return; if (t() - c.at > 3000 || marks.first_frame === undefined || !alike(c.seen, glance(canvas), c.p)) return c.ring(true);
 	c.ring(); touched = true; vm.evdev?.moveTo(...c.p); button(true); if (!c.down) button(false);
 };
 const BTN_LEFT = 0x110, pos = (e) => { const r = canvas.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H), w = W * k, h = H * k; return [(e.clientX - r.left - (r.width - w) / 2) / w, (e.clientY - r.top - (r.height - h) / 2) / h].map((v) => Math.min(1, Math.max(0, v))); };
@@ -126,13 +126,13 @@ const up = createKernelOn(platform, {
 // A dead kernel does not say so: it is given as long as the guest behind it below, from the moment its memory is read.
 if (restore) void saved.filled.then(() => answers(() => up, () => false, num("answer", 20000))).then((yes) => { if (!yes) return bootInstead("the saved desktop did not start"); }, () => {});
 const vm = await up;
-void vm.exited.then((r) => { state.ended = JSON.stringify(r); show(); }); const gone = vm.exited.then(() => { throw noStart(); }), living = (p) => Promise.race([p, gone]); gone.catch(() => {});
+void vm.exited.then((r) => { state.ended = JSON.stringify(r); open = false; show(); }); const gone = vm.exited.then(() => { throw noStart(); }), living = (p) => Promise.race([p, gone]); gone.catch(() => {});
 const sh = (c, ms = 60000) => vm.exec("/system/bin/sh", ["-c", c], { timeout: ms, user: "root" }); if (Q.get("dev") === "1") { window.vm = vm; window.android.exec = sh; }
 /** One of the guest's three questions (guest/add/usr/lib/gbos/ask.sh), over the console, also without the root console of ?dev=1. */
 const ask = (word: "desk" | "wake" | "load", ms = 20000) => new Promise<string>((res, rej) => { const answer = word === "desk" ? "ask" : word, end = setTimeout(() => { waiting.delete(answer); rej(new Error(`the guest did not answer "${word}"`)); }, ms); waiting.set(answer, (a) => { clearTimeout(end); waiting.delete(answer); res(a); }); vm.write(`${word}\n`); });
 // Nothing to go on from: this start is the first. Clicks wait until it is saved, so the save holds nothing of the visitor's.
 const NOT_NOW = /not saved approximately|errno 16\b/; // a save that the machine refuses at this moment
-const STUCK = num("stuck", 180000), noStart = () => Object.assign(new Error("Android did not start"), { name: "NoStartError" }); if (!auto && !restore) opened(); if (stop) say(stop); const begun = auto && !restore && !stop ? first() : null;
+const STUCK = num("stuck", 180000), noStart = () => Object.assign(new Error("Android did not start"), { name: "NoStartError" }); if (!auto && !restore) opened(); if (stop) say(again ? "anew" : stop); const begun = auto && !restore && !stop ? first() : null;
 /**
  * Waits until `there` says that the start is through. A start can also stand still for good (seen once in about 50, in the package manager):
  * no new step for `ms` in sight of the visitor, and the page starts it again, once. False: it did not come, and the page starts no other.
@@ -149,13 +149,13 @@ async function comes(there: () => boolean, ms: number) {
 async function through(there: () => boolean, then: string) {
 	if (await comes(there, STUCK)) { plain(); return true; } mark("no_start"); say("dead"); plain(); if (state.ended || !(await comes(there, Infinity))) return false; say(then); return true;
 }
-if (stop) void through(() => marks.home_screen_line !== undefined, stop); // a visit that keeps no desktop, for whatever reason; with ?snap=0 nothing starts again, or a measurement would not see it
+if (stop) void through(() => marks.home_screen_line !== undefined, stop).then((up) => { if (up && again) say(stop); }); // a visit that keeps no desktop, for whatever reason; with ?snap=0 nothing starts again, or a measurement would not see it
 async function first() {
-	say(saved?.old ? "renewed" : "starting"); busy ??= atWork(); setTimeout(idle, 1200000);
+	const now = again ? "anew" : saved?.old ? "renewed" : "starting"; say(now); busy ??= atWork(); setTimeout(idle, 1200000);
 	try {
 		if (!key) throw new Error(facts.nosave);
 		// The unlock comes about 10 s after the home screen; if its lines are lost, the picture alone decides (settled).
-		if (!(await through(() => marks.home_screen_line !== undefined && (marks.user_unlocked !== undefined || t() - marks.home_screen_line >= 45000), "starting"))) throw noStart();
+		if (!(await through(() => marks.home_screen_line !== undefined && (marks.user_unlocked !== undefined || t() - marks.home_screen_line >= 45000), now))) throw noStart();
 		// Asked again right before the save: the launcher may have begun its redraw just then.
 		const whole = async () => complete(windows(await ask("desk").catch(() => ""))), last = patience(num("whole", 300000)), pace = Math.min(6, Math.max(1, ((marks.user_unlocked ?? marks.home_screen_line) - marks.kernel_up) / 40000));
 		do marks.desktop_drawn = await living(settled(canvas, desktop(whole, last), pace)) ?? undefined; while (!(await living(whole()))); // the calendar on it may still be loading: waiting for that took over 45 s more in 2 of 3 starts, and on a later visit it takes 5 to 30 s
@@ -210,5 +210,6 @@ if (Q.get("dev") === "1") window.android.respond = async (x, y, share = 0.2, mos
 	}
 	return out;
 };
-await begun; // the first start takes no input: the line about the keyboard comes after it
+await begun; // the first start takes no input: the line about the keyboard comes after it, and goes when the machine does
 keyboard(canvas, { ready: () => open, key: (c, d) => input(() => vm.evdev?.key(c, d)), move: (x, y) => input(() => vm.evdev?.moveTo(x, y)), press: (d) => input(() => button(d)), at: pos });
+void vm.exited.then(() => { document.getElementById("typing").hidden = true; });
