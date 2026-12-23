@@ -40,8 +40,8 @@
 <li><strong>Try the browser module in Chrome on Linux.</strong> Follow its <a href="browser.html#quick-start">quick start</a>. Report the system, the Chrome version, the graphics card, and whether the desktop appears.</li>
 <li><strong>Build the browser module on macOS or on an x86-64 computer.</strong> <code>web/run.sh --build --check</code> builds and checks everything, without Google's file. Report whether it ends without an error, and how long it took.</li>
 <li><strong>Try touch in the browser module.</strong> It is implemented, and nobody has tested it. You need Chrome on a computer with a touch screen.</li>
-<li><strong>Make the issue templates bilingual.</strong> The two files in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/tree/9369e5097e2e8d3b771b3b5aa6a3000555417598/.gitlab/issue_templates"><code>.gitlab/issue_templates/</code></a> are in Chinese only.</li>
-<li><strong>Translate <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/docs/HOW-IT-WORKS.md">HOW-IT-WORKS.md</a> into English</strong>, as <code>docs/HOW-IT-WORKS.en.md</code>. <code>tests/stick/docs-links-test.py</code> checks that the two match.</li>
+<li><strong>Make the issue templates bilingual.</strong> The two files in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/tree/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/.gitlab/issue_templates"><code>.gitlab/issue_templates/</code></a> are in Chinese only.</li>
+<li><strong>Translate <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/docs/HOW-IT-WORKS.md">HOW-IT-WORKS.md</a> into English</strong>, as <code>docs/HOW-IT-WORKS.en.md</code>. <code>tests/stick/docs-links-test.py</code> checks that the two match.</li>
 </ol>
 <h2 id="where-things-are">Where things are</h2>
 <div class="table"><table>
@@ -108,7 +108,7 @@ python3 -I tests/stick/website-test.py
 <li>Some documents under <code>docs/</code> come as a pair, <code>X.md</code> (Chinese) and <code>X.en.md</code> (English); change both. The Chinese one is the reference. <code>tests/stick/docs-links-test.py</code> checks that the heading levels and code blocks of a pair match, and that every relative link and heading anchor resolves.</li>
 <li>The <a href="https://akari-sora.github.io/googlebook-anywhere/">website</a> is made from these pages: <code>python3 -I website/build.py OUT</code> writes it into the folder <code>OUT</code>, and <code>tests/stick/website-test.py</code> checks the result. Markdown that <code>website/markdown.py</code> does not know stops the build and names the file and the line.</li>
 <li>Some sentences are pinned by tests (<code>tests/stick/docs-story-test.py</code> and others). When a test says a sentence is missing, that sentence usually has to stay; change the test only when the behaviour really changed.</li>
-<li>The notes of the current release are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/docs/RELEASE-NOTES.md"><code>docs/RELEASE-NOTES.md</code></a>, and their format is strict; see <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/docs/MAINTAINING.en.md">the release rules</a>.</li>
+<li>The notes of the current release are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/docs/RELEASE-NOTES.md"><code>docs/RELEASE-NOTES.md</code></a>, and their format is strict; see <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/docs/MAINTAINING.en.md">the release rules</a>.</li>
 </ul>
 <h2 id="what-must-not-go-into-the-repo">What must not go into the repo</h2>
 <ul>
@@ -117,8 +117,8 @@ python3 -I tests/stick/website-test.py
 <li>Binary files, with two exceptions: PNG screenshots under <code>docs/images/</code>, which must pass <code>tools/release/png-ok.py</code> (no text or EXIF chunks), and the pictures and clips of the front pages under <code>showcase/</code>. Those show real runs only, name their conditions in the caption, carry no metadata, and show no account, host name, address or private file.</li>
 </ul>
 <h2 id="license">License</h2>
-<p>This project is licensed under GPL-3.0-or-later; see <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/LICENSE">LICENSE</a>. Notices for third-party components are in <code>builder/noota/THIRD-PARTY-NOTICES.txt</code>, <code>tools/mesa/NOTICES.txt</code> and <code>tools/minigbm/NOTICES.txt</code>. The letters in the pictures under <code>showcase/</code> are drawn from fonts under the SIL Open Font License.</p>
-<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/docs/CONTRIBUTING.en.md">docs/CONTRIBUTING.en.md · 9369e50</a></p>
+<p>This project is licensed under GPL-3.0-or-later; see <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/LICENSE">LICENSE</a>. Notices for third-party components are in <code>builder/noota/THIRD-PARTY-NOTICES.txt</code>, <code>tools/mesa/NOTICES.txt</code> and <code>tools/minigbm/NOTICES.txt</code>. The letters in the pictures under <code>showcase/</code> are drawn from fonts under the SIL Open Font License.</p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/docs/CONTRIBUTING.en.md">docs/CONTRIBUTING.en.md · eebcc9f</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
