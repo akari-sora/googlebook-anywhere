@@ -56,7 +56,7 @@ const one = { version: A1 }; Object.assign(one, await visit("1-first", g("from")
 const image = (k) => Object.entries(k).filter(([d]) => !["gbos-snap", "gbos-parts", "gbos-prep"].includes(d)).map(([d, v]) => `${d}: ${v.names} ${v.bytes}`).join("; "), names = (v) => v.kept?.["gbos-snap"]?.names;
 /**
  * The page that this browser keeps, in the visit in which it fetches the next one. Chrome 159 itself chooses when it looks for that. With a machine running it
- * did so 17 to 61 s after the opening where the kept page was one of the first two public versions, and after 4 and 5 s where it was this one; a call of
+ * did so 12 to 61 s after the opening where the kept page was one of the first two public versions, and after 4 and 5 s where it was this one; a call of
  * update() by the page, or a browser that had been open for a while with another tab, made little or no difference. The files were there 3.6 s after that,
  * at 4 MB/s. `worker` in the output says when each step was; an update that fails says why there.
  */
