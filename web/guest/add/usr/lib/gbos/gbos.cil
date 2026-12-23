@@ -89,14 +89,13 @@
 (allow gbos_console rootfs (file (getattr open read map execute entrypoint)))
 (allow init rootfs (file (getattr open read map execute)))
 
-; The root and system_b's directories are overlays, mounted before there is a policy, so by the domain `kernel`. overlayfs checks
+; The root and the app directories (system_b's code beside the apps) are overlays, mounted before there is a policy, so by the domain `kernel`. overlayfs checks
 ; each access twice: the caller's rights on the file, and the mounter's rights on the file below. These are the mounter's, for
 ; what lies on the system partitions (no type of user data is among these attributes) and for the copies gbos-init makes.
 ; The caller's check stays as it is, and no program runs in the domain `kernel`. To start a program needs `execute` here too, but
 ; not for the seven kinds that Android lets nobody start but the domains it names: gbos-init binds those past the overlay.
-; Opening the vendor's overlay packages is forbidden in the same way, and here the mounter is one more (breaks two: file, directory).
 (typeattribute gbos_lower)
-(typeattributeset gbos_lower (or (or (system_file_type) (exec_type)) (vendor_file vendor_overlay_file)))
+(typeattributeset gbos_lower (or (or (system_file_type) (exec_type)) (vendor_file)))
 (typeattribute gbos_lower_exec)
 (typeattributeset gbos_lower_exec (and (or (system_file_type) (exec_type)) (not (or (vendor_file_type) (su_exec bpfloader_exec bpfloader_platform_exec crosvm_exec incident_exec incident_helper_exec linkerconfig_exec profman_exec)))))
 (allow kernel gbos_lower (file (getattr open read map ioctl lock)))

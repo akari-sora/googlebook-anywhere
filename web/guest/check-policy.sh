@@ -13,8 +13,6 @@ ours|gbos vendor_configs_file (file (getattr open read map mounton relabelto: ve
 ours|gbos vendor_configs_file (file (getattr open read map mounton relabelto: vendor_file_type (file (mounton|the same copy: binding it over the vendor's file
 ours|init cgroup_desc_file (file (relabelto: system_file_type (file (relabelto|gbos-init's copy of cgroups.json is made before there is a policy; init gives it the image's own label before the first service
 ours|init system_file (dir (relabelto: system_file_type (dir (relabelto|the same for the two directories it lies in, which the overlay copied up without theirs
-ours|kernel gbos_lower (dir (getattr open read search ioctl lock: vendor_overlay_file (dir (|the root is an overlay, and overlayfs also asks whether its mounter (the domain kernel, in which no program runs) may read; the caller's own check stays
-ours|kernel gbos_lower (file (getattr open read map ioctl lock: vendor_overlay_file (file (open|the same, for the files in that directory
 ours|kernel gbos_mount_point (dir (getattr: mirror_data_file (dir (|the same, for the label of the empty directory that something is mounted on
 vendor|system_server_202604 self (process (execmem: self (process (execmem|not ours: the virtual vendor's policy lets system_server make memory both writable and executable
 LIST

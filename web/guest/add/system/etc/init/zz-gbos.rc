@@ -61,6 +61,16 @@ on early-init
     setprop pm.dexopt.boot-after-ota skip
     setprop pm.dexopt.boot-after-mainline-update skip
 
+# The vendor names its graphics libraries in "on property:ro.vendor.graphics=mesa" (init.virt.rc, init.virtio.rc). init looks at such
+# triggers only after it has started SurfaceFlinger, which aborts and starts again when it asks for the library first: in about one
+# boot of eleven. The same values, on the same condition, before any graphics service; the vendor's own lines then find them set.
+on post-fs-data && property:ro.vendor.graphics=mesa
+    setprop ro.hardware.egl mesa
+
+on post-fs-data && property:ro.vendor.graphics.gpu=virtio_gpu && property:ro.vendor.graphics=mesa
+    setprop ro.hardware.vulkan virtio
+    setprop ro.opengles.version 196608
+
 on post-fs-data
     # in-memory copies of vendor files this image cannot take as they are, see gbos-postfs.c
     exec_start gbos_postfs

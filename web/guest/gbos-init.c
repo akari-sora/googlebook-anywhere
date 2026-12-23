@@ -11,12 +11,13 @@
  *   gbos.disks=system:wdb,system_ext:wdc,product:wdd,vendor:wde[/vendor],odm:wde/odm,...   (kernel command line)
  *
  * NAME:DEV mounts /dev/DEV's root; NAME:DEV/DIR binds DIR of it (a vendor from another image). The new root is
- *   overlay( kw layer (guest tools) : /gbos/add of our erofs (rc files, scripts) : [other :] system, upper = tmpfs or /data disk )
+ *   overlay( kw layer (guest tools) : /gbos/add of our erofs (rc files, scripts) : system, upper = tmpfs or /data disk )
  * then pivot_root into it, the first-stage mounts, and exec /system/bin/init selinux_setup.
  *
  * NAME "other" is the image's system_b ("system_other"): the apps' own precompiled code (oat/ directories of system,
- * system_ext and product), which a device copies to /data on its first boot. Here its directories are laid over the
- * partitions read-only, so ART finds each file beside its APK, and checks it as always.
+ * system_ext and product), which a device copies to /data on its first boot. Here its app and priv-app directories are laid
+ * over those of the partitions, read-only, so ART finds each file beside its APK, and checks it as always. Only these six:
+ * all else of system_ext and product is the partition itself, without an overlay in between.
  *
  *   gbos.prep=DEV        the SELinux policy compiled beforehand, see prepared_policy(); gbos.prepare=1 makes it, see secilc()
  *   gbos.setup=skip      no setup wizard: its end state is set through Android's services (provision.sh); wizard: by the wizard
@@ -220,6 +221,25 @@ static void optional_cgroups(const char *path)
 	close(fd);
 }
 
+/* The precompiled code in OTHER over the apps of PART, whose files are in FROM (see "other" above). */
+static void code_over(const char *other, const char *from, const char *part)
+{
+	static const char *const apps[] = { "app", "priv-app", NULL };
+	char a[384], b[384], opts[1024];
+	struct stat st;
+	int i;
+
+	for (i = 0; apps[i]; i++) {
+		snprintf(a, sizeof(a), "%s/%s/%s", other, part, apps[i]);
+		snprintf(b, sizeof(b), "%s/%s", from, apps[i]);
+		if (stat(a, &st) || stat(b, &st))
+			continue;
+		snprintf(opts, sizeof(opts), "lowerdir=%s:%s,redirect_dir=off,index=off,xino=off,metacopy=off", a, b);
+		snprintf(b, sizeof(b), ROOT "/%s/%s", part, apps[i]);
+		must_mount("overlay", b, "overlay", MS_RDONLY, opts);
+	}
+}
+
 /*
  * overlayfs opens a file with the rights of the one who mounted it: root, in the SELinux domain `kernel`, to which Android's
  * policy denies ignoring a file's mode. A program that only another owner may read (logd, 0550) would not start: such files of
@@ -396,7 +416,7 @@ int main(int argc, char **argv)
 	}
 	must_mkdir(up, 0755);
 	must_mkdir(wk, 0755);
-	snprintf(opts, sizeof(opts), "lowerdir=" LAYER ":" ADD "%s%s:%s,upperdir=%s,workdir=%s,redirect_dir=off,index=off,xino=off,metacopy=off", other[0] ? ":" : "", other, sys, up, wk);
+	snprintf(opts, sizeof(opts), "lowerdir=" LAYER ":" ADD ":%s,upperdir=%s,workdir=%s,redirect_dir=off,index=off,xino=off,metacopy=off", sys, up, wk);
 	must_mount("overlay", ROOT, "overlay", 0, opts);
 
 	for (i = 0; i < n; i++) {
@@ -407,13 +427,13 @@ int main(int argc, char **argv)
 			fail(b);
 		must_mkdir(b, 0755);
 		snprintf(a, sizeof(a), "%s/%s", disk(parts[i].dev), parts[i].dir);
-		snprintf(opts, sizeof(opts), "%s/%s", other, parts[i].name);
-		if (other[0] && !stat(opts, &st)) {
-			snprintf(opts, sizeof(opts), "lowerdir=%s/%s:%s,redirect_dir=off,index=off,xino=off,metacopy=off", other, parts[i].name, a);
-			must_mount("overlay", b, "overlay", MS_RDONLY, opts);
-		} else {
-			must_mount(a, b, NULL, MS_BIND, NULL);
-		}
+		must_mount(a, b, NULL, MS_BIND, NULL);
+		if (other[0])
+			code_over(other, a, parts[i].name);
+	}
+	if (other[0]) {
+		snprintf(a, sizeof(a), "%s/system", sys);
+		code_over(other, a, "system");
 	}
 	say("root: system on %s, %d partitions, upper %s, precompiled code %s", sys, n, up, other[0] ? other : "of the system partitions only");
 
