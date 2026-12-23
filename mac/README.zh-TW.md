@@ -6,9 +6,9 @@
 
 ![虛擬機裡的 Googlebook OS 桌面，開著「設定」和「檔案」，沒有登入任何帳號](../showcase/module-mac.webp)
 
-> 這不是 Google 的官方專案。系統映像不在這個 repo 裡：你自己向 Google 下載，或由腳本在你的電腦上下載；所有東西都在你這邊建置和保存。
+> 這不是 Google 的官方專案。repo 裡沒有 Google 復原映像裡的任何東西：系統從 Google 的伺服器直接下載到你的電腦。
 >
-> **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）本專案沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
+> **Google 對映像的條款**。Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
 **這個模組建立在 Skylar Taylor-Barrick 的 [gbos-vm](https://github.com/skylartaylor/gbos-vm) 之上**。那是一個獨立的專案，在這個模組出現之前就已經能在 Mac 上執行 Googlebook OS。這裡用了它的映像建置工具、繪圖路徑和 App 的基礎。我們做的是：更快的啟動、關閉視窗後讓虛擬機待命、支援目前的 recovery 版本，以及不需要 Homebrew、每個下載都會核對的建置流程。
 
@@ -49,15 +49,16 @@ mac/setup.sh --recovery <recovery.zip>
 | `GBOS_MAC_ROOT=DIR` | 改用 `~/googlebook-mac` 以外的資料夾：必須是新的或空的，路徑最長 43 個位元組。所有東西都在裡面建置和保存。 |
 | `GBOS_JOBS=N` | 同時編譯的工作數，預設 8。 |
 
-中斷之後再執行一次，就會從停下的地方繼續。你自己的虛擬磁碟只會建立一次，不會被換掉。要全部移除時，先把虛擬機關機，再刪除資料夾。App 的設定由 macOS 保存，用 `defaults delete local.googlebook.viewer` 移除。
+中斷之後再執行一次，就會從停下的地方繼續。`git pull` 之後也請再執行一次 `mac/setup.sh`：它會重建有變動的部分，以及用到這些部分的東西。你自己的虛擬磁碟只會建立一次，不會被換掉，所以裡面的 Android 會維持原來的版本；如果新建的比較新，`setup.sh` 會告訴你。要全部移除時，先把虛擬機關機，再刪除資料夾。App 的設定由 macOS 保存，用 `defaults delete local.googlebook.viewer` 移除。
 
 ## 日常使用
 
 - **關閉視窗**時，如果 Android 有 PIN 或密碼就會先鎖定，然後暫停虛擬機。再開啟 App，約 0.2 秒就回來。虛擬機會保留 30 分鐘，或到 macOS 記憶體不足為止；之後 Android 會正常關機。在那之前它會一直占用記憶體。設定裡可以關掉這個功能。
 - App 選單的 **Shut Down and Quit** 會立刻將 Android 關機。
 - **滑鼠**：點一下就會鎖進視窗，按 Control-Option 放開。Mac 和 Android 不共用剪貼簿。
+- **按鍵**：Command 在 Android 裡是它自己的功能鍵，Command-C 會打開日曆。在 Android 裡複製和貼上，請用 Control-C 和 Control-V。
 - **視窗**：形狀和虛擬機的螢幕相同。Settings > Resolution 從下一次啟動開始生效。
-- **區域網路**：Android 進行設定時，macOS 會詢問是否允許「Googlebook VM」尋找區域網路上的裝置。在你回答之前，Android 連不到區域網路上的任何裝置（6 次嘗試成功 0 次；在 macOS 不需要詢問的情況下，6 次全部成功）。**如果你的 DNS 伺服器就是路由器（多數家庭是這樣），請按「允許」**，否則 Android 很可能打不開任何網站：區域網路上的 DNS 伺服器完全沒有回應（3 次成功 0 次），網際網路上的兩台則每次都有回應。我們的 M6 用的是網際網路上的 DNS 伺服器，不回答也一切正常。使用路由器當 DNS 的 Mac，以及按「不允許」之後的情況，我們都沒有測試。之後可以在「系統設定 > 隱私權與安全性 > 區域網路」更改。
+- **區域網路**：Android 進行設定時，macOS 會詢問是否允許「Googlebook VM」尋找區域網路上的裝置。在你回答之前，Android 連不到區域網路上的任何裝置（6 次嘗試成功 0 次）。**如果你的 DNS 伺服器就是路由器（多數家庭是這樣），你很可能需要按「允許」**，否則 Android 打不開任何網站：DNS 伺服器在區域網路上時，Android 收不到任何回應（3 次成功 0 次）；網際網路上的兩台則每次都有回應。我們的 M6 用的是網際網路上的 DNS 伺服器，不回答也一切正常。**沒有測試：**按下「允許」或「不允許」之後的情況，以及使用路由器當 DNS 的 Mac。由測試工具啟動虛擬機時，macOS 沒有詢問，Android 也都連得到（6 次全部成功）。「允許」有代價：Android 的 App 之後也連得到你家裡網路上的裝置。之後可以在「系統設定 > 隱私權與安全性 > 區域網路」更改。
 - **啟動失敗時**：如果核心模組沒有載入，App 會說明，並改用 Android 原本較慢的方式再啟動一次。如果又提早結束，就不會再試。畫面會出現「Googlebook VM couldn't start」訊息，寫出原因和紀錄檔的路徑，按 OK 後 App 就結束。第二次啟動如果卡住，4 分鐘後也會這樣結束。紀錄檔是 `~/googlebook-mac/gbos-vm/work/logs/` 底下最新資料夾裡的 `serial.log`。那是 Android 自己的啟動紀錄，轉給別人之前請先看過。
 
 ## 哪些能用，哪些還不能
@@ -119,7 +120,7 @@ mac/setup.sh --recovery <recovery.zip>
 - **虛擬磁碟是一般的檔案。** Android 會加密自己的資料，但保管金鑰的是同一台虛擬機裡的程式，不是晶片。拿到這個檔案的人有可能猜出短的 PIN。請開啟 FileVault：Mac 遺失時，真正保護虛擬機的是它。
 - **暫停中的虛擬機會保留它的記憶體**，包括儲存空間的金鑰，即使畫面已經鎖定。macOS 會加密換出到磁碟的內容。
 - 每次安裝都會產生自己的偵錯金鑰（adb），並把公開的那一半放進自己的映像。沒有任何連接埠通往虛擬機裡面，除非你用 `--adb-port` 啟動 `gbos-run`，而那也只在 127.0.0.1 上接聽。
-- **往外的路是開著的。** 能上網的 Android App 都可以透過位址 10.0.2.2，連到在你的 Mac 自己的 127.0.0.1 上接聽的程式；macOS 不會為此詢問。家裡的網路則要等你允許之後才連得到（見上面的「區域網路」）。
+- **往外的路是開著的。** 能上網的 Android App 都可以透過位址 10.0.2.2，連到在你的 Mac 自己的 127.0.0.1 上接聽的程式；macOS 不會為此詢問。家裡的網路則取決於區域網路的那個詢問（見上文）：如果按「允許」，請當作每個 Android App 都連得到它。
 - 如果裝了 Android 模擬器，虛擬藍牙只會在 Mac 自己的本機位址（loopback）上接聽（用它的 1.0.29 版看到的），沒有密碼；Mac 上的其他程式，或 Android 裡的 App，都有可能加入。不想要的話，請在 App 的設定裡關掉藍牙。
 - 重新建置的分割區沒有 Google 的簽章，所以虛擬機啟動時沒有 Android 的開機驗證（verified boot）。
 - Google 的檔案、由它做出的映像和 App 都留在你的 Mac 上。請不要轉給別人。

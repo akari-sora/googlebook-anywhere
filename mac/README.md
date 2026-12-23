@@ -6,9 +6,9 @@ Runs Google's official Googlebook OS (arm64 edition) in a virtual machine on a M
 
 ![The desktop of Googlebook OS in the virtual machine, with Settings and Files open, without an account](../showcase/module-mac.webp)
 
-> This is not an official Google project. The system image is not in this repo: you download it from Google yourself, or a script does it on your computer, and everything is built and kept on your side.
+> This is not an official Google project. The repo contains nothing from Google's recovery image: the system goes from Google's server straight to your computer.
 >
-> **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." This project has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.
+> **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." The page also says that downloading and using the software is subject to the [Google Terms of Service](https://policies.google.com/terms) and the [Google Privacy Policy](https://policies.google.com/privacy). This project contains no file from Google's recovery image and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.
 
 **This module stands on [gbos-vm](https://github.com/skylartaylor/gbos-vm) by Skylar Taylor-Barrick**, an independent project that ran Googlebook OS on Macs before this module existed. Its image builder, its graphics path and the base of the app are used here. Ours are the faster start, keeping the machine ready after its window is closed, the current recovery build, and a build without Homebrew that checks every download.
 
@@ -49,15 +49,16 @@ mac/setup.sh --recovery <recovery.zip>
 | `GBOS_MAC_ROOT=DIR` | Another folder than `~/googlebook-mac`: a new or empty one, with a path of at most 43 bytes. Everything is built and kept there. |
 | `GBOS_JOBS=N` | Compile jobs, 8 by default. |
 
-Run it again after an interruption: it goes on where it stopped. Your own disk is made once and never replaced. To remove everything, shut the VM down and delete the folder. The app's settings are kept by macOS: `defaults delete local.googlebook.viewer` removes them.
+Run it again after an interruption: it goes on where it stopped. After a `git pull`, run `mac/setup.sh` again: it builds what changed, and what is made from that. Your own disk is made once and never replaced, so Android on it stays the version you have; `setup.sh` tells you when the new one is newer. To remove everything, shut the VM down and delete the folder. The app's settings are kept by macOS: `defaults delete local.googlebook.viewer` removes them.
 
 ## Everyday use
 
 - **Closing the window** locks Android if it has a PIN or a password, and pauses the machine. Opening the app again brings it back in about 0.2 seconds. It is kept for 30 minutes, or until macOS runs short of memory; then Android is shut down cleanly. Until then it keeps its memory. Settings has a switch for this.
 - **Shut Down and Quit** in the app's menu ends Android at once.
 - **Mouse:** click to capture it, Control-Option releases it. The Mac and Android do not share a clipboard.
+- **Keys:** Command is a key of Android's own there: Command-C opens the calendar. Inside Android, copy and paste with Control-C and Control-V.
 - **Window:** it has the shape of the guest's screen. Settings > Resolution applies to the next start.
-- **Local network:** during Android's setup, macOS asks whether "Googlebook VM" may find devices on your local network. While that question is open, Android reaches nothing there (0 of 6 attempts; 6 of 6 when macOS had no reason to ask). **If your router answers DNS, as in most homes, choose Allow**, or Android will probably find no website: a DNS server on the local network got no answer through (0 of 3), while two on the internet answered every time. Our M6 uses one on the internet, and there everything worked without an answer. We did not test a Mac that uses its router for DNS, and not "Don't Allow". You can change the answer in System Settings > Privacy & Security > Local Network.
+- **Local network:** during Android's setup, macOS asks whether "Googlebook VM" may find devices on your local network. While that question is open, Android reaches nothing there (0 of 6 attempts). **If your router answers DNS, as in most homes, you will probably have to choose Allow**, or Android finds no website: with a DNS server on the local network, no answer reached Android (0 of 3); two on the internet answered every time. Our M6 uses one on the internet, and there everything worked without an answer. **Not tested:** what happens after "Allow" or "Don't Allow", and a Mac that uses its router for DNS. When a test tool started the machine, macOS did not ask, and Android got through (6 of 6). Allow has a price: Android's apps can then reach the devices in your home network too. You can change the answer in System Settings > Privacy & Security > Local Network.
 - **When a start does not work:** if the kernel modules do not load, the app says so and starts once more in Android's own, slower way. If that ends early too, it does not try again. A message "Googlebook VM couldn't start" gives the reason and the path of the log, and the app closes when you click OK. A second start that hangs ends the same way after 4 minutes. The log is `serial.log` in the newest folder under `~/googlebook-mac/gbos-vm/work/logs/`. It is Android's own start log; read it before you pass it on.
 
 ## What works, and what does not
@@ -119,7 +120,7 @@ At the end, `setup.sh` compares the image with the one we tested, by hash.
 - **The virtual disk is a plain file.** Android encrypts its data, but the keys are guarded by a program inside the same machine, not by a chip. A short PIN could be guessed by someone who has the file. Turn on FileVault: it is what protects the guest on a lost Mac.
 - **A paused machine keeps its memory**, storage keys included, even while its screen is locked. macOS encrypts what it swaps out.
 - Every installation makes its own debugging key (adb) and puts its public half into its own image. No port leads into the guest unless you start `gbos-run` with `--adb-port`, which listens on 127.0.0.1.
-- **The way out is open.** Every Android app with internet access can also reach programs that listen on your Mac's own 127.0.0.1, at the address 10.0.2.2; macOS does not ask about that. It reaches your home network once you allow it (see Local network above).
+- **The way out is open.** Every Android app with internet access can also reach programs that listen on your Mac's own 127.0.0.1, at the address 10.0.2.2; macOS does not ask about that. Your home network is behind the question about the local network (see above): if you choose Allow, expect every Android app to reach it.
 - With the Android emulator installed, the virtual Bluetooth radio listens on the Mac's own loopback addresses only (seen with its version 1.0.29), without a password. Another program on your Mac, or an app in Android, could join it. Switch Bluetooth off in the app's Settings if you do not want that.
 - The rebuilt partition is not covered by Google's signature, so the machine starts without Android's verified boot.
 - Google's file, the image made from it and the app stay on your Mac. Do not pass them on.

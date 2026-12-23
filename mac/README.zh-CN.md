@@ -6,9 +6,9 @@
 
 ![虚拟机里的 Googlebook OS 桌面，开着“设置”和“文件”，没有登录任何账号](../showcase/module-mac.webp)
 
-> 这不是 Google 的官方项目。系统镜像不在这个仓库里：你自己向 Google 下载，或由脚本在你的电脑上下载；所有内容都在你这边构建和保存。
+> 这不是 Google 的官方项目。仓库里没有 Google 恢复镜像里的任何东西：系统从 Google 的服务器直接下载到你的电脑。
 >
-> **Google 对镜像的条款。** Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）本项目没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
+> **Google 对镜像的条款**。Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
 
 **这个模块建立在 Skylar Taylor-Barrick 的 [gbos-vm](https://github.com/skylartaylor/gbos-vm) 之上**。那是一个独立的项目，在这个模块出现之前就已经能在 Mac 上运行 Googlebook OS。这里用了它的镜像构建工具、图形路径和 App 的基础。我们做的是：更快的启动、关闭窗口后让虚拟机待命、支持当前的 recovery 版本，以及不需要 Homebrew、每个下载都会校验的构建流程。
 
@@ -49,15 +49,16 @@ mac/setup.sh --recovery <recovery.zip>
 | `GBOS_MAC_ROOT=DIR` | 改用 `~/googlebook-mac` 以外的文件夹：必须是新的或空的，路径最长 43 个字节。所有内容都在里面构建和保存。 |
 | `GBOS_JOBS=N` | 同时编译的任务数，默认 8。 |
 
-中断之后再运行一次，就会从停下的地方继续。你自己的虚拟磁盘只会创建一次，不会被替换。要全部删除时，先把虚拟机关机，再删除文件夹。App 的设置由 macOS 保存，用 `defaults delete local.googlebook.viewer` 删除。
+中断之后再运行一次，就会从停下的地方继续。`git pull` 之后也请再运行一次 `mac/setup.sh`：它会重新构建有变动的部分，以及用到这些部分的东西。你自己的虚拟磁盘只会创建一次，不会被替换，所以里面的 Android 会保持原来的版本；如果新构建的更新，`setup.sh` 会告诉你。要全部删除时，先把虚拟机关机，再删除文件夹。App 的设置由 macOS 保存，用 `defaults delete local.googlebook.viewer` 删除。
 
 ## 日常使用
 
 - **关闭窗口**时，如果 Android 有 PIN 或密码就会先锁定，然后暂停虚拟机。再打开 App，约 0.2 秒就回来。虚拟机会保留 30 分钟，或到 macOS 内存不足为止；之后 Android 会正常关机。在那之前它会一直占用内存。设置里可以关掉这个功能。
 - App 菜单的 **Shut Down and Quit** 会立刻将 Android 关机。
 - **鼠标**：点击一下就会锁进窗口，按 Control-Option 释放。Mac 和 Android 不共用剪贴板。
+- **按键**：Command 在 Android 里是它自己的功能键，Command-C 会打开日历。在 Android 里复制和粘贴，请用 Control-C 和 Control-V。
 - **窗口**：形状和虚拟机的屏幕相同。Settings > Resolution 从下一次启动开始生效。
-- **本地网络**：Android 进行设置时，macOS 会询问是否允许“Googlebook VM”查找本地网络上的设备。在你回答之前，Android 连不到本地网络上的任何设备（6 次尝试成功 0 次；在 macOS 不需要询问的情况下，6 次全部成功）。**如果你的 DNS 服务器就是路由器（多数家庭是这样），请点“允许”**，否则 Android 很可能打不开任何网站：本地网络上的 DNS 服务器完全没有回应（3 次成功 0 次），互联网上的两台则每次都有回应。我们的 M6 用的是互联网上的 DNS 服务器，不回答也一切正常。使用路由器当 DNS 的 Mac，以及点“不允许”之后的情况，我们都没有测试。之后可以在“系统设置 > 隐私与安全性 > 本地网络”更改。
+- **本地网络**：Android 进行设置时，macOS 会询问是否允许“Googlebook VM”查找本地网络上的设备。在你回答之前，Android 连不到本地网络上的任何设备（6 次尝试成功 0 次）。**如果你的 DNS 服务器就是路由器（多数家庭是这样），你很可能需要点“允许”**，否则 Android 打不开任何网站：DNS 服务器在本地网络上时，Android 收不到任何回应（3 次成功 0 次）；互联网上的两台则每次都有回应。我们的 M6 用的是互联网上的 DNS 服务器，不回答也一切正常。**没有测试：**点“允许”或“不允许”之后的情况，以及使用路由器当 DNS 的 Mac。由测试工具启动虚拟机时，macOS 没有询问，Android 也都连得到（6 次全部成功）。“允许”有代价：Android 的应用之后也连得到你家里网络上的设备。之后可以在“系统设置 > 隐私与安全性 > 本地网络”更改。
 - **启动失败时**：如果内核模块没有加载，App 会说明，并改用 Android 原本较慢的方式再启动一次。如果又提前结束，就不会再试。屏幕会出现“Googlebook VM couldn't start”消息，写明原因和日志的路径，点 OK 后 App 就退出。第二次启动如果卡住，4 分钟后也会这样结束。日志是 `~/googlebook-mac/gbos-vm/work/logs/` 下最新文件夹里的 `serial.log`。那是 Android 自己的启动日志，转给别人之前请先看过。
 
 ## 哪些可用，哪些还不行
@@ -119,7 +120,7 @@ mac/setup.sh --recovery <recovery.zip>
 - **虚拟磁盘是普通的文件。** Android 会加密自己的数据，但保管密钥的是同一台虚拟机里的程序，不是芯片。拿到这个文件的人有可能猜出短的 PIN。请开启 FileVault：Mac 丢失时，真正保护虚拟机的是它。
 - **暂停中的虚拟机会保留它的内存**，包括存储空间的密钥，即使屏幕已经锁定。macOS 会加密换出到磁盘的内容。
 - 每次安装都会生成自己的调试密钥（adb），并把公开的那一半放进自己的镜像。没有任何端口通往虚拟机里面，除非你用 `--adb-port` 启动 `gbos-run`，而那也只在 127.0.0.1 上监听。
-- **往外的路是开着的。** 能上网的 Android 应用都可以通过地址 10.0.2.2，连到在你的 Mac 自己的 127.0.0.1 上监听的程序；macOS 不会为此询问。家里的网络则要等你允许之后才连得到（见上面的“本地网络”）。
+- **往外的路是开着的。** 能上网的 Android 应用都可以通过地址 10.0.2.2，连到在你的 Mac 自己的 127.0.0.1 上监听的程序；macOS 不会为此询问。家里的网络则取决于本地网络的那个询问（见上文）：如果点“允许”，请当作每个 Android 应用都连得到它。
 - 如果装了 Android 模拟器，虚拟蓝牙只会在 Mac 自己的本机地址（loopback）上监听（用它的 1.0.29 版看到的），没有密码；Mac 上的其他程序，或 Android 里的应用，都有可能加入。不想要的话，请在 App 的设置里关掉蓝牙。
 - 重新构建的分区没有 Google 的签名，所以虚拟机启动时没有 Android 的启动验证（verified boot）。
 - Google 的文件、由它做出的镜像和 App 都留在你的 Mac 上。请不要转给别人。
