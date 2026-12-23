@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
-// first-start.ts: the choice beside the file chooser, what the page says around the first start (?snap=auto), and what this browser
+// first-start.ts: the choice beside the file chooser, what the page says around the first start (?snap=auto, the default), and what this browser
 // remembers of both. The import ends with a started desktop, saved in this browser before anyone has touched it; every later visit
 // goes on from that one. It is saved once more when it has nothing left to do, so that apps open quickly. Unticked, or after it failed twice in a row, every visit boots. gbos.ts does the work.
 import { patience } from "/timers.ts";
-type Words = Record<"fetch" | "terms" | "decide" | "getting" | "reading" | "nofile" | "noget" | "full" | "damaged" | "strange" | "offline" | "file" | "keep" | "before" | "without" | "starting" | "ready" | "saved" | "restored" | "leave" | "failed" | "room" | "slow" | "bare" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "lost" | "busy", string>;
+type Words = Record<"fetch" | "terms" | "decide" | "getting" | "reading" | "nofile" | "noget" | "full" | "damaged" | "strange" | "offline" | "file" | "keep" | "before" | "without" | "starting" | "renewed" | "ready" | "saved" | "restored" | "leave" | "failed" | "room" | "slow" | "bare" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "lost" | "busy", string>;
 export const TEXT: Record<string, Words> = {
 	en: {
 		fetch: "Get the image from Google now (about 3 GB)", terms: "Google's terms for it:",
@@ -14,9 +14,10 @@ export const TEXT: Record<string, Words> = {
 		full: "This disk does not have enough free space: the image needs about 3.5 GB. Free some space and try again.", damaged: "it is damaged or incomplete.", strange: "it is not a Googlebook OS recovery file.", offline: "the connection to Google failed.",
 		file: "Choose your Googlebook OS recovery file (the .zip you downloaded from Google). It stays in this browser.",
 		keep: "Keep the started desktop for quick visits. It is saved before you touch anything, and it is not encrypted.",
-		before: "The first start happens once: about 75 seconds on an Apple M6. After that the desktop is there in 0.3 seconds. This needs up to 7 GB of free space on this disk: up to 4 GB for your image and up to 3 GB for the started desktop. All of it stays in this browser and can be deleted here. What you change on the desktop is not kept.",
+		before: "The first start happens once: about 75 seconds on an Apple M6. After that the desktop is there in 0.3 seconds. For a moment this needs up to 9 GB of free space on this disk, afterwards 6.2 GB: your image takes 3.4 GB and the started desktop up to 2.8 GB, and the desktop is saved a second time before the first copy goes. All of it stays in this browser and can be deleted here. What you change on the desktop is not kept.",
 		without: "Every visit then starts from the beginning, which takes about a minute. This needs up to 4 GB of free space on this disk for your image. It stays in this browser and can be deleted here. What you change on the desktop is not kept.",
 		starting: "First start. It happens once and takes about a minute. Clicks count only when it is done. Saving it needs up to 3 GB of free space.",
+		renewed: "This page was updated since your last visit, and the desktop saved then does not fit it any more: it is deleted, and there is one more first start. It takes about a minute. Your image stays. Clicks count only when it is done.",
 		ready: "Ready: ", saved: "Ready. This desktop is now saved in this browser, unencrypted, on this computer only. Every visit starts from it, so what you change is not kept.",
 		restored: "This is your saved desktop. What you change is not kept.", leave: " Leave it alone for about two more minutes, just once, and apps will open faster on every later visit.",
 		failed: "Your image is ready, but the started desktop could not be saved: {why} The next visit starts from the beginning.", room: "the browser has no more room on this disk.", slow: "this disk took longer than two minutes.", bare: "Googlebook OS did not finish drawing its desktop.",
@@ -34,9 +35,10 @@ export const TEXT: Record<string, Words> = {
 		full: "這個磁碟的空間不夠：映像檔大約需要 3.5 GB。請先騰出空間，再試一次。", damaged: "檔案已損壞或不完整。", strange: "它不是 Googlebook OS 的復原檔。", offline: "無法連線到 Google。",
 		file: "選擇你的 Googlebook OS 復原檔（從 Google 下載的 .zip）。它只會留在這個瀏覽器裡。",
 		keep: "保留啟動好的桌面，下次很快就能打開。它在你操作之前就存好，沒有加密。",
-		before: "第一次啟動只需要一次：在 Apple M6 上大約 75 秒，之後 0.3 秒就能看到桌面。這個磁碟最多需要 7 GB 的空間：你的映像檔最多 4 GB，啟動好的桌面最多 3 GB。全部只存在這個瀏覽器裡，也可以在這裡刪除。你在桌面上做的變更不會保留。",
+		before: "第一次啟動只需要一次：在 Apple M6 上大約 75 秒，之後 0.3 秒就能看到桌面。這個磁碟短時間內最多需要 9 GB 的空間，之後是 6.2 GB：你的映像檔占 3.4 GB，啟動好的桌面最多 2.8 GB；桌面會再存一次，新的存好之後才刪掉舊的。全部只存在這個瀏覽器裡，也可以在這裡刪除。你在桌面上做的變更不會保留。",
 		without: "這樣每次都會從頭啟動，大約一分鐘。這個磁碟最多需要 4 GB 的空間存放你的映像檔。它只存在這個瀏覽器裡，也可以在這裡刪除。你在桌面上做的變更不會保留。",
 		starting: "第一次啟動，只需要一次，大約一分鐘。完成之前，點擊不會有作用。存下來最多需要 3 GB 的空間。",
+		renewed: "這個網頁在你上次來過之後更新了，當時存下的桌面已經不能用，所以會刪掉，並重新做一次第一次啟動，大約一分鐘。你的映像檔會留著。完成之前，點擊不會有作用。",
 		ready: "準備好了：", saved: "準備好了。這個桌面已存在這個瀏覽器裡，沒有加密，只在這台電腦上。每次開啟都從這裡開始，所以你做的變更不會保留。",
 		restored: "這是你存好的桌面。你做的變更不會保留。", leave: "再放著大約兩分鐘不要操作，之後每次造訪，應用程式都會開得更快；只需要這樣做一次。",
 		failed: "你的映像檔已經可以用，但啟動好的桌面沒有存成：{why}下次會從頭啟動。", room: "這個磁碟已經沒有空間給瀏覽器用了。", slow: "這個磁碟太慢，兩分鐘內寫不完。", bare: "Googlebook OS 沒有把桌面畫完。",
@@ -54,9 +56,10 @@ export const TEXT: Record<string, Words> = {
 		full: "这个磁盘的空间不够：镜像文件大约需要 3.5 GB。请先腾出空间，再试一次。", damaged: "文件已损坏或不完整。", strange: "它不是 Googlebook OS 的恢复文件。", offline: "无法连接到 Google。",
 		file: "选择你的 Googlebook OS 恢复文件（从 Google 下载的 .zip）。它只会留在这个浏览器里。",
 		keep: "保留启动好的桌面，下次很快就能打开。它在你操作之前就保存好，没有加密。",
-		before: "第一次启动只需要一次：在 Apple M6 上大约 75 秒，之后 0.3 秒就能看到桌面。这个磁盘最多需要 7 GB 的空间：你的镜像文件最多 4 GB，启动好的桌面最多 3 GB。全部只保存在这个浏览器里，也可以在这里删除。你在桌面上做的更改不会保留。",
+		before: "第一次启动只需要一次：在 Apple M6 上大约 75 秒，之后 0.3 秒就能看到桌面。这个磁盘短时间内最多需要 9 GB 的空间，之后是 6.2 GB：你的镜像文件占 3.4 GB，启动好的桌面最多 2.8 GB；桌面会再保存一次，新的保存好之后才删除旧的。全部只保存在这个浏览器里，也可以在这里删除。你在桌面上做的更改不会保留。",
 		without: "这样每次都会从头启动，大约一分钟。这个磁盘最多需要 4 GB 的空间存放你的镜像文件。它只保存在这个浏览器里，也可以在这里删除。你在桌面上做的更改不会保留。",
 		starting: "第一次启动，只需要一次，大约一分钟。完成之前，点击不会起作用。保存最多需要 3 GB 的空间。",
+		renewed: "这个网页在你上次来过之后更新了，当时保存的桌面已经不能用，所以会删除，并重新做一次第一次启动，大约一分钟。你的镜像文件会留着。完成之前，点击不会起作用。",
 		ready: "准备好了：", saved: "准备好了。这个桌面已保存在这个浏览器里，没有加密，只在这台电脑上。每次打开都从这里开始，所以你做的更改不会保留。",
 		restored: "这是你保存的桌面。你做的更改不会保留。", leave: "再放着大约两分钟不要操作，以后每次访问，应用都会打开得更快；只需要这样做一次。",
 		failed: "你的镜像文件已经可以用，但启动好的桌面没有保存成功：{why}下次会从头启动。", room: "这个磁盘已经没有空间给浏览器用了。", slow: "这个磁盘太慢，两分钟内写不完。", bare: "Googlebook OS 没有把桌面画完。",
@@ -74,9 +77,10 @@ export const TEXT: Record<string, Words> = {
 		full: "このディスクの空きが足りません。イメージには約 3.5 GB が必要です。空きを増やしてから、もう一度試してください。", damaged: "ファイルが壊れているか、不完全です。", strange: "Googlebook OS のリカバリーファイルではありません。", offline: "Google に接続できませんでした。",
 		file: "Googlebook OS のリカバリーファイル（Google からダウンロードした .zip）を選んでください。このブラウザーの中だけに保存されます。",
 		keep: "起動したデスクトップを残して、次回からすばやく開きます。操作する前の状態で保存され、暗号化はされません。",
-		before: "初回の起動は一度だけです。Apple M6 で約75秒かかり、次回からは0.3秒でデスクトップが表示されます。このディスクに最大 7 GB の空きが必要です。イメージに最大 4 GB、起動したデスクトップに最大 3 GB です。すべてこのブラウザーの中だけに保存され、ここで削除できます。デスクトップで変更した内容は残りません。",
+		before: "初回の起動は一度だけです。Apple M6 で約75秒かかり、次回からは0.3秒でデスクトップが表示されます。このディスクに、一時的に最大 9 GB、その後は 6.2 GB の空きが必要です。イメージに 3.4 GB、起動したデスクトップに最大 2.8 GB を使います。デスクトップはもう一度保存され、新しいほうができてから古いほうが削除されます。すべてこのブラウザーの中だけに保存され、ここで削除できます。デスクトップで変更した内容は残りません。",
 		without: "毎回最初から起動し、1分ほどかかります。イメージのために、このディスクに最大 4 GB の空きが必要です。このブラウザーの中だけに保存され、ここで削除できます。デスクトップで変更した内容は残りません。",
 		starting: "初回の起動です。一度だけで、1分ほどかかります。終わるまでクリックは反映されません。保存には最大 3 GB の空きが必要です。",
+		renewed: "前回の訪問のあとでこのページが更新され、そのとき保存したデスクトップは使えなくなりました。そのため削除して、初回の起動をもう一度だけ行います。1分ほどかかります。イメージは残ります。終わるまでクリックは反映されません。",
 		ready: "準備完了：", saved: "準備ができました。このデスクトップは、このブラウザーの中に暗号化せずに、このコンピューターにだけ保存されました。毎回ここから始まるため、変更した内容は残りません。",
 		restored: "保存したデスクトップです。変更した内容は残りません。", leave: "一度だけ、このままあと約2分間操作しないでおくと、次回からアプリが速く開きます。",
 		failed: "イメージは使えますが、起動したデスクトップを保存できませんでした。{why}次回は最初から起動します。", room: "このディスクには、ブラウザーが使える空きがもうありません。", slow: "このディスクでは2分以内に書き込めませんでした。", bare: "Googlebook OS のデスクトップの表示が終わりませんでした。",
@@ -101,7 +105,7 @@ export function remembered(store: Pick<Storage, "getItem" | "setItem"> = localSt
 		get keep() { return m.keep; }, get stop(): "off" | "broken" | "slowdisk" | null { return !m.keep ? "off" : m.fails >= 2 ? "broken" : m.slow ? "slowdisk" : null; },
 		get late() { return m.late; }, noLater(late: boolean) { put({ late }); },
 		choose(keep: boolean) { put({ keep }); }, /** This visit's saved desktop did not start (however often that is heard: one failure). */ failed() { if (!counted) { counted = true; put({ fails: m.fails + 1 }); } },
-		worked() { if (m.fails) put({ fails: 0 }); }, tooSlow() { put({ slow: true }); }, again() { put({ keep: true, fails: 0, slow: false, late: false }); }, /** The image goes too: only the choice stays. */ fresh() { put({ fails: 0, slow: false, late: false }); },
+		/** It did, by every check. After failed() it says nothing: one check may find it good after another found it bad. */ worked() { if (m.fails && !counted) put({ fails: 0 }); }, tooSlow() { put({ slow: true }); }, again() { put({ keep: true, fails: 0, slow: false, late: false }); }, /** The image goes too: only the choice stays. */ fresh() { put({ fails: 0, slow: false, late: false }); },
 	};
 }
 
@@ -122,8 +126,8 @@ export function firstStart(box: HTMLElement, ask: HTMLElement, choice: HTMLEleme
 	const lang = language(wanted), w = TEXT[lang], line = box.querySelector("span")!, [one, all, more] = box.querySelectorAll("button"); box.lang = ask.lang = choice.lang = lang; ask.textContent = w.file; one.textContent = w.forget; all.textContent = w.drop;
 	const tick = choice.querySelector("input")!, room = choice.querySelector("p")!, needs = () => { room.textContent = tick.checked ? w.before : w.without; }; choice.querySelector("span")!.textContent = w.keep; tick.checked = mind.keep; needs();
 	tick.addEventListener("change", () => { mind.choose(tick.checked); needs(); });
-	const say = (state: "starting" | "saved" | "restored" | "failed" | "off" | "broken" | "slowdisk" | "forgotten" | "dropped" | "lost" | "busy", e?: any, leave = false) => {
-		box.hidden = false; box.dataset.state = state; one.hidden = state !== "saved" && state !== "restored"; all.hidden = state === "starting" || state === "dropped" || state === "lost"; more.hidden = !["off", "broken", "slowdisk", "forgotten"].includes(state); more.textContent = state === "broken" || state === "slowdisk" ? w.retry : w.again;
+	const say = (state: "starting" | "renewed" | "saved" | "restored" | "failed" | "off" | "broken" | "slowdisk" | "forgotten" | "dropped" | "lost" | "busy", e?: any, leave = false) => {
+		box.hidden = false; box.dataset.state = state; one.hidden = state !== "saved" && state !== "restored"; all.hidden = state === "starting" || state === "renewed" || state === "dropped" || state === "lost"; more.hidden = !["off", "broken", "slowdisk", "forgotten"].includes(state); more.textContent = state === "broken" || state === "slowdisk" ? w.retry : w.again;
 		line.textContent = w[state].replace("{why}", () => (e?.name === "QuotaExceededError" || /no more room|no space available/i.test(e?.message) ? w.room : e?.name === "SaveTooSlowError" ? w.slow : e?.name === "NoDesktopError" ? w.bare : `${String(e?.message ?? e)}.`)) + (leave ? w.leave : "");
 		if (state === "saved" && document.hidden && !document.title.startsWith(w.ready)) { const was = document.title; document.title = w.ready + was; document.addEventListener("visibilitychange", () => { document.title = was; }, { once: true }); } // seen from another tab
 	};
@@ -132,8 +136,11 @@ export function firstStart(box: HTMLElement, ask: HTMLElement, choice: HTMLEleme
 	return say;
 }
 
-/** What complete() reads: the guest's windows, each with how far its picture is, and the size of the picture that the wallpaper has loaded. */
-export const WINDOWS = "dumpsys window windows | grep -E 'Window #|mDrawState='; dumpsys activity service com.android.systemui/.wallpapers.ImageWallpaper | grep 'bitmap dimensions='";
+/** The guest's answer to "desk" (guest/add/usr/lib/gbos/ask.sh), as the lines dumpsys has it in: what complete() reads. */
+export function windows(answer: string) {
+	const [list, wall = ""] = answer.split("|"), line = (x: string, i: number) => { const at = x.lastIndexOf(":"); return `Window #${i} Window{0 u10 ${x.slice(0, at)}}:\n mDrawState=${x.slice(at + 1)}`; };
+	return [...list.split(" ").filter(Boolean).map(line), ...wall.split(" ").filter(Boolean).map((x) => `bitmap dimensions=${x}`)].join("\n");
+}
 /**
  * Is the desktop whole? Its three windows (taskbar, launcher, wallpaper) have drawn, and no window is waiting for its first picture.
  * Each of these is needed: the launcher's window has already drawn when it shows nothing but a loading ring, and the taskbar is there

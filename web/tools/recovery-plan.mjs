@@ -72,9 +72,9 @@ for (const p of [...parts].sort((a, b) => a.at - b.at)) {
 	for (let at = 0; at < p.size; at += CHUNK) { const b = await f.take(p.at + at, Math.min(CHUNK, p.size - at)), h = sha(b); all.push(h); if (also) writeSync(copy, b, 0, b.length, at); else p.sums.push(b.some((x) => x) ? h : null); }
 	p.stamp = sha(Buffer.concat(all)).toString("hex"); if (!also) continue;
 	const read = (b, { at }) => readSync(copy, b, 0, b.length, at); p.unused = page.unused((at, n) => { const b = new Uint8Array(n); read(b, { at }); return b; });
-	p.kept = page.copyBut({ read }, { truncate() {}, write: (b) => b.length }, p.size, p.unused);
-	for (let at = 0; at < p.size; at += CHUNK) { const b = new Uint8Array(Math.min(CHUNK, p.size - at)); read(b, { at }); page.clear(b, at, p.unused); p.sums.push(b.some((x) => x) ? sha(b) : null); }
-	closeSync(copy);
+	const kept = new page.Packed({ write: (b) => b.length }, p.unused);
+	for (let at = 0; at < p.size; at += CHUNK) { const b = new Uint8Array(Math.min(CHUNK, p.size - at)); read(b, { at }); page.clear(b, at, p.unused); kept.add(b, at); p.sums.push(b.some((x) => x) ? sha(b) : null); }
+	p.kept = kept.n; closeSync(copy);
 }
 await f.close(); const heads = blocks(fd, img.start, Math.max(...parts.map((p) => p.at + p.size))), pieces = []; say(`${heads.length} blocks`);
 const last = (raw) => { let a = 0, b = heads.length; while (b - a > 1) { const m = (a + b) >> 1; if (heads[m][1] <= raw) a = m; else b = m; } return a; }; // the last head at or before `raw`

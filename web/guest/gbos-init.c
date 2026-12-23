@@ -24,9 +24,11 @@
  *   gbos.enforce=status  (default) binds a file that reads "1" over /sys/fs/selinux/enforce, so a user build's init sees
  *                        "already enforcing" and never calls security_setenforce(1); the kernel stays permissive (its
  *                        status page, which libselinux's AVC reads, says so).  gbos.enforce=real: no bind.
+ *   gbos.exec=1          a root console for the host (the exec service of the tests); without it no such service is defined
  *   gbos.sh=1            stop before Android's init: run busybox sh on the console (debug)
  */
 #define _GNU_SOURCE
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <sched.h>
@@ -219,6 +221,37 @@ static void optional_cgroups(const char *path)
 }
 
 /*
+ * overlayfs opens a file with the rights of the one who mounted it: root, in the SELinux domain `kernel`, to which Android's
+ * policy denies ignoring a file's mode. A program that only another owner may read (logd, 0550) would not start: such files of
+ * DIR are bound over the overlay from the system partition itself. So are the programs that Android's policy lets nobody start
+ * but the domains it names: bound like this, the mounter needs no right to them.
+ */
+static void past_overlay(const char *sys, const char *dir)
+{
+	static const char *const own[] = { "bpfloader", "incident", "incident_helper", "linkerconfig", NULL };
+	int i;
+	char a[384], b[384];
+	struct dirent *e;
+	struct stat st;
+	DIR *d;
+
+	snprintf(a, sizeof(a), "%s%s", sys, dir);
+	if (!(d = opendir(a)))
+		return;
+	while ((e = readdir(d))) {
+		snprintf(a, sizeof(a), "%s%s/%s", sys, dir, e->d_name);
+		snprintf(b, sizeof(b), ROOT "%s/%s", dir, e->d_name);
+		for (i = 0; own[i] && strcmp(own[i], e->d_name); i++)
+			;
+		if (!lstat(a, &st) && S_ISREG(st.st_mode) && (own[i] || (st.st_uid && !(st.st_mode & 0004)))) {
+			must_mount(a, b, NULL, MS_BIND, NULL);
+			say("not through the overlay: %s/%s", dir, e->d_name);
+		}
+	}
+	closedir(d);
+}
+
+/*
  * gbos.prep=DEV: the SELinux policy, compiled beforehand from this very image by its own secilc (page/prepare.ts), on a raw
  * disk: "GBOSPOL1", the length (u32), the three *_and_mapping.sha256 texts of that image (72 bytes each, from byte 16), and
  * from byte 4096 the policy. It is laid over the vendor's precompiled policy, which belongs to another system image; init
@@ -385,6 +418,11 @@ int main(int argc, char **argv)
 	say("root: system on %s, %d partitions, upper %s, precompiled code %s", sys, n, up, other[0] ? other : "of the system partitions only");
 
 	optional_cgroups(ROOT "/system/etc/cgroups.json");
+	past_overlay(sys, "/system/bin");
+	past_overlay(sys, "/system/bin/bootstrap");
+	/* Our own SELinux rules take the place of the vendor's empty odm_sepolicy.cil: init and secilc read them with the rest. */
+	must_mount(ROOT "/usr/lib/gbos/gbos.cil", ROOT "/odm/etc/selinux/odm_sepolicy.cil", NULL, MS_BIND, NULL);
+	must_mount(ROOT "/usr/lib/gbos/service_contexts", ROOT "/odm/etc/selinux/odm_service_contexts", NULL, MS_BIND, NULL);
 	if ((v = arg("gbos.prep")))
 		prepared_policy(v);
 	/*
@@ -394,7 +432,7 @@ int main(int argc, char **argv)
 	 */
 	if ((v = arg("gbos.setup")) && (!strcmp(v, "skip") || !strcmp(v, "wizard"))) {
 		snprintf(opts, sizeof(opts), "on early-init\n    setprop ro.setupwizard.mode DISABLED\n%s", strcmp(v, "skip") ? "" :
-			"service gbos_provision /system/bin/sh /usr/lib/gbos/provision.sh\n    seclabel u:r:shell:s0\n    user root\n    group root\n    oneshot\n    disabled\n"
+			"service gbos_provision /system/bin/sh /usr/lib/gbos/provision.sh\n    seclabel u:r:gbos:s0\n    user root\n    group root\n    oneshot\n    disabled\n"
 			"on property:init.svc.zygote=running\n    start gbos_provision\n");
 		put(ROOT "/system/etc/init/zzz-setup.rc", opts, 0644);
 	}
@@ -420,6 +458,11 @@ int main(int argc, char **argv)
 		say("gbos.prop: %s", v);
 	}
 
+	/* gbos.exec=1: the host's exec service (unkernel's kwbox, from the base initramfs), a root console for the tests. Without it there is none. */
+	if ((v = arg("gbos.exec")) && *v == '1')
+		put(ROOT "/system/etc/init/zzz-exec.rc", "service kwtty /usr/bin/kwbox tty serve\n    seclabel u:r:gbos_console:s0\n    user root\n    group root\n    disabled\n"
+			"on early-init\n    start kwtty\n", 0644);
+
 	/* gbos.hold=SERVICE: a debugging aid, the boot waits at SERVICE (init execs it and waits for its end). */
 	if ((v = arg("gbos.hold"))) {
 		snprintf(b, sizeof(b), "service %.64s /system/bin/sleep 1000000\n    user root\n    seclabel u:r:toolbox:s0\n    override\n    oneshot\n    disabled\n", v);
@@ -429,7 +472,25 @@ int main(int argc, char **argv)
 	/* Into the new root. */
 	{
 		const char *mv[] = { "dev", "proc", "sys", NULL };
-		for (i = 0; mv[i]; i++) {
+		/*
+		 * /dev as Android's first stage makes it: a tmpfs with a few nodes, on which its SELinux rules are written; ueventd
+		 * adds the others, labelled. (The kernel's own devtmpfs has them all, without labels.) gbos.prepare=1 stops before ueventd.
+		 */
+		static const struct { const char *name; mode_t mode; int minor; } node[] = { { "kmsg", 0600, 11 }, { "random", 0666, 8 }, { "urandom", 0666, 9 }, { "null", 0666, 3 }, { NULL, 0, 0 } };
+		int own_dev = !((v = arg("gbos.prepare")) && *v == '1') && !((v = arg("gbos.sh")) && *v == '1');
+
+		if (own_dev) {
+			must_mkdir(ROOT "/dev", 0755);
+			must_mount("tmpfs", ROOT "/dev", "tmpfs", MS_NOSUID, "mode=0755");
+			for (i = 0; node[i].name; i++) {
+				snprintf(b, sizeof(b), ROOT "/dev/%s", node[i].name);
+				if (mknod(b, S_IFCHR | node[i].mode, makedev(1, node[i].minor)))
+					fail(b);
+			}
+			if (mknod(ROOT "/dev/ptmx", S_IFCHR | 0666, makedev(5, 2)))
+				fail("ptmx");
+		}
+		for (i = own_dev; mv[i]; i++) {
 			snprintf(a, sizeof(a), "/%s", mv[i]);
 			snprintf(b, sizeof(b), ROOT "/%s", mv[i]);
 			must_mkdir(b, 0755);

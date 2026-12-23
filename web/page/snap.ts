@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ImL1s
 // snap.ts: a booted machine kept in this browser (OPFS) and started again from there. The first visit boots the user's own
 // image; save() then writes the machine's memory, raw, on a pool of workers while the guest waits; a later visit reads it
-// back. Nothing leaves the browser: the saved memory holds the image's code and the user's data. Off unless asked for (?snap=1).
+// back. Nothing leaves the browser: the saved memory holds the image's code and the user's data. ?snap=0: none of this.
 import { decodeHead, encodeHead } from "/sdk/js/core/snapshot-pieces.ts";
 import { fits } from "/machine.ts";
 /** Raise it when the files of a save change their form, or when no save made until now may be used any more: every visitor has one first start again. */
@@ -82,17 +82,17 @@ async function write1(vm, key, quietMs, { dropCaches = true, stop = false, repla
 }
 
 /**
- * The saved machine for `key` as createKernel's `restore`, or null (none, or saved from other files or settings). Its memory
+ * The saved machine for `key` as createKernel's `restore`; null: there is none; `{ old: true }`: there is one, but it was saved from other files or settings. Its memory
  * is still being read then: `restore.ready` tells the kernel when it is complete, `filled` tells the caller; `settled`: it is the second save. A file that does not
  * hold what was saved: it throws, or the kernel does not start and `filled` rejects.
  */
 export function load(key, mark = () => {}, overlap = true, check = true) {
-	return new Promise((res, rej) => void locked("shared", async () => { const s = await read1(key, mark, overlap, check); res(s); await s?.filled.catch(() => {}); }).catch(rej)); // held until all of it is read
+	return new Promise((res, rej) => void locked("shared", async () => { const s = await read1(key, mark, overlap, check); res(s); await s?.filled?.catch(() => {}); }).catch(rej)); // held until all of it is read
 }
 async function record() { try { return JSON.parse(new TextDecoder().decode(await bytesOf(await dir(), META))); } catch (e) { if (e?.name === "NotFoundError") return null; throw e; } }
 async function read1(key, mark, overlap, check) {
 	const meta = await record(), d = meta && (await dir());
-	if (!meta || meta.v !== FORMAT || !fits(meta.key, key)) return null;
+	if (!meta) return null; if (meta.v !== FORMAT || !fits(meta.key, key)) return { old: true };
 	mark("r_meta"); const ws = meta.parts.map(worker), h = await bytesOf(d, meta.head); if (check && (await sha256(h.subarray(0, meta.front.bytes))) !== meta.front.sha256) { for (const w of ws) w.terminate(); throw new Error(`${meta.head} does not hold what was saved`); }
 	const head = decodeHead(h), n = head.memoryBytes / 65536, wide = head.snapshot.memory64;
 	// The kernel runs in the very memory the pages are read into: no second copy (KernelSnapshot.adopt; meta.key names the kernel file).

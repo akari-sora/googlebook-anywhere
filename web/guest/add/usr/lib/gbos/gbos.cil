@@ -1,0 +1,159 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; SPDX-FileCopyrightText: 2026 ImL1s
+; Our SELinux rules, read as the device's own part of the policy (odm_sepolicy.cil, see gbos-init.c): the official image's policy
+; and the virtual vendor's are not edited. guest/check-policy.sh lists which of Android's own neverallow rules they break: seven,
+; all for the overlay or for two files we replace. They are marked with "breaks" below.
+
+; Our boot helpers, instead of running them as `shell`.
+(type gbos)
+(roletype r gbos)
+(typeattributeset domain (gbos))
+(typeattributeset coredomain (gbos))
+(typeattributeset mlstrustedsubject (gbos))
+(allow init gbos (process (transition siginh rlimitinh)))
+(dontaudit init gbos (process (noatsecure)))
+(type gbos_exec)
+(roletype object_r gbos_exec)
+(typeattributeset file_type (gbos_exec))
+(typeattributeset exec_type (gbos_exec))
+(typeattributeset system_file_type (gbos_exec))
+(allow init gbos_exec (file (getattr open read map execute)))
+(allow gbos gbos_exec (file (getattr open read map execute entrypoint)))
+(allow gbos shell_exec (file (getattr open read map execute entrypoint)))
+; all of them: shell and toolbox, a line in the kernel's log
+(allow gbos system_file (file (getattr open read map execute execute_no_trans)))
+(allow gbos toolbox_exec (file (getattr open read map execute execute_no_trans)))
+(allow gbos kmsg_device (chr_file (getattr open read write append ioctl)))
+(allow gbos self (fifo_file (ioctl read write getattr append)))
+; postfs: a copy of a vendor file without two lines, bound over it with the vendor file's label (breaks two: relabelto and mounton)
+(allow gbos tmpfs (dir (getattr open read search write add_name create)))
+(allow gbos tmpfs (file (create open read write getattr setattr relabelfrom)))
+(dontaudit gbos tmpfs (file (ioctl)))
+(allow gbos vendor_configs_file (file (getattr open read map mounton relabelto)))
+(allow gbos vendor_configs_file (dir (getattr search)))
+(allow gbos self (capability (sys_admin sys_nice)))
+; bpfmap runs as `bpfloader`, which makes such maps on every device: one empty map
+(allow bpfloader gbos_exec (file (getattr open read map execute entrypoint)))
+; pin: finds zygote64 and system_server by name, and says on which CPUs threads may run
+(allow gbos domain (dir (getattr open read search)))
+(allow gbos domain (file (getattr open read)))
+(allow gbos domain (lnk_file (getattr read)))
+(allow gbos domain (process (setsched)))
+; provision and watch: `cmd` and `dumpsys` to four services of system_server, and the logs
+(allow gbos binder_device (chr_file (getattr open read write map ioctl)))
+(allow gbos servicemanager (binder (call transfer)))
+(allow servicemanager gbos (binder (call transfer)))
+(allow servicemanager gbos (dir (search)))
+(allow servicemanager gbos (file (open read)))
+(allow servicemanager gbos (process (getattr)))
+(allow gbos system_server (binder (call transfer)))
+(allow system_server gbos (binder (call transfer)))
+(allow gbos system_server (fd (use)))
+(allow system_server gbos (fd (use)))
+(allow system_server gbos (fifo_file (read write getattr append)))
+(allow gbos package_service (service_manager (find)))
+(allow gbos user_service (service_manager (find)))
+(allow gbos settings_service (service_manager (find)))
+(allow gbos activity_service (service_manager (find)))
+; the page's three questions, and the lid (ask.sh)
+(allow gbos console_device (chr_file (getattr open read write ioctl)))
+(allow gbos window_service (service_manager (find)))
+(allow gbos surfaceflinger_service (service_manager (find)))
+(allow gbos surfaceflinger (binder (call transfer)))
+(allow surfaceflinger gbos (binder (transfer)))
+(allow gbos proc_stat (file (getattr open read)))
+(allow gbos device_state_service (service_manager (find)))
+; logcat runs dmesg to turn wall-clock times into the monotonic ones we ask for
+(allow gbos kernel (system (syslog_read)))
+(allow gbos logcat_exec (file (getattr open read map execute execute_no_trans)))
+(allow gbos logdr_socket (sock_file (write)))
+(allow gbos logd (unix_stream_socket (connectto)))
+(allow gbos proc_meminfo (file (getattr open read)))
+
+; The exec service of the tests (kwbox): root, held back by nothing. It runs only with gbos.exec=1 (?dev=1 on the page).
+(type gbos_console)
+(roletype r gbos_console)
+(typeattributeset domain (gbos_console))
+(typeattributeset coredomain (gbos_console))
+(typeattributeset mlstrustedsubject (gbos_console))
+(typepermissive gbos_console)
+(allow servicemanager gbos_console (binder (call transfer)))
+(allow servicemanager gbos_console (dir (search)))
+(allow servicemanager gbos_console (file (open read)))
+(allow servicemanager gbos_console (process (getattr)))
+(allow system_server gbos_console (binder (call transfer)))
+(allow system_server gbos_console (fd (use)))
+(allow system_server gbos_console (fifo_file (read write getattr append)))
+(allow init gbos_console (process (transition siginh rlimitinh)))
+(dontaudit init gbos_console (process (noatsecure)))
+(allow gbos_console rootfs (file (getattr open read map execute entrypoint)))
+(allow init rootfs (file (getattr open read map execute)))
+
+; The root and system_b's directories are overlays, mounted before there is a policy, so by the domain `kernel`. overlayfs checks
+; each access twice: the caller's rights on the file, and the mounter's rights on the file below. These are the mounter's, for
+; what lies on the system partitions (no type of user data is among these attributes) and for the copies gbos-init makes.
+; The caller's check stays as it is, and no program runs in the domain `kernel`. To start a program needs `execute` here too, but
+; not for the seven kinds that Android lets nobody start but the domains it names: gbos-init binds those past the overlay.
+; Opening the vendor's overlay packages is forbidden in the same way, and here the mounter is one more (breaks two: file, directory).
+(typeattribute gbos_lower)
+(typeattributeset gbos_lower (or (or (system_file_type) (exec_type)) (vendor_file vendor_overlay_file)))
+(typeattribute gbos_lower_exec)
+(typeattributeset gbos_lower_exec (and (or (system_file_type) (exec_type)) (not (or (vendor_file_type) (su_exec bpfloader_exec bpfloader_platform_exec crosvm_exec incident_exec incident_helper_exec linkerconfig_exec profman_exec)))))
+(allow kernel gbos_lower (file (getattr open read map ioctl lock)))
+(allow kernel gbos_lower_exec (file (execute)))
+(allow kernel gbos_lower (dir (getattr open read search ioctl lock)))
+(allow kernel gbos_lower (lnk_file (getattr read)))
+(allow kernel tmpfs (file (getattr open read map)))
+(allow kernel tmpfs (dir (getattr open read search)))
+(allow kernel rootfs (dir (getattr open read search)))
+; gbos-init's copy of cgroups.json is made before there is a policy, so it has no label of its own; every domain reads this file.
+; init gives it the image's label (restorecon in zz-gbos.rc) before it starts the first service (breaks one: relabelto).
+(allow init tmpfs (file (relabelfrom)))
+(allow init cgroup_desc_file (file (relabelto)))
+; … and to the two directories it lies in, which the overlay copied up without theirs (breaks one)
+(allow init tmpfs (dir (relabelfrom)))
+(allow init system_file (dir (relabelto)))
+(allow kernel tmpfs (dir (relabelfrom)))
+(allow kernel system_file (dir (relabelto)))
+(allow kernel tmpfs (file (relabelfrom)))
+(allow kernel cgroup_desc_file (file (relabelto)))
+; zygote looks into /oem
+(allow kernel oemfs (dir (search)))
+
+; the empty directories of the root that something is mounted on: without this their own label is not seen (breaks one: mirror_data_file)
+(typeattribute gbos_mount_point)
+(typeattributeset gbos_mount_point (apex_mnt_dir cache_file linkerconfig_file metadata_file mirror_data_file mnt_user_file oemfs postinstall_mnt_dir shell_data_file storage_file system_dlkm_file vendor_configs_file))
+(allow kernel gbos_mount_point (dir (getattr)))
+(allow kernel rootfs (file (getattr open read map execute))) ; execute: kwbox, the exec service, which the base system brings
+(allow kernel rootfs (lnk_file (getattr read)))
+
+; The virtual GPU's place in sysfs, as the vendor names it for the machines it knows.
+(genfscon sysfs "/devices/platform/kwvirtio.0" (u object_r sysfs_gpu ((s0) (s0))))
+
+; Services that the system registers itself, but whose labels come with a vendor partition made for it (names in service_contexts).
+; Without a label the system server may not register them. Not here, so not registered: the one for DRM networking.
+(type gbos_server_service)
+(roletype object_r gbos_server_service)
+(typeattributeset service_manager_type (gbos_server_service))
+(allow system_server gbos_server_service (service_manager (add find)))
+(type gbos_snapshot_service)
+(roletype object_r gbos_snapshot_service)
+(typeattributeset service_manager_type (gbos_snapshot_service))
+(allow system_server gbos_snapshot_service (service_manager (add find)))
+(allow snapshot_collector gbos_snapshot_service (service_manager (find)))
+(type gbos_video_chat_service)
+(roletype object_r gbos_video_chat_service)
+(typeattributeset service_manager_type (gbos_video_chat_service))
+(allow system_server gbos_video_chat_service (service_manager (add find)))
+(allow platform_app gbos_video_chat_service (service_manager (find)))
+(type gbos_setting_health_service)
+(roletype object_r gbos_setting_health_service)
+(typeattributeset service_manager_type (gbos_setting_health_service))
+(allow system_server gbos_setting_health_service (service_manager (add find)))
+(allow priv_app gbos_setting_health_service (service_manager (find)))
+(type gbos_serviceability_service)
+(roletype object_r gbos_serviceability_service)
+(typeattributeset service_manager_type (gbos_serviceability_service))
+(allow system_server gbos_serviceability_service (service_manager (add find)))
+(allow priv_app gbos_serviceability_service (service_manager (find)))
+(allow untrusted_app gbos_serviceability_service (service_manager (find)))

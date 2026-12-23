@@ -9,6 +9,10 @@ const DIR = "gbos-prep", hex = (b) => [...new Uint8Array(b)].map((x) => x.toStri
 export async function policyDisk(id: string) {
 	try { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle(DIR), m = JSON.parse(await (await (await d.getFileHandle("policy.json")).getFile()).text()); return m.v === 1 && m.id === id ? { kind: "opfs-file", path: `${DIR}/${m.file}`, stamp: m.sha256, readOnly: true } : null; } catch { return null; }
 }
+/** Is there a policy made for something else? Its record goes, so that a preparation that fails is not repeated on every visit. */
+export async function oldPolicy(id: string) {
+	try { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle(DIR), m = JSON.parse(await (await (await d.getFileHandle("policy.json")).getFile()).text()); if (m.id === id) return false; await d.removeEntry("policy.json"); return true; } catch { return false; }
+}
 /** Makes it in the guest that `start` boots, and keeps it: { ms, bytes, sha256 }. */
 export async function preparePolicy(start: () => Promise<any>, id: string) {
 	const t0 = performance.now(), vm = await start(), box = (args: string[], encoding: string) => vm.exec("/run/kw-lower/bin/busybox", args, { timeout: 40000, user: "root", encoding });

@@ -15,7 +15,7 @@
 #   lost     the browser threw everything away; the tab closed before and during the first save
 #   later    the second save: the tab closed before it and during it, a touch while the page waits for it, and the save itself
 set -u; cd "$(dirname "$0")/.." || exit 1; C=${CHROME:?}; F=${FILE:-}; O=${OUT:-run/save}; P=${PROFILE:-run/prof-save}; mkdir -p "$O"; T=${1:?a case, see the first lines}
-URL="${BASE:-http://127.0.0.1:8498}/?cpus=8&image=own&snap=auto&add=gbos.setup%3Dskip"
+URL="${BASE:-http://127.0.0.1:8498}/?cpus=8&image=own&snap=auto&dev=${DEV:-0}&add=gbos.setup%3Dskip${ADD:+%20$ADD}" # DEV=1: with the root console, which the cases that save by hand or look into the guest need (still, rng, kill, limit); a visitor gets the page without (said as dev=0, because page-run.mjs adds dev=1 to an address that does not say). ADD=gbos.enforce%3Dstatus: SELinux only logs
 R="node bench/page-run.mjs --chrome"
 short() { perl -ne 'if(/^\S+ peakRSS/){ my %m; $m{$1}=$2 while /"(create|first_frame|checked|kernel_up|desktop_drawn|first_saved|first_failed)":(\d+)/g; print join(" ",map{"$_=$m{$_}"} sort{$m{$a}<=>$m{$b}} keys %m),"  "; print "$1 " while /("restored":\w+|"quietMs":\d+|"saveAgain":\d+|"nosave":"[^"]*"|"unsaved":"[^"]*"|"saved":"[^"]*")/g; print "\n" }' "$1"; }
 gone() { perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/fg --secs 3 --eval '(async () => { try { await (await navigator.storage.getDirectory()).removeEntry("gbos-snap", { recursive: true }); return "deleted"; } catch (e) { return e.name; } })()' --kill 1 > $O/fg.out 2>&1; tail -1 $O/fg.out; } # the saved desktop deleted, the image kept
@@ -43,7 +43,7 @@ still) # first starts from a kept image: forget, start, save; clicks before the 
  for i in 1 2 3; do gone
  perl -e 'alarm 200; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/still$i --until first_saved --secs 170 --clicks "10:0.92,0.555;20:0.92,0.555;30:0.92,0.555;40:0.92,0.555;50:0.92,0.555;first_saved:0.92,0.555" --exec 'sleep 6; dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | sort | uniq' > $O/still$i.out 2>&1; grep -E "^click|Focus" $O/still$i.out | cut -c1-200; short $O/still$i.out
  perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/after$i --secs 4 --shots 2 --exec 'dumpsys window | grep -E "mCurrentFocus" | sort | uniq' > $O/after$i.out 2>&1; grep Focus $O/after$i.out | cut -c1-200; short $O/after$i.out; done ;;
-version) # another browser version: refused, the save left alone; then the right one still starts from it
+version) # another browser version starts from the same save (page-versions.mjs does it with two real browsers), and leaves it alone
  V() { perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/rf --secs 4 --eval '(async () => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-snap"), n = []; for await (const k of d.keys()) n.push(k); return n.length + " files"; })()' "$@" > $O/rf.out 2>&1; grep "^eval" $O/rf.out; short $O/rf.out; }
  echo "-- same"; V; echo "-- another browser version"; V --version 1.0.0.1; echo "-- same again"; V ;;
 damage) # the saved GPU state is damaged: the visit must boot instead, by itself, and save anew

@@ -6,10 +6,9 @@ Against Aditya1404Sal/unkernel 45b9cf6 (js/ and its test): start a saved machine
 being read; disks from files in the browser's private storage; the renderer made ahead of the kernel.
 
 diff --git a/js/core/devices.ts b/js/core/devices.ts
-index 44702fd..83c74ec 100644
 --- a/js/core/devices.ts
 +++ b/js/core/devices.ts
-@@ -117,7 +117,17 @@ export interface DataDiskSpec extends SpecCommon {
+@@ -117,8 +117,22 @@
  	size?: number;
  }
  
@@ -21,13 +20,18 @@ index 44702fd..83c74ec 100644
 +	path: string;
 +	/** What is in it (a hash), for a snapshot's check that the disk is the same. */
 +	stamp: string;
++	/** The file holds only parts of the image: [offset in the image, bytes, offset in the file] each. The rest reads as zeros. Needs `size`. */
++	map?: Array<[number, number, number]>;
++	/** The image's size in bytes, with `map`; without one the file's. */
++	size?: number;
 +	readOnly: true;
 +}
-+
-+export type DiskSpec = FileDiskSpec | HttpDiskSpec | DataDiskSpec | OpfsFileDiskSpec;
  
++export type DiskSpec = FileDiskSpec | HttpDiskSpec | DataDiskSpec | OpfsFileDiskSpec;
++
  /** The network device: a NetStack over a backend. */
  export interface NetSpec extends SpecCommon {
+ 	kind: "net";
 diff --git a/js/core/gl-gpu.ts b/js/core/gl-gpu.ts
 index 51744bc..989d445 100644
 --- a/js/core/gl-gpu.ts
@@ -303,7 +307,6 @@ index dc1c34d..dea9711 100644
  		const size = s && b.resource(s.id);
  		if (s && size && s.rect.x + s.rect.width <= size.width && s.rect.y + s.rect.height <= size.height) this.#setScanout3d(s);
 diff --git a/js/web/devices.ts b/js/web/devices.ts
-index de11661..54bad64 100644
 --- a/js/web/devices.ts
 +++ b/js/web/devices.ts
 @@ -17,9 +17,9 @@
@@ -318,17 +321,21 @@ index de11661..54bad64 100644
  import { RemapBase } from "../core/remap.ts";
  
  export const webDevices: DeviceRegistry = extendDevices(coreDevices, {
-@@ -45,6 +45,17 @@ export const webDevices: DeviceRegistry = extendDevices(coreDevices, {
+@@ -45,6 +45,21 @@
  			const store = spec.persist && typeof indexedDB !== "undefined" ? new IdbStore(spec.persist, { log: ctx.log }) : null;
  			return new CowDisk(base, { store, log: ctx.log, onError: (e) => ctx.onDiskError(ctx.index, e) }).open({ onMismatch: "clear" });
  		},
 +		async "opfs-file"(spec: OpfsFileDiskSpec) {
-+			const f = await openOpfsFile(spec.path);
++			const f = await openOpfsFile(spec.path), held = f.getSize(), map = spec.map ?? [[0, held, 0]], size = spec.map ? spec.size ?? 0 : held;
++			for (const [at, n, from] of map) if (!(at >= 0 && n >= 0 && from >= 0 && at + n <= size && from + n <= held)) throw new Error(`${spec.path}: a part of ${n} bytes at ${at} is not in the file (${held} bytes)`);
 +			return new BaseDisk({
-+				size: f.getSize(), identity: `opfs ${spec.path} ${spec.stamp}`,
++				size, identity: `opfs ${spec.path} ${spec.stamp}`,
 +				read(off: number, len: number) {
 +					const b = new Uint8Array(len);
-+					if (f.read(b, { at: off }) !== len) throw new Error(`${spec.path}: short read at ${off}`);
++					for (const [at, n, from] of map) {
++						const a = Math.max(off, at), e = Math.min(off + len, at + n);
++						if (a < e && f.read(b.subarray(a - off, e - off), { at: from + a - at }) !== e - a) throw new Error(`${spec.path}: short read at ${a}`);
++					}
 +					return b;
 +				},
 +			});

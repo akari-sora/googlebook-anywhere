@@ -47,7 +47,7 @@ const steps = {
 		return { saved: s.marks.first_saved, bytes: s.facts.saved.bytes };
 	},
 	async back(p, name) { const s = await p.until(["woken", "first_frame"], 60); need(s.facts.restored, `not from the save: ${JSON.stringify(s.state)} ${s.query} ${s.page}`); const c = await p.until(["checked"], 60), w = await p.until(["woken"], 60); await p.shot(`${name}-desktop`); const ms = await opens(p); await sleep(2500); await p.shot(name); return { picture: c.marks.first_frame, checked: c.marks.checked, woken: w.marks.woken, settled: s.facts.settled, settingsMs: ms, size: s.facts.saved?.bytes }; },
-	async again(p) { const s = await p.until(["later_saved"], 400); need(s.facts.restored, `not from the save: ${s.page}`); return { later: s.marks.later_saved, bytes: s.facts.later.bytes }; },
+	async again(p) { const s = await p.until(["later_saved"], 700); need(s.facts.restored, `not from the save: ${s.page}`); return { later: s.marks.later_saved, bytes: s.facts.later.bytes }; },
 	async instead(p, name) { const t = performance.now(), s = await p.until(["first_saved", "first_failed"], 360); need(s.marks.first_saved, `no new save: ${s.facts.unsaved}`); need(/[?&]why=/.test(s.query) || s.page.some((l) => /not used/.test(l)), `the broken save was not noticed: ${s.query} ${s.page}`); await p.shot(name); return { secs: Math.round((performance.now() - t) / 1000), first: s.marks.first_saved, why: s.page.filter((l) => /not used|saved machine/.test(l)).map((l) => l.slice(0, 300)) }; },
 };
 const all = []; let bad = 0;

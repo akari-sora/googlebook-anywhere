@@ -5,32 +5,34 @@
 # on unkernel's kernel. Ours, laid over the official system image by overlayfs; the image itself is not edited.
 
 service unkwatch /system/bin/sh /usr/lib/gbos/watch.sh
-    seclabel u:r:shell:s0
+    seclabel u:r:gbos:s0
     user root
     group root log readproc shell
     oneshot
     disabled
 
+service gbos_ask /system/bin/sh /usr/lib/gbos/ask.sh
+    seclabel u:r:gbos:s0
+    user root
+    group root log
+    oneshot
+    disabled
+
 service gbos_postfs /usr/lib/gbos/postfs
-    seclabel u:r:shell:s0
+    seclabel u:r:gbos:s0
     user root
     group root
     oneshot
     disabled
 
-# After the image's BPF loader: maps whose programs need tracepoints, for readers that abort without them.
-service gbos_bpfmaps /system/bin/sh /usr/lib/gbos/bpfmaps.sh
-    seclabel u:r:shell:s0
+# After the image's BPF loader, and in its SELinux domain: libmeminfo reads the GPU memory per process from this map and aborts
+# its process (system_server) when it is missing. The map's program hangs on a tracepoint this kernel does not have; an empty map
+# reads as "no GPU memory counted".
+service gbos_bpfmaps /usr/lib/gbos/bpfmap /sys/fs/bpf/map_gpuMem_gpu_mem_total_map 8 8 1024
+    seclabel u:r:bpfloader:s0
     user root
     group root
     oneshot
-    disabled
-
-# The host's exec service (unkernel's kwbox, from the base initramfs).
-service kwtty /usr/bin/kwbox tty serve
-    seclabel u:r:shell:s0
-    user root
-    group root
     disabled
 
 # No kernel modules here (CONFIG_MODULES off); parsed first, so the vendor's definition is a duplicate.
@@ -42,6 +44,10 @@ service vendor.dlkm_loader_mainline /system/bin/true
     oneshot
 
 on early-init
+    # what gbos-init put into the upper layer was made before there was a policy: it has no labels of its own yet
+    restorecon /system/etc/cgroups.json
+    restorecon /system/etc
+    restorecon /system/etc/init
     setprop ro.hw_timeout_multiplier 30
     setprop ro.lockscreen.disable.default true
     # no ashmem device: shared memory as memfd in every process
@@ -54,15 +60,25 @@ on early-init
     setprop pm.dexopt.first-boot skip
     setprop pm.dexopt.boot-after-ota skip
     setprop pm.dexopt.boot-after-mainline-update skip
-    # the exec service and the watcher, before anything of Android's can fail
-    start kwtty
 
 on post-fs-data
-    # an in-memory copy of one vendor file, bound over it: see gbos-postfs.c; no image is written
+    # in-memory copies of vendor files this image cannot take as they are, see gbos-postfs.c
     exec_start gbos_postfs
     setprop service.sf.prime_shader_cache 0
     start unkwatch
     trigger nonencrypted
 
+# The official vendor's own rule (its init.common.rc): background apps get a tenth of the CPU weight.
+on property:sys.boot_completed=1
+    write /dev/cpuctl/background/cpu.shares 102
+    start gbos_ask
+
 on property:bpf.progs_loaded=1
     exec_start gbos_bpfmaps
+
+# For measurements (gbos.prop=gbos.shares.top:4096 on the kernel command line): the weight of a group.
+on property:gbos.shares.top=*
+    write /dev/cpuctl/top-app/cpu.shares ${gbos.shares.top}
+
+on property:gbos.shares.fg=*
+    write /dev/cpuctl/foreground/cpu.shares ${gbos.shares.fg}

@@ -66,7 +66,8 @@ SUCH DAMAGE.
 ----------------------------------------------------------------------------------
 - gbos-init (from wasmdroid's kw-init), zz-gbos.rc (from its zz-kw-android.rc) and watch.sh (wasmdroid's):
   GPL-2.0-or-later. Source: web/guest.
-- gbos-bpfmap, gbos-postfs, bpfmaps.sh, provision.sh, gscd.rc and gscutil.rc: GPL-3.0-or-later. Source: web/guest.
+- gbos-bpfmap, gbos-postfs, ask.sh, provision.sh, gbos.cil, service_contexts, gscd.rc and gscutil.rc: GPL-3.0-or-later.
+  Source: web/guest.
 - musl and Zig 0.16.0's compiler_rt, linked into these programs: see 4.
 
 4. The MIT parts

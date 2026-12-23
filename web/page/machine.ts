@@ -16,7 +16,7 @@ export const AROUND = /^(gbos|keyboard|machine|first-start|image|import-worker|r
  * gets the files (they have stamps, and an address changes with every version of the page), what it goes on from, and who listens. `stamps`: one for each disk.
  */
 export function named({ kernel, restore, transferRestore, profile, onOutput, log, onProgress, onDisplay, onInput, gl: { module, preloaded, restoreChecked, ...gl }, disks, ...rest }: any, stamps: string[]) {
-	return text({ ...rest, gl, disks: disks.map(({ kind, url, path, prefetch, httpCache, stamp, ...disk }, i) => ({ ...disk, stamp: stamps[i] })) }, "options");
+	return text({ ...rest, gl, disks: disks.map(({ kind, url, path, prefetch, httpCache, map, size, stamp, ...disk }, i) => ({ ...disk, stamp: stamps[i] })) }, "options");
 }
 /** Versions of Chrome that share no saved machine with any other, as "159" or "159.0.8154.112". A new Chrome comes about every week, and none so far needed this. */
 export const APART: readonly string[] = [];

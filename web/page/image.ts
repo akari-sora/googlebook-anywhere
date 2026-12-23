@@ -6,7 +6,7 @@ import { importing } from "/first-start.ts";
 import { freed } from "/snap.ts";
 import { PLAN } from "/recovery-plan.ts";
 const WANT = ["system_a", "system_ext_a", "product_a"], ALSO = ["system_b"]; // system_b: the apps' own precompiled code
-export async function imported() { try { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-img"); const m = JSON.parse(await (await (await d.getFileHandle("image.json")).getFile()).text()); return m.v === 1 ? m : null; } catch { return null; } }
+export async function imported() { try { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-img"); const m = JSON.parse(await (await (await d.getFileHandle("image.json")).getFile()).text()); return m.v === 1 || m.v === 2 ? m : null; } catch { return null; } }
 function work(job, progress) {
 	const w = new Worker(new URL("/import-worker.ts", location.href), { type: "module", name: "gbos-import" });
 	return new Promise((res, rej) => { w.onmessage = ({ data }) => { if (data.progress !== undefined) progress(data.progress); else if (data.error) rej(new Error(data.error)); else res(data.done); }; w.onerror = (e) => { e.preventDefault(); rej(new Error(`import: ${e.message || "the worker did not start"}`)); }; w.postMessage(job); }).finally(() => w.terminate());
@@ -33,4 +33,4 @@ export async function ownImage(say, asking = (_lost: boolean) => {}, url?: strin
 	}
 }
 /** The partitions as disks, in the order the boot expects (WANT), not the order they lie in the image; `also`: system_b, if the import has it. */
-export const ownDisks = (m, also = false) => (also ? ALSO : WANT).map((n) => m.parts.find((p) => p.name === n)).filter(Boolean).map((p) => ({ kind: "opfs-file", path: `gbos-img/${p.name}.img`, stamp: p.stamp, readOnly: true }));
+export const ownDisks = (m, also = false) => (also ? ALSO : WANT).map((n) => m.parts.find((p) => p.name === n)).filter(Boolean).map((p) => ({ kind: "opfs-file", path: `gbos-img/${p.file ?? `${p.name}.img`}`, stamp: p.stamp, readOnly: true, ...(p.map ? { map: p.map, size: p.size } : {}) }));

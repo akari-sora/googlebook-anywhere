@@ -29,6 +29,6 @@ for n, b, x in files:
     for i in range(1, len(parts) + 1):
         q = "/".join(parts[:i])
         if q not in seen: seen.add(q); d("gbos/add/" + q)
-    lab = "vendor_configs_file" if n.startswith("vendor/") else "system_file"
+    lab = "vendor_configs_file" if n.startswith("vendor/") else "gbos_exec" if x and n.startswith("usr/lib/gbos/") else "system_file"
     ent("gbos/add/" + n, b, 0o755 if x else 0o644, label=lab)
 T.close(); print(ident)

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 ImL1s
+# Labels for services of the system that a vendor partition made for it would name; the types are in gbos.cil.
+desktop_data_migration u:object_r:gbos_server_service:s0
+desktop_diagnostics u:object_r:gbos_server_service:s0
+desktop_diagnostics_previous u:object_r:gbos_server_service:s0
+desktop_net u:object_r:gbos_server_service:s0
+com.google.android.aqueduct.IAqueduct/default u:object_r:gbos_snapshot_service:s0
+com.google.android.snapshot.ISnapshot/default u:object_r:gbos_snapshot_service:s0
+com.android.desktop.video_chat.IVideoChatManager/default u:object_r:gbos_video_chat_service:s0
+com.android.server.desktop.power.IDesktopSettingHealthService/default u:object_r:gbos_setting_health_service:s0
+com.android.server.desktop.serviceability.IDesktopServiceabilityService/default u:object_r:gbos_serviceability_service:s0

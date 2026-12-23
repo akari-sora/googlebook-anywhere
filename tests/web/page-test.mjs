@@ -94,10 +94,11 @@ class Dir {
 	async getDirectoryHandle(n, { create } = {}) { if (!this.kids.has(n)) { if (!create) throw notFound(); this.kids.set(n, new Dir()); } return this.kids.get(n); }
 	async getFileHandle(n, { create } = {}) { if (!this.kids.has(n)) { if (!create) throw notFound(); this.kids.set(n, { data: Buffer.alloc(0) }); } const f = this.kids.get(n); return { createSyncAccessHandle: async () => ({ truncate(k) { const b = Buffer.alloc(k); f.data.copy(b); f.data = b; }, write(b, { at = 0 } = {}) { if (at + b.length > f.data.length) this.truncate(at + b.length); Buffer.from(b.buffer, b.byteOffset, b.length).copy(f.data, at); return b.length; }, read(b, { at = 0 } = {}) { return f.data.copy(b, 0, at); }, getSize: () => f.data.length, flush() {}, close() {} }) }; }
 	async removeEntry(n) { if (!this.kids.delete(n)) throw notFound(); }
+	async *keys() { yield* [...this.kids.keys()]; }
 }
 let root = new Dir(), told; Object.defineProperty(globalThis, "navigator", { value: { storage: { getDirectory: async () => root }, locks: { request: (_n, _o, f) => f() }, languages: ["en"] }, configurable: true });
 globalThis.self = { postMessage: (m) => { if (m.progress === undefined) told(m); } };
-const mod = path.join(T, "import-worker.mjs"); writeFileSync(mod, stripTypeScriptTypes(readFileSync(path.join(WEB, "page/import-worker.ts"), "utf8"))); await import(mod);
+const mod = path.join(T, "import-worker.mjs"); writeFileSync(mod, stripTypeScriptTypes(readFileSync(path.join(WEB, "page/import-worker.ts"), "utf8"))); const importer = await import(mod);
 const bring = (bytes, want = ["system_a", "product_a"], also) => new Promise((r) => { told = r; self.onmessage({ data: { file: new File([bytes], "recovery"), want, also } }); });
 
 /** A disk: GPT with "other" and "super"; in super system_a in two pieces with a hole, longer than a chunk, product_a, and system_b. */
@@ -143,6 +144,11 @@ function zip(files, method = 8) {
 }
 const stamp = (b) => { const l = []; for (let i = 0; i < b.length; i += 4 * MiB) l.push(sha(b.subarray(i, i + 4 * MiB))); return sha(Buffer.concat(l)).toString("hex"); };
 const kept = () => root.kids.get("gbos-img")?.kids;
+/** The partition as the machine sees it: its file, or what a packed file has of it, between zeros. The file has not one byte more. */
+function seen(r, name) {
+	const p = r.done.parts.find((x) => x.name === name), f = kept().get(p.file ?? `${name}.img`).data; if (!p.map) return f; let end = 0; const out = Buffer.alloc(p.size);
+	for (const [at, n, from] of p.map) { assert.equal(from, end, "a hole in the file"); assert(at + n <= p.size); f.copy(out, at, from, end += n); } assert.equal(f.length, end); assert.equal(p.kept, end); return out;
+}
 async function whole(bytes, from) {
 	root = new Dir(); const r = await bring(bytes); assert(r.done, r.error); assert.equal(r.done.source.from, from);
 	assert(kept().get("system_a.img").data.equals(sys), "system_a differs"); assert(kept().get("product_a.img").data.equals(prod), "product_a differs");
@@ -159,11 +165,19 @@ await test("the same in a zip, beside a smaller file", () => whole(zip([["readme
 await test("and stored in a zip without compression", () => whole(zip([["image.bin", good]], 0), "zip"));
 const besides = (name, image, want) => test(name, async () => {
 	root = new Dir(); const r = await bring(disk({ other: image }), undefined, ["system_b", "system_c"]); assert(r.done, r.error); const b = r.done.parts.find((p) => p.name === "system_b");
-	assert(kept().get("system_b.img").data.equals(want), "system_b differs"); assert.equal(b.stamp, stamp(image)); assert.deepEqual([...kept().keys()].sort(), ["image.json", "product_a.img", "system_a.img", "system_b.img"]);
+	assert(seen(r, "system_b").equals(want), "system_b differs"); assert.equal(b.stamp, stamp(image)); assert.deepEqual([...kept().keys()].sort(), ["image.json", "product_a.img", "system_a.img", b.file]); assert.equal(r.done.v, 2);
 });
 const slim = Buffer.from(codeB); slim.fill(0, MODEL, MODEL + MiB); const strange = Buffer.from(codeB); strange[1024 + 80] = 4;
 await besides("the apps' code comes along without the models beside it", codeB, slim);
 await besides("all of it is kept when its file system has a feature the page does not know", strange, strange);
+await test("an image the page knows never has the models on the disk; a list that is wrong for it is noticed, and not used", async () => {
+	const { KNOWN } = importer, id = sha(codeB.subarray(0, 4096)).toString("hex"), was = { ...KNOWN }, from = disk(), write = Dir.prototype.getFileHandle; let most = 0, again = 0;
+	Dir.prototype.getFileHandle = async function (n, o) { const f = await write.call(this, n, o), g = this.kids.get(n); return { ...f, createSyncAccessHandle: async () => { const h = await f.createSyncAccessHandle(); if (n === "system_b.pack" && !g.data.length) again++; return { ...h, write(b, a) { const k = h.write(b, a); if (n.startsWith("system_b")) most = Math.max(most, g.data.length); return k; } }; } }; };
+	try { for (const [what, list, times] of [["none", undefined, 1], ["right", [[MODEL, MODEL + MiB]], 1], ["over the inodes", [[4096, 8192], [MODEL, MODEL + MiB]], 2], ["over a file that is needed", [[MODEL, MODEL + MiB], [300 * 4096, 301 * 4096]], 2]]) {
+		if (list) KNOWN[id] = list; else delete KNOWN[id]; root = new Dir(); most = again = 0; const r = await bring(from, undefined, ["system_b"]); assert(r.done, r.error); assert(seen(r, "system_b").equals(slim), what); assert.equal(again, times, `${what}: ${again} times`); assert.equal(most > codeB.length - MiB, what !== "right", `${what}: ${most} bytes at most`); // the models are there for a while, or never
+	} } finally { Dir.prototype.getFileHandle = write; delete KNOWN[id]; Object.assign(KNOWN, was); }
+	const { PLAN } = await import(path.join(WEB, "page/recovery-plan.ts")); assert.deepEqual(Object.values(was), [PLAN.parts.find((p) => p.name === "system_b").unused], "not the plan's list");
+});
 await refused("neither a zip file nor a disk", noise(4096, 9), /neither a zip file nor a disk image/, undefined, true);
 await refused("a zip method the browser cannot read", zip([["image.bin", good]], 9), /zip method 9/, undefined, true);
 await refused("a disk without \"super\"", disk({ label: "userdata" }), /no "super" partition/);
@@ -194,8 +208,8 @@ const soon = (p, ms = 20000) => { let t; return Promise.race([p, new Promise((_,
 const fetchBy = (job) => soon(new Promise((r) => { told = r; byPieces({ data: { plan: PLAN, ...job } }); }));
 const slimB = Buffer.from(codeB); slimB.fill(0, MODEL, MODEL + MiB); const stamp64 = (b) => { const l = []; for (let i = 0; i < b.length; i += 65536) l.push(sha(b.subarray(i, i + 65536))); return sha(Buffer.concat(l)).toString("hex"); };
 function arrived(r, kind) {
-	assert(r.done, r.error); assert.equal(r.done.source.from, kind); for (const [n, b] of Object.entries({ ...official, system_b: slimB })) assert(kept().get(`${n}.img`).data.equals(b), `${n} differs`);
-	assert.deepEqual(new Map(r.done.parts.map((p) => [p.name, p.stamp])), new Map(Object.entries(official).map(([n, b]) => [n, stamp64(b)]))); assert.deepEqual([...kept().keys()].sort(), ["image.json", "product_a.img", "system_a.img", "system_b.img", "system_ext_a.img"]);
+	assert(r.done, r.error); assert.equal(r.done.source.from, kind); for (const [n, b] of Object.entries({ ...official, system_b: slimB })) assert(seen(r, n).equals(b), `${n} differs`);
+	assert.deepEqual(new Map(r.done.parts.map((p) => [p.name, p.stamp])), new Map(Object.entries(official).map(([n, b]) => [n, stamp64(b)]))); assert.deepEqual([...kept().keys()].sort(), ["image.json", "product_a.img", "system_a.img", "system_b.pack", "system_ext_a.img"]);
 }
 /** A server of `real` that answers ranges, and does to them what `act(number, from)` says. */
 let act = () => null, asked = []; const ranges = http.createServer((q, r) => {
@@ -225,8 +239,8 @@ await served("a server that keeps failing is not asked for ever, and no image is
 for (const [what, w, why] of [["does not know ranges", { status: 200 }, /not the one this page knows/], ["has another file", { size: 5 }, /not the one this page knows/], ["does not have the file", { status: 404 }, /answered 404/]]) await served(`refused at once: a server that ${what}`, async () => { act = () => w; const r = await fetchBy({ url }); assert.match(r.error, why); assert(asked.length <= 4, `${asked.length} questions`); });
 await served("what an interrupted import left is kept, what is wrong in it is not", async () => {
 	act = (n) => (n < 5 ? null : { status: 404 }); assert((await fetchBy({ url })).error); assert(!kept().has("image.json")); const before = kept().get("system_a.img").data; assert(before.subarray(0, 65536).equals(A.subarray(0, 65536)), "nothing is there after five pieces");
-	before[70000] ^= 1; before[700 * 1024] = 1; act = () => null; asked = []; arrived(await fetchBy({ url }), "url"); assert(asked.some(([a]) => a === PLAN.pieces[0].at), "the damaged piece was not fetched again"); assert(asked.length < PLAN.pieces.length, "everything was fetched again");
-	asked = []; arrived(await fetchBy({ url }), "url"); assert.equal(asked.length, 0);
+	before[70000] ^= 1; before[700 * 1024] = 1; kept().set("system_b.img", { data: Buffer.alloc(9) }); /* the name it had on an earlier page */ act = () => null; asked = []; arrived(await fetchBy({ url }), "url"); assert(asked.some(([a]) => a === PLAN.pieces[0].at), "the damaged piece was not fetched again"); assert(asked.length < PLAN.pieces.length, "everything was fetched again");
+	asked = []; arrived(await fetchBy({ url }), "url"); assert.equal(asked.length, 0); const b = kept().get("system_b.pack").data; b[b.length - 5] ^= 1; arrived(await fetchBy({ url }), "url"); assert.equal(asked.length, 1, "a damaged chunk of the packed file was not fetched again");
 });
 await served("a disk without room says so, and is not tried again, however the browser puts it: a short write, or an error", async () => {
 	const real = Dir.prototype.getFileHandle, no = () => { throw Object.assign(new Error("Failed to execute 'write'"), { name: "QuotaExceededError" }); };
@@ -259,10 +273,10 @@ ranges.close(); ranges.closeAllConnections();
 // --- 3. saving
 const page = async (name, edit = (s) => s, as = name) => { const f = path.join(T, `${as}.mjs`); writeFileSync(f, edit(stripTypeScriptTypes(readFileSync(path.join(WEB, `page/${name}.ts`), "utf8"))).replace('"/timers.ts"', '"./timers.mjs"').replace('"/machine.ts"', '"./machine.mjs"')); return import(f); };
 globalThis.document = { hidden: false, title: "the page", addEventListener(k, f) { this[k] = f; } }; const { atWork, onTime, patience } = await page("timers");
-const { TEXT, WINDOWS, answers: saysSomething, complete, desktop, firstStart, importing, language, remembered, resting, settled } = await page("first-start"); const words = [/^import .*first-start.*$/m, 'import { importing } from "./first-start.mjs";'];
+const { TEXT, answers: saysSomething, complete, desktop, firstStart, importing, language, remembered, resting, settled, windows } = await page("first-start"); const words = [/^import .*first-start.*$/m, 'import { importing } from "./first-start.mjs";'];
 await test("the first start has the same texts in all four languages, each with its gap", () => {
 	assert.deepEqual(Object.keys(TEXT).sort(), ["en", "ja", "zh-CN", "zh-TW"]);
-	for (const [l, w] of Object.entries(TEXT)) { assert.deepEqual(Object.keys(w), Object.keys(TEXT.en), l); for (const v of Object.values(w)) assert(v.trim(), l); assert(w.failed.includes("{why}"), l); for (const k of ["before", "without"]) assert(w[k].includes("4 GB"), l); assert(w.before.includes("7 GB") && w.before.includes("0.3") && !w.without.includes("7 GB"), l); for (const k of ["nofile", "noget"]) assert(w[k].includes("{why}"), l); for (const k of ["getting", "reading"]) assert(w[k].includes("{n} %"), l); }
+	for (const [l, w] of Object.entries(TEXT)) { assert.deepEqual(Object.keys(w), Object.keys(TEXT.en), l); for (const v of Object.values(w)) assert(v.trim(), l); assert(w.failed.includes("{why}"), l); assert(w.without.includes("4 GB"), l); assert(w.before.includes("9 GB") && w.before.includes("6.2 GB") && w.before.includes("0.3") && !w.without.includes("9 GB"), l); for (const k of ["nofile", "noget"]) assert(w[k].includes("{why}"), l); for (const k of ["getting", "reading"]) assert(w[k].includes("{n} %"), l); }
 	for (const k of Object.keys(TEXT.en)) assert.equal(new Set(Object.values(TEXT).map((w) => w[k])).size, 4, `${k} is not translated`);
 });
 await test("what the import says stands under the file chooser in the visitor's language, and a full disk is a full disk in every way a browser says it", () => {
@@ -280,15 +294,16 @@ await test("a first visit keeps the desktop; so does one whose memory cannot be 
 await test("two failed restores in a row stop it, one good restore between them does not, and \"try again\" starts it", () => {
 	const s = store(); let m = remembered(s); m.failed(); m.failed(); assert.equal(m.stop, null, "one visit counted twice"); m = remembered(s); assert.equal(m.stop, null); m.worked(); m = remembered(s); m.failed(); m = remembered(s); assert.equal(m.stop, null, "a good restore between them was forgotten");
 	m.failed(); assert.equal(m.stop, "broken"); m = remembered(s); assert.equal(m.stop, "broken"); m.again(); assert.equal(remembered(s).stop, null); m = remembered(s); m.failed(); assert.equal(remembered(s).stop, null, "it counts from zero again");
+	const t = store(); for (const n of [1, 2]) { m = remembered(t); m.failed(); m.worked(); assert.equal(remembered(t).stop, n === 2 ? "broken" : null, "the renderer's contents were good, the memory was not, and the visit counted as a good one"); }
 });
 await test("a disk that was too slow once is not waited for again, until \"try again\"", () => {
 	const s = store(); remembered(s).tooSlow(); assert.equal(remembered(s).stop, "slowdisk"); remembered(s).again(); assert.equal(remembered(s).stop, null);
 	remembered(s).tooSlow(); remembered(s).choose(false); remembered(s).fresh(); assert.equal(remembered(s).stop, "off", "the choice goes with the image"); remembered(s).choose(true); assert.equal(remembered(s).stop, null);
 });
 const node = (kids = {}) => ({ hidden: true, textContent: "", dataset: {}, checked: false, addEventListener(k, f) { this[k] = f; }, querySelector: (q) => kids[q], querySelectorAll: (q) => kids[q] });
-const line = (mind, forget = async () => {}) => {
+const line = (mind, forget = async () => {}, wanted = ["en"]) => {
 	const did = [], ask = node(), b = [node(), node(), node()], box = node({ span: node(), button: b }), choice = node({ span: node(), input: node(), p: node() });
-	return { did, one: b[0], all: b[1], more: b[2], text: box.querySelector("span"), tick: choice.querySelector("input"), needs: choice.querySelector("p"), box, ask, say: firstStart(box, ask, choice, mind, forget, () => did.push("drop"), () => did.push("restart"), ["en"]) };
+	return { did, one: b[0], all: b[1], more: b[2], text: box.querySelector("span"), tick: choice.querySelector("input"), needs: choice.querySelector("p"), box, ask, say: firstStart(box, ask, choice, mind, forget, () => did.push("drop"), () => did.push("restart"), wanted) };
 };
 await test("the choice is ticked at first, says what it needs, and is remembered", () => {
 	const s = store(), l = line(remembered(s)); assert.equal(l.ask.textContent, TEXT.en.file); assert.equal(l.tick.checked, true); assert.equal(l.needs.textContent, TEXT.en.before); l.tick.checked = false; l.tick.change(); assert.equal(l.needs.textContent, TEXT.en.without); assert.equal(remembered(s).stop, "off");
@@ -335,8 +350,15 @@ await test("the desktop is whole when the guest has drawn its taskbar, its launc
 	const list = (...w) => walled("1920x1920", ...w), walled = (size, ...w) => w.map(([n, d], i) => `  Window #${i} Window{${(0x4dddc3d + i).toString(16)} u10 ${n}}:\n${d === "NO_SURFACE" ? "" : "      Surface: shown=true "}mDrawState=${d}       mLastHidden=false`).join("\n") + (size && `\n        bitmap dimensions=${size}`), home = "com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity", wall = "com.android.systemui.wallpapers.ImageWallpaper", D = "HAS_DRAWN", N = "NO_SURFACE", P = "DRAW_PENDING";
 	const all = [["ScreenDecorOverlay", N], ["Taskbar", D], ["StatusBar", D], ["Taskbar Overlay", N], [home, D], [wall, D]]; assert.equal(complete(list(...all)), true); // as seen in real starts:
 	assert.equal(complete(list(["StatusBar", D], [home, D], [home, D], [wall, D])), false, "the launcher shows only its ring"); assert.equal(complete(list(["Taskbar", D], ["StatusBar", P], ["Taskbar Overlay", N], [home, P], [home, P], [wall, D])), false, "the launcher is making everything anew"); assert.equal(complete(list(["Taskbar", N], ["StatusBar", D], [home, D], [wall, D])), false);
-	assert.equal(complete(list(...all.slice(0, 5))), false, "no wallpaper yet"); assert.equal(complete(list(...all, ["StatusBar", P])), false, "a window is under way"); assert.equal(complete(list(["Taskbar Overlay", D], [home, D], [wall, D])), false, "that is not the taskbar"); assert.equal(complete(""), false, "no answer"); assert.match(WINDOWS, /dumpsys window windows/);
-	assert.equal(complete(walled("-1x-1", ...all)), false, "the wallpaper's window has drawn, but only black"); assert.equal(complete(walled("", ...all)), false, "the wallpaper did not answer"); assert.equal(complete(`${walled("1920x1920", ...all)}\n        bitmap dimensions=-1x-1`), false, "one of two wallpapers"); assert.match(WINDOWS, /ImageWallpaper \| grep 'bitmap dimensions='/);
+	assert.equal(complete(list(...all.slice(0, 5))), false, "no wallpaper yet"); assert.equal(complete(list(...all, ["StatusBar", P])), false, "a window is under way"); assert.equal(complete(list(["Taskbar Overlay", D], [home, D], [wall, D])), false, "that is not the taskbar"); assert.equal(complete(""), false, "no answer");
+	assert.equal(complete(walled("-1x-1", ...all)), false, "the wallpaper's window has drawn, but only black"); assert.equal(complete(walled("", ...all)), false, "the wallpaper did not answer"); assert.equal(complete(`${walled("1920x1920", ...all)}\n        bitmap dimensions=-1x-1`), false, "one of two wallpapers");
+});
+await test("the guest's one line of answer says the same as the lines of dumpsys it was made from", () => {
+	const awk = /awk '([^']+)'/.exec(readFileSync(path.join(WEB, "guest/add/usr/lib/gbos/ask.sh"), "utf8"))[1], D = "HAS_DRAWN", N = "NO_SURFACE", P = "DRAW_PENDING", home = "com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity";
+	const dump = (...w) => w.map(([n, d], i) => `  Window #${i} Window{${(0x4dddc3d + i).toString(16)} u10 ${n}}:\n    mDisplayId=0 mSession=Session{1 2:u0a3}\n${d === N ? "" : "      Surface: shown=true "}mDrawState=${d}       mLastHidden=false`).join("\n");
+	const all = [["ScreenDecorOverlay", N], ["Taskbar", D], ["StatusBar", D], ["Taskbar Overlay", N], [home, D], ["com.android.systemui.wallpapers.ImageWallpaper", D]], answer = (size, ...w) => `${spawnSync("awk", [awk], { input: dump(...w), encoding: "utf8" }).stdout}| ${size}`;
+	assert.equal(answer("1920x1920", ...all), "Taskbar:HAS_DRAWN StatusBar:HAS_DRAWN NexusLauncherActivity:HAS_DRAWN ImageWallpaper:HAS_DRAWN | 1920x1920"); assert.equal(complete(windows(answer("1920x1920", ...all))), true);
+	for (const [why, a] of [["no picture in the wallpaper", answer("-1x-1", ...all)], ["one of two wallpapers", answer("1920x1920 -1x-1", ...all)], ["no wallpaper's answer", answer("", ...all)], ["a window under way", answer("1920x1920", ...all, ["StatusBar", P])], ["no taskbar", answer("1920x1920", ["Taskbar Overlay", D], ...all.slice(2))], ["no answer", ""]]) assert.equal(complete(windows(a)), false, why);
 });
 await test("the desktop is finished when it was drawn once more and rests, not before", async () => {
 	const built = [[0, 1], [2400, 2], [4800, 3]]; // rests of 2.4 s while it is being built
@@ -427,30 +449,33 @@ await test("the saved memory comes back page for page, and one changed bit of it
 
 // --- 4. the key of the save: gbos.ts runs until it starts the machine, on stand-ins for the browser and for the modules beside it
 const nothing = () => {}; let visits = 0;
-/** One visit: the key it looks for a saved machine under, and what createKernelOn is given. `edit`: of gbos.ts; `saved`: there is a saved machine (or: when its memory is read); `without`: a file that has no stamp. */
-async function visit({ query = "", edit = (s) => s, at = "http://127.0.0.1:8498/", etags = {}, saved = false, without = "", vm = null, ...cfg } = {}) {
-	const loc = new URL(`?snap=auto${query}`, at), el = () => ({ style: {}, addEventListener: nothing, getContext: () => ({}) }), store = { getItem: () => null, setItem: nothing, removeItem: nothing }, asked = [], did = []; let go, name; loc.replace = (u) => did.push(u.searchParams.get("why")); const given = new Promise((r) => (go = r));
+/** One visit: the key it looks for a saved machine under, and what createKernelOn is given. `edit`: of gbos.ts; `saved`: there is a saved machine (or: when its memory is read; or "old": one of another machine); `vm`: a guest() behind it; `without`: a file that has no stamp. */
+async function visit({ query = "", edit = (s) => s, at = "http://127.0.0.1:8498/", etags = {}, saved = false, save = nothing, without = "", vm = null, ...cfg } = {}) {
+	const loc = new URL(`?snap=auto${query}`, at), el = () => ({ style: {}, addEventListener: nothing, getContext: () => ({}) }), store = { getItem: () => null, setItem: nothing, removeItem: nothing }, asked = [], did = [], said = []; let go, name; loc.replace = (u) => did.push(u.searchParams.get("why")); const given = new Promise((r) => (go = r));
 	const mind = { stop: null, late: false, failed: () => did.push("failed"), worked: () => did.push("worked"), noLater: nothing, tooSlow: nothing, fresh: nothing };
-	const stubs = { "/sdk/js/core/instance.ts": { createKernelOn: async (_platform, o) => { go(o); return vm ?? new Promise(nothing); } }, "/sdk/js/web/platform.ts": { webPlatform: () => ({ spawnWorker: () => ({ listen: nothing, post: nothing, terminate: nothing }) }) }, "/sdk/js/core/gl.ts": { preloadGl: async () => ({}) },
-		"/machine.ts": { named: (...a) => (name = named(...a)) }, "/snap.ts": { FORMAT: snap.FORMAT, forget: async () => {}, save: nothing, load: async (key) => { asked.push(key); return saved ? { restore: { memory: 1 }, filled: saved === true ? Promise.resolve() : saved, settled: true } : null; } }, "/first-start.ts": { remembered: () => mind, firstStart: () => nothing, answers: saysSomething }, "/prepare.ts": { policyDisk: async () => ({ kind: "opfs-file", path: "gbos-prep/p.bin", stamp: "policy", readOnly: true }) } };
+	const stubs = { "/sdk/js/core/instance.ts": { createKernelOn: async (_platform, o) => { go(o); vm?.born(o); return vm ?? new Promise(nothing); } }, "/sdk/js/web/platform.ts": { webPlatform: () => ({ spawnWorker: () => ({ listen: nothing, post: nothing, terminate: nothing }) }) }, "/sdk/js/core/gl.ts": { preloadGl: async () => ({}) },
+		"/machine.ts": { named: (...a) => (name = named(...a)) }, "/timers.ts": { patience, onTime: nothing, atWork: () => nothing }, "/snap.ts": { FORMAT: snap.FORMAT, forget: async () => void did.push("forgot"), save, load: async (key) => { asked.push(key); return saved === "old" ? { old: true } : saved ? { restore: { memory: 1 }, filled: saved === true ? Promise.resolve() : saved, settled: true } : null; } }, "/first-start.ts": { remembered: () => mind, firstStart: () => (state) => void said.push(state), answers: saysSomething, complete, desktop, windows, settled: async (_canvas, there) => (await there, 1), resting: async (ticks) => { did.push(await ticks()); return false; } }, "/prepare.ts": { policyDisk: async () => ({ kind: "opfs-file", path: "gbos-prep/p.bin", stamp: "policy", readOnly: true }) } };
 	const config = { build: "code", disks: [0, 1, 2, 3, 4].map((i) => `/disk/${i}`), ...cfg }, fetch = async (u) => { u = String(u); if (u.endsWith("/config.json")) return { json: async () => config }; const p = new URL(u, loc).pathname; return { headers: { get: () => (p === without ? null : etags[p] ?? `"${p}"`) } }; };
 	const world = { location: loc, document: { getElementById: el, querySelector: el, createElement: el, addEventListener: nothing }, navigator: { userAgent: "Chrome/1.0", ...cfg.navigator }, localStorage: store, sessionStorage: store, history: { replaceState: nothing }, window: {}, fetch, Worker: class { postMessage() { setTimeout(() => this.onmessage?.({ data: { module: "the kernel" } })); } terminate() {} }, ImageData: class {}, requestAnimationFrame: nothing };
 	const f = path.join(T, `visit-${visits++}.mjs`), source = edit(stripTypeScriptTypes(readFileSync(path.join(WEB, "page/gbos.ts"), "utf8"))).replace(/^import (\{.*?\}) from "(.*?)";$/gm, (_, names, from) => `const ${names} = stubs[${JSON.stringify(from)}] ?? new Proxy({}, { get: () => () => {} });`);
 	writeFileSync(f, `export default async function (stubs, { ${Object.keys(world)} }) {\n${source}\n}\n`); const ended = (await import(f)).default(stubs, world).then(() => { throw new Error("the page ended before it started a machine"); });
-	let timer; const late = new Promise((_, no) => (timer = setTimeout(() => no(new Error("the page started no machine")), 10000))); return { options: await Promise.race([given, ended, late]).finally(() => clearTimeout(timer)), key: asked[0] ?? null, name, did };
+	let timer; const late = new Promise((_, no) => (timer = setTimeout(() => no(new Error("the page started no machine")), 10000))); return { options: await Promise.race([given, ended, late]).finally(() => clearTimeout(timer)), key: asked[0] ?? null, name, did, said };
 }
+/** A machine that is up: `says(word)` is what its guest answers to a question on the console; `log`: a line of its kernel log. */
+function guest(says, exited = new Promise(nothing)) { const vm = { exited, frame: nothing, asked: [], born: (o) => { vm.log = (l) => o.onOutput(new TextEncoder().encode(`[    1.0] ${l}\r\n`)); }, write: (q) => { const w = q.replace(/\n$/, ""); vm.asked.push(w); void Promise.resolve(says(w)).then((a) => { if (a !== undefined) vm.log(`gbos-${w === "desk" ? "ask" : w}: ${a}`); }); } }; return vm; }
+const nap = (ms) => new Promise((r) => setTimeout(r, ms)), PARCEL = "Result: Parcel(NULL)";
 const first = await visit().catch((e) => ({ key: String(e) })), other = (what, o) => visit(o).then((v) => { assert(v.key, what); assert.notEqual(v.key, first.key, what); }), same = (what, o) => visit(o).then((v) => assert.equal(v.key, first.key, what));
 const put = (a, b) => (s) => { assert.equal(s.split(a).length, 2, a); return s.replace(a, () => b); };
 await test("a saved desktop outlives a change of the page's own code, another address, and how a visit gets and starts the machine", async () => {
 	assert.equal(typeof first.key, "string"); await same("another word in gbos.ts", { edit: (s) => `${s}\nconst another = "word";` });
 	await same("the options in another order", { edit: put("worker: true, cpus: num(\"cpus\", 4),", "cpus: num(\"cpus\", 4), worker: true,") });
 	await same("another address", { at: "https://example.org/some/path/v/abcdef012345/" }); assert(!/127\.0\.0\.1|https?:/.test(first.key), first.key);
-	await same("disks in the browser, with the same stamps", { disks: [0, 1, 2, 3, 4].map((i) => ({ kind: "opfs-file", path: `gbos-parts/${i}.erofs`, stamp: `"/disk/${i}"`, readOnly: true })) });
-	for (const query of ["&early=0", "&check=now", "&profile=1000000", "&dev=1", "&sum=0"]) await same(query, { query }); await same("a saved machine is there", { saved: true });
+	await same("disks in the browser, with the same stamps", { disks: [0, 1, 2, 3, 4].map((i) => ({ kind: "opfs-file", path: `gbos-parts/${i}.erofs`, stamp: `"/disk/${i}"`, readOnly: true, ...(i ? {} : { map: [[0, 4096, 0]], size: 1 << 20 }) })) });
+	for (const query of ["&early=0", "&check=now", "&profile=1000000", "&sum=0"]) await same(query, { query }); await same("a saved machine is there", { saved: true });
 	const again = await visit({ query: "&why=it+stopped" }); assert.equal(again.key, null, "a start after a failed one looks for no saved machine"); assert.equal(again.name, JSON.parse(first.key).at(-1), "and saves the same");
 });
 await test("it does not outlive another machine: processors, memory, screen, kernel words, a device, a disk, the order of the disks, the renderer, the kernel, the code of the machine, the browser", async () => {
-	for (const query of ["&cpus=5", "&mem=4096", "&w=1600", "&h=900", "&dpi=120", "&add=one.more=word", "&session=0", "&prep=0"]) await other(query, { query });
+	for (const query of ["&dev=1", "&cpus=5", "&mem=4096", "&w=1600", "&h=900", "&dpi=120", "&add=one.more=word", "&session=0", "&prep=0"]) await other(query, { query });
 	await other("one more device", { edit: put("gpu: true,", "gpu: true, sound: true,") }); await other("a setting of a disk", { edit: put("if (policy) disks.push(policy);", "if (policy) disks.push({ ...policy, readOnly: false });") });
 	for (const p of ["/disk/0", "/disk/3", "/kernel.wasm", "/virgl/virgl.mjs", "/virgl/virgl.wasm"]) await other(p, { etags: { [p]: '"later"' } });
 	await other("two disks in the other order", { etags: { "/disk/1": '"/disk/2"', "/disk/2": '"/disk/1"' } }); await other("one more disk", { disks: [0, 1, 2, 3, 4, 5].map((i) => `/disk/${i}`) });
@@ -469,23 +494,37 @@ await test("a saved machine starts only under its own key, and machine.ts alone 
 	for (const [a, b] of [[key(was, "other code"), key(was)], [key(was, "other code"), key(later)], [key(was).replace("8}", "7}"), key(was)], [key(was).replace("4", "5"), key(was)], [undefined, key(was)], ["", key(was)], ["other", key(was)], ["[4]", key(was)]]) assert.equal(fits(a, b), false, String(a));
 	for (const one of ["160", "160.0.8195.19"]) { for (const [a, b] of [[was, later], [later, was]]) assert.equal(fits(key(a), key(b), [one]), false, `${one} is apart`); assert.equal(fits(key(later), key(later), [one]), true, "in the very same version"); assert.equal(fits(key(was), key(chrome("161.0.1.2")), [one]), true, "two others"); }
 	assert.equal(fits(key(chrome("116.0.1.2")), key(was), ["16", "6"]), true, "a part of a number"); assert.equal(fits(key(chrome("160.0.1.2")), key(chrome("160.0.1.3")), ["160"]), false); assert(!/\bkey\b\s*[!=]==/.test(readFileSync(path.join(WEB, "page/snap.ts"), "utf8")), "snap.ts has a rule of its own");
-	const meta = new Blob([JSON.stringify({ v: snap.FORMAT, key: key(was), head: "h", parts: [] })]), asked = []; root = { getDirectoryHandle: async () => ({ getFileHandle: async (n) => { asked.push(n); if (n !== "meta.json") throw notFound(); return { getFile: async () => meta }; } }) };
-	assert.equal(await snap.load(key(was, "b")), null); assert.deepEqual(asked, ["meta.json"]); for (const v of [was, later]) { await assert.rejects(snap.load(key(v)), { name: "NotFoundError" }); assert.equal(asked.pop(), "h", "its own save was not looked for"); }
+	const meta = new Blob([JSON.stringify({ v: snap.FORMAT, key: key(was), head: "h", parts: [] })]), asked = []; root = new Dir(); assert.equal(await snap.load(key(was)), null, "there is none"); root = { getDirectoryHandle: async () => ({ getFileHandle: async (n) => { asked.push(n); if (n !== "meta.json") throw notFound(); return { getFile: async () => meta }; } }) };
+	assert.deepEqual(await snap.load(key(was, "b")), { old: true }); assert.deepEqual(asked, ["meta.json"]); for (const v of [was, later]) { await assert.rejects(snap.load(key(v)), { name: "NotFoundError" }); assert.equal(asked.pop(), "h", "its own save was not looked for"); }
 });
 await test("a saved machine that says nothing, or ended, is given up; one that answers late is not", async () => {
 	const asks = []; const ask = (...how) => () => { asks.push(1); const h = how[Math.min(asks.length, how.length) - 1]; return h === "never" ? new Promise(nothing) : new Promise((r, j) => setTimeout(h === "no" ? () => j(new Error("no")) : r, 10)); }, run = (a, ended = () => false, ms = 150) => { asks.length = 0; return Promise.race([saysSomething(a, ended, ms, 5), new Promise((r) => setTimeout(r, 2000, "it still waits"))]); };
 	assert.equal(await run(ask("yes")), true); assert.equal(asks.length, 1); assert.equal(await run(ask("no", "no", "yes")), true); assert.equal(asks.length, 3); assert.equal(await run(ask("never")), false); assert.equal(asks.length, 1, "it was asked again before it could answer"); const t = performance.now(); assert.equal(await run(ask("never"), () => performance.now() - t > 30, 5000), false, "it ended"); assert(performance.now() - t < 1000);
 });
 await test("a desktop that came back counts as good once its picture is right and it answers; one that says nothing gives way to a first start", async () => {
-	const nap = (ms) => new Promise((r) => setTimeout(r, ms)), guest = (exec, exited = new Promise(nothing)) => ({ exited, exec, frame: nothing }), dead = () => new Promise(nothing), run = (vm) => visit({ saved: true, query: "&answer=300", vm });
-	const good = await run(guest(async () => ({ stdout: "Result: Parcel(NULL)\n", stderr: "", exitCode: 0 }))); await nap(250); assert.deepEqual(good.did, [], "the picture was not compared yet"); good.options.gl.restoreChecked(); assert.deepEqual(good.did, ["worked"]); await nap(400); assert.deepEqual(good.did, ["worked"]);
-	const mute = await run(guest(dead)); mute.options.gl.restoreChecked(); await nap(50); assert.deepEqual(mute.did, []); await nap(700); assert.deepEqual(mute.did, ["failed", "the saved desktop did not answer"]);
-	for (const stdout of ["service: Service SurfaceFlinger does not exist\n", 'Result: Parcel(Error: 0xffffffffffffffff "Operation not permitted")\n']) { const none = await run(guest(async () => ({ stdout, stderr: "", exitCode: 0 }))); none.options.gl.restoreChecked(); await nap(700); assert.deepEqual(none.did, ["failed", "the saved desktop did not answer"], stdout); }
-	const over = await visit({ saved: true, vm: guest(dead, Promise.resolve({ code: 1 })) }); await nap(300); assert.deepEqual(over.did, ["failed", "the saved desktop did not answer"], "it ended, and the page waited");
+	const dead = () => {}, run = (vm) => visit({ saved: true, query: "&answer=300", vm }), fine = guest((w) => (w === "wake" ? PARCEL : "no")), good = await run(fine); await nap(250); assert.deepEqual(good.did, [], "the picture was not compared yet"); assert.deepEqual(fine.asked, ["wake"]); good.options.gl.restoreChecked(); await nap(0); assert.deepEqual(good.did, ["worked"]); await nap(400); assert.deepEqual(good.did, ["worked"]);
+	const mute = await run(guest(dead)); mute.options.gl.restoreChecked(); await nap(50); assert.deepEqual(mute.did, []); await nap(700); assert.deepEqual(mute.did, ["failed", "forgot", "the saved desktop did not answer"]);
+	for (const says of ["service: Service SurfaceFlinger does not exist", 'Result: Parcel(Error: 0xffffffffffffffff "Operation not permitted")']) { const none = await run(guest(() => says)); none.options.gl.restoreChecked(); await nap(700); assert.deepEqual(none.did, ["failed", "forgot", "the saved desktop did not answer"], says); }
+	let read; const slow = await visit({ saved: new Promise((_, no) => { read = no; }), query: "&answer=300", vm: guest(() => PARCEL) }); slow.options.gl.restoreChecked(); await nap(400); assert.deepEqual(slow.did, [], "the memory was still being read"); read(new Error("it does not hold what was saved")); await nap(50); assert(!slow.did.includes("worked"), "its memory was damaged");
+	const over = await visit({ saved: true, vm: guest(dead, Promise.resolve({ code: 1 })) }); await nap(300); assert.deepEqual(over.did, ["failed", "forgot", "the saved desktop did not answer"], "it ended, and the page waited");
 });
 await test("a saved machine whose kernel never starts gives way to a first start, but not while its memory is still being read", async () => {
-	const nap = (ms) => new Promise((r) => setTimeout(r, ms)), dead = await visit({ saved: true, query: "&answer=300" }); await nap(100); assert.deepEqual(dead.did, []); await nap(800); assert.deepEqual(dead.did, ["failed", "the saved desktop did not start"]);
-	let read; const slow = await visit({ saved: new Promise((r) => { read = r; }), query: "&answer=300" }); await nap(900); assert.deepEqual(slow.did, [], "a slow disk was taken for a dead machine"); read(); await nap(900); assert.deepEqual(slow.did, ["failed", "the saved desktop did not start"]);
+	const dead = await visit({ saved: true, query: "&answer=300" }); await nap(100); assert.deepEqual(dead.did, []); await nap(800); assert.deepEqual(dead.did, ["failed", "forgot", "the saved desktop did not start"]);
+	let read; const slow = await visit({ saved: new Promise((r) => { read = r; }), query: "&answer=300" }); await nap(900); assert.deepEqual(slow.did, [], "a slow disk was taken for a dead machine"); read(); await nap(900); assert.deepEqual(slow.did, ["failed", "forgot", "the saved desktop did not start"]);
+});
+await test("SELinux enforces, and there is no root console, unless the address asks for something else", async () => {
+	const line = async (query) => (await visit({ query })).options.cmdline.split(" -- ")[0].split(" ").filter((w) => /^gbos\.(enforce|exec)=/.test(w)); assert.deepEqual(await line(""), ["gbos.enforce=real"]); assert.deepEqual(await line("&add=gbos.setup%3Dskip"), ["gbos.enforce=real"]);
+	assert.deepEqual(await line("&add=gbos.enforce%3Dstatus"), ["gbos.enforce=status"]); assert.deepEqual(await line("&dev=1"), ["gbos.exec=1", "gbos.enforce=real"]);
+});
+await test("a desktop of an earlier version of the page is deleted before the machine starts, and the page says why there is one more first start", async () => {
+	const old = await visit({ saved: "old", vm: guest(nothing) }); assert.deepEqual(old.did, ["forgot"]); assert.equal(old.options.restore, undefined); await nap(50); assert.deepEqual(old.said, ["renewed"]); const none = await visit({ vm: guest(nothing) }); await nap(50); assert.deepEqual([none.did, none.said], [[], ["starting"]]);
+	for (const lang of ["en-US", "zh-TW", "zh-CN", "ja"]) { const l = line(remembered(store()), undefined, [lang]); l.say("renewed"); assert.equal(l.text.textContent, TEXT[language([lang])].renewed); assert(l.one.hidden && l.all.hidden && l.more.hidden); }
+});
+await test("the first start asks the guest for its windows, goes on when the unlock line is lost, and tries again when the machine cannot stop at this moment", async () => {
+	const whole = "Taskbar:HAS_DRAWN NexusLauncherActivity:HAS_DRAWN ImageWallpaper:HAS_DRAWN | 1920x1920", saves = [], g = guest((w) => (w === "desk" ? (g.asked.length < 2 ? "Taskbar:HAS_DRAWN | -1x-1" : whole) : w === "load" ? "cpu  10 1 5 100 20 0 1 0 0 0" : undefined));
+	const v = await visit({ vm: g, edit: (s) => put("setTimeout(r, 3000)", "setTimeout(r, 5)")(put("< 45000)", "< 500)")(s)), save: async (_vm, key, o) => { saves.push([key, o.replace]); if (saves.length === 1) throw new Error("snapshot: errno 16, kswapd0[31]:D did not park"); return { bytes: 1 }; } });
+	await nap(100); g.log("init: starting service 'x'..."); g.log("unkwatch: home screen"); await nap(200); assert.deepEqual(g.asked, [], "it did not wait for the unlock"); await nap(3600); assert.deepEqual(g.asked, ["desk", "desk", "desk", "load"]); assert.deepEqual(saves, [[v.key, true], [v.key, true]]); assert.deepEqual(v.said, ["starting", "saved", "saved"]); assert.deepEqual(v.did, [[17, 137]], "busy and all of the time so far");
+	const quick = guest(nothing); await visit({ vm: quick }); quick.log("unkwatch: home screen"); quick.log("ssm_user_unlocked: 10"); await nap(300); assert.deepEqual(quick.asked, ["desk"], "any of the three lines will do");
 });
 await test("without a stamp of any one file no saved machine is looked for", async () => { for (const without of ["/kernel.wasm", "/virgl/virgl.wasm", "/disk/2"]) assert.equal((await visit({ without })).key, null, without); });
 rmSync(T, { recursive: true, force: true });

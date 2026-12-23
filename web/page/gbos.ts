@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
-// gbos.ts: boot the user's own Googlebook OS partitions in this tab. Query: ?w=1920&h=1080&dpi=160&mem=3072&cpus=4&add=kernel+args&session=0&kernel=NAME&profile=1000000&image=own&snap=auto (the first start saves itself, before any input, and later visits go on from it, if the visitor's choice says so; see first-start.ts), dev=1 (window.vm, a root console and android.save for tests), sum=0 (a saved machine is read without comparing its checksums, to measure them), limit=200 (the first start may take so many ms to save: a test of a slow disk), rest=20000 (so many ms without work before the second save)
+// gbos.ts: boot the user's own Googlebook OS partitions in this tab. Query: ?w=1920&h=1080&dpi=160&mem=3072&cpus=4&add=kernel+args&session=0&kernel=NAME&profile=1000000&image=own&snap=auto (the default: the first start saves itself, before any input, and later visits go on from it, if the visitor's choice says so; see first-start.ts), snap=0 (every visit boots, nothing is saved or used), dev=1 (window.vm, a root console and android.save for tests; this is another machine, with a saved desktop of its own), sum=0 (a saved machine is read without comparing its checksums, to measure them), limit=200 (the first start may take so many ms to save: a test of a slow disk), rest=20000 (so many ms without work before the second save)
 import { createKernelOn } from "/sdk/js/core/instance.ts";
 import { webPlatform } from "/sdk/js/web/platform.ts";
 import { preloadGl } from "/sdk/js/core/gl.ts";
 import { dropImage, ownDisks, ownImage } from "/image.ts";
 import { named } from "/machine.ts";
 import { FORMAT, forget, load, save } from "/snap.ts";
-import { answers, complete, desktop, firstStart, offer, remembered, resting, settled, WINDOWS } from "/first-start.ts";
+import { answers, complete, desktop, firstStart, offer, remembered, resting, settled, windows } from "/first-start.ts";
 import { atWork, onTime, patience } from "/timers.ts";
-import { policyDisk, preparePolicy } from "/prepare.ts";
+import { oldPolicy, policyDisk, preparePolicy } from "/prepare.ts";
 import { keyboard } from "/keyboard.ts";
 onTime(new Worker(new URL("/timer-worker.ts", location.href), { type: "module", name: "gbos-timer" }));
 const Q = new URLSearchParams(location.search), num = (k, d) => Number(Q.get(k) ?? d);
@@ -21,18 +21,18 @@ if (Q.get("why")) { state.saved = `not used: ${Q.get("why")}`; lines.push(`[page
 const mark = (k) => { if (marks[k] === undefined) { marks[k] = Math.round(t()); show(); } };
 const show = () => { st.textContent = Object.entries(state).map(([k, v]) => `${k}: ${v}`).join("  |  ") + "\n" + Object.entries(marks).map(([k, v]) => `${k} ${(v / 1000).toFixed(1)}s`).join("  "); };
 const RULES = [[/Run \/init as init process/, "kernel_up"], [/init second stage started/, "init_second_stage"], [/starting service 'zygote'/, "zygote_start"], [/boot_progress_preload_end/, "preload_end"],
-	[/boot_progress_system_run/, "system_server"], [/boot_progress_ams_ready/, "ams_ready"], [/boot_progress_enable_screen/, "enable_screen"], [/unkwatch: home screen/, "home_screen_line"], [/ boot=1 /, "boot_completed"], [/uc_finish_user_unlocked_completed: \[?10\b/, "user_unlocked"]];
-const dec = new TextDecoder(); let tail = "";
+	[/boot_progress_system_run/, "system_server"], [/boot_progress_ams_ready/, "ams_ready"], [/boot_progress_enable_screen/, "enable_screen"], [/unkwatch: home screen/, "home_screen_line"], [/ boot=1 /, "boot_completed"], [/(?:uc_finish_user_unlocked(?:_completed)?|ssm_user_unlocked): \[?10\b/, "user_unlocked"]]; // three lines within half a second: in 1 of 55 boots the first two never came
+const dec = new TextDecoder(), waiting = new Map<string, (answer: string) => void>(); let tail = "";
 function onOutput(b) {
 	tail += dec.decode(b, { stream: true }); const ls = tail.split("\n"); tail = ls.pop();
-	for (const l of ls) { const s = l.replace(/\r/g, ""); lines.push(`${(t() / 1000).toFixed(2)} ${s}`); for (const [re, k] of RULES) if (marks[k] === undefined && re.test(s)) mark(k); }
+	for (const l of ls) { const s = l.replace(/\r/g, ""); lines.push(`${(t() / 1000).toFixed(2)} ${s}`); for (const [re, k] of RULES) if (marks[k] === undefined && re.test(s)) mark(k); const a = /gbos-(ask|wake|load): (.*)/.exec(s); if (a) waiting.get(a[1])?.(a[2]); }
 	logEl.textContent = lines.slice(-5).map((l) => l.slice(0, 220)).join("\n");
 }
 const cfg = await (await fetch("/config.json")).json();
 // The three official partitions: ?image=own reads them from the file the user chose (kept in this browser); else the local helper serves them.
 const web = (url) => (url?.kind ? url : { kind: "http", url: new URL(url, location.href).href, readOnly: true, prefetch: false, httpCache: false }), etag = async (u) => (await fetch(u, { method: "HEAD" })).headers.get("etag");
-// The choice, the words and the buttons of ?snap=auto. The image cannot go while a machine runs from it: the page starts again and deletes it first.
-const wanted = Q.get("snap") === "auto", mind = remembered(), afresh = () => { const u = new URL(location.href); u.searchParams.delete("why"); location.replace(u); }, choice = document.getElementById("keep"); choice.hidden = !wanted;
+// The choice, the words and the buttons of the first start that saves itself. The image cannot go while a machine runs from it: the page starts again and deletes it first.
+const wanted = (Q.get("snap") ?? "auto") === "auto", mind = remembered(), afresh = () => { const u = new URL(location.href); u.searchParams.delete("why"); location.replace(u); }, choice = document.getElementById("keep"); choice.hidden = !wanted;
 const say = wanted ? firstStart(document.getElementById("first"), document.querySelector("#bring label"), choice, mind, forget, () => { sessionStorage.setItem("gbos-drop", "1"); location.reload(); }, afresh) : null;
 if (wanted && sessionStorage.getItem("gbos-drop")) { sessionStorage.removeItem("gbos-drop"); try { await forget(); await dropImage(); mind.fresh(); say("dropped"); } catch (e) { lines.push(`[page] delete: ${e?.stack ?? e}`); say("busy"); await new Promise(() => {}); } }
 if (cfg.recovery) offer(document.getElementById("fetch"));
@@ -44,15 +44,17 @@ let stop = wanted ? mind.stop : null, auto = wanted && !stop; if (stop) { facts.
 const code = Q.get("other") === "0" ? [] : own ? ownDisks(own, true) : cfg.disks.slice(5, 6).map(web), other = code.length > 0, disks = [web(cfg.disks[0]), ...(own ? ownDisks(own) : cfg.disks.slice(1, 4).map(web)), web(cfg.disks[4]), ...code];
 const kernelUrl = new URL(Q.get("kernel") ? `/kernel/${Q.get("kernel")}.wasm` : "/kernel.wasm", location.href), gl = new URL("/virgl/virgl.mjs", location.href);
 const base = "console=hvc0 rdinit=/init printk.devkmsg=on kwinput.touch=1 kw.uts_release=6.6.117-unkernel gbos.disks=system:wdb,system_ext:wdc,product:wdd,vendor:wde/vendor,odm:wde/odm,vendor_dlkm:wde/vendor_dlkm,system_dlkm:wde/system_dlkm" + (other ? ",other:wdf " : " ");
-// The policy for this system over this vendor: made when the image is brought (or with ?prepare=1), used when it is there (?prep=0: init compiles it).
-const policyOf = JSON.stringify(await Promise.all(disks.slice(1, 5).map((d) => d.stamp ?? etag(d.url))));
-if (Q.get("prepare") === "1" || own?.fresh) {
+// The policy for this system over this vendor with our own rules (guest/add/usr/lib/gbos/gbos.cil, in the boot image): made when the image is brought,
+// again when one of these has changed (or with ?prepare=1), used when it is there (?prep=0: init compiles it).
+const policyOf = JSON.stringify(await Promise.all(disks.slice(0, 5).map((d) => d.stamp ?? etag(d.url))));
+if (Q.get("prepare") === "1" || own?.fresh || (own && (await oldPolicy(policyOf)))) {
 	state.stage = "preparing your image"; show();
 	await preparePolicy(() => createKernelOn(webPlatform(kernelUrl), { worker: true, cpus: 2, kernel: kernelUrl, memoryMiB: 1024, vsock: true, cmdline: `${base}gbos.prepare=1`, disks, onOutput: (b) => lines.push(...dec.decode(b).split("\n").filter(Boolean).map((l) => `[prepare] ${l.trimEnd()}`)), log: (m) => lines.push(`[prepare sdk] ${m}`) }), policyOf)
 		.then((r) => { facts.prepared = r; }, (e) => { facts.prepared = String(e?.message ?? e); lines.push(`[page] prepare: ${e?.stack ?? e}`); }); mark("prepared");
 }
 const policy = Q.get("prep") === "0" ? null : await policyDisk(policyOf); if (policy) disks.push(policy);
-const cmdline = base + (policy ? `gbos.prep=wd${"abcdefgh"[disks.length - 1]} ` : "") + (Q.get("add") ?? "") +
+// SELinux enforces, unless ?add= says something else about it (gbos.enforce=status: the kernel only logs).
+const add = Q.get("add") ?? "", cmdline = base + (Q.get("dev") === "1" ? "gbos.exec=1 " : "") + (policy ? `gbos.prep=wd${"abcdefgh"[disks.length - 1]} ` : "") + (/(^|\s)gbos\.enforce=/.test(add) ? "" : "gbos.enforce=real ") + add +
 	` -- androidboot.hardware=virtio androidboot.selinux=permissive androidboot.verifiedbootstate=orange androidboot.lcd_density=${DPI} androidboot.hwui_renderer=skiagl androidboot.nobootanim=1`;
 // The machine, as createKernelOn gets it below. What a saved one belongs to is named after this, so whatever is added here counts (machine.ts).
 const machine = { worker: true, cpus: num("cpus", 4), memoryMiB: num("mem", 3072), vsock: true, cmdline, disks, gpu: true, gl: { module: gl, forwarder: false, ...(Q.get("session") === "0" ? {} : { snapshots: true }) }, display: { width: W, height: H, dpi: DPI } };
@@ -76,19 +78,21 @@ function started(spawn) {
 const kernel = early ? compiled() : kernelUrl; if (early) platform.spawnWorker = started(platform.spawnWorker);
 const reading = key && !again ? load(key, mark, Q.get("overlap") !== "0", Q.get("sum") !== "0") : null, preloaded = early && Q.get("session") !== "0" ? preloadGl(gl, undefined, sdkLog) : undefined; void preloaded?.then(() => mark("r_renderer"), () => {});
 const saved = reading ? await reading.catch(async (e) => { lines.push(`[page] saved machine: ${e?.stack ?? e}`); state.saved = `not used: ${e?.message ?? e}`; await badOneGoes(); if ((stop = mind.stop)) { facts.stop = stop; auto = false; } return null; }) : null; // the second in a row: this visit makes no new one either
-const restore = saved?.restore ?? null; facts.restored = !!restore; if (saved) facts.settled = saved.settled; mark("create");
+// A desktop of another machine: this page brings other files for it now. It can never start again, and the new one needs its room.
+if (saved?.old) { facts.old = true; await goes(); }
+const restore = saved?.restore ?? null; facts.restored = !!restore; if (restore) facts.settled = saved.settled; mark("create");
 // A saved machine that does not start, or whose pictures come back other than they were saved: this visit boots the image instead, and
 // the bad one goes at once, as the new one needs its room. After the second in a row no new one is made (first-start.ts, `stop`).
-function badOneGoes() { mind.failed(); return Promise.race([forget(), new Promise((r) => setTimeout(r, 5000))]).catch((e) => void lines.push(`[page] delete: ${e?.stack ?? e}`)); }
+function goes() { return Promise.race([forget(), new Promise((r) => setTimeout(r, 5000))]).catch((e) => void lines.push(`[page] delete: ${e?.stack ?? e}`)); }
+function badOneGoes() { mind.failed(); return goes(); }
 async function bootInstead(why: string) { if (restore) await badOneGoes(); const u = new URL(location.href); u.searchParams.set("why", why.slice(0, 200)); location.replace(u); }
 // The GPU's contents are compared with the saved ones while Android runs already (?check=now: before it starts).
-const restoreChecked = Q.get("check") === "now" ? undefined : (why?: string) => { if (why) return void bootInstead(why); facts.checked = true; mark("checked"); good(); }, good = () => { if (facts.checked && marks.woken !== undefined) mind.worked(); };
-let hadKeys = false, lid = () => {};
+const restoreChecked = Q.get("check") === "now" ? undefined : (why?: string) => { if (why) return void bootInstead(why); facts.checked = true; mark("checked"); good(); }, good = () => { if (facts.checked && marks.woken !== undefined) void saved.filled.then(() => mind.worked(), () => {}); }; // the memory has a check of its own, which may still be under way
 const up = createKernelOn(platform, {
 	...machine, gl: Q.get("session") === "0" ? machine.gl : { ...machine.gl, restoreChecked, preloaded }, kernel: await kernel, ...(restore ? { restore, transferRestore: true } : {}),
 	...(Q.get("profile") ? { profile: { hz: 0, insns: num("profile", 1000000) } } : {}),
 	onOutput, log: sdkLog, onProgress: (p) => { state.stage = p.stage; mark(`p_${p.stage}`); },
-	onDisplay: (d) => { state.display = d ? `${d.width}x${d.height}` : "closed"; show(); }, onInput: (i) => { if (i.tablet) mark("touch_open"); if (hadKeys && !i.keyboard) lid(); hadKeys = i.keyboard; },
+	onDisplay: (d) => { state.display = d ? `${d.width}x${d.height}` : "closed"; show(); }, onInput: (i) => { if (i.tablet) mark("touch_open"); },
 }).catch(async (e) => {
 	state.error = String(e?.stack ?? e); show(); if (restore) { void bootInstead(await saved.filled.then(() => String(e?.message ?? e), (f) => String(f?.message ?? f))); await new Promise(() => {}); }
 	throw e;
@@ -97,24 +101,27 @@ const up = createKernelOn(platform, {
 if (restore) void saved.filled.then(() => answers(() => up, () => false, num("answer", 20000))).then((yes) => { if (!yes) return bootInstead("the saved desktop did not start"); }, () => {});
 const vm = await up;
 const sh = (c, ms = 60000) => vm.exec("/system/bin/sh", ["-c", c], { timeout: ms, user: "root" }); if (Q.get("dev") === "1") { window.vm = vm; window.android.exec = sh; }
-// This computer has no lid, which Googlebook OS takes for a closed one, and then it switches the built-in keyboard off, late in its start: the lid is open. A desktop that was saved before the page knew this hears of it now.
-lid = () => void sh("cmd device_state base-state 2", 20000).then((r) => { if (r.exitCode) lines.push(`[page] lid: ${r.stderr}`); }, (e) => lines.push(`[page] lid: ${e}`)); if (restore && !vm.evdev?.keyboardOpen) lid();
-// ?snap=auto and nothing to go on from: this start is the first. Clicks wait until it is saved, so the save holds nothing of the visitor's.
+/** One of the guest's three questions (guest/add/usr/lib/gbos/ask.sh), over the console, also without the root console of ?dev=1. */
+const ask = (word: "desk" | "wake" | "load", ms = 20000) => new Promise<string>((res, rej) => { const answer = word === "desk" ? "ask" : word, end = setTimeout(() => { waiting.delete(answer); rej(new Error(`the guest did not answer "${word}"`)); }, ms); waiting.set(answer, (a) => { clearTimeout(end); waiting.delete(answer); res(a); }); vm.write(`${word}\n`); });
+// Nothing to go on from: this start is the first. Clicks wait until it is saved, so the save holds nothing of the visitor's.
+const NOT_NOW = /not saved approximately|errno 16\b/; // a save that the machine refuses at this moment
 const STUCK = num("stuck", 90000); let open = !auto || !!restore, touched = false, held: (() => void)[] | null = null; if (stop) say(stop); else if (restore) { if (saved.settled) say("restored"); else void later("restored"); } const begun = auto && !restore && !stop ? first() : null;
 async function first() {
-	say("starting"); busy ??= atWork(); setTimeout(idle, 1200000);
+	say(saved?.old ? "renewed" : "starting"); busy ??= atWork(); setTimeout(idle, 1200000);
 	try {
 		if (!key) throw new Error(facts.nosave);
 		// A start can stop for good (seen once in about 50, in the package manager): no new step for STUCK ms, and the page starts it once more.
-		for (let n = 0, late = patience(STUCK); marks.home_screen_line === undefined || marks.user_unlocked === undefined; await new Promise((r) => setTimeout(r, 200))) {
+		// The unlock comes about 10 s after the home screen; if its lines are lost, the picture alone decides (settled).
+		for (let n = 0, late = patience(STUCK); marks.home_screen_line === undefined || (marks.user_unlocked === undefined && t() - marks.home_screen_line < 45000); await new Promise((r) => setTimeout(r, 200))) {
 			const m = Object.keys(marks).length; if (m !== n) { n = m; late = patience(STUCK); } if (!state.ended && !late()) continue;
 			if (!again) { void bootInstead(`the first start stopped after ${Object.keys(marks).at(-1)}`); await new Promise(() => {}); } throw new Error("the desktop did not start");
 		}
 		// Asked again right before the save: the launcher may have begun its redraw just then.
-		const whole = async () => complete((await sh(WINDOWS, 20000).catch(() => null))?.stdout ?? ""), last = patience(num("whole", 300000)), pace = Math.min(6, Math.max(1, (marks.user_unlocked - marks.kernel_up) / 40000));
+		const whole = async () => complete(windows(await ask("desk").catch(() => ""))), last = patience(num("whole", 300000)), pace = Math.min(6, Math.max(1, ((marks.user_unlocked ?? marks.home_screen_line) - marks.kernel_up) / 40000));
 		do marks.desktop_drawn = await settled(canvas, desktop(whole, last), pace) ?? undefined; while (!(await whole())); // the calendar on it may still be loading: waiting for that took over 45 s more in 2 of 3 starts, and on a later visit it takes 5 to 30 s
 		// A texture in a format that cannot be read back exactly (RGB565 seen) makes a save refuse; such a surface is often gone soon.
-		for (let left = 5; ; left--) try { facts.saved = await save(vm, key, { replace: true, idle: 0, limit: num("limit", 120000) }); break; } catch (e) { if (!left || !/not saved approximately/.test(e?.message)) throw e; facts.saveAgain = 6 - left; await new Promise((r) => setTimeout(r, 3000)); }
+		// So does a thread that waits for the disk (errno 16): seen when a save was asked for in the middle of the boot, not yet here.
+		for (let left = 5; ; left--) try { facts.saved = await save(vm, key, { replace: true, idle: 0, limit: num("limit", 120000) }); break; } catch (e) { if (!left || !NOT_NOW.test(e?.message)) throw e; facts.saveAgain = 6 - left; await new Promise((r) => setTimeout(r, 3000)); }
 		mark("first_saved"); mind.noLater(false); void later("saved").finally(idle);
 	} catch (e) { facts.unsaved = String(e?.message ?? e); mark("first_failed"); idle(); lines.push(`[page] first start: ${e?.stack ?? e}`); if (e?.name === "SaveTooSlowError") mind.tooSlow(); say("failed", e); }
 	open = true; const u = new URL(location.href); if (u.searchParams.has("why")) { u.searchParams.delete("why"); history.replaceState(null, "", u); }
@@ -126,19 +133,19 @@ async function first() {
  */
 async function later(state: "saved" | "restored") {
 	if (mind.late) return say(state); say(state, undefined, true);
-	const ticks = async (): Promise<[number, number]> => { const n = (await sh("head -n 1 /proc/stat", 20000)).stdout.trim().split(/\s+/).slice(1, 9).map(Number), all = n.reduce((a, b) => a + b, 0); return [all - n[3] - n[4], all]; };
+	const ticks = async (): Promise<[number, number]> => { const n = (await ask("load")).trim().split(/\s+/).slice(1, 9).map(Number), all = n.reduce((a, b) => a + b, 0); return [all - n[3] - n[4], all]; };
 	try {
 		for (let left = 5; await resting(ticks, () => touched || !!state.ended || mind.stop !== null, num("rest", 20000)); left--) {
 			open = false; held = []; // a click in the second that the save takes waits for its end
 			try { facts.later = await save(vm, key, { settled: true, idle: 0, limit: num("limit", 120000) }); if (facts.later) mark("later_saved"); break; }
-			catch (e) { if (left && /not saved approximately/.test(e?.message)) continue; mind.noLater(true); throw e; } finally { open = true; const all = held; held = null; for (const f of all) f(); }
+			catch (e) { if (left && NOT_NOW.test(e?.message)) continue; mind.noLater(true); throw e; } finally { open = true; const all = held; held = null; for (const f of all) f(); }
 		}
 	} catch (e) { facts.notLater = String(e?.message ?? e); lines.push(`[page] second save: ${e?.stack ?? e}`); }
 	if (mind.stop === null) say(state);
 }
 void vm.exited.then((r) => { state.ended = JSON.stringify(r); show(); });
 // A still screen draws nothing by itself: this makes it. And it shows whether anybody is behind the picture; if not, this visit boots the image.
-if (restore) void answers(() => sh("service call SurfaceFlinger 1004", 10000).then((r) => { if (!/^Result: Parcel\((?!Error)/.test(r.stdout)) throw new Error(r.stdout + r.stderr); }), () => !!state.ended, num("answer", 20000)).then((yes) => { if (!yes) return bootInstead("the saved desktop did not answer"); mark("woken"); good(); });
+if (restore) void answers(() => ask("wake", 10000).then((a) => { if (!/^Result: Parcel\((?!Error)/.test(a)) throw new Error(a); }), () => !!state.ended, num("answer", 20000)).then((yes) => { if (!yes) return bootInstead("the saved desktop did not answer"); mark("woken"); good(); });
 const ctx = canvas.getContext("2d"); let force = true, shown = -1, image = new ImageData(W, H); facts.pictures = 0;
 const small = document.createElement("canvas");
 function draw() {

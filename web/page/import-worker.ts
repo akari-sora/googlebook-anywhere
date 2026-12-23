@@ -3,7 +3,8 @@
 // import-worker.ts: the user's own official recovery file (the download's .zip, or the disk image in it) to the partitions
 // the page boots, in this browser's private storage (OPFS). The file is streamed: inflated, its GPT read, the "super"
 // partition's logical-partition metadata read and checked, and only the wanted partitions written; reading ends at the last
-// byte they need. Nothing leaves the browser. image.json is written last: without it there is no imported image.
+// byte they need. Nothing leaves the browser. image.json is written last: without it there is no imported image. (v 1 had no `map` and no
+// `file`: system_b was a file as long as the partition, with holes.)
 // When it is the file that recovery-plan.ts knows, only the pieces named there are read (pieces, below): from the file, from one
 // that is still being downloaded, or from its server.
 const DIR = "gbos-img", CHUNK = 4 << 20, AT_ONCE = Math.min(6, Math.max(2, (navigator.hardwareConcurrency ?? 4) - 2)), TRIES = 6, WAIT = 500, QUIET = 30_000, LOOK = 1000, SETTLED = 10_000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), die = (m) => { throw new Error(m); }, give = (m) => { throw Object.assign(new Error(m), { final: true }); }; // give: no use in trying again
@@ -90,27 +91,52 @@ export function unused(read) {
 }
 /** Clears what the ranges `skip` have of `b`, which lies at `at`. */
 export const clear = (b, at, skip = []) => { for (const [x, y] of skip) if (x < at + b.length && y > at) b.fill(0, Math.max(0, x - at), y - at); };
-/** Copies `from` (`total` bytes) to `to` without the ranges `skip`, which read as zeros there; the bytes written. */
-export function copyBut(from, to, total, skip) {
-	let n = 0, at = 0; size(to, total);
-	for (const [a, b] of [...skip, [total, total]]) { for (; at < a; at += CHUNK) { const c = new Uint8Array(Math.min(CHUNK, a - at)); from.read(c, { at }); if (c.some((x) => x)) { put(to, c, at); n += c.length; } } at = b; }
-	return n;
+/**
+ * unused() of the images we know, by the SHA-256 of the partition's first 4 KiB: for a file that is not the plan's, but has the same system_b in it
+ * (the disk image taken out of the .zip). The inodes that unused() reads lie behind the models, so without this the models are written before they
+ * can be told apart, and the import needs 4.2 GB more room for a while. The list is the plan's (`unused` in recovery-plan.ts).
+ */
+export const KNOWN: Record<string, [number, number][]> = {
+	e32f21553833a3a973b0fb6f482fb22bc05cacb7fc4b02e33d59547e8114815f: [[1253376, 302100480], [302104576, 390868992], [395358208, 1738346496], [1738346496, 1916706816], [1918951424, 2097311744], [2097311744, 4252557312]], // 16560795
+};
+/**
+ * A partition in a file that holds only what is in it: its parts one behind the other as they come, without `skip` and without zeros.
+ * `map`: [offset in the partition, bytes, offset in the file] each; the rest reads as zeros (the SDK's opfs-file disk).
+ */
+export class Packed {
+	map: [number, number, number][] = []; n = 0; h; skip: [number, number][]; constructor(h, skip = []) { this.h = h; this.skip = skip; }
+	/** Puts the blocks `b` of the partition at `at` behind what is there. */
+	add(b, at) {
+		const end = at + b.length; let a = at;
+		for (const [x, y] of [...this.skip, [end, end]]) { if (y <= a) continue; const e = Math.min(x, end); if (e > a) this.#one(b.subarray(a - at, e - at), a); a = Math.max(a, y); if (a >= end) return; }
+	}
+	#one(b, at) {
+		if (!b.some((x) => x)) return; put(this.h, b, this.n);
+		const l = this.map.at(-1); if (l && l[0] + l[1] === at) l[1] += b.length; else this.map.push([at, b.length, this.n]); this.n += b.length;
+	}
+	#each(at, n, f) { for (const [x, k, from] of this.map) { const a = Math.max(at, x), e = Math.min(at + n, x + k); if (a < e) f(a - at, e - at, from + a - x); } }
+	/** `n` bytes of the partition from `at` on. */
+	read(at, n) { const b = new Uint8Array(n); this.#each(at, n, (a, e, from) => this.h.read(b.subarray(a, e), { at: from })); return b; }
+	/** Writes `b` over what `map` has a place for. */
+	write(b, at) { this.#each(at, b.length, (a, e, from) => put(this.h, b.subarray(a, e), from)); }
 }
 
-async function run({ file, want, also = [] }) {
+/** `known`: false: do not trust KNOWN (it was wrong for this file). */
+async function run({ file, want, also = [] }, known = true) {
 	const t0 = performance.now(), img = await image(file), f = new Forward(img.stream), root = await navigator.storage.getDirectory(), files = [];
 	try { await root.removeEntry(DIR, { recursive: true }); } catch (e) { if (e?.name !== "NotFoundError") throw e; }
 	const dir = await root.getDirectoryHandle(DIR, { create: true });
 	try {
 		const [base, end] = await superAt(f), parts = await logical(f, base, end), jobs = [];
 		for (const name of [...want, ...also.filter((x) => parts.get(x)?.size)]) {
-			const p = parts.get(name) ?? die(`this image has no ${name} (it has ${[...parts.keys()].join(", ")})`), h = await (await dir.getFileHandle(`${name}.${want.includes(name) ? "img" : "part"}`, { create: true })).createSyncAccessHandle(); files.push(h);
-			size(h, p.size); const o = { name, size: p.size, h, open: new Map(), sums: new Array(Math.ceil(p.size / CHUNK)) }; for (const x of p.list) jobs.push({ ...x, o });
+			const p = parts.get(name) ?? die(`this image has no ${name} (it has ${[...parts.keys()].join(", ")})`), whole = want.includes(name), h = await (await dir.getFileHandle(`${name}.${whole ? "img" : "pack"}`, { create: true })).createSyncAccessHandle(); files.push(h);
+			if (whole) size(h, p.size); const o = { name, size: p.size, h, pack: whole ? null : new Packed(h), open: new Map(), sums: new Array(Math.ceil(p.size / CHUNK)) }; for (const x of p.list) jobs.push({ ...x, o });
 		}
 		jobs.sort((a, b) => a.at - b.at); const total = jobs.reduce((n, j) => n + j.n, 0), busy = new Set(); let got = 0, told = 0;
 		const outs = [...new Set(jobs.map((j) => j.o))];
 		const flush = async (o, i, b) => {
-			if (b.some((x) => x)) put(o.h, b, i * CHUNK); // zeros are there already
+			if (o.pack) { if (!i && known) o.pack.skip = KNOWN[hex(await sha(b.subarray(0, 4096)))] ?? []; o.pack.add(b, i * CHUNK); }
+			else if (b.some((x) => x)) put(o.h, b, i * CHUNK); // zeros are there already
 			const p = sha(b).then((s) => { o.sums[i] = new Uint8Array(s); busy.delete(p); }); busy.add(p); if (busy.size >= 6) await Promise.race(busy);
 		};
 		for (const j of jobs) {
@@ -126,11 +152,18 @@ async function run({ file, want, also = [] }) {
 		for (const o of outs) { for (const [i, c] of o.open) await flush(o, i, c.b); for (let i = 0; i < o.sums.length; i++) if (!o.sums[i] && !o.open.has(i)) await flush(o, i, new Uint8Array(Math.min(CHUNK, o.size - i * CHUNK))); }
 		await Promise.all(busy); const done = [];
 		for (const o of outs) { o.h.flush(); const all = new Uint8Array(32 * o.sums.length); o.sums.forEach((s, i) => all.set(s, i * 32)); done.push({ name: o.name, size: o.size, stamp: hex(await sha(all)) }); }
-		for (const o of outs) if (!want.includes(o.name)) {
-			const h = await (await dir.getFileHandle(`${o.name}.img`, { create: true })).createSyncAccessHandle(); files.push(h);
-			done.find((d) => d.name === o.name).kept = copyBut(o.h, h, o.size, unused((at, n) => { const b = new Uint8Array(n); o.h.read(b, { at }); return b; })); h.flush(); o.h.close(); await dir.removeEntry(`${o.name}.part`);
+		for (const o of outs) if (o.pack) {
+			const p = done.find((d) => d.name === o.name); let k = o.pack, skip; p.file = `${o.name}.pack`;
+			try { skip = unused((at, n) => k.read(at, n)); } catch (e) { throw k.skip.length ? new WrongList() : e; }
+			if (k.skip.some(([a, b]) => !skip.some(([x, y]) => x <= a && b <= y))) throw new WrongList();
+			if (skip.length && !k.skip.length) { // an image that KNOWN does not have: once more without the models, then the first file goes
+				const h = await (await dir.getFileHandle(p.file = `${o.name}.packed`, { create: true })).createSyncAccessHandle(); files.push(h); k = new Packed(h, skip);
+				for (const [at, n] of o.pack.map) for (let i = 0; i < n; i += CHUNK) k.add(o.pack.read(at + i, Math.min(CHUNK, n - i)), at + i);
+				o.h.close(); await dir.removeEntry(`${o.name}.pack`);
+			}
+			p.map = k.map; p.kept = k.n; k.h.flush();
 		}
-		const meta = { v: 1, parts: done, source: { name: img.name, size: img.size, from: img.from }, read: f.pos, ms: Math.round(performance.now() - t0) }, w = await (await dir.getFileHandle("image.json", { create: true })).createSyncAccessHandle();
+		const meta = { v: 2, parts: done, source: { name: img.name, size: img.size, from: img.from }, read: f.pos, ms: Math.round(performance.now() - t0) }, w = await (await dir.getFileHandle("image.json", { create: true })).createSyncAccessHandle();
 		put(w, new TextEncoder().encode(JSON.stringify(meta)), 0); w.flush(); w.close(); return meta;
 	} finally { for (const h of files) h.close(); await f.close(); }
 }
@@ -215,17 +248,22 @@ async function pieces({ plan, ...job }) {
 	const t0 = performance.now(), dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(DIR, { create: true }), files = [], threads = [], stop = new AbortController(); let read = 0;
 	try { await dir.removeEntry("image.json"); } catch (e) { if (e?.name !== "NotFoundError") throw e; }
 	try {
-		const parts = []; let got = 0, total = 0, told = 0;
-		for (const p of plan.parts) { const h = await (await dir.getFileHandle(`${p.name}.img`, { create: true })).createSyncAccessHandle(); files.push(h); const old = h.getSize() === p.size; if (!old) { h.truncate(0); size(h, p.size); } parts.push({ ...p, h, old }); }
-		const length = (p, i) => Math.min(CHUNK, p.size - i * CHUNK), todo = [];
+		const parts = [], length = (p, i) => Math.min(CHUNK, p.size - i * CHUNK), todo = [], full = new Uint8Array(CHUNK).fill(1); let got = 0, total = 0, told = 0;
+		// A partition with something `unused` in it gets a packed file, with a place for every chunk the plan has: known now, so that an interrupted import finds what it left.
+		for (const [k, p] of plan.parts.entries()) {
+			const pack = new Packed({ write: (b) => b.length }, p.unused); let n = p.size; if (!p.unused) pack.map = [[0, n, 0]];
+			else { for (const w of plan.pieces.filter((w) => w.part === k).sort((a, b) => a.first - b.first)) for (let i = 0; i < atob(w.sums).length / 32; i++) pack.add(full.subarray(0, length(p, w.first + i)), (w.first + i) * CHUNK); n = pack.n; }
+			const file = `${p.name}.${p.unused ? "pack" : "img"}`, h = pack.h = await (await dir.getFileHandle(file, { create: true })).createSyncAccessHandle(); files.push(h); const old = h.getSize() === n; if (!old) { h.truncate(0); size(h, n); } parts.push({ ...p, file, pack, h, old });
+		}
+		for await (const n of dir.keys()) if (!parts.some((p) => p.file === n)) await dir.removeEntry(n); // an unfinished import of an earlier page has other names
 		for (const w of plan.pieces) {
 			const p = parts[w.part], { part, first, n, bit, end, drop } = w, raw = atob(w.sums), sums = Array.from({ length: raw.length / 32 }, (_, i) => hex(Uint8Array.from(raw.slice(i * 32, i * 32 + 32), (c) => c.charCodeAt(0)))), left = new Set(sums.keys());
 			todo.push({ part, first, at: w.at, n, p, left, sums, w: { first, n, bit, end, drop, sums } });
 		}
 		const tell = (n) => { got += n; if (performance.now() - told > 100) { told = performance.now(); self.postMessage({ progress: Math.min(1, got / total) }); } }, covered = parts.map(() => new Map()); for (const w of todo) w.sums.forEach((_, i) => covered[w.part].set(w.first + i, w));
 		for (const [k, p] of parts.entries()) for (let i = 0; p.old && i * CHUNK < p.size; i++) { // what is there already
-			const b = new Uint8Array(length(p, i)), w = covered[k].get(i); p.h.read(b, { at: i * CHUNK }); if (!new Uint32Array(b.buffer).some((x) => x)) continue;
-			if (!w) p.h.write(b.fill(0), { at: i * CHUNK }); else if (hex(await sha(b)) === w.sums[i - w.first]) w.left.delete(i - w.first);
+			const b = p.pack.read(i * CHUNK, length(p, i)), w = covered[k].get(i); if (!new Uint32Array(b.buffer).some((x) => x)) continue;
+			if (!w) p.pack.write(b.fill(0), i * CHUNK); else if (hex(await sha(b)) === w.sums[i - w.first]) w.left.delete(i - w.first);
 		}
 		for (const w of todo) if (w.left.size) total += w.n;
 		const worker = async () => {
@@ -237,7 +275,7 @@ async function pieces({ plan, ...job }) {
 					try {
 						if (have < w.n) { const r = (await from.open(w.at + have, w.n - have, stop.signal)).getReader(); try { for (let x; have < w.n && !(x = await r.read()).done;) { bytes.set(x.value, have); have += x.value.length; read += x.value.length; tell(x.value.length); } } finally { void r.cancel().catch(() => {}); } }
 						if (have < w.n) throw new TypeError("it ends early"); const job = { w: w.w, bytes, left: [...w.left], total: w.p.size, unused: w.p.unused }; bytes = null;
-						await t.ask(job, ({ i, at, b }) => { put(w.p.h, b, at); w.left.delete(i); });
+						await t.ask(job, ({ i, at, b }) => { w.p.pack.write(b, at); w.left.delete(i); });
 					} catch (e) {
 						if (!bytes) { tell(-w.n); have = 0; bytes = new Uint8Array(w.n); } if (e.final || stop.signal.aborted) throw e; n = have - before > CHUNK >> 2 ? 1 : n + 1; const ms = await from.pause(n);
 						if (ms === null) throw e instanceof TypeError ? new Error(kind === "url" ? "the connection to the server failed" : "the recovery file is damaged") : e; await sleep(ms); if (stop.signal.aborted) throw e;
@@ -247,11 +285,13 @@ async function pieces({ plan, ...job }) {
 		};
 		const all = Array.from({ length: AT_ONCE }, worker); try { await Promise.all(all); } catch (e) { stop.abort(); for (const t of threads) t.stop(); await Promise.allSettled(all); throw e; }
 		for (const p of parts) p.h.flush();
-		const meta = { v: 1, parts: parts.map(({ name, size, stamp, kept }) => ({ name, size, stamp, kept })), source: { name: plan.name, size: plan.raw, from: kind }, read, ms: Math.round(performance.now() - t0) }, w = await (await dir.getFileHandle("image.json", { create: true })).createSyncAccessHandle();
+		const meta = { v: 2, parts: parts.map(({ name, size, stamp, kept, unused, file, pack }) => ({ name, size, stamp, kept, ...(unused ? { file, map: pack.map } : {}) })), source: { name: plan.name, size: plan.raw, from: kind }, read, ms: Math.round(performance.now() - t0) }, w = await (await dir.getFileHandle("image.json", { create: true })).createSyncAccessHandle();
 		put(w, new TextEncoder().encode(JSON.stringify(meta)), 0); w.flush(); w.close(); return meta;
 	} finally { for (const t of threads) t.stop(); for (const h of files) h.close(); }
 }
+/** What KNOWN leaves out of this file is not what unused() finds in it. */
+class WrongList extends Error {}
 self.onmessage = async (e) => {
 	if (e.data.unpack) { try { for await (const chunk of unpack(e.data.unpack)) self.postMessage({ chunk }, [chunk.b.buffer]); self.postMessage({ end: true }); } catch (x) { self.postMessage({ error: String(x?.message ?? x) }); } return; }
-	try { self.postMessage({ done: await (e.data.plan ? pieces : run)(e.data) }); } catch (x) { self.postMessage({ error: String(x?.message ?? x) }); }
+	try { self.postMessage({ done: await (e.data.plan ? pieces(e.data) : run(e.data).catch((x) => { if (x instanceof WrongList) return run(e.data, false); throw x; })) }); } catch (x) { self.postMessage({ error: String(x?.message ?? x) }); }
 };

@@ -21,7 +21,7 @@ belongs to the source of someone else's GPL-2.0 work.
 | --- | --- | --- | --- |
 | `run.sh`, `inputs.tsv`, `.gitignore`, `bench/`, `site/*.ts`, `site/*.js`, `site/*.mjs`, `site/*.html`, `site/*.css`, `site/*.svg`, `site/*.sh`, `tools/*.mjs`, `tools/inside-vendor.sh`, the texts (`README*.md`, `LICENSES.md`) | GPL-3.0-or-later | ours | ImL1s |
 | `page/*.ts`, `page/snap-sum.wat`, `page/index.html`, `page/serve.mjs` | GPL-3.0-or-later | ours; they call unkernel's SDK (MIT), and load and run the kernel as a boot loader does, without being part of it | ImL1s |
-| `build.sh`, `guest/inside-boot.sh`, `guest/mkboot.py`, `source/` | GPL-3.0-or-later | ours; they start the builds, make the boot image and pack the source archive | ImL1s |
+| `build.sh`, `guest/inside-boot.sh`, `guest/mkboot.py`, `guest/check-policy.sh`, `source/` | GPL-3.0-or-later | ours; they start the builds, make the boot image and pack the source archive | ImL1s |
 | `kernel/build-android-kernel.sh` | GPL-2.0-or-later | ours; it controls the build of `android.wasm`, so it is part of the source of a GPL-2.0-only work | ImL1s |
 | `page/build-virgl.sh` | GPL-2.0-or-later | ours; it controls the build of `virgl.wasm`, so it is part of the source of a GPL-2.0-or-later work | ImL1s |
 | `page/unkernel-js.patch` | MIT | unkernel `js/` | Pooya Parsa; changes ImL1s |
@@ -33,7 +33,7 @@ belongs to the source of someone else's GPL-2.0 work.
 | `guest/gbos-init.c` | GPL-2.0-or-later | wasmdroid's `kw-init.c` | Aditya Salunkhe; changes ImL1s |
 | `guest/add/system/etc/init/zz-gbos.rc` | GPL-2.0-or-later | wasmdroid's `zz-kw-android.rc` | Aditya Salunkhe; changes ImL1s |
 | `guest/add/usr/lib/gbos/watch.sh` | GPL-2.0-or-later | wasmdroid | Aditya Salunkhe |
-| `guest/gbos-bpfmap.c`, `guest/gbos-postfs.c`, `guest/add/usr/lib/gbos/bpfmaps.sh`, `guest/add/usr/lib/gbos/provision.sh`, `guest/add/system/etc/init/gscd.rc`, `guest/add/system/etc/init/gscutil.rc` | GPL-3.0-or-later | ours; programs and start-up files of their own beside `gbos-init` | ImL1s |
+| `guest/gbos-bpfmap.c`, `guest/gbos-postfs.c`, `guest/add/usr/lib/gbos/ask.sh`, `guest/add/usr/lib/gbos/provision.sh`, `guest/add/usr/lib/gbos/gbos.cil`, `guest/add/usr/lib/gbos/service_contexts`, `guest/add/system/etc/init/gscd.rc`, `guest/add/system/etc/init/gscutil.rc` | GPL-3.0-or-later | ours; programs and start-up files of their own beside `gbos-init` | ImL1s |
 | `tools/vendor-chunks.txt` | MIT | the chunk map of wasmdroid's page, release v0.0.1 | Aditya Salunkhe |
 | `site/fonts/*.woff2`, `site/fonts/*.license` | OFL-1.1 (in the `.license` file beside each) | [Anybody](https://github.com/Etcetera-Type-Co/Anybody) and [Instrument Sans](https://github.com/Instrument/instrument-sans), cut down to Latin letters by `site/fonts.sh` | The Anybody Project Authors; The Instrument Sans Project Authors |
 | `NOTICES.txt`, `LICENSES/` | none of ours: the notices and licence texts of others | unkernel, wasmdroid and the projects named there | in each |

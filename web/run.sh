@@ -158,7 +158,7 @@ needs 8 GB of free disk while it is read.
 Ctrl-C here ends the server.
 
 The first start happens once. With the box beside the file chooser ticked, the browser then keeps the started desktop too
-(up to 3 GB more, not encrypted), before you touch anything, and every later visit starts from it. What you change on the
+(up to 3 GB more, for a moment twice that; not encrypted), before you touch anything, and every later visit starts from it. What you change on the
 desktop is not kept. The buttons under the picture delete the desktop, or the desktop and your image.
 
 TEXT
