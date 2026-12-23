@@ -48,12 +48,12 @@ const finger = (x, y, press, op, cx, cy, r) => { if (op <= 0) return; if (press 
 
 const WAYS = {
 	web: {
-		dev: "tab", act: [1.3, 2.4, 5.3], last: 7.4, terms: 690, detail: [["inside", 2.45, 3.9], ["shortened", 3.95, 5.3], ...(N.values.window ? [["windows", 5.4, 7.35]] : [])], RUN: 5.35, FROM: 1.4, REAL: 0, // REAL: so many seconds of the recording run in real time before it goes faster, when it begins with the click
-		end: () => pick("back", 99), short: (s) => ({ src: pick("back", 1.4 + s * SPEED) }),
-		machine: (t) => ({ page: N.web_address, typed: t < FIRST + 0.2 ? 1 : seg(t, 1.35, 2.15), caret: t > FIRST + 0.2 && t < 2.3 && Math.floor(t * 3) % 2 === 0, other: X.newTab, empty: t > FIRST && t < 2.3, ...(t < FIRST + 0.2 || t > 2.3 ? {} : { name: X.newTab }) }),
+		dev: "tab", act: [1.3, 2.4, 5.3], last: 7.4, terms: 690, detail: [["inside", 2.45, 3.9], ["shortened", 3.95, 5.3], ...(N.values.content ? [["windows", 5.4, 7.35]] : [])], RUN: 5.35, FROM: 0, REAL: 1.2, // REAL: so many seconds of the recording run in real time before it goes faster; it begins when the page is opened
+		end: () => pick("back", 99), short: (s) => ({ src: pick("back", 2.5 + s * SPEED) }),
+		machine: (t, a = FIRST + (WAY ? 0 : 0.2)) => ({ page: N.web_address, typed: t < a ? 1 : seg(t, 1.35, 2.15), caret: t > a && t < 2.3 && Math.floor(t * 3) % 2 === 0, other: X.newTab, empty: t > FIRST && t < 2.3, ...(t < a || t > 2.3 ? {} : { name: X.newTab }) }),
 		draw(t, r, loop, q) {
 			const { RUN, FROM, REAL } = this, [x, y, w, h] = r, k = w / 1040, z = q.zone, zone = [x + z[0] * w, y + z[1] * h, z[2] * w, z[3] * h], PAGE = 2.3, DRAG = 2.75, DROP = 3.55, WAIT = 3.85;
-			const res = loop && t < 3 ? 1 - soft(t, FIRST, 0.3) : soft(t, RUN, 0.3), pageOp = t < 2 ? 0 : soft(t, PAGE, 0.2), wait = on(t, WAIT, RUN + 0.15);
+			const gone = 1 - seg(t, FIRST, FIRST + 0.3), res = loop && t < 3 ? +(t < FIRST) : soft(t, RUN, 0.3), pageOp = t < 2 ? 0 : soft(t, PAGE, 0.2), wait = on(t, WAIT, RUN + 0.15);
 			put("tab", "tab", r, pick("start", 0), pageOp); put("over", "tab", r, pick("back", t < 3 ? 99 : FROM + Math.min(REAL, Math.max(0, t - RUN)) + Math.max(0, t - RUN - REAL) * SPEED), res);
 			// the file: from the left into the page
 			const p = go(t, DRAG, DROP), sc = lerp(1, 0.4 * k, p) * (1 - 0.6 * soft(t, DROP)), fx = lerp(COL + 80, zone[0] + zone[2] * 0.5, p), fy = lerp(560, zone[1] + zone[3] * 0.5, p) - 60 * Math.sin(Math.PI * p), fo = soft(t, 1.35, 0.4) * (1 - soft(t, DROP + 0.05, 0.2)), lo = on(t, 1.35, DRAG + 0.2);
@@ -63,8 +63,8 @@ const WAYS = {
 			const m = go(t, 2.15, DRAG - 0.08); pointer(lerp(lerp(470, fx + 26, m), fx + 26 * sc, p), lerp(lerp(800, fy + 30, m), fy + 30 * sc, p), tap(t, DRAG), on(t, 2.1, DROP + 0.45, 0.2));
 			// the wait: the real page stays, over it how long it takes, and on which computer
 			if (wait > 0) { const cx = x + w / 2, cy = y + h / 2, bw = 640 * k, by = cy + 12 * k; front += rect(x, y, w, h, 6 * k, PAL.ink, `opacity="${(0.55 * wait).toFixed(3)}"`) + rect(cx - 400 * k, cy - 190 * k, 800 * k, 350 * k, 26 * k, PAL.ink, `opacity="${(0.95 * wait).toFixed(3)}" stroke="${PAL.line}" stroke-width="3"`) + g(wait, rect(cx - bw / 2, by, bw, 20 * k, 10 * k, PAL.base) + rect(cx - bw / 2, by, Math.max(20 * k, bw * MOVE(seg(t, WAIT + 0.1, RUN - 0.1))), 20 * k, 10 * k, PAL.mint)); T(fill(q.wait), { x: cx, y: cy - 58 * k, align: "middle", s: 104 * k, f: CJK ? "J" : "A", w: CJK ? 750 : 700, wd: 92, op: wait, max: 760 * k }); small(q.cond, { x: cx, y: cy + 82 * k, lh: 46 * k, align: "middle", s: 34 * k, w: 550, c: PAL.ice, op: wait, max: 770 * k }); }
-			real("hosted", q.later, 490, t < 3 ? (loop ? res : 0) : soft(t, RUN + REAL + 0.1, 0.3));
-			const fast = t < 3 || !REAL ? res : soft(t, RUN + REAL - 0.1, 0.2); return [[X.ways.all.drawing, on(t, loop ? FIRST + 0.3 : 0, PAGE)], [q.page, on(t, PAGE, RUN)], [q.clip, fast], [q.real, t < 3 || !REAL ? 0 : on(t, RUN, RUN + REAL, 0.2)]];
+			const back = t < 3 ? (loop ? gone : 0) : soft(t, RUN + BACK, 0.3); real("hosted", q.later, 472, back); if (N.values.hosted) small(q.laterIf, { x: COL, y: 628, lh: 40, s: 32, c: PAL.mute, op: back, max: 560 });
+			const fast = t < 3 ? (loop ? gone : 0) : !REAL ? res : soft(t, RUN + REAL - 0.1, 0.2); return [[X.ways.all.drawing, on(t, loop ? FIRST + 0.3 : 0, PAGE)], [q.page, on(t, PAGE, RUN)], [q.clip, fast], [q.real, t < 3 || !REAL ? 0 : on(t, RUN, RUN + REAL, 0.2)]];
 		},
 	},
 	app: {
@@ -78,13 +78,14 @@ const WAYS = {
 			const { OPENED, PAGE } = this, parts = this.parts(SPEED), film = cuts(parts, Math.max(0, t - OPENED)), RUN = OPENED + parts[0][2] - DIS, [x, y, w, h] = r, k = w / 1120, IN = 1.75, SET = 2.6, TAP = 3.3, AWAY = 8.2, HOME = 10.0, z = 170 * k, slot = [x + w / 2, y + h * 0.54], still = OPENED + parts.reduce((s, [, a, b, v = 1]) => s + (b - a) / v, 0) - DIS / 2;
 			// the tablet's own Android, as plain as can be: a wallpaper and its name
 			home(r);
-			// our window: over the whole screen, or for a moment held above the tablet's own screen
-			const held = [x + w * 0.19, y + h * 0.2, w * 0.62, h * 0.62], ico = [slot[0] - z / 2, slot[1] - z / 2, z, z], first = loop && t < 2, up = first ? 1 - go(t, FIRST, FIRST + 0.45) : go(t, TAP + 0.05, OPENED), peek = first ? 0 : go(t, AWAY, AWAY + 0.6) * (1 - go(t, HOME - 0.55, HOME)), win = mix(mix(ico, r, up), held, peek), shown = first ? 1 - soft(t, FIRST + 0.25, 0.2) : t < 2 ? 0 : soft(t, TAP + 0.05, 0.2), full = win[2] > w - 1;
+			// our window: over the whole screen, or for a moment held above the tablet's own screen. Where it goes at the beginning it fades in even steps:
+			// the WebP leaves out a step that is too small, and then a trace of the window stays on the wallpaper
+			const held = [x + w * 0.19, y + h * 0.2, w * 0.62, h * 0.62], ico = [slot[0] - z / 2, slot[1] - z / 2, z, z], first = loop && t < 2, up = first ? 1 - go(t, FIRST, FIRST + 0.45) : go(t, TAP + 0.05, OPENED), peek = first ? 0 : go(t, AWAY, AWAY + 0.6) * (1 - go(t, HOME - 0.55, HOME)), win = mix(mix(ico, r, up), held, peek), shown = first ? 1 - seg(t, FIRST + 0.25, FIRST + 0.45) : t < 2 ? 0 : soft(t, TAP + 0.05, 0.2), full = win[2] > w - 1;
 			if (!full && shown > 0) back += rect(win[0] - 9 * k, win[1] - 5 * k, win[2] + 18 * k, win[3] + 22 * k, 30 * k, PAL.ink, `opacity="${(0.4 * shown).toFixed(3)}"`);
 			windowed(win, first ? { src: this.end() } : film, shown, full ? undefined : [16 * k, 16 * k], k);
 			const bare = first ? soft(t, FIRST + 0.1, 0.3) : t < 5 ? 1 - soft(t, TAP + 0.05, 0.2) : peek; T(q.home, { x: slot[0], y: y + 92 * k, align: "middle", s: 46 * k, w: 600, c: PAL.white, op: bare * (loop || t > START + 1 ? 1 : 0.98), max: w * 0.8 });
 			// the app: from the left onto the tablet, then a tap on it
-			const m = go(t, IN, SET), size = lerp(200, z, m), press = t < 2.9 ? 0 : tap(t, TAP); if (first) front += g(soft(t, FIRST + 0.2, 0.2) * (1 - soft(t, FIRST + 0.42, 0.15)), APP(z), moved(...slot));
+			const m = go(t, IN, SET), size = lerp(200, z, m), press = t < 2.9 ? 0 : tap(t, TAP); if (first) front += g(seg(t, FIRST + 0.2, FIRST + 0.4) * (1 - seg(t, FIRST + 0.45, FIRST + 0.6)), APP(z), moved(...slot));
 			if (t > 1.3 && t < 5) front += g(soft(t, 1.35, 0.25) * (1 - soft(t, RUN, DIS)), APP(size), moved(lerp(COL + 100, slot[0], m), lerp(600, slot[1], m) - 80 * Math.sin(Math.PI * m), 1 - 0.1 * press));
 			small(q.name, { x: COL + 226, y: 592, lh: 52, s: 42, w: 650, op: on(t, 1.35, IN + 0.25), p: OPEN(seg(t, 1.4, 1.9)), max: 390 });
 			if (t > 2.5 && t < 4.2) finger(lerp(slot[0] + 190, slot[0] + 10, go(t, 2.7, TAP - 0.08)), lerp(slot[1] + 230, slot[1] + 12, go(t, 2.7, TAP - 0.08)), press, on(t, 2.7, TAP + 0.4, 0.2), ...slot, 125 * k);
@@ -121,7 +122,7 @@ if (WAY) {
 // say "faster than real": here all recordings run in real time. The bars of the browser are drawn larger than life, to be seen at 250 pixels.
 const CARDS = {
 	web: { dev: "tab", r: [200, 214, 1200, 675], draw(t, r) { // the end of the recording's first window; back to another tab; a click on ours, and the desktop is there again
-		const CLICK = 2.2, END = 7.5, away = t > 1.1 && t < CLICK, o = { zoom: 1.7, page: N.web_address, away, empty: away }, s = t < 1.1 ? END : Math.min(END, t - CLICK), to = TAB(r, o), m = go(t, 1.35, CLICK - 0.12); screen("tab", r, { real: 1, ...o }, t);
+		const CLICK = 2.2, END = 8, away = t > 1.1 && t < CLICK, o = { zoom: 1.7, page: N.web_address, away, empty: away }, s = t < 1.1 ? END : Math.min(END, t - CLICK), to = TAB(r, o), m = go(t, 1.35, CLICK - 0.12); screen("tab", r, { real: 1, ...o }, t);
 		put("tab", "tab", r, pick("back", s), away || s < 0.13 ? 0 : 1); const press = tap(t, CLICK), op = on(t, 1.1, CLICK + 0.8, 0.2), cx = lerp(r[0] + r[2] * 0.62, to[0], m), cy = lerp(r[1] + r[3] * 0.6, to[1], m); if (press > 0) front += `<circle cx="${n2(cx)}" cy="${n2(cy)}" r="${n2(46 * press)}" fill="none" stroke="#2f6fd6" stroke-width="7" opacity="${press.toFixed(3)}"/>`; front += `<g opacity="${op.toFixed(3)}">`; cursor(cx, cy, 2.8, press); front += "</g>"; } },
 	app: { dev: "slab", r: [90, 56, 1420, 888], draw(t, r) { // the window goes back into its icon on the tablet's own screen, and opens again
 		const [x, y, w, h] = r, k = w / 1120, TAP = 2.3, OPENED = 2.95, a = WAYS.app, z = 230 * k, slot = [x + w / 2, y + h * 0.5], first = t < 2, up = first ? 1 - go(t, 1.0, 1.5) : go(t, TAP + 0.05, OPENED), win = mix([slot[0] - z / 2, slot[1] - z / 2, z, z], r, up), shown = first ? 1 - soft(t, 1.28, 0.2) : soft(t, TAP + 0.05, 0.2), full = win[2] > w - 1, press = tap(t, TAP);

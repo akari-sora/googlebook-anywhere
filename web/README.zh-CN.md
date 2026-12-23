@@ -2,11 +2,13 @@
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · **简体中文** · [日本語](README.ja.md)
 
-**页面还没有上线**。在那之前，可以先[自己构建，在自己的电脑上打开](BUILD.zh-CN.md#构建并启动)。
+[![在浏览器里打开](../showcase/button-browser.zh-CN.svg)](https://akari-sora.github.io/gbos-web/)
 
-用你从 Google 下载的恢复镜像文件（recovery），在一个 Chrome 标签页里启动 Google 官方的 Googlebook OS（arm64 版）。这是 [Googlebook Anywhere](../README.zh-CN.md) 的一部分。目前还不能联网、没有声音，也不能打字。
+目前只在 Apple M6 的 Mac 上试过。
 
-![浏览器标签页里的桌面，开着“设置”和“文件”两个窗口](../showcase/way-web.webp)
+用你从 Google 下载的恢复镜像文件（recovery），在一个 Chrome 标签页里启动 Google 官方的 Googlebook OS（arm64 版）。不用安装，也不用构建。这是 [Googlebook Anywhere](../README.zh-CN.md) 的一部分。目前还不能联网、没有声音，也不能打字。
+
+[![浏览器标签页里的桌面，开着“设置”和“文件”两个窗口](../showcase/way-web.zh-CN.webp)](../showcase/way-web.zh-CN.mp4)
 
 ## 快速开始
 

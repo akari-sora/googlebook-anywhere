@@ -1,10 +1,10 @@
 # ![Googlebook Anywhere](showcase/hero.svg)
 
-Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を、本来は対応していない機器で動かします。
+Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を、本来は対応していない機器で動かします。詳しくは[ウェブサイト](https://akari-sora.github.io/googlebook-anywhere/ja/)へ。
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · **日本語**
 
-[![ブラウザーで開く](showcase/button-browser.ja.svg)](web/README.ja.md) [![PC にインストール](showcase/button-pc.ja.svg)](docs/PC.en.md#quick-start)
+[![ブラウザーで開く](showcase/button-browser.ja.svg)](https://akari-sora.github.io/gbos-web/) [![PC にインストール](showcase/button-pc.ja.svg)](docs/PC.en.md#quick-start)
 
 ## 三つの始め方
 
@@ -64,9 +64,9 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 Mac 用のアプリも開発中で、こちらもまだダウンロードできません。
 
-[![ブラウザーのタブで動く Googlebook OS（実際の速度）：ページを開いて約 0.3 秒で保存済みのデスクトップが戻り、続けて「設定」と「ファイル」を開く](showcase/browser-return.webp)](showcase/browser-return.mp4)
+[![動画、60 秒、音声なし：ブラウザーのタブ、PC、Android タブレットで開く Googlebook OS](showcase/film-poster.ja.webp)](showcase/film.ja.mp4)
 
-2 回目以降の表示（実際の速度）：約 0.3 秒でデスクトップが戻ります。PC を再起動したあとは、もう少しかかります。初回の起動は、ほかの作業をしていない M6 Mac で約 70 秒です。遅い PC や作業中の PC では、もっとかかります。[動画（1080p）](showcase/browser-return.mp4)
+[動画、60 秒、音声なし](showcase/film.ja.mp4)。2 回目以降、ブラウザーは約 0.3 秒でデスクトップを表示します。PC を再起動したあとは、もう少しかかります。初回の起動は、ほかの作業をしていない M6 Mac で約 70 秒です。遅い PC や作業中の PC では、もっとかかります。
 
 > Google の公式プロジェクトではありません。このリポジトリに、Google のリカバリーイメージのファイルは含まれていません。システムは Google のサーバーから直接自分の PC に届きます。
 >
@@ -74,13 +74,14 @@ Mac 用のアプリも開発中で、こちらもまだダウンロードでき�
 
 ## 使い始める
 
+**ブラウザー**：Chrome で[ページを開き](https://akari-sora.github.io/gbos-web/)、Google のファイルを選びます。これまで Apple M6 の Mac でしか試していません。自分でビルドする場合は [web/BUILD.ja.md](web/BUILD.ja.md) をご覧ください。
+
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git && cd googlebook-anywhere
-web/run.sh --build --download-recovery    # ブラウザー
 install/install.sh --work ~/gbos-work     # PC：USB メモリー用のイメージを作成
 ```
 
-どちらも Google から 7.7 GB をダウンロードします。先に必要なもの：[ブラウザー](web/BUILD.ja.md#ビルドと起動)、[PC](docs/PC.en.md#quick-start)。
+どちらにも Google のファイル（7.7 GB）が必要です。先に必要なもの：[ブラウザー](web/README.ja.md#クイックスタート)、[PC](docs/PC.en.md#quick-start)。
 
 PC：[マニュアル（英語）](docs/PC.en.md) · [ダウンロード](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [リリースノート](docs/RELEASE-NOTES.md) · [以前のバージョン](docs/RELEASE-HISTORY.md)
 

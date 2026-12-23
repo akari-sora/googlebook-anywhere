@@ -7,6 +7,5 @@ Not in this repository:
 | File | What it is | Why it is not here |
 |---|---|---|
 | `in/tablet-start.mp4` | The first seconds of the app on the tablet, with the start picture of Google's system | We show that picture only where "Not an official Google project" stands beside it, and never as a file of its own. `inputs.sh` makes the file from a screen recording of the tablet that shows the app from its start to the desktop |
-| `in/start-page.LANG.webp` | The start page of the browser version, in four languages | It comes when that page is online |
 
-Without the first file, `film.sh` cannot draw the film and `way-app`; without the second, the film and `way-web`. The finished ones are in [showcase/](../..).
+Without it, `film.sh` cannot draw the film and `way-app`. The finished ones are in [showcase/](../..).

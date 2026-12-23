@@ -2,11 +2,13 @@
 
 **English** · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-**Not online yet.** Until the page is up, you can [build it and open it on your own computer](BUILD.md#build-and-start).
+[![Open in your browser](../showcase/button-browser.svg)](https://akari-sora.github.io/gbos-web/)
 
-Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the recovery file you download from Google. Part of [Googlebook Anywhere](../README.md). It has no internet, no sound and no typing yet.
+Tried so far only on Macs with an Apple M6.
 
-![Desktop in a browser tab with two open windows, Settings and Files](../showcase/way-web.webp)
+Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the recovery file you download from Google. Nothing to install, nothing to build. Part of [Googlebook Anywhere](../README.md). It has no internet, no sound and no typing yet.
+
+[![Desktop in a browser tab with two open windows, Settings and Files](../showcase/way-web.webp)](../showcase/way-web.mp4)
 
 ## Quick start
 

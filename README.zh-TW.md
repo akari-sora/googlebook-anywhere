@@ -1,10 +1,10 @@
 # ![Googlebook Anywhere](showcase/hero.svg)
 
-讓 Google 官方的 **Googlebook OS**（Android 17 桌面版），在原本不支援的裝置上執行。
+讓 Google 官方的 **Googlebook OS**（Android 17 桌面版），在原本不支援的裝置上執行。先到[網站](https://akari-sora.github.io/googlebook-anywhere/zh-TW/)看看。
 
 [English](README.md) · **繁體中文** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-[![在瀏覽器裡打開](showcase/button-browser.zh-TW.svg)](web/README.zh-TW.md) [![安裝到電腦](showcase/button-pc.zh-TW.svg)](docs/PC.md#快速開始)
+[![在瀏覽器裡打開](showcase/button-browser.zh-TW.svg)](https://akari-sora.github.io/gbos-web/) [![安裝到電腦](showcase/button-pc.zh-TW.svg)](docs/PC.md#快速開始)
 
 ## 三種開始方式
 
@@ -64,9 +64,9 @@
 
 Mac 版 App 也在開發中，同樣還不能下載。
 
-[![瀏覽器分頁裡的 Googlebook OS，實際速度：頁面打開約 0.3 秒後，存好的桌面就回到畫面上，接著開啟「設定」和「檔案」](showcase/browser-return.webp)](showcase/browser-return.mp4)
+[![影片，60 秒，沒有聲音：Googlebook OS 在瀏覽器分頁、電腦和 Android 平板上打開](showcase/film-poster.zh-TW.webp)](showcase/film.zh-TW.mp4)
 
-再次造訪，實際速度：大約 0.3 秒，桌面就回到畫面上；電腦重新開機後會久一點。第一次啟動，在沒有其他工作的 M6 Mac 上大約要 70 秒；電腦較慢或正在忙時，會更久。[影片（1080p）](showcase/browser-return.mp4)
+[影片，60 秒，沒有聲音](showcase/film.zh-TW.mp4)。再次造訪時，瀏覽器大約 0.3 秒就顯示桌面；電腦重新開機後會久一點。第一次啟動，在沒有其他工作的 M6 Mac 上大約要 70 秒；電腦較慢或正在忙時，會更久。
 
 > 這不是 Google 的官方專案。repo 裡沒有 Google 復原映像裡的任何檔案：系統從 Google 的伺服器直接下載到你的電腦。
 >
@@ -74,13 +74,14 @@ Mac 版 App 也在開發中，同樣還不能下載。
 
 ## 開始使用
 
+**瀏覽器**：用 Chrome [打開頁面](https://akari-sora.github.io/gbos-web/)，選擇 Google 的檔案。目前只在 Apple M6 的 Mac 上試過。想自己建置，請看 [web/BUILD.zh-TW.md](web/BUILD.zh-TW.md)。
+
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git && cd googlebook-anywhere
-web/run.sh --build --download-recovery    # 瀏覽器
 install/install.sh --work ~/gbos-work     # 電腦：建置隨身碟要用的映像
 ```
 
-兩者都會向 Google 下載 7.7 GB。事先要準備什麼：[瀏覽器](web/BUILD.zh-TW.md#建置並啟動)、[電腦](docs/PC.md#快速開始)。
+兩者都需要 Google 的檔案，7.7 GB。事先要準備什麼：[瀏覽器](web/README.zh-TW.md#快速開始)、[電腦](docs/PC.md#快速開始)。
 
 <a id="一眼看懂"></a><a id="畫面"></a><a id="現況kano-實機"></a><a id="安裝步驟"></a><a id="1-換成-uefi-韌體一次"></a><a id="2-建置映像在你的電腦上約-1030-分鐘不含-77-gb-下載"></a><a id="3-寫入隨身碟並開機"></a><a id="4-裝到-kano-的內建碟安裝碟"></a><a id="其他-x86-64-電腦實驗性v02"></a><a id="回報你的機器"></a><a id="文件"></a><a id="開發者"></a>電腦：[手冊](docs/PC.md) · [下載](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [版本說明](docs/RELEASE-NOTES.md) · [先前版本](docs/RELEASE-HISTORY.md)
 

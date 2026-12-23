@@ -1,10 +1,10 @@
 # ![Googlebook Anywhere](showcase/hero.svg)
 
-让 Google 官方的 **Googlebook OS**（Android 17 桌面版），在原本不支持的设备上运行。
+让 Google 官方的 **Googlebook OS**（Android 17 桌面版），在原本不支持的设备上运行。先到[网站](https://akari-sora.github.io/googlebook-anywhere/zh-CN/)看看。
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · **简体中文** · [日本語](README.ja.md)
 
-[![在浏览器里打开](showcase/button-browser.zh-CN.svg)](web/README.zh-CN.md) [![安装到电脑](showcase/button-pc.zh-CN.svg)](docs/PC.md#快速開始)
+[![在浏览器里打开](showcase/button-browser.zh-CN.svg)](https://akari-sora.github.io/gbos-web/) [![安装到电脑](showcase/button-pc.zh-CN.svg)](docs/PC.md#快速開始)
 
 ## 三种开始方式
 
@@ -64,9 +64,9 @@
 
 Mac 版 App 也在开发中，同样还不能下载。
 
-[![浏览器标签页里的 Googlebook OS，实际速度：打开页面约 0.3 秒后，保存的桌面就回到画面上，接着打开“设置”和“文件”](showcase/browser-return.webp)](showcase/browser-return.mp4)
+[![影片，60 秒，没有声音：Googlebook OS 在浏览器标签页、电脑和 Android 平板上打开](showcase/film-poster.zh-CN.webp)](showcase/film.zh-CN.mp4)
 
-再次访问，实际速度：大约 0.3 秒，桌面就回到画面上；电脑重启后会久一点。第一次启动，在没有其他任务的 M6 Mac 上大约需要 70 秒；电脑较慢或正忙时，会更久。[视频（1080p）](showcase/browser-return.mp4)
+[影片，60 秒，没有声音](showcase/film.zh-CN.mp4)。再次访问时，浏览器大约 0.3 秒就显示桌面；电脑重启后会久一点。第一次启动，在没有其他任务的 M6 Mac 上大约需要 70 秒；电脑较慢或正忙时，会更久。
 
 > 这不是 Google 的官方项目。仓库里没有 Google 恢复镜像里的任何文件：系统从 Google 的服务器直接下载到你的电脑。
 >
@@ -74,13 +74,14 @@ Mac 版 App 也在开发中，同样还不能下载。
 
 ## 开始使用
 
+**浏览器**：用 Chrome [打开页面](https://akari-sora.github.io/gbos-web/)，选择 Google 的文件。目前只在 Apple M6 的 Mac 上试过。想自己构建，请看 [web/BUILD.zh-CN.md](web/BUILD.zh-CN.md)。
+
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git && cd googlebook-anywhere
-web/run.sh --build --download-recovery    # 浏览器
 install/install.sh --work ~/gbos-work     # 电脑：构建 U 盘要用的镜像
 ```
 
-两者都会从 Google 下载 7.7 GB。事先要准备什么：[浏览器](web/BUILD.zh-CN.md#构建并启动)、[电脑](docs/PC.md#快速開始)。
+两者都需要 Google 的文件，7.7 GB。事先要准备什么：[浏览器](web/README.zh-CN.md#快速开始)、[电脑](docs/PC.md#快速開始)。
 
 电脑：[手册（繁体中文）](docs/PC.md) · [下载](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [版本说明](docs/RELEASE-NOTES.md) · [以前的版本](docs/RELEASE-HISTORY.md)
 

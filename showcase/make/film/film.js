@@ -185,6 +185,7 @@ window.at = async (t) => {
 };
 /** puts the picture that was written on the screen */
 async function show() {
+	if (window.DRY) { window.KEY = back + front + JSON.stringify(foot); return; } // render.mjs only asks what would be on the picture
 	G.back.innerHTML = DEFS + back; G.front.innerHTML = DEFS + front;
 	for (const k of EL) { const f = foot[k], e = IMG[k]; if (!f || !f.src || f.op <= 0) { e.style.display = "none"; continue; } Object.assign(e.style, { display: "block", left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px`, borderRadius: f.br, opacity: f.op }); const im = e.firstChild; if (im.dataset.s !== f.src) { im.dataset.s = f.src; im.src = f.src; } await im.decode(); }
 	await new Promise(requestAnimationFrame);

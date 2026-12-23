@@ -1,10 +1,10 @@
 # ![Googlebook Anywhere](showcase/hero.svg)
 
-Google's official **Googlebook OS**, the desktop edition of Android 17, on machines it was not made for.
+Google's official **Googlebook OS**, the desktop edition of Android 17, on machines it was not made for. See it on [the website](https://akari-sora.github.io/googlebook-anywhere/).
 
 **English** · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-[![Open in your browser](showcase/button-browser.svg)](web/README.md) [![Install on a computer](showcase/button-pc.svg)](docs/PC.en.md#quick-start)
+[![Open in your browser](showcase/button-browser.svg)](https://akari-sora.github.io/gbos-web/) [![Install on a computer](showcase/button-pc.svg)](docs/PC.en.md#quick-start)
 
 ## Three ways in
 
@@ -64,9 +64,9 @@ The devices, the browser window and the tablet's own home screen are drawn. What
 
 A Mac app is in development too, also without a download yet.
 
-[![Googlebook OS in a browser tab, in real time: the saved desktop appears about 0.3 seconds after the page opens, then Settings and Files open](showcase/browser-return.webp)](showcase/browser-return.mp4)
+[![Film, 60 seconds, no sound: Googlebook OS opening in a browser tab, on a PC and on an Android tablet](showcase/film-poster.webp)](showcase/film.mp4)
 
-A later visit, in real time: the desktop is back after about 0.3 s (longer after a restart of the computer). The first start takes about 70 s on an otherwise idle M6 Mac, longer on a slower or busy computer. [Video, 1080p](showcase/browser-return.mp4)
+[Film, 60 seconds, no sound](showcase/film.mp4). On a later visit, the browser shows the desktop after about 0.3 s (longer after a restart of the computer). The first start takes about 70 s on an otherwise idle M6 Mac, longer on a slower or busy computer.
 
 > This is not an official Google project. The repo contains no file from Google's recovery image: the system goes from Google's server straight to your computer.
 >
@@ -74,13 +74,14 @@ A later visit, in real time: the desktop is back after about 0.3 s (longer after
 
 ## Start
 
+**Browser:** [open the page](https://akari-sora.github.io/gbos-web/) in Chrome and pick Google's file. Tried so far only on Macs with an Apple M6. To build it yourself: [web/BUILD.md](web/BUILD.md).
+
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git && cd googlebook-anywhere
-web/run.sh --build --download-recovery    # browser
 install/install.sh --work ~/gbos-work     # PC: builds the image for your USB stick
 ```
 
-Each one downloads 7.7 GB from Google. What you need first: [browser](web/BUILD.md#build-and-start), [PC](docs/PC.en.md#quick-start).
+Both need Google's file, 7.7 GB. What you need first: [browser](web/README.md#quick-start), [PC](docs/PC.en.md#quick-start).
 
 <a id="at-a-glance"></a><a id="screenshots"></a><a id="status-kano-hardware"></a><a id="installation"></a><a id="1-switch-to-uefi-firmware-once"></a><a id="2-build-the-image-on-your-computer-about-1030-minutes-not-counting-the-77-gb-download"></a><a id="3-write-the-usb-stick-and-boot"></a><a id="4-install-to-the-kano-internal-disk-installer-stick"></a><a id="other-x86-64-computers-experimental-v02"></a><a id="report-your-machine"></a><a id="documentation"></a><a id="developers"></a>PC: [manual](docs/PC.en.md) · [downloads](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [release notes](docs/RELEASE-NOTES.md) · [earlier versions](docs/RELEASE-HISTORY.md)
 
