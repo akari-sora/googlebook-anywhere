@@ -257,11 +257,12 @@ container-packages:
   script:
     - bash tests/install/container-packages-test.sh
 
+# package and release belong to the PC version: only its tags (v0.3.6) start them, not the tag of another module.
 package:
   stage: package
   <<: *deps
   rules:
-    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_TAG =~ /^v[0-9]/
   script:
     # Fixed position: line 1 is `# Googlebook Anywhere $CI_COMMIT_TAG`, line 2 is empty,
     # line 3 is the released status. Markdown only (no raw HTML outside code spans, char refs, escaped [ ], or non-plain
@@ -282,7 +283,7 @@ release:
   stage: release
   image: registry.gitlab.com/gitlab-org/release-cli:latest
   rules:
-    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_TAG =~ /^v[0-9]/
   needs: [package]
   script:
     - test "$(head -n 1 docs/RELEASE-NOTES.md)" = "# Googlebook Anywhere $CI_COMMIT_TAG" || { echo "docs/RELEASE-NOTES.md line 1 expected '# Googlebook Anywhere $CI_COMMIT_TAG'"; exit 1; }

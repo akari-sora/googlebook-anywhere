@@ -87,7 +87,7 @@ PINNED_CI_BLOCKS = {
   stage: package
   <<: *deps
   rules:
-    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_TAG =~ /^v[0-9]/
   script:
     # Fixed position: line 1 is `# Googlebook Anywhere $CI_COMMIT_TAG`, line 2 is empty,
     # line 3 is the released status. Markdown only (no raw HTML outside code spans, char refs, escaped [ ], or non-plain
@@ -108,7 +108,7 @@ PINNED_CI_BLOCKS = {
   stage: release
   image: registry.gitlab.com/gitlab-org/release-cli:latest
   rules:
-    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_TAG =~ /^v[0-9]/
   needs: [package]
   script:
     - test "$(head -n 1 docs/RELEASE-NOTES.md)" = "# Googlebook Anywhere $CI_COMMIT_TAG" || { echo "docs/RELEASE-NOTES.md line 1 expected '# Googlebook Anywhere $CI_COMMIT_TAG'"; exit 1; }
@@ -1072,7 +1072,7 @@ def insert_package_rules_line(text, extra_line):
             continue
         if in_package and line and not line[0].isspace():
             break
-        if in_package and line.strip() == "- if: $CI_COMMIT_TAG":
+        if in_package and line.strip() == "- if: $CI_COMMIT_TAG =~ /^v[0-9]/":
             lines.insert(index + 1, extra_line)
             return "\n".join(lines) + "\n"
     fail("package rules line missing")
@@ -1136,7 +1136,7 @@ def insert_release_rules_line(text, extra_line):
             continue
         if in_release and line and not line[0].isspace():
             break
-        if in_release and line.strip() == "- if: $CI_COMMIT_TAG":
+        if in_release and line.strip() == "- if: $CI_COMMIT_TAG =~ /^v[0-9]/":
             lines.insert(index + 1, extra_line)
             return "\n".join(lines) + "\n"
     fail("release rules line missing")
@@ -2669,6 +2669,15 @@ def main(notes=NOTES, notes_only=False, history=HISTORY):
         True,
         pin_only=True,
     )
+    # a tag of another module (tablet-v1) must not start a PC release: neither job may go back to "every tag"
+    for job in ("package", "release"):
+        at = ci.index("\n" + job + ":\n")
+        expect_ci(
+            ci[:at] + ci[at:].replace("- if: $CI_COMMIT_TAG =~ /^v[0-9]/", "- if: $CI_COMMIT_TAG", 1),
+            job + " starts on every tag (pinned)",
+            True,
+            pin_only=True,
+        )
     # Round-8 tracker / pin hardening (Claude y1-y4, y6 + Codex R8-M1)
     expect_ci(
         add_other_job_extends_release(ci),
