@@ -71,7 +71,7 @@ if (g("incognito")) { if (fit !== "no") bad++; } else if (!g("file")) {
 	if (g("log")) writeFileSync(path.join(OUT, "console.log"), await b.ev("window.android.lines.join('\\n')"));
 }
 /**
- * Clicks at `at` and says when a window was there, when nothing in it changed any more (looked at for 30 s), and what the machine did
+ * Clicks at `at` and says when a window was there, when it looked as it does 30 s after the click (within 2 %), and what the machine did
  * in each of the first 15 seconds: how much of its time it worked, and how much it only waited for a disk, in %.
  */
 async function opened(b, at) {
