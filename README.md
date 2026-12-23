@@ -62,7 +62,7 @@ Open the address it prints in Chrome on the same computer, and choose the recove
 
 ### Mac
 
-You need a Mac with Apple silicon, macOS 14 or later, Apple's Command Line Tools (`xcode-select --install`) and about 35 GB of free disk space. The downloads are about 10.7 GB, 7.9 GB of it Google's file. The build took us 8 to 10 minutes on an M5 Ultra. There is no finished app to download; everything is built on your Mac.
+You need a Mac with Apple silicon, macOS 14 or later, Apple's Command Line Tools (`xcode-select --install`) and about 35 GB of free disk space. The downloads are about 10.4 GB, 7.9 GB of it Google's file. The build took us 8 to 12 minutes on an M5 Ultra. There is no finished app to download; everything is built on your Mac.
 
 Tested so far: the build on an M5 Ultra, and the virtual machine on a Mac mini M6 with macOS 27.0. Built for macOS 14 or later, but not tried on anything older than 27.0.
 

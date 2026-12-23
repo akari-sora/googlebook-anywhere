@@ -17,6 +17,8 @@ stub() { cat > "$T/bin/$1"; chmod +x "$T/bin/$1"; }
 stub uname <<< $'#!/bin/sh\n[ "$1" = -s ] && echo "${STUB_OS:-Darwin}" || echo "${STUB_ARCH:-arm64}"'
 stub sw_vers <<< $'#!/bin/sh\necho "${STUB_MACOS:-14.0}"'
 stub df <<< $'#!/bin/sh\necho head; echo "disk 0 0 ${STUB_FREE:-500}"'
+stub du <<< $'#!/bin/sh\n[ -d "$4" ] || exit 1; case "$*" in "-sg -I image "*) echo "${STUB_USED:-0} $4" ;; *) exit 64 ;; esac'
+stub mv <<< $'#!/bin/sh\n/bin/mv "$@" || exit; case $2 in */work/image) [ -z "${STUB_KILLED:-}" ] || kill -9 $PPID ;; esac'
 stub adb <<< $'#!/bin/sh\necho key > "$2"; echo pub > "$2.pub"'
 stub hdiutil <<< $'#!/bin/sh\n[ "$1" = detach ] || { while [ "$1" != -mountpoint ]; do shift; done; mkdir -p "$2/UTM.app"; }'
 stub codesign <<< $'#!/bin/sh\nexit "${STUB_SIGNATURE:-0}"'
@@ -61,6 +63,8 @@ long=$C/work$(printf 'x%.0s' {1..43}); AT=$long setup --check; check "a path tha
 mkdir -p "$C/theirs/gbos-vm/.git"; echo mine > "$C/theirs/gbos-vm/file"; AT="$C/theirs" setup --download-recovery
 check "a folder that somebody else filled is left alone" '[ $rc = 2 ] && grep -q "other files" <<< "$out" && [ "$(ls -A "$C/theirs")$(cat "$C/theirs/gbos-vm/file")" = gbos-vmmine ]'
 ln -s "$C/theirs" "$C/link"; AT="$C/link" setup --check; check "also behind a symbolic link" '[ $rc = 2 ] && grep -q "other files" <<< "$out"'
+mkdir -p "$C/dots/.stamps" "$C/dots/gbos-vm/.git"; echo mine > "$C/dots/gbos-vm/file"; AT="$C/dots" setup --download-recovery
+check "also when it has stamps of its own" '[ $rc = 2 ] && grep -q "other files" <<< "$out" && [ "$(cat "$C/dots/gbos-vm/file")" = mine ]'
 mkdir "$C/empty"; touch "$C/empty/.DS_Store"; AT="$C/empty" setup --check; check "an empty folder is fine, whatever the Finder left there" '[ $rc = 0 ]'
 AT="$C/a b" setup --check; check "a space in the folder" '[ $rc = 2 ] && grep -q space <<< "$out"'
 STUB_ARCH=x86_64 STUB_MACOS=13.6 STUB_FREE=10 setup --check; check "everything missing is said at once" '[ $rc = 2 ] && grep -q "Apple silicon" <<< "$out" && grep -q "macOS 14" <<< "$out" && grep -q "35 GB" <<< "$out"'
@@ -78,7 +82,7 @@ check "a second run builds nothing and keeps your disk" '[ $rc = 0 ] && [ ! -s "
 rm -rf "$W/image"; mkdir "$W/image.part"; echo half > "$W/image.part/googlebook.raw"; setup; check "a copy that broke off is made again" '[ $rc = 0 ] && [ "$(cat "$W/image/googlebook.raw")" = "new disk" ] && [ ! -e "$W/image.part" ]'
 rm -rf "$W/image" "$W/image-new/googlebook.raw"; setup; check "half a disk never gets the name of a whole one" '[ $rc != 0 ] && [ ! -e "$W/image" ]'
 echo "new disk" > "$W/image-new/googlebook.raw"; mkdir "$W/image"; echo "my data" > "$W/image/googlebook.raw"
-rm "$C/work/.stamps/disk"; setup; check "a new disk does not replace yours, and needs no recovery file" '[ $rc = 0 ] && grep -q "^make-disk.py" "$LOG" && [ "$(cat "$W/image/googlebook.raw")" = "my data" ]'
+rm "$C/work/.googlebook-mac/disk"; setup; check "a new disk does not replace yours, and needs no recovery file" '[ $rc = 0 ] && grep -q "^make-disk.py" "$LOG" && [ "$(cat "$W/image/googlebook.raw")" = "my data" ]'
 
 # --- a newer version of mac/ in the same folder: what changed is built again, with what is made from it, and nothing else
 ran() { # STAGES: these and no others were built
@@ -88,12 +92,13 @@ ran() { # STAGES: these and no others were built
 copy; setup --recovery "$T/recovery.zip"; W=$C/work/gbos-vm/work; mkdir -p "$W/host" "$W/guest"; touch "$W/host/old"; echo "my data" > "$W/image/googlebook.raw"; echo "my key" > "$W/adb-home/adbkey"
 touch "$C/mac/host/viewer.m"; setup; check "the same files, newer dates: nothing to do" '[ $rc = 0 ] && ran ""'
 echo "// new" >> "$C/mac/host/viewer.m"; setup; check "a new viewer.m builds the Mac side again, only that, and from the beginning" '[ $rc = 0 ] && ran host && [ ! -e "$W/host/old" ]'
-date +%s > "$C/work/.stamps/host"; setup; check "a stamp that only says when is not enough" '[ $rc = 0 ] && ran host'
+date +%s > "$C/work/.googlebook-mac/host"; setup; check "a stamp that only says when is not enough" '[ $rc = 0 ] && ran host'
 echo "# new" >> "$C/mac/build/toolchain.sh"; setup; check "a new tool chain: every stage that uses it, and no 7.9 GB download" '[ $rc = 0 ] && ran "toolchain tools cuttlefish host guest vendor disk"'
 echo "# new" >> "$C/mac/patches/gbos-vm-build.patch"; setup; check "another gbos-vm: what is built from it" '[ $rc = 0 ] && ran "checkout cuttlefish host guest vendor disk"'
 echo "# new" >> "$C/mac/build/fetch-cuttlefish.sh"; setup; check "another Cuttlefish part goes into a new disk" '[ $rc = 0 ] && ran "cuttlefish vendor disk"'
 sed -i '' $'s/^source\tUTM-5.0.9-2.dmg\t-/&1/' "$C/mac/inputs.tsv"; setup; check "a new row of inputs.tsv" '[ $rc = 0 ] && ran "sources tools utm cuttlefish host guest vendor disk"'
 sed -i '' 's/^stage_guest() .*{ /&: new; /' "$C/mac/setup.sh"; setup; check "a new stage in setup.sh itself" '[ $rc = 0 ] && ran "guest vendor disk"'
+sed -i '' 's/^MACOS=14.0/MACOS=15.0/' "$C/mac/setup.sh"; setup; check "built for another macOS: everything we compile" '[ $rc = 0 ] && ran "tools cuttlefish host guest vendor disk"'
 check "your disk and your adb key are still yours" '[ "$(cat "$W/image/googlebook.raw")$(cat "$W/adb-home/adbkey")" = "my datamy key" ] && ! grep -q "NOTE your" <<< "$out"'
 sed -i '' 's/^recovery.*/&new/' "$C/mac/inputs.tsv"; setup; check "a new recovery row asks for the file again" '[ $rc = 2 ] && grep -q "choose --recovery" <<< "$out"'
 setup --recovery "$T/recovery.zip"; check "and reads it" '[ $rc = 0 ] && ran "carve vendor disk"'
@@ -101,13 +106,19 @@ missed=''; for f in $(cd "$C/mac" && ls build/* disk/* host/* patches/*); do ech
 check "no file of build, disk, host or patches is forgotten" '[ -z "$missed" ] || { echo "$missed"; false; }'
 echo "# new" >> "$C/mac/disk/make-vendor.py"; STUB_VENDOR=newer setup; check "a new Android side: you are told that your disk has the old one" '[ $rc = 0 ] && grep -q "NOTE your virtual disk is from an earlier version" <<< "$out" && [ "$(cat "$W/image/googlebook.raw")" = "my data" ]'
 rm -rf "$W/image"; setup; check "a new disk when you delete yours, and no more note" '[ $rc = 0 ] && ran "" && [ "$(cat "$W/image/googlebook.raw")" = "new disk" ] && ! grep -q "NOTE your" <<< "$out"'
+rm -rf "$W/image"; STUB_KILLED=1 setup; setup; check "broken off right after the new disk: it is not called an old one" '[ $rc = 0 ] && [ "$(cat "$W/image/googlebook.raw")" = "new disk" ] && ! grep -q "NOTE your" <<< "$out"'
+mv "$W/image" "$C/external"; ln -s "$C/unplugged" "$W/image"; echo "// link" >> "$C/mac/host/viewer.m"; setup; check "your disk is a link and what it leads to is away: said before anything is built" '[ $rc = 2 ] && grep -q "Connect that disk" <<< "$out" && ran "" && [ -L "$W/image" ]'
+rm "$W/image"; ln -s "$C/external" "$W/image"; setup; check "and with the disk there it stays a link" '[ $rc = 0 ] && ran host && [ -L "$W/image" ] && [ "$(cat "$C/external/googlebook.raw")" = "new disk" ]'
+rm "$W/image"; mv "$C/external" "$W/image"
 echo "// newer" >> "$C/mac/host/viewer.m"; mkdir -p "$W/host"; touch "$W/host/old"; exec 9< "$W/image/googlebook.raw"; setup; exec 9<&-
 check "nothing is built under a machine that is on or paused" '[ $rc != 0 ] && grep -q "Shut it down first" <<< "$out" && ran "" && [ -e "$W/host/old" ]'
-STUB_FAILS=host setup; touch "$W/host/half" 2>/dev/null || { mkdir -p "$W/host"; touch "$W/host/half"; }; setup; check "a build that broke off goes on where it was" '[ $rc = 0 ] && ran host && [ -e "$W/host/half" ]'
+STUB_FAILS=host setup; check "a new app that cannot be built: you are told that the old one is gone and the disk is not" '[ $rc != 0 ] && grep -q "gone until this works" <<< "$out"'; touch "$W/host/half" 2>/dev/null || { mkdir -p "$W/host"; touch "$W/host/half"; }; setup; check "a build that broke off goes on where it was" '[ $rc = 0 ] && ran host && [ -e "$W/host/half" ]'
 echo "// one" >> "$C/mac/host/viewer.m"; STUB_FAILS=host setup; mkdir -p "$W/host"; touch "$W/host/half"; echo "// two" >> "$C/mac/host/viewer.m"; setup; check "but not when the files changed in between" '[ $rc = 0 ] && ran host && [ ! -e "$W/host/half" ]'
 
 copy; setup --download-recovery; check "from Google" '[ $rc = 0 ] && grep -q "^carve.py $C/work/gbos-vm/work/recovery  *$" "$LOG"'
-copy; STUB_FAILS=fetch-sources setup --download-recovery; check "a stage that fails stops the build" '[ $rc != 0 ] && ! grep -q "went on" "$LOG" && ! grep -q "^host" "$LOG" && [ ! -e "$C/work/.stamps/sources" ] && grep -q "sources failed" <<< "$out"'
+copy; STUB_FAILS=fetch-sources setup --download-recovery; check "a stage that fails stops the build" '[ $rc != 0 ] && ! grep -q "went on" "$LOG" && ! grep -q "^host" "$LOG" && [ ! -e "$C/work/.googlebook-mac/sources" ] && grep -q "sources failed" <<< "$out"'
+STUB_FREE=20 STUB_USED=14 setup --check; check "35 GB: what is there is not enough" '[ $rc = 2 ] && grep -q "35 GB" <<< "$out"'
+STUB_FREE=20 STUB_USED=15 setup --check; check "35 GB: what a run before has put there counts" '[ $rc = 0 ]'
 : > "$LOG"; setup --download-recovery; check "the next run goes on there" '[ $rc = 0 ] && ! grep -q "^toolchain" "$LOG" && grep -q "^fetch-sources" "$LOG"'
 gone() { for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$1" 2>/dev/null || return 0; sleep .2; done; kill "$1"; return 1; }
 copy; STUB_CARVE_LONG=1 STUB_FAILS=host setup --download-recovery; check "a build that fails ends the download too" '[ $rc != 0 ] && gone "$(cat "$T/carve.pid")"'

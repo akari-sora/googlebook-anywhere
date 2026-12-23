@@ -6,7 +6,7 @@
 
 ![虚拟机里的 Googlebook OS 桌面，开着“设置”和“文件”，没有登录任何账号](../showcase/module-mac.webp)
 
-> 这不是 Google 的官方项目。仓库里没有 Google 恢复镜像里的任何东西：系统从 Google 的服务器直接下载到你的电脑。
+> 这不是 Google 的官方项目。仓库里没有 Google 恢复镜像里的任何文件：系统从 Google 的服务器直接下载到你的电脑。
 >
 > **Google 对镜像的条款**。Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
 
@@ -49,7 +49,7 @@ mac/setup.sh --recovery <recovery.zip>
 | `GBOS_MAC_ROOT=DIR` | 改用 `~/googlebook-mac` 以外的文件夹：必须是新的或空的，路径最长 43 个字节。所有内容都在里面构建和保存。 |
 | `GBOS_JOBS=N` | 同时编译的任务数，默认 8。 |
 
-中断之后再运行一次，就会从停下的地方继续。`git pull` 之后也请再运行一次 `mac/setup.sh`：它会重新构建有变动的部分，以及用到这些部分的东西。你自己的虚拟磁盘只会创建一次，不会被替换，所以里面的 Android 会保持原来的版本；如果新构建的更新，`setup.sh` 会告诉你。要全部删除时，先把虚拟机关机，再删除文件夹。App 的设置由 macOS 保存，用 `defaults delete local.googlebook.viewer` 删除。
+中断之后再运行一次，就会从停下的地方继续。`git pull` 之后也请再运行一次 `mac/setup.sh`：它会重新构建有变动的部分，以及用到这些部分的东西。你自己的虚拟磁盘只会创建一次，不会被替换，所以里面的 Android 会保持原来的版本；如果新构建的更新，`setup.sh` 会告诉你。你的虚拟磁盘就是文件夹 `gbos-vm/work/image`。要备份时，先把虚拟机关机，再把这个文件夹复制到 `googlebook-mac` 以外的地方，因为 `setup.sh` 重新构建之前会清掉里面的其他文件夹。要全部删除时，先把虚拟机关机，再删除文件夹。App 的设置由 macOS 保存，用 `defaults delete local.googlebook.viewer` 删除。
 
 ## 日常使用
 

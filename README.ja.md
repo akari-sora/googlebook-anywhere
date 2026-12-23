@@ -62,7 +62,7 @@ web/run.sh --build --download-recovery
 
 ### Mac
 
-Apple シリコンの Mac、macOS 14 以降、Apple の Command Line Tools（`xcode-select --install`）、約 35 GB のディスクの空きが必要です。ダウンロードは約 10.7 GB で、そのうち 7.9 GB は Google のファイルです。作成には M5 Ultra で 8～10 分かかりました。完成したアプリの配布はなく、すべて自分の Mac で作成します。
+Apple シリコンの Mac、macOS 14 以降、Apple の Command Line Tools（`xcode-select --install`）、約 35 GB のディスクの空きが必要です。ダウンロードは約 10.4 GB で、そのうち 7.9 GB は Google のファイルです。作成には M5 Ultra で 8～12 分かかりました。完成したアプリの配布はなく、すべて自分の Mac で作成します。
 
 これまでに確認したのは、M5 Ultra での作成と、Mac mini M6（macOS 27.0）での仮想マシンの動作です。macOS 14 以降向けに作成していますが、27.0 より古い版ではまだ動かしていません。
 

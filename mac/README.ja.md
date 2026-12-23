@@ -6,7 +6,7 @@
 
 ![仮想マシンで動く Googlebook OS のデスクトップ。「設定」と「ファイル」を開いている。アカウントは未登録](../showcase/module-mac.webp)
 
-> Google の公式プロジェクトではありません。このリポジトリに、Google のリカバリーイメージの中身は一切含まれていません。システムは Google のサーバーから直接自分の PC に届きます。
+> Google の公式プロジェクトではありません。このリポジトリに、Google のリカバリーイメージのファイルは含まれていません。システムは Google のサーバーから直接自分の PC に届きます。
 >
 > **イメージについての Google の規約**。Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）同じページには、ソフトウェアのダウンロードと使用には [Google 利用規約](https://policies.google.com/terms)と [Google プライバシー ポリシー](https://policies.google.com/privacy)が適用されるとも書かれています。このプロジェクトは Google のリカバリーイメージのファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。
 
@@ -49,7 +49,7 @@ mac/setup.sh --recovery <recovery.zip>
 | `GBOS_MAC_ROOT=DIR` | `~/googlebook-mac` 以外のフォルダーを使います。新しいか空のフォルダーで、パスは 43 バイトまでです。作成も保管も、すべてその中で行います。 |
 | `GBOS_JOBS=N` | 同時にコンパイルする数。標準は 8 です。 |
 
-途中で止まったら、もう一度実行すると続きから始まります。`git pull` のあとも `mac/setup.sh` をもう一度実行してください。変わった部分と、それを使って作られるものを作り直します。自分の仮想ディスクは一度だけ作られ、置き換えられることはありません。そのため中の Android は元のバージョンのままで、新しく作られたほうが新しいときは `setup.sh` が知らせます。すべて削除するには、仮想マシンを終了してからフォルダーを消します。アプリの設定は macOS が保管していて、`defaults delete local.googlebook.viewer` で消せます。
+途中で止まったら、もう一度実行すると続きから始まります。`git pull` のあとも `mac/setup.sh` をもう一度実行してください。変わった部分と、それを使って作られるものを作り直します。自分の仮想ディスクは一度だけ作られ、置き換えられることはありません。そのため中の Android は元のバージョンのままで、新しく作られたほうが新しいときは `setup.sh` が知らせます。自分のディスクはフォルダー `gbos-vm/work/image` です。コピーを残すときは、仮想マシンを終了してから、このフォルダーを `googlebook-mac` の外にコピーしてください。`setup.sh` は作り直す前に、中のほかのフォルダーを消すからです。すべて削除するには、仮想マシンを終了してからフォルダーを消します。アプリの設定は macOS が保管していて、`defaults delete local.googlebook.viewer` で消せます。
 
 ## ふだんの使い方
 

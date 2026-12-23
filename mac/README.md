@@ -6,7 +6,7 @@ Runs Google's official Googlebook OS (arm64 edition) in a virtual machine on a M
 
 ![The desktop of Googlebook OS in the virtual machine, with Settings and Files open, without an account](../showcase/module-mac.webp)
 
-> This is not an official Google project. The repo contains nothing from Google's recovery image: the system goes from Google's server straight to your computer.
+> This is not an official Google project. The repo contains no file from Google's recovery image: the system goes from Google's server straight to your computer.
 >
 > **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." The page also says that downloading and using the software is subject to the [Google Terms of Service](https://policies.google.com/terms) and the [Google Privacy Policy](https://policies.google.com/privacy). This project contains no file from Google's recovery image and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.
 
@@ -49,7 +49,7 @@ mac/setup.sh --recovery <recovery.zip>
 | `GBOS_MAC_ROOT=DIR` | Another folder than `~/googlebook-mac`: a new or empty one, with a path of at most 43 bytes. Everything is built and kept there. |
 | `GBOS_JOBS=N` | Compile jobs, 8 by default. |
 
-Run it again after an interruption: it goes on where it stopped. After a `git pull`, run `mac/setup.sh` again: it builds what changed, and what is made from that. Your own disk is made once and never replaced, so Android on it stays the version you have; `setup.sh` tells you when the new one is newer. To remove everything, shut the VM down and delete the folder. The app's settings are kept by macOS: `defaults delete local.googlebook.viewer` removes them.
+Run it again after an interruption: it goes on where it stopped. After a `git pull`, run `mac/setup.sh` again: it builds what changed, and what is made from that. Your own disk is made once and never replaced, so Android on it stays the version you have; `setup.sh` tells you when the new one is newer. Your disk is the folder `gbos-vm/work/image`. To keep a copy, shut the VM down and copy that folder to a place outside `googlebook-mac`: `setup.sh` clears other folders in there before it builds them again. To remove everything, shut the VM down and delete the folder. The app's settings are kept by macOS: `defaults delete local.googlebook.viewer` removes them.
 
 ## Everyday use
 

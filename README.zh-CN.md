@@ -62,7 +62,7 @@ web/run.sh --build --download-recovery
 
 ### Mac
 
-需要一台 Apple 芯片的 Mac、macOS 14 或更新版本、Apple 的 Command Line Tools（`xcode-select --install`），以及约 35 GB 可用磁盘空间。下载量约 10.7 GB，其中 Google 的文件占 7.9 GB。构建在 M5 Ultra 上用了 8 到 10 分钟。没有做好的 App 可以下载，全部都在你的 Mac 上构建。
+需要一台 Apple 芯片的 Mac、macOS 14 或更新版本、Apple 的 Command Line Tools（`xcode-select --install`），以及约 35 GB 可用磁盘空间。下载量约 10.4 GB，其中 Google 的文件占 7.9 GB。构建在 M5 Ultra 上用了 8 到 12 分钟。没有做好的 App 可以下载，全部都在你的 Mac 上构建。
 
 目前测试过的是：在 M5 Ultra 上构建，以及在 Mac mini M6（macOS 27.0）上运行虚拟机。它以 macOS 14 及以上为目标构建，但还没有在比 27.0 旧的版本上运行过。
 
