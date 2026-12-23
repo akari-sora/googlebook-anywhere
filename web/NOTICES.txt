@@ -114,9 +114,37 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 It is not one of the four files above. It holds the vendor, odm and dlkm directories of the LineageOS 24 image for virtual
 machines in wasmdroid's release v0.0.1 (https://github.com/Aditya1404Sal/wasmdroid), without the kernel modules and without the
 two Vulkan drivers that draw on the processor. Every file in it is unchanged. Most of it is Apache-2.0; the notices and licence
-texts of all its projects are in the image itself (vendor/etc/NOTICE.xml.gz, */etc/NOTICE.xml.gz, and in each APEX).
+texts of most of its projects are in the image itself (vendor/etc/NOTICE.xml.gz, */etc/NOTICE.xml.gz, and in each APEX).
 Two of its libraries are LGPL-2.1-or-later, linked dynamically: alsa-lib (libasound, vendor/etc/alsa) and libexif
 (vendor/lib64/libexif.so). Their source is in googlebook-web-source.tar, the licence in web/LICENSES/LGPL-2.1.txt.
+
+The notices in the image do not name these files:
+
+- Mesa 26.2.3 (https://mesa3d.org): vendor/lib64/libgallium_dri.so, vendor/lib64/egl/libEGL_mesa.so, libGLESv1_CM_mesa.so and
+  libGLESv2_mesa.so, and vendor/lib64/hw/vulkan.virtio.so. MIT, for the most part: Copyright (C) 1999-2007 Brian Paul, and the
+  other Mesa authors. The notices and licence texts that Android's copy of Mesa carries are in web/LICENSES/Mesa.txt.
+  libgallium_dri.so holds parts of LLVM 16 (https://llvm.org), Apache-2.0 WITH LLVM-exception: Copyright the LLVM Project
+  contributors. The text of Apache-2.0 is in web/LICENSES/Mesa.txt too.
+- pci.ids (https://pci-ids.ucw.cz), GPL-2.0-or-later or 3-clause BSD: Copyright Martin Mares and Albert Pool. usb.ids
+  (http://www.linux-usb.org/usb-ids.html), the same: maintained by Stephen J. Gowdy. Both are source files themselves.
+- wireless-regdb (https://git.kernel.org/pub/scm/linux/kernel/git/wens/wireless-regdb.git): vendor/firmware/regulatory.db and
+  regulatory.db.p7s, ISC, under this notice:
+
+Copyright (c) 2008, Luis R. Rodriguez <mcgrof@gmail.com>
+Copyright (c) 2008, Johannes Berg <johannes@sipsolutions.net>
+Copyright (c) 2008, Michael Green <Michael.Green@Atheros.com>
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 7. The two fonts of the page on a web address (web/site/fonts)
 --------------------------------------------------------------

@@ -33,7 +33,7 @@ const web = (url) => (url?.kind ? url : { kind: "http", url: new URL(url, locati
 // The choice, the words and the buttons of ?snap=auto. The image cannot go while a machine runs from it: the page starts again and deletes it first.
 const wanted = Q.get("snap") === "auto", mind = remembered(), afresh = () => { const u = new URL(location.href); u.searchParams.delete("why"); location.replace(u); }, choice = document.getElementById("keep"); choice.hidden = !wanted;
 const say = wanted ? firstStart(document.getElementById("first"), document.querySelector("#bring label"), choice, mind, forget, () => { sessionStorage.setItem("gbos-drop", "1"); location.reload(); }, afresh) : null;
-if (wanted && sessionStorage.getItem("gbos-drop")) { sessionStorage.removeItem("gbos-drop"); try { await forget(); await dropImage(); mind.fresh(); say("dropped"); } catch (e) { lines.push(`[page] delete: ${e?.stack ?? e}`); say("busy"); await new Promise(() => {}); } }
+if (wanted && sessionStorage.getItem("gbos-drop")) { sessionStorage.removeItem("gbos-drop"); try { await dropImage(); await forget(); mind.fresh(); say("dropped"); } catch (e) { lines.push(`[page] delete: ${e?.stack ?? e}`); say("busy"); await new Promise(() => {}); } }
 if (cfg.recovery) offer(document.getElementById("fetch"));
 let busy: (() => void) | null = null; const idle = () => { busy?.(); busy = null; }; // the visitor waits for the import and for the first start
 const own = Q.get("image") === "own" ? await ownImage((k, v) => { state[k] = v; show(); if (v.endsWith("%")) busy ??= atWork(); else idle(); }, (lost) => { if (lost) say?.("lost"); }, cfg.recovery) : null; if (own) { facts.image = own; mark("image_ready"); }

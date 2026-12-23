@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ImL1s
 // site.ts: the page around the machine when it comes from a web address. It says what is needed, asks the browser before anyone
 // downloads 7.7 GB, gets the page "cross-origin isolated" through sw.js (one reload, on the first visit only), and then starts gbos.ts.
-import { helper, type Finding, look, verdict } from "/checks.ts";
+import { helper, type Finding, look, roomy, verdict, within } from "/checks.ts";
 import { end, play } from "/recording.ts";
 import { language } from "/first-start.ts";
 import { have, hear } from "/parts.ts";
@@ -74,7 +74,10 @@ async function again() { const u = new URL(location.href); u.searchParams.set("g
 
 async function main() {
 	write(); const { no, care } = verdict(look()); if (no) return stop(no);
-	if (!(await isolated().catch(() => false))) return stop("helper");
+	// A time limit, because `ready` never comes when the service worker cannot be installed: for some minutes after an update a host may still give out the old
+	// index.html beside the new sw.js. If it is only slow, the page still loads itself again when it is there.
+	if (!(await within(isolated(), 20000, false).catch(() => false))) return stop("helper");
+	if (!kept("gbos-had-image") && !(await roomy(navigator.storage))) return stop("storage"); // asked before the download only: later the files are there
 	tell(care.length ? "care" : "good", care.length ? care[0] : "fine", ...care.slice(1), "needs"); root.dataset.fit = "yes";
 	// What the machine is started with; a test (dev=1) may say otherwise. `go` was only for again().
 	const given = new URLSearchParams(location.search), q = new URLSearchParams(given.get("dev") === "1" ? given : undefined), set = (k: string, v: string) => { if (!q.has(k)) q.set(k, v); };
