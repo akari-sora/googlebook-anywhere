@@ -1,6 +1,6 @@
 {
 "lang_name":"简体中文","title":"Googlebook Anywhere：在浏览器、Mac、电脑和平板上运行 Googlebook OS",
-"description":"让 Google 为 Googlebook 笔记本做的 Android 17 桌面系统，在浏览器标签页、Mac、电脑和 Android 平板上运行。开源，非官方。",
+"description":"让 Google 为 Googlebook 笔记本做的 Android 17 桌面系统，在浏览器标签页、Mac 和电脑上运行。Android 平板版还在开发，目前没有下载。开源，非官方。",
 "skip":"跳到开始方式","nav":"主菜单","nav_web":"浏览器","nav_mac":"Mac","nav_pc":"电脑","nav_tab":"平板","nav_speed":"速度","nav_code":"源代码",
 "h1":"Googlebook OS，\n走出 Googlebook",
 "lead":"Google 为 Googlebook 笔记本做的 Android 17 桌面系统。这个开源项目让它在浏览器标签页、Mac、电脑和 Android 平板上运行。",
