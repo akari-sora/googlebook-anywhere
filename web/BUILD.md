@@ -2,7 +2,7 @@
 
 **English** · [繁體中文](BUILD.zh-TW.md) · [简体中文](BUILD.zh-CN.md) · [日本語](BUILD.ja.md)
 
-This builds the parts of the [browser module](README.md) from source and serves its page on your own computer. If you only want to try it, use the button on [its page](README.md): that needs no build.
+This builds our parts of the [browser module](README.md) from source, downloads the rest, and serves the page on your own computer. If you only want to try it, use the button on [its page](README.md): that needs no build.
 
 ## Build and start
 

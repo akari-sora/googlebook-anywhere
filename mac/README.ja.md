@@ -29,7 +29,7 @@ mac/setup.sh --check
 mac/setup.sh --download-recovery
 ```
 
-最後の行が、Google のファイルとオープンソースの部品から、アプリとそのディスクを Mac 上で作成します。QEMU と Cuttlefish の部品は、ビルド済みのものを使います（[仕組み](#仕組み)）。M5 Ultra で、ダウンロードを含めて 8～12 分かかりました。小さな Mac や遅い回線ではもっとかかります。終わると、アプリを開くコマンドが表示されます：
+最後の行が、Google のファイルとオープンソースの部品から、アプリとそのディスクを Mac 上で作成します。QEMU とそのライブラリー、Cuttlefish の部品は、ビルド済みのものを使います（[仕組み](#仕組み)）。M5 Ultra で、ダウンロードを含めて 8～12 分かかりました。小さな Mac や遅い回線ではもっとかかります。終わると、アプリを開くコマンドが表示されます：
 
 ```sh
 open "$HOME/googlebook-mac/gbos-vm/work/host/Googlebook VM.app"

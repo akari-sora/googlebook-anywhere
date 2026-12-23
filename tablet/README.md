@@ -39,7 +39,7 @@ Tested by us on one Galaxy Tab S9. Not tested: any other tablet.
 
 Left: our speed settings are switched off. Right: they are on. Both run in real time (23 December); the pink picture at 0 seconds is our test tool's mark for the launch command. Shown are the starts nearest to the median of each side; of two equally near ones, the earlier: start 4 with the settings off (AA4), 42.37 s, and start 4 with them on (AB4), 8.07 s. Chrome's message in the picture, “Chrome is loading flags from a command-line file …”, comes from the renderer setting that our app makes; it appears on both sides. At 8.07 s the page on the right is finished, but the message still covers its lowest visible lines; the clock runs on until the message has gone, in this start at 11.51 s. [Video](../showcase/tablet-chrome.mp4)
 
-The first start of Chrome after Googlebook OS boots, from the launch command to the finished example.com page: medians of 12 starts each, in the second table 20, on one Galaxy Tab S9. Both columns are the same test build of our app.
+The first start of Chrome after Googlebook OS boots, from the launch command to the finished example.com page: medians of 12 starts each, in the second table 20, on one Galaxy Tab S9. Both columns are the same test build of our app. The test starts Chrome about 37 s after Googlebook OS has reported that it is up, while the system is still busy with its own start. We have not measured how much the speed settings gain when Chrome is first started minutes later.
 
 | 23 December | Speed settings off | Speed settings on |
 |---|---|---|

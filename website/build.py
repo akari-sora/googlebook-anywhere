@@ -121,7 +121,9 @@ class Site:
         words = {code: {name: texts[code] for name, texts in around.items() if code in texts} for code in LANGUAGES}
         for code in LANGUAGES:
             file = HERE / f"words.{code}.json"
-            text = file.read_text(encoding="utf-8").replace("{{first_start}}", self.numbers["first_start"])
+            text = file.read_text(encoding="utf-8")
+            for name in ("first_start", "chrome_after_boot"):
+                text = text.replace("{{" + name + "}}", self.numbers[name])
             words[code].update(json.loads(self.links(text, code, file.name)))
         for code in LANGUAGES:
             other = set(words["en"]) ^ set(words[code])

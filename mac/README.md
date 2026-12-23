@@ -29,7 +29,7 @@ mac/setup.sh --check
 mac/setup.sh --download-recovery
 ```
 
-The last line builds the app and its disk on your Mac, from Google's file and open source parts. QEMU and the parts of Cuttlefish come ready-made ([how it works](#how-it-works)). It took us 8 to 12 minutes on an M5 Ultra, downloads included; expect more on a smaller Mac and with a slower connection. It ends with the line that opens the app:
+The last line builds the app and its disk on your Mac, from Google's file and open source parts. QEMU with its libraries and the parts of Cuttlefish come ready-made ([how it works](#how-it-works)). It took us 8 to 12 minutes on an M5 Ultra, downloads included; expect more on a smaller Mac and with a slower connection. It ends with the line that opens the app:
 
 ```sh
 open "$HOME/googlebook-mac/gbos-vm/work/host/Googlebook VM.app"

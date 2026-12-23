@@ -242,6 +242,9 @@ def numbers():
         for time in [time for race in times["races"] for lane in race for time in lane] + [times["first_start"]]:
             if not re.search(rf"(?<![\d.]){re.escape(time)}(?![\d.]*\d)", text):
                 problem(file, f"the start page shows {time} s, this page does not")
+    for file in build.versions("docs/BENCHMARKS").values():
+        if not re.search(rf"(?<![\d.]){re.escape(times['chrome_after_boot'])} ?(?:s after|秒)", (REPO / file).read_text(encoding="utf-8")):
+            problem(file, f"the start page starts Chrome {times['chrome_after_boot']} s after boot, this page does not")
     for code in build.LANGUAGES:
         for time in re.findall(r"(?<![\w.])\d[\d.]* ?(?:seconds|s\b|秒)", (build.HERE / f"words.{code}.json").read_text(encoding="utf-8")):
             problem(f"website/words.{code}.json", f"the time “{time}” belongs into numbers.json")

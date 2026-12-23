@@ -29,7 +29,7 @@ mac/setup.sh --check
 mac/setup.sh --download-recovery
 ```
 
-最后一行会用 Google 的文件和开源组件，在你的 Mac 上构建 App 和它的磁盘。其中 QEMU 和 Cuttlefish 的组件是现成的（[工作原理](#工作原理)）。我们在 M5 Ultra 上用了 8 到 12 分钟，包含下载；较小的 Mac 或较慢的网络会更久。完成后会输出打开 App 的命令：
+最后一行会用 Google 的文件和开源组件，在你的 Mac 上构建 App 和它的磁盘。其中 QEMU（含它的库）和 Cuttlefish 的组件是现成的（[工作原理](#工作原理)）。我们在 M5 Ultra 上用了 8 到 12 分钟，包含下载；较小的 Mac 或较慢的网络会更久。完成后会输出打开 App 的命令：
 
 ```sh
 open "$HOME/googlebook-mac/gbos-vm/work/host/Googlebook VM.app"
