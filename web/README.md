@@ -12,11 +12,11 @@ Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the 
 
 ## Quick start
 
-You need Chrome on a computer, about 4.4 GB of free memory, and free disk space: 7.7 GB for the file, and for the browser up to 6 GB for a moment and 4.7 GB afterwards.
+You need Chrome on a computer, about 4.8 GB of free memory, and free disk space: 7.7 GB for the file, and for the browser up to 6 GB for a moment and 4.7 GB afterwards.
 
 1. **Download the system from Google.** One file, [recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip), 7.7 GB, straight from Google. Google's server lets no other web page read it, and we do not pass it on, so you download it yourself, once. Read [Google's terms](https://developers.google.com/googlebook) first.
 2. **Choose the file on the page.** The page reads it once. Use a normal window, not an incognito one.
-3. **Wait one to three minutes, once.** Only some updates of this page need it again. The first start takes about 70 seconds on an otherwise idle M6 Mac, and longer on a slower or busy computer. You can look at other tabs meanwhile: the title of this one says when it is ready. Clicks count only after the line under the picture says **Ready**. On [later visits](#later-visits), the desktop is there in 0.3 seconds while its files are still in the computer's memory; after a restart it takes longer (not measured).
+3. **Wait one to three minutes, once.** Only some updates of this page need it again. The first start takes about 70 seconds on an otherwise idle M6 Mac, and longer on a slower or busy computer. You can look at other tabs meanwhile: the title of this one says when it is ready. Clicks count only after the line under the picture says **Ready**. On [later visits](#later-visits), the desktop is there in 0.3 seconds while its files are still in the computer's memory, and in about 0.4 seconds when they have to come from the disk, as after a restart of the computer.
 
 > This is not an official Google project. Neither the repo nor the page contains a file from Google's recovery image: you download the image from Google, and it stays on your computer.
 >
@@ -29,7 +29,7 @@ You need Chrome on a computer, about 4.4 GB of free memory, and free disk space:
 | Desktop, windows, taskbar | Works |
 | Mouse | Works |
 | Touch | Implemented, not tested |
-| Settings and Files | Show their content about 5 s after a click once the [second save](#second-save) is done, about 20 s before it |
+| Settings and Files | Show their content about 5 s after a click once the [second save](#second-save) is done, about 15 s before it |
 | Keyboard | Works, always with the US layout. No Chinese or Japanese input yet |
 | Internet, sound | Not there yet |
 | Setup wizard | Skipped |
@@ -45,7 +45,7 @@ You need Chrome on a computer, about 4.4 GB of free memory, and free disk space:
 
 A later visit, in real time. [Video, 1080p](../showcase/browser-return.mp4)
 
-On a later visit, the saved desktop is on screen after **0.31 s** and answers a command after **0.54 s**. That is from the second save, on an Apple M6, with the page served from the same computer and its files still in memory. For [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system we measured 1.06 s and 1.45 s. Our first visit is clearly slower than wasmdroid's. The published page alone took 0.27 s, in a later count. All conditions and every run: [docs/BENCHMARKS.md](../docs/BENCHMARKS.md#browser).
+On a later visit, the saved desktop is on screen after **0.31 s** and answers a command after **0.54 s**. That is from the second save, on an Apple M6, with the page served from the same computer and its files still in memory. For [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system we measured 1.06 s and 1.45 s. Our first visit is clearly slower than wasmdroid's. The page on its web address, measured by itself on the same chip: right after the visit before, the desktop is there after 0.29 s and takes clicks after 0.37 s. When its files have to come from the disk, that is 0.35 s and 0.46 s (measured with the files put out of the computer's memory, not with a real restart). A picture of the saved desktop shows even sooner, after about 0.1 s. All conditions and every run: [docs/BENCHMARKS.md](../docs/BENCHMARKS.md#browser).
 
 ## Later visits
 
@@ -70,7 +70,7 @@ First visit at 10 times the speed. [Video](../showcase/browser-first.mp4)
 
 ## How it works
 
-1. The page brings the open source parts, 55 MB: the kernel, the renderer, our boot image and the drivers. None of them comes from Google's recovery image.
+1. The page brings the open source parts, 54 MB: the kernel, the renderer, our boot image and the drivers. None of them comes from Google's recovery image.
 2. The page reads the 2.95 GB it needs from Google's file, not all 7.7 GB, and unpacks three partitions (system, system_ext and product) into the browser's private storage. They stay unchanged and are only read. From a fourth, system_b, it keeps the apps' precompiled code and leaves out the large AI model files.
 3. [unkernel](https://github.com/pithings/unkernel) runs Linux and an arm64 processor as WebAssembly. Our small boot image starts Android's own first program from the official partitions. On the first visit the image's own tools also compile the SELinux policy, and the browser keeps the result.
 4. The part of the system that belongs to the hardware comes from LineageOS's image for virtual machines, in wasmdroid's release.
