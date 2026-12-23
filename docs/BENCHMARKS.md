@@ -19,7 +19,7 @@ How fast the browser, tablet and Mac modules are: every time on the other pages 
 | Mac, from opening the app to the login screen, the machine being off | **2.75 s** | 18.06 s, with all five changes switched off | 5 each |
 | Mac, from opening the app again to the lock screen, the machine being paused | **0.20 s** | 0.20 s: the changes are about the start only | 5 each |
 
-In the tablet's starts of 32.0 to 41.5 s, our own start script also compiled seven apps again after every boot. That may have made them slower. With the speed settings on, 25 background packages of Googlebook OS are switched off. In a test on 20 December, the setting that does this brought more than half of the gain. [Details](#tablet)
+In the tablet's starts of 32.0 to 41.5 s, our own start script also compiled seven apps again after every boot. That may have made them slower. With the speed settings on, 25 background packages of Googlebook OS are switched off. A large part of the gain comes from that, but the other settings alone also make the start much faster. [Details](#tablet)
 
 ## Browser
 
@@ -76,6 +76,8 @@ With the speed settings off, our own start script also compiled Chrome and six o
 
 In the start of 12.96 s the recording ended before the whole page could be seen, so it took at least that long. The median stays the same.
 
+Two starts with the speed settings off, 30.3 s on 22 December and 30.4 s in the night after it, began with package changes left over from an earlier start, which were undone during that boot. Both are the fastest of their three, so this probably made our gain look smaller.
+
 **Much of the gain comes from programs that no longer run.** One of the speed settings switches off 25 background packages of Googlebook OS, among them those for speech recognition and reading aloud, for certificates that apps ask for, and for printing. What they do is missing then. We also measured this setting alone, in earlier sessions on 20 December, three starts each:
 
 | Session and setting | Median | Every start, in seconds |
@@ -88,7 +90,17 @@ In the start of 12.96 s the recording ended before the whole page could be seen,
 
 A third session on 20 December gave 46.5 s with all speed settings off and 26.2 s with only this one on (medians of three starts). It is not in the table, because seven of the changes could not be undone after each start with this setting on. A fourth set of settings in the first session (median 23.9 s) was not kept.
 
-In the first session, more than half of the time saved came from this setting alone. Our own compile step ran in all of these starts except those with the others on as well. In the comparison of our newest settings, both sides had this setting on, so it plays no part in 12.4 s → 6.95 s. All 25 names are in the list below.
+Our own compile step ran in all starts of the table except those with the others on as well. In the comparison of our newest settings, both sides had this setting on, so it plays no part in 12.4 s → 6.95 s. All 25 names are in the list below.
+
+**Without this setting, the others also save a lot of time.** The two effects overlap, so neither has a fixed share. In the night of 19 to 20 December we measured the others on and this one off, with an older build. These times end with Chrome's first picture:
+
+| Setting | Median | Every start, in seconds |
+|---|---|---|
+| All speed settings off | 53.6 | 49.6, 57.6 |
+| All on except this one | 18.7 | 14.0, 18.7, 18.7 |
+| All on except this one and one more | 24.3 | 17.7, 24.3, 24.4 |
+
+Counted in the same way, the medians of the first session above were 46.0 s with all off, 24.6 s with only this one on and 8.6 s with all on. In the older session, our own compile step ran only with all settings off.
 
 On 23 December we measured two larger sessions with newer builds: 72 starts in 6 settings. They had no starts with the speed settings off, so there is no multiple for them.
 
