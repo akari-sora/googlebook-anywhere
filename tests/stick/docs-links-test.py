@@ -13,7 +13,7 @@
    one is an error.
    Each keeps the structure of the English one as in 2, and also the same pictures in the same order, the same tables
    (rows and columns; for the cards of the front page also their width and height) and the same links (each language
-   may link to its own version of a page), and it carries the switch line that links the other three.
+   may link to its own version of a page, and must link to its own version of the website), and it carries the switch line that links the other three.
 
 usage: python3 -I tests/stick/docs-links-test.py        (prints "docs-links: clean" and exits 0, or lists every problem)
 Outside a git checkout (the release package has only part of the tree) the script reports that and exits 0.
@@ -34,6 +34,7 @@ CODE_SPAN = re.compile(r'(`+)(?:(?!\1).)+?\1')
 SOURCE = re.compile(r'<(?:source|img)\b[^>]*?\ssrc(?:set)?="([^"]+)"')
 CARD = re.compile(r'<(?:table|tr|th|td)\b[^>]*>')
 PLACEHOLDER = re.compile(r'<[^<>\n]*>')
+WEBSITE = "https://akari-sora.github.io/googlebook-anywhere/"    # English; the others are in zh-TW/, zh-CN/ and ja/
 LANGUAGES = (("", "English"), (".zh-TW", "繁體中文"), (".zh-CN", "简体中文"), (".ja", "日本語"))
 PAGES = ("README", "web/README", "web/BUILD", "tablet/README", "docs/BENCHMARKS")
 
@@ -65,6 +66,7 @@ def slug(title):
 def neutral(target):
     """A link target without its language and heading: docs/X.en.md is docs/X.md, README.ja.md is README.md."""
     path = target.partition('#')[0] if not re.match(r'^[A-Za-z][A-Za-z0-9+.-]*:', target) else target
+    path = re.sub(rf'^({re.escape(WEBSITE)})(?:zh-TW|zh-CN|ja)/', r'\1', path)
     return re.sub(r'\.(?:en|zh-TW|zh-CN|ja)(?=\.(?:md|svg|webp|mp4)$)', '', path)
 
 
@@ -167,6 +169,9 @@ def main():
                               for other, (_, label) in zip(files, LANGUAGES))
             if want not in (REPO / name).read_text(encoding="utf-8").split("\n")[:8]:
                 problems.append(f"{name}: no language switch line near the top: {want}")
+            for number, target in scans[name][1]:
+                if target.startswith(WEBSITE) and target.partition("#")[0] != WEBSITE + (code[1:] + "/" if code else ""):
+                    problems.append(f"{name}:{number}: leads to the website in another language: {target}")
             if code:
                 pages.append((files[0], name))
     for source, translation in pages:
