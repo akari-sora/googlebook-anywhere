@@ -34,9 +34,9 @@
 
 ## 速度
 
-[![平板上 Googlebook OS 開機後第一次啟動 Chrome，關閉和開啟我們的加速設定並排，以實際速度播放：到網頁完成是 42.37 秒與 8.07 秒，右邊到 Chrome 的訊息消失是 11.51 秒](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
+[![平板上 Googlebook OS 開機後第一次啟動 Chrome，關閉和開啟我們的加速設定並排，以實際速度播放。關閉時，計時停在 42.37 秒；開啟時，網頁在 8.07 秒完成，計時到 Chrome 的訊息消失才停，是 11.51 秒](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
 
-左邊關閉我們的加速設定，右邊開啟，兩邊都以實際速度播放（12 月 23 日）；0 秒時的粉紅色畫面，是測試工具送出啟動指令的記號。影片選的是每一邊最接近中位數的那一次，兩次同樣接近時取較早的：關閉時的第 4 次（AA4），42.37 秒；開啟時的第 4 次（AB4），8.07 秒。畫面裡 Chrome 的訊息「Chrome is loading flags from a command-line file …」來自我們 App 的 renderer 設定，兩邊都有。在 8.07 秒時，右邊的訊息還蓋住看得到的最後幾行；這一次啟動要到 11.51 秒才消失。[影片](../showcase/tablet-chrome.mp4)
+左邊關閉我們的加速設定，右邊開啟，兩邊都以實際速度播放（12 月 23 日）；0 秒時的粉紅色畫面，是測試工具送出啟動指令的記號。影片選的是每一邊最接近中位數的那一次，兩次同樣接近時取較早的：關閉時的第 4 次（AA4），42.37 秒；開啟時的第 4 次（AB4），8.07 秒。畫面裡 Chrome 的訊息「Chrome is loading flags from a command-line file …」來自我們 App 的 renderer 設定，兩邊都有。到 8.07 秒，右邊的網頁已經完成，但訊息還蓋住看得到的最後幾行；計時繼續，到訊息消失才停，這一次是 11.51 秒。[影片](../showcase/tablet-chrome.mp4)
 
 Googlebook OS 開機後第一次啟動 Chrome，從送出啟動指令到 example.com 網頁完整顯示：各啟動 12 次的中位數，在一台 Galaxy Tab S9 上測得。兩欄都是我們 App 的同一個測試版本。
 

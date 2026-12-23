@@ -34,9 +34,9 @@ Tested by us on one Galaxy Tab S9. Not tested: any other tablet.
 
 ## How fast
 
-[![The first start of Chrome after Googlebook OS boots on the tablet, with our speed settings off and on, side by side in real time: 42.37 s and 8.07 s until the page is finished, on the right 11.51 s until Chrome's message has gone](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
+[![The first start of Chrome after Googlebook OS boots on the tablet, with our speed settings off and on, side by side in real time. Off: the clock stops at 42.37 s. On: the page is finished at 8.07 s, and the clock stops at 11.51 s, when Chrome's message has gone](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
 
-Left: our speed settings are switched off. Right: they are on. Both run in real time (23 December); the pink picture at 0 seconds is our test tool's mark for the launch command. Shown are the starts nearest to the median of each side; of two equally near ones, the earlier: start 4 with the settings off (AA4), 42.37 s, and start 4 with them on (AB4), 8.07 s. Chrome's message in the picture, “Chrome is loading flags from a command-line file …”, comes from the renderer setting that our app makes; it appears on both sides. At 8.07 s it still covers the lowest visible lines on the right; in this start it has gone at 11.51 s. [Video](../showcase/tablet-chrome.mp4)
+Left: our speed settings are switched off. Right: they are on. Both run in real time (23 December); the pink picture at 0 seconds is our test tool's mark for the launch command. Shown are the starts nearest to the median of each side; of two equally near ones, the earlier: start 4 with the settings off (AA4), 42.37 s, and start 4 with them on (AB4), 8.07 s. Chrome's message in the picture, “Chrome is loading flags from a command-line file …”, comes from the renderer setting that our app makes; it appears on both sides. At 8.07 s the page on the right is finished, but the message still covers its lowest visible lines; the clock runs on until the message has gone, in this start at 11.51 s. [Video](../showcase/tablet-chrome.mp4)
 
 The first start of Chrome after Googlebook OS boots, from the launch command to the finished example.com page: medians of 12 starts each, on one Galaxy Tab S9. Both columns are the same test build of our app.
 
