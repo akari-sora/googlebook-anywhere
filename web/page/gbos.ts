@@ -17,7 +17,7 @@ const canvas = document.getElementById("s"), st = document.getElementById("st"),
 const marks = {}, state = {}, facts = {}, lines = [];
 window.android = { marks, state, facts, lines };
 if (Q.get("why")) { state.saved = `not used: ${Q.get("why")}`; lines.push(`[page] the saved machine was not used: ${Q.get("why")}`); }
-const mark = (k) => { if (marks[k] === undefined) { marks[k] = Math.round(t()); show(); } };
+const mark = (k) => { if (marks[k] === undefined) { marks[k] = Math.round(t()); show(); if (k === "home_screen_line" && stop) plain(); } };
 const show = () => { st.textContent = Object.entries(state).map(([k, v]) => `${k}: ${v}`).join("  |  ") + "\n" + Object.entries(marks).map(([k, v]) => `${k} ${(v / 1000).toFixed(1)}s`).join("  "); };
 const RULES = [[/Run \/init as init process/, "kernel_up"], [/init second stage started/, "init_second_stage"], [/starting service 'zygote'/, "zygote_start"], [/boot_progress_preload_end/, "preload_end"],
 	[/boot_progress_system_run/, "system_server"], [/boot_progress_ams_ready/, "ams_ready"], [/boot_progress_enable_screen/, "enable_screen"], [/unkwatch: home screen/, "home_screen_line"], [/ boot=1 /, "boot_completed"], [/uc_finish_user_unlocked_completed: \[?10\b/, "user_unlocked"]];
@@ -31,7 +31,7 @@ const cfg = await (await fetch("/config.json")).json();
 // The three official partitions: ?image=own reads them from the file the user chose (kept in this browser); else the local helper serves them.
 const web = (url) => (url?.kind ? url : { kind: "http", url: new URL(url, location.href).href, readOnly: true, prefetch: false, httpCache: false }), etag = async (u) => (await fetch(u, { method: "HEAD" })).headers.get("etag");
 // The choice, the words and the buttons of ?snap=auto. The image cannot go while a machine runs from it: the page starts again and deletes it first.
-const wanted = Q.get("snap") === "auto", mind = remembered(), afresh = () => { const u = new URL(location.href); u.searchParams.delete("why"); location.replace(u); }, choice = document.getElementById("keep"); choice.hidden = !wanted;
+const wanted = Q.get("snap") === "auto", mind = remembered(), afresh = () => { const u = new URL(location.href); for (const k of ["why", "times"]) u.searchParams.delete(k); location.replace(u); }, choice = document.getElementById("keep"); choice.hidden = !wanted;
 const say = wanted ? firstStart(document.getElementById("first"), document.querySelector("#bring label"), choice, mind, forget, () => { sessionStorage.setItem("gbos-drop", "1"); location.reload(); }, afresh) : null;
 if (wanted && sessionStorage.getItem("gbos-drop")) { sessionStorage.removeItem("gbos-drop"); try { await dropImage(); await forget(); mind.fresh(); say("dropped"); } catch (e) { lines.push(`[page] delete: ${e?.stack ?? e}`); say("busy"); await new Promise(() => {}); } }
 if (cfg.recovery) offer(document.getElementById("fetch"));
@@ -56,7 +56,7 @@ const cmdline = base + (policy ? `gbos.prep=wd${"abcdefgh"[disks.length - 1]} ` 
 // The machine, as createKernelOn gets it below. What a saved one belongs to is named after this, so whatever is added here counts (machine.ts).
 const machine = { worker: true, cpus: num("cpus", 4), memoryMiB: num("mem", 3072), vsock: true, cmdline, disks, gpu: true, gl: { module: gl, forwarder: false, ...(Q.get("session") === "0" ? {} : { snapshots: true }) }, display: { width: W, height: H, dpi: DPI } };
 // A saved machine starts only on the very files, options and browser version it was made with; anything of these unknown: none is saved or used.
-const again = Q.has("why"), browser = async () => (await navigator.userAgentData?.getHighEntropyValues?.(["fullVersionList"]))?.fullVersionList?.map((b) => `${b.brand} ${b.version}`).sort().join() || navigator.userAgent;
+const again = Q.has("why"), times = num("times", 0), browser = async () => (await navigator.userAgentData?.getHighEntropyValues?.(["fullVersionList"]))?.fullVersionList?.map((b) => `${b.brand} ${b.version}`).sort().join() || navigator.userAgent;
 const made = auto ? [cfg.build, await browser(), ...(await Promise.all([kernelUrl.href, gl.href, new URL("/virgl/virgl.wasm", location.href).href].map(etag)))] : [], stamps = auto ? await Promise.all(disks.map((d) => d.stamp ?? etag(d.url))) : [], nameless = [...made, ...stamps].some((s) => !s);
 if (nameless) { facts.nosave = "a file of this machine has no version stamp (ETag), so a saved machine could not be matched to it"; lines.push(`[page] ${facts.nosave}`); }
 const key = auto && !nameless ? JSON.stringify([FORMAT, ...made, named(machine, stamps)]) : null;
@@ -79,7 +79,11 @@ const restore = saved?.restore ?? null; facts.restored = !!restore; if (saved) f
 // A saved machine that does not start, or whose pictures come back other than they were saved: this visit boots the image instead, and
 // the bad one goes at once, as the new one needs its room. After the second in a row no new one is made (first-start.ts, `stop`).
 function badOneGoes() { mind.failed(); return Promise.race([forget(), new Promise((r) => setTimeout(r, 5000))]).catch((e) => void lines.push(`[page] delete: ${e?.stack ?? e}`)); }
-async function bootInstead(why: string) { if (restore) await badOneGoes(); const u = new URL(location.href); u.searchParams.set("why", why.slice(0, 200)); location.replace(u); }
+async function bootInstead(why: string) { if (restore) await badOneGoes(); const u = new URL(location.href); u.searchParams.set("why", why.slice(0, 200)); u.searchParams.set("times", String(times + 1)); location.replace(u); }
+// Android can end while it starts: it restarts itself when a service it cannot do without fails (seen once in 31 starts), and here that is
+// the end of the machine. The page then starts it again by itself, twice at most, and after that says that it did not start, with a button.
+const startOver = (why: string, most: number) => { if (!(times < most)) return false; void bootInstead(why); return true; }, newest = () => Object.keys(marks).at(-1);
+const plain = () => { const u = new URL(location.href); if (!u.searchParams.has("why")) return; for (const k of ["why", "times"]) u.searchParams.delete(k); history.replaceState(null, "", u); }; // it runs: a reload is a new visit
 // The GPU's contents are compared with the saved ones while Android runs already (?check=now: before it starts).
 const restoreChecked = Q.get("check") === "now" ? undefined : (why?: string) => { if (why) return void bootInstead(why); facts.checked = true; mark("checked"); mind.worked(); };
 const vm = await createKernelOn(platform, {
@@ -101,7 +105,7 @@ async function first() {
 		// A start can stop for good (seen once in about 50, in the package manager): no new step for STUCK ms, and the page starts it once more.
 		for (let n = 0, late = patience(STUCK); marks.home_screen_line === undefined || marks.user_unlocked === undefined; await new Promise((r) => setTimeout(r, 200))) {
 			const m = Object.keys(marks).length; if (m !== n) { n = m; late = patience(STUCK); } if (!state.ended && !late()) continue;
-			if (!again) { void bootInstead(`the first start stopped after ${Object.keys(marks).at(-1)}`); await new Promise(() => {}); } throw new Error("the desktop did not start");
+			if (startOver(`the first start ${state.ended ? "ended" : "stopped"} after ${newest()}`, state.ended ? 2 : 1)) await new Promise(() => {}); throw Object.assign(new Error("Android did not start"), { name: "NoStartError" });
 		}
 		// Asked again right before the save: the launcher may have begun its redraw just then.
 		const whole = async () => complete((await sh(WINDOWS, 20000).catch(() => null))?.stdout ?? ""), last = patience(num("whole", 300000)), pace = Math.min(6, Math.max(1, (marks.user_unlocked - marks.kernel_up) / 40000));
@@ -109,8 +113,8 @@ async function first() {
 		// A texture in a format that cannot be read back exactly (RGB565 seen) makes a save refuse; such a surface is often gone soon.
 		for (let left = 5; ; left--) try { facts.saved = await save(vm, key, { replace: true, idle: 0, limit: num("limit", 120000) }); break; } catch (e) { if (!left || !/not saved approximately/.test(e?.message)) throw e; facts.saveAgain = 6 - left; await new Promise((r) => setTimeout(r, 3000)); }
 		mark("first_saved"); mind.noLater(false); void later("saved").finally(idle);
-	} catch (e) { facts.unsaved = String(e?.message ?? e); mark("first_failed"); idle(); lines.push(`[page] first start: ${e?.stack ?? e}`); if (e?.name === "SaveTooSlowError") mind.tooSlow(); say("failed", e); }
-	open = true; const u = new URL(location.href); if (u.searchParams.has("why")) { u.searchParams.delete("why"); history.replaceState(null, "", u); }
+	} catch (e) { facts.unsaved = String(e?.message ?? e); mark("first_failed"); idle(); lines.push(`[page] first start: ${e?.stack ?? e}`); if (e?.name === "SaveTooSlowError") mind.tooSlow(); say(e?.name === "NoStartError" ? "dead" : "failed", e); }
+	open = true; plain();
 }
 /**
  * The first save catches Android in the middle of the work of its first start, and every visit from it does that work again: apps
@@ -130,7 +134,8 @@ async function later(state: "saved" | "restored") {
 	if (mind.stop === null) say(state);
 }
 if (restore) void sh("service call SurfaceFlinger 1004", 10000).then(() => mark("woken"), (e) => lines.push(`[page] wake: ${e}`)); // a still screen draws nothing by itself
-void vm.exited.then((r) => { state.ended = JSON.stringify(r); show(); });
+// first() sees to a first start. This is for a visit that keeps no desktop; with ?snap=0 nothing starts again, or a measurement would not see it.
+void vm.exited.then((r) => { state.ended = JSON.stringify(r); show(); if (stop && marks.home_screen_line === undefined && !startOver(`the start ended after ${newest()}`, 2)) { say("dead"); plain(); } });
 const ctx = canvas.getContext("2d"); let force = true, shown = -1, image = new ImageData(W, H); facts.pictures = 0;
 const small = document.createElement("canvas");
 function draw() {
