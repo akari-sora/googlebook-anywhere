@@ -2,12 +2,13 @@
 // SPDX-FileCopyrightText: 2026 ImL1s
 // page-site.mjs: visits the page that build.sh site makes, as a web host would serve it: from a path, by a server that sends no
 // COOP, COEP or CSP. In headless Chromium with a profile of its own.
-//   node page-site.mjs --chrome BIN --site DIR --out DIR [--file recovery.zip] [--visits N] [--profile DIR] [--size 1440x900] [--lang ja] [--query dev=1] [--rate BYTES_PER_S] [--gl software]
+//   node page-site.mjs --chrome BIN --site DIR --out DIR [--file recovery.zip] [--visits N] [--profile DIR] [--size 1440x900] [--lang ja] [--query dev=1] [--rate BYTES_PER_S] [--rest SECONDS] [--gl software]
 // Without --file: is the page cross-origin isolated, also in a worker, does the content policy hold in both, does anything leave for
 // another address? With it: the import, the first start and N visits after it, each in a new browser. What counts is a desktop that can be
 // used, not a first picture: the taskbar in the picture and in the guest's own list, for the first start and for every visit, its wallpaper, and then an
 // app opened with a click on the first visit (Settings) and on the second (Files). A run where one of these is missing ends with exit code 1.
-// No debugger is attached to the workers then: the machine runs in them. Prints one JSON line for each
+// --rest: after the first start the page is left alone until it has saved the desktop a second time, at most that long; without it the visits start
+// from the first save. No debugger is attached to the workers then: the machine runs in them. Prints one JSON line for each
 // step; OUT gets pictures of the window and requests.txt, every request that the server and, without --file, the browser saw.
 import { spawn } from "node:child_process"; import { appendFileSync, createReadStream, mkdirSync, statSync, writeFileSync } from "node:fs"; import { createServer } from "node:http"; import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
@@ -62,6 +63,7 @@ if (!g("file")) {
 	await b.send("DOM.setFileInputFiles", { files: [path.resolve(g("file"))], nodeId: pick.result.nodeId }); await sleep(8000); await b.shot("import"); const end = await b.until(`window.android?.marks?.first_saved ?? window.android?.marks?.first_failed ?? document.getElementById('fit').dataset.tone === 'stop'`, 720000, 250), at = Math.round(performance.now() - t1);
 	const guest = await b.ev(ASK), colours = await b.ev(COLOURS), ready = colours > FEW && /HAS_DRAWN/.test(guest?.[0]) && /auncher/.test(guest?.[1]) && (g("query") || /processors 0-/.test(guest?.[2])); if (!ready || !(await b.ev("window.android?.marks?.first_saved"))) bad++; REF = await b.ev(STRIP);
 	say({ step: "import and first start", desktop: ready, colours, guest, end, ms: at, marks: await b.ev("JSON.stringify(window.android?.marks)"), facts: await b.ev("JSON.stringify(window.android?.facts)"), says: await b.ev("document.querySelector('#first span').textContent"), view: await b.ev("document.documentElement.dataset.view"), sent, errors: b.errors }); await b.shot("desktop");
+	if (g("rest")) { const t2 = performance.now(), later = await b.until("window.android?.marks?.later_saved ?? window.android?.facts?.notLater", +g("rest") * 1000, 250), ms = Math.round(performance.now() - t2); if (typeof later !== "number") bad++; say({ step: "second save", later, ms, colours: await b.ev(COLOURS), says: await b.ev("document.querySelector('#first span').textContent") }); await b.shot("rested"); }
 	if (g("log")) writeFileSync(path.join(OUT, "console.log"), await b.ev("window.android.lines.join('\\n')"));
 }
 say({ step: "end", away: b.away, notFound: failed, sent }); await b.close();
