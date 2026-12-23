@@ -41,10 +41,11 @@ function ahead() {
 
 /**
  * Said under the picture on every visit that has to load something, but only when there is nothing else to wait for: how much is there of the disks
- * (parts.ts) and of the big files that sw.js loads. A file can be asked for twice at the same time: the one that is further counts.
+ * (parts.ts) and of the big files that sw.js loads. A file can be asked for twice at the same time: the one that is further counts. And the number
+ * never goes back, also when one more file joins in.
  */
-const come = new Map<string, [got: number, of: number]>(), fetching = () => {
-	const p = by("parts"), sum = (i: 0 | 1) => [...come.values()].reduce((n, x) => n + x[i], 0), got = sum(0), of = sum(1); p.hidden = got >= of || !bring.hidden; if (!p.hidden) p.textContent = word("parts", { p: String(Math.floor((got / of) * 100)) });
+let most = 0; const come = new Map<string, [got: number, of: number]>(), fetching = () => {
+	const p = by("parts"), sum = (i: 0 | 1) => [...come.values()].reduce((n, x) => n + x[i], 0), got = sum(0), of = sum(1); p.hidden = got >= of || !bring.hidden; most = p.hidden ? 0 : Math.max(most, Math.floor((got / of) * 100)); if (!p.hidden) p.textContent = word("parts", { p: String(most) });
 }, comes = (what: string, got: number, of: number) => { come.set(what, [what === "" ? got : Math.max(got, come.get(what)?.[0] ?? 0), of]); fetching(); };
 hear((_, got, of) => comes("", got, of)); navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data?.of) comes(e.data.path, e.data.got, e.data.of); });
 
