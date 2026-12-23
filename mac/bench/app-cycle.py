@@ -12,6 +12,8 @@ local.googlebook.viewer): KeepReady, Resolution, MemoryMiB, CPUs. Cold, three cl
   cold_login_s              the login screen stands and the app's own start picture is gone: what the user waits for
   cold_guest_login_s        the guest's login screen stands, covered or not (the clock of the numbers before the picture)
   cold_guest_first_drawn_s  the guest drew that screen for the first time; Android fades it out and in once more
+After each cold start it also looks which TCP ports the app, the runner and QEMU wait on (tcp_listeners). None may: any port ends the
+run with an error. Only the Android emulator's radio program, netsimd, has some, on this Mac's own addresses.
 Resume is to the lock screen when the guest has a PIN (golden disk with one), else to the desktop: --to says which.
 """
 import argparse
@@ -66,6 +68,15 @@ def main():
     def qemu():
         return subprocess.run(["pgrep", "-f", str(args.work / "host/qemu-interop")], capture_output=True).returncode == 0
 
+    def listeners():
+        pids = [str(p) for p in viewers()]
+        for name in (args.work / "host/gbos-run", args.work / "host/qemu-interop"):
+            pids += subprocess.run(["pgrep", "-f", str(name)], capture_output=True, text=True).stdout.split()
+        for p in pids:                                  # and what they started
+            pids += [c for c in subprocess.run(["pgrep", "-P", p], capture_output=True, text=True).stdout.split() if c not in pids]
+        said = subprocess.run(["/usr/sbin/lsof", "-nP", "-a", "-p", ",".join(pids), "-iTCP", "-sTCP:LISTEN"], capture_output=True, text=True).stdout
+        return len(pids), [f"{f[0]} {f[-2]}" for f in map(str.split, said.splitlines()[1:])]
+
     if viewers() or qemu():
         raise SystemExit("a viewer or VM is already running")
     rows = []
@@ -86,6 +97,7 @@ def main():
                "cold_guest_login_s": since(screen.visible(frames, clicked, end)),
                "cold_guest_first_drawn_s": since(screen.first_match(frames, clicked, end, frames[-1].grid) if frames else None),
                "start_picture_s": [since(t) for t, kind in marks if kind in "SH"]}
+        row["processes_checked"], row["tcp_listeners"] = listeners()
         if index == 0 and frames:
             screen.png(frames[-1].grid, args.out / "cold-login.png")
         for pid in viewers():
@@ -111,7 +123,7 @@ def main():
         row["powered_off"] = not qemu() and not viewers()
         rows.append(row)
         print(json.dumps(row), flush=True)
-        if not row["powered_off"]:
+        if not row["powered_off"] or row["processes_checked"] < 3 or any(not p.startswith("netsimd ") for p in row["tcp_listeners"]):
             return 1
     (args.out / "cycle.json").write_text(json.dumps({"env": args.env, "rows": rows}, indent=2) + "\n")
     return 0

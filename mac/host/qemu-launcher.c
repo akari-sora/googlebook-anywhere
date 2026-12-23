@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2026 Skylar Taylor-Barrick (gbos-vm)
-// SPDX-FileCopyrightText: 2026 ImL1s (changes)
 // Loads QEMU, which UTM ships as a library, into a program that may use Apple's Hypervisor (hypervisor.entitlements.plist).
 #include <dlfcn.h>
 #include <stdio.h>

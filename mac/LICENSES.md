@@ -13,7 +13,8 @@ its app. Our `host/` files began as its files or do their work, and `disk/` runs
 
 | Path | Licence | Derives from | Copyright |
 | --- | --- | --- | --- |
-| `host/*` | MIT | gbos-vm's app, launcher and runner | Skylar Taylor-Barrick; changes ImL1s |
+| `host/viewer.m`, `host/build_viewer.py`, `host/gbos-run.c` | MIT | gbos-vm's app, its build script and its runner (there in Python) | Skylar Taylor-Barrick; changes ImL1s |
+| `host/qemu-launcher.c` | MIT | gbos-vm's launcher, its code unchanged | Skylar Taylor-Barrick |
 | `patches/gbos-vm-build.patch` | MIT | gbos-vm's build scripts | Skylar Taylor-Barrick; changes ImL1s |
 | `patches/virglrenderer-metal-row-pitch.patch` | MIT | virglrenderer | its authors; changes ImL1s |
 | `patches/cocoaspice-frame-log.patch` | Apache-2.0 | CocoaSpice, with gbos-vm's patch applied | its authors; changes ImL1s |

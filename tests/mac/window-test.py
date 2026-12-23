@@ -80,6 +80,15 @@ class VM:
             self.p.terminate(); self.ended()
 
 
+def listeners(*pids):
+    """The TCP ports on which these processes and what they started wait for somebody, as macOS sees them."""
+    pids = [str(p) for p in pids]
+    for p in pids:
+        pids += subprocess.run(["pgrep", "-P", p], capture_output=True, text=True).stdout.split()
+    said = subprocess.run(["/usr/sbin/lsof", "-nP", "-a", "-p", ",".join(pids), "-iTCP", "-sTCP:LISTEN", "-Fcn"], capture_output=True, text=True).stdout
+    return len(pids), [line[1:] for line in said.splitlines() if line[0] == "n"]
+
+
 def alive(pid):
     try:
         os.kill(pid, 0); return True
@@ -97,6 +106,9 @@ with tempfile.TemporaryDirectory(prefix="gbos-window.", dir="/tmp") as t:   # /t
         subprocess.run(["xcrun", "clang", "-O1", "-Wno-deprecated-declarations", "-o", W / "host" / out, *src], check=True)
 
     vm = VM("a"); check("the app finds the machine", vm.open() and until(mark.exists) and mark.read_text() == str(vm.out))
+    count, ports = listeners(vm.p.pid); check("neither the runner nor the launcher waits on a TCP port", count >= 2 and not ports, count, ports)
+    with socket.create_server(("127.0.0.1", 0)) as port:
+        check("(and this test would see one)", listeners(os.getpid())[1] == [f"127.0.0.1:{port.getsockname()[1]}"])
     check("a second machine on the same disk is refused", VM("b").refused("already running"))
     vm.close(); until(lambda: "stop" in vm.guest())
     check("closing the window locks Android, and only then pauses it", vm.guest() == ["VM_LOCK", "locked", "stop"], vm.guest())

@@ -4,7 +4,7 @@
 // Run the Googlebook VM once. No Python: a Mac without Apple's command line tools has none.
 //
 //   gbos-run WORK RUN_NAME [--seconds N] [--snapshot] [--offline] [--no-audio] [--no-bluetooth] [--display WxH]
-//            [--memory MIB] [--cpus N] [--adb-port PORT] [--image DIR] [--viewer] [--usb-tablet] [--print]
+//            [--memory MIB] [--cpus N] [--adb-port PORT] [--image DIR] [--viewer] [--print]
 //   gbos-run --tell RUN_DIR LINE        one line to a running guest's control service (VM_POWEROFF, VM_STATUS, ...)
 //
 // WORK is the build folder (host/, image/, UTM-beta/). Logs and sockets go to WORK/logs/RUN_NAME; result.json appears there
@@ -299,10 +299,10 @@ int main(int argc, char **argv) {
  if (argc < 3 || argv[1][0] == '-') die("usage: gbos-run WORK RUN_NAME [options]; see host/gbos-run.c");
  umask(077);
  char *work = realpath(argv[1], NULL), *name = argv[2], *image = NULL, *display = "1920x1200"; if (!work) die("missing: %s", argv[1]);
- long seconds = 0, memory = 4096, cpus = 6, adb = 0; bool snapshot = false, offline = false, silent = false, no_bluetooth = false, viewer = false, tablet = false, show = false;
+ long seconds = 0, memory = 4096, cpus = 6, adb = 0; bool snapshot = false, offline = false, silent = false, no_bluetooth = false, viewer = false, show = false;
  for (int i = 3; i < argc; i++) {
   struct { const char *name; bool *flag; long *number; char **text; } options[] = {
-   {"--snapshot", &snapshot}, {"--offline", &offline}, {"--no-audio", &silent}, {"--no-bluetooth", &no_bluetooth}, {"--viewer", &viewer}, {"--usb-tablet", &tablet}, {"--print", &show},
+   {"--snapshot", &snapshot}, {"--offline", &offline}, {"--no-audio", &silent}, {"--no-bluetooth", &no_bluetooth}, {"--viewer", &viewer}, {"--print", &show},
    {"--seconds", NULL, &seconds}, {"--memory", NULL, &memory}, {"--cpus", NULL, &cpus}, {"--adb-port", NULL, &adb}, {"--display", NULL, NULL, &display}, {"--image", NULL, NULL, &image}};
   size_t n = sizeof options / sizeof *options, k = 0; while (k < n && strcmp(argv[i], options[k].name)) k++;
   if (k == n || (!options[k].flag && i + 1 >= argc)) die("unknown or incomplete option: %s", argv[i]);
@@ -369,7 +369,7 @@ int main(int argc, char **argv) {
      "-drive", format("if=none,media=disk,id=driveimage,format=raw,file=%s", needed[3]),
      "-device", "virtio-blk-pci,drive=driveimage", "-device", "virtio-serial", "-no-reboot",
      "-device", "qemu-xhci,id=xhci,addr=0x5", "-device", "usb-kbd,id=keyboard,bus=xhci.0",
-     "-device", format("%s,id=mouse,bus=xhci.0", tablet ? "usb-tablet" : "usb-mouse"), "-display", "none",
+     "-device", "usb-mouse,id=mouse,bus=xhci.0", "-display", "none",
      "-spice", "unix=on,addr=spice.sock,disable-ticketing=on,disable-copy-paste=on,disable-agent-file-xfer=on,gl=es",
      "-chardev", "socket,id=serial0,path=serial.sock,server=on,wait=off,logfile=serial.log", "-serial", "chardev:serial0",
      "-qmp", "unix:qmp.sock,server=on,wait=off", "-qmp", "unix:control.sock,server=on,wait=off", NULL);
