@@ -18,16 +18,16 @@
 <a class="skip" href="#text">Skip to the text</a>
 <header class="top"><div class="in">
 <a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
-<nav aria-label="Main menu"><a href="browser.html">Browser</a><a href="pc.html">PC</a><a href="tablet.html">Tablet</a><a href="index.html#speed">Speed</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">Source</a></nav>
+<nav aria-label="Main menu"><a href="browser.html">Browser</a><a href="mac.html">Mac</a><a href="pc.html">PC</a><a href="tablet.html">Tablet</a><a href="index.html#speed">Speed</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">Source</a></nav>
 <details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">Language: </span>English</summary><ul><li><a href="compatibility.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="zh-TW/compatibility.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a></li></ul></details>
 </div></header>
 <div class="head"><img class="lines" src="assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>Compatibility (Googlebook Anywhere)</h1></div></div>
 <div class="sheet in">
-<nav class="pages" aria-label="All pages"><section><h2>Three ways in</h2><ul><li><a href="browser.html">Open a web page</a></li><li><a href="tablet.html">Tablet app (in development)</a></li><li><a href="pc.html">Install on a computer</a></li></ul></section>
+<nav class="pages" aria-label="All pages"><section><h2>Four ways in</h2><ul><li><a href="browser.html">Open a web page</a></li><li><a href="mac.html">Run it on a Mac</a></li><li><a href="tablet.html">Tablet app (in development)</a></li><li><a href="pc.html">Install on a computer</a></li></ul></section>
 <section><h2>More about the PC</h2><ul><li><a href="compatibility.html" aria-current="page">Which models work</a></li><li><a href="safety.html">Safety</a></li><li><a href="firmware.html">Change the firmware</a></li><li><a href="install-internal.html">Install to the internal disk</a></li><li><a href="upgrade.html">Update</a></li><li><a href="troubleshooting.html">When something fails</a></li><li><a href="new-device.html">Add a new model</a></li></ul></section>
 <section><h2>The project</h2><ul><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="build.html">Build the web page yourself</a></li><li><a href="contributing.html">Contributing</a></li></ul></section></nav>
 <details class="headings" open><summary>On this page</summary><nav aria-label="On this page"><ul><li class="h2"><a href="#verified-machine">Verified machine</a></li><li class="h2"><a href="#kano-family-acer-chromebook-spin-714">KANO family: Acer Chromebook Spin 714</a></li><li class="h3"><a href="#why-did-v020-only-work-on-one-machine">Why did v0.2.0 only work on one machine?</a></li><li class="h3"><a href="#what-changed-in-v021">What changed in v0.2.1</a></li><li class="h3"><a href="#13th-gen-cp714-2wn-codename-zydron-audio">13th-gen (CP714-2WN, codename Zydron) audio</a></li><li class="h2"><a href="#other-x86-64-machines-generic-x86-experimental">Other x86-64 machines (<code>generic-x86</code>, experimental)</a></li><li class="h2"><a href="#minimum-cpu-expected-intel-12th-gen-or-amd-zen-5-and-newer-not-tested">Minimum CPU: expected Intel 12th gen or AMD Zen 5 and newer (not tested)</a></li><li class="h2"><a href="#amd-hx370-experimental-never-run-on-real-hardware"><code>amd-hx370</code> (experimental, never run on real hardware)</a></li><li class="h2"><a href="#reporting-a-new-machine">Reporting a new machine</a></li></ul></nav></details><main id="text">
-<p>This document describes support for each model and what has <strong>not yet been verified on real hardware</strong>. The <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/VERIFICATION-v0.3.1.md">v0.3.1 verification record</a> separates software checks, candidate images and open hardware acceptance. Hardware evidence below retains its original image scope and does not establish acceptance of a new candidate.</p>
+<p>This document describes support for each model and what has <strong>not yet been verified on real hardware</strong>. The <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/docs/VERIFICATION-v0.3.1.md">v0.3.1 verification record</a> separates software checks, candidate images and open hardware acceptance. Hardware evidence below retains its original image scope and does not establish acceptance of a new candidate.</p>
 <ul>
 <li>The only machine verified on real hardware is an <strong>Alder Lake-P engineering
 sample</strong> of the Acer Chromebook Spin 714 (codename KANO) — iGPU <code>8086:46a6</code>.</li>
@@ -35,9 +35,9 @@ sample</strong> of the Acer Chromebook Spin 714 (codename KANO) — iGPU <code>8
 hardware</strong>; their status is always marked "expected to work, untested".</li>
 <li>This document only covers image-level compatibility. For firmware flashing,
 writing the USB, and safety trade-offs, see <a href="firmware.html"><code>FIRMWARE.en.md</code></a>, <a href="safety.html"><code>SAFETY.en.md</code></a>, and
-<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/HOW-IT-WORKS.md"><code>HOW-IT-WORKS.md</code></a>.</li>
+<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/docs/HOW-IT-WORKS.md"><code>HOW-IT-WORKS.md</code></a>.</li>
 </ul>
-<p>The v0.3.0 16658739 pins and Microdroid IFMA pins do not establish hardware acceptance; see the <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/VERIFICATION-v0.3.0.md">verification record</a>. Hardware results below are from earlier images.</p>
+<p>The v0.3.0 16658739 pins and Microdroid IFMA pins do not establish hardware acceptance; see the <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/docs/VERIFICATION-v0.3.0.md">verification record</a>. Hardware results below are from earlier images.</p>
 <h2 id="verified-machine">Verified machine</h2>
 <div class="table"><table>
 <thead><tr><th scope="col">Item</th><th scope="col">Value</th></tr></thead>
@@ -167,13 +167,13 @@ using any Linux USB:</p>
 <p>It only reads <code>/sys</code> and <code>/proc</code>; the result is in <code>gbos-probe/report.txt</code>.
 Attach the report to a report ticket (the GitLab issue template). For the full
 new-device bring-up flow, see <a href="new-device.html"><code>NEW-DEVICE.en.md</code></a>.</p>
-<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/COMPATIBILITY.en.md">docs/COMPATIBILITY.en.md · 3dd388d</a></p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/docs/COMPATIBILITY.en.md">docs/COMPATIBILITY.en.md · 252114b</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
 <p class="who">Googlebook Anywhere</p>
 <p>This is not an official Google project. Googlebook, Android and Chrome are names of Google products; this project is not connected with Google.</p>
-<p>GPL-3.0-or-later, Copyright 2026 ImL1s. The browser version stands on <a href="https://github.com/pithings/unkernel">unkernel</a> by Pooya Parsa and <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> by Aditya Salunkhe.</p>
+<p>GPL-3.0-or-later, Copyright 2026 ImL1s. The browser version stands on <a href="https://github.com/pithings/unkernel">unkernel</a> by Pooya Parsa and <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> by Aditya Salunkhe, the Mac version on <a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a> by Skylar Taylor-Barrick.</p>
 <ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">What changed</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">Full licence text</a></li></ul>
 </div></footer>
 <script src="assets/site.js" data-copy="Copy" data-copied="Copied" defer></script>

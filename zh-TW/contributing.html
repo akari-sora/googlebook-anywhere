@@ -18,12 +18,12 @@
 <a class="skip" href="#text">跳到內文</a>
 <header class="top"><div class="in">
 <a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
-<nav aria-label="主選單"><a href="browser.html">瀏覽器</a><a href="pc.html">電腦</a><a href="tablet.html">平板</a><a href="index.html#speed">速度</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">原始碼</a></nav>
+<nav aria-label="主選單"><a href="browser.html">瀏覽器</a><a href="mac.html">Mac</a><a href="pc.html">電腦</a><a href="tablet.html">平板</a><a href="index.html#speed">速度</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">原始碼</a></nav>
 <details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">語言: </span>繁體中文</summary><ul><li><a href="../contributing.html" lang="en" hreflang="en">English</a></li><li><a href="contributing.html" lang="zh-TW" hreflang="zh-TW" aria-current="true">繁體中文</a></li></ul></details>
 </div></header>
 <div class="head"><img class="lines" src="../assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>參與貢獻</h1></div></div>
 <div class="sheet in">
-<nav class="pages" aria-label="所有頁面"><section><h2>三種開始方式</h2><ul><li><a href="browser.html">打開網頁</a></li><li><a href="tablet.html">平板 App（開發中）</a></li><li><a href="pc.html">安裝到電腦</a></li></ul></section>
+<nav class="pages" aria-label="所有頁面"><section><h2>四種開始方式</h2><ul><li><a href="browser.html">打開網頁</a></li><li><a href="mac.html">在 Mac 上執行</a></li><li><a href="tablet.html">平板 App（開發中）</a></li><li><a href="pc.html">安裝到電腦</a></li></ul></section>
 <section><h2>電腦版說明</h2><ul><li><a href="compatibility.html">支援的機型</a></li><li><a href="safety.html">安全說明</a></li><li><a href="firmware.html">更換韌體</a></li><li><a href="install-internal.html">裝進內建硬碟</a></li><li><a href="upgrade.html">更新</a></li><li><a href="troubleshooting.html">疑難排解</a></li><li><a href="new-device.html">加入新機型</a></li></ul></section>
 <section><h2>專案</h2><ul><li><a href="benchmarks.html">測量結果</a></li><li><a href="build.html">自己建置網頁版</a></li><li><a href="contributing.html" aria-current="page">參與貢獻</a></li></ul></section></nav>
 <details class="headings" open><summary>本頁內容</summary><nav aria-label="本頁內容"><ul><li class="h2"><a href="#去哪裡回報">去哪裡回報</a></li><li class="h2"><a href="#適合入門的工作">適合入門的工作</a></li><li class="h2"><a href="#目錄屬於哪個模組">目錄屬於哪個模組</a></li><li class="h2"><a href="#回報一台機器或一個問題">回報一台機器或一個問題</a></li><li class="h2"><a href="#結果要怎麼寫">結果要怎麼寫</a></li><li class="h2"><a href="#送一個修改">送一個修改</a></li><li class="h3"><a href="#改到會寫磁碟的程式">改到會寫磁碟的程式</a></li><li class="h3"><a href="#改到安全規則">改到安全規則</a></li><li class="h3"><a href="#改文件">改文件</a></li><li class="h2"><a href="#不要放進-repo-的東西">不要放進 repo 的東西</a></li><li class="h2"><a href="#授權">授權</a></li></ul></nav></details><main id="text">
@@ -39,8 +39,8 @@
 <li><strong>在 Linux 的 Chrome 上試用瀏覽器模組</strong>。照它的<a href="browser.html#快速開始">快速開始</a>做，再回報作業系統、Chrome 版本、顯示卡，以及桌面有沒有出現。</li>
 <li><strong>在 macOS 或 x86-64 電腦上建置瀏覽器模組</strong>。<code>web/run.sh --build --check</code> 會建置並核對所有檔案，不需要 Google 的檔案。請回報有沒有正常結束，以及花了多少時間。</li>
 <li><strong>測試瀏覽器模組的觸控</strong>。功能已經實作，但還沒有人測過。需要一台有觸控螢幕、裝了 Chrome 的電腦。</li>
-<li><strong>把 issue 範本改成中英雙語</strong>。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/tree/3dd388d7604d2f350c3c6891a20708955dc0de06/.gitlab/issue_templates"><code>.gitlab/issue_templates/</code></a> 裡的兩個檔案目前只有中文。</li>
-<li><strong>把 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/HOW-IT-WORKS.md">HOW-IT-WORKS.md</a> 翻譯成英文</strong>，存成 <code>docs/HOW-IT-WORKS.en.md</code>。<code>tests/stick/docs-links-test.py</code> 會檢查兩份對不對得上。</li>
+<li><strong>把 issue 範本改成中英雙語</strong>。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/tree/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/.gitlab/issue_templates"><code>.gitlab/issue_templates/</code></a> 裡的兩個檔案目前只有中文。</li>
+<li><strong>把 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/docs/HOW-IT-WORKS.md">HOW-IT-WORKS.md</a> 翻譯成英文</strong>，存成 <code>docs/HOW-IT-WORKS.en.md</code>。<code>tests/stick/docs-links-test.py</code> 會檢查兩份對不對得上。</li>
 </ol>
 <h2 id="目錄屬於哪個模組">目錄屬於哪個模組</h2>
 <div class="table"><table>
@@ -48,6 +48,7 @@
 <tbody>
 <tr><td>電腦</td><td><code>install/</code>、<code>base/</code>、<code>builder/</code>、<code>profiles/</code>、<code>tools/</code>、<code>tests/</code>（<a href="pc.html#repo-結構">各目錄的內容</a>）</td></tr>
 <tr><td>瀏覽器</td><td><a href="browser.html"><code>web/</code></a>、<code>tests/web/</code></td></tr>
+<tr><td>Mac</td><td><a href="mac.html"><code>mac/</code></a>、<code>tests/mac/</code></td></tr>
 <tr><td>平板</td><td><a href="tablet.html"><code>tablet/</code></a>：目前只有說明頁，程式碼還不在這個 repo 裡</td></tr>
 <tr><td>共用</td><td><code>docs/</code>、<code>showcase/</code>（圖片與影片，以及產生它們的腳本）</td></tr>
 </tbody>
@@ -102,11 +103,11 @@ python3 -I tests/stick/website-test.py
 <p>從 Android 這一側，任何東西都不能寫入 AP SPI flash、EC、Cr50、觸控／PD／retimer 韌體或 EFI 變數。動 <code>profiles/_safety.toml</code>、任何 profile 的封鎖清單或 <code>GBOS_EC</code> 之前，先讀 <a href="safety.html">SAFETY.md</a>。要多放行一個模組，就要先有一份稽核紀錄，說明它送不出哪些指令。</p>
 <h3 id="改文件">改文件</h3>
 <ul>
-<li>首頁（<code>README*.md</code>）、瀏覽器和平板模組的說明（<code>web/README*.md</code>、<code>web/BUILD*.md</code>、<code>tablet/README*.md</code>）以及測量結果（<code>docs/BENCHMARKS*.md</code>）有英文、繁體中文、簡體中文和日文四種語言，要一起改，以英文那份為準。測量數字和條件都寫在測量結果那一頁，其他頁面只引用。少了一份，或標題、指令、圖片、表格、連結對不上，<code>tests/stick/docs-links-test.py</code> 就會失敗。</li>
+<li>首頁（<code>README*.md</code>）、瀏覽器、Mac 和平板模組的說明（<code>web/README*.md</code>、<code>web/BUILD*.md</code>、<code>mac/README*.md</code>、<code>tablet/README*.md</code>）以及測量結果（<code>docs/BENCHMARKS*.md</code>）有英文、繁體中文、簡體中文和日文四種語言，要一起改，以英文那份為準。測量數字和條件都寫在測量結果那一頁，其他頁面只引用。少了一份，或標題、指令、圖片、表格、連結對不上，<code>tests/stick/docs-links-test.py</code> 就會失敗。</li>
 <li><code>docs/</code> 底下有 <code>X.md</code>（中文）和 <code>X.en.md</code>（英文）成對的文件，兩份一起改。中文那份是依據。<code>tests/stick/docs-links-test.py</code> 會檢查兩份的標題層級和程式碼區塊對得上，也會檢查所有相對連結和標題錨點。</li>
 <li><a href="https://akari-sora.github.io/googlebook-anywhere/">網站</a>是用這些文件產生的：<code>python3 -I website/build.py OUT</code> 會把整個網站寫進 <code>OUT</code> 資料夾，<code>tests/stick/website-test.py</code> 會檢查結果。遇到 <code>website/markdown.py</code> 不認得的 Markdown 寫法，產生過程會停下來，並指出是哪個檔案的哪一行。</li>
 <li>有些句子被測試釘住了（<code>tests/stick/docs-story-test.py</code> 等）。測試說少了哪一句，通常是那一句要留著；只有在行為真的變了的時候才去改測試。</li>
-<li>目前這一版的說明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/RELEASE-NOTES.md"><code>docs/RELEASE-NOTES.md</code></a>，格式有嚴格規定，見<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/MAINTAINING.md">發版規則</a>。</li>
+<li>目前這一版的說明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/docs/RELEASE-NOTES.md"><code>docs/RELEASE-NOTES.md</code></a>，格式有嚴格規定，見<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/docs/MAINTAINING.md">發版規則</a>。</li>
 </ul>
 <h2 id="不要放進-repo-的東西">不要放進 repo 的東西</h2>
 <ul>
@@ -115,14 +116,14 @@ python3 -I tests/stick/website-test.py
 <li>二進位檔，但有兩個例外：<code>docs/images/</code> 底下的 PNG 截圖，要通過 <code>tools/release/png-ok.py</code>（不能帶文字或 EXIF 區塊）；以及 <code>showcase/</code> 底下首頁用的圖片和影片，只能是真實執行的畫面，圖說要寫明條件，不能帶中繼資料，也不能出現帳號、主機名稱、位址或私人檔案。</li>
 </ul>
 <h2 id="授權">授權</h2>
-<p>這個專案以 GPL-3.0-or-later 授權，見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/LICENSE">LICENSE</a>。第三方元件的聲明在 <code>builder/noota/THIRD-PARTY-NOTICES.txt</code>、<code>tools/mesa/NOTICES.txt</code> 和 <code>tools/minigbm/NOTICES.txt</code>。<code>showcase/</code> 圖片裡的文字以 SIL Open Font License 授權的字型繪製。</p>
-<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/CONTRIBUTING.md">docs/CONTRIBUTING.md · 3dd388d</a></p>
+<p>這個專案以 GPL-3.0-or-later 授權，見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/LICENSE">LICENSE</a>。第三方元件的聲明在 <code>builder/noota/THIRD-PARTY-NOTICES.txt</code>、<code>tools/mesa/NOTICES.txt</code> 和 <code>tools/minigbm/NOTICES.txt</code>。<code>showcase/</code> 圖片裡的文字以 SIL Open Font License 授權的字型繪製。</p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/docs/CONTRIBUTING.md">docs/CONTRIBUTING.md · 252114b</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
 <p class="who">Googlebook Anywhere</p>
 <p>這不是 Google 的官方專案。Googlebook、Android 和 Chrome 是 Google 產品的名稱；本專案與 Google 沒有關係。</p>
-<p>GPL-3.0-or-later，Copyright 2026 ImL1s。瀏覽器版以 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 為基礎。</p>
+<p>GPL-3.0-or-later，Copyright 2026 ImL1s。瀏覽器版以 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 為基礎，Mac 版以 Skylar Taylor-Barrick 的 <a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a> 為基礎。</p>
 <ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">測量結果</a></li><li><a href="contributing.html">參與貢獻</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">最近的變更</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">授權全文</a></li></ul>
 </div></footer>
 <script src="../assets/site.js" data-copy="複製" data-copied="已複製" defer></script>

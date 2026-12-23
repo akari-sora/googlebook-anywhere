@@ -20,12 +20,12 @@
 <a class="skip" href="#text">本文へ移動</a>
 <header class="top"><div class="in">
 <a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
-<nav aria-label="メインメニュー"><a href="browser.html">ブラウザー</a><a href="../pc.html">PC</a><a href="tablet.html">タブレット</a><a href="index.html#speed">速さ</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">ソース</a></nav>
+<nav aria-label="メインメニュー"><a href="browser.html">ブラウザー</a><a href="mac.html">Mac</a><a href="../pc.html">PC</a><a href="tablet.html">タブレット</a><a href="index.html#speed">速さ</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">ソース</a></nav>
 <details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">言語: </span>日本語</summary><ul><li><a href="../build.html" lang="en" hreflang="en">English</a></li><li><a href="../zh-TW/build.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a></li><li><a href="../zh-CN/build.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="build.html" lang="ja" hreflang="ja" aria-current="true">日本語</a></li></ul></details>
 </div></header>
 <div class="head"><img class="lines" src="../assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>ブラウザーモジュールを自分でビルドして動かす</h1></div></div>
 <div class="sheet in">
-<nav class="pages" aria-label="すべてのページ"><section><h2>三つの始め方</h2><ul><li><a href="browser.html">ウェブページを開く</a></li><li><a href="tablet.html">タブレット用アプリ（開発中）</a></li><li><a href="../pc.html">PC にインストール</a> <span class="other" lang="en">English</span></li></ul></section>
+<nav class="pages" aria-label="すべてのページ"><section><h2>四つの始め方</h2><ul><li><a href="browser.html">ウェブページを開く</a></li><li><a href="mac.html">Mac で動かす</a></li><li><a href="tablet.html">タブレット用アプリ（開発中）</a></li><li><a href="../pc.html">PC にインストール</a> <span class="other" lang="en">English</span></li></ul></section>
 <section><h2>PC 版の説明</h2><ul><li><a href="../compatibility.html">対応機種</a> <span class="other" lang="en">English</span></li><li><a href="../safety.html">安全について</a> <span class="other" lang="en">English</span></li><li><a href="../firmware.html">ファームウェアの入れ替え</a> <span class="other" lang="en">English</span></li><li><a href="../install-internal.html">内蔵ディスクに入れる</a> <span class="other" lang="en">English</span></li><li><a href="../upgrade.html">アップデート</a> <span class="other" lang="en">English</span></li><li><a href="../troubleshooting.html">うまくいかないとき</a> <span class="other" lang="en">English</span></li><li><a href="../new-device.html">新しい機種を加える</a> <span class="other" lang="en">English</span></li></ul></section>
 <section><h2>プロジェクト</h2><ul><li><a href="benchmarks.html">測定結果</a></li><li><a href="build.html" aria-current="page">ウェブ版を自分でビルド</a></li><li><a href="../contributing.html">参加ガイド</a> <span class="other" lang="en">English</span></li></ul></section></nav>
 <details class="headings" open><summary>このページの内容</summary><nav aria-label="このページの内容"><ul><li class="h2"><a href="#ビルドと起動">ビルドと起動</a></li><li class="h2"><a href="#オプション">オプション</a></li><li class="h2"><a href="#ディスクの空き">ディスクの空き</a></li><li class="h2"><a href="#仕組み">仕組み</a></li><li class="h2"><a href="#ファイルとテスト">ファイルとテスト</a></li><li class="h2"><a href="#ビルドしたファイルのソースコード">ビルドしたファイルのソースコード</a></li></ul></nav></details><main id="text">
@@ -70,7 +70,7 @@ web/run.sh --build --download-recovery
 </ul>
 <p>ブラウザー用に必要な空きは、<a href="browser.html#2-回目以降">モジュールのページ</a>にあります。別のビルドのリカバリーイメージは、先に全体を展開するため、最大 8 GB が必要です。</p>
 <h2 id="仕組み">仕組み</h2>
-<p><code>run.sh</code> がオープンソースの部分をダウンロードまたはビルドし、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/inputs.tsv"><code>inputs.tsv</code></a> の SHA-256 と一つずつ照合してから、127.0.0.1 でページを公開します。サーバーはほかのアドレスには応答しません。</p>
+<p><code>run.sh</code> がオープンソースの部分をダウンロードまたはビルドし、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/inputs.tsv"><code>inputs.tsv</code></a> の SHA-256 と一つずつ照合してから、127.0.0.1 でページを公開します。サーバーはほかのアドレスには応答しません。</p>
 <p>そのあとページがすること：<a href="browser.html#仕組み">仕組み</a>。</p>
 <h2 id="ファイルとテスト">ファイルとテスト</h2>
 <div class="table"><table>
@@ -97,14 +97,14 @@ python3 -I tests/web/mutate.py
 </code></pre></div>
 <h2 id="ビルドしたファイルのソースコード">ビルドしたファイルのソースコード</h2>
 <p><code>web/build.sh source OUT</code> は、これらのファイルの完全なソースコードを約 370 MB の一つのアーカイブにまとめ、フォルダー <code>OUT</code> に置きます。Docker と、<code>web/</code> に未コミットの変更がない git checkout が必要です。</p>
-<p>すべてのファイルのライセンスは <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/LICENSES.md">LICENSES.md</a> に、ビルドしたファイルに添える表示は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/NOTICES.txt">NOTICES.txt</a> にあります。</p>
-<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/BUILD.ja.md">web/BUILD.ja.md · 3dd388d</a></p>
+<p>すべてのファイルのライセンスは <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/LICENSES.md">LICENSES.md</a> に、ビルドしたファイルに添える表示は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/NOTICES.txt">NOTICES.txt</a> にあります。</p>
+<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/BUILD.ja.md">web/BUILD.ja.md · 252114b</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
 <p class="who">Googlebook Anywhere</p>
 <p>Google の公式プロジェクトではありません。Googlebook、Android、Chrome は Google の製品名です。このプロジェクトは Google とは関係ありません。</p>
-<p>GPL-3.0-or-later、Copyright 2026 ImL1s。ブラウザー版は、Pooya Parsa の <a href="https://github.com/pithings/unkernel">unkernel</a> と Aditya Salunkhe の <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> を土台にしています。</p>
+<p>GPL-3.0-or-later、Copyright 2026 ImL1s。ブラウザー版は、Pooya Parsa の <a href="https://github.com/pithings/unkernel">unkernel</a> と Aditya Salunkhe の <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> を、Mac 版は Skylar Taylor-Barrick の <a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a> を土台にしています。</p>
 <ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">測定結果</a></li><li><a href="../contributing.html">参加ガイド</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">変更点</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">ライセンス全文</a></li></ul>
 </div></footer>
 <script src="../assets/site.js" data-copy="コピー" data-copied="コピーしました" defer></script>

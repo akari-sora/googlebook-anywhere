@@ -20,12 +20,12 @@
 <a class="skip" href="#text">Skip to the text</a>
 <header class="top"><div class="in">
 <a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
-<nav aria-label="Main menu"><a href="browser.html">Browser</a><a href="pc.html">PC</a><a href="tablet.html">Tablet</a><a href="index.html#speed">Speed</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">Source</a></nav>
+<nav aria-label="Main menu"><a href="browser.html">Browser</a><a href="mac.html">Mac</a><a href="pc.html">PC</a><a href="tablet.html">Tablet</a><a href="index.html#speed">Speed</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">Source</a></nav>
 <details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">Language: </span>English</summary><ul><li><a href="build.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="zh-TW/build.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a></li><li><a href="zh-CN/build.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="ja/build.html" lang="ja" hreflang="ja">日本語</a></li></ul></details>
 </div></header>
 <div class="head"><img class="lines" src="assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>Build and run the browser module yourself</h1></div></div>
 <div class="sheet in">
-<nav class="pages" aria-label="All pages"><section><h2>Three ways in</h2><ul><li><a href="browser.html">Open a web page</a></li><li><a href="tablet.html">Tablet app (in development)</a></li><li><a href="pc.html">Install on a computer</a></li></ul></section>
+<nav class="pages" aria-label="All pages"><section><h2>Four ways in</h2><ul><li><a href="browser.html">Open a web page</a></li><li><a href="mac.html">Run it on a Mac</a></li><li><a href="tablet.html">Tablet app (in development)</a></li><li><a href="pc.html">Install on a computer</a></li></ul></section>
 <section><h2>More about the PC</h2><ul><li><a href="compatibility.html">Which models work</a></li><li><a href="safety.html">Safety</a></li><li><a href="firmware.html">Change the firmware</a></li><li><a href="install-internal.html">Install to the internal disk</a></li><li><a href="upgrade.html">Update</a></li><li><a href="troubleshooting.html">When something fails</a></li><li><a href="new-device.html">Add a new model</a></li></ul></section>
 <section><h2>The project</h2><ul><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="build.html" aria-current="page">Build the web page yourself</a></li><li><a href="contributing.html">Contributing</a></li></ul></section></nav>
 <details class="headings" open><summary>On this page</summary><nav aria-label="On this page"><ul><li class="h2"><a href="#build-and-start">Build and start</a></li><li class="h2"><a href="#options">Options</a></li><li class="h2"><a href="#disk-space">Disk space</a></li><li class="h2"><a href="#how-it-works">How it works</a></li><li class="h2"><a href="#files-and-tests">Files and tests</a></li><li class="h2"><a href="#source-code-of-the-built-files">Source code of the built files</a></li></ul></nav></details><main id="text">
@@ -70,7 +70,7 @@ web/run.sh --build --download-recovery
 </ul>
 <p>What the browser needs is on the <a href="browser.html#later-visits">page of the module</a>. A recovery file of another build is unpacked whole first, and needs up to 8 GB for that.</p>
 <h2 id="how-it-works">How it works</h2>
-<p><code>run.sh</code> fetches or builds the open parts, checks each one by SHA-256 against <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/inputs.tsv"><code>inputs.tsv</code></a>, and serves the page on 127.0.0.1. The server answers no other address.</p>
+<p><code>run.sh</code> fetches or builds the open parts, checks each one by SHA-256 against <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/inputs.tsv"><code>inputs.tsv</code></a>, and serves the page on 127.0.0.1. The server answers no other address.</p>
 <p>What the page does from there: <a href="browser.html#how-it-works">how it works</a>.</p>
 <h2 id="files-and-tests">Files and tests</h2>
 <div class="table"><table>
@@ -97,14 +97,14 @@ python3 -I tests/web/mutate.py
 </code></pre></div>
 <h2 id="source-code-of-the-built-files">Source code of the built files</h2>
 <p><code>web/build.sh source OUT</code> packs the complete source of the built files into one archive of about 370 MB in the folder <code>OUT</code>; it needs Docker and a git checkout without uncommitted changes in <code>web/</code>.</p>
-<p>The licenses of all files are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/LICENSES.md">LICENSES.md</a>, the notices for the built files in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/NOTICES.txt">NOTICES.txt</a>.</p>
-<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/BUILD.md">web/BUILD.md · 3dd388d</a></p>
+<p>The licenses of all files are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/LICENSES.md">LICENSES.md</a>, the notices for the built files in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/NOTICES.txt">NOTICES.txt</a>.</p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/BUILD.md">web/BUILD.md · 252114b</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
 <p class="who">Googlebook Anywhere</p>
 <p>This is not an official Google project. Googlebook, Android and Chrome are names of Google products; this project is not connected with Google.</p>
-<p>GPL-3.0-or-later, Copyright 2026 ImL1s. The browser version stands on <a href="https://github.com/pithings/unkernel">unkernel</a> by Pooya Parsa and <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> by Aditya Salunkhe.</p>
+<p>GPL-3.0-or-later, Copyright 2026 ImL1s. The browser version stands on <a href="https://github.com/pithings/unkernel">unkernel</a> by Pooya Parsa and <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> by Aditya Salunkhe, the Mac version on <a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a> by Skylar Taylor-Barrick.</p>
 <ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">What changed</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">Full licence text</a></li></ul>
 </div></footer>
 <script src="assets/site.js" data-copy="Copy" data-copied="Copied" defer></script>

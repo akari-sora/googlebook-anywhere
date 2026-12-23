@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac 模块：在 Mac 的窗口里运行 Googlebook OS | Googlebook Anywhere</title>
+<meta name="description" content="用你下载的 recovery 文件，在 Apple 芯片 Mac 的虚拟机里运行 Google 官方的 Googlebook OS（arm64 版）。这是 Googlebook Anywhere 的一部分。">
+<meta name="theme-color" content="#0b1420">
+<link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/zh-CN/mac.html">
+<link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/mac.html">
+<link rel="alternate" hreflang="zh-TW" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/mac.html">
+<link rel="alternate" hreflang="zh-CN" href="https://akari-sora.github.io/googlebook-anywhere/zh-CN/mac.html">
+<link rel="alternate" hreflang="ja" href="https://akari-sora.github.io/googlebook-anywhere/ja/mac.html">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/page.css">
+</head>
+<body data-page="mac">
+<a class="skip" href="#text">跳到正文</a>
+<header class="top"><div class="in">
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
+<nav aria-label="主菜单"><a href="browser.html">浏览器</a><a href="mac.html" aria-current="page">Mac</a><a href="../zh-TW/pc.html">电脑</a><a href="tablet.html">平板</a><a href="index.html#speed">速度</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">源代码</a></nav>
+<details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">语言: </span>简体中文</summary><ul><li><a href="../mac.html" lang="en" hreflang="en">English</a></li><li><a href="../zh-TW/mac.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a></li><li><a href="mac.html" lang="zh-CN" hreflang="zh-CN" aria-current="true">简体中文</a></li><li><a href="../ja/mac.html" lang="ja" hreflang="ja">日本語</a></li></ul></details>
+</div></header>
+<div class="head"><img class="lines" src="../assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>Mac 模块：在 Mac 的窗口里运行 Googlebook OS</h1><div class="machine"><svg viewBox="0 0 1256 960" aria-hidden="true"><path d="M521.83 896.85h212.34l18.46 53.08h-249.26z" fill="#7c8896"/><rect x="431.82" y="949.62" width="392.36" height="10.39" rx="4.62" fill="#d5dce4" /><rect x="900.34" y="908.08" width="230.8" height="51.93" rx="15" fill="#d5dce4" /><rect x="900.34" y="940.39" width="230.8" height="19.62" rx="9.23" fill="#aab5c1" /><rect x="930.35" y="924.24" width="19.62" height="8.08" rx="4.04" fill="#0a0d12" /><rect x="962.66" y="924.24" width="19.62" height="8.08" rx="4.04" fill="#0a0d12" /><circle cx="1101.14" cy="928.27" r="3.23" fill="#fff"/><rect x="0.15" y="0.15" width="1255.7" height="898.7" rx="23.08" fill="#d5dce4" /><rect x="3.61" y="3.61" width="1248.77" height="891.77" rx="19.62" fill="#0a0d12" /><rect x="14" y="14" width="1228" height="871" rx="10.39" fill="#46688c" /><clipPath id="d0"><rect x="14" y="14" width="1228" height="871" rx="10" fill="#fff" /></clipPath><g clip-path="url(#d0)"><circle cx="1119.2" cy="66.26" r="442.08" fill="#54789d"/><circle cx="87.68" cy="902.42" r="417.52" fill="#3a587a"/></g><rect x="346" y="769" width="564" height="100" rx="26" fill="#dbe4ee" opacity=".55"/><rect x="362" y="783" width="72" height="72" rx="17" fill="#f1f5f9" /><rect x="454" y="783" width="72" height="72" rx="17" fill="#c3d0de" /><rect x="546" y="783" width="72" height="72" rx="17" fill="#9fb4ca" /><rect x="638" y="783" width="72" height="72" rx="17" fill="#7f97b1" /><rect x="730" y="783" width="72" height="72" rx="17" fill="#f1f5f9" /><g transform="translate(858 819.00) scale(1.00)"><g transform="scale(2.2500) translate(-16 -16)"><rect width="32" height="32" rx="8.5" fill="#10192e" stroke="#2b405a" stroke-width=".8"/><path d="M6 18c5-9 8-9 11-4s6 3 9-4" fill="none" stroke="#8fe3dc" stroke-width="2.8" stroke-linecap="round"/><path d="M11 25h10" stroke="#6fa8ff" stroke-width="2.6" stroke-linecap="round"/></g></g><g opacity="1"><rect x="80" y="48" width="1096" height="686" rx="24" fill="#0b1420" opacity=".35"/><rect x="88" y="48" width="1080" height="670" rx="17" fill="#e4eaf1" /><circle cx="122" cy="79" r="12" fill="#ff5f57"/><circle cx="160" cy="79" r="12" fill="#febc2e"/><circle cx="198" cy="79" r="12" fill="#28c840"/><text x="628" y="91.5" text-anchor="middle" fill="#0b1420" style="font-size:36.00px;font-weight:600">Googlebook VM</text><rect x="88" y="678" width="1080" height="40" rx="17" fill="#06090d" /><rect x="88" y="110" width="1080" height="588" rx="0" fill="#06090d" /></g></svg><div class="glass" style="left:7.006%;top:11.458%;width:85.987%;height:63.333%"><img src="../assets/mac-poster.webp" alt=""></div></div></div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="所有页面"><section><h2>四种开始方式</h2><ul><li><a href="browser.html">打开网页</a></li><li><a href="mac.html" aria-current="page">在 Mac 上运行</a></li><li><a href="tablet.html">平板 App（开发中）</a></li><li><a href="../zh-TW/pc.html">安装到电脑</a> <span class="other" lang="zh-TW">繁體中文</span></li></ul></section>
+<section><h2>电脑版说明</h2><ul><li><a href="../zh-TW/compatibility.html">支持的机型</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/safety.html">安全说明</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/firmware.html">更换固件</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/install-internal.html">装进内置硬盘</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/upgrade.html">更新</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/troubleshooting.html">故障排除</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/new-device.html">添加新机型</a> <span class="other" lang="zh-TW">繁體中文</span></li></ul></section>
+<section><h2>项目</h2><ul><li><a href="benchmarks.html">测量结果</a></li><li><a href="build.html">自己构建网页版</a></li><li><a href="../zh-TW/contributing.html">参与贡献</a> <span class="other" lang="zh-TW">繁體中文</span></li></ul></section></nav>
+<details class="headings" open><summary>本页内容</summary><nav aria-label="本页内容"><ul><li class="h2"><a href="#快速开始">快速开始</a></li><li class="h2"><a href="#日常使用">日常使用</a></li><li class="h2"><a href="#哪些可用哪些还不行">哪些可用，哪些还不行</a></li><li class="h2"><a href="#实测结果">实测结果</a></li><li class="h2"><a href="#为什么启动更快">为什么启动更快</a></li><li class="h2"><a href="#工作原理">工作原理</a></li><li class="h2"><a href="#安全与隐私">安全与隐私</a></li><li class="h2"><a href="#文件与测试">文件与测试</a></li><li class="h2"><a href="#许可证与致谢">许可证与致谢</a></li></ul></nav></details><main id="text">
+<p>用你下载的 recovery 文件，在 Apple 芯片 Mac 的虚拟机里运行 Google 官方的 Googlebook OS（arm64 版）。这是 <a href="index.html">Googlebook Anywhere</a> 的一部分。</p>
+<p><img src="../assets/module-mac.webp" alt="虚拟机里的 Googlebook OS 桌面，开着“设置”和“文件”，没有登录任何账号" width="960" height="600" loading="lazy" decoding="async"></p>
+<blockquote>
+<p>这不是 Google 的官方项目。仓库里没有 Google 恢复镜像里的任何文件：系统从 Google 的服务器直接下载到你的电脑。</p>
+<p><strong>Google 对镜像的条款</strong>。Google 的<a href="https://developers.google.com/googlebook">下载页面</a>写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 <a href="https://policies.google.com/terms">Google 服务条款</a>和 <a href="https://policies.google.com/privacy">Google 隐私权政策</a>。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。</p>
+</blockquote>
+<p><strong>这个模块建立在 Skylar Taylor-Barrick 的 <a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a> 之上</strong>。那是一个独立的项目，在这个模块出现之前就已经能在 Mac 上运行 Googlebook OS。这里用了它的镜像构建工具、图形路径和 App 的基础。我们做的是：更快的启动、关闭窗口后让虚拟机待命、支持当前的 recovery 版本，以及不需要 Homebrew、每个下载都会校验的构建流程。</p>
+<h2 id="快速开始">快速开始</h2>
+<p>需要准备：</p>
+<ul>
+<li>一台 Apple 芯片的 Mac。我们用 24 GB 内存的机器运行；虚拟机默认占用 4 GB。</li>
+<li>macOS 14 或更新版本。<strong>以 macOS 14 及以上为目标构建，但目前只在 macOS 27.0（M6）上使用过。</strong> 在 M5 Ultra（macOS 27.2.1）上只启动过一次，用来测试网络。 我们的程序用到的组件最高只要求 macOS 14。UTM.app 另外带有一个给 Windows 游戏用的库（D3DMetal），要求 15.4；在我们检查的那次运行中没有加载它。</li>
+<li>Apple 的 Command Line Tools：<code>xcode-select --install</code>。不需要 Homebrew，也不需要管理员密码。</li>
+<li>约 35 GB 可用磁盘空间。下载量约 10.4 GB，其中 Google 的 recovery 文件占 7.9 GB。</li>
+<li>Google 的 Android 工具：<code>setup.sh</code> 会下载 Android NDK 和 adb。请先阅读适用于它们的 <a href="https://developer.android.com/studio/terms">Android SDK 许可协议</a>。</li>
+</ul>
+<div class="code"><pre tabindex="0"><code class="language-sh">git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+mac/setup.sh --check
+mac/setup.sh --download-recovery
+</code></pre></div>
+<p>最后一行会从源代码构建所有内容，我们在 M5 Ultra 上用了 8 到 12 分钟，包含下载；较小的 Mac 或较慢的网络会更久。完成后会输出打开 App 的命令：</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">open "$HOME/googlebook-mac/gbos-vm/work/host/Googlebook VM.app"
+</code></pre></div>
+<p>第一次启动到 Android 设置画面出现用了 14 秒（M6，n=3，较早版本的 App），因为虚拟硬盘和程序对这台 Mac 都是新的。之后的启动比较快，见下方实测结果。如果你已经有 Google 的 build 17068098 文件，可以用它代替下载。脚本只会读取它。浏览器版和电脑版用的是另外的文件，<code>setup.sh</code> 不接受：</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">mac/setup.sh --recovery &lt;recovery.zip&gt;
+</code></pre></div>
+<div class="table"><table>
+<thead><tr><th scope="col">选项</th><th scope="col">作用</th></tr></thead>
+<tbody>
+<tr><td><code>--check</code></td><td>说明这台 Mac 还缺什么。不下载任何东西。</td></tr>
+<tr><td><code>--recovery FILE</code></td><td>使用你手上的 Google <code>recovery.zip</code>。</td></tr>
+<tr><td><code>--download-recovery</code></td><td>从 Google 读取同一个文件，只保存需要的部分。</td></tr>
+<tr><td><code>GBOS_MAC_ROOT=DIR</code></td><td>改用 <code>~/googlebook-mac</code> 以外的文件夹：必须是新的或空的，路径最长 43 个字节。所有内容都在里面构建和保存。</td></tr>
+<tr><td><code>GBOS_JOBS=N</code></td><td>同时编译的任务数，默认 8。</td></tr>
+</tbody>
+</table></div>
+<p>中断之后再运行一次，就会从停下的地方继续。<code>git pull</code> 之后也请再运行一次 <code>mac/setup.sh</code>：它会重新构建有变动的部分，以及用到这些部分的东西。你自己的虚拟磁盘只会创建一次，不会被替换，所以里面的 Android 会保持原来的版本；如果新构建的更新，<code>setup.sh</code> 会告诉你。你的虚拟磁盘就是文件夹 <code>gbos-vm/work/image</code>。要备份时，先把虚拟机关机，再把这个文件夹复制到 <code>googlebook-mac</code> 以外的地方，因为 <code>setup.sh</code> 重新构建之前会清掉里面的其他文件夹。要全部删除时，先把虚拟机关机，再删除文件夹。App 的设置由 macOS 保存，用 <code>defaults delete local.googlebook.viewer</code> 删除。</p>
+<h2 id="日常使用">日常使用</h2>
+<ul>
+<li><strong>关闭窗口</strong>时，如果 Android 有 PIN 或密码就会先锁定，然后暂停虚拟机。再打开 App，约 0.2 秒就回来。虚拟机会保留 30 分钟，或到 macOS 内存不足为止；之后 Android 会正常关机。在那之前它会一直占用内存。设置里可以关掉这个功能。</li>
+<li>App 菜单的 <strong>Shut Down and Quit</strong> 会立刻将 Android 关机。</li>
+<li><strong>鼠标</strong>：点击一下就会锁进窗口，按 Control-Option 释放。Mac 和 Android 不共用剪贴板。</li>
+<li><strong>按键</strong>：Command 在 Android 里是它自己的功能键，Command-C 会打开日历。在 Android 里复制和粘贴，请用 Control-C 和 Control-V。</li>
+<li><strong>窗口</strong>：形状和虚拟机的屏幕相同。Settings &gt; Resolution 从下一次启动开始生效。</li>
+<li><strong>本地网络</strong>：Android 进行设置时，macOS 会询问是否允许“Googlebook VM”查找本地网络上的设备。<strong>不回答也能上网</strong>，由路由器提供 DNS 时（多数家庭是这样）也一样：在使用路由器当 DNS 的 Mac 上（M5 Ultra，macOS 27.2.1），询问还开着的时候，查询域名和打开网页 3 次全部成功；我们的 M6 使用互联网上的 DNS 服务器，也一切正常。<a href="https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy">Apple 的说明文档也写了 DNS 的这个例外</a>。这段时间连不到家里网络上的其他设备（两台 Mac 共 12 次尝试，成功 0 次）。<strong>没有测试</strong>：点“允许”或“不允许”之后的情况。点了“允许”，请当作每个 Android 应用都连得到你家里网络上的设备。之后可以在“系统设置 &gt; 隐私与安全性 &gt; 本地网络”更改。</li>
+<li><strong>启动失败时</strong>：如果内核模块没有加载，App 会说明，并改用 Android 原本较慢的方式再启动一次。如果又提前结束，就不会再试。屏幕会出现“Googlebook VM couldn't start”消息，写明原因和日志的路径，点 OK 后 App 就退出。第二次启动如果卡住，4 分钟后也会这样结束。日志是 <code>~/googlebook-mac/gbos-vm/work/logs/</code> 下最新文件夹里的 <code>serial.log</code>。那是 Android 自己的启动日志，转给别人之前请先看过。</li>
+</ul>
+<h2 id="哪些可用哪些还不行">哪些可用，哪些还不行</h2>
+<div class="table"><table>
+<thead><tr><th scope="col"></th><th scope="col">状态</th></tr></thead>
+<tbody>
+<tr><td>设置向导、PIN、桌面、窗口、应用</td><td>可用。没有登录账号时，桌面上 Google Tips App 的小组件过了 5 分钟仍在转圈，原因不明</td></tr>
+<tr><td>图形</td><td>OpenGL ES 和 Vulkan，由 Mac 的图形芯片处理。最高每秒 60 帧。少数 WebGL 页面可能选错颜色（flat shading）</td></tr>
+<tr><td>声音、网络、键盘、鼠标</td><td>可用。没有测试麦克风</td></tr>
+<tr><td>蓝牙</td><td>只有虚拟的无线电，而且要装了 Android 模拟器才有。不能配对真实的设备</td></tr>
+<tr><td>密钥存储</td><td>以软件处理。没有安全芯片，所以 Android 里的任何东西都不能依赖硬件安全，虽然 Android 自己把这种存储方式称为“可信执行环境”（trusted environment）</td></tr>
+<tr><td>全屏</td><td>可用。虚拟机的屏幕形状和 Mac 不同时，两侧或上下会有黑边</td></tr>
+<tr><td>设置 &gt; 电池</td><td>显示“Charging to 90%”，因为虚拟机报告自己接着底座供电。它没有电池</td></tr>
+<tr><td>相机、指纹、传感器</td><td>没有</td></tr>
+<tr><td>把 App 拿到另一台 Mac</td><td>请在那台上重新构建。App 没有 Apple 开发者签名。在自己的 Mac 上构建的可以正常打开；如果带有“从网络下载”的标记，macOS 不会打开它，会说 Apple 无法验证这个 App，只提供“完成”和“移到废纸篓”</td></tr>
+</tbody>
+</table></div>
+<p>尚未测试或测量：M6 加 macOS 27.0 以外的任何 Mac（在 M5 Ultra 上启动的那一次除外）、Mac 重启后的第一次启动、虚拟机暂停时 Mac 进入睡眠，以及在比 M5 Ultra 小的机器上构建。暂停一小时的测试成功过一次，用的是较旧的镜像。</p>
+<h2 id="实测结果">实测结果</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">测量项目</th><th scope="col">这个项目</th><th scope="col">关闭我们的修改</th><th scope="col">次数</th></tr></thead>
+<tbody>
+<tr><td>从关机状态启动：从打开 App 到登录画面</td><td><strong>2.75 秒</strong>（2.73 到 2.84）</td><td>18.06 秒（17.91 到 18.30）</td><td>5 次与 5 次</td></tr>
+<tr><td>虚拟机暂停时打开 App：到锁屏画面</td><td><strong>0.20 秒</strong>（0.18 到 0.21）</td><td>0.20 秒：这些修改只影响启动</td><td>5 次与 5 次</td></tr>
+<tr><td>同上，暂停 45 秒之后，以及 10 分钟之后</td><td>0.19 秒与 0.18 秒</td><td>未测量</td><td>5 次与 1 次</td></tr>
+<tr><td>接着从输入 PIN 到桌面</td><td>0.72 秒（0.52 到 0.73）</td><td>未测量</td><td>5 次</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>条件</strong>：2026 年 12 月 23 日，一台 Mac mini M6（24 GB 内存、macOS 27.0）。App 就是 <code>setup.sh</code> 构建出来的那一个，用它自己的默认值：4 GB 内存、6 个处理器、Mac 的分辨率（1920x1080）。App 在一台 M5 Ultra 上构建，再复制到 M6；它的磁盘是在 M6 上制作的，系统文件的哈希值相同。由 macOS 打开 App，和双击相同。数字是中位数，括号里是范围。这里的启动是真正从关机开始，没有使用保存的状态。磁盘事先设置过（完成设置、设好 PIN），文件已经在 Mac 的缓存里。两种版本交替运行：同一个 App，差别只在下面五个开关。如果某一次运行期间 macOS 压缩或解压超过 100 MiB 内存，那一次就不计入；这次一次都没有发生。</li>
+<li><strong>在这些测量之后</strong>，App 又改了一次：和 Command 一起按的键，以及 macOS 本地网络询问里的说明文字。再测一次：刚复制过去的 App 第一次启动 5.70 秒，之后 2.70 到 2.75 秒（n=3）；再次打开 0.19 到 0.22 秒（n=4）。有一轮按照上面的规则不计入。</li>
+<li><strong>较早版本的 App</strong> 测得的有：最后两行（由测试工具启动，虚拟机有 6 GB 内存、1280x800 的屏幕）、上面提到的第一次启动，以及下面两点里的时间。之后我们移除了一个剪贴板端口、一个节省内存的选项和软件安全芯片，也改了窗口，以及失败后的第二次启动。用同样的工具和设置，现在的版本从关机启动是 2.39 秒（2.34 到 2.40 秒，n=4，另有一次按上面的标准不计入）；当时是 2.38 秒对 17.76 秒（n=4 与 5）。</li>
+<li>“<strong>登录画面</strong>”是指画面从那一帧开始就不再改变，依据是 App 自己对每一帧的记录（<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/mac/bench/visible.py"><code>bench/visible.py</code></a>）。对 Mac 屏幕连续拍照的结果，都在那之后 0.2 秒以内出现。</li>
+<li><strong>再次打开后</strong>，最先看到的是关闭窗口当时的锁定画面。Android 自己画的下一帧（时间已更新）在打开后 1.17 秒出现（0.20 至 1.19，n=6）。</li>
+<li>每一次的结果：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/showcase/results/2026-12-23-mac-default-settings.json">App 的默认值，以及每项修改单独的影响</a>；较早版本的<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/showcase/results/2026-12-23-mac-start.json">启动</a>，以及<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/showcase/results/2026-12-23-mac-app.json">暂停和检查</a>。</li>
+</ul>
+<h2 id="为什么启动更快">为什么启动更快</h2>
+<p>18.06 秒里，大部分都在等虚拟机没有的东西。每项修改都有开关可以还原；“花费”是只关掉那一项时，启动多花的时间（各 n=3）。有些等待是同时进行的：五项加起来是 17.4 秒，五项一起则省下 15.3 秒。</p>
+<div class="table"><table>
+<thead><tr><th scope="col">原因</th><th scope="col">花费</th><th scope="col">还原</th></tr></thead>
+<tbody>
+<tr><td>Android 在等一颗不存在的安全芯片</td><td>9.9 秒</td><td><code>GB_HVF_TPM0_PLACEHOLDER=0</code></td></tr>
+<tr><td>系统已经准备好了，开机动画还要播完</td><td>3.8 秒</td><td><code>GB_HVF_NO_BOOTANIM=0</code></td></tr>
+<tr><td>Android 会等每一块比它更早存在的 USB 声卡</td><td>2.2 秒</td><td><code>GB_HVF_SOUND_BUS=0</code></td></tr>
+<tr><td>太晚报告接了电源，Android 播放插上充电器的动画</td><td>1.3 秒</td><td><code>GB_HVF_EARLY_POWER=0</code></td></tr>
+<tr><td>Android 在等 111 个内核模块、六项磁盘设置和键盘</td><td>0.2 秒</td><td><code>GB_HVF_FAST_INIT=0</code></td></tr>
+</tbody>
+</table></div>
+<p>替代品只是一个空的文件夹，放在芯片原本该在的位置，唯一的作用是结束等待。想使用它的程序还是会得到错误，只是错误信息不同。不论有没有它，密钥都由软件保管。内核模块现在和其他工作同时加载，全部就绪之后 Android 才会打开你的数据。如果 10 秒内没有加载，虚拟机会在碰到你的数据之前停下来。</p>
+<h2 id="工作原理">工作原理</h2>
+<ol>
+<li><code>setup.sh</code> 获取开源的部分，并按照 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/mac/inputs.tsv"><code>inputs.tsv</code></a> 校验每个文件的 SHA-256。它把 Google 的文件读过一次，原样留下虚拟机需要的分区。</li>
+<li>属于硬件的那个分区会为虚拟机重新构建：显示、声音、蓝牙和密钥存储来自 Android 自己的虚拟设备 Cuttlefish，取自 Android 公开构建页面的 build 16373615。如果 Google 移除那个 build，在这个项目换用另一个之前，<code>setup.sh</code> 就无法完成。</li>
+<li><a href="https://github.com/utmapp/UTM">UTM</a> 的 QEMU 通过 Apple 的 Hypervisor 运行虚拟机。虚拟机里的 Mesa 和 Mac 上的 virglrenderer 把图形交给 Metal。</li>
+<li>App 负责显示画面，以及启动和暂停虚拟机。</li>
+</ol>
+<p>最后，<code>setup.sh</code> 会用哈希值比对构建出来的镜像和我们测试过的是否相同。</p>
+<h2 id="安全与隐私">安全与隐私</h2>
+<ul>
+<li><strong>虚拟磁盘是普通的文件。</strong> Android 会加密自己的数据，但保管密钥的是同一台虚拟机里的程序，不是芯片。拿到这个文件的人有可能猜出短的 PIN。请开启 FileVault：Mac 丢失时，真正保护虚拟机的是它。</li>
+<li><strong>暂停中的虚拟机会保留它的内存</strong>，包括存储空间的密钥，即使屏幕已经锁定。macOS 会加密换出到磁盘的内容。</li>
+<li>每次安装都会生成自己的调试密钥（adb），并把公开的那一半放进自己的镜像。没有任何端口通往虚拟机里面，除非你用 <code>--adb-port</code> 启动 <code>gbos-run</code>，而那也只在 127.0.0.1 上监听。</li>
+<li><strong>往外的路是开着的。</strong> 能上网的 Android 应用都可以通过地址 10.0.2.2，连到在你的 Mac 自己的 127.0.0.1 上监听的程序；macOS 不会为此询问。家里网络上的设备则取决于本地网络的那个询问（见上文）。如果你的 Mac 用路由器当 DNS，路由器不受这个询问限制：询问还开着的时候，Android 就能连上它的设置页面。</li>
+<li>如果装了 Android 模拟器，虚拟蓝牙只会在 Mac 自己的本机地址（loopback）上监听（用它的 1.0.29 版看到的），没有密码；Mac 上的其他程序，或 Android 里的应用，都有可能加入。不想要的话，请在 App 的设置里关掉蓝牙。</li>
+<li>重新构建的分区没有 Google 的签名，所以虚拟机启动时没有 Android 的启动验证（verified boot）。</li>
+<li>Google 的文件、由它做出的镜像和 App 都留在你的 Mac 上。请不要转给别人。</li>
+</ul>
+<h2 id="文件与测试">文件与测试</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">路径</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td><code>setup.sh</code>、<code>inputs.tsv</code></td><td>构建脚本，以及所有下载项目和 SHA-256 的清单</td></tr>
+<tr><td><code>build/</code></td><td>工具、源代码、Mac 端和 Android 端</td></tr>
+<tr><td><code>disk/</code></td><td>读取 Google 的文件，构建硬件分区和磁盘；<code>reset-disk.py</code> 可以恢复成出厂状态</td></tr>
+<tr><td><code>host/</code></td><td>App、运行程序，以及 QEMU 的启动程序</td></tr>
+<tr><td><code>patches/</code></td><td>我们对 gbos-vm、virglrenderer 和 CocoaSpice 的修改</td></tr>
+<tr><td><code>bench/</code></td><td>上面的时间是怎么测的</td></tr>
+</tbody>
+</table></div>
+<p>这些测试不需要网络、Google 的文件或虚拟机。最后一个会在副本里逐一拿掉检查，如果没有测试发现就算失败：</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">bash tests/mac/setup-test.sh
+bash tests/mac/run-test.sh          # 需要 Apple 的 Command Line Tools
+python3 -I tests/mac/disk-test.py
+python3 -I tests/mac/window-test.py # 也需要 Command Line Tools
+python3 -I tests/mac/mutate.py
+</code></pre></div>
+<h2 id="许可证与致谢">许可证与致谢</h2>
+<p>衍生自 gbos-vm 的部分和 gbos-vm 一样是 MIT；我们自己的脚本和整个仓库相同，是 GPL-3.0-or-later。对照表在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/mac/LICENSES.md">LICENSES.md</a>，也列出在你的 Mac 上构建的每个部分的来源和许可证。</p>
+<p>感谢 <a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a>，以及 <a href="https://github.com/utmapp/UTM">UTM</a> 和它的 QEMU、virglrenderer、CocoaSpice 版本，还有 <a href="https://mesa3d.org">Mesa</a>、<a href="https://github.com/KhronosGroup/MoltenVK">MoltenVK</a>、<a href="https://www.qemu.org">QEMU</a> 和 Android Cuttlefish 团队。</p>
+<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/mac/README.zh-CN.md">mac/README.zh-CN.md · 252114b</a></p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="who">Googlebook Anywhere</p>
+<p>这不是 Google 的官方项目。Googlebook、Android 和 Chrome 是 Google 产品的名称；本项目与 Google 没有关系。</p>
+<p>GPL-3.0-or-later，Copyright 2026 ImL1s。浏览器版基于 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a>，Mac 版基于 Skylar Taylor-Barrick 的 <a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a>。</p>
+<ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">测量结果</a></li><li><a href="../zh-TW/contributing.html">参与贡献</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">最近的变更</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">许可证全文</a></li></ul>
+</div></footer>
+<script src="../assets/site.js" data-copy="复制" data-copied="已复制" defer></script>
+</body>
+</html>

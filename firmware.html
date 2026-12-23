@@ -18,12 +18,12 @@
 <a class="skip" href="#text">Skip to the text</a>
 <header class="top"><div class="in">
 <a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
-<nav aria-label="Main menu"><a href="browser.html">Browser</a><a href="pc.html">PC</a><a href="tablet.html">Tablet</a><a href="index.html#speed">Speed</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">Source</a></nav>
+<nav aria-label="Main menu"><a href="browser.html">Browser</a><a href="mac.html">Mac</a><a href="pc.html">PC</a><a href="tablet.html">Tablet</a><a href="index.html#speed">Speed</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">Source</a></nav>
 <details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">Language: </span>English</summary><ul><li><a href="firmware.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="zh-TW/firmware.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a></li></ul></details>
 </div></header>
 <div class="head"><img class="lines" src="assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>Step 1: Switch the KANO to UEFI firmware</h1></div></div>
 <div class="sheet in">
-<nav class="pages" aria-label="All pages"><section><h2>Three ways in</h2><ul><li><a href="browser.html">Open a web page</a></li><li><a href="tablet.html">Tablet app (in development)</a></li><li><a href="pc.html">Install on a computer</a></li></ul></section>
+<nav class="pages" aria-label="All pages"><section><h2>Four ways in</h2><ul><li><a href="browser.html">Open a web page</a></li><li><a href="mac.html">Run it on a Mac</a></li><li><a href="tablet.html">Tablet app (in development)</a></li><li><a href="pc.html">Install on a computer</a></li></ul></section>
 <section><h2>More about the PC</h2><ul><li><a href="compatibility.html">Which models work</a></li><li><a href="safety.html">Safety</a></li><li><a href="firmware.html" aria-current="page">Change the firmware</a></li><li><a href="install-internal.html">Install to the internal disk</a></li><li><a href="upgrade.html">Update</a></li><li><a href="troubleshooting.html">When something fails</a></li><li><a href="new-device.html">Add a new model</a></li></ul></section>
 <section><h2>The project</h2><ul><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="build.html">Build the web page yourself</a></li><li><a href="contributing.html">Contributing</a></li></ul></section></nav>
 <details class="headings" open><summary>On this page</summary><nav aria-label="On this page"><ul><li class="h2"><a href="#what-you-need">What you need</a></li><li class="h2"><a href="#1-developer-mode">1. Developer mode</a></li><li class="h2"><a href="#2-run-the-read-only-check-first">2. Run the read-only check first</a></li><li class="h2"><a href="#3-disable-write-protection-with-suzyq">3. Disable write protection with SuzyQ</a></li><li class="h2"><a href="#4-run-the-mrchromebox-script">4. Run the MrChromebox script</a></li><li class="h2"><a href="#5-afterwards">5. Afterwards</a></li></ul></nav></details><main id="text">
@@ -103,13 +103,13 @@ the CCD capabilities in <code>sudo gsctool -a -I</code> should be <code>Y</code>
 <li><strong>On an engineering sample (CPU stepping lower than 3, or an HWID containing TEST), do not run any firmware update, and do not run MrChromebox's script either</strong>: the public firmware has no microcode for it.</li>
 <li>To go back to ChromeOS: use the "Restore Stock Firmware" option of the MrChromebox script and point it at the backup saved in step 4.</li>
 </ul>
-<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/FIRMWARE.en.md">docs/FIRMWARE.en.md · 3dd388d</a></p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/docs/FIRMWARE.en.md">docs/FIRMWARE.en.md · 252114b</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
 <p class="who">Googlebook Anywhere</p>
 <p>This is not an official Google project. Googlebook, Android and Chrome are names of Google products; this project is not connected with Google.</p>
-<p>GPL-3.0-or-later, Copyright 2026 ImL1s. The browser version stands on <a href="https://github.com/pithings/unkernel">unkernel</a> by Pooya Parsa and <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> by Aditya Salunkhe.</p>
+<p>GPL-3.0-or-later, Copyright 2026 ImL1s. The browser version stands on <a href="https://github.com/pithings/unkernel">unkernel</a> by Pooya Parsa and <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> by Aditya Salunkhe, the Mac version on <a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a> by Skylar Taylor-Barrick.</p>
 <ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">What changed</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">Full licence text</a></li></ul>
 </div></footer>
 <script src="assets/site.js" data-copy="Copy" data-copied="Copied" defer></script>

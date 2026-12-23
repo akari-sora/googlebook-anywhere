@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Googlebook Anywhere：在瀏覽器、電腦和平板上執行 Googlebook OS</title>
-<meta name="description" content="讓 Google 為 Googlebook 筆電做的 Android 17 桌面系統，在瀏覽器分頁、電腦和 Android 平板上執行。開源，非官方。">
+<title>Googlebook Anywhere：在瀏覽器、Mac、電腦和平板上執行 Googlebook OS</title>
+<meta name="description" content="讓 Google 為 Googlebook 筆電做的 Android 17 桌面系統，在瀏覽器分頁、Mac、電腦和 Android 平板上執行。開源，非官方。">
 <meta name="theme-color" content="#0b1420">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Googlebook Anywhere">
-<meta property="og:description" content="讓 Google 為 Googlebook 筆電做的 Android 17 桌面系統，在瀏覽器分頁、電腦和 Android 平板上執行。開源，非官方。">
+<meta property="og:description" content="讓 Google 為 Googlebook 筆電做的 Android 17 桌面系統，在瀏覽器分頁、Mac、電腦和 Android 平板上執行。開源，非官方。">
 <meta property="og:image" content="https://akari-sora.github.io/googlebook-anywhere/assets/social.png">
 <link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/">
 <link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/">
@@ -24,7 +24,7 @@
 <a class="skip" href="#ways">跳到開始方式</a>
 <header class="top"><div class="in">
 <a class="name" href=""><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
-<nav aria-label="主選單"><a href="browser.html">瀏覽器</a><a href="pc.html">電腦</a><a href="tablet.html">平板</a><a href="#speed">速度</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">原始碼</a></nav>
+<nav aria-label="主選單"><a href="browser.html">瀏覽器</a><a href="mac.html">Mac</a><a href="pc.html">電腦</a><a href="tablet.html">平板</a><a href="#speed">速度</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">原始碼</a></nav>
 <details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">語言: </span>繁體中文</summary><ul><li><a href="../index.html" lang="en" hreflang="en">English</a></li><li><a href="index.html" lang="zh-TW" hreflang="zh-TW" aria-current="true">繁體中文</a></li><li><a href="../zh-CN/index.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="../ja/index.html" lang="ja" hreflang="ja">日本語</a></li></ul></details>
 </div></header>
 <main>
@@ -35,7 +35,7 @@
 <h1>Googlebook OS，
 走出 Googlebook</h1>
 <div class="next">
-<p class="lead">Google 為 Googlebook 筆電做的 Android 17 桌面系統。這個開源專案讓它在瀏覽器分頁、電腦和 Android 平板上執行。</p>
+<p class="lead">Google 為 Googlebook 筆電做的 Android 17 桌面系統。這個開源專案讓它在瀏覽器分頁、Mac、電腦和 Android 平板上執行。</p>
 <p class="acts"><a class="go" href="https://akari-sora.github.io/gbos-web/">在瀏覽器裡打開</a><a class="more" href="#film">看影片（1 分鐘）</a></p>
 <p class="not">這個網頁目前只在 Apple M6 的 Mac 上試過。非官方專案，與 Google 沒有關係，也沒有取得 Google 的許可。使用前請先讀 <a href="#terms">Google 的條款</a>。</p>
 </div>
@@ -47,6 +47,15 @@
 <p class="state new">新增，在 Apple M6 的 Mac 上實測</p>
 <dl><div><dt>需要</dt><dd>電腦上的 Chrome、大約 4.4 GB 可用記憶體。磁碟空間：下載檔 7.7 GB，瀏覽器裡最多 7 GB（在 Windows 上估計 11 GB）。</dd></div><div><dt>還不能用</dt><dd>網路、聲音和打字。滑鼠可以用。</dd></div><div><dt>對你的裝置</dt><dd>瀏覽器以外都不會改變。</dd></div></dl>
 <p class="acts"><a class="go second" href="browser.html">怎麼打開</a></p>
+</div>
+</article>
+<article class="way">
+<figure class="machine"><svg viewBox="0 0 1256 960" aria-hidden="true"><path d="M521.83 896.85h212.34l18.46 53.08h-249.26z" fill="#7c8896"/><rect x="431.82" y="949.62" width="392.36" height="10.39" rx="4.62" fill="#d5dce4" /><rect x="900.34" y="908.08" width="230.8" height="51.93" rx="15" fill="#d5dce4" /><rect x="900.34" y="940.39" width="230.8" height="19.62" rx="9.23" fill="#aab5c1" /><rect x="930.35" y="924.24" width="19.62" height="8.08" rx="4.04" fill="#0a0d12" /><rect x="962.66" y="924.24" width="19.62" height="8.08" rx="4.04" fill="#0a0d12" /><circle cx="1101.14" cy="928.27" r="3.23" fill="#fff"/><rect x="0.15" y="0.15" width="1255.7" height="898.7" rx="23.08" fill="#d5dce4" /><rect x="3.61" y="3.61" width="1248.77" height="891.77" rx="19.62" fill="#0a0d12" /><rect x="14" y="14" width="1228" height="871" rx="10.39" fill="#46688c" /><clipPath id="d0"><rect x="14" y="14" width="1228" height="871" rx="10" fill="#fff" /></clipPath><g clip-path="url(#d0)"><circle cx="1119.2" cy="66.26" r="442.08" fill="#54789d"/><circle cx="87.68" cy="902.42" r="417.52" fill="#3a587a"/></g><rect x="346" y="769" width="564" height="100" rx="26" fill="#dbe4ee" opacity=".55"/><rect x="362" y="783" width="72" height="72" rx="17" fill="#f1f5f9" /><rect x="454" y="783" width="72" height="72" rx="17" fill="#c3d0de" /><rect x="546" y="783" width="72" height="72" rx="17" fill="#9fb4ca" /><rect x="638" y="783" width="72" height="72" rx="17" fill="#7f97b1" /><rect x="730" y="783" width="72" height="72" rx="17" fill="#f1f5f9" /><g transform="translate(858 819.00) scale(1.00)"><g transform="scale(2.2500) translate(-16 -16)"><rect width="32" height="32" rx="8.5" fill="#10192e" stroke="#2b405a" stroke-width=".8"/><path d="M6 18c5-9 8-9 11-4s6 3 9-4" fill="none" stroke="#8fe3dc" stroke-width="2.8" stroke-linecap="round"/><path d="M11 25h10" stroke="#6fa8ff" stroke-width="2.6" stroke-linecap="round"/></g></g><g opacity="1"><rect x="80" y="48" width="1096" height="686" rx="24" fill="#0b1420" opacity=".35"/><rect x="88" y="48" width="1080" height="670" rx="17" fill="#e4eaf1" /><circle cx="122" cy="79" r="12" fill="#ff5f57"/><circle cx="160" cy="79" r="12" fill="#febc2e"/><circle cx="198" cy="79" r="12" fill="#28c840"/><text x="628" y="91.5" text-anchor="middle" fill="#0b1420" style="font-size:36.00px;font-weight:600">Googlebook VM</text><rect x="88" y="678" width="1080" height="40" rx="17" fill="#06090d" /><rect x="88" y="110" width="1080" height="588" rx="0" fill="#06090d" /></g></svg><div class="glass app" style="left:7.006%;top:11.458%;width:85.987%;height:63.333%"><video muted playsinline preload="metadata" width="768" height="432" poster="../assets/mac-poster.webp" data-from="0" aria-label="錄影：Mac 虛擬機裡的 Googlebook OS，先是鎖定畫面，接著是開著 Chrome 的桌面"><source src="../assets/mac-open.mp4" type="video/mp4"></video></div></figure>
+<div class="tell">
+<h2>在 Mac 上</h2>
+<p class="state new">新增，在一台 Mac mini M6 上實測</p>
+<dl><div><dt>需要</dt><dd>Apple 晶片的 Mac、macOS 14 以上、約 35 GB 磁碟空間。在 macOS 27.0 上測試過。</dd></div><div><dt>對你的裝置</dt><dd>多一個資料夾，不用 sudo。App 從原始碼建置。</dd></div></dl>
+<p class="acts"><a class="go second" href="mac.html">怎麼建置</a></p>
 </div>
 </article>
 <article class="way">
@@ -67,7 +76,7 @@
 <p class="acts"><a class="more" href="tablet.html">目前進度</a></p>
 </div>
 </article>
-<p class="drawn">裝置和瀏覽器視窗是畫的，裡面的 Googlebook OS 畫面是真的：瀏覽器和平板是原速錄影（平板<a href="tablet.html">剪掉了一段</a>），電腦是實機截圖。Mac 版 App 也在開發中，同樣還不能下載。 <button type="button" id="still" hidden data-on="暫停畫面" data-off="播放畫面">暫停畫面</button></p>
+<p class="drawn">裝置、瀏覽器視窗和 Mac 的桌面是畫的，裡面的 Googlebook OS 畫面是真的：瀏覽器、Mac 和平板是原速錄影（Mac 剪掉了輸入 PIN 的那一段，平板也<a href="tablet.html">剪掉了一段</a>），電腦是實機截圖。 <button type="button" id="still" hidden data-on="暫停畫面" data-off="播放畫面">暫停畫面</button></p>
 </section>
 
 <section class="speed" id="speed">
@@ -76,7 +85,7 @@
 <p class="intro">按下按鈕，長條會用真實的時間跑一次。數字是中位數；測量條件和每一次的結果都在<a href="benchmarks.html">測量結果</a>裡。</p>
 <div class="races">
 <div class="race" data-unit="# 秒"><div><h3>瀏覽器：回到上次的桌面</h3><p class="where">M6 Mac，網頁由同一台電腦提供，檔案還在記憶體裡</p><button type="button" data-stop="停止" hidden>跑一次（1 秒）</button></div><div class="lanes"><div class="lane ours" data-s="0.31"><p><span>本專案</span><b>0.31 秒</b></p><div class="track"><i class="run" style="width:29.25%"></i></div></div><div class="lane" data-s="1.06"><p><span>wasmdroid 的手機系統</span><b>1.06 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
-<div class="race" data-unit="# 秒"><div><h3>Mac：從關機到登入畫面</h3><p class="where">M6 Mac，開發中的 Mac 版，虛擬機 6 GB 記憶體、畫面 1280x800</p><button type="button" data-stop="停止" hidden>跑一次（18 秒）</button></div><div class="lanes"><div class="lane ours" data-s="2.38"><p><span>本專案</span><b>2.38 秒</b></p><div class="track"><i class="run" style="width:13.40%"></i></div></div><div class="lane" data-s="17.76"><p><span>不用我們的修改</span><b>17.76 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
+<div class="race" data-unit="# 秒"><div><h3>Mac：從關機到登入畫面</h3><p class="where">M6 Mac，macOS 27.0；App 的預設值，虛擬機 4 GB 記憶體、畫面 1920x1080；各啟動 5 次</p><button type="button" data-stop="停止" hidden>跑一次（18 秒）</button></div><div class="lanes"><div class="lane ours" data-s="2.75"><p><span>本專案</span><b>2.75 秒</b></p><div class="track"><i class="run" style="width:15.23%"></i></div></div><div class="lane" data-s="18.06"><p><span>五項修改全部關閉</span><b>18.06 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
 <div class="race" data-unit="# 秒"><div><h3>平板：第一次啟動 Chrome</h3><p class="where">Googlebook OS 在 Galaxy Tab S9 上開機後第一次啟動 Chrome，從送出啟動指令到 example.com 網頁完整顯示：開啟我們的加速設定是 9.25 秒，關閉是 32.0 秒（各啟動 3 次的中位數，2026 年 12 月 22 日）。Chrome 已編譯完成。</p><button type="button" data-stop="停止" hidden>跑一次（32 秒）</button></div><div class="lanes"><div class="lane ours" data-s="9.25"><p><span>開啟加速設定</span><b>9.25 秒</b></p><div class="track"><i class="run" style="width:28.91%"></i></div></div><div class="lane" data-s="32.0"><p><span>關閉加速設定</span><b>32.0 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
 </div>
 <p class="fair">第一次啟動要等比較久：瀏覽器版在沒有其他工作的 M6 Mac 上大約 70 秒，電腦較慢或正在忙時會更久。這一項 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 明顯較快。</p>
@@ -98,6 +107,7 @@
 由你下載</p><p class="of">本專案</p><p class="of">其他開源專案</p><p class="of">原本就有的</p></div>
 <div><h3>電腦</h3><p class="google"><b>Google 官方映像</b>x86-64 版：核心、系統與應用程式</p><p class="here"><b>本專案</b>映像建置工具：配合機型的 vendor 分割區、開機選單、你自己的簽章金鑰</p><p class="others"><b>其他開源專案</b>systemd-boot；AMD 機型設定另外使用 Mesa</p><p class="there"><b>原本就有的</b>使用 UEFI 韌體的電腦</p></div>
 <div><h3>瀏覽器</h3><p class="google"><b>Google 官方映像</b>arm64 版：系統與應用程式</p><p class="here"><b>本專案</b>網頁與開機映像：讀取你的檔案、啟動 Android，並保存執行中的系統供下次使用</p><p class="others"><b>其他開源專案</b>unkernel：以 WebAssembly 執行的 Linux 與 arm64 處理器；virglrenderer；LineageOS 的 vendor 分割區</p><p class="there"><b>原本就有的</b>支援 WebAssembly 與 WebGL 2 的 Chrome</p></div>
+<div><h3>Mac</h3><p class="google"><b>Google 官方映像</b>arm64 版：核心、系統與應用程式</p><p class="here"><b>本專案</b>App 建置工具：給虛擬機用的硬體分割區、更快的啟動、讓系統隨時待命的視窗</p><p class="others"><b>其他開源專案</b>gbos-vm；UTM 的 QEMU；virglrenderer 與 Mesa；Android 的虛擬裝置 Cuttlefish</p><p class="there"><b>原本就有的</b>macOS 內建的 Hypervisor，以及負責繪圖的 Metal</p></div>
 <div><h3>平板</h3><p class="google"><b>Google 官方映像</b>arm64 版：系統與應用程式</p><p class="here"><b>本專案</b>App：把映像裡的程式當成一般行程啟動，畫面顯示在自己的視窗裡</p><p class="others"><b>其他開源專案</b>Turnip：Mesa 的繪圖晶片驅動程式</p><p class="there"><b>原本就有的</b>平板原本的 Android 與核心，不做修改</p></div></div>
 </div>
 </section>
@@ -110,12 +120,17 @@
 </div>
 <div class="build">
 <h2>從原始碼開始</h2>
-<p>兩者都會向 Google 下載 7.7 GB。</p>
+<p>三者各自向 Google 下載一個不同的檔案，7.7 到 7.9 GB。</p>
 <h3>瀏覽器</h3>
 <div class="code"><pre tabindex="0"><code>git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
 cd googlebook-anywhere
 web/run.sh --build --download-recovery</code></pre></div>
 <p><a href="build.html">事先要準備什麼</a></p>
+<h3>Mac：建置 App</h3>
+<div class="code"><pre tabindex="0"><code>git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+mac/setup.sh --download-recovery</code></pre></div>
+<p><a href="mac.html#快速開始">事先要準備什麼</a></p>
 <h3>電腦：建置隨身碟要用的映像</h3>
 <div class="code"><pre tabindex="0"><code>git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
 cd googlebook-anywhere
@@ -127,7 +142,7 @@ install/install.sh --work ~/gbos-work</code></pre></div>
 
 <section class="know">
 <div class="in">
-<div><h2>動手之前要知道的事</h2><ul><li><b>電腦：</b>寫入隨身碟會清空它；更換韌體有可能讓 Chromebook 變磚。<a href="safety.html">安全說明</a></li><li><b>瀏覽器：</b>不會上傳任何東西，做過的變更也不會保留。</li><li><b>瀏覽器：</b>Android 的 SELinux 在這裡只記錄、不阻擋，請不要輸入重要的資料。</li><li><b>平板：</b>不用 root，也不用解鎖 bootloader。</li></ul></div>
+<div><h2>動手之前要知道的事</h2><ul><li><b>電腦：</b>寫入隨身碟會清空它；更換韌體有可能讓 Chromebook 變磚。<a href="safety.html">安全說明</a></li><li><b>瀏覽器：</b>不會上傳任何東西，做過的變更也不會保留。</li><li><b>瀏覽器：</b>Android 的 SELinux 在這裡只記錄、不阻擋，請不要輸入重要的資料。</li><li><b>Mac：</b>虛擬磁碟是一般的檔案，金鑰由軟體保管；Mac 遺失時，保護它的是 FileVault。</li><li><b>平板：</b>不用 root，也不用解鎖 bootloader。</li></ul></div>
 <div><h2>在你的機器上試試看</h2><p>最需要的是其他機器的測試回報。可以從<a href="contributing.html">參與貢獻</a>這一頁和裡面<a href="contributing.html#適合入門的工作">適合入門的工作</a>開始。</p><p>Issue 和 merge request 請送到 <a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a>；<a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a> 是唯讀鏡像。</p></div>
 </div>
 </section>
@@ -135,7 +150,7 @@ install/install.sh --work ~/gbos-work</code></pre></div>
 <footer class="foot"><div class="in">
 <p class="who">Googlebook Anywhere</p>
 <p>這不是 Google 的官方專案。Googlebook、Android 和 Chrome 是 Google 產品的名稱；本專案與 Google 沒有關係。</p>
-<p>GPL-3.0-or-later，Copyright 2026 ImL1s。瀏覽器版以 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 為基礎。</p>
+<p>GPL-3.0-or-later，Copyright 2026 ImL1s。瀏覽器版以 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 為基礎，Mac 版以 Skylar Taylor-Barrick 的 <a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a> 為基礎。</p>
 <ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">測量結果</a></li><li><a href="contributing.html">參與貢獻</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">最近的變更</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">授權全文</a></li></ul>
 </div></footer>
 <script src="../assets/site.js" data-copy="複製" data-copied="已複製" defer></script>

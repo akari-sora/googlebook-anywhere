@@ -20,12 +20,12 @@
 <a class="skip" href="#text">跳到正文</a>
 <header class="top"><div class="in">
 <a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
-<nav aria-label="主菜单"><a href="browser.html">浏览器</a><a href="../zh-TW/pc.html">电脑</a><a href="tablet.html">平板</a><a href="index.html#speed">速度</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">源代码</a></nav>
+<nav aria-label="主菜单"><a href="browser.html">浏览器</a><a href="mac.html">Mac</a><a href="../zh-TW/pc.html">电脑</a><a href="tablet.html">平板</a><a href="index.html#speed">速度</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">源代码</a></nav>
 <details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">语言: </span>简体中文</summary><ul><li><a href="../build.html" lang="en" hreflang="en">English</a></li><li><a href="../zh-TW/build.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a></li><li><a href="build.html" lang="zh-CN" hreflang="zh-CN" aria-current="true">简体中文</a></li><li><a href="../ja/build.html" lang="ja" hreflang="ja">日本語</a></li></ul></details>
 </div></header>
 <div class="head"><img class="lines" src="../assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>自己构建和运行浏览器模块</h1></div></div>
 <div class="sheet in">
-<nav class="pages" aria-label="所有页面"><section><h2>三种开始方式</h2><ul><li><a href="browser.html">打开网页</a></li><li><a href="tablet.html">平板 App（开发中）</a></li><li><a href="../zh-TW/pc.html">安装到电脑</a> <span class="other" lang="zh-TW">繁體中文</span></li></ul></section>
+<nav class="pages" aria-label="所有页面"><section><h2>四种开始方式</h2><ul><li><a href="browser.html">打开网页</a></li><li><a href="mac.html">在 Mac 上运行</a></li><li><a href="tablet.html">平板 App（开发中）</a></li><li><a href="../zh-TW/pc.html">安装到电脑</a> <span class="other" lang="zh-TW">繁體中文</span></li></ul></section>
 <section><h2>电脑版说明</h2><ul><li><a href="../zh-TW/compatibility.html">支持的机型</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/safety.html">安全说明</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/firmware.html">更换固件</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/install-internal.html">装进内置硬盘</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/upgrade.html">更新</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/troubleshooting.html">故障排除</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/new-device.html">添加新机型</a> <span class="other" lang="zh-TW">繁體中文</span></li></ul></section>
 <section><h2>项目</h2><ul><li><a href="benchmarks.html">测量结果</a></li><li><a href="build.html" aria-current="page">自己构建网页版</a></li><li><a href="../zh-TW/contributing.html">参与贡献</a> <span class="other" lang="zh-TW">繁體中文</span></li></ul></section></nav>
 <details class="headings" open><summary>本页内容</summary><nav aria-label="本页内容"><ul><li class="h2"><a href="#构建并启动">构建并启动</a></li><li class="h2"><a href="#选项">选项</a></li><li class="h2"><a href="#磁盘空间">磁盘空间</a></li><li class="h2"><a href="#工作原理">工作原理</a></li><li class="h2"><a href="#文件与测试">文件与测试</a></li><li class="h2"><a href="#构建出的文件的源代码">构建出的文件的源代码</a></li></ul></nav></details><main id="text">
@@ -70,7 +70,7 @@ web/run.sh --build --download-recovery
 </ul>
 <p>浏览器需要多少空间，写在<a href="browser.html#再次访问">模块页面</a>。其他版本的恢复镜像文件要先整个解开，最多需要 8 GB。</p>
 <h2 id="工作原理">工作原理</h2>
-<p><code>run.sh</code> 下载或构建开源的部分，按 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/inputs.tsv"><code>inputs.tsv</code></a> 逐一校验 SHA-256，再在 127.0.0.1 上提供页面。服务器不响应其他地址。</p>
+<p><code>run.sh</code> 下载或构建开源的部分，按 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/inputs.tsv"><code>inputs.tsv</code></a> 逐一校验 SHA-256，再在 127.0.0.1 上提供页面。服务器不响应其他地址。</p>
 <p>页面接下来做的事：<a href="browser.html#工作原理">工作原理</a>。</p>
 <h2 id="文件与测试">文件与测试</h2>
 <div class="table"><table>
@@ -97,14 +97,14 @@ python3 -I tests/web/mutate.py
 </code></pre></div>
 <h2 id="构建出的文件的源代码">构建出的文件的源代码</h2>
 <p><code>web/build.sh source OUT</code> 会把这些文件的完整源代码打包成一个约 370 MB 的归档文件，放进文件夹 <code>OUT</code>；需要 Docker，以及 <code>web/</code> 里没有未提交更改的 git checkout。</p>
-<p>所有文件的许可证在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/LICENSES.md">LICENSES.md</a>，构建出的文件需要附带的声明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/NOTICES.txt">NOTICES.txt</a>。</p>
-<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/BUILD.zh-CN.md">web/BUILD.zh-CN.md · 3dd388d</a></p>
+<p>所有文件的许可证在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/LICENSES.md">LICENSES.md</a>，构建出的文件需要附带的声明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/NOTICES.txt">NOTICES.txt</a>。</p>
+<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/web/BUILD.zh-CN.md">web/BUILD.zh-CN.md · 252114b</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
 <p class="who">Googlebook Anywhere</p>
 <p>这不是 Google 的官方项目。Googlebook、Android 和 Chrome 是 Google 产品的名称；本项目与 Google 没有关系。</p>
-<p>GPL-3.0-or-later，Copyright 2026 ImL1s。浏览器版基于 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a>。</p>
+<p>GPL-3.0-or-later，Copyright 2026 ImL1s。浏览器版基于 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a>，Mac 版基于 Skylar Taylor-Barrick 的 <a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a>。</p>
 <ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">测量结果</a></li><li><a href="../zh-TW/contributing.html">参与贡献</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">最近的变更</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">许可证全文</a></li></ul>
 </div></footer>
 <script src="../assets/site.js" data-copy="复制" data-copied="已复制" defer></script>

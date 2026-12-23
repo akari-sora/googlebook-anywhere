@@ -69,5 +69,7 @@ button{font:inherit;color:inherit}
 .top{position:static}html{scroll-padding-top:16px}
 }
 @media(max-width:480px){body{font-size:16.5px}.name{font-size:15px;gap:8px}.top .in{column-gap:10px}.lang summary{padding-left:4px;font-size:15px}.lang summary svg{display:none}.top nav a{padding-inline:10px;font-size:15px}.top nav{margin-inline:-10px;width:calc(100% + 20px)}}
-@media(max-width:370px){.top .in{column-gap:4px}.top nav a{padding-inline:6px;font-size:14.5px}.top nav{margin-inline:-6px;width:calc(100% + 12px);gap:0}.name{font-size:13.5px;gap:6px}.name svg{width:20px;height:20px}.lang summary{font-size:14px;padding-inline:2px 0}:root:lang(ja) .top nav a{padding-inline:5px;font-size:14px}:root:lang(ja) .top nav{margin-inline:-5px;width:calc(100% + 10px)}}
+@media(max-width:430px){.top nav a{padding-inline:6px;font-size:14.5px}.top nav{margin-inline:-6px;width:calc(100% + 12px);gap:0}:root:lang(ja) .top nav a{padding-inline:5px;font-size:14px}:root:lang(ja) .top nav{margin-inline:-5px;width:calc(100% + 10px)}}
+@media(max-width:350px){.top nav a:last-child{display:none}} /* the source is in the footer too */
+@media(max-width:370px){.top .in{column-gap:4px}.name{font-size:13.5px;gap:6px}.name svg{width:20px;height:20px}.lang summary{font-size:14px;padding-inline:2px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

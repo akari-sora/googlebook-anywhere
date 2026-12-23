@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac module: Googlebook OS in a window on a Mac | Googlebook Anywhere</title>
+<meta name="description" content="Runs Google&#x27;s official Googlebook OS (arm64 edition) in a virtual machine on a Mac with Apple silicon, from the recovery file you download.">
+<meta name="theme-color" content="#0b1420">
+<link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/mac.html">
+<link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/mac.html">
+<link rel="alternate" hreflang="zh-TW" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/mac.html">
+<link rel="alternate" hreflang="zh-CN" href="https://akari-sora.github.io/googlebook-anywhere/zh-CN/mac.html">
+<link rel="alternate" hreflang="ja" href="https://akari-sora.github.io/googlebook-anywhere/ja/mac.html">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/page.css">
+</head>
+<body data-page="mac">
+<a class="skip" href="#text">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
+<nav aria-label="Main menu"><a href="browser.html">Browser</a><a href="mac.html" aria-current="page">Mac</a><a href="pc.html">PC</a><a href="tablet.html">Tablet</a><a href="index.html#speed">Speed</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">Source</a></nav>
+<details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">Language: </span>English</summary><ul><li><a href="mac.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="zh-TW/mac.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a></li><li><a href="zh-CN/mac.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="ja/mac.html" lang="ja" hreflang="ja">日本語</a></li></ul></details>
+</div></header>
+<div class="head"><img class="lines" src="assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>Mac module: Googlebook OS in a window on a Mac</h1><div class="machine"><svg viewBox="0 0 1256 960" aria-hidden="true"><path d="M521.83 896.85h212.34l18.46 53.08h-249.26z" fill="#7c8896"/><rect x="431.82" y="949.62" width="392.36" height="10.39" rx="4.62" fill="#d5dce4" /><rect x="900.34" y="908.08" width="230.8" height="51.93" rx="15" fill="#d5dce4" /><rect x="900.34" y="940.39" width="230.8" height="19.62" rx="9.23" fill="#aab5c1" /><rect x="930.35" y="924.24" width="19.62" height="8.08" rx="4.04" fill="#0a0d12" /><rect x="962.66" y="924.24" width="19.62" height="8.08" rx="4.04" fill="#0a0d12" /><circle cx="1101.14" cy="928.27" r="3.23" fill="#fff"/><rect x="0.15" y="0.15" width="1255.7" height="898.7" rx="23.08" fill="#d5dce4" /><rect x="3.61" y="3.61" width="1248.77" height="891.77" rx="19.62" fill="#0a0d12" /><rect x="14" y="14" width="1228" height="871" rx="10.39" fill="#46688c" /><clipPath id="d0"><rect x="14" y="14" width="1228" height="871" rx="10" fill="#fff" /></clipPath><g clip-path="url(#d0)"><circle cx="1119.2" cy="66.26" r="442.08" fill="#54789d"/><circle cx="87.68" cy="902.42" r="417.52" fill="#3a587a"/></g><rect x="346" y="769" width="564" height="100" rx="26" fill="#dbe4ee" opacity=".55"/><rect x="362" y="783" width="72" height="72" rx="17" fill="#f1f5f9" /><rect x="454" y="783" width="72" height="72" rx="17" fill="#c3d0de" /><rect x="546" y="783" width="72" height="72" rx="17" fill="#9fb4ca" /><rect x="638" y="783" width="72" height="72" rx="17" fill="#7f97b1" /><rect x="730" y="783" width="72" height="72" rx="17" fill="#f1f5f9" /><g transform="translate(858 819.00) scale(1.00)"><g transform="scale(2.2500) translate(-16 -16)"><rect width="32" height="32" rx="8.5" fill="#10192e" stroke="#2b405a" stroke-width=".8"/><path d="M6 18c5-9 8-9 11-4s6 3 9-4" fill="none" stroke="#8fe3dc" stroke-width="2.8" stroke-linecap="round"/><path d="M11 25h10" stroke="#6fa8ff" stroke-width="2.6" stroke-linecap="round"/></g></g><g opacity="1"><rect x="80" y="48" width="1096" height="686" rx="24" fill="#0b1420" opacity=".35"/><rect x="88" y="48" width="1080" height="670" rx="17" fill="#e4eaf1" /><circle cx="122" cy="79" r="12" fill="#ff5f57"/><circle cx="160" cy="79" r="12" fill="#febc2e"/><circle cx="198" cy="79" r="12" fill="#28c840"/><text x="628" y="91.5" text-anchor="middle" fill="#0b1420" style="font-size:36.00px;font-weight:600">Googlebook VM</text><rect x="88" y="678" width="1080" height="40" rx="17" fill="#06090d" /><rect x="88" y="110" width="1080" height="588" rx="0" fill="#06090d" /></g></svg><div class="glass" style="left:7.006%;top:11.458%;width:85.987%;height:63.333%"><img src="assets/mac-poster.webp" alt=""></div></div></div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="All pages"><section><h2>Four ways in</h2><ul><li><a href="browser.html">Open a web page</a></li><li><a href="mac.html" aria-current="page">Run it on a Mac</a></li><li><a href="tablet.html">Tablet app (in development)</a></li><li><a href="pc.html">Install on a computer</a></li></ul></section>
+<section><h2>More about the PC</h2><ul><li><a href="compatibility.html">Which models work</a></li><li><a href="safety.html">Safety</a></li><li><a href="firmware.html">Change the firmware</a></li><li><a href="install-internal.html">Install to the internal disk</a></li><li><a href="upgrade.html">Update</a></li><li><a href="troubleshooting.html">When something fails</a></li><li><a href="new-device.html">Add a new model</a></li></ul></section>
+<section><h2>The project</h2><ul><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="build.html">Build the web page yourself</a></li><li><a href="contributing.html">Contributing</a></li></ul></section></nav>
+<details class="headings" open><summary>On this page</summary><nav aria-label="On this page"><ul><li class="h2"><a href="#quick-start">Quick start</a></li><li class="h2"><a href="#everyday-use">Everyday use</a></li><li class="h2"><a href="#what-works-and-what-does-not">What works, and what does not</a></li><li class="h2"><a href="#measured-results">Measured results</a></li><li class="h2"><a href="#why-it-starts-faster">Why it starts faster</a></li><li class="h2"><a href="#how-it-works">How it works</a></li><li class="h2"><a href="#safety-and-privacy">Safety and privacy</a></li><li class="h2"><a href="#files-and-tests">Files and tests</a></li><li class="h2"><a href="#license-and-thanks">License and thanks</a></li></ul></nav></details><main id="text">
+<p>Runs Google's official Googlebook OS (arm64 edition) in a virtual machine on a Mac with Apple silicon, from the recovery file you download. Part of <a href="index.html">Googlebook Anywhere</a>.</p>
+<p><img src="assets/module-mac.webp" alt="The desktop of Googlebook OS in the virtual machine, with Settings and Files open, without an account" width="960" height="600" loading="lazy" decoding="async"></p>
+<blockquote>
+<p>This is not an official Google project. The repo contains no file from Google's recovery image: the system goes from Google's server straight to your computer.</p>
+<p><strong>Google's terms for the image.</strong> Google's <a href="https://developers.google.com/googlebook">download page</a> says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." The page also says that downloading and using the software is subject to the <a href="https://policies.google.com/terms">Google Terms of Service</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. This project contains no file from Google's recovery image and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.</p>
+</blockquote>
+<p><strong>This module stands on <a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a> by Skylar Taylor-Barrick</strong>, an independent project that ran Googlebook OS on Macs before this module existed. Its image builder, its graphics path and the base of the app are used here. Ours are the faster start, keeping the machine ready after its window is closed, the current recovery build, and a build without Homebrew that checks every download.</p>
+<h2 id="quick-start">Quick start</h2>
+<p>You need:</p>
+<ul>
+<li>A Mac with Apple silicon. We ran it with 24 GB of memory; the virtual machine takes 4 GB by default.</li>
+<li>macOS 14 or later. <strong>Built for macOS 14 or later, used only on macOS 27.0 (M6)</strong> so far. On an M5 Ultra with macOS 27.2.1 we started it once, to test the network. Everything our programs use asks for macOS 14 at most. UTM.app also holds a library for Windows games (D3DMetal) that asks for 15.4; it was not loaded in the run we checked.</li>
+<li>Apple's Command Line Tools: <code>xcode-select --install</code>. No Homebrew and no administrator password.</li>
+<li>About 35 GB of free disk space. The downloads are about 10.4 GB, 7.9 GB of it Google's recovery file.</li>
+<li>Android tools from Google: <code>setup.sh</code> downloads the Android NDK and adb. Read the <a href="https://developer.android.com/studio/terms">Android SDK licence agreement</a> first; it applies to them.</li>
+</ul>
+<div class="code"><pre tabindex="0"><code class="language-sh">git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+mac/setup.sh --check
+mac/setup.sh --download-recovery
+</code></pre></div>
+<p>The last line builds everything from source and took us 8 to 12 minutes on an M5 Ultra, downloads included; expect more on a smaller Mac and with a slower connection. It ends with the line that opens the app:</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">open "$HOME/googlebook-mac/gbos-vm/work/host/Googlebook VM.app"
+</code></pre></div>
+<p>The very first start took 14 seconds until Android's setup appeared (M6, n=3, an earlier version of the app), because the disk and the programs are new to the Mac. Later starts are faster, see the measured results below. If you already have Google's file for build 17068098, use it instead of the download. It is only read. The files that the browser page and the PC use are other builds, and <code>setup.sh</code> does not take them:</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">mac/setup.sh --recovery &lt;recovery.zip&gt;
+</code></pre></div>
+<div class="table"><table>
+<thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><td><code>--check</code></td><td>Says what is missing on this Mac. Downloads nothing.</td></tr>
+<tr><td><code>--recovery FILE</code></td><td>Uses your copy of Google's <code>recovery.zip</code>.</td></tr>
+<tr><td><code>--download-recovery</code></td><td>Reads that file from Google. Only the parts that are needed are stored.</td></tr>
+<tr><td><code>GBOS_MAC_ROOT=DIR</code></td><td>Another folder than <code>~/googlebook-mac</code>: a new or empty one, with a path of at most 43 bytes. Everything is built and kept there.</td></tr>
+<tr><td><code>GBOS_JOBS=N</code></td><td>Compile jobs, 8 by default.</td></tr>
+</tbody>
+</table></div>
+<p>Run it again after an interruption: it goes on where it stopped. After a <code>git pull</code>, run <code>mac/setup.sh</code> again: it builds what changed, and what is made from that. Your own disk is made once and never replaced, so Android on it stays the version you have; <code>setup.sh</code> tells you when the new one is newer. Your disk is the folder <code>gbos-vm/work/image</code>. To keep a copy, shut the VM down and copy that folder to a place outside <code>googlebook-mac</code>: <code>setup.sh</code> clears other folders in there before it builds them again. To remove everything, shut the VM down and delete the folder. The app's settings are kept by macOS: <code>defaults delete local.googlebook.viewer</code> removes them.</p>
+<h2 id="everyday-use">Everyday use</h2>
+<ul>
+<li><strong>Closing the window</strong> locks Android if it has a PIN or a password, and pauses the machine. Opening the app again brings it back in about 0.2 seconds. It is kept for 30 minutes, or until macOS runs short of memory; then Android is shut down cleanly. Until then it keeps its memory. Settings has a switch for this.</li>
+<li><strong>Shut Down and Quit</strong> in the app's menu ends Android at once.</li>
+<li><strong>Mouse:</strong> click to capture it, Control-Option releases it. The Mac and Android do not share a clipboard.</li>
+<li><strong>Keys:</strong> Command is a key of Android's own there: Command-C opens the calendar. Inside Android, copy and paste with Control-C and Control-V.</li>
+<li><strong>Window:</strong> it has the shape of the guest's screen. Settings &gt; Resolution applies to the next start.</li>
+<li><strong>Local network:</strong> during Android's setup, macOS asks whether "Googlebook VM" may find devices on your local network. <strong>The internet works without an answer</strong>, also if your router answers DNS, as in most homes: on a Mac that uses its router for DNS (M5 Ultra, macOS 27.2.1), names and a web page worked 3 of 3 times while the question was open, and on our M6, which uses a DNS server on the internet, they worked too. <a href="https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy">Apple describes this exception for DNS</a>. Other devices in your home network could not be reached meanwhile (0 of 12 attempts on the two Macs). <strong>Not tested:</strong> what happens after "Allow" or "Don't Allow". Expect Allow to open the devices in your home network to every Android app. You can change the answer in System Settings &gt; Privacy &amp; Security &gt; Local Network.</li>
+<li><strong>When a start does not work:</strong> if the kernel modules do not load, the app says so and starts once more in Android's own, slower way. If that ends early too, it does not try again. A message "Googlebook VM couldn't start" gives the reason and the path of the log, and the app closes when you click OK. A second start that hangs ends the same way after 4 minutes. The log is <code>serial.log</code> in the newest folder under <code>~/googlebook-mac/gbos-vm/work/logs/</code>. It is Android's own start log; read it before you pass it on.</li>
+</ul>
+<h2 id="what-works-and-what-does-not">What works, and what does not</h2>
+<div class="table"><table>
+<thead><tr><th scope="col"></th><th scope="col">State</th></tr></thead>
+<tbody>
+<tr><td>Setup, PIN, desktop, windows, apps</td><td>Works. Without an account, the widget of Google's Tips app on the desktop still showed its loading circle after 5 minutes; we do not know why</td></tr>
+<tr><td>Graphics</td><td>OpenGL ES and Vulkan, drawn by the Mac's graphics chip. 60 pictures a second at most. A few WebGL pages can pick a wrong colour (flat shading)</td></tr>
+<tr><td>Sound, internet, keyboard, mouse</td><td>Works. The microphone was not tested</td></tr>
+<tr><td>Bluetooth</td><td>Only a virtual radio, and only if the Android emulator is installed. Nothing real can be paired</td></tr>
+<tr><td>Key storage</td><td>In software. There is no security chip, so nothing in Android can rely on hardware security, although Android itself calls this storage a "trusted environment"</td></tr>
+<tr><td>Full screen</td><td>Works. If the guest's screen has another shape than the Mac's, there are bars</td></tr>
+<tr><td>Settings &gt; Battery</td><td>Says "Charging to 90%", because the VM reports a dock on mains power. It has no battery</td></tr>
+<tr><td>Camera, fingerprint, sensors</td><td>Not there</td></tr>
+<tr><td>The app on another Mac</td><td>Build it there. It has no signature of an Apple developer. Built on your own Mac it opens normally. If it carries the mark of a download, macOS does not open it: it says that Apple could not verify the app and offers only "Done" and "Move to Trash"</td></tr>
+</tbody>
+</table></div>
+<p>Not tested or measured: any Mac other than the M6 with macOS 27.0 (apart from that one start on an M5 Ultra), the first start after a restart of the Mac, a Mac that sleeps while the machine is paused, and building on anything smaller than an M5 Ultra. One pause of an hour worked, with an older version of the image.</p>
+<h2 id="measured-results">Measured results</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">What was measured</th><th scope="col">This project</th><th scope="col">With our changes switched off</th><th scope="col">Runs</th></tr></thead>
+<tbody>
+<tr><td>Cold start: from opening the app to the login screen</td><td><strong>2.75 s</strong> (2.73 to 2.84)</td><td>18.06 s (17.91 to 18.30)</td><td>5 and 5</td></tr>
+<tr><td>Opening the app on a paused machine: to the lock screen</td><td><strong>0.20 s</strong> (0.18 to 0.21)</td><td>0.20 s: the changes are about the start only</td><td>5 and 5</td></tr>
+<tr><td>The same after a pause of 45 seconds, and of 10 minutes</td><td>0.19 s and 0.18 s</td><td>not measured</td><td>5 and 1</td></tr>
+<tr><td>From there: PIN to desktop</td><td>0.72 s (0.52 to 0.73)</td><td>not measured</td><td>5</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Conditions:</strong> 23 December 2026, one Mac mini M6 with 24 GB of memory and macOS 27.0. The app as <code>setup.sh</code> builds it, with its own settings: 4 GB, 6 processors, the Mac's resolution (1920x1080). The app was built on an M5 Ultra and copied to the M6; its disk was made on the M6, with the same system files by hash. macOS opened the app, as after a double-click. Medians, with the range in brackets. A cold start is a real one, from off and without a saved state. The disk was set up before (setup done, PIN set), and its files were in the Mac's cache. Both versions took turns: the same app, with and without the five switches below. A run would have been left out if macOS had packed or unpacked more than 100 MiB of memory during it; none was.</li>
+<li><strong>After these runs</strong> the app changed once more: keys pressed together with Command, and the sentence in macOS's question about the local network. Measured again: 5.70 s for the first start of the newly copied app, then 2.70 to 2.75 s (n=3); opened again 0.19 to 0.22 s (n=4). One round is left out by the rule above.</li>
+<li><strong>An earlier version of the app</strong> gave the last two rows (started by a test tool, with 6 GB and 1280x800), the first start above and the two times in the next two points. Since then we removed a clipboard port, a memory-saving option and a software security chip, and changed the window and the second start after a failure. With that tool and those settings a cold start takes 2.39 s with the present version (2.34 to 2.40 s, n=4, one more left out by the rule above); before it was 2.38 s against 17.76 s (n=4 and 5).</li>
+<li><strong>"Login screen"</strong> is the first picture after which the screen stays as it is, from the app's own record of every frame (<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/mac/bench/visible.py"><code>bench/visible.py</code></a>). Pictures of the Mac's display showed it within 0.2 s of that.</li>
+<li><strong>After opening it again</strong> you first see the lock screen as it was when the window was closed. Android's own next picture, with the current time, came 1.17 s after opening (0.20 to 1.19, n=6).</li>
+<li>Every run: <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/showcase/results/2026-12-23-mac-default-settings.json">with the app's own settings, and each change alone</a>; from the earlier version, <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/showcase/results/2026-12-23-mac-start.json">cold starts</a> and <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/showcase/results/2026-12-23-mac-app.json">pauses and checks</a>.</li>
+</ul>
+<h2 id="why-it-starts-faster">Why it starts faster</h2>
+<p>Most of the 18.06 seconds were waits for things a virtual machine does not have. Each change has a switch to go back, and the cost is what the start takes longer with only that one switched off (n=3 each). Some waits run at the same time: the costs add up to 17.4 s, but all five changes together save 15.3 s.</p>
+<div class="table"><table>
+<thead><tr><th scope="col">Cause</th><th scope="col">Costs</th><th scope="col">Switch back</th></tr></thead>
+<tbody>
+<tr><td>Android waits for a security chip that is not there</td><td>9.9 s</td><td><code>GB_HVF_TPM0_PLACEHOLDER=0</code></td></tr>
+<tr><td>The boot animation plays to its end after the system is ready</td><td>3.8 s</td><td><code>GB_HVF_NO_BOOTANIM=0</code></td></tr>
+<tr><td>Android waits for each USB sound card that was there before it</td><td>2.2 s</td><td><code>GB_HVF_SOUND_BUS=0</code></td></tr>
+<tr><td>Mains power was reported late, and Android celebrated a charger being plugged in</td><td>1.3 s</td><td><code>GB_HVF_EARLY_POWER=0</code></td></tr>
+<tr><td>Android waits for 111 kernel modules, six disk settings and the keyboard</td><td>0.2 s</td><td><code>GB_HVF_FAST_INIT=0</code></td></tr>
+</tbody>
+</table></div>
+<p>The stand-in is an empty folder where the chip would be. It only ends the wait. A program that tries to use it still gets an error, with a different text. Key storage is in software either way. The modules now load beside the rest, and Android opens your data only after they are there. If they do not load in 10 seconds, the machine stops before it touches your data.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><code>setup.sh</code> fetches the open parts and checks each one by SHA-256 against <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/mac/inputs.tsv"><code>inputs.tsv</code></a>. It reads Google's file once and keeps the partitions the machine needs, unchanged.</li>
+<li>The partition that belongs to the hardware is rebuilt for a virtual machine: display, sound, Bluetooth and key storage come from Android's own virtual device, Cuttlefish, build 16373615 on Android's public build page. If Google takes that build down, <code>setup.sh</code> cannot finish until this project moves to another one.</li>
+<li>QEMU, from <a href="https://github.com/utmapp/UTM">UTM</a>, runs the machine with Apple's Hypervisor. Mesa in the guest and virglrenderer on the Mac pass the graphics on to Metal.</li>
+<li>The app shows the picture, starts the machine and pauses it.</li>
+</ol>
+<p>At the end, <code>setup.sh</code> compares the image with the one we tested, by hash.</p>
+<h2 id="safety-and-privacy">Safety and privacy</h2>
+<ul>
+<li><strong>The virtual disk is a plain file.</strong> Android encrypts its data, but the keys are guarded by a program inside the same machine, not by a chip. A short PIN could be guessed by someone who has the file. Turn on FileVault: it is what protects the guest on a lost Mac.</li>
+<li><strong>A paused machine keeps its memory</strong>, storage keys included, even while its screen is locked. macOS encrypts what it swaps out.</li>
+<li>Every installation makes its own debugging key (adb) and puts its public half into its own image. No port leads into the guest unless you start <code>gbos-run</code> with <code>--adb-port</code>, which listens on 127.0.0.1.</li>
+<li><strong>The way out is open.</strong> Every Android app with internet access can also reach programs that listen on your Mac's own 127.0.0.1, at the address 10.0.2.2; macOS does not ask about that. The devices in your home network are behind the question about the local network (see above). Your router is not, if your Mac uses it for DNS: Android could open a connection to its settings page while the question was open.</li>
+<li>With the Android emulator installed, the virtual Bluetooth radio listens on the Mac's own loopback addresses only (seen with its version 1.0.29), without a password. Another program on your Mac, or an app in Android, could join it. Switch Bluetooth off in the app's Settings if you do not want that.</li>
+<li>The rebuilt partition is not covered by Google's signature, so the machine starts without Android's verified boot.</li>
+<li>Google's file, the image made from it and the app stay on your Mac. Do not pass them on.</li>
+</ul>
+<h2 id="files-and-tests">Files and tests</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">Path</th><th scope="col">Contents</th></tr></thead>
+<tbody>
+<tr><td><code>setup.sh</code>, <code>inputs.tsv</code></td><td>The build, and the list of everything it fetches with SHA-256</td></tr>
+<tr><td><code>build/</code></td><td>Tools, sources, the Mac side and the Android side</td></tr>
+<tr><td><code>disk/</code></td><td>Reads Google's file, builds the hardware partition and the disk; <code>reset-disk.py</code> is the factory reset</td></tr>
+<tr><td><code>host/</code></td><td>The app, the runner and the launcher for QEMU</td></tr>
+<tr><td><code>patches/</code></td><td>Our changes to gbos-vm, virglrenderer and CocoaSpice</td></tr>
+<tr><td><code>bench/</code></td><td>How the times above were taken</td></tr>
+</tbody>
+</table></div>
+<p>The tests need no network, no Google file and no virtual machine. The last one takes checks out of a copy, one at a time, and fails if no test notices:</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">bash tests/mac/setup-test.sh
+bash tests/mac/run-test.sh          # needs Apple's Command Line Tools
+python3 -I tests/mac/disk-test.py
+python3 -I tests/mac/window-test.py # needs them too
+python3 -I tests/mac/mutate.py
+</code></pre></div>
+<h2 id="license-and-thanks">License and thanks</h2>
+<p>What derives from gbos-vm is MIT, like gbos-vm itself; our own scripts are GPL-3.0-or-later, like the rest of the repo. The table is in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/mac/LICENSES.md">LICENSES.md</a>, with the origin and licence of every part that is built on your Mac.</p>
+<p>Thank you to <a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a>, and to <a href="https://github.com/utmapp/UTM">UTM</a> with its versions of QEMU, virglrenderer and CocoaSpice, <a href="https://mesa3d.org">Mesa</a>, <a href="https://github.com/KhronosGroup/MoltenVK">MoltenVK</a>, <a href="https://www.qemu.org">QEMU</a> and the Android Cuttlefish team.</p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/252114bd28dfe1b692b6db9616c1a8d82e6d4b1d/mac/README.md">mac/README.md · 252114b</a></p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="who">Googlebook Anywhere</p>
+<p>This is not an official Google project. Googlebook, Android and Chrome are names of Google products; this project is not connected with Google.</p>
+<p>GPL-3.0-or-later, Copyright 2026 ImL1s. The browser version stands on <a href="https://github.com/pithings/unkernel">unkernel</a> by Pooya Parsa and <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> by Aditya Salunkhe, the Mac version on <a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a> by Skylar Taylor-Barrick.</p>
+<ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">What changed</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">Full licence text</a></li></ul>
+</div></footer>
+<script src="assets/site.js" data-copy="Copy" data-copied="Copied" defer></script>
+</body>
+</html>
