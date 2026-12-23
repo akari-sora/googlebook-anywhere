@@ -19,6 +19,11 @@ async function own(path) {
 	const r = await fetch(key, { cache: "no-cache", credentials: "omit", integrity: `sha256-${FILES[path]}` }); if (!r.ok) return new Response(`${path}: the server answered ${r.status}`, { status: 503, headers: { "Content-Type": "text/plain" } });
 	const made = new Response(await r.arrayBuffer(), { headers: headers(path) }); await cache.put(key, made.clone()).catch(() => {}); return made; // no room to keep it: it still works
 }
+/**
+ * The kernel as the browser's own cache still has it from the download, checked like every file: only beside such an answer does Chrome
+ * keep the compiled code for the next visit, not beside one made here. It is never asked from the server; not there any more: the kept one.
+ */
+const kernel = (path) => fetch(SCOPE + path, { cache: "only-if-cached", mode: "same-origin", credentials: "omit", integrity: `sha256-${FILES[path]}` }).then((r) => (r.ok && r.headers.get("content-type") === TYPES.wasm ? r : own(path)), () => own(path));
 self.addEventListener("install", (e) => {
 	// The first version starts at once. A later one waits until no tab uses the one before, or until the page asks (site.ts), which it does only before a machine runs.
 	if (!self.registration.active) self.skipWaiting(); e.waitUntil(own("index.html"));
@@ -32,5 +37,5 @@ self.addEventListener("fetch", (e) => {
 	const { method, url } = e.request, u = new URL(url); if (!url.startsWith(SCOPE) || (method !== "GET" && method !== "HEAD")) return;
 	const path = decodeURIComponent(u.pathname.slice(new URL(SCOPE).pathname.length)) || "index.html";
 	if (!Object.hasOwn(FILES, path)) { if (path.startsWith("v/")) e.respondWith(caches.match(u.origin + u.pathname).then((r) => r ?? fetch(e.request))); return; } // the version of an older tab; anything else is the browser's own business
-	e.respondWith(own(path).then((r) => (method === "HEAD" ? new Response(null, { status: r.status, headers: r.headers }) : r), (x) => new Response(`${path}: ${x?.message ?? x}`, { status: 503, headers: { "Content-Type": "text/plain" } })));
+	e.respondWith((method === "GET" && path.endsWith("/kernel.wasm") ? kernel(path) : own(path)).then((r) => (method === "HEAD" ? new Response(null, { status: r.status, headers: r.headers }) : r), (x) => new Response(`${path}: ${x?.message ?? x}`, { status: 503, headers: { "Content-Type": "text/plain" } })));
 });
