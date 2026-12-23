@@ -108,3 +108,12 @@ ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
 WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+6. vendor-small.erofs, the driver image of the page on a web address (web/build.sh site)
+----------------------------------------------------------------------------------------
+It is not one of the four files above. It holds the vendor, odm and dlkm directories of the LineageOS 24 image for virtual
+machines in wasmdroid's release v0.0.1 (https://github.com/Aditya1404Sal/wasmdroid), without the kernel modules and without the
+two Vulkan drivers that draw on the processor. Every file in it is unchanged. Most of it is Apache-2.0; the notices and licence
+texts of all its projects are in the image itself (vendor/etc/NOTICE.xml.gz, */etc/NOTICE.xml.gz, and in each APEX).
+Two of its libraries are LGPL-2.1-or-later, linked dynamically: alsa-lib (libasound, vendor/etc/alsa) and libexif
+(vendor/lib64/libexif.so). Their source is in googlebook-web-source.tar, the licence in web/LICENSES/LGPL-2.1.txt.

@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 WEB = HERE.parent.parent / "web"
 RUN, PAGE = ["bash", str(HERE / "run-sh-test.sh")], ["node", "--no-warnings", str(HERE / "page-test.mjs")]
 LIMIT = ["node", "--no-warnings", str(WEB / "bench/snap-limit-test.mjs")]
+SITE = ["node", "--no-warnings", str(HERE / "site-test.mjs")]
 SOURCE = ["bash", str(HERE / "source-test.sh")]     # Linux only
 
 # (id, file, original text, mutated text, test)
@@ -45,6 +46,24 @@ MUTATIONS = [
     ("source-files-hash", "source/source.sh", 'is "$sum" "$t/x.tar" ||', "true ||", SOURCE),
     ("archive-same-bytes", "source/source.sh", "--mtime=@0 ", "", SOURCE),
     ("files-as-committed", "source/source.sh", """echo '* -text -ident -filter -working-tree-encoding' > "$t/.git/info/attributes\"""", ': > "$t/.git/info/attributes"', SOURCE),
+    ("site-input-hash", "site/make.mjs", "if (b.length !== r.bytes || sha(b) !== r.sha256) die(", "if (false) die(", SITE),
+    ("site-sdk-hash", "site/make.mjs", '!== rows.get("sdk")?.sha256) die(', '=== "") die(', SITE),
+    ("site-root-address", "site/make.mjs", "if (bad) die(", "if (false) die(", SITE),
+    ("site-empty-folder", "site/make.mjs", "if (existsSync(out) && readdirSync(out).length) die(", "if (false) die(", SITE),
+    ("site-source-needed", "site/make.mjs", 'sourceSha = need("source-sha256")', 'sourceSha = A.get("source-sha256") ?? "0".repeat(64)', SITE),
+    ("sw-file-hash", "site/sw.js", ", integrity: `sha256-${FILES[path]}`", "", SITE),
+    ("sw-embedder-policy", "site/sw.js", '"Cross-Origin-Embedder-Policy": "require-corp", ', "", SITE),
+    ("sw-opener-policy", "site/sw.js", '"Cross-Origin-Opener-Policy": "same-origin", ', "", SITE),
+    ("sw-content-policy", "site/sw.js", "connect-src 'self'", "connect-src *", SITE),
+    ("sw-own-files-only", "site/sw.js", "if (!Object.hasOwn(FILES, path))", "if (!(path in FILES))", SITE),
+    ("sw-later-version-waits", "site/sw.js", "if (!self.registration.active) self.skipWaiting()", "self.skipWaiting()", SITE),
+    ("sw-other-tab", "site/sw.js", "if (tabs.length < 2) for", "for", SITE),
+    ("sw-other-caches", "site/sw.js", 'if (k.startsWith("gbos-site-") && k !== CACHE)', "if (k !== CACHE)", SITE),
+    ("part-piece-hash", "page/parts.ts", "if (hex(await crypto.subtle.digest(\"SHA-256\", b)) !== x.sha256)", "if (false)", SITE),
+    ("part-goes-on", "page/parts.ts", "if ((await sizeOf(d, x.sha256)) === x.bytes) add(x.bytes); else todo.push(x);", "todo.push(x);", SITE),
+    ("part-one-download", "page/parts.ts", "running ??= ", "running = ", SITE),
+    ("check-phone-first", "site/checks.ts", 's.phone ? "phone" : !s.secure', '!s.webgl2 ? "webgl2" : s.phone ? "phone" : !s.secure', SITE),
+    ("check-memory64", "site/checks.ts", "!s.memory64 || !s.threads", "!s.threads", SITE),
     ("listen-address", "page/serve.mjs", '.listen(port, "127.0.0.1", ', ".listen(port, ", PAGE),
     ("host-header", "page/serve.mjs", "if (q.headers.host !== `127.0.0.1:${port}`) return end(403);", "", PAGE),
     ("served-directories", "page/serve.mjs", 'const p = path.resolve(root, "." + path.posix.normalize("/" + rel)); return p.startsWith(root + path.sep) ? p : null;',
@@ -112,7 +131,7 @@ def main():
         sys.exit(f"unknown: {', '.join(sorted(unknown))}")
     if sys.platform != "linux":
         print("SKIP the mutations of source/source.sh: Linux only")
-    for test in (RUN, PAGE, LIMIT, SOURCE): # a test that is red already proves nothing
+    for test in (RUN, PAGE, LIMIT, SITE, SOURCE): # a test that is red already proves nothing
         if subprocess.run(test, env={**os.environ, "GBOS_WEB_DIR": str(WEB)}, capture_output=True).returncode:
             sys.exit(f"{Path(test[-1]).name} fails without a mutation: run it first")
     todo = [m for m in MUTATIONS if (not args or m[0] in args) and (m[4] is not SOURCE or sys.platform == "linux")]

@@ -12,6 +12,7 @@ html:lang(zh-TW) { font-family: system-ui, -apple-system, "PingFang TC", "Micros
 html:lang(zh-CN) { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
 html:lang(ja) { font-family: system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif; }
 html:lang(ja) h1, html:lang(ja) h2 { word-break: auto-phrase; }
+html:lang(zh-TW) h1, html:lang(zh-CN) h1 { word-break: keep-all; overflow-wrap: anywhere; } /* a new line only after the comma */
 html[data-words="wait"] body { visibility: hidden; }
 body { margin: 0; }
 a { color: var(--act); text-underline-offset: 0.18em; }
@@ -60,7 +61,8 @@ html[data-fit="no"] #steps { display: none; }
 #s { touch-action: none; outline: none; }
 #caption { margin: 0.7rem 0 0; font-size: 0.9375rem; color: var(--soft); }
 #bar { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: start; justify-content: space-between; margin-top: 0.8rem; }
-#first { flex: 1 1 24rem; max-width: 75ch; }
+#first { flex: 1 1 24rem; max-width: 100ch; }
+#first span { display: block; }
 #bar button { background: transparent; border: 1px solid currentColor; border-radius: 0.4rem; padding: 0.3rem 0.8rem; margin-top: 0.35rem; }
 #more { margin-top: 1rem; font-size: 0.8125rem; } #more summary { cursor: pointer; width: fit-content; }
 #st, #log { white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.75rem; line-height: 1.5; } #log { min-height: 7.5em; }
@@ -70,13 +72,13 @@ html[data-view="start"] #s, html[data-view="start"] #bar, html[data-view="start"
 html[data-view="desktop"] #tell, html[data-view="desktop"] #film, html[data-view="desktop"] #caption, html[data-view="desktop"] #langs { display: none; }
 html[data-view="desktop"] { --ground: #10192e; --ink: #e8edf7; --soft: #a9b5cf; --line: #34415f; --act: #8fb0ff; color-scheme: dark; }
 html[data-view="desktop"] main { grid-template-columns: minmax(0, 1fr); padding-top: 0; }
-html[data-view="desktop"] #screen { position: static; width: min(100%, calc((100vh - 11.5rem) * 16 / 9)); margin-inline: auto; } /* the whole screen and the line under it fit in the window */
+html[data-view="desktop"] #screen { position: static; width: min(100%, calc((100vh - 13rem) * 16 / 9)); margin-inline: auto; } /* the whole screen and the line under it fit in the window */
 html[data-view="desktop"] #s { background: #000; }
 #s:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
 
 footer { border-top: 1px solid var(--line); padding: 1.25rem var(--gap) 2.5rem; font-size: 0.875rem; color: var(--soft); max-width: 100rem; margin-inline: auto; }
-footer p { margin: 0 0 0.4rem; max-width: 75ch; } footer a { margin-inline-end: 1.25rem; }
-.text { max-width: 46rem; margin-inline: auto; padding: 1rem var(--gap) 3rem; } .text h2 { margin-top: 1.75rem; } .text code { overflow-wrap: anywhere; font-size: 0.9em; } .text table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; } .text td, .text th { text-align: start; vertical-align: top; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--line); }
+footer p { margin: 0 0 0.4rem; max-width: 75ch; } footer a { display: inline-block; margin-inline-end: 1.25rem; }
+main.text { display: block; max-width: 46rem; margin-inline: auto; padding: 1rem var(--gap) 3rem; } .text h2 { margin-top: 1.75rem; } .text code { overflow-wrap: anywhere; font-size: 0.9em; } .text table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; } .text td, .text th { text-align: start; vertical-align: top; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--line); }
 
 @media (max-width: 60rem) {
 	main { grid-template-columns: minmax(0, 1fr); } #screen { position: static; grid-row: 1; } html[data-fit="no"] #screen { grid-row: 2; } header { padding-block: 0.8rem 0.4rem; }

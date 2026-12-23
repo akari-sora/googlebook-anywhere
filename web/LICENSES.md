@@ -19,7 +19,7 @@ belongs to the source of someone else's GPL-2.0 work.
 
 | Path | Licence | Derives from | Copyright |
 | --- | --- | --- | --- |
-| `run.sh`, `inputs.tsv`, `.gitignore`, `bench/`, `tools/unremap.mjs`, the texts (`README*.md`, `LICENSES.md`) | GPL-3.0-or-later | ours | ImL1s |
+| `run.sh`, `inputs.tsv`, `.gitignore`, `bench/`, `site/`, `tools/unremap.mjs`, `tools/erofs.mjs`, `tools/vendor-tar.mjs`, `tools/inside-vendor.sh`, the texts (`README*.md`, `LICENSES.md`) | GPL-3.0-or-later | ours | ImL1s |
 | `page/*.ts`, `page/snap-sum.wat`, `page/index.html`, `page/serve.mjs` | GPL-3.0-or-later | ours; they call unkernel's SDK (MIT), and load and run the kernel as a boot loader does, without being part of it | ImL1s |
 | `build.sh`, `guest/inside-boot.sh`, `guest/mkboot.py`, `source/` | GPL-3.0-or-later | ours; they start the builds, make the boot image and pack the source archive | ImL1s |
 | `kernel/build-android-kernel.sh` | GPL-2.0-or-later | ours; it controls the build of `android.wasm`, so it is part of the source of a GPL-2.0-only work | ImL1s |
@@ -37,7 +37,7 @@ belongs to the source of someone else's GPL-2.0 work.
 | `tools/vendor-chunks.txt` | MIT | the chunk map of wasmdroid's page, release v0.0.1 | Aditya Salunkhe |
 | `NOTICES.txt`, `LICENSES/` | none of ours: the notices and licence texts of others | unkernel, wasmdroid and the projects named there | in each |
 
-Texts: [GPL-3.0](../LICENSE), [GPL-2.0](LICENSES/GPL-2.0.txt), [MIT, unkernel](LICENSES/MIT-unkernel.txt),
+Texts: [GPL-3.0](../LICENSE), [GPL-2.0](LICENSES/GPL-2.0.txt), [LGPL-2.1](LICENSES/LGPL-2.1.txt), [MIT, unkernel](LICENSES/MIT-unkernel.txt),
 [MIT, wasmdroid](LICENSES/MIT-wasmdroid.txt).
 
 ## Built and fetched files
@@ -51,6 +51,7 @@ None of these is in Git. [`inputs.tsv`](inputs.tsv) has the SHA-256 of each.
 | `gbos-boot.erofs` | programs and scripts side by side, each under its own licence: `gbos-init`, `zz-gbos.rc` and `watch.sh` GPL-2.0-or-later, the others GPL-3.0-or-later; musl (MIT) in the programs | `build.sh boot` with `guest/` |
 | unkernel's SDK | MIT | fetched from the fork at the commit in `run.sh`, then `page/unkernel-js.patch` |
 | the vendor partition | LineageOS's and its projects' own licences | fetched from wasmdroid's release v0.0.1 |
+| `vendor-small.erofs`, only for the page on a web address | the same; alsa-lib and libexif in it are LGPL-2.1-or-later, their source is in the source archive | `build.sh vendor`: the vendor partition without what the boot does not use |
 | the recovery file | Google's terms | yours, from dl.google.com; this project never passes it on |
 
 [`NOTICES.txt`](NOTICES.txt) has the notices that must travel with the four files we build. It has to stand beside them

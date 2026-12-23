@@ -42,6 +42,7 @@ pack() {
 	The complete source of android.wasm, virgl.mjs, virgl.wasm and gbos-boot.erofs, the prebuilt files of the web module of
 	https://gitlab.com/aa22396584/googlebook-anywhere, made from its commit
 	$commit
+	and of the two LGPL libraries in vendor-small.erofs, the driver image of the page on a web address.
 
 	recipe.tar holds that commit's web/: the build scripts, our patches, the boot image's programs, NOTICES.txt and the
 	licences. list.tsv says what each of the other files is, its licence, which of the four files it is in, and where it came

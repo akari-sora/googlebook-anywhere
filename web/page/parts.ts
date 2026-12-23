@@ -32,7 +32,7 @@ async function piece(x: Part["pieces"][number], base: string, add: (n: number) =
 		try {
 			const r = await fetch(new URL(x.url, base), { cache: "no-store" }); if (!r.ok) throw new Error(`the server answered ${r.status}`);
 			const b = new Uint8Array(x.bytes), s = r.body!.getReader(); for (;;) { const { done, value } = await s.read(); if (done) break; if (n + value.length > b.length) throw new Error("it is longer than it should be"); b.set(value, n); n += value.length; add(value.length); }
-			if (n !== b.length || hex(await crypto.subtle.digest("SHA-256", b)) !== x.sha256) throw new Error("it is not the file it should be"); return b;
+			if (hex(await crypto.subtle.digest("SHA-256", b)) !== x.sha256) throw new Error("it is not the file it should be"); return b;
 		} catch (e: any) { add(-n); if (!left) throw new Error(`${x.url}: ${e?.message ?? e}`); await new Promise((r) => setTimeout(r, 1000 * 2 ** (4 - left))); }
 	}
 }
