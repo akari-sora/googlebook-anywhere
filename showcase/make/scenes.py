@@ -28,11 +28,12 @@ elif kind == "race":
                     dict(x=944, y=92, w=round(495 * w / h), h=495, hx=944, hw=312, hy=30, name="wasmdroid", frames=f2, crop=[x, y, w, h], size=d2["size"], stop=d2["first"], radius=6, **{"from": 0})])
 else:
     def pane(run, x, name):
-        r = Path(run).resolve(); zero, end, final = (r / "clock.txt").read_text().split(); zero, end = float(zero) * 1000, float(end) * 1000
+        r = Path(run).resolve(); zero, end, page, gone = (r / "clock.txt").read_text().split(); zero, end, gone = (float(v) * 1000 for v in (zero, end, gone)); late = gone > end # the clock stops when nothing covers the page any more
         fr = [[float(v) * 1000, str(r / f"f{i:05d}.png")] for i, v in enumerate((r / "pts.txt").read_text().split(), 1)]
-        return dict(x=x, y=96, w=640, h=400, frames=fr, crop=[0, 0, 640, 400], size=[640, 400], stop=end - zero, final=final, name=name, hy=26, device="slab", **{"from": zero})
-    p = [pane(a[0], 49, "Our speed settings off"), pane(a[1], 751, "Our speed settings on")]
-    s = dict(w=1440, h=608, fps=15, seconds=(max(q["stop"] for q in p) // 200 + 1) / 5, tail=3, text=25, clock=40, panes=p, lines=[
-        dict(x=49, y=525, text="Samsung Galaxy Tab S9. Real recordings, real time: the first start of Chrome after Googlebook OS boots."),
-        dict(x=49, y=558, dim=1, text="The time counts from the launch command, which our test tool marks with a pink picture, to the finished page.")])
+        if late: marks.extend(dict(x=x, y=y, text=text, at=end - zero) for y, text in ((525, f"{page} s: page finished; a message from Chrome"), (558, "still covers its lowest visible lines")))
+        return dict(x=x, y=96, w=640, h=400, frames=fr, crop=[0, 0, 640, 400], size=[640, 400], stop=gone - zero, final=f"{(gone - zero) / 1000:.2f}" if late else page, name=name, hy=26, device="slab", **{"from": zero})
+    marks = []; p = [pane(a[0], 49, "Our speed settings off"), pane(a[1], 751, "Our speed settings on")]
+    s = dict(w=1440, h=686, fps=15, seconds=(max(q["stop"] for q in p) // 200 + 1) / 5, tail=3, text=25, clock=40, panes=p, lines=[*marks,
+        dict(x=49, y=603, text="Samsung Galaxy Tab S9. Real recordings, real time: the first start of Chrome after Googlebook OS boots."),
+        dict(x=49, y=636, dim=1, text="The time runs from the launch command (pink picture) until the page is finished and no message covers it.")])
 json.dump(s, sys.stdout)

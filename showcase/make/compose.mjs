@@ -3,8 +3,9 @@
 // compose.mjs: put recorded frames into one picture with a clock that is driven by the frames' own times.
 //   node compose.mjs --chrome BIN --scene scene.json --fonts DIR --out DIR
 // scene (scenes.py writes it): { w, h, fps, speed, seconds, tail, panes: [{ x, y, w, h, frames: [[ms, file]], crop: [x, y, w, h], size: [W, H], from,
-//   name, sub, stop, cover: [ms, ms], radius, device, final }], badge, title, lines: [{ x, y, text, dim }] } (times in ms of the recorded run; `from` is
+//   name, sub, stop, cover: [ms, ms], radius, device, final }], badge, title, lines: [{ x, y, text, dim, at }] } (times in ms of the recorded run; `from` is
 //   the pane's zero). device: a machine of film/devices.js drawn around the pane. final: the text of the clock once it has stopped; the picture stops with it.
+//   at: the line appears at that time of the clip and stays.
 // Writes DIR/c00001.png ... at a constant frame rate: picture n shows, in every pane, the last frame recorded before
 // n / fps * speed seconds after that pane's zero. The clock stops at `stop`, the moment the caption gives.
 import { spawn } from "node:child_process";
@@ -33,11 +34,11 @@ try {
 	await ev(`(async()=>{const S=${JSON.stringify({ ...S, panes: S.panes.map((p) => ({ ...p, frames: p.frames.map(([ms, f]) => [ms, url(f)]) })) })};window.S=S;await document.fonts.load("600 30px M");await document.fonts.load("500 20px I");
 const el=(c,o,t)=>{const e=document.createElement("div");e.className=c;Object.assign(e.style,o);if(t!==undefined)e.textContent=t;document.body.append(e);return e},px=(v)=>v+"px";
 if(S.title)el("h",{left:px(S.title.x),top:px(S.title.y),fontSize:px(S.title.size)},S.title.text);
-for(const q of S.lines??[])el(q.dim?"h s":"h",{left:px(q.x),top:px(q.y),fontSize:px(S.text)},q.text);
+for(const q of S.lines??[])q.el=el(q.dim?"h s":"h",{left:px(q.x),top:px(q.y),fontSize:px(S.text)},q.text);
 for(const p of S.panes){const k=p.w/p.crop[2];if(p.device){document.body.insertAdjacentHTML("beforeend",'<svg class="d" width="'+S.w+'" height="'+S.h+'">'+DEVICE[p.device]([p.x,p.y,p.w,p.h],{})+"</svg>");p.radius=CORNER[p.device](p.w)[0]}p.box=el("p",{left:px(p.x),top:px(p.y),width:px(p.w),height:px(p.h),borderRadius:px(p.radius??6),...(p.device?{outline:"0"}:{})});p.img=document.createElement("img");Object.assign(p.img.style,{width:px(p.size[0]*k),height:px(p.size[1]*k),left:px(-p.crop[0]*k),top:px(-p.crop[1]*k)});p.box.append(p.img);p.veil=document.createElement("div");p.veil.className="v";p.box.append(p.veil);
 p.clock=document.createElement("span");if(p.name===undefined)continue;const h=el("h",{left:px(p.hx??p.x),top:px(p.hy),width:px(p.hw??p.w)});for(const[c,t]of[["n",p.name],["s",p.sub??""]]){const e=document.createElement("span");e.className=c;e.textContent=t;h.append(e)}p.clock.className="c";if(!p.noclock)h.append(p.clock)}
 if(S.badge){const b=el("b",{left:px(S.badge.x),top:px(S.badge.y)},S.badge.text);if(S.badge.right){b.style.left="auto";b.style.right=px(S.badge.right)}}
-window.at=async(ms)=>{for(const p of S.panes){const r=(p.final?Math.min(ms,p.stop)+.001:ms)+p.from;let f=null;for(const x of p.frames){if(x[0]<=r)f=x;else break}const hide=!f||(p.cover&&r>=p.cover[0]&&r<p.cover[1]);p.veil.style.display=hide?"block":"none";if(f&&p.cur!==f[1]){p.cur=f[1];p.img.src=f[1];await p.img.decode()}
+window.at=async(ms)=>{for(const q of S.lines??[])q.el.style.visibility=ms>=(q.at??0)?"visible":"hidden";for(const p of S.panes){const r=(p.final?Math.min(ms,p.stop)+.001:ms)+p.from;let f=null;for(const x of p.frames){if(x[0]<=r)f=x;else break}const hide=!f||(p.cover&&r>=p.cover[0]&&r<p.cover[1]);p.veil.style.display=hide?"block":"none";if(f&&p.cur!==f[1]){p.cur=f[1];p.img.src=f[1];await p.img.decode()}
 const done=p.stop!==undefined&&ms>=p.stop,v=(done?p.stop:ms)/1000;p.clock.textContent=(p.final?done?p.final:(Math.floor(v*10+1e-6)/10).toFixed(1):v.toFixed(p.digits??2))+" s";p.clock.classList.toggle("on",done)}await new Promise(requestAnimationFrame)}})()`);
 	const n = Math.round((S.seconds + (S.tail ?? 0)) * S.fps);
 	for (let i = 0; i < n; i++) {

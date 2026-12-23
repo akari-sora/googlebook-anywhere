@@ -7,20 +7,22 @@ usage: sides.py READ ROUNDS OUT [--skip ROUND REASON]...
 READ    the session's result, with a line for each side: every counted round in the order of the blocks, and the median
 ROUNDS  a folder with one folder per round (AA1 ...: settings off, AB1 ...: settings on): page.json and chrome-vis.mp4
 OUT     gets off/ and on/, which scenes.py tablet reads: f00001.png ..., pts.txt (their times in s) and
-        clock.txt (first picture with the start mark, finished page, both in s of the recording; the time as READ prints it)
+        clock.txt (first picture with the start mark, finished page, both in s of the recording; the time as READ prints it; first picture
+        in which no message of Chrome covers the page any more, in s of the recording: the finished page itself, or later)
 
 The rule chooses, not the looks: the round nearest to the median of its side. With an even number of rounds the median lies
 between two of them and both are equally near: the earlier one is taken. A round is passed over only if it has no finished
 page, if it is the repeat of a round that did not count (AA106 stands for AA6), if its recording cannot be read, or by --skip,
 with the reason. If a recording and READ do not agree, everything stops:
 that says something about the measurement, not only about the clip.
-Then look at every picture in off/ and on/ between the two times, and make the clip, at real speed:
+Then look at every picture in off/ and on/ between the first and the last of these times, and make the clip, at real speed:
     CRF=30 WEBP_QUALITY=84 clip.sh tablet-chrome 960 5 tablet OUT/off OUT/on
 Needs ffmpeg (env FFMPEG).
 """
 import json, os, re, subprocess, sys
 from pathlib import Path
 FF = [os.environ.get("FFMPEG", "ffmpeg"), "-v", "error", "-y"]; CAP = 8000
+NOTE = (222, 296, 198, 34) # x, y, width, height of the place where Chrome shows its message at the bottom of its window, in a recording of 640x400
 PLAIN = "format=rgb24,setparams=color_primaries=unknown:color_trc=unknown:colorspace=unknown" # with a colour profile in the picture the browser would change its colours
 a = sys.argv[1:]; skip = {}
 while "--skip" in a:
@@ -47,7 +49,7 @@ def side(arm):
     return sorted((abs(2 * cents(t) - med), b, names[b], t) for (b, t) in zip(sorted(names), each))
 
 def look(name, t):
-    """times of the recorded pictures, that of the first one with the start mark and that of the finished page; or why it cannot be shown"""
+    """times of the recorded pictures, that of the first one with the start mark, that of the finished page and that of the first one without a message; or why it cannot be shown"""
     if name in skip: return skip[name]
     if int(name[2:]) >= 100: return "it is a repeat, and a repeat is never shown"
     if cents(t) >= CAP: return "no finished page"
@@ -69,16 +71,19 @@ def look(name, t):
     if zero is None: sys.exit(f"sides.py: STOP: {name}: {t} s in {a[0]}, but no start mark in the recording")
     end = min(pts, key=lambda s: abs(s - zero - page["page_s"]))
     if abs(end - zero - page["page_s"]) > 0.002: sys.exit(f"sides.py: STOP: {name}: finished page at {page['page_s']} s, but the recording has no picture there, the nearest is at {end - zero:.3f} s")
-    return pts, zero, end, size
+    x, y, nw, nh = NOTE[0] * w // 640, NOTE[1] * h // 400, NOTE[2] * w // 640, NOTE[3] * h // 400; k = nw * nh * 3
+    raw = subprocess.run(FF + rec + ["-vf", f"format=rgb24,crop={nw}:{nh}:{x}:{y}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout; last = raw[-k:]
+    gone = next(s for i, s in enumerate(pts) if s >= end and max(abs(p - q) for p, q in zip(raw[i * k:(i + 1) * k], last)) <= 12) # like the recording's last picture there: no trace of the message
+    return pts, zero, end, gone, size
 
 for arm, sub in (("AA", "off"), ("AB", "on")):
     todo = side(arm); print("  nearest first:", ", ".join(f"{n} {t}" for _, _, n, t in todo[:6]))
     for _, block, name, t in todo:
         got = look(name, t)
         if isinstance(got, str): print(f"  passed over: {name} ({t} s): {got}"); continue
-        pts, zero, end, size = got; d = out / sub; d.mkdir(parents=True)
+        pts, zero, end, gone, size = got; d = out / sub; d.mkdir(parents=True)
         subprocess.run(FF + ["-i", str(rounds / name / "chrome-vis.mp4"), "-vf", PLAIN, "-fps_mode", "passthrough", "-enc_time_base", "demux", str(d / "f%05d.png")], check=True)
         if len(list(d.glob("f*.png"))) != len(pts): sys.exit(f"sides.py: {name}: not every picture came out")
-        (d / "pts.txt").write_text("\n".join(f"{s:.6f}" for s in pts) + "\n"); (d / "clock.txt").write_text(f"{zero:.6f} {end:.6f} {t}\n")
-        print(f"  shown: {name} (block {block}), {t} s, settings {sub}; {sum(zero <= s <= end for s in pts)} pictures from the start mark to the finished page, {size[0]}x{size[1]}"); break
+        (d / "pts.txt").write_text("\n".join(f"{s:.6f}" for s in pts) + "\n"); (d / "clock.txt").write_text(f"{zero:.6f} {end:.6f} {t} {gone:.6f}\n")
+        print(f"  shown: {name} (block {block}), {t} s, settings {sub}; {sum(zero <= s <= end for s in pts)} pictures from the start mark to the finished page, {size[0]}x{size[1]}; " + (f"the message is gone at {gone - zero:.2f} s" if gone > end else "no message over it")); break
     else: sys.exit(f"sides.py: {arm}: no round can be shown")
