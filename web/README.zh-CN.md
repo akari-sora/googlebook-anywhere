@@ -1,10 +1,12 @@
-# 浏览器模块：在浏览器标签页里运行 Googlebook OS
+# 在浏览器标签页里打开 Googlebook OS
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · **简体中文** · [日本語](README.ja.md)
 
 [![在浏览器里打开](../showcase/button-browser.zh-CN.svg)](https://hosted-page.invalid/)
 
 用你从 Google 下载的恢复文件（recovery），在一个 Chrome 标签页里启动 Google 官方的 Googlebook OS（arm64 版）。不用安装，也不用构建。这是 [Googlebook Anywhere](../README.zh-CN.md) 的一部分。
+
+![浏览器标签页里的桌面，开着“设置”和“文件”两个窗口](../showcase/way-web.zh-CN.webp)
 
 ## 快速开始
 
@@ -46,7 +48,7 @@
 
 第一次启动只需要一次。桌面启动好之后、你还没有操作之前，页面就会把它保存到浏览器里，之后每次访问都从那里开始。
 
-[![首次访问，10 倍速播放：页面读取 恢复文件、Android 启动、桌面出现](../showcase/browser-first.webp)](../showcase/browser-first.mp4)
+[![首次访问，10 倍速播放：页面读取恢复文件、Android 启动、桌面出现](../showcase/browser-first.webp)](../showcase/browser-first.mp4)
 
 首次访问，10 倍速播放。[视频](../showcase/browser-first.mp4)
 

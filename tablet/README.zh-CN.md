@@ -1,16 +1,16 @@
-# 平板模块：在 Android 平板上运行 Googlebook OS
+# 以 App 在 Android 平板上运行 Googlebook OS
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · **简体中文** · [日本語](README.ja.md)
 
 以 App 的形式运行 Google 官方的 Googlebook OS（arm64 版），与平板原有的 Android 并存。这是 [Googlebook Anywhere](../README.zh-CN.md) 的一部分。
 
-> **开发中。** 目前没有可以下载的内容，也还没有日期。代码还不在这个仓库里。这不是 Google 的官方项目。
+**开发中。** 目前没有可以下载的内容，也还没有日期。代码还不在这个仓库里。
+
+![在 Android 平板上用 Chrome 打开网页](../showcase/way-app.zh-CN.webp)
+
+> 这不是 Google 的官方项目。
 >
 > **Google 对镜像的条款。** Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含任何 Google 的文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
-
-[![在平板上用 Chrome 打开网页，修改前后并排，4 倍速播放：41.5 秒与 8.6 秒](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
-
-用 Chrome 打开网页，修改前后的对比，4 倍速播放（2026 年 12 月 20 日）。[视频](../showcase/tablet-chrome.mp4)
 
 ## 哪些可用，哪些还不行
 
@@ -27,6 +27,10 @@
 我们在一台 Galaxy Tab S9 上实测过。其他平板都还没有测试过。
 
 ## 速度
+
+[![在平板上用 Chrome 打开网页，修改前后并排，4 倍速播放：41.5 秒与 8.6 秒](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
+
+用 Chrome 打开网页，修改前后的对比，4 倍速播放（2026 年 12 月 20 日）。[视频](../showcase/tablet-chrome.mp4)
 
 启动后第一次打开 Chrome，到网页出现为止。数字都是中位数，在同一台 Galaxy Tab S9 上测得，上面的 Chrome 已经编译好。
 

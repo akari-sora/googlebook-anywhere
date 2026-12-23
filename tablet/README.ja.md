@@ -1,16 +1,16 @@
-# タブレットモジュール：Android タブレットで動く Googlebook OS
+# Android タブレットのアプリとして動く Googlebook OS
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · **日本語**
 
 Google 公式の Googlebook OS（arm64 版）をアプリとして、タブレット本来の Android と並べて動かします。[Googlebook Anywhere](../README.ja.md) の一部です。
 
-> **開発中です。** ダウンロードできるものはまだなく、時期も決まっていません。コードはまだこのリポジトリにありません。Google の公式プロジェクトではありません。
+**開発中です。** ダウンロードできるものはまだなく、時期も決まっていません。コードはまだこのリポジトリにありません。
+
+![Android タブレットの Chrome で開いたウェブページ](../showcase/way-app.ja.webp)
+
+> Google の公式プロジェクトではありません。
 >
 > **イメージについての Google の規約。** Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）同じページには、ソフトウェアのダウンロードと使用には [Google 利用規約](https://policies.google.com/terms)と [Google プライバシー ポリシー](https://policies.google.com/privacy)が適用されるとも書かれています。このプロジェクトは Google のファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。
-
-[![タブレットの Chrome でページを開く様子。変更前と変更後を並べて 4 倍速で再生：41.5 秒と 8.6 秒](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
-
-Chrome でページを開く様子を、変更前と変更後で並べて 4 倍速で再生しています（2026 年 12 月 20 日）。[動画](../showcase/tablet-chrome.mp4)
 
 ## できること、まだできないこと
 
@@ -27,6 +27,10 @@ Chrome でページを開く様子を、変更前と変更後で並べて 4 倍�
 Galaxy Tab S9 1 台で確認しました。ほかのタブレットでは、まだ試していません。
 
 ## 速さ
+
+[![タブレットの Chrome でページを開く様子。変更前と変更後を並べて 4 倍速で再生：41.5 秒と 8.6 秒](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
+
+Chrome でページを開く様子を、変更前と変更後で並べて 4 倍速で再生しています（2026 年 12 月 20 日）。[動画](../showcase/tablet-chrome.mp4)
 
 起動後に初めて Chrome を開いてから、ページが出るまでの時間です。数字はすべて中央値で、同じ Galaxy Tab S9 1 台で測りました。Chrome はコンパイル済みでした。
 

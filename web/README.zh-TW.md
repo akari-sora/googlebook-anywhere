@@ -1,10 +1,12 @@
-# 瀏覽器模組：在瀏覽器分頁裡執行 Googlebook OS
+# 在瀏覽器分頁裡打開 Googlebook OS
 
 [English](README.md) · **繁體中文** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 [![在瀏覽器裡打開](../showcase/button-browser.zh-TW.svg)](https://hosted-page.invalid/)
 
 用你從 Google 下載的復原檔（recovery），在一個 Chrome 分頁裡啟動 Google 官方的 Googlebook OS（arm64 版）。不用安裝，也不用建置。這是 [Googlebook Anywhere](../README.zh-TW.md) 的一部分。
+
+![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](../showcase/way-web.zh-TW.webp)
 
 ## 快速開始
 
@@ -46,7 +48,7 @@
 
 第一次啟動只需要一次。桌面啟動好之後、你還沒操作之前，頁面就會把它存進瀏覽器，之後每次造訪都從那裡開始。
 
-[![第一次造訪，以 10 倍速播放：頁面讀取 復原檔、Android 啟動、桌面出現](../showcase/browser-first.webp)](../showcase/browser-first.mp4)
+[![第一次造訪，以 10 倍速播放：頁面讀取復原檔、Android 啟動、桌面出現](../showcase/browser-first.webp)](../showcase/browser-first.mp4)
 
 第一次造訪，以 10 倍速播放。[影片](../showcase/browser-first.mp4)
 

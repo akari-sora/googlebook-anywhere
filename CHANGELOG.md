@@ -8,4 +8,4 @@ What changed in the project as a whole, newest first. Changes of the PC installe
 - **New: a page for the tablet module.** The app is still in development, with nothing to download yet. [tablet/README.md](tablet/README.md)
 - **The pages come in four languages:** English, 繁體中文, 简体中文 and 日本語.
 - **All measured times have their own page,** with conditions and every run. [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
-- **A shorter front page.** The PC manual is now [docs/PC.en.md](docs/PC.en.md).
+- **A shorter front page,** ordered by the three ways in: open a web page, install an app, install on a computer. The PC manual is now [docs/PC.en.md](docs/PC.en.md).

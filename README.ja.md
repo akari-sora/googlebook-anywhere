@@ -6,6 +6,18 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 [![ブラウザーで開く](showcase/button-browser.ja.svg)](web/README.ja.md) [![PC にインストール](showcase/button-pc.ja.svg)](docs/PC.en.md#quick-start)
 
+## 三つの始め方
+
+| ウェブページを開く | アプリを入れる | PC にインストール |
+|---|---|---|
+| ![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](showcase/way-web.ja.webp) | ![Android タブレットの Chrome で開いたウェブページ](showcase/way-app.ja.webp) | ![Acer Chromebook Spin 714 実機のようこそ画面（中国語表示）](showcase/way-pc.ja.webp) |
+| **必要なもの**：パソコンの Chrome | **必要なもの**：Android タブレット | **必要なもの**：x86-64 の PC と USB メモリー |
+| **お使いの機器**：ブラウザーの外は何も変わりません | **お使いの機器**：アプリが一つ増えます。root は不要です | **お使いの機器**：USB メモリーの中身は消えます。内蔵ディスクに入れるときは、ディスクも同じです。Spin 714 ではファームウェアの入れ替えも必要です |
+| **新規追加。** Apple M6 の Mac で確認 | **開発中。** まだダウンロードできません。Galaxy Tab S9 1 台で確認 | **公開済み、v0.3.6。** Acer Chromebook Spin 714（試作機）1 台で確認 |
+| [開き方](web/README.ja.md#クイックスタート) | [現在の状況](tablet/README.ja.md) | [インストール方法（英語）](docs/PC.en.md#quick-start) |
+
+Mac 用のアプリも開発中で、こちらもまだダウンロードできません。
+
 [![ブラウザーのタブで動く Googlebook OS（実際の速度）：ページを開いて約 0.3 秒で保存済みのデスクトップが戻り、続けて「設定」と「ファイル」を開く](showcase/browser-return.webp)](showcase/browser-return.mp4)
 
 2 回目以降の表示（実際の速度）：約 0.3 秒でデスクトップが戻ります。初回の起動は、Google のファイルを選んでから約 75 秒かかります。[動画（1080p）](showcase/browser-return.mp4)
@@ -13,18 +25,6 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 > Google の公式プロジェクトではありません。このリポジトリに Google のファイルは含まれていません。システムは Google のサーバーから直接自分の PC に届きます。
 >
 > **イメージについての Google の規約。** Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）同じページには、ソフトウェアのダウンロードと使用には [Google 利用規約](https://policies.google.com/terms)と [Google プライバシー ポリシー](https://policies.google.com/privacy)が適用されるとも書かれています。このプロジェクトは Google のリカバリーイメージのファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。
-
-## 動かす機器を選ぶ
-
-| PC | ブラウザー | タブレット |
-|---|---|---|
-| ![Acer Chromebook Spin 714 実機のようこそ画面（中国語表示）](showcase/module-pc.webp) | ![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](showcase/module-browser.webp) | ![Android タブレットの Chrome で開いたウェブページ](showcase/module-tablet.webp) |
-| **公開済み、v0.3.6** | **新規追加** | **開発中** |
-| USB メモリーか内蔵ディスクから起動 | Chrome のタブ一つで動作、USB メモリーは不要 | アプリとして、タブレット本来の Android と並べて動作 |
-| Acer Chromebook Spin 714（試作機）1 台で確認 | Apple シリコンの Mac の Chrome で確認 | Galaxy Tab S9 1 台で確認 |
-| [インストール（英語）](docs/PC.en.md#quick-start) | [使い始める](web/README.ja.md#クイックスタート) | [現在の状況](tablet/README.ja.md) |
-
-Mac 用のアプリも開発中です。タブレットと Mac には、ダウンロードできるものがまだありません。
 
 ## 使い始める
 

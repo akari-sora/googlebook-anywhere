@@ -1,4 +1,4 @@
-# PC 模組：在 x86-64 電腦上執行 Googlebook OS
+# 把 Googlebook OS 安裝到 x86-64 電腦
 
 **繁體中文** | [English](PC.en.md)
 
@@ -6,6 +6,8 @@
 
 把 Google 官方的 **Googlebook OS**（lapis，Android 17 桌面版）裝到原本不支援它的 x86-64 電腦上。第一個目標機型是
 **Acer Chromebook Spin 714（KANO 主機板）**。
+
+![Acer Chromebook Spin 714 實機的歡迎畫面](../showcase/way-pc.zh-TW.webp)
 
 - 下載與版本說明：[GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases)（目前版本見 [docs/RELEASE-NOTES.md](RELEASE-NOTES.md)，較早版本見 [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md)，皆為中英雙語）
 - 實機證據：KANO 0023 已通過內建 SSD 保留資料更新及原生相機驗收。[內建 SSD 結果](STATUS-KANO.md) · [先前的 USB 相機與 s2idle 驗收](VERIFICATION-v0.3.3.md) · [v0.3.0 驗收](VERIFICATION-v0.3.0.md) · [v0.3.1](VERIFICATION-v0.3.1.md) · [v0.2.3](VERIFICATION-v0.2.3.md)
@@ -304,7 +306,7 @@ install/gbos-report.sh --probe gbos-probe --out gbos-report
 發版的安裝包（`googlebook-anywhere-<版本>.tar.gz`）只有四種語言的首頁（`README.md`、`README.zh-TW.md`、`README.zh-CN.md`、`README.ja.md`）、舊路徑相容頁 `README.en.md`、`LICENSE`、`base/`、`builder/`、`install/`、`profiles/`、`docs/`、`tools/mesa/`
 與 `tests/` 的 `builder`、`install`、`probe`、`report`、`stick`、`update`，另外附 `tools/minigbm/NOTICES.txt`（映像安裝 notice 時要讀）、
 `tests/builder` 會用到的 `tools/release/png-ok.py` 與 `tools/release/published-images.sha256`。
-`tools/minigbm` 的建置腳本、`amdgpu_linear.c` 與 `upstream-delta.patch`，以及其他 `tools/` 與 `tests/harness/`，只在 git repo 裡；瀏覽器模組（`web/`）和首頁的圖片（`showcase/`）也一樣。
+`tools/minigbm` 的建置腳本、`amdgpu_linear.c` 與 `upstream-delta.patch`，以及其他 `tools/` 與 `tests/harness/`，只在 git repo 裡；瀏覽器模組（`web/`）、首頁的圖片和本頁最上面的圖片（`showcase/`）也一樣。
 
 ## 開發者
 

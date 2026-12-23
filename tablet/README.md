@@ -1,16 +1,16 @@
-# Tablet module: Googlebook OS on an Android tablet
+# Googlebook OS as an app on an Android tablet
 
 **English** · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 Google's official Googlebook OS (arm64 edition) as an app, beside the tablet's own Android. Part of [Googlebook Anywhere](../README.md).
 
-> **In development.** There is nothing to download yet, and there is no date. The code is not in this repo yet. This is not an official Google project.
+**In development.** There is nothing to download yet, and there is no date. The code is not in this repo yet.
+
+![Chrome showing a web page, on an Android tablet](../showcase/way-app.webp)
+
+> This is not an official Google project.
 >
 > **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." The page also says that downloading and using the software is subject to the [Google Terms of Service](https://policies.google.com/terms) and the [Google Privacy Policy](https://policies.google.com/privacy). This project contains no Google file and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.
-
-[![Opening a page in Chrome on the tablet, before and after our changes, side by side at 4 times the speed: 41.5 s and 8.6 s](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
-
-Chrome opens a page before and after our changes, at 4 times the speed (20 December 2026). [Video](../showcase/tablet-chrome.mp4)
 
 ## What works, and what does not
 
@@ -27,6 +27,10 @@ Chrome opens a page before and after our changes, at 4 times the speed (20 Decem
 Tested by us on one Galaxy Tab S9. Not tested: any other tablet.
 
 ## How fast
+
+[![Opening a page in Chrome on the tablet, before and after our changes, side by side at 4 times the speed: 41.5 s and 8.6 s](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
+
+Chrome opens a page before and after our changes, at 4 times the speed (20 December 2026). [Video](../showcase/tablet-chrome.mp4)
 
 The first opening of Chrome after a start, until the page is there. All numbers are medians, on one Galaxy Tab S9 where Chrome was already compiled.
 

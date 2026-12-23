@@ -44,7 +44,7 @@ web/run.sh --build --recovery <recovery.zip>
 ## 磁盘空间
 
 - **构建**：约 15 GB。我们自己的三个组件还没有放进任何发布版，所以要用 Docker 从源代码构建。
-- **下载**：约 9 GB，其中 Google 的 恢复文件占 7.7 GB。用 `--recovery` 指定的文件只会校验，不会复制。
+- **下载**：约 9 GB，其中 Google 的恢复文件占 7.7 GB。用 `--recovery` 指定的文件只会校验，不会复制。
 
 浏览器需要多少空间，写在[模块页面](README.zh-CN.md#再次访问)。
 

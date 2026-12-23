@@ -44,7 +44,7 @@ web/run.sh --build --recovery <recovery.zip>
 ## 磁碟空間
 
 - **建置**：約 15 GB。我們自己的三個元件還沒有放進任何發布版，所以要用 Docker 從原始碼建置。
-- **下載**：約 9 GB，其中 Google 的 復原檔占 7.7 GB。用 `--recovery` 指定的檔案只會核對，不會複製。
+- **下載**：約 9 GB，其中 Google 的復原檔占 7.7 GB。用 `--recovery` 指定的檔案只會核對，不會複製。
 
 瀏覽器需要多少空間，寫在[模組頁面](README.zh-TW.md#再次造訪)。
 

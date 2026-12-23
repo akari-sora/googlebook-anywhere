@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from glyphs import path, has
 H, SIZE, PAD, ICON, GAP = 56, 20, 24, 28, 14
 INK, ICE, EDGE = '#0b1420', '#8fe3dc', '#4d6a8c'
-TEXT = {'': (None, 'Open in your browser', 'Install on a PC'), '.zh-TW': ('tc', '在瀏覽器裡打開', '安裝到電腦'),
+TEXT = {'': (None, 'Open in your browser', 'Install on a computer'), '.zh-TW': ('tc', '在瀏覽器裡打開', '安裝到電腦'),
         '.zh-CN': ('sc', '在浏览器里打开', '安装到电脑'), '.ja': ('jp', 'ブラウザーで開く', 'PC にインストール')}
 
 

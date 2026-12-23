@@ -1,4 +1,4 @@
-# PC module: Googlebook OS on x86-64 computers
+# Install Googlebook OS on an x86-64 computer
 
 [繁體中文](PC.md) | **English**
 
@@ -6,6 +6,8 @@ This is the full manual of the PC module. The [front page](../README.md) introdu
 
 Installs Google's official **Googlebook OS** (lapis, the desktop edition of Android 17) on x86-64 computers that do not normally support it. The first target model is
 **Acer Chromebook Spin 714 (KANO mainboard)**.
+
+![Welcome screen in Chinese on an Acer Chromebook Spin 714](../showcase/way-pc.webp)
 
 - Downloads and release notes: [GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) (current version: [docs/RELEASE-NOTES.md](RELEASE-NOTES.md), earlier versions: [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md) (Traditional Chinese and English))
 - Hardware evidence: KANO 0023 has passed an internal-SSD keep-data update and native camera tests. [Internal SSD results](STATUS-KANO.md) · [Earlier USB camera and s2idle tests](VERIFICATION-v0.3.3.md) · [v0.3.0 verification](VERIFICATION-v0.3.0.md) · [v0.3.1](VERIFICATION-v0.3.1.md) · [v0.2.3](VERIFICATION-v0.2.3.md)
@@ -306,7 +308,7 @@ Paste `summary.md` into it or attach it.
 The release package (`googlebook-anywhere-<version>.tar.gz`, where `<version>` is the version) contains only the front page in four languages (`README.md`, `README.zh-TW.md`, `README.zh-CN.md`, `README.ja.md`), the legacy `README.en.md` pointer, `LICENSE`, `base/`, `builder/`, `install/`, `profiles/`, `docs/`, `tools/mesa/`
 and the `builder`, `install`, `probe`, `report`, `stick` and `update` parts of `tests/`, plus `tools/minigbm/NOTICES.txt` (read when the image installs the notice),
 and `tools/release/png-ok.py` and `tools/release/published-images.sha256`, which `tests/builder` uses.
-The build script, `amdgpu_linear.c`, and `upstream-delta.patch` under `tools/minigbm`, and the rest of `tools/` and `tests/harness/`, exist only in the git repo. So do the browser module (`web/`) and the pictures of the front pages (`showcase/`).
+The build script, `amdgpu_linear.c`, and `upstream-delta.patch` under `tools/minigbm`, and the rest of `tools/` and `tests/harness/`, exist only in the git repo. So do the browser module (`web/`), the pictures of the front pages and the one at the top of this page (`showcase/`).
 
 ## Developers
 

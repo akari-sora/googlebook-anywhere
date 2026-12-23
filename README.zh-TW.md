@@ -6,6 +6,18 @@
 
 [![在瀏覽器裡打開](showcase/button-browser.zh-TW.svg)](web/README.zh-TW.md) [![安裝到電腦](showcase/button-pc.zh-TW.svg)](docs/PC.md#快速開始)
 
+## 三種開始方式
+
+| 打開網頁 | 安裝 App | 安裝到電腦 |
+|---|---|---|
+| ![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](showcase/way-web.zh-TW.webp) | ![在 Android 平板上用 Chrome 開啟網頁](showcase/way-app.zh-TW.webp) | ![Acer Chromebook Spin 714 實機的歡迎畫面](showcase/way-pc.zh-TW.webp) |
+| **需要**：電腦上的 Chrome | **需要**：一台 Android 平板 | **需要**：x86-64 電腦和隨身碟 |
+| **對你的裝置**：瀏覽器以外都不會改變 | **對你的裝置**：多一個 App，不用 root | **對你的裝置**：隨身碟會被清空，裝進內建硬碟時硬碟也會。Spin 714 還要更換韌體 |
+| **新增。** 在 Apple M6 的 Mac 上實測 | **開發中，** 還不能下載。在一台 Galaxy Tab S9 上實測 | **已發布，v0.3.6。** 在一台 Acer Chromebook Spin 714（工程樣機）上實測 |
+| [怎麼打開](web/README.zh-TW.md#快速開始) | [目前進度](tablet/README.zh-TW.md) | [怎麼安裝](docs/PC.md#快速開始) |
+
+Mac 版 App 也在開發中，同樣還不能下載。
+
 [![瀏覽器分頁裡的 Googlebook OS，實際速度：頁面打開約 0.3 秒後，存好的桌面就回到畫面上，接著開啟「設定」和「檔案」](showcase/browser-return.webp)](showcase/browser-return.mp4)
 
 再次造訪，實際速度：大約 0.3 秒，桌面就回到畫面上。第一次啟動時，選好 Google 的檔案後大約要 75 秒。[影片（1080p）](showcase/browser-return.mp4)
@@ -13,18 +25,6 @@
 > 這不是 Google 的官方專案。repo 裡沒有任何 Google 的檔案：系統從 Google 的伺服器直接下載到你的電腦。
 >
 > **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
-
-## 選一種裝置
-
-| 電腦 | 瀏覽器 | 平板 |
-|---|---|---|
-| ![Acer Chromebook Spin 714 實機的歡迎畫面](showcase/module-pc.webp) | ![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](showcase/module-browser.webp) | ![在 Android 平板上用 Chrome 開啟網頁](showcase/module-tablet.webp) |
-| **已發布，v0.3.6** | **新增** | **開發中** |
-| 從隨身碟或內建硬碟開機 | 在一個 Chrome 分頁裡執行，不用隨身碟 | 以 App 執行，和平板原本的 Android 並存 |
-| 在一台 Acer Chromebook Spin 714（工程樣機）上實測 | 在 Apple 晶片的 Mac 上用 Chrome 實測 | 在一台 Galaxy Tab S9 上實測 |
-| [安裝](docs/PC.md#快速開始) | [開始使用](web/README.zh-TW.md#快速開始) | [目前進度](tablet/README.zh-TW.md) |
-
-Mac 版 App 也在開發中。平板和 Mac 目前都還沒有東西可以下載。
 
 ## 開始使用
 

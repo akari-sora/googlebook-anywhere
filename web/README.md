@@ -1,10 +1,12 @@
-# Browser module: Googlebook OS in a browser tab
+# Open Googlebook OS in a browser tab
 
 **English** · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 [![Open in your browser](../showcase/button-browser.svg)](https://hosted-page.invalid/)
 
 Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the recovery file you download from Google. Nothing to install, nothing to build. Part of [Googlebook Anywhere](../README.md).
+
+![Desktop in a browser tab with two open windows, Settings and Files](../showcase/way-web.webp)
 
 ## Quick start
 
