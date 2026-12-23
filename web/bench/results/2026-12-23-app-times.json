@@ -1,0 +1,104 @@
+{
+ "what": "How long apps take to open on a later visit, from the first save and from the second one; and how long the whole first start takes up to both saves",
+ "date": "2026-12-23",
+ "made_with": "web/bench/app-times.sh (its rules are at its top), web/bench/page-import.mjs --until later_saved, web/bench/page-bench.mjs --mode restore --linger 4 --sample 50",
+ "open_ms": "from the click until more than 20 % of the window's area changed: the app's start picture",
+ "done_ms": "from the click until the window's area looks as it does 30 s after the click (within 2 %)",
+ "computer": {
+  "chip": "Apple M6",
+  "memory_gb": 24,
+  "browser": "Chrome for Testing 159, headless"
+ },
+ "conditions": [
+  "no other claimed work on the computer",
+  "a new browser for every visit, the two saves by turns, one click 1.5 s after the first picture",
+  "nothing recorded meanwhile",
+  "Files was counted in a run of its own, 20 minutes later; Photos ends at its wish to sign in"
+ ],
+ "web_commit": "6de22d8f019002866c599651ff1aa2e40c21543c",
+ "app_times_ms": {
+  "settings, first save": {
+   "n": 5,
+   "first_picture": "260 [255..503]",
+   "open": "1704 [1421..1789]",
+   "done": "17854 [15994..18596]"
+  },
+  "settings, second save": {
+   "n": 5,
+   "first_picture": "258 [255..263]",
+   "open": "1107 [1031..1227]",
+   "done": "4389 [4260..4525]"
+  },
+  "files, first save": {
+   "n": 5,
+   "first_picture": "261 [259..495]",
+   "open": "2939 [2899..3687]",
+   "done": "16022 [14130..23312]"
+  },
+  "files, second save": {
+   "n": 5,
+   "first_picture": "266 [260..516]",
+   "open": "1898 [1822..1978]",
+   "done": "3815 [3644..3996]"
+  },
+  "photos, first save": {
+   "n": 5,
+   "first_picture": "267 [256..276]",
+   "open": "1669 [1532..1793]",
+   "done": "23322 [21957..27214]"
+  },
+  "photos, second save": {
+   "n": 5,
+   "first_picture": "260 [258..266]",
+   "open": "1060 [960..1114]",
+   "done": "4536 [2918..4771]"
+  }
+ },
+ "later_visit_from_the_second_save": {
+  "first_picture_ms": "317.5 [310..561] n=10",
+  "answer_ms": "512 [479..757] n=10",
+  "peak_mib": "4421 [4400..4460] n=10"
+ },
+ "first_start_ms": {
+  "from": "the start of the page; the recovery file is chosen at once",
+  "first_saved": "76734 [72173..82316] n=3",
+  "between_the_saves": "115873 [115503..125516] n=3",
+  "runs": [
+   { "run": 1, "image_ready": 11841, "policy_ready": 14522, "desktop_drawn": 69345, "first_saved": 82316, "second_saved": 197819, "between_the_saves": 115503 },
+   { "run": 2, "image_ready": 12109, "policy_ready": 14788, "desktop_drawn": 72856, "first_saved": 76734, "second_saved": 202250, "between_the_saves": 125516 },
+   { "run": 3, "image_ready": 11903, "policy_ready": 14577, "desktop_drawn": 68296, "first_saved": 72173, "second_saved": 188046, "between_the_saves": 115873 }
+  ]
+ },
+ "runs": [
+  { "app": "settings", "save": "first", "round": 1, "load": "2.50 5.85 7.58", "restored": true, "settled": false, "first_picture": 503, "open": 1742, "done": 16930, "changed": 0.96 },
+  { "app": "settings", "save": "second", "round": 1, "load": "8.51 6.93 7.89", "restored": true, "settled": true, "first_picture": 256, "open": 1097, "done": 4389, "changed": 0.97 },
+  { "app": "photos", "save": "first", "round": 1, "load": "6.43 6.67 7.75", "restored": true, "settled": false, "first_picture": 264, "open": 1650, "done": 27214, "changed": 0.99 },
+  { "app": "photos", "save": "second", "round": 1, "load": "9.48 7.42 7.97", "restored": true, "settled": true, "first_picture": 259, "open": 1060, "done": 3482, "changed": 1 },
+  { "app": "settings", "save": "second", "round": 2, "load": "5.91 6.78 7.71", "restored": true, "settled": true, "first_picture": 259, "open": 1227, "done": 4525, "changed": 0.97 },
+  { "app": "settings", "save": "first", "round": 2, "load": "4.36 6.31 7.50", "restored": true, "settled": false, "first_picture": 255, "open": 1704, "done": 17854, "changed": 0.96 },
+  { "app": "photos", "save": "second", "round": 2, "load": "9.38 7.35 7.82", "restored": true, "settled": true, "first_picture": 260, "open": 1114, "done": 4622, "changed": 1 },
+  { "app": "photos", "save": "first", "round": 2, "load": "5.64 6.67 7.55", "restored": true, "settled": false, "first_picture": 276, "open": 1703, "done": 23322, "changed": 1 },
+  { "app": "settings", "save": "first", "round": 3, "load": "8.26 7.20 7.70", "restored": true, "settled": false, "first_picture": 256, "open": 1421, "done": 18596, "changed": 0.96 },
+  { "app": "settings", "save": "second", "round": 3, "load": "9.57 7.66 7.85", "restored": true, "settled": true, "first_picture": 263, "open": 1107, "done": 4387, "changed": 0.97 },
+  { "app": "photos", "save": "first", "round": 3, "load": "6.31 7.08 7.63", "restored": true, "settled": false, "first_picture": 268, "open": 1793, "done": 22396, "changed": 0.99 },
+  { "app": "photos", "save": "second", "round": 3, "load": "8.41 7.55 7.77", "restored": true, "settled": true, "first_picture": 261, "open": 960, "done": 4771, "changed": 1 },
+  { "app": "settings", "save": "second", "round": 4, "load": "5.91 7.06 7.58", "restored": true, "settled": true, "first_picture": 255, "open": 1031, "done": 4260, "changed": 0.97 },
+  { "app": "settings", "save": "first", "round": 4, "load": "4.94 6.73 7.44", "restored": true, "settled": false, "first_picture": 260, "open": 1505, "done": 15994, "changed": 0.96 },
+  { "app": "photos", "save": "second", "round": 4, "load": "8.62 7.43 7.66", "restored": true, "settled": true, "first_picture": 258, "open": 1059, "done": 2918, "changed": 1 },
+  { "app": "photos", "save": "first", "round": 4, "load": "6.59 7.12 7.54", "restored": true, "settled": false, "first_picture": 267, "open": 1532, "done": 24873, "changed": 1 },
+  { "app": "settings", "save": "first", "round": 5, "load": "8.82 7.61 7.70", "restored": true, "settled": false, "first_picture": 268, "open": 1789, "done": 18190, "changed": 0.96 },
+  { "app": "settings", "save": "second", "round": 5, "load": "9.56 7.95 7.82", "restored": true, "settled": true, "first_picture": 258, "open": 1167, "done": 4428, "changed": 0.97 },
+  { "app": "photos", "save": "first", "round": 5, "load": "5.87 7.21 7.55", "restored": true, "settled": false, "first_picture": 256, "open": 1669, "done": 21957, "changed": 0.99 },
+  { "app": "photos", "save": "second", "round": 5, "load": "8.19 7.65 7.70", "restored": true, "settled": true, "first_picture": 266, "open": 1071, "done": 4536, "changed": 1 },
+  { "app": "files", "save": "first", "round": 1, "load": "3.61 5.27 6.36", "restored": true, "settled": false, "first_picture": 495, "open": 2939, "done": 21210, "changed": 0.94 },
+  { "app": "files", "save": "second", "round": 1, "load": "7.36 5.99 6.57", "restored": true, "settled": true, "first_picture": 516, "open": 1978, "done": 3815, "changed": 0.95 },
+  { "app": "files", "save": "second", "round": 2, "load": "5.40 5.67 6.43", "restored": true, "settled": true, "first_picture": 260, "open": 1822, "done": 3644, "changed": 0.95 },
+  { "app": "files", "save": "first", "round": 2, "load": "4.27 5.39 6.29", "restored": true, "settled": false, "first_picture": 261, "open": 3406, "done": 14130, "changed": 0.94 },
+  { "app": "files", "save": "first", "round": 3, "load": "7.67 6.14 6.52", "restored": true, "settled": false, "first_picture": 260, "open": 2926, "done": 23312, "changed": 0.94 },
+  { "app": "files", "save": "second", "round": 3, "load": "9.56 6.82 6.75", "restored": true, "settled": true, "first_picture": 275, "open": 1898, "done": 3996, "changed": 0.95 },
+  { "app": "files", "save": "second", "round": 4, "load": "6.55 6.45 6.62", "restored": true, "settled": true, "first_picture": 266, "open": 1899, "done": 3879, "changed": 0.95 },
+  { "app": "files", "save": "first", "round": 4, "load": "5.47 6.25 6.54", "restored": true, "settled": false, "first_picture": 264, "open": 3687, "done": 16022, "changed": 0.94 },
+  { "app": "files", "save": "first", "round": 5, "load": "9.65 7.28 6.91", "restored": true, "settled": false, "first_picture": 259, "open": 2899, "done": 14422, "changed": 0.94 },
+  { "app": "files", "save": "second", "round": 5, "load": "11.01 8.04 7.21", "restored": true, "settled": true, "first_picture": 260, "open": 1862, "done": 3793, "changed": 0.95 }
+ ]
+}
