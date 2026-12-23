@@ -22,7 +22,7 @@ const CUTS = {
 	film: [["mark", 0.5], ["hook", 5.0], ["what", 4.4], ["web", 9.0], ["app", 10.8], ["pc", 9.0], ["how", 7.5], ["numbers", 7.5], ["end", 6.0]],
 	square: [["mark", 0.5], ["hook", 4.1], ["what", 3.4], ["web", 3.2], ["app", 3.5], ["pc", 3.0], ["end", 3.2]],
 };
-let at0 = 0; const SCENES = (CUTS[C.cut] ?? []).map(([name, d]) => { const s = { name, a: at0, d }; at0 += d; return s; }), TOTAL = WAY ? { web: 10, app: 11.8, pc: 10 }[WAY] : CARD ? { web: 10.6, app: 12.0, pc: 7.2 }[CARD] : at0; window.TOTAL = TOTAL; window.END = SCENES.at(-1)?.a; // the end card can be made again alone
+let at0 = 0; const SCENES = (CUTS[C.cut] ?? []).map(([name, d]) => { const s = { name, a: at0, d }; at0 += d; return s; }), TOTAL = WAY ? { web: 10, app: 11.8, pc: 10 }[WAY] : CARD ? { web: 10.6, mac: 7.8, app: 12.0, pc: 7.2 }[CARD] : at0; window.TOTAL = TOTAL; window.END = SCENES.at(-1)?.a; // the end card can be made again alone
 const MORPH = 0.95, CLICK = 1.1, BACK = (N.values.hosted ?? N.values.first).value; // BACK: until the desktop is back; the page on the web has its own number, the chart keeps that of the version in the repository
 
 // places of the three screens, per cut. hero(): the arrangement of the banner (showcase/make/hero.py) at the scale u
@@ -50,7 +50,7 @@ const machine = (s, k) => (s === "hook" ? k === "tab" : s === "how" || s === "nu
 
 // footage: file, frames per second and the size at which it is shown (render.mjs takes the frames out of the files at exactly that size)
 const round = (r) => [Math.round(r[2]), Math.round(r[3])];
-window.CLIPS = CARD ? { web: { back: [1200, 675] }, app: { tablet: [1420, 888], page: [1420, 888] }, pc: { welcome: [1100, 688], setup: [1100, 688] } }[CARD] : WAY ? { web: { start: round(P.tab), back: round(P.tab) }, app: { boot: round(P.slab), tablet: round(P.slab), page: round(P.slab) }, pc: { welcome: round(P.pc), setup: round(P.pc) } }[WAY] : { first: round(P.hook), back: round(P.tab), tablet: round(P.slab), welcome: round(P.pc), setup: round(P.pc), page: round(P.slab), ...(SQ ? {} : { start: round(P.tab), boot: round(P.slab) }) };
+window.CLIPS = CARD ? { web: { back: [1200, 675] }, mac: { open: [1080, 608] }, app: { tablet: [1420, 888], page: [1420, 888] }, pc: { welcome: [1100, 688], setup: [1100, 688] } }[CARD] : WAY ? { web: { start: round(P.tab), back: round(P.tab) }, app: { boot: round(P.slab), tablet: round(P.slab), page: round(P.slab) }, pc: { welcome: round(P.pc), setup: round(P.pc) } }[WAY] : { first: round(P.hook), back: round(P.tab), tablet: round(P.slab), welcome: round(P.pc), setup: round(P.pc), page: round(P.slab), ...(SQ ? {} : { start: round(P.tab), boot: round(P.slab) }) };
 const F = C.frames ?? {}, SPEED = N.values.speed.value;
 const pick = (clip, s) => { const f = F[clip]; return f && f.files[clamp(Math.floor(s * f.fps + 1e-6), 0, f.files.length - 1)]; };
 

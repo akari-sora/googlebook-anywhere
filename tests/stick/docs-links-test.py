@@ -9,11 +9,13 @@
    the same sequence of heading levels, the same number of fenced code blocks, and in each code block the same
    command lines. Comments (from " #" or a leading "#") and <placeholders> may be translated; nothing else may differ.
    Both files of a docs pair carry the language switch line on line 3.
-3. The front page, the pages of the browser and tablet modules and the benchmarks exist in all four languages of LANGUAGES. A missing
+3. The front page, the pages of the browser, Mac and tablet modules and the benchmarks exist in all four languages of LANGUAGES. A missing
    one is an error.
    Each keeps the structure of the English one as in 2, and also the same pictures in the same order, the same tables
    (rows and columns; for the cards of the front page also their width and height) and the same links (each language
    may link to its own version of a page, and must link to its own version of the website), and it carries the switch line that links the other three.
+4. No ** is left that a renderer would show as two asterisks. It happens where a closing ** follows a full-width mark and a letter
+   comes next: put the mark behind the **.
 
 usage: python3 -I tests/stick/docs-links-test.py        (prints "docs-links: clean" and exits 0, or lists every problem)
 Outside a git checkout (the release package has only part of the tree) the script reports that and exits 0.
@@ -32,11 +34,12 @@ FENCE = re.compile(r'^\s{0,3}(```|~~~)')
 HEADING = re.compile(r'^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$')
 CODE_SPAN = re.compile(r'(`+)(?:(?!\1).)+?\1')
 SOURCE = re.compile(r'<(?:source|img)\b[^>]*?\ssrc(?:set)?="([^"]+)"')
+BLOCK = re.compile(r'^\s*(?:[-*+]\s|\d+[.)]\s|\||#{1,6}\s|>)')
 CARD = re.compile(r'<(?:table|tr|th|td)\b[^>]*>')
 PLACEHOLDER = re.compile(r'<[^<>\n]*>')
 WEBSITE = "https://akari-sora.github.io/googlebook-anywhere/"    # English; the others are in zh-TW/, zh-CN/ and ja/
 LANGUAGES = (("", "English"), (".zh-TW", "繁體中文"), (".zh-CN", "简体中文"), (".ja", "日本語"))
-PAGES = ("README", "web/README", "web/BUILD", "tablet/README", "docs/BENCHMARKS")
+PAGES = ("README", "web/README", "web/BUILD", "mac/README", "tablet/README", "docs/BENCHMARKS")
 
 
 def tracked_markdown():
@@ -131,6 +134,26 @@ def command_lines(block):
     return out
 
 
+def stray_bold(line):
+    """Is there a ** in the text that neither opens nor closes bold text, or one without its partner? The rules are those of CommonMark."""
+    line = CODE_SPAN.sub(lambda match: "`" * len(match[0]), line)
+    bold = False
+
+    def kind(ch):
+        return "space" if not ch or ch.isspace() else "mark" if unicodedata.category(ch)[0] in "PS" else "letter"
+    for match in re.finditer(r"(?<![\\*])\*\*(?!\*)", line):
+        before, after = kind(line[:match.start()][-1:]), kind(line[match.end():][:1])
+        opens = after != "space" and (after != "mark" or before != "letter")
+        closes = before != "space" and (before != "mark" or after != "letter")
+        if bold and closes:
+            bold = False
+        elif opens and not bold:
+            bold = True
+        else:
+            return True
+    return bold
+
+
 def main():
     names = tracked_markdown()
     if names is None:
@@ -155,6 +178,18 @@ def main():
                 continue
             if fragment and rel in scans and unquote(fragment).lower() not in scans[rel][0]:
                 problems.append(f"{name}:{number}: no heading for the anchor: {target}")
+
+    for name in names:
+        fenced, start, block = False, 1, []    # bold text may go on in the next line, but not in the next paragraph, list item or table row
+        for number, line in enumerate((REPO / name).read_text(encoding="utf-8").split("\n") + [""], 1):
+            fence = FENCE.match(line)
+            if fence or fenced or not line.strip() or BLOCK.match(line):
+                if stray_bold("\n".join(block)):
+                    problems.append(f"{name}:{start}: a ** that would be shown as it is, in this paragraph")
+                start, block = number, []
+            fenced ^= bool(fence)
+            if not fenced and not fence:
+                block.append(line)
 
     pairs = [(name[:-len(".en.md")] + ".md", name) for name in names
              if name.startswith("docs/") and name.endswith(".en.md")]

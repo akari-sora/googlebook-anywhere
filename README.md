@@ -6,15 +6,15 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 [![Open in your browser](showcase/button-browser.svg)](https://akari-sora.github.io/gbos-web/) [![Install on a computer](showcase/button-pc.svg)](docs/PC.en.md#quick-start)
 
-## Three ways in
+## Four ways in
 
-<table align="left"><tr><th width="262">Open a web page</th></tr><tr><td width="262" height="520" valign="top">
+<table align="left"><tr><th width="196">Open a web page</th></tr><tr><td width="196" height="515" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-web-still.webp">![Mac with Googlebook OS in a Chrome tab: the desktop with the Settings window open](showcase/card-web.webp)</picture>
 
 **New.** Tested on Macs with an Apple M6
 
-**You need** Chrome on a computer, about 4.4 GB of free memory, and disk space: 7.7 GB for the download, up to 7 GB in the browser (an estimated 11 GB on Windows)
+**You need** Chrome on a computer, about 4.4 GB of free memory and 15 GB of disk space (an estimated 19 GB on Windows)
 
 **Not yet:** internet, sound, typing
 
@@ -26,7 +26,23 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 </td></tr></table>
 
-<table align="left"><tr><th width="262">Install an app</th></tr><tr><td width="262" height="520" valign="top">
+<table align="left"><tr><th width="196">Run it on a Mac</th></tr><tr><td width="196" height="515" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-mac-still.webp">![A drawn Mac mini with a real picture of Googlebook OS in the app's window: Chrome shows iana.org](showcase/card-mac.webp)</picture>
+
+**New.** Tested on one Mac mini M6 with macOS 27.0
+
+**You need** a Mac with Apple silicon, macOS 14 or later, about 35 GB of disk space
+
+**On your machine:** one folder, no sudo. Built from source
+
+</td></tr><tr><td>
+
+[How to build it](mac/README.md#quick-start)
+
+</td></tr></table>
+
+<table align="left"><tr><th width="196">Install an app</th></tr><tr><td width="196" height="515" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![A drawn Galaxy Tab S9 with a real picture of the Googlebook desktop: Chrome shows iana.org](showcase/card-app.webp)</picture>
 
@@ -42,7 +58,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 </td></tr></table>
 
-<table align="left"><tr><th width="262">Install on a computer</th></tr><tr><td width="262" height="520" valign="top">
+<table align="left"><tr><th width="196">Install on a computer</th></tr><tr><td width="196" height="515" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-pc-still.webp">![Acer Chromebook Spin 714, started from a USB stick: a setup screen, in Chinese](showcase/card-pc.webp)</picture>
 
@@ -60,9 +76,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 <br clear="all">
 
-The devices, the browser window and the tablet's own home screen are drawn. What Googlebook OS shows on them is real: recordings and screenshots (the PC is set to Chinese). The waits are cut out.
-
-A Mac app is in development too, also without a download yet.
+The devices, the browser window, the Mac's desktop and the tablet's own home screen are drawn. What Googlebook OS shows on them is real: recordings and screenshots (the PC is set to Chinese). The waits are cut out, and so is typing the PIN on the Mac.
 
 [![Film, 60 seconds, no sound: Googlebook OS opening in a browser tab, on a PC and on an Android tablet](showcase/film-poster.webp)](showcase/film.mp4)
 
@@ -76,12 +90,21 @@ A Mac app is in development too, also without a download yet.
 
 **Browser:** [open the page](https://akari-sora.github.io/gbos-web/) in Chrome and pick Google's file. Tried so far only on Macs with an Apple M6. To build it yourself: [web/BUILD.md](web/BUILD.md).
 
+**Mac:** this builds the app.
+
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git && cd googlebook-anywhere
-install/install.sh --work ~/gbos-work     # PC: builds the image for your USB stick
+mac/setup.sh --download-recovery
 ```
 
-Both need Google's file, 7.7 GB. What you need first: [browser](web/README.md#quick-start), [PC](docs/PC.en.md#quick-start).
+**PC:** this builds the image for your USB stick.
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git && cd googlebook-anywhere
+install/install.sh --work ~/gbos-work
+```
+
+Each of them needs a different file from Google, 7.7 to 7.9 GB. What you need first: [browser](web/README.md#quick-start), [Mac](mac/README.md#quick-start), [PC](docs/PC.en.md#quick-start).
 
 <a id="at-a-glance"></a><a id="screenshots"></a><a id="status-kano-hardware"></a><a id="installation"></a><a id="1-switch-to-uefi-firmware-once"></a><a id="2-build-the-image-on-your-computer-about-1030-minutes-not-counting-the-77-gb-download"></a><a id="3-write-the-usb-stick-and-boot"></a><a id="4-install-to-the-kano-internal-disk-installer-stick"></a><a id="other-x86-64-computers-experimental-v02"></a><a id="report-your-machine"></a><a id="documentation"></a><a id="developers"></a>PC: [manual](docs/PC.en.md) · [downloads](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [release notes](docs/RELEASE-NOTES.md) · [earlier versions](docs/RELEASE-HISTORY.md)
 
@@ -92,16 +115,17 @@ Both need Google's file, 7.7 GB. What you need first: [browser](web/README.md#qu
 | Browser: the saved desktop is back (M6 Mac) | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system |
 | Browser: the first start (otherwise idle M6 Mac) | **about 70 s** | wasmdroid is clearly faster here |
 | Tablet: the first start of Chrome after Googlebook OS boots (Galaxy Tab S9, three sessions) | **8.6 to 9.25 s** | 32.0 to 41.5 s with our speed settings switched off |
-| Mac: from off to the login screen (M6 Mac, virtual machine with 6 GB, 1280x800) | **2.38 s** | 17.76 s without our changes |
+| Mac: from off to the login screen (M6 Mac, virtual machine with 4 GB, 1920x1080) | **2.75 s** | 18.06 s with all five changes switched off |
 
 These are medians. Conditions, ranges and every single run: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 ## How it works
 
-![Diagram: what comes from Google, from this project, from other open source projects and from your own machine, for the PC, the browser and the tablet](showcase/how-it-works.svg)
+![Diagram: what comes from Google, from this project, from other open source projects and from your own machine, for the PC, the browser, the Mac and the tablet](showcase/how-it-works.svg)
 
 - **PC:** a script makes Google's image start on your model, and signs it with your own key.
 - **Browser:** Linux and an arm64 processor run as WebAssembly; your graphics card draws through WebGL.
+- **Mac:** a virtual machine runs Google's partitions; only the one for the hardware is rebuilt. The Mac's graphics chip does the drawing.
 - **Tablet:** no virtual machine. The programs run directly on the tablet's processor.
 
 ## Safety
@@ -109,6 +133,7 @@ These are medians. Conditions, ranges and every single run: [docs/BENCHMARKS.md]
 - **PC:** writing the USB stick erases it, and a firmware change can brick a Chromebook. [Safety notes](docs/SAFETY.en.md)
 - **Browser:** nothing is uploaded, and what you change is not kept. [Safety and privacy](web/README.md#safety-and-privacy)
 - **Browser:** Android's SELinux only logs there, so enter nothing important.
+- **Mac:** the virtual disk is a plain file, and its keys are kept by software. FileVault is what protects it on a lost Mac. [Details](mac/README.md#safety-and-privacy)
 - **Tablet:** no root, no unlocked bootloader. [Details](tablet/README.md#how-it-works)
 
 <a id="repo-layout"></a>
@@ -118,6 +143,6 @@ Reports from other machines help most. Start with the [contributing guide](docs/
 
 ## License and thanks
 
-GPL-3.0-or-later, Copyright 2026 ImL1s ([full text](LICENSE)), with exceptions in [`tools/minigbm/`](docs/PC.en.md#license) and [`web/`](web/LICENSES.md). The browser module stands on [unkernel](https://github.com/pithings/unkernel) by Pooya Parsa and [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) by Aditya Salunkhe.
+GPL-3.0-or-later, Copyright 2026 ImL1s ([full text](LICENSE)), with exceptions in [`tools/minigbm/`](docs/PC.en.md#license), [`web/`](web/LICENSES.md) and [`mac/`](mac/LICENSES.md). The browser module stands on [unkernel](https://github.com/pithings/unkernel) by Pooya Parsa and [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) by Aditya Salunkhe. The Mac module stands on [gbos-vm](https://github.com/skylartaylor/gbos-vm) by Skylar Taylor-Barrick.
 
 Googlebook, Android and Chrome are names of Google products. This project is not connected with Google.

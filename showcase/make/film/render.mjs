@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 // render.mjs: step the film through its time in headless Chromium and write one picture per frame. No npm packages, no GPU. Node 22 or newer.
-//   node render.mjs --cut film|square|way-web|way-app|way-pc|card-web|card-app|card-pc --lang en|zh-TW|zh-CN|ja --chrome BIN --fonts DIR --work DIR [--fps 60] [--jobs 4] [--ffmpeg ffmpeg]
+//   node render.mjs --cut film|square|way-web|way-app|way-pc|card-web|card-mac|card-app|card-pc --lang en|zh-TW|zh-CN|ja --chrome BIN --fonts DIR --work DIR [--fps 60] [--jobs 4] [--ffmpeg ffmpeg]
 //        [--stills 1.2,6,9 --out DIR]   only these moments (seconds), as PNG
 //        [--poster 1]                   with --stills: put a play mark on the picture
 //        [--part end]                  only the pictures of the last scene, the end card
@@ -13,7 +13,7 @@ import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
 const g = (k, d) => A.get(k) ?? d, here = path.dirname(fileURLToPath(import.meta.url)), show = path.resolve(here, "../.."), cut = g("cut", "film"), lang = g("lang", "en"), fps = +g("fps", 60), work = path.resolve(g("work")), fonts = path.resolve(g("fonts")), ff = g("ffmpeg", "ffmpeg");
 const SIZE = cut.startsWith("card-") ? [1600, 1000] : { square: [1080, 1080] }[cut] ?? [1920, 1080], url = (f) => pathToFileURL(f).href;
-const CLIPS = { first: ["make/film/in/first-picture.mp4", 60], back: ["make/film/in/return.mp4", 30], boot: ["make/film/in/tablet-start.mp4", 30], tablet: ["make/film/in/tablet-open.mp4", 30], welcome: ["../docs/images/kano-welcome.png", 1], setup: ["../docs/images/kano-setup.png", 1], page: ["make/film/in/tablet-page.webp", 1], start: [`make/film/in/start-page.${lang}.webp`, 1] };
+const CLIPS = { first: ["make/film/in/first-picture.mp4", 60], back: ["make/film/in/return.mp4", 30], boot: ["make/film/in/tablet-start.mp4", 30], tablet: ["make/film/in/tablet-open.mp4", 30], welcome: ["../docs/images/kano-welcome.png", 1], setup: ["../docs/images/kano-setup.png", 1], page: ["make/film/in/tablet-page.webp", 1], open: ["make/film/in/mac-open.mp4", 30], start: [`make/film/in/start-page.${lang}.webp`, 1] };
 const SRC = ["film.js", "devices.js", "ways.js"], json = (f) => JSON.parse(readFileSync(path.join(here, f), "utf8")), cjk = { "zh-TW": "tc.ttf", "zh-CN": "sc.ttf", ja: "jp.ttf" }[lang];
 const face = (n, f, w, s, range) => `@font-face{font-family:${n};src:url("${url(path.join(fonts, f))}");font-weight:${w};font-stretch:${s}${range ? `;unicode-range:${range}` : ""}}`;
 const latin = cjk ? "U+0020-007E" : ""; // in the CJK languages every other mark comes from the CJK font

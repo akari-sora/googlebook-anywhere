@@ -18,10 +18,10 @@
   "ja": "このページの元："
  },
  "group_ways": {
-  "en": "Three ways in",
-  "zh-TW": "三種開始方式",
-  "zh-CN": "三种开始方式",
-  "ja": "三つの始め方"
+  "en": "Four ways in",
+  "zh-TW": "四種開始方式",
+  "zh-CN": "四种开始方式",
+  "ja": "四つの始め方"
  },
  "group_computer": {
   "en": "More about the PC",
@@ -40,6 +40,12 @@
   "zh-TW": "打開網頁",
   "zh-CN": "打开网页",
   "ja": "ウェブページを開く"
+ },
+ "page_mac": {
+  "en": "Run it on a Mac",
+  "zh-TW": "在 Mac 上執行",
+  "zh-CN": "在 Mac 上运行",
+  "ja": "Mac で動かす"
  },
  "page_tablet": {
   "en": "Tablet app (in development)",

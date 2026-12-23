@@ -2,12 +2,12 @@
 /* SPDX-FileCopyrightText: 2026 ImL1s */
 /* home.css: the machines stand on one desk. The wall behind them is dark, the desk is light, and what belongs to a machine
    stands on the desk in front of it. */
-.first{position:relative;display:grid;grid-template-columns:var(--gut) minmax(0,1fr) minmax(0,.58fr) minmax(0,.48fr) var(--gut);column-gap:0;grid-template-rows:auto auto auto auto;overflow:hidden}
+.first{position:relative;display:grid;grid-template-columns:var(--gut) minmax(0,.88fr) minmax(0,.66fr) minmax(0,.6fr) minmax(0,.5fr) var(--gut);column-gap:0;grid-template-rows:auto auto auto auto;overflow:hidden}
 .wall{grid-area:1/1/3/-1;position:relative;background:radial-gradient(90% 80% at 34% 100%,#1b2a55 0,#101b36 42%,var(--ink) 100%);overflow:hidden}
 .wall img{position:absolute;left:50%;top:186px;width:max(1900px,132vw);max-width:none;translate:-50% 0;opacity:.8}
 .wall::after{content:"";position:absolute;inset:0 0 auto;height:62%;background:linear-gradient(var(--ink) 60%,#0b142000)}
 .desk{grid-area:3/1/5/-1;background:linear-gradient(var(--edge) 10px,var(--desk) 10px)}
-.say{grid-area:1/2/2/5;position:relative;display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:24px 64px;align-items:end;padding:clamp(28px,5vh,60px) 0 clamp(30px,5vh,56px);color:var(--paper)}
+.say{grid-area:1/2/2/6;position:relative;display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:24px 64px;align-items:end;padding:clamp(28px,5vh,60px) 0 clamp(30px,5vh,56px);color:var(--paper)}
 h1{font-size:clamp(36px,4.6vw,66px);line-height:1.08;white-space:pre-line}
 :root:lang(zh) h1,:root:lang(ja) h1{font-size:clamp(34px,4.2vw,61px);line-height:1.2}
 :root:lang(ja) h1{font-size:clamp(34px,3.5vw,52px);line-height:1.3}
@@ -15,13 +15,13 @@ h1{font-size:clamp(36px,4.6vw,66px);line-height:1.08;white-space:pre-line}
 .lead{font-size:clamp(18px,1.4vw,20px);line-height:1.6;color:var(--ice)}
 .not{font-size:15px;line-height:1.55;color:#c6d4e2}
 .say .more,.not a{color:var(--mint)}
-.way{grid-row:2/4;display:grid;grid-template-rows:subgrid;position:relative;padding-right:clamp(28px,4vw,60px)}
-.way:nth-of-type(1){grid-column:2}.way:nth-of-type(2){grid-column:3}.way:nth-of-type(3){grid-column:4;padding-right:0}
+.way{grid-row:2/4;display:grid;grid-template-rows:subgrid;position:relative;padding-right:clamp(26px,2.8vw,42px)}
+.way:nth-of-type(1){grid-column:2}.way:nth-of-type(2){grid-column:3}.way:nth-of-type(3){grid-column:4}.way:nth-of-type(4){grid-column:5;padding-right:0}
 .machine{position:relative;align-self:end;z-index:1;margin-bottom:-5px}
 .machine::after{content:"";position:absolute;left:4%;right:4%;bottom:-3px;height:9px;background:radial-gradient(50% 50% at 50% 50%,#0b142088,transparent);z-index:-1}
 .machine>svg{width:100%;height:auto;overflow:visible}
 .glass{position:absolute;overflow:hidden;background:#05080d}
-.glass.round{border-radius:1.25%/2%}
+.glass.round{border-radius:1.25%/2%}.glass.app{border-radius:0 0 1.6% 1.6%/0 0 2.8% 2.8%}
 .glass video,.glass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tell{padding:34px 0 0}
 .tell h2{font-size:clamp(24px,2.1vw,31px);line-height:1.25}
@@ -34,7 +34,7 @@ h1{font-size:clamp(36px,4.6vw,66px);line-height:1.08;white-space:pre-line}
 .way:first-of-type dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}.way:first-of-type dl div:first-child{grid-row:1/3}
 .desk~.way .go{background:var(--ink);color:var(--paper)}.desk~.way .go:hover{background:var(--blue)}
 .way .go.second{background:none;box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}.way .go.second:hover{background:var(--ink);color:var(--paper)}
-.drawn{grid-area:4/2/5/5;position:relative;margin:36px 0 clamp(56px,8vh,92px);padding-top:16px;border-top:1px solid var(--rule);font-size:15px;line-height:1.6;color:var(--slate)}
+.drawn{grid-area:4/2/5/6;position:relative;margin:36px 0 clamp(56px,8vh,92px);padding-top:16px;border-top:1px solid var(--rule);font-size:15px;line-height:1.6;color:var(--slate)}
 .drawn button{padding:6px 0;margin-left:.5em;border:0;background:none;color:var(--blue);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;cursor:pointer}
 .two img+img{opacity:0;animation:turn 9s infinite}
 @keyframes turn{0%,46%{opacity:0}52%,94%{opacity:1}100%{opacity:0}}
@@ -77,7 +77,7 @@ section>.in>h2,.words h2,.start h2,.know h2{font-size:clamp(28px,3.1vw,46px);lin
 
 /* who made which layer */
 .how .in{padding-block:clamp(64px,10vh,112px)}
-.layers{margin-top:40px;display:grid;grid-template-columns:minmax(120px,.62fr) repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,auto);gap:0 14px}
+.layers{margin-top:40px;display:grid;grid-template-columns:minmax(120px,.62fr) repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,auto);gap:0 14px}
 .layers>div{display:grid;grid-row:1/-1;grid-template-rows:subgrid}
 .layers .of:first-child{border:0}
 .layers h3{font:650 20px/1.4 var(--text);padding-bottom:14px}
@@ -103,27 +103,29 @@ section>.in>h2,.words h2,.start h2,.know h2{font-size:clamp(28px,3.1vw,46px);lin
 @media(prefers-reduced-motion:no-preference){
 .wall img{-webkit-mask:linear-gradient(90deg,#000 46%,#0000 54%) 0 0/220% 100%;mask:linear-gradient(90deg,#000 46%,#0000 54%) 0 0/220% 100%;animation:flow 1.7s cubic-bezier(.3,.1,.2,1) both}
 @keyframes flow{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
-.glass{animation:wake .5s ease-out both}.way:nth-of-type(1) .glass{animation-delay:.45s}.way:nth-of-type(2) .glass{animation-delay:.85s}.way:nth-of-type(3) .glass{animation-delay:1.1s}
+.glass{animation:wake .5s ease-out both}.way:nth-of-type(1) .glass{animation-delay:.45s}.way:nth-of-type(2) .glass{animation-delay:.85s}.way:nth-of-type(3) .glass{animation-delay:1.1s}.way:nth-of-type(4) .glass{animation-delay:1.3s}
 @keyframes wake{from{filter:brightness(0)}}
 }
 @media(prefers-reduced-motion:reduce){.two img+img{animation:none}}
 
 /* narrower: every machine has a desk of its own */
-@media(max-width:1020px){
+@media(max-width:1120px){
 .first{display:block;background:var(--ink)}
 .wall{position:absolute;inset:0 0 auto;height:1100px}.wall img{top:420px}.wall::after{height:720px;background:linear-gradient(var(--ink) 84%,#0b142000)}.desk{display:none}
 .say{grid-template-columns:minmax(0,1fr);padding-inline:var(--gut);gap:20px}
-.way,.way:nth-of-type(3){display:block;padding:0}
+.way,.way:nth-of-type(4){display:block;padding:0}
 .machine{width:min(100% - 2*var(--gut),620px);margin-inline:auto}
 .way+.way{padding-top:44px!important}.way+.way .machine{width:min(100% - 2*var(--gut) - 32px,470px)}
 .way .machine{z-index:2}
 .tell{padding:34px var(--gut) 48px;background:linear-gradient(var(--edge) 10px,var(--desk) 10px)}
 .tell>*{max-width:620px;margin-inline:auto}
 .drawn{margin:0;padding:18px var(--gut) 44px;border:0;background:var(--desk)}
+}
+@media(max-width:1020px){
 .film .in,.start .in,.know .in{grid-template-columns:minmax(0,1fr)}
 .race{grid-template-columns:minmax(0,1fr);gap:18px}
 }
-@media(max-width:1020px) and (min-width:561px){.way .machine svg{overflow:visible}}
+@media(max-width:1120px) and (min-width:561px){.way .machine svg{overflow:visible}}
 @media(max-width:760px){
 .layers,.layers>div{display:block}.layers>.labels{display:none}
 .layers p b{position:static;display:block;width:auto;height:auto;clip-path:none;white-space:normal;font-weight:650}

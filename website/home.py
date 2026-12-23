@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 MACHINES = json.loads((Path(__file__).resolve().parent / "machines.json").read_text(encoding="utf-8"))
-ON_PAGE = {"browser": ("monitor", "browser-poster.webp"), "pc": ("laptop", "pc-welcome.webp"), "tablet": ("tablet", "tablet-poster.webp")}
+ON_PAGE = {"browser": ("monitor", "browser-poster.webp"), "mac": ("mac", "mac-poster.webp"), "pc": ("laptop", "pc-welcome.webp"), "tablet": ("tablet", "tablet-poster.webp")}
 
 
 def place(name):

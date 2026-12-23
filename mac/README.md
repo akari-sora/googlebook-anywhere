@@ -35,7 +35,7 @@ The last line builds everything from source and took us 8 to 12 minutes on an M5
 open "$HOME/googlebook-mac/gbos-vm/work/host/Googlebook VM.app"
 ```
 
-The very first start took 14 seconds until Android's setup appeared (M6, n=3, an earlier version of the app), because the disk and the programs are new to the Mac. Later starts are faster, see the measured results below. If you already have Google's file, build 17068098, use it instead of the download. It is only read:
+The very first start took 14 seconds until Android's setup appeared (M6, n=3, an earlier version of the app), because the disk and the programs are new to the Mac. Later starts are faster, see the measured results below. If you already have Google's file for build 17068098, use it instead of the download. It is only read. The files that the browser page and the PC use are other builds, and `setup.sh` does not take them:
 
 ```sh
 mac/setup.sh --recovery <recovery.zip>

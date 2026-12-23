@@ -6,15 +6,15 @@
 
 [![在瀏覽器裡打開](showcase/button-browser.zh-TW.svg)](https://akari-sora.github.io/gbos-web/) [![安裝到電腦](showcase/button-pc.zh-TW.svg)](docs/PC.md#快速開始)
 
-## 三種開始方式
+## 四種開始方式
 
-<table align="left"><tr><th width="262">打開網頁</th></tr><tr><td width="262" height="520" valign="top">
+<table align="left"><tr><th width="196">打開網頁</th></tr><tr><td width="196" height="515" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-web-still.webp">![Mac，Chrome 分頁裡是 Googlebook OS 的桌面，開著「設定」視窗](showcase/card-web.webp)</picture>
 
 **新增**。在 Apple M6 的 Mac 上實測
 
-**需要**：電腦上的 Chrome、大約 4.4 GB 可用記憶體，以及磁碟空間：下載檔 7.7 GB，瀏覽器裡最多 7 GB（在 Windows 上估計 11 GB）
+**需要**：電腦上的 Chrome、約 4.4 GB 可用記憶體、約 15 GB 磁碟空間（在 Windows 上估計 19 GB）
 
 **還不能用**：網路、聲音、打字
 
@@ -26,7 +26,23 @@
 
 </td></tr></table>
 
-<table align="left"><tr><th width="262">安裝 App</th></tr><tr><td width="262" height="520" valign="top">
+<table align="left"><tr><th width="196">在 Mac 上執行</th></tr><tr><td width="196" height="515" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-mac-still.webp">![繪製的 Mac mini，App 視窗裡是 Googlebook OS 的實際畫面，Chrome 開著 iana.org](showcase/card-mac.webp)</picture>
+
+**新增**。在一台 Mac mini M6（macOS 27.0）上實測
+
+**需要**：Apple 晶片的 Mac、macOS 14 以上、約 35 GB 磁碟空間
+
+**對你的裝置**：多一個資料夾，不用 sudo。從原始碼建置
+
+</td></tr><tr><td>
+
+[怎麼建置](mac/README.zh-TW.md#快速開始)
+
+</td></tr></table>
+
+<table align="left"><tr><th width="196">安裝 App</th></tr><tr><td width="196" height="515" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![繪製的 Galaxy Tab S9，螢幕上是 Googlebook 桌面的實機畫面，Chrome 開著 iana.org](showcase/card-app.webp)</picture>
 
@@ -42,7 +58,7 @@
 
 </td></tr></table>
 
-<table align="left"><tr><th width="262">安裝到電腦</th></tr><tr><td width="262" height="520" valign="top">
+<table align="left"><tr><th width="196">安裝到電腦</th></tr><tr><td width="196" height="515" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-pc-still.webp">![Acer Chromebook Spin 714，從隨身碟開機，螢幕上是設定畫面](showcase/card-pc.webp)</picture>
 
@@ -60,9 +76,7 @@
 
 <br clear="all">
 
-裝置、瀏覽器視窗和平板自己的主畫面是繪製的。上面的 Googlebook OS 畫面都是真的：實機錄影和截圖。等待的時間已剪掉。
-
-Mac 版 App 也在開發中，同樣還不能下載。
+裝置、瀏覽器視窗、Mac 的桌面和平板自己的主畫面是繪製的。上面的 Googlebook OS 畫面都是真的：實際的錄影和截圖。等待的時間已剪掉，在 Mac 上輸入 PIN 的那一段也是。
 
 [![影片，60 秒，沒有聲音：Googlebook OS 在瀏覽器分頁、電腦和 Android 平板上打開](showcase/film-poster.zh-TW.webp)](showcase/film.zh-TW.mp4)
 
@@ -76,12 +90,21 @@ Mac 版 App 也在開發中，同樣還不能下載。
 
 **瀏覽器**：用 Chrome [打開頁面](https://akari-sora.github.io/gbos-web/)，選擇 Google 的檔案。目前只在 Apple M6 的 Mac 上試過。想自己建置，請看 [web/BUILD.zh-TW.md](web/BUILD.zh-TW.md)。
 
+**Mac**：這會建置 App。
+
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git && cd googlebook-anywhere
-install/install.sh --work ~/gbos-work     # 電腦：建置隨身碟要用的映像
+mac/setup.sh --download-recovery
 ```
 
-兩者都需要 Google 的檔案，7.7 GB。事先要準備什麼：[瀏覽器](web/README.zh-TW.md#快速開始)、[電腦](docs/PC.md#快速開始)。
+**電腦**：這會建置隨身碟要用的映像。
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git && cd googlebook-anywhere
+install/install.sh --work ~/gbos-work
+```
+
+三者各需要一個不同的 Google 檔案，7.7 到 7.9 GB。事先要準備什麼：[瀏覽器](web/README.zh-TW.md#快速開始)、[Mac](mac/README.zh-TW.md#快速開始)、[電腦](docs/PC.md#快速開始)。
 
 <a id="一眼看懂"></a><a id="畫面"></a><a id="現況kano-實機"></a><a id="安裝步驟"></a><a id="1-換成-uefi-韌體一次"></a><a id="2-建置映像在你的電腦上約-1030-分鐘不含-77-gb-下載"></a><a id="3-寫入隨身碟並開機"></a><a id="4-裝到-kano-的內建碟安裝碟"></a><a id="其他-x86-64-電腦實驗性v02"></a><a id="回報你的機器"></a><a id="文件"></a><a id="開發者"></a>電腦：[手冊](docs/PC.md) · [下載](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [版本說明](docs/RELEASE-NOTES.md) · [先前版本](docs/RELEASE-HISTORY.md)
 
@@ -92,16 +115,17 @@ install/install.sh --work ~/gbos-work     # 電腦：建置隨身碟要用的映
 | 瀏覽器：叫回存好的桌面（M6 Mac） | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 的手機系統 |
 | 瀏覽器：第一次啟動（沒有其他工作的 M6 Mac） | **約 70 秒** | 這一項 wasmdroid 明顯較快 |
 | 平板：Googlebook OS 開機後第一次啟動 Chrome（Galaxy Tab S9，三組測試） | **8.6 到 9.25 秒** | 關閉我們的加速設定是 32.0 到 41.5 秒 |
-| Mac：從關機到登入畫面（M6 Mac，虛擬機 6 GB、1280x800） | **2.38 秒** | 不用我們的修改是 17.76 秒 |
+| Mac：從關機到登入畫面（M6 Mac，虛擬機 4 GB、1920x1080） | **2.75 秒** | 五項修改全部關閉是 18.06 秒 |
 
 數字都是中位數。測量條件、範圍和每一次的結果：[docs/BENCHMARKS.zh-TW.md](docs/BENCHMARKS.zh-TW.md)。
 
 ## 運作方式
 
-![示意圖：電腦、瀏覽器、平板三個模組裡，哪些來自 Google、哪些是本專案、哪些是其他開源專案、哪些是你的裝置原有的](showcase/how-it-works.zh-TW.svg)
+![示意圖：電腦、瀏覽器、Mac、平板四個模組裡，哪些來自 Google、哪些是本專案、哪些是其他開源專案、哪些是你的裝置原有的](showcase/how-it-works.zh-TW.svg)
 
 - **電腦**：腳本把 Google 的映像改成你的機型能開機的版本，並用你自己的金鑰簽章。
 - **瀏覽器**：Linux 和一顆 arm64 處理器以 WebAssembly 執行，畫面經由 WebGL 由你的顯示卡繪製。
+- **Mac**：虛擬機執行 Google 的分割區，只有對應硬體的那一個重新建置；畫面由 Mac 的繪圖晶片繪製。
 - **平板**：沒有虛擬機，程式直接在平板的處理器上執行。
 
 ## 安全須知
@@ -109,6 +133,7 @@ install/install.sh --work ~/gbos-work     # 電腦：建置隨身碟要用的映
 - **電腦**：寫入隨身碟會清空它；更換韌體有可能讓 Chromebook 變磚。[安全說明](docs/SAFETY.md)
 - **瀏覽器**：不會上傳任何東西，做過的變更也不會保留。[安全與隱私](web/README.zh-TW.md#安全與隱私)
 - **瀏覽器**：Android 的 SELinux 在這裡只記錄、不阻擋，請不要輸入重要的資料。
+- **Mac**：虛擬磁碟是一般的檔案，金鑰由軟體保管；Mac 遺失時，保護它的是 FileVault。[詳細說明](mac/README.zh-TW.md#安全與隱私)
 - **平板**：不用 root，也不用解鎖 bootloader。[詳細說明](tablet/README.zh-TW.md#運作方式)
 
 <a id="repo-結構"></a>
@@ -118,6 +143,6 @@ install/install.sh --work ~/gbos-work     # 電腦：建置隨身碟要用的映
 
 ## 授權與致謝
 
-GPL-3.0-or-later，Copyright 2026 ImL1s（[全文](LICENSE)）；例外見 [`tools/minigbm/`](docs/PC.md#授權) 和 [`web/`](web/LICENSES.md)。瀏覽器模組以 Pooya Parsa 的 [unkernel](https://github.com/pithings/unkernel) 和 Aditya Salunkhe 的 [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 為基礎。
+GPL-3.0-or-later，Copyright 2026 ImL1s（[全文](LICENSE)）；例外見 [`tools/minigbm/`](docs/PC.md#授權)、[`web/`](web/LICENSES.md) 和 [`mac/`](mac/LICENSES.md)。瀏覽器模組以 Pooya Parsa 的 [unkernel](https://github.com/pithings/unkernel) 和 Aditya Salunkhe 的 [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 為基礎，Mac 模組以 Skylar Taylor-Barrick 的 [gbos-vm](https://github.com/skylartaylor/gbos-vm) 為基礎。
 
 Googlebook、Android 和 Chrome 是 Google 產品的名稱。本專案與 Google 沒有關係。

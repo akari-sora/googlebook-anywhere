@@ -3,7 +3,7 @@
   "web_address": "akari-sora.github.io/gbos-web",
   "repository": "github.com/akari-sora/googlebook-anywhere",
   "values": {
-    "version": { "value": "v0.3.6", "from": "README.md, Three ways to run it" },
+    "version": { "value": "v0.3.6", "from": "README.md, Four ways in" },
     "first": { "value": 0.31, "unit": "s", "from": "README.md, Measured results, row 1; web/bench/results/2026-12-23-return-visit.json (median 314.5 ms)" },
     "first_other": { "value": 1.06, "unit": "s", "from": "the same row, wasmdroid (median 1064.5 ms)" },
     "answer": { "value": 0.54, "unit": "s", "from": "README.md, Measured results, row 2; the same file (median 544.5 ms)" },

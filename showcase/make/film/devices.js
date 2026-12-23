@@ -15,13 +15,18 @@ const plain = (s, x, y, size, c, w = 500, a = "start") => `<text x="${n2(x)}" y=
 const CHROME = { strip: "#dbe2ea", bar: "#ffffff", field: "#eaeff4", text: "#0b1420", rest: "#4a5766", icon: "#5a6675" }, METAL = { light: "#d5dce4", mid: "#aab5c1", dark: "#7c8896", bezel: "#0a0d12" }, ZOOM = 1.07;
 /** a place on our tab, for the pointer */
 const TAB = ([x, y, w], o = {}) => { const z = (w / 1040) * (o.zoom ?? ZOOM); return [x + 392 * z, y - 62 * z]; };
+/** the monitor with the small Mac beside its foot; X0, Y0, SW, SH: its screen, k: the scale */
+const MONITOR = (X0, Y0, SW, SH, k) => {
+	const b = 12 * k, gx = X0 + SW / 2, bot = Y0 + SH + b, gr = bot + 53 * k;
+	let s = `<path d="M${n2(gx - 92 * k)} ${n2(bot - 2)}h${n2(184 * k)}l${n2(16 * k)} ${n2(46 * k)}h${n2(-216 * k)}z" fill="${METAL.dark}"/>` + rect(gx - 170 * k, gr - 9 * k, 340 * k, 9 * k, 4 * k, METAL.light);
+	s += rect(gx + 236 * k, gr - 45 * k, 200 * k, 45 * k, 13 * k, METAL.light) + rect(gx + 236 * k, gr - 17 * k, 200 * k, 17 * k, 8 * k, METAL.mid) + rect(gx + 262 * k, gr - 31 * k, 17 * k, 7 * k, 3.5 * k, METAL.bezel) + rect(gx + 290 * k, gr - 31 * k, 17 * k, 7 * k, 3.5 * k, METAL.bezel) + `<circle cx="${n2(gx + 410 * k)}" cy="${n2(gr - 27.5 * k)}" r="${n2(2.8 * k)}" fill="#fff"/>`; // the Mac
+	return s + rect(X0 - b, Y0 - b, SW + 2 * b, SH + 2 * b, 20 * k, METAL.light) + rect(X0 - b + 3 * k, Y0 - b + 3 * k, SW + 2 * b - 6 * k, SH + 2 * b - 6 * k, 17 * k, METAL.bezel) + rect(X0, Y0, SW, SH, 9 * k, "#46688c");
+};
 const DEVICE = {
 	// the monitor with the browser
 	tab([x, y, w, h], o) {
-		const k = w / 1040, z = k * (o.zoom ?? ZOOM), bars = 86 * z, m = 12 * k, b = 12 * k, X0 = x - m, Y0 = y - bars - m, SW = w + 2 * m, SH = h + bars + 2 * m, gx = x + w / 2, bot = Y0 + SH + b, gr = bot + 53 * k, wy = y - bars, c = CHROME;
-		let s = `<path d="M${n2(gx - 92 * k)} ${n2(bot - 2)}h${n2(184 * k)}l${n2(16 * k)} ${n2(46 * k)}h${n2(-216 * k)}z" fill="${METAL.dark}"/>` + rect(gx - 170 * k, gr - 9 * k, 340 * k, 9 * k, 4 * k, METAL.light);
-		s += rect(gx + 236 * k, gr - 45 * k, 200 * k, 45 * k, 13 * k, METAL.light) + rect(gx + 236 * k, gr - 17 * k, 200 * k, 17 * k, 8 * k, METAL.mid) + rect(gx + 262 * k, gr - 31 * k, 17 * k, 7 * k, 3.5 * k, METAL.bezel) + rect(gx + 290 * k, gr - 31 * k, 17 * k, 7 * k, 3.5 * k, METAL.bezel) + `<circle cx="${n2(gx + 410 * k)}" cy="${n2(gr - 27.5 * k)}" r="${n2(2.8 * k)}" fill="#fff"/>`; // the Mac
-		s += rect(X0 - b, Y0 - b, SW + 2 * b, SH + 2 * b, 20 * k, METAL.light) + rect(X0 - b + 3 * k, Y0 - b + 3 * k, SW + 2 * b - 6 * k, SH + 2 * b - 6 * k, 17 * k, METAL.bezel) + rect(X0, Y0, SW, SH, 9 * k, "#46688c");
+		const k = w / 1040, z = k * (o.zoom ?? ZOOM), bars = 86 * z, m = 12 * k, wy = y - bars, c = CHROME;
+		let s = MONITOR(x - m, wy - m, w + 2 * m, h + bars + 2 * m, k);
 		s += rect(x, wy, w, h + bars, 11 * k, c.strip) + ["#ff5f57", "#febc2e", "#28c840"].map((f, i) => `<circle cx="${n2(x + (20 + i * 20) * z)}" cy="${n2(wy + 21 * z)}" r="${n2(6.5 * z)}" fill="${f}"/>`).join("") + rect(x, wy + 41.5 * z, w, 44.5 * z, 0, c.bar);
 		const tb = wy + 42 * z, ty = wy + 8 * z, q = 10 * z, open = (tx, tw) => `<path fill="${c.bar}" d="M${n2(tx - q)} ${n2(tb)}q${n2(q)} 0 ${n2(q)} ${n2(-q)}V${n2(ty + q)}q0 ${n2(-q)} ${n2(q)} ${n2(-q)}h${n2(tw - 2 * q)}q${n2(q)} 0 ${n2(q)} ${n2(q)}V${n2(tb - q)}q0 ${n2(q)} ${n2(q)} ${n2(q)}z"/>`, x1 = x + 92 * z, w1 = 176 * z, x2 = x1 + w1, w2 = 232 * z;
 		s += o.away ? open(x1, w1) : open(x2, w2); if (o.other) s += plain(o.other, x1 + 18 * z, ty + 25 * z, 22 * z, o.away ? c.text : c.rest, 500); else s += rect(x1 + 18 * z, ty + 13 * z, 96 * z, 9 * z, 4.5 * z, "#b9c4d1");
@@ -30,6 +35,17 @@ const DEVICE = {
 		s += st("M8 0H-8M-1 -7L-8 0L-1 7", x + 28 * z, cy) + st("M7 -3A8 8 0 1 0 8 3M8 -8V-3H3", x + 68 * z, cy) + rect(x + 94 * z, cy - 16.5 * z, w - 112 * z, 33 * z, 16.5 * z, c.field);
 		if (o.page && !o.away) { const t = o.typed ?? 1, a = o.page.slice(0, Math.round(o.page.length * t)), g = 24.5 * z, ax = x + 114 * z, cutAt = o.page.indexOf("/"), host = cutAt < 0 ? a : a.slice(0, cutAt), rest = a.slice(host.length), wide = (v) => (v ? (len(v, { s: 100, w: 550 }) * g) / 100 : 0); s += plain(host, ax, cy + 8.5 * z, g, c.text, 550) + plain(rest, ax + wide(host), cy + 8.5 * z, g, c.icon, 550); if (o.caret) s += rect(ax + wide(a) + 3 * z, cy - 12 * z, 2.2 * z, 24 * z, 1, "#2f6fd6"); }
 		return s + rect(x, y, w, h, 0, "#ffffff") + (o.empty ? rect(x + 0.27 * w, y + 0.38 * h, 0.46 * w, 0.09 * h, 0.045 * h, c.field) : "");
+	},
+	// the same monitor and Mac, without a browser: the Mac's own desktop with the window of our app, and a row of apps below it. Only ours is a real one
+	//   o.win      how much of the window is there, 0 to 1
+	mac([x, y, w, h], o) {
+		const k = w / 1080, X0 = x - 74 * k, Y0 = y - 96 * k, SW = w + 148 * k, SH = 871 * k, bar = 62 * k, id = `d${uid++}`, [dx, dy, dz, gap, n] = DOCK([x, y, w, h]);
+		let s = MONITOR(X0, Y0, SW, SH, 1.154 * k) + `<clipPath id="${id}">${rect(X0, Y0, SW, SH, 10 * k, "#fff")}</clipPath><g clip-path="url(#${id})"><circle cx="${n2(X0 + SW * 0.9)}" cy="${n2(Y0 + SH * 0.06)}" r="${n2(SW * 0.36)}" fill="#54789d"/><circle cx="${n2(X0 + SW * 0.06)}" cy="${n2(Y0 + SH * 1.02)}" r="${n2(SW * 0.34)}" fill="#3a587a"/></g>`;
+		s += rect(dx - 16 * k, dy - 14 * k, n * dz + (n - 1) * gap + 32 * k, dz + 28 * k, 26 * k, "#dbe4ee", 'opacity=".55"');
+		for (let i = 0; i < n - 1; i++) s += rect(dx + i * (dz + gap), dy, dz, dz, 17 * k, ["#f1f5f9", "#c3d0de", "#9fb4ca", "#7f97b1"][i % 4]);
+		s += `<g transform="translate(${n2(dx + (n - 1) * (dz + gap) + dz / 2)} ${n2(dy + dz / 2)}) scale(${n2(o.press ? 1 - 0.1 * o.press : 1)})">${APP(dz)}</g>`;
+		const v = o.win ?? 1; if (v <= 0) return s;
+		return s + `<g opacity="${v.toFixed(3)}">` + rect(x - 8 * k, y - bar, w + 16 * k, h + bar + 16 * k, 24 * k, PAL.ink, 'opacity=".35"') + rect(x, y - bar, w, h + bar, 17 * k, "#e4eaf1") + ["#ff5f57", "#febc2e", "#28c840"].map((f, i) => `<circle cx="${n2(x + (34 + i * 38) * k)}" cy="${n2(y - bar / 2)}" r="${n2(12 * k)}" fill="${f}"/>`).join("") + plain("Googlebook VM", x + w / 2, y - bar / 2 + 12.5 * k, 36 * k, CHROME.text, 600, "middle") + rect(x, y + h - 40 * k, w, 40 * k, 17 * k, "#06090d") + rect(x, y, w, h - 20 * k, 0, "#06090d") + "</g>";
 	},
 	// the tablet, lying: a thin frame, the same on all four sides, the camera in the long side and two keys on it
 	slab([x, y, w, h], o) {
@@ -49,5 +65,7 @@ const DEVICE = {
 	},
 };
 /** the corners of the footage inside each machine, and the place of the USB port of the laptop */
-const CORNER = { tab: (w) => [0, (8 * w) / 1040], slab: (w) => [(14 * w) / 1120, (14 * w) / 1120], pc: (w) => [(3 * w) / 960, (3 * w) / 960] };
+/** the row of apps on the Mac's desktop: x and y of the first, their size, the gap, how many; the last one is ours */
+const DOCK = ([x, y, w, h]) => { const k = w / 1080, z = 72 * k, gap = 20 * k, n = 6; return [x + w / 2 - (n * z + (n - 1) * gap) / 2, y + 673 * k, z, gap, n]; };
+const CORNER = { mac: (w) => [0, (17 * w) / 1080], tab: (w) => [0, (8 * w) / 1040], slab: (w) => [(14 * w) / 1120, (14 * w) / 1120], pc: (w) => [(3 * w) / 960, (3 * w) / 960] };
 const PORT = ([x, y, w, h]) => { const k = w / 960; return [x + w / 2 - 531 * k, y + h + 40 * k + 5 * k + 50 * k]; };

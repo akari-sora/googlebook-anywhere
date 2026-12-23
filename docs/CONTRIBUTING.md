@@ -25,6 +25,7 @@
 |---|---|
 | 電腦 | `install/`、`base/`、`builder/`、`profiles/`、`tools/`、`tests/`（[各目錄的內容](PC.md#repo-結構)） |
 | 瀏覽器 | [`web/`](../web/README.zh-TW.md)、`tests/web/` |
+| Mac | [`mac/`](../mac/README.zh-TW.md)、`tests/mac/` |
 | 平板 | [`tablet/`](../tablet/README.zh-TW.md)：目前只有說明頁，程式碼還不在這個 repo 裡 |
 | 共用 | `docs/`、`showcase/`（圖片與影片，以及產生它們的腳本） |
 
@@ -88,7 +89,7 @@ python3 -I tests/stick/website-test.py
 
 ### 改文件
 
-- 首頁（`README*.md`）、瀏覽器和平板模組的說明（`web/README*.md`、`web/BUILD*.md`、`tablet/README*.md`）以及測量結果（`docs/BENCHMARKS*.md`）有英文、繁體中文、簡體中文和日文四種語言，要一起改，以英文那份為準。測量數字和條件都寫在測量結果那一頁，其他頁面只引用。少了一份，或標題、指令、圖片、表格、連結對不上，`tests/stick/docs-links-test.py` 就會失敗。
+- 首頁（`README*.md`）、瀏覽器、Mac 和平板模組的說明（`web/README*.md`、`web/BUILD*.md`、`mac/README*.md`、`tablet/README*.md`）以及測量結果（`docs/BENCHMARKS*.md`）有英文、繁體中文、簡體中文和日文四種語言，要一起改，以英文那份為準。測量數字和條件都寫在測量結果那一頁，其他頁面只引用。少了一份，或標題、指令、圖片、表格、連結對不上，`tests/stick/docs-links-test.py` 就會失敗。
 - `docs/` 底下有 `X.md`（中文）和 `X.en.md`（英文）成對的文件，兩份一起改。中文那份是依據。`tests/stick/docs-links-test.py` 會檢查兩份的標題層級和程式碼區塊對得上，也會檢查所有相對連結和標題錨點。
 - [網站](https://akari-sora.github.io/googlebook-anywhere/)是用這些文件產生的：`python3 -I website/build.py OUT` 會把整個網站寫進 `OUT` 資料夾，`tests/stick/website-test.py` 會檢查結果。遇到 `website/markdown.py` 不認得的 Markdown 寫法，產生過程會停下來，並指出是哪個檔案的哪一行。
 - 有些句子被測試釘住了（`tests/stick/docs-story-test.py` 等）。測試說少了哪一句，通常是那一句要留著；只有在行為真的變了的時候才去改測試。

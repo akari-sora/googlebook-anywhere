@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 ImL1s
-# film.sh [LANG...]: render the film, the three loops, one for each way to get the system, and the same three without words (default: en zh-TW zh-CN ja).
+# film.sh [LANG...]: render the film, the three loops, one for each way to get the system in the film, and those and the Mac without words (default: en zh-TW zh-CN ja).
 # Writes to showcase/, English without a suffix, the others as NAME.LANG.EXT:
 #   film.mp4  film-poster.webp      the film, and its picture with a play mark
 #   film-square.mp4                 the short square cut, only en and zh-TW and only with ONLY=square: it is for other places, not for this repository
 #   way-web|way-app|way-pc .webp .mp4 -poster.webp      open a web page, install an app, install on a computer
-#   card-web|card-app|card-pc .webp -still.webp         the same for a small place: only the machine, no words, one file for all languages, everything at its real speed
+#   card-web|card-mac|card-app|card-pc .webp -still.webp   the same for a small place: only the machine, no words, one file for all languages, everything at its real speed
 # The scenes are in film/film.js and film/ways.js, the machines around the footage in film/devices.js, the words in film/text.LANG.json, the numbers and
 # addresses in film/numbers.json.
 # Needs Python 3, Node 22 or newer and ffmpeg. The film and way-app also need film/in/tablet-start.mp4, which is not in this repository: see film/README.md.
@@ -55,5 +55,5 @@ for lang; do
 		render $w "$lang" --check 1; render $w "$lang"; mp4 $w "$lang" "$w$s" "${CRF:-20}"; at=0.00; [ $w != way-pc ] || at=5.40; poster $w "$lang" $at "$w-poster$s"; loop $w "$lang" "$w$s" "${WAY_WIDTH:-960}" "${WAY_BYTES:-900000}"
 	fi; done
 done
-for c in card-web card-app card-pc; do if want $c; then render $c en; at=0.00; [ $c != card-pc ] || at=4.00; poster $c en $at $c-still 800; loop $c en $c 800 "${CARD_BYTES:-700000}"; fi; done
+for c in card-web card-mac card-app card-pc; do if want $c; then render $c en; at=0.00; [ $c != card-pc ] || at=4.00; poster $c en $at $c-still 800; loop $c en $c 800 "${CARD_BYTES:-700000}"; fi; done
 echo "pictures in between in $work: that folder can be deleted"

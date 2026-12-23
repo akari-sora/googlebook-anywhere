@@ -6,19 +6,19 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 [![ブラウザーで開く](showcase/button-browser.ja.svg)](https://akari-sora.github.io/gbos-web/) [![PC にインストール](showcase/button-pc.ja.svg)](docs/PC.en.md#quick-start)
 
-## 三つの始め方
+## 四つの始め方
 
-<table align="left"><tr><th width="262">ウェブページを開く</th></tr><tr><td width="262" height="520" valign="top">
+<table align="left"><tr><th width="196">ウェブページを開く</th></tr><tr><td width="196" height="515" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-web-still.webp">![Mac。Chrome のタブに Googlebook OS のデスクトップと「設定」のウィンドウ](showcase/card-web.webp)</picture>
 
 **新規追加**。Apple M6 の Mac で確認
 
-**必要なもの**：パソコンの Chrome、空きメモリー約 4.4 GB、空きディスク（ダウンロード 7.7 GB、ブラウザー最大 7 GB。Windows では推定 11 GB）
+**必要なもの**：パソコンの Chrome、空きメモリー約 4.4 GB、空きディスク約 15 GB（Windows は推定 19 GB）
 
 **まだ使えないもの**：インターネット、音、文字入力
 
-**お使いの機器**：ブラウザーの外は何も変わりません
+**お使いの機器**：ブラウザーの外は変わりません
 
 </td></tr><tr><td>
 
@@ -26,7 +26,23 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 </td></tr></table>
 
-<table align="left"><tr><th width="262">アプリを入れる</th></tr><tr><td width="262" height="520" valign="top">
+<table align="left"><tr><th width="196">Mac で動かす</th></tr><tr><td width="196" height="515" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-mac-still.webp">![Mac mini の絵に、アプリのウィンドウで動く Googlebook OS の実際の画面。Chrome が iana.org を表示](showcase/card-mac.webp)</picture>
+
+**新規追加**。Mac mini M6（macOS 27.0、1 台）で確認
+
+**必要なもの**：Apple シリコンの Mac、macOS 14 以降、空きディスク約 35 GB
+
+**お使いの機器**：フォルダーが一つ増えます。sudo は不要。ソースから作成します
+
+</td></tr><tr><td>
+
+[作り方](mac/README.ja.md#クイックスタート)
+
+</td></tr></table>
+
+<table align="left"><tr><th width="196">アプリを入れる</th></tr><tr><td width="196" height="515" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![Galaxy Tab S9 の絵に、実機の Googlebook デスクトップの画面。Chrome が iana.org を表示](showcase/card-app.webp)</picture>
 
@@ -42,7 +58,7 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 </td></tr></table>
 
-<table align="left"><tr><th width="262">PC にインストール</th></tr><tr><td width="262" height="520" valign="top">
+<table align="left"><tr><th width="196">PC にインストール</th></tr><tr><td width="196" height="515" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-pc-still.webp">![Acer Chromebook Spin 714。USB メモリーから起動し、設定画面を表示（中国語）](showcase/card-pc.webp)</picture>
 
@@ -60,9 +76,7 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 <br clear="all">
 
-デバイス、ブラウザーのウィンドウ、タブレット自体のホーム画面は絵です。その中の Googlebook OS の画面は本物で、録画とスクリーンショットです（PC の画面は中国語）。待ち時間は省いています。
-
-Mac 用のアプリも開発中で、こちらもまだダウンロードできません。
+デバイス、ブラウザーのウィンドウ、Mac のデスクトップ、タブレット自体のホーム画面は絵です。その中の Googlebook OS の画面は本物で、録画とスクリーンショットです（PC の画面は中国語）。待ち時間と、Mac で PIN を入力する部分は省いています。
 
 [![動画、60 秒、音声なし：ブラウザーのタブ、PC、Android タブレットで開く Googlebook OS](showcase/film-poster.ja.webp)](showcase/film.ja.mp4)
 
@@ -76,12 +90,21 @@ Mac 用のアプリも開発中で、こちらもまだダウンロードでき�
 
 **ブラウザー**：Chrome で[ページを開き](https://akari-sora.github.io/gbos-web/)、Google のファイルを選びます。これまで Apple M6 の Mac でしか試していません。自分でビルドする場合は [web/BUILD.ja.md](web/BUILD.ja.md) をご覧ください。
 
+**Mac**：次のコマンドでアプリを作ります。
+
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git && cd googlebook-anywhere
-install/install.sh --work ~/gbos-work     # PC：USB メモリー用のイメージを作成
+mac/setup.sh --download-recovery
 ```
 
-どちらにも Google のファイル（7.7 GB）が必要です。先に必要なもの：[ブラウザー](web/README.ja.md#クイックスタート)、[PC](docs/PC.en.md#quick-start)。
+**PC**：次のコマンドで USB メモリー用のイメージを作ります。
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git && cd googlebook-anywhere
+install/install.sh --work ~/gbos-work
+```
+
+それぞれ別の Google のファイル（7.7〜7.9 GB）が必要です。先に必要なもの：[ブラウザー](web/README.ja.md#クイックスタート)、[Mac](mac/README.ja.md#クイックスタート)、[PC](docs/PC.en.md#quick-start)。
 
 PC：[マニュアル（英語）](docs/PC.en.md) · [ダウンロード](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [リリースノート](docs/RELEASE-NOTES.md) · [以前のバージョン](docs/RELEASE-HISTORY.md)
 
@@ -92,16 +115,17 @@ PC：[マニュアル（英語）](docs/PC.en.md) · [ダウンロード](https:
 | ブラウザー：保存したデスクトップが戻るまで（M6 Mac） | **0.31 秒** | 1.06 秒、[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) のスマートフォン用システム |
 | ブラウザー：初回の起動（ほかの作業をしていない M6 Mac） | **約 70 秒** | ここでは wasmdroid のほうが明らかに速い |
 | タブレット：Googlebook OS の起動後、最初の Chrome の起動（Galaxy Tab S9、3 組） | **8.6〜9.25 秒** | 高速化の設定をオフにすると 32.0〜41.5 秒 |
-| Mac：電源オフからログイン画面まで（M6 Mac、仮想マシン 6 GB、1280x800） | **2.38 秒** | 変更を加えない場合は 17.76 秒 |
+| Mac：電源オフからログイン画面まで（M6 Mac、仮想マシン 4 GB、1920x1080） | **2.75 秒** | 五つの変更をすべてオフにすると 18.06 秒 |
 
 数字は中央値です。測定条件、範囲、すべての結果：[docs/BENCHMARKS.ja.md](docs/BENCHMARKS.ja.md)。
 
 ## 仕組み
 
-![図：PC、ブラウザー、タブレットのそれぞれで、Google のもの、このプロジェクトのもの、ほかのオープンソースのもの、手元の機器にもともとあるもの](showcase/how-it-works.ja.svg)
+![図：PC、ブラウザー、Mac、タブレットのそれぞれで、Google のもの、このプロジェクトのもの、ほかのオープンソースのもの、手元の機器にもともとあるもの](showcase/how-it-works.ja.svg)
 
 - **PC**：スクリプトが Google のイメージを自分の機種で起動できるように作り替え、自分の鍵で署名します。
 - **ブラウザー**：Linux と arm64 プロセッサーが WebAssembly として動き、手元の GPU が WebGL で描画します。
+- **Mac**：仮想マシンが Google のパーティションを動かします。作り直すのはハードウェア用の一つだけです。描画は Mac の GPU が行います。
 - **タブレット**：仮想マシンは使いません。プログラムはタブレットのプロセッサーで直接動きます。
 
 ## 安全について
@@ -109,6 +133,7 @@ PC：[マニュアル（英語）](docs/PC.en.md) · [ダウンロード](https:
 - **PC**：USB メモリーに書き込むと中身は消えます。ファームウェアの書き換えで Chromebook が起動しなくなるおそれがあります。[安全についての説明（英語）](docs/SAFETY.en.md)
 - **ブラウザー**：アップロードはされず、変更した内容も残りません。[安全とプライバシー](web/README.ja.md#安全とプライバシー)
 - **ブラウザー**：ここでは Android の SELinux は記録するだけで、止めはしません。大切な情報は入力しないでください。
+- **Mac**：仮想ディスクは普通のファイルで、鍵はソフトウェアが保管します。Mac をなくしたときに守るのは FileVault です。[詳しい説明](mac/README.ja.md#安全とプライバシー)
 - **タブレット**：root もブートローダーのロック解除も不要です。[詳しい説明](tablet/README.ja.md#仕組み)
 
 <a id="repo-layout"></a>
@@ -118,6 +143,6 @@ PC：[マニュアル（英語）](docs/PC.en.md) · [ダウンロード](https:
 
 ## ライセンスと謝辞
 
-GPL-3.0-or-later、Copyright 2026 ImL1s（[全文](LICENSE)）。例外は [`tools/minigbm/`](docs/PC.en.md#license) と [`web/`](web/LICENSES.md) にあります。ブラウザーモジュールは、Pooya Parsa の [unkernel](https://github.com/pithings/unkernel) と Aditya Salunkhe の [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) を土台にしています。
+GPL-3.0-or-later、Copyright 2026 ImL1s（[全文](LICENSE)）。例外は [`tools/minigbm/`](docs/PC.en.md#license)、[`web/`](web/LICENSES.md)、[`mac/`](mac/LICENSES.md) にあります。ブラウザーモジュールは、Pooya Parsa の [unkernel](https://github.com/pithings/unkernel) と Aditya Salunkhe の [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) を土台にしています。Mac モジュールの土台は、Skylar Taylor-Barrick の [gbos-vm](https://github.com/skylartaylor/gbos-vm) です。
 
 Googlebook、Android、Chrome は Google の製品名です。このプロジェクトは Google とは関係ありません。

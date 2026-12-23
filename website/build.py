@@ -44,7 +44,7 @@ LANGUAGES = {"en": "English", "zh-TW": "繁體中文", "zh-CN": "简体中文", 
 INSTEAD = {"en": ("zh-TW",), "zh-TW": ("en",), "zh-CN": ("zh-TW", "en"), "ja": ("en", "zh-TW")}    # a page that a language does not have
 # group in the side list, short name (its title there is in words.json), file without its language
 PAGES = (
-    ("ways", "browser", "web/README"), ("ways", "tablet", "tablet/README"), ("ways", "pc", "docs/PC"),
+    ("ways", "browser", "web/README"), ("ways", "mac", "mac/README"), ("ways", "tablet", "tablet/README"), ("ways", "pc", "docs/PC"),
     ("computer", "compatibility", "docs/COMPATIBILITY"), ("computer", "safety", "docs/SAFETY"), ("computer", "firmware", "docs/FIRMWARE"),
     ("computer", "install-internal", "docs/INSTALL-INTERNAL"), ("computer", "upgrade", "docs/UPGRADE"),
     ("computer", "troubleshooting", "docs/TROUBLESHOOTING"), ("computer", "new-device", "docs/NEW-DEVICE"),

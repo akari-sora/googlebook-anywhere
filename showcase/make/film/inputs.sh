@@ -5,7 +5,8 @@
 # so this is for new recordings, and for the one file of film/in/ that is not in this repository:
 #   tablet-start.mp4   the first seconds of the app on the tablet, with the start picture of Google's system. It is made here, from TABLET_START, and it
 #                      is not kept in Git: that picture is shown only where "Not an official Google project" stands beside it, never as a file of its own.
-# Not made here: start-page.LANG.webp, pictures of the browser version's start page at its second step, with the browser in the same language, 1060 to
+# Not made here: mac-open.mp4, recorded inside Android in the virtual machine of the Mac app: the lock screen, and after the PIN, which is cut out,
+# the desktop with Chrome open. And start-page.LANG.webp, pictures of the browser version's start page at its second step, with the browser in the same language, 1060 to
 # 1130 pixels wide and 16:9, at twice the pixels. "zone" in text.LANG.json says where on them the field for the file lies.
 # Real time everywhere: a speed-up happens in film.js, and the film says so.
 #   RETURN_RUN      a run of record.mjs on the page for a web address: a later visit, then a click on Settings; the one nearest to the median

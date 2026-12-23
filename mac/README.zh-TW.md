@@ -35,7 +35,7 @@ mac/setup.sh --download-recovery
 open "$HOME/googlebook-mac/gbos-vm/work/host/Googlebook VM.app"
 ```
 
-第一次啟動到 Android 設定畫面出現花了 14 秒（M6，n=3，較早版本的 App），因為虛擬硬碟和程式對這台 Mac 都是新的。之後的啟動比較快，見下方實測結果。如果你已經有 Google 的檔案（build 17068098），可以用它代替下載。腳本只會讀取它：
+第一次啟動到 Android 設定畫面出現花了 14 秒（M6，n=3，較早版本的 App），因為虛擬硬碟和程式對這台 Mac 都是新的。之後的啟動比較快，見下方實測結果。如果你已經有 Google 的 build 17068098 檔案，可以用它代替下載。腳本只會讀取它。瀏覽器版和電腦版用的是另外的檔案，`setup.sh` 不接受：
 
 ```sh
 mac/setup.sh --recovery <recovery.zip>
@@ -58,7 +58,7 @@ mac/setup.sh --recovery <recovery.zip>
 - **滑鼠**：點一下就會鎖進視窗，按 Control-Option 放開。Mac 和 Android 不共用剪貼簿。
 - **按鍵**：Command 在 Android 裡是它自己的功能鍵，Command-C 會打開日曆。在 Android 裡複製和貼上，請用 Control-C 和 Control-V。
 - **視窗**：形狀和虛擬機的螢幕相同。Settings > Resolution 從下一次啟動開始生效。
-- **區域網路**：Android 進行設定時，macOS 會詢問是否允許「Googlebook VM」尋找區域網路上的裝置。**不回答也能上網**，由路由器提供 DNS 時（多數家庭是這樣）也一樣：在使用路由器當 DNS 的 Mac 上（M5 Ultra，macOS 27.2.1），詢問還開著的時候，查詢網域名稱和開啟網頁 3 次全部成功；我們的 M6 使用網際網路上的 DNS 伺服器，也一切正常。[Apple 的說明文件也寫了 DNS 的這個例外](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy)。這段期間連不到家裡網路上的其他裝置（兩台 Mac 共 12 次嘗試，成功 0 次）。**沒有測試：**按下「允許」或「不允許」之後的情況。按了「允許」，請當作每個 Android App 都連得到你家裡網路上的裝置。之後可以在「系統設定 > 隱私權與安全性 > 區域網路」更改。
+- **區域網路**：Android 進行設定時，macOS 會詢問是否允許「Googlebook VM」尋找區域網路上的裝置。**不回答也能上網**，由路由器提供 DNS 時（多數家庭是這樣）也一樣：在使用路由器當 DNS 的 Mac 上（M5 Ultra，macOS 27.2.1），詢問還開著的時候，查詢網域名稱和開啟網頁 3 次全部成功；我們的 M6 使用網際網路上的 DNS 伺服器，也一切正常。[Apple 的說明文件也寫了 DNS 的這個例外](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy)。這段期間連不到家裡網路上的其他裝置（兩台 Mac 共 12 次嘗試，成功 0 次）。**沒有測試**：按下「允許」或「不允許」之後的情況。按了「允許」，請當作每個 Android App 都連得到你家裡網路上的裝置。之後可以在「系統設定 > 隱私權與安全性 > 區域網路」更改。
 - **啟動失敗時**：如果核心模組沒有載入，App 會說明，並改用 Android 原本較慢的方式再啟動一次。如果又提早結束，就不會再試。畫面會出現「Googlebook VM couldn't start」訊息，寫出原因和紀錄檔的路徑，按 OK 後 App 就結束。第二次啟動如果卡住，4 分鐘後也會這樣結束。紀錄檔是 `~/googlebook-mac/gbos-vm/work/logs/` 底下最新資料夾裡的 `serial.log`。那是 Android 自己的啟動紀錄，轉給別人之前請先看過。
 
 ## 哪些能用，哪些還不能
@@ -89,7 +89,7 @@ mac/setup.sh --recovery <recovery.zip>
 - **條件**：2026 年 12 月 23 日，一台 Mac mini M6（24 GB 記憶體、macOS 27.0）。App 就是 `setup.sh` 建出來的那一個，用它自己的預設值：4 GB 記憶體、6 個處理器、Mac 的解析度（1920x1080）。App 在一台 M5 Ultra 上建置，再複製到 M6；它的磁碟是在 M6 上製作的，系統檔案的雜湊值相同。由 macOS 打開 App，和連按兩下相同。數字是中位數，括號裡是範圍。這裡的啟動是真正從關機開始，沒有使用存好的狀態。磁碟事先設定過（跑完設定、設好 PIN），檔案已經在 Mac 的快取裡。兩種版本輪流執行：同一個 App，差別只在下面五個開關。如果某一次執行期間 macOS 壓縮或解壓縮超過 100 MiB 記憶體，那一次就不計入；這次一次都沒有發生。
 - **在這些測量之後**，App 又改了一次：和 Command 一起按的鍵，以及 macOS 區域網路詢問裡的說明文字。再測一次：剛複製過去的 App 第一次啟動 5.70 秒，之後 2.70 到 2.75 秒（n=3）；再次打開 0.19 到 0.22 秒（n=4）。有一輪依照上面的規則不計入。
 - **較早版本的 App** 測得的有：最後兩列（由測試工具啟動，虛擬機有 6 GB 記憶體、1280x800 的螢幕）、上面提到的第一次啟動，以及下面兩點裡的時間。之後我們移除了一個剪貼簿連接埠、一個節省記憶體的選項和軟體安全晶片，也改了視窗，以及失敗後的第二次啟動。用同樣的工具和設定，現在的版本從關機啟動是 2.39 秒（2.34 到 2.40 秒，n=4，另有一次依上面的標準不計入）；當時是 2.38 秒對 17.76 秒（n=4 與 5）。
-- **「登入畫面」**是指畫面從那一張開始就不再改變，依據是 App 自己對每一張畫面的紀錄（[`bench/visible.py`](bench/visible.py)）。對 Mac 螢幕連續拍照的結果，都在那之後 0.2 秒以內出現。
+- 「**登入畫面**」是指畫面從那一張開始就不再改變，依據是 App 自己對每一張畫面的紀錄（[`bench/visible.py`](bench/visible.py)）。對 Mac 螢幕連續拍照的結果，都在那之後 0.2 秒以內出現。
 - **再次開啟後**，最先看到的是關閉視窗當時的鎖定畫面。Android 自己畫的下一張（時間已更新）在開啟後 1.17 秒出現（0.20 至 1.19，n=6）。
 - 每一次的結果：[App 的預設值，以及每項修改單獨的影響](../showcase/results/2026-12-23-mac-default-settings.json)；較早版本的[啟動](../showcase/results/2026-12-23-mac-start.json)，以及[暫停和檢查](../showcase/results/2026-12-23-mac-app.json)。
 

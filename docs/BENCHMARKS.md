@@ -16,7 +16,8 @@ How fast the browser, tablet and Mac modules are: every time on the other pages 
 | Tablet, first start of Chrome after Googlebook OS boots: from the launch command to the finished page | **8.6 to 9.25 s**, medians of three sessions | 32.0 to 41.5 s, the same builds with our speed settings switched off | 3 each per session |
 | Tablet, the same, 6 settings of 23 December | **8.6 to 11.6 s** | not measured with the speed settings off | 11 or 12 each |
 | Tablet, the same, our newest settings of 23 December | **6.95 s** | 12.4 s, our own earlier settings | 20 pairs |
-| Mac, cold start of the virtual machine: until the login screen | **2.38 s** | 17.76 s, with our changes switched off | 4 and 5 |
+| Mac, from opening the app to the login screen, the machine being off | **2.75 s** | 18.06 s, with all five changes switched off | 5 each |
+| Mac, from opening the app again to the lock screen, the machine being paused | **0.20 s** | 0.20 s: the changes are about the start only | 5 each |
 
 ## Browser
 
@@ -101,9 +102,13 @@ In the start of 7.38 s, too, the recording ended before the whole page could be 
 
 ## Mac
 
-In development, and there is nothing to download yet. The official arm64 image runs in a virtual machine on a Mac with an M6 chip. From a cold start, the login screen is there after 2.38 s; with our changes switched off it takes 17.76 s. If the machine was kept in memory after its window was closed, opening the app again brings the lock screen after 0.19 s.
+The official arm64 image runs in a virtual machine, in the window of an app that [`mac/setup.sh`](../mac/README.md#quick-start) builds. From opening the app to the login screen it takes 2.75 s (2.73 to 2.84); with all five changes switched off it takes 18.06 s (17.91 to 18.30). Closing the window pauses the machine and keeps it in memory for a while. Opening the app again then brings the lock screen after 0.20 s, with and without the changes. What each change saves: [mac/README.md](../mac/README.md#why-it-starts-faster)
 
-Conditions: one Mac with an M6 chip, the virtual machine with 6 GB of memory and a screen of 1280x800, started from off without a saved state, its disk set up before (setup wizard done, PIN set), its files already in the Mac's cache. Both versions took turns, and the numbers are medians. A fifth run of ours is left out because the Mac was short of memory; with it, the median is 2.39 s. The 0.19 s are the median of 5 runs, each after 45 s in memory; a test tool started the app, not a double-click. [Every run](../showcase/results/2026-12-23-mac-start.json)
+Conditions: 23 December 2026, one Mac mini with an Apple M6, 24 GB of memory and macOS 27.0. macOS opened the app, as after a double-click, with the app's own settings: 4 GB of memory for the virtual machine, 6 processors, the Mac's resolution (1920x1080). Every start was from off, without a saved state. The disk had been set up before (setup wizard done, PIN set), and its files were in the Mac's cache. Both versions took turns, and no run was left out. The app was built on another Mac and copied. [Every run](../showcase/results/2026-12-23-mac-default-settings.json)
+
+- **After these runs** the app changed once more: keys pressed with Command, and one sentence in a question from macOS. Measured again: 2.70 to 2.75 s in three starts; one more is left out because the Mac was short of memory. The 18.06 s were not measured again.
+- **The first start** of a newly copied app took 5.70 s, measured once. The first start after a restart of the Mac was never measured.
+- **An earlier version of the app,** started by a test tool with 6 GB and 1280x800, took 2.38 s, and 17.76 s with our changes switched off. [Every run](../showcase/results/2026-12-23-mac-start.json)
 
 ## PC
 

@@ -27,6 +27,7 @@ Five things that nobody has done yet. Open an issue that says which one you take
 |---|---|
 | PC | `install/`, `base/`, `builder/`, `profiles/`, `tools/`, `tests/` ([what each one holds](PC.en.md#repo-layout)) |
 | Browser | [`web/`](../web/README.md), `tests/web/` |
+| Mac | [`mac/`](../mac/README.md), `tests/mac/` |
 | Tablet | [`tablet/`](../tablet/README.md): only its page, the code is not in this repo yet |
 | All | `docs/`, `showcase/` (pictures and clips, and the scripts that made them) |
 
@@ -90,7 +91,7 @@ From the Android side, nothing may write to the AP SPI flash, the EC, Cr50, touc
 
 ### Changes to documentation
 
-- The front page (`README*.md`), the pages of the browser and tablet modules (`web/README*.md`, `web/BUILD*.md`, `tablet/README*.md`) and the benchmarks (`docs/BENCHMARKS*.md`) exist in English, Traditional Chinese, Simplified Chinese and Japanese. Change all four together; the English one is the reference. A measured number belongs on the benchmarks page, with its conditions; the other pages only quote it. `tests/stick/docs-links-test.py` fails when one is missing or when headings, commands, pictures, tables or links differ.
+- The front page (`README*.md`), the pages of the browser, Mac and tablet modules (`web/README*.md`, `web/BUILD*.md`, `mac/README*.md`, `tablet/README*.md`) and the benchmarks (`docs/BENCHMARKS*.md`) exist in English, Traditional Chinese, Simplified Chinese and Japanese. Change all four together; the English one is the reference. A measured number belongs on the benchmarks page, with its conditions; the other pages only quote it. `tests/stick/docs-links-test.py` fails when one is missing or when headings, commands, pictures, tables or links differ.
 - Some documents under `docs/` come as a pair, `X.md` (Chinese) and `X.en.md` (English); change both. The Chinese one is the reference. `tests/stick/docs-links-test.py` checks that the heading levels and code blocks of a pair match, and that every relative link and heading anchor resolves.
 - The [website](https://akari-sora.github.io/googlebook-anywhere/) is made from these pages: `python3 -I website/build.py OUT` writes it into the folder `OUT`, and `tests/stick/website-test.py` checks the result. Markdown that `website/markdown.py` does not know stops the build and names the file and the line.
 - Some sentences are pinned by tests (`tests/stick/docs-story-test.py` and others). When a test says a sentence is missing, that sentence usually has to stay; change the test only when the behaviour really changed.
