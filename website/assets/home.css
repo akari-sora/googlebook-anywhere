@@ -111,7 +111,7 @@ section>.in>h2,.words h2,.start h2,.know h2{font-size:clamp(28px,3.1vw,46px);lin
 /* narrower: every machine has a desk of its own */
 @media(max-width:1020px){
 .first{display:block;background:var(--ink)}
-.wall{position:absolute;inset:0 0 auto;height:1100px}.wall img{top:330px}.desk{display:none}
+.wall{position:absolute;inset:0 0 auto;height:1100px}.wall img{top:420px}.wall::after{height:720px;background:linear-gradient(var(--ink) 84%,#0b142000)}.desk{display:none}
 .say{grid-template-columns:minmax(0,1fr);padding-inline:var(--gut);gap:20px}
 .way,.way:nth-of-type(3){display:block;padding:0}
 .machine{width:min(100% - 2*var(--gut),620px);margin-inline:auto}

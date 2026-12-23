@@ -13,7 +13,7 @@ Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the 
 You need Chrome on a computer, about 4.4 GB of free memory, and free disk space: 7.7 GB for the file and up to 7 GB for the browser on a Mac or Linux, up to 11 GB on Windows (an estimate).
 
 1. **Download the system from Google.** One file, [recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip), 7.7 GB, straight from Google. Google's server lets no other web page read it, and we do not pass it on, so you download it yourself, once. Read [Google's terms](https://developers.google.com/googlebook) first.
-2. **Choose the file on the page.** The page reads it once.
+2. **Choose the file on the page.** The page reads it once. Use a normal window, not an incognito one.
 3. **Wait one to three minutes, once.** After an update of Chrome or of this page, it happens once more. The first start takes about 70 seconds on an otherwise idle M6 Mac, and longer on a slower or busy computer. You can look at other tabs meanwhile: the title of this one says when it is ready. Clicks count only after the line under the picture says **Ready**. On [later visits](#later-visits), the desktop is there in 0.3 seconds while its files are still in the computer's memory; after a restart it takes longer (not measured).
 
 > This is not an official Google project. Neither the repo nor the page contains a file from Google's recovery image: you download the image from Google, and it stays on your computer.
@@ -54,7 +54,7 @@ First visit at 10 times the speed. [Video](../showcase/browser-first.mp4)
 
 ![The page on a later visit: the saved desktop, below it the line that says what you change is not kept, and the two buttons that delete it](../showcase/browser-saved.webp)
 
-<a id="second-save"></a>**The second save.** After the first start, Android still has work to finish. When it is done, the page saves a second time, and apps open faster from then on. The line under the picture asks you to wait: about two minutes on an Apple M6. Keep the tab in front, and do not click on the desktop. A click ends the wait, and the next visit tries again.
+<a id="second-save"></a>**The second save.** After the first start, Android still has work to finish. When it is done, the page saves a second time, and apps open faster from then on. The line under the picture asks you to wait: about two minutes on an Apple M6. You can look at other tabs, but do not click on the desktop. A click ends the wait, and the next visit tries again.
 
 - **What you change on the desktop is not kept.** The next visit starts from the same saved desktop.
 - The saved desktop is not encrypted. It stays in this browser, on this computer.
