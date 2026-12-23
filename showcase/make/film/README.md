@@ -9,6 +9,6 @@ Not in this repository:
 | File | What it is | Why it is not here |
 |---|---|---|
 | `in/tablet-start.mp4` | The first seconds of the app on the tablet, with the start picture of Google's system | We show that picture only where "Not an official Google project" stands beside it, and never as a file of its own. `inputs.sh` makes the file from a screen recording of the tablet that shows the app from its start to the desktop |
-| The whole recording that `in/mac-start.mp4` was cut from | One start of the Mac app, the whole screen | It also shows the rest of that Mac's screen, so it was deleted after the cut. `in/mac-start.mp4` is what is left of it: 6.4 s from second 2.572 on |
+| The whole recording that `in/mac-start.mp4` was cut from | One start of the Mac app, the whole screen | It also shows the rest of that Mac's screen, so we do not publish it. `in/mac-start.mp4` is cut from it: 6.4 s from second 2.572 on |
 
 Without the first one, `film.sh` cannot draw the film and `way-app`. The finished ones are in [showcase/](../..).
