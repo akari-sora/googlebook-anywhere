@@ -54,6 +54,62 @@
    "done": "4536 [2918..4771]"
   }
  },
+ "app_times_from_several_saves": {
+  "why": "app_times_ms above comes from one first save and one second save. First saves differ from start to start (each catches Android in the middle of the work of its first start, probably not at the same point), so one says little about the others: an earlier count from another first save gave 10.7 s for Settings (10.5 to 13.2, n=4), the one above 17.9 s, with the same click, the same rule for done, on the same computer. Counted here: three first saves and three second saves, each from a start of its own. The first save that gave 17.9 s is first 1.",
+  "done_ms": {
+   "settings, first save": "14230 [11283..19668] n=12, 3 desktops",
+   "files, first save": "16430 [12316..23600] n=6, 3 desktops",
+   "settings, second save, with the 5 visits above": "4324 [3644..4525] n=8, 4 desktops",
+   "files, second save, with the 5 visits above": "3571 [2295..3996] n=11, 4 desktops"
+  },
+  "settings_by_first_save_ms": {
+   "first 1": "17388 [16374..19668] n=4",
+   "first 2": "13772 [11283..14885] n=4",
+   "first 3": "13508 [12601..14430] n=4"
+  },
+  "not_the_reason": {
+   "the version of the page (Settings from three first saves of the page before the second save existed)": "13580 [10982..15111] n=6",
+   "the way of the click (as app-times.sh, the page goes on asking for the CPU time; a click through the page ends that)": {
+    "as app-times.sh": "13308 [11283..19668] n=6",
+    "through the page": "14658 [13913..17670] n=6"
+   }
+  },
+  "runs": [
+   { "app": "settings", "save": "first", "desktop": "first 1", "click": "through the page, like a visitor", "round": 1, "load": "12.16 10.91 9.75", "first_picture": 569, "open": 2124, "done": 17670 },
+   { "app": "settings", "save": "first", "desktop": "old 1", "click": "as app-times.sh", "round": 1, "load": "11.37 10.85 9.78", "first_picture": 609, "open": 1817, "done": 12739 },
+   { "app": "settings", "save": "first", "desktop": "first 1", "click": "as app-times.sh", "round": 1, "load": "11.58 10.97 9.87", "first_picture": 255, "open": 1807, "done": 16374 },
+   { "app": "settings", "save": "first", "desktop": "old 2", "click": "as app-times.sh", "round": 1, "load": "11.43 11.01 9.94", "first_picture": 512, "open": 2208, "done": 13719 },
+   { "app": "settings", "save": "first", "desktop": "first 2", "click": "as app-times.sh", "round": 1, "load": "10.93 10.97 9.97", "first_picture": 536, "open": 1709, "done": 13514 },
+   { "app": "settings", "save": "first", "desktop": "first 2", "click": "through the page, like a visitor", "round": 1, "load": "10.27 10.75 9.94", "first_picture": 263, "open": 1965, "done": 14030 },
+   { "app": "settings", "save": "first", "desktop": "first 3", "click": "as app-times.sh", "round": 1, "load": "10.21 10.67 9.94", "first_picture": 531, "open": 1495, "done": 12601 },
+   { "app": "settings", "save": "first", "desktop": "first 3", "click": "through the page, like a visitor", "round": 1, "load": "10.99 10.84 10.04", "first_picture": 263, "open": 1670, "done": 13913 },
+   { "app": "settings", "save": "first", "desktop": "old 3", "click": "as app-times.sh", "round": 1, "load": "11.42 10.98 10.13", "first_picture": 508, "open": 2233, "done": 10982 },
+   { "app": "settings", "save": "first", "desktop": "old 1", "click": "as app-times.sh", "round": 2, "load": "11.44 11.04 10.19", "first_picture": 542, "open": 1934, "done": 15111 },
+   { "app": "settings", "save": "first", "desktop": "first 1", "click": "as app-times.sh", "round": 2, "load": "12.99 11.58 10.43", "first_picture": 499, "open": 1689, "done": 19668 },
+   { "app": "settings", "save": "first", "desktop": "first 1", "click": "through the page, like a visitor", "round": 2, "load": "11.73 11.41 10.42", "first_picture": 260, "open": 1519, "done": 17107 },
+   { "app": "settings", "save": "first", "desktop": "first 2", "click": "as app-times.sh", "round": 2, "load": "11.59 11.42 10.47", "first_picture": 538, "open": 1538, "done": 11283 },
+   { "app": "settings", "save": "first", "desktop": "first 2", "click": "through the page, like a visitor", "round": 2, "load": "11.83 11.54 10.56", "first_picture": 267, "open": 1366, "done": 14885 },
+   { "app": "settings", "save": "first", "desktop": "old 2", "click": "as app-times.sh", "round": 2, "load": "11.38 11.47 10.58", "first_picture": 512, "open": 1791, "done": 13441 },
+   { "app": "settings", "save": "first", "desktop": "first 3", "click": "through the page, like a visitor", "round": 2, "load": "11.65 11.50 10.63", "first_picture": 508, "open": 1854, "done": 14430 },
+   { "app": "settings", "save": "first", "desktop": "old 3", "click": "as app-times.sh", "round": 2, "load": "11.23 11.41 10.64", "first_picture": 515, "open": 2106, "done": 14018 },
+   { "app": "settings", "save": "first", "desktop": "first 3", "click": "as app-times.sh", "round": 2, "load": "11.93 11.64 10.76", "first_picture": 270, "open": 1766, "done": 13102 },
+   { "app": "settings", "save": "second", "desktop": "second 1", "click": "as app-times.sh", "round": 1, "load": "9.55 8.82 7.97", "first_picture": 490, "open": 852, "done": 3644 },
+   { "app": "settings", "save": "second", "desktop": "second 2", "click": "as app-times.sh", "round": 1, "load": "8.52 8.46 7.89", "first_picture": 503, "open": 897, "done": 3811 },
+   { "app": "settings", "save": "second", "desktop": "second 3", "click": "as app-times.sh", "round": 1, "load": "10.04 8.60 7.98", "first_picture": 317, "open": 782, "done": 3930 },
+   { "app": "files", "save": "first", "desktop": "first 1", "click": "as app-times.sh", "round": 1, "load": "8.63 10.87 10.53", "first_picture": 564, "open": 2866, "done": 23600 },
+   { "app": "files", "save": "second", "desktop": "second 1", "click": "as app-times.sh", "round": 1, "load": "10.20 11.01 10.60", "first_picture": 496, "open": 1477, "done": 3141 },
+   { "app": "files", "save": "second", "desktop": "second 1", "click": "as app-times.sh", "round": 2, "load": "6.38 9.94 10.23", "first_picture": 265, "open": 1528, "done": 2757 },
+   { "app": "files", "save": "first", "desktop": "first 1", "click": "as app-times.sh", "round": 2, "load": "4.36 8.99 9.87", "first_picture": 265, "open": 3436, "done": 21275 },
+   { "app": "files", "save": "first", "desktop": "first 2", "click": "as app-times.sh", "round": 1, "load": "7.76 9.32 9.95", "first_picture": 541, "open": 3095, "done": 15844 },
+   { "app": "files", "save": "second", "desktop": "second 2", "click": "as app-times.sh", "round": 1, "load": "9.98 9.69 10.05", "first_picture": 505, "open": 1542, "done": 3571 },
+   { "app": "files", "save": "second", "desktop": "second 2", "click": "as app-times.sh", "round": 2, "load": "6.27 8.82 9.72", "first_picture": 251, "open": 1520, "done": 3115 },
+   { "app": "files", "save": "first", "desktop": "first 2", "click": "as app-times.sh", "round": 2, "load": "4.98 8.21 9.45", "first_picture": 265, "open": 3301, "done": 17016 },
+   { "app": "files", "save": "first", "desktop": "first 3", "click": "as app-times.sh", "round": 1, "load": "8.29 8.66 9.56", "first_picture": 512, "open": 3233, "done": 14547 },
+   { "app": "files", "save": "second", "desktop": "second 3", "click": "as app-times.sh", "round": 1, "load": "9.35 8.90 9.61", "first_picture": 518, "open": 1649, "done": 2381 },
+   { "app": "files", "save": "second", "desktop": "second 3", "click": "as app-times.sh", "round": 2, "load": "5.74 8.03 9.26", "first_picture": 261, "open": 1495, "done": 2295 },
+   { "app": "files", "save": "first", "desktop": "first 3", "click": "as app-times.sh", "round": 2, "load": "3.67 7.24 8.91", "first_picture": 264, "open": 3131, "done": 12316 }
+  ]
+ },
  "later_visit_from_the_second_save": {
   "first_picture_ms": "317.5 [310..561] n=10",
   "answer_ms": "512 [479..757] n=10",

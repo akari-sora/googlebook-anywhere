@@ -6,6 +6,7 @@
 # One click 1.5 s after the first picture, nothing recorded, every visit a new browser. OUT/results.json has every run, in ms after the click:
 #   open  more than 20 % of the window's area changed (the app's start picture)
 #   done  from then on that area stays within 2 % of what it is 30 s after the click
+# One first save is one sample: from three of them Settings took 13.5, 13.8 and 17.4 s (medians). Run this for several, each from a start of its own.
 # Look at the pictures before you believe a number: Photos ends at its wish to sign in, and the taskbar's icons move when an app is open.
 # The area is x 28 to 163, y 12 to 87 of the picture at 192x108: where these apps open. The pictures in OUT/*/eval.txt show it.
 set -u; cd "$(dirname "$0")/.." || exit 1; C=${CHROME:?}; : "${FIRST:?}" "${SECOND:?}"; O=${OUT:-run/apps} APPS=${APPS:-settings files photos}; mkdir -p "$O"
