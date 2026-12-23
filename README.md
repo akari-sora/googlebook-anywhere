@@ -73,7 +73,7 @@ mac/setup.sh --check
 mac/setup.sh --download-recovery
 ```
 
-At the end it prints the line that opens the app. Opened from off, the app shows the login screen after 2.78 s. Closing the window pauses the machine, and opening the app again brings the lock screen after 0.20 s. Key storage is in software, because a virtual machine has no security chip. Options, limits and every number: [mac/README.md](mac/README.md). It stands on [gbos-vm](https://github.com/skylartaylor/gbos-vm) by Skylar Taylor-Barrick.
+At the end it prints the line that opens the app. The very first start took 14 s until Android's setup appeared; after that, opened from off, the app shows the login screen after 2.75 s. Closing the window pauses the machine, and opening the app again brings the lock screen after 0.20 s. Key storage is in software, because a virtual machine has no security chip. Options, limits and every number: [mac/README.md](mac/README.md). It stands on [gbos-vm](https://github.com/skylartaylor/gbos-vm) by Skylar Taylor-Barrick.
 
 ### Tablet
 
@@ -92,13 +92,13 @@ Two conditions belong to the multiples: Android's limit on background processes 
 | Browser, return visit: until the first picture | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 each |
 | Browser, return visit: until the restored system answers a command | **0.54 s** | 1.45 s, wasmdroid | the same 10 |
 | Tablet, first opening of Chrome: until the page is there | **8.6 to 11.6 s**, medians of four sessions | 32.0 and 41.5 s, before our changes, in the first two | 3 each in the first two, 11 or 12 per setting in the later two |
-| Mac, cold start of the virtual machine: until the login screen | **2.38 s** | 17.76 s, with our changes switched off | 4 and 5 |
+| Mac, from opening the app to the login screen, cold start | **2.75 s** | 18.06 s, with our changes switched off | 5 and 5 |
 
 Conditions of the browser rows: one Mac with Apple silicon (M6), headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, different systems and screen sizes, the screen sampled every 50 ms. Our desktop was the page's second save, made after it had been left alone for about two minutes; from the first save, the answer takes about twice as long. The numbers are medians, measured with commit `6de22d8` of `web/`. [Every run](web/bench/results/2026-12-23-return-visit.json)
 
 Conditions of the tablet row: one Galaxy Tab S9, Chrome already compiled on it, Android's limit on background processes in force only in two of the six settings of 23 December (medians 11.6 and 10.4 s). [Every run](tablet/README.md)
 
-Conditions of the Mac row: one Mac with an M6 chip, the virtual machine started from off without a saved state, its disk set up before (setup wizard done, PIN set), its files already in the Mac's cache. Both versions took turns, and the numbers are medians. A fifth run of ours is left out because the Mac was short of memory; with it, the median is 2.39 s. A test tool started the app for these numbers. Opened by macOS, as after a double-click, it took 2.78 s to the login screen, and 0.20 s to the lock screen when opened again (medians of 6 runs). Every run: [cold starts](showcase/results/2026-12-23-mac-start.json), [the app](showcase/results/2026-12-23-mac-app.json)
+Conditions of the Mac row: one Mac with an M6 chip and macOS 27.0, the app opened by macOS as after a double-click, with its own settings (4 GB of memory for the virtual machine). It started from off without a saved state, its disk set up before (setup wizard done, PIN set), its files already in the Mac's cache. Both versions took turns, and the numbers are medians. Opened again after closing the window, it took 0.20 s to the lock screen (n=5). [Every run](showcase/results/2026-12-23-mac-default-settings.json)
 
 ![Return visit side by side: this project shows its desktop after 0.31 s, wasmdroid its phone after 1.06 s](showcase/browser-race.webp)
 

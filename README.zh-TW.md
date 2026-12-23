@@ -73,7 +73,7 @@ mac/setup.sh --check
 mac/setup.sh --download-recovery
 ```
 
-完成後會印出開啟 App 的指令。從關機狀態打開 App，2.78 秒後出現登入畫面。關閉視窗會暫停虛擬機，再開啟 App 只要 0.20 秒就回到鎖定畫面。虛擬機沒有安全晶片，所以金鑰以軟體儲存。選項、限制和每個數字的來源：[mac/README.zh-TW.md](mac/README.zh-TW.md)。它建立在 Skylar Taylor-Barrick 的 [gbos-vm](https://github.com/skylartaylor/gbos-vm) 之上。
+完成後會印出開啟 App 的指令。第一次啟動到 Android 設定畫面出現花了 14 秒；之後從關機狀態打開 App，2.75 秒後出現登入畫面。關閉視窗會暫停虛擬機，再開啟 App 只要 0.20 秒就回到鎖定畫面。虛擬機沒有安全晶片，所以金鑰以軟體儲存。選項、限制和每個數字的來源：[mac/README.zh-TW.md](mac/README.zh-TW.md)。它建立在 Skylar Taylor-Barrick 的 [gbos-vm](https://github.com/skylartaylor/gbos-vm) 之上。
 
 ### 平板
 
@@ -92,13 +92,13 @@ mac/setup.sh --download-recovery
 | 瀏覽器，再次造訪：到第一個畫面 | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 輪，輪流執行 |
 | 瀏覽器，再次造訪：到叫回的系統回應一個指令 | **0.54 秒** | 1.45 秒，wasmdroid | 同樣這 10 輪 |
 | 平板，第一次開啟 Chrome：到網頁出現 | **8.6 到 11.6 秒**，四組測試的中位數 | 32.0 與 41.5 秒，我們修改之前，前兩組 | 前兩組各 3 次，後兩組每種設定 11 或 12 次 |
-| Mac，虛擬機從關機狀態啟動：到登入畫面 | **2.38 秒** | 17.76 秒，關閉我們的修改 | 4 次與 5 次 |
+| Mac，從關機狀態打開 App：到登入畫面 | **2.75 秒** | 18.06 秒，關閉我們的修改 | 5 次與 5 次 |
 
 瀏覽器兩列的測量條件：一台 Apple 晶片（M6）的 Mac、無視窗模式的 Chromium 159；兩邊的檔案都從同一台電腦讀取，而且已經在檔案快取裡；系統和螢幕大小不同；每 50 毫秒取樣一次畫面。我們的桌面是頁面第二次存下來的那一份，也就是放著大約兩分鐘不操作之後存的；從第一次存的桌面開始時，回應指令的時間大約是兩倍。數字是中位數，以 `web/` 的 commit `6de22d8` 測得。[每一次的結果](web/bench/results/2026-12-23-return-visit.json)
 
 平板那一列的測量條件：一台 Galaxy Tab S9，上面的 Chrome 已經編譯好，Android 的背景行程數量限制只在 12 月 23 日六種設定中的兩種生效（中位數 11.6 與 10.4 秒）。[每一次的結果](tablet/README.zh-TW.md)
 
-Mac 那一列的測量條件：一台 M6 晶片的 Mac；虛擬機從關機狀態啟動，沒有使用存好的狀態；虛擬機的磁碟事先設定過（跑完設定精靈、設好 PIN）；檔案已經在 Mac 的快取裡。兩種版本輪流執行，數字是中位數。我們的第五次因為 Mac 記憶體不足而不計入；算進去的話，中位數是 2.39 秒。以上數字是由測試工具啟動 App 測得。由 macOS 打開（和連按兩下相同）時，到登入畫面是 2.78 秒，再次打開到鎖定畫面是 0.20 秒（各為 6 次的中位數）。每一次的結果：[冷啟動](showcase/results/2026-12-23-mac-start.json)、[App](showcase/results/2026-12-23-mac-app.json)
+Mac 那一列的測量條件：一台 M6 晶片、macOS 27.0 的 Mac；由 macOS 打開 App，和連按兩下相同；App 使用自己的預設值（虛擬機 4 GB 記憶體）；從關機狀態啟動，沒有使用存好的狀態；虛擬機的磁碟事先設定過（跑完設定精靈、設好 PIN）；檔案已經在 Mac 的快取裡。兩種版本輪流執行，數字是中位數。關閉視窗後再次打開，到鎖定畫面是 0.20 秒（n=5）。[每一次的結果](showcase/results/2026-12-23-mac-default-settings.json)
 
 ![再次造訪並排比較：本專案 0.31 秒後顯示桌面，wasmdroid 1.06 秒後顯示手機畫面](showcase/browser-race.webp)
 
