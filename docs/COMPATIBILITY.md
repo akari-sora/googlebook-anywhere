@@ -9,9 +9,7 @@
 - 其他 KANO SKU 與其他 x86-64 電腦**尚未在實機上跑過**，狀態一律標成
   「預期可運作，未實機測試」。
 - 本文只描述映像層面的相容性；換韌體、寫入隨身碟、安全取捨請看
-  `FIRMWARE.md`、`SAFETY.md`、`HOW-IT-WORKS.md`。
-
-> English version: `COMPATIBILITY.en.md`.
+  [`FIRMWARE.md`](FIRMWARE.md)、[`SAFETY.md`](SAFETY.md)、[`HOW-IT-WORKS.md`](HOW-IT-WORKS.md)。
 
 v0.3.0 的 16658739 pins 與 Microdroid IFMA pins 不代表實機驗收；該版結果見 [v0.3.0 驗收紀錄](VERIFICATION-v0.3.0.md)。以下實機結果屬較早映像。
 
@@ -136,4 +134,4 @@ install/gbos-probe.sh --out gbos-probe
 ```
 
 它只讀 `/sys` 與 `/proc`，結果在 `gbos-probe/report.txt`。把報告附上
-回報單（GitLab issue template）。新機型的完整適配流程見 `NEW-DEVICE.md`。
+回報單（GitLab issue template）。新機型的完整適配流程見 [`NEW-DEVICE.md`](NEW-DEVICE.md)。

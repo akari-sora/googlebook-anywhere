@@ -1,0 +1,134 @@
+{
+ "all_pages": {
+  "en": "All pages",
+  "zh-TW": "所有頁面",
+  "zh-CN": "所有页面",
+  "ja": "すべてのページ"
+ },
+ "on_this_page": {
+  "en": "On this page",
+  "zh-TW": "本頁內容",
+  "zh-CN": "本页内容",
+  "ja": "このページの内容"
+ },
+ "made_from": {
+  "en": "Made from",
+  "zh-TW": "本頁來源：",
+  "zh-CN": "本页来源：",
+  "ja": "このページの元："
+ },
+ "group_ways": {
+  "en": "Four ways in",
+  "zh-TW": "四種開始方式",
+  "zh-CN": "四种开始方式",
+  "ja": "四つの始め方"
+ },
+ "group_computer": {
+  "en": "More about the PC",
+  "zh-TW": "電腦版說明",
+  "zh-CN": "电脑版说明",
+  "ja": "PC 版の説明"
+ },
+ "group_project": {
+  "en": "The project",
+  "zh-TW": "專案",
+  "zh-CN": "项目",
+  "ja": "プロジェクト"
+ },
+ "page_browser": {
+  "en": "Open a web page",
+  "zh-TW": "打開網頁",
+  "zh-CN": "打开网页",
+  "ja": "ウェブページを開く"
+ },
+ "page_mac": {
+  "en": "Run it on a Mac",
+  "zh-TW": "在 Mac 上執行",
+  "zh-CN": "在 Mac 上运行",
+  "ja": "Mac で動かす"
+ },
+ "page_tablet": {
+  "en": "Tablet app (in development)",
+  "zh-TW": "平板 App（開發中）",
+  "zh-CN": "平板 App（开发中）",
+  "ja": "タブレット用アプリ（開発中）"
+ },
+ "page_pc": {
+  "en": "Install on a computer",
+  "zh-TW": "安裝到電腦",
+  "zh-CN": "安装到电脑",
+  "ja": "PC にインストール"
+ },
+ "page_compatibility": {
+  "en": "Which models work",
+  "zh-TW": "支援的機型",
+  "zh-CN": "支持的机型",
+  "ja": "対応機種"
+ },
+ "page_safety": {
+  "en": "Safety",
+  "zh-TW": "安全說明",
+  "zh-CN": "安全说明",
+  "ja": "安全について"
+ },
+ "page_firmware": {
+  "en": "Change the firmware",
+  "zh-TW": "更換韌體",
+  "zh-CN": "更换固件",
+  "ja": "ファームウェアの入れ替え"
+ },
+ "page_install-internal": {
+  "en": "Install to the internal disk",
+  "zh-TW": "裝進內建硬碟",
+  "zh-CN": "装进内置硬盘",
+  "ja": "内蔵ディスクに入れる"
+ },
+ "page_upgrade": {
+  "en": "Update",
+  "zh-TW": "更新",
+  "zh-CN": "更新",
+  "ja": "アップデート"
+ },
+ "page_troubleshooting": {
+  "en": "When something fails",
+  "zh-TW": "疑難排解",
+  "zh-CN": "故障排除",
+  "ja": "うまくいかないとき"
+ },
+ "page_new-device": {
+  "en": "Add a new model",
+  "zh-TW": "加入新機型",
+  "zh-CN": "添加新机型",
+  "ja": "新しい機種を加える"
+ },
+ "page_benchmarks": {
+  "en": "Benchmarks",
+  "zh-TW": "測量結果",
+  "zh-CN": "测量结果",
+  "ja": "測定結果"
+ },
+ "page_build": {
+  "en": "Build the web page yourself",
+  "zh-TW": "自己建置網頁版",
+  "zh-CN": "自己构建网页版",
+  "ja": "ウェブ版を自分でビルド"
+ },
+ "page_contributing": {
+  "en": "Contributing",
+  "zh-TW": "參與貢獻",
+  "zh-CN": "参与贡献",
+  "ja": "参加ガイド"
+ },
+ "skip_to_text": {
+  "en": "Skip to the text",
+  "zh-TW": "跳到內文",
+  "zh-CN": "跳到正文",
+  "ja": "本文へ移動"
+ },
+ "language": {
+  "en": "Language",
+  "zh-TW": "語言",
+  "zh-CN": "语言",
+  "ja": "言語"
+ }
+}

@@ -309,8 +309,10 @@ def main():
     if sys.platform != "linux":
         print("SKIP the mutations of source/source.sh: Linux only")
     for test in (RUN, PAGE, KEYS, LIMIT, PACK, SITE, SOURCE): # a test that is red already proves nothing
-        if subprocess.run(test, env={**os.environ, "GBOS_WEB_DIR": str(WEB)}, capture_output=True).returncode:
-            sys.exit(f"{Path(test[-1]).name} fails without a mutation: run it first")
+        run = subprocess.run(test, env={**os.environ, "GBOS_WEB_DIR": str(WEB)}, capture_output=True, text=True)
+        if run.returncode:
+            said = [line for line in run.stdout.splitlines() if line.startswith("FAIL ")] or run.stderr.splitlines()[-5:]
+            sys.exit("\n".join([*said, f"{Path(test[-1]).name} fails without a mutation"]))
     todo = [m for m in MUTATIONS if (not args or m[0] in args) and (m[4] is not SOURCE or sys.platform == "linux")]
     with ThreadPoolExecutor(jobs) as pool:
         results = list(pool.map(one, todo))

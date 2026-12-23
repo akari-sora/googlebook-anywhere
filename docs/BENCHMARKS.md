@@ -1,0 +1,115 @@
+# Benchmarks
+
+**English** · [繁體中文](BENCHMARKS.zh-TW.md) · [简体中文](BENCHMARKS.zh-CN.md) · [日本語](BENCHMARKS.ja.md)
+
+How fast the browser, tablet and Mac modules are: every time on the other pages comes from here, with its conditions and a link to the raw data. Times are medians, unless a line says something else.
+
+## All results
+
+| What was measured | This project | Compared with | Runs |
+|---|---|---|---|
+| Browser, return visit: until the first picture | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 each |
+| Browser, return visit: until the restored system answers a command | **0.54 s** | 1.45 s, wasmdroid | the same 10 |
+| Browser, return visit: opening Settings, and opening Files | **3.7 s** and **3.6 s**, after the second save | 11 to 25 s, before the second save | 8 each |
+| Browser, return visit to the published page: until the desktop with its taskbar | **0.27 s** | not compared | 5 |
+| Browser, first start: from choosing the image file until the desktop is there and saved | **about 70 s** | not compared | 3 |
+| Tablet, first start of Chrome after Googlebook OS boots: from the launch command to the finished page | **8.6 to 9.25 s**, medians of three sessions | 32.0 to 41.5 s, the same builds with our speed settings switched off | 3 each per session |
+| Tablet, the same, 6 settings of 23 December | **8.6 to 11.6 s** | not measured with the speed settings off | 11 or 12 each |
+| Tablet, the same, our newest settings of 23 December | **6.95 s** | 12.4 s, our own earlier settings | 20 pairs |
+| Mac, from opening the app to the login screen, the machine being off | **2.75 s** | 18.06 s, with all five changes switched off | 5 each |
+| Mac, from opening the app again to the lock screen, the machine being paused | **0.20 s** | 0.20 s: the changes are about the start only | 5 each |
+
+## Browser
+
+### Return visit
+
+![Return visit side by side: this project shows its desktop after 0.31 s, wasmdroid its phone after 1.06 s](../showcase/browser-race.webp)
+
+Real time, two separate runs on the same computer, for each project the one nearest to its median: 0.31 s and 1.06 s. [Full video](../showcase/browser-race.mp4)
+
+- **The systems differ.** Ours is the official desktop image at 1920x1080 with 8 virtual processors; [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) runs LineageOS on a phone screen with 4.
+- **The first picture is the whole desktop**, with the taskbar, the icons and the calendar card; only the clock still shows the time when it was saved. It appears 3.4 times as fast as wasmdroid's (medians: 314.5 and 1064.5 ms).
+- **Conditions:** medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was the page's own [second save](../web/README.md#later-visits); from the first save, the answer takes about twice as long. Version: commit `6de22d8`.
+- Every run, the noise check (this project against itself) and the checksums of the files used are in [`bench/results/`](../web/bench/results/2026-12-23-return-visit.json).
+- The rules, written before the counted runs, and the one change made to them later are at the top of [`bench/ab.mjs`](../web/bench/ab.mjs).
+
+### First visit
+
+- The first start takes about 70 s on an otherwise idle M6 Mac, longer on a slower or busy computer: 67, 70 and 84 s in three runs of the [published page](#published-page). The version before it, on the same day, took 72, 77 and 82 s; that is too few runs to call it a difference. The second save followed 108 to 126 s later. Every run: [published page](../web/bench/results/2026-12-23-web-address.json), [version before](../web/bench/results/2026-12-23-app-times.json)
+- **Reading Google's file: 2.5 s instead of 13.6 s**, because the page now reads only the 2.95 GB it needs, in several threads. From opening the page until the desktop is finished: 63.5 s instead of 78.0 s; the single runs took 61.7 to 71.4 s and 72.4 to 78.5 s. Medians of three runs each, taken in turn, on an Apple M5 Ultra, in Chrome for Testing 159 without a window, drawn by the CPU. The file came from memory, because it had been read before, and a virtual machine ran on the same computer. Do not compare this with the 70 s above: that was another chip, and its graphics chip did the drawing. [Every run](../web/bench/results/2026-12-23-import.json)
+- **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
+
+### Opening apps
+
+Opening apps was counted separately, for the table at the top: one click 1.5 s after the first picture, nothing recorded, and the time runs until the last change in the window. The times after the second save are medians of 8 visits each, two from each of four saved desktops; the ranges are 3.5 to 4.6 s (Settings) and 2.7 to 4.7 s (Files). For the time before it there is only the range of all visits, because they differ a lot. The clip on the [browser page](../web/README.md) is one visit that was recorded, and takes a little longer. [Every run](../web/bench/results/2026-12-23-app-times.json)
+
+<a id="published-page"></a>
+### The published page
+
+The files that the web address serves, counted on 23 December on an Apple M6 with nothing else running. They came from the same computer, so the way through the internet is not in these times. [Every run](../web/bench/results/2026-12-23-web-address.json)
+
+- **Return visit:** the desktop with its taskbar was in the picture after 0.27 s (5 visits, 0.26 to 0.29 s). Each visit came right after the save or the visit before it, so the 2.7 GB it reads were still in the computer's memory. After a restart they come from the disk, which takes longer; nobody has measured that. Do not set this against wasmdroid's 1.06 s above: only the two times there were measured in turn, in the same way.
+- **Settings and Files:** they show their content 4.1, 4.6 and 4.9 s after the click, once the second save is done. Before it, that took 18.1 and 20.7 s. Here the time runs until nothing in the window changes any more; in the count above, a window that is within 2% of its last picture is done.
+- **Download:** the first visit gets 55 MB from the web address. Google's file, 7.7 GB, comes on top.
+- **Disk space:** 6.3 GB at most on a Mac. All files together are 10.4 GB long; the Mac does not store their empty parts. The 11 GB for Windows are an estimate from that length, not a measurement.
+
+### Memory
+
+- **Memory:** at its peak, the whole browser took 4.4 GB with ours. With wasmdroid it varied between 3.9 and 4.7 GB, in two series of 10 runs on the same day, with the same version and settings; we do not know why.
+
+## Tablet
+
+The first start of Chrome after Googlebook OS boots, from the launch command to the finished example.com page, in seconds, on one Galaxy Tab S9 (December 2026). A test tool gave the launch command; it was not a tap on the screen. In each session both sides are the same build of our app, with our speed settings switched off and with them on. So "off" is no older version, and it is not Google's system on a Googlebook.
+
+| | Speed settings off | Speed settings on |
+|---|---|---|
+| 20 December, every start | 39.3, 41.5, 44.2 | 8.53, 8.59, 9.20 |
+| 20 December, median | 41.5 | **8.6**, 4.8 times faster |
+| 22 December, every start | 30.3, 32.0, 38.3 | 5.8, 9.25, 13.5 |
+| 22 December, median | 32.0 | **9.25**, 3.5 times faster |
+| Night of 22 to 23 December, every start | 30.4, 37.1, 41.2 | 6.40, 8.85, 12.96 |
+| Night of 22 to 23 December, median | 37.1 | **8.85**, 4.2 times faster |
+
+In the start of 12.96 s the recording ended before the whole page could be seen, so it took at least that long. The median stays the same.
+
+On 23 December we measured two larger sessions with newer builds: 72 starts in 6 settings. They had no starts with the speed settings off, so there is no multiple for them.
+
+| Session and setting | Limit on background processes | Median | Every start, in seconds |
+|---|---|---|---|
+| A, that day's build | off | 10.3 (11 starts) | 6.74, 8.89, 12.21, 10.47, no page, 12.31, 10.33, 11.10, 10.82, 5.16, 9.24, 9.16 |
+| A, with our faster path for system calls | off | **8.6** | 8.77, 9.91, 9.13, 5.91, 9.59, 6.50, 7.45, 4.93, 8.16, 9.54, 9.45, 8.53 |
+| A, with Chrome's page processes always from our own pool | off | 10.6 | 11.36, 12.22, 8.67, 8.83, 9.88, 10.75, 9.67, 10.62, 11.63, 10.02, 10.61, 11.17 |
+| B, that day's build | off | 11.1 (11 starts) | 11.81, no page, 9.67, 10.55, 11.66, 12.34, 13.59, 10.25, 10.55, 11.13, 12.74, 11.10 |
+| B, that day's build | on, Android's default | 11.6 | 13.72, 10.34, 11.20, 12.54, 11.33, 11.15, 13.40, 14.23, 10.22, 11.85, 10.77, 12.28 |
+| B, with a reserve of processes prepared in advance; not adopted, because the login became slower | on | 10.4 | 9.54, 10.60, 8.17, 7.37, 10.49, 10.40, 11.73, 9.59, 10.91, 9.41, 11.24, 11.36 |
+
+Later on 23 December we compared our newest settings with our own earlier ones, taking turns, with Android's limit on background processes on. First Chrome start after boot, from launch command to the finished example.com page: median 12.4 s → 6.95 s against our own earlier settings, 20 pairs of runs. First text on screen: 11.8 s → 6.9 s, faster in 19 of 20.
+
+| Finished page | Median | Every start, in seconds |
+|---|---|---|
+| Our earlier settings | 12.4 | 9.67, 14.08, 12.86, 9.50, 11.59, 12.54, 12.28, 10.68, 12.27, 13.03, 11.43, 11.42, 12.10, 18.25, 13.55, 16.98, 13.30, 18.26, 12.12, 14.70 |
+| Our newest settings | **6.95** | 9.01, 5.96, 6.87, 6.04, 9.17, 6.22, 7.64, 7.45, 6.50, 9.11, 7.27, 6.94, 7.38, 6.96, 6.64, 9.17, 6.26, 6.45, 5.80, 7.22 |
+
+In the start of 7.38 s, too, the recording ended before the whole page could be seen, so it took at least that long. The median stays the same.
+
+- **Compare within one session only.** The builds of 20 December, 22 December and the night after it are three different ones, and those of the later sessions of 23 December are newer again. Within the two larger sessions, compare A with A and B with B.
+- **Android's limit on background processes** was in force in the two settings marked "on" and in the comparison of our newest settings. On 20 December it was not being enforced; on 22 December, in the night after it and in the other settings of 23 December it was switched off. With the limit on, 12 starts were about as fast as without it (medians 11.6 and 11.1 s), and the limit ended none of our processes. In one test with everything open and then 21 minutes in the background, the limit again ended none of them, the desktop was back in 0.7 s, and page, touch, keys and files worked. Android had ended some programs inside for lack of memory, among them the Terminal with its open shell. While the app is in the background, Android pauses it, so programs inside do not keep working there.
+- **In 2 of the 72 starts no page appeared.** In one of them, the system process of Googlebook OS had crashed.
+- **Chrome was already compiled on that tablet.** On a new installation, that is so from about one minute after the setup.
+- **Chrome wrote logs while we measured.** On 22 December, in the night after it and in the comparison of our newest settings, Chrome also wrote a network log and a startup trace, and its developer access was on so that we could read its own timings. In the comparison of our newest settings (12.4 to 6.95 s), Chrome also ran with the renderer setting that our app makes (`--javaless-renderers=disabled`). The starts of 20 December ran without the log and the trace, with developer access on. All of this was the same on both sides.
+- **The two larger sessions of 23 December** ran with the network log, the startup trace and developer access too. For the start in B in which no page appeared, there is no record of this. The renderer setting was on in all of B. In A it was on only in the row with Chrome's page processes always from our own pool; it is what sets that row apart. Without that setting Chrome decides for itself, and in the other two rows of A it chose our pool in 9 of 12 starts each.
+- The clip on the [tablet page](../tablet/README.md) shows the two runs of 20 December that are the medians. After 28 seconds the side with the speed settings off still shows an empty window; the other side has shown the page since 8.6 seconds.
+
+## Mac
+
+The official arm64 image runs in a virtual machine, in the window of an app that [`mac/setup.sh`](../mac/README.md#quick-start) builds. From opening the app to the login screen it takes 2.75 s (2.73 to 2.84); with all five changes switched off it takes 18.06 s (17.91 to 18.30). Closing the window pauses the machine and keeps it in memory for a while. Opening the app again then brings the lock screen after 0.20 s, with and without the changes. What each change saves: [mac/README.md](../mac/README.md#why-it-starts-faster)
+
+Conditions: 23 December 2026, one Mac mini with an Apple M6, 24 GB of memory and macOS 27.0. macOS opened the app, as after a double-click, with the app's own settings: 4 GB of memory for the virtual machine, 6 processors, the Mac's resolution (1920x1080). Every start was from off, without a saved state. The disk had been set up before (setup wizard done, PIN set), and its files were in the Mac's cache. Both versions took turns, and no run was left out. The app was built on another Mac and copied. [Every run](../showcase/results/2026-12-23-mac-default-settings.json)
+
+- **After these runs** the app changed once more: keys pressed with Command, and one sentence in a question from macOS. Measured again: 2.70 to 2.75 s in three starts; one more is left out because the Mac was short of memory. The 18.06 s were not measured again.
+- **The first start** of a newly copied app took 5.70 s, measured once. The first start after a restart of the Mac was never measured.
+- **An earlier version of the app,** started by a test tool with 6 GB and 1280x800, took 2.38 s, and 17.76 s with our changes switched off. [Every run](../showcase/results/2026-12-23-mac-start.json)
+
+## PC
+
+What works on PC hardware, and how each point was checked, is in the [status table of the PC manual](PC.en.md#status-kano-hardware).

@@ -1,16 +1,18 @@
-# 平板模組：在 Android 平板上執行 Googlebook OS
+# 以 App 在 Android 平板上執行 Googlebook OS
 
 [English](README.md) · **繁體中文** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 以 App 的形式執行 Google 官方的 Googlebook OS（arm64 版），和平板原本的 Android 並存。這是 [Googlebook Anywhere](../README.zh-TW.md) 的一部分。
 
-> **開發中。** 目前還沒有東西可以下載，也還沒有日期。程式碼還不在這個 repo 裡。這不是 Google 的官方專案。
+**開發中**。目前還沒有東西可以下載，也還沒有日期。程式碼還不在這個 repo 裡。
+
+[![安裝 App：繪製的 Galaxy Tab S9，螢幕上是 Googlebook 桌面的實機截圖，Chrome 開著 iana.org](../showcase/way-app.zh-TW.webp)](../showcase/way-app.zh-TW.mp4)
+
+這段錄影剪掉了：登入、等待的時間，以及大約 9 秒，這段時間 Chrome 會顯示它從檔案載入設定。其中一項是我們的 App 設定的。
+
+> 這不是 Google 的官方專案。
 >
-> **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）本專案不含任何 Google 的檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
-
-![在平板上用 Chrome 開啟網頁，修改前後並排，以 4 倍速播放：41.5 秒與 8.6 秒](../showcase/tablet-chrome.webp)
-
-用 Chrome 開啟網頁，修改前後的比較，以 4 倍速播放。到第 28 秒時，舊版的視窗還是空白；新版在 8.6 秒就已經顯示網頁。[完整影片](../showcase/tablet-chrome.mp4)
+> **Google 對映像的條款**。Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：復原映像檔（recovery image）僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
 ## 哪些能用，哪些還不能
 
@@ -18,41 +20,33 @@
 |---|---|
 | 桌面、視窗、工作列 | 我們測試時可以用 |
 | Chrome | 可以開啟網頁 |
-| 聲音 | 還沒有 |
-| Android 的背景行程數量限制 | 限制生效時，我們測試中可以用：啟動 12 次，加上一次在背景放 21 分鐘 |
+| Chrome 會顯示的一行字 | "Chrome is loading flags from a command-line file. Stability and security may be affected."（Chrome 正從命令列檔案載入旗標，穩定性和安全性可能受影響。）原因是我們的 App 設定了一個 Chrome 選項（`--javaless-renderers=disabled`） |
+| Android 的背景行程數量限制 | 可以維持開啟：測過啟動 12 次，以及一次在背景放 21 分鐘 |
 | 放在背景 | Android 會暫停這個 App，也可能結束裡面的程式，例如開著的「終端機」 |
+| 聲音 | 還沒有 |
 | Google 的錄音程式「Recorder」 | 啟動大約一秒後就自己關閉（看過一次）。可能是它會檢查執行環境，這部分我們不更動 |
 | 下載 | 還沒有 |
 
 我們在一台 Galaxy Tab S9 上實測過。其他平板都還沒有測試過。
 
-## 實測結果
+## 速度
 
-啟動後第一次開啟 Chrome，到網頁出現為止的秒數（2026 年 12 月）：
+[![在平板上用 Chrome 開啟網頁，關閉和開啟我們的加速設定並排，以 4 倍速播放：41.5 秒與 8.6 秒](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
 
-| | 修改前 | 修改後 |
+左邊關閉我們的加速設定，右邊開啟，以 4 倍速播放（2026 年 12 月 20 日）。[影片](../showcase/tablet-chrome.mp4)
+
+Googlebook OS 開機後第一次啟動 Chrome，從送出啟動指令到網頁完整顯示。數字都是中位數，在同一台 Galaxy Tab S9 上測得，上面的 Chrome 已經編譯好。啟動指令由測試工具送出。每一列的兩欄都是我們 App 的同一個版本。
+
+| | 關閉加速設定 | 開啟加速設定 |
 |---|---|---|
-| 12 月 20 日，每一次 | 39.3, 41.5, 44.2 | 8.53, 8.59, 9.20 |
-| 12 月 20 日，中位數 | 41.5 | **8.6**，4.8 倍速 |
-| 12 月 22 日，每一次 | 30.3, 32.0, 38.3 | 5.8, 9.25, 13.5 |
-| 12 月 22 日，中位數 | 32.0 | **9.25**，3.5 倍速 |
+| 12 月 20 日 | 41.5 秒 | **8.6 秒**，4.8 倍速 |
+| 12 月 22 日 | 32.0 秒 | **9.25 秒**，3.5 倍速 |
+| 12 月 22 日深夜到 23 日 | 37.1 秒 | **8.85 秒**，4.2 倍速 |
+| 12 月 23 日，6 種設定 | 沒有測 | **8.6 到 11.6 秒** |
 
-12 月 23 日用更新的版本測了兩組，次數更多：6 種設定，共啟動 72 次。那天沒有重測修改前的版本，所以沒有倍數可比。
+**最新的設定，12 月 23 日**。開機後第一次啟動 Chrome，從送出啟動指令到 example.com 網頁完整顯示：和我們自己先前的設定相比，中位數 12.4 秒 → 6.95 秒，成對測試 20 次。畫面上出現第一段文字：11.8 秒 → 6.9 秒，20 次裡有 19 次較快。
 
-| 組別與設定 | 背景行程數量限制 | 中位數 | 每一次啟動（秒） |
-|---|---|---|---|
-| A，當天的版本 | 關閉 | 10.3（11 次） | 6.74, 8.89, 12.21, 10.47, 沒有出現, 12.31, 10.33, 11.10, 10.82, 5.16, 9.24, 9.16 |
-| A，加上我們更快的系統呼叫路徑 | 關閉 | **8.6** | 8.77, 9.91, 9.13, 5.91, 9.59, 6.50, 7.45, 4.93, 8.16, 9.54, 9.45, 8.53 |
-| A，Chrome 的網頁行程改用我們自己的行程池 | 關閉 | 10.6 | 11.36, 12.22, 8.67, 8.83, 9.88, 10.75, 9.67, 10.62, 11.63, 10.02, 10.61, 11.17 |
-| B，當天的版本 | 關閉 | 11.1（11 次） | 11.81, 沒有出現, 9.67, 10.55, 11.66, 12.34, 13.59, 10.25, 10.55, 11.13, 12.74, 11.10 |
-| B，當天的版本 | 生效（Android 的預設） | 11.6 | 13.72, 10.34, 11.20, 12.54, 11.33, 11.15, 13.40, 14.23, 10.22, 11.85, 10.77, 12.28 |
-| B，事先備妥一批行程；沒有採用，因為登入變慢 | 生效 | 10.4 | 9.54, 10.60, 8.17, 7.37, 10.49, 10.40, 11.73, 9.59, 10.91, 9.41, 11.24, 11.36 |
-
-- **只適合同一天互相比較。** 12 月 22 日用的兩個版本，都和 12 月 20 日的不同；12 月 23 日的版本又更新，而且只適合在 A 組內或 B 組內互相比較。
-- **Android 的背景行程數量限制**只在標示「生效」的兩種設定裡生效。12 月 20 日當時沒有生效；12 月 22 日，以及 12 月 23 日的其他設定，都是關閉的。限制生效時啟動 12 次，速度和沒有限制時差不多（中位數 11.6 與 11.1 秒），也沒有行程因為這項限制而被結束。另外測過一次：所有東西都開著，在背景放了 21 分鐘，同樣沒有行程因為這項限制而結束；桌面只花 0.7 秒就回到畫面上，網頁、觸控、按鍵和檔案都正常。不過 Android 因為記憶體不足，結束了裡面的一些程式，包括開著 shell 的「終端機」。App 在背景時會被 Android 暫停，裡面的程式這段時間不會繼續執行。
-- **72 次啟動裡，有 2 次網頁沒有出現。** 其中一次是 Googlebook OS 的系統行程當掉。
-- **那台平板上的 Chrome 已經編譯好。** 新安裝時，大約要等設定完成一分鐘後才會是這個狀態。
-- 影片是 12 月 20 日的測試，兩邊都是中位數的那一次。
+那 6 種設定的 72 次啟動裡，有 2 次網頁沒有出現。只適合在同一列裡比較。每一次啟動的時間和所有條件：[docs/BENCHMARKS.zh-TW.md](../docs/BENCHMARKS.zh-TW.md#平板)。
 
 ## 運作方式
 

@@ -1,0 +1,95 @@
+{
+  "sec": "s",
+  "newTab": "New tab",
+  "hook": {
+    "head": "From the click to the desktop",
+    "note": ["Real recording, real time. A later visit, from a saved desktop.", "First visit takes longer."],
+    "square": ["Real time: a later visit, from a saved desktop.", "First visit takes longer."]
+  },
+  "what": {
+    "lines": ["Google’s official Googlebook OS,", "on machines it was not made for."],
+    "square": ["Google’s official", "Googlebook OS, on machines", "it was not made for."],
+    "sub": "The desktop edition of Android 17",
+    "squareSize": 60
+  },
+  "how": {
+    "heads": ["From Google", "This project", "Yours"],
+    "image": ["The official", "image"],
+    "imageSub": ["You download it", "from Google."],
+    "pc": ["Image builder: a vendor partition for", "your model, a boot menu, your own", "signing key"],
+    "tab": ["Page and boot image: reads your file,", "starts Android, keeps it for next time.", "Google’s partitions stay unchanged"],
+    "slab": ["App: starts the image’s programs as", "ordinary processes, in its own window.", "In development"],
+    "credit": "Stands on open source work, among it unkernel, wasmdroid, virglrenderer, Mesa and systemd-boot"
+  },
+  "numbers": {
+    "title": "Coming back to a saved desktop",
+    "first": "Until the first picture",
+    "answer": "Until the restored system answers a command",
+    "us": "this project",
+    "noteHosted": ["This is the version in the repository. The web page at the start of this film needs {hosted} s."],
+    "note": ["Medians of {runs} runs each on one Mac with an M6 chip, headless Chromium. The bars grow in real time.", "The systems differ: ours is the official desktop image, wasmdroid runs a phone system."]
+  },
+  "end": {
+    "cta": "Open it in your browser",
+    "not": "Not an official Google project",
+    "terms": ["No file from Google’s recovery image is included.", "Google provides it only for Googlebook devices: read its terms."],
+    "termsSquare": ["No file from Google’s recovery image is included.", "Google provides it only for Googlebook devices: read its terms."],
+    "small": ["GPL-3.0-or-later. Googlebook, Android and Chrome are names of Google products."],
+    "smallSquare": ["GPL-3.0-or-later", "Googlebook, Android and Chrome are names of Google products."]
+  },
+  "ways": {
+    "all": {
+      "not": "Not an official Google project",
+      "drawing": "Drawing"
+    },
+    "web": {
+      "title": ["Open a", "web page"],
+      "status": ["New"],
+      "device": "Chrome on a Mac (Apple M6)",
+      "do": ["Open the page,", "choose Google’s file,", "desktop."],
+      "file": ["recovery.zip", "{download} GB,", "from Google"],
+      "wait": "about {first_start} s",
+      "cond": ["on an otherwise idle M6 Mac,", "longer on a slower or busy computer"],
+      "shortened": "Only this first time. The wait is shortened here.",
+      "later": ["until the desktop is back,", "on a later visit"],
+      "laterIf": ["with the files still in memory"],
+      "last": ["Nothing to install.", "You need Chrome on a computer."],
+      "page": "Picture of the real page",
+      "clip": "Real recording of a later visit, at {speed} times the speed",
+      "real": "Real recording of a later visit, real time",
+      "zone": [0.0811, 0.7937, 0.8789, 0.1447],
+      "windows": "Settings and Files show their content after about {content} s; soon after the first start it takes longer.",
+      "inside": "Runs inside one tab, from the image file you choose.",
+      "terms": ["You download the image", "from Google; it is provided", "only for Googlebook devices."]
+    },
+    "app": {
+      "title": ["Install", "an app"],
+      "status": ["In development,", "no download yet"],
+      "device": "Samsung Galaxy Tab S9",
+      "do": ["Install one app,", "open it like any other,", "Android stays."],
+      "name": ["Googlebook OS", "as an app"],
+      "home": "The tablet’s own Android",
+      "last": ["No root. The bootloader stays locked.", "The tablet’s own Android stays as it is."],
+      "clip": "Real recording, at {speed} times the speed",
+      "clipSquare": "Real recording, {speed}x speed, waits and a notice from Chrome cut out",
+      "cut": ["Cut out: login, waits,", "a notice from Chrome"],
+      "still": "Real screenshot",
+      "peek": "Real screenshot, drawn surroundings",
+      "opening": "Real recording, drawn surroundings",
+      "started": ["from opening the app", "to the login screen"],
+      "loaded": ["from Enter", "to the page"]
+    },
+    "pc": {
+      "title": ["Install on", "a computer"],
+      "status": ["Released, {version}"],
+      "device": "Acer Chromebook Spin 714",
+      "do": ["Make a USB stick,", "plug it in,", "start from it."],
+      "image": ["Your image,", "built from", "Google’s file"],
+      "stick": "USB stick",
+      "build": "Build the image and write it to a USB stick.",
+      "last": ["Erases the stick, and the built-in disk if you install there.", "A Spin 714 needs other firmware first."],
+      "clip": "Real screenshots, set to Chinese",
+      "terms": ["You download the image", "from Google; it is provided", "only for Googlebook devices."]
+    }
+  }
+}

@@ -1,0 +1,765 @@
+{
+ "what": "The Mac app as setup.sh builds it, opened by macOS as after a double-click, with the app's own settings: from opening it to the login screen, closed (paused), opened again. As built, with all five changes switched off, and with one of them switched off at a time",
+ "date": "2026-12-23",
+ "computer": {
+  "chip": "Apple M6",
+  "memory_gb": 24,
+  "macos": "27.0",
+  "display": "1920x1080"
+ },
+ "virtual_machine": {
+  "image": "official arm64 image, build 17068098",
+  "processors": 6,
+  "memory_gb": 4,
+  "screen": "the Mac's own resolution (the app's default)",
+  "disk": "set up before: setup wizard done, PIN set, started three times with these settings"
+ },
+ "where_the_parts_came_from": "the app and its programs: built by setup.sh on an M5 Ultra and copied to the M6. UTM.app and the disk: from an installation made on the M6 from the same sources; kernel, ramdisk and command line have the same SHA-256, the hardware partition the same hash without the installation's own debugging key",
+ "order": "in rounds; every second round runs backwards",
+ "rule": "a cycle in which macOS packed or unpacked more than 100 MiB of memory is marked and left out of the medians; fixed before the first run",
+ "summary": {
+  "as built": {
+   "cold_start_to_login_screen": {
+    "n": 5,
+    "median_s": 2.751,
+    "min_s": 2.726,
+    "max_s": 2.835
+   },
+   "opened_again_to_lock_screen": {
+    "n": 5,
+    "median_s": 0.204,
+    "min_s": 0.182,
+    "max_s": 0.214
+   }
+  },
+  "all five changes switched off": {
+   "cold_start_to_login_screen": {
+    "n": 5,
+    "median_s": 18.056,
+    "min_s": 17.912,
+    "max_s": 18.303
+   },
+   "opened_again_to_lock_screen": {
+    "n": 5,
+    "median_s": 0.203,
+    "min_s": 0.197,
+    "max_s": 0.222
+   }
+  },
+  "only the stand-in for the security chip switched off": {
+   "cold_start_to_login_screen": {
+    "n": 3,
+    "median_s": 12.662,
+    "min_s": 12.641,
+    "max_s": 12.664
+   },
+   "opened_again_to_lock_screen": {
+    "n": 3,
+    "median_s": 0.2,
+    "min_s": 0.189,
+    "max_s": 0.212
+   }
+  },
+  "only the shorter boot animation switched off": {
+   "cold_start_to_login_screen": {
+    "n": 3,
+    "median_s": 6.572,
+    "min_s": 6.555,
+    "max_s": 6.781
+   },
+   "opened_again_to_lock_screen": {
+    "n": 3,
+    "median_s": 0.214,
+    "min_s": 0.197,
+    "max_s": 0.214
+   }
+  },
+  "only the sound change switched off": {
+   "cold_start_to_login_screen": {
+    "n": 3,
+    "median_s": 4.98,
+    "min_s": 4.947,
+    "max_s": 4.985
+   },
+   "opened_again_to_lock_screen": {
+    "n": 3,
+    "median_s": 0.197,
+    "min_s": 0.192,
+    "max_s": 0.208
+   }
+  },
+  "only the early report of mains power switched off": {
+   "cold_start_to_login_screen": {
+    "n": 3,
+    "median_s": 4.023,
+    "min_s": 4.002,
+    "max_s": 4.091
+   },
+   "opened_again_to_lock_screen": {
+    "n": 3,
+    "median_s": 0.209,
+    "min_s": 0.201,
+    "max_s": 0.225
+   }
+  },
+  "only the parallel loading of the modules switched off": {
+   "cold_start_to_login_screen": {
+    "n": 3,
+    "median_s": 2.942,
+    "min_s": 2.899,
+    "max_s": 3.043
+   },
+   "opened_again_to_lock_screen": {
+    "n": 3,
+    "median_s": 0.202,
+    "min_s": 0.195,
+    "max_s": 0.218
+   }
+  }
+ },
+ "one_change_switched_off_costs_s": {
+  "only the stand-in for the security chip switched off": 9.91,
+  "only the shorter boot animation switched off": 3.82,
+  "only the sound change switched off": 2.23,
+  "only the early report of mains power switched off": 1.27,
+  "only the parallel loading of the modules switched off": 0.19
+ },
+ "sum_of_the_five_s": 17.42,
+ "all_five_together_s": 15.31,
+ "runs": [
+  {
+   "run": 1,
+   "version": "as built",
+   "cold_start_to_login_screen_s": 2.726,
+   "login_screen_first_drawn_s": 2.623,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.214,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -1097,
+    -457,
+    2208
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 2,
+   "version": "only the stand-in for the security chip switched off",
+   "cold_start_to_login_screen_s": 12.662,
+   "login_screen_first_drawn_s": 12.528,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.2,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -294,
+    -92,
+    443
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 3,
+   "version": "only the shorter boot animation switched off",
+   "cold_start_to_login_screen_s": 6.781,
+   "login_screen_first_drawn_s": 6.781,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.214,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -696,
+    -260,
+    1447
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 4,
+   "version": "only the sound change switched off",
+   "cold_start_to_login_screen_s": 4.98,
+   "login_screen_first_drawn_s": 4.98,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.208,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -2292,
+    -1066,
+    3027
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 5,
+   "version": "only the early report of mains power switched off",
+   "cold_start_to_login_screen_s": 4.002,
+   "login_screen_first_drawn_s": 2.583,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.201,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -194,
+    -76,
+    321
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 6,
+   "version": "only the parallel loading of the modules switched off",
+   "cold_start_to_login_screen_s": 2.942,
+   "login_screen_first_drawn_s": 2.848,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.218,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -1231,
+    -564,
+    1374
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 7,
+   "version": "all five changes switched off",
+   "cold_start_to_login_screen_s": 18.056,
+   "login_screen_first_drawn_s": 16.817,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.197,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -1095,
+    -471,
+    1254
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 8,
+   "version": "all five changes switched off",
+   "cold_start_to_login_screen_s": 17.912,
+   "login_screen_first_drawn_s": 16.61,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.203,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -122,
+    -56,
+    287
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 9,
+   "version": "only the parallel loading of the modules switched off",
+   "cold_start_to_login_screen_s": 2.899,
+   "login_screen_first_drawn_s": 2.771,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.195,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -500,
+    -165,
+    643
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 10,
+   "version": "only the early report of mains power switched off",
+   "cold_start_to_login_screen_s": 4.023,
+   "login_screen_first_drawn_s": 2.584,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.209,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -156,
+    -42,
+    288
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 11,
+   "version": "only the sound change switched off",
+   "cold_start_to_login_screen_s": 4.985,
+   "login_screen_first_drawn_s": 4.985,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.197,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -775,
+    -229,
+    915
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 12,
+   "version": "only the shorter boot animation switched off",
+   "cold_start_to_login_screen_s": 6.555,
+   "login_screen_first_drawn_s": 6.555,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.197,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -61,
+    -38,
+    190
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 13,
+   "version": "only the stand-in for the security chip switched off",
+   "cold_start_to_login_screen_s": 12.664,
+   "login_screen_first_drawn_s": 12.562,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.212,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -2395,
+    -962,
+    2609
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 14,
+   "version": "as built",
+   "cold_start_to_login_screen_s": 2.775,
+   "login_screen_first_drawn_s": 2.604,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.204,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -61,
+    -28,
+    187
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 15,
+   "version": "as built",
+   "cold_start_to_login_screen_s": 2.835,
+   "login_screen_first_drawn_s": 2.638,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.197,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -40,
+    -22,
+    179
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 16,
+   "version": "only the stand-in for the security chip switched off",
+   "cold_start_to_login_screen_s": 12.641,
+   "login_screen_first_drawn_s": 12.511,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.189,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -38,
+    -27,
+    170
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 17,
+   "version": "only the shorter boot animation switched off",
+   "cold_start_to_login_screen_s": 6.572,
+   "login_screen_first_drawn_s": 6.572,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.214,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -114,
+    -47,
+    258
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 18,
+   "version": "only the sound change switched off",
+   "cold_start_to_login_screen_s": 4.947,
+   "login_screen_first_drawn_s": 4.947,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.192,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -30,
+    -25,
+    155
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 19,
+   "version": "only the early report of mains power switched off",
+   "cold_start_to_login_screen_s": 4.091,
+   "login_screen_first_drawn_s": 2.582,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.225,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -23,
+    -17,
+    151
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 20,
+   "version": "only the parallel loading of the modules switched off",
+   "cold_start_to_login_screen_s": 3.043,
+   "login_screen_first_drawn_s": 2.893,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.202,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -593,
+    -339,
+    942
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 21,
+   "version": "all five changes switched off",
+   "cold_start_to_login_screen_s": 18.303,
+   "login_screen_first_drawn_s": 16.786,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.202,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -85,
+    -36,
+    257
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 22,
+   "version": "all five changes switched off",
+   "cold_start_to_login_screen_s": 18.068,
+   "login_screen_first_drawn_s": 16.769,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.222,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -1529,
+    -608,
+    1857
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 23,
+   "version": "as built",
+   "cold_start_to_login_screen_s": 2.741,
+   "login_screen_first_drawn_s": 2.605,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.182,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -213,
+    -76,
+    392
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 24,
+   "version": "as built",
+   "cold_start_to_login_screen_s": 2.751,
+   "login_screen_first_drawn_s": 2.616,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.204,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -231,
+    -90,
+    370
+   ],
+   "short_of_memory": false
+  },
+  {
+   "run": 25,
+   "version": "all five changes switched off",
+   "cold_start_to_login_screen_s": 17.926,
+   "login_screen_first_drawn_s": 16.633,
+   "paused_after_closing": true,
+   "opened_again_to_lock_screen_s": 0.216,
+   "shut_down_cleanly": true,
+   "memory_pages_stored_occupied_unpacked": [
+    -37,
+    -13,
+    199
+   ],
+   "short_of_memory": false
+  }
+ ],
+ "cold_start_by_the_test_tool": {
+  "what": "the same source files in our test pack, started by the test tool as in 2026-12-23-mac-start.json, 6 GB and 1280x800, a new disk with the setup done",
+  "runs": [
+   {
+    "start_command_to_login_screen_s": 2.317,
+    "short_of_memory": true
+   },
+   {
+    "start_command_to_login_screen_s": 2.429,
+    "short_of_memory": false
+   },
+   {
+    "start_command_to_login_screen_s": 2.364,
+    "short_of_memory": false
+   },
+   {
+    "start_command_to_login_screen_s": 2.394,
+    "short_of_memory": true
+   },
+   {
+    "start_command_to_login_screen_s": 2.38,
+    "short_of_memory": false
+   }
+  ],
+  "n": 3,
+  "median_s": 2.38,
+  "min_s": 2.364,
+  "max_s": 2.429
+ },
+ "key_storage": {
+  "how": "the same disk started twice with the stand-in for the security chip and twice without, nothing else different; in each start two new keys were made, used and deleted",
+  "the_same_in_all_four": {
+   "new_ec_and_aes_key_security_level_as_android_reports_it": "1, trusted environment (it is software)",
+   "key_service_version": 500,
+   "strongbox": false
+  },
+  "different": {
+   "error_text_of_the_chip_s_tool": {
+    "with": "Could not open TPM: Is a directory",
+    "without": "Could not open TPM: No such file or directory"
+   }
+  }
+ },
+ "listening_tcp_ports_of_the_app_and_its_programs": {
+  "starts": 3,
+  "found": 0,
+  "bluetooth": "off: the Android emulator is not installed on that Mac",
+  "the_emulator_s_radio_program_alone_on_another_mac": {
+   "version": "1.0.29",
+   "started": "as the runner starts it",
+   "listens_on": [
+    "127.0.0.1, three ports",
+    "::1, one port"
+   ]
+  }
+ },
+ "build_of_this_app": {
+  "how": "setup.sh --download-recovery from an empty folder, downloads included",
+  "chip": "Apple M5 Ultra",
+  "memory_gb": 256,
+  "macos": "27.2.1",
+  "jobs": 8,
+  "s": 639,
+  "stages_s": {
+   "toolchain": 34,
+   "google_file_beside_the_build": 314,
+   "sources": 348,
+   "tools": 34,
+   "utm": 7,
+   "cuttlefish": 47,
+   "host": 25,
+   "guest": 129,
+   "vendor": 9,
+   "disk": 5
+  },
+  "result": "the check at the end says that the hardware partition is the same as ours"
+ },
+ "the_present_app": {
+  "what": "after the runs above the app changed twice more: a key pressed together with Command comes up again in Android, and the sentence in macOS's question about the local network. The same measurement again, with bench/app-cycle.py; nothing else was running for it",
+  "first_run": "the first start of a newly copied app: its window came after 1.6 s instead of 0.15 s",
+  "runs": [
+   {
+    "run": 1,
+    "cold_start_to_login_screen_s": 5.695,
+    "login_screen_first_drawn_s": 5.545,
+    "paused_after_closing": true,
+    "opened_again_to_lock_screen_s": 0.214,
+    "shut_down_cleanly": true,
+    "processes_checked": 8,
+    "listening_tcp_ports": 0,
+    "memory_pages_stored_occupied_unpacked": [
+     -2284,
+     -969,
+     2420
+    ],
+    "short_of_memory": false
+   },
+   {
+    "run": 2,
+    "cold_start_to_login_screen_s": 2.752,
+    "login_screen_first_drawn_s": 2.615,
+    "paused_after_closing": true,
+    "opened_again_to_lock_screen_s": 0.219,
+    "shut_down_cleanly": true,
+    "processes_checked": 8,
+    "listening_tcp_ports": 0,
+    "memory_pages_stored_occupied_unpacked": [
+     -9181,
+     -4818,
+     9539
+    ],
+    "short_of_memory": true
+   },
+   {
+    "run": 3,
+    "cold_start_to_login_screen_s": 2.729,
+    "login_screen_first_drawn_s": 2.597,
+    "paused_after_closing": true,
+    "opened_again_to_lock_screen_s": 0.197,
+    "shut_down_cleanly": true,
+    "processes_checked": 8,
+    "listening_tcp_ports": 0,
+    "memory_pages_stored_occupied_unpacked": [
+     -310,
+     -119,
+     962
+    ],
+    "short_of_memory": false
+   },
+   {
+    "run": 4,
+    "cold_start_to_login_screen_s": 2.749,
+    "login_screen_first_drawn_s": 2.61,
+    "paused_after_closing": true,
+    "opened_again_to_lock_screen_s": 0.216,
+    "shut_down_cleanly": true,
+    "processes_checked": 8,
+    "listening_tcp_ports": 0,
+    "memory_pages_stored_occupied_unpacked": [
+     -759,
+     -341,
+     892
+    ],
+    "short_of_memory": false
+   },
+   {
+    "run": 5,
+    "cold_start_to_login_screen_s": 2.704,
+    "login_screen_first_drawn_s": 2.604,
+    "paused_after_closing": true,
+    "opened_again_to_lock_screen_s": 0.192,
+    "shut_down_cleanly": true,
+    "processes_checked": 8,
+    "listening_tcp_ports": 0,
+    "memory_pages_stored_occupied_unpacked": [
+     -1237,
+     -522,
+     1436
+    ],
+    "short_of_memory": false
+   }
+  ],
+  "started_by_the_test_tool": {
+   "what": "the same source files in our test pack, set up in an empty folder, a new disk with the setup done, 6 GB and 1280x800",
+   "runs": [
+    {
+     "start_command_to_login_screen_s": 2.403,
+     "short_of_memory": false
+    },
+    {
+     "start_command_to_login_screen_s": 2.389,
+     "short_of_memory": false
+    },
+    {
+     "start_command_to_login_screen_s": 2.391,
+     "short_of_memory": false
+    },
+    {
+     "start_command_to_login_screen_s": 2.34,
+     "short_of_memory": false
+    },
+    {
+     "start_command_to_login_screen_s": 2.345,
+     "short_of_memory": true
+    }
+   ],
+   "n": 4,
+   "median_s": 2.39,
+   "min_s": 2.34,
+   "max_s": 2.403
+  },
+  "build_and_update": {
+   "chip": "Apple M5 Ultra",
+   "memory_gb": 256,
+   "macos": "27.2.1",
+   "jobs": 8,
+   "from_an_empty_folder_s": [
+    565,
+    696
+   ],
+   "only_the_app_s_window_program_changed": {
+    "stages_run": [
+     "host"
+    ],
+    "s": 21
+   },
+   "nothing_changed_s": 0,
+   "one_line_added_to_the_tool_chain_s_script": {
+    "stages_run": [
+     "toolchain",
+     "tools",
+     "cuttlefish",
+     "host",
+     "guest",
+     "vendor",
+     "disk"
+    ],
+    "s": 329,
+    "result": "every program, the kernel files and the hardware partition have the same hash as before; the user's disk and the partitions from Google's file were not touched"
+   }
+  }
+ },
+ "android_and_the_network_while_macos_waits_for_an_answer": {
+  "how": "the app opened by macOS, the question about the local network open and unanswered, commands sent from inside Android; the Mac itself uses a DNS server on the internet",
+  "dns_queries_answered": {
+   "two servers on the internet": "3 of 3 each",
+   "Android's own setting (the Mac's DNS server)": "3 of 3",
+   "a stand-in on the local network that answers the Mac itself": "0 of 3",
+   "the router": "no answer, but it does not answer the Mac either, so it proves nothing"
+  },
+  "tcp": {
+   "a server on the internet": "connected",
+   "the router and the stand-in": "No route to host"
+  },
+  "a_program_listening_on_the_mac_s_own_127.0.0.1_reached_at_10.0.2.2": true,
+  "after_dont_allow": "not tested"
+ },
+ "the_same_on_a_mac_that_uses_its_router_for_dns": {
+  "computer": {
+   "chip": "Apple M5 Ultra",
+   "memory_gb": 256,
+   "macos": "27.2.1",
+   "dns_server": "the router, by DHCP; no setting changed"
+  },
+  "how": "the app opened by macOS, a new disk, Android's setup on the screen, the question unanswered, commands sent from inside Android",
+  "dns_queries_answered": {
+   "Android's own setting (the Mac's DNS server)": "3 of 3",
+   "the router, asked directly": "3 of 3",
+   "a server on the internet": "3 of 3"
+  },
+  "a_web_page_over_https": "3 of 3",
+  "another_mac_on_the_local_network": {
+   "udp": "0 of 3",
+   "tcp": "0 of 3, No route to host"
+  },
+  "the_router_s_settings_page_tcp_port_80": "connected, 3 of 3",
+  "after_allow": "not tested",
+  "after_dont_allow": "not tested"
+ }
+}

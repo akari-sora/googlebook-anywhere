@@ -1,0 +1,13 @@
+# Changelog
+
+What changed in the project as a whole, newest first. Changes of the PC installer, version by version: [release notes](docs/RELEASE-NOTES.md) and [earlier versions](docs/RELEASE-HISTORY.md).
+
+## 2026-12-23
+
+- **New: the browser module.** Googlebook OS (arm64 edition) runs in one Chrome tab, from the recovery file you choose. It opens [from a web address](https://akari-sora.github.io/gbos-web/), with nothing to install; [web/README.md](web/README.md) says how, and [web/BUILD.md](web/BUILD.md) builds it from source.
+- **New: the Mac module.** Googlebook OS (arm64 edition) runs in a virtual machine, in a window of its own, on a Mac with Apple silicon. `mac/setup.sh` builds the app from source; there is no finished app to download. [mac/README.md](mac/README.md)
+- **New: a website** that shows all of it: [akari-sora.github.io/googlebook-anywhere](https://akari-sora.github.io/googlebook-anywhere/).
+- **New: a page for the tablet module.** The app is still in development, with nothing to download yet. [tablet/README.md](tablet/README.md)
+- **The pages come in four languages:** English, 繁體中文, 简体中文 and 日本語.
+- **All measured times have their own page,** with conditions and every run. [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
+- **A shorter front page,** ordered by the ways in: open a web page, run it on a Mac, install an app, install on a computer. The PC manual is now [docs/PC.en.md](docs/PC.en.md).

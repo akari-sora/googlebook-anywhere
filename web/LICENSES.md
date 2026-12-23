@@ -19,7 +19,7 @@ belongs to the source of someone else's GPL-2.0 work.
 
 | Path | Licence | Derives from | Copyright |
 | --- | --- | --- | --- |
-| `run.sh`, `inputs.tsv`, `.gitignore`, `bench/`, `site/*.ts`, `site/*.js`, `site/*.mjs`, `site/*.html`, `site/*.css`, `site/*.svg`, `site/*.sh`, `tools/*.mjs`, `tools/inside-vendor.sh`, the texts (`README*.md`, `LICENSES.md`) | GPL-3.0-or-later | ours | ImL1s |
+| `run.sh`, `inputs.tsv`, `.gitignore`, `bench/`, `site/*.ts`, `site/*.js`, `site/*.mjs`, `site/*.html`, `site/*.css`, `site/*.svg`, `site/*.sh`, `tools/*.mjs`, `tools/inside-vendor.sh`, the texts (`README*.md`, `BUILD*.md`, `LICENSES.md`) | GPL-3.0-or-later | ours | ImL1s |
 | `page/*.ts`, `page/snap-pack.c`, `page/index.html`, `page/serve.mjs` | GPL-3.0-or-later | ours; they call unkernel's SDK (MIT), and load and run the kernel as a boot loader does, without being part of it | ImL1s |
 | `build.sh`, `guest/inside-boot.sh`, `guest/mkboot.py`, `guest/check-policy.sh`, `source/` | GPL-3.0-or-later | ours; they start the builds, make the boot image and pack the source archive | ImL1s |
 | `kernel/build-android-kernel.sh` | GPL-2.0-or-later | ours; it controls the build of `android.wasm`, so it is part of the source of a GPL-2.0-only work | ImL1s |

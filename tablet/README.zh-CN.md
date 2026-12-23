@@ -1,16 +1,18 @@
-# 平板模块：在 Android 平板上运行 Googlebook OS
+# 以 App 在 Android 平板上运行 Googlebook OS
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · **简体中文** · [日本語](README.ja.md)
 
 以 App 的形式运行 Google 官方的 Googlebook OS（arm64 版），与平板原有的 Android 并存。这是 [Googlebook Anywhere](../README.zh-CN.md) 的一部分。
 
-> **开发中。** 目前没有可以下载的内容，也还没有日期。代码还不在这个仓库里。这不是 Google 的官方项目。
+**开发中**。目前没有可以下载的内容，也还没有日期。代码还不在这个仓库里。
+
+[![安装 App：绘制的 Galaxy Tab S9，屏幕上是 Googlebook 桌面的真机截图，Chrome 开着 iana.org](../showcase/way-app.zh-CN.webp)](../showcase/way-app.zh-CN.mp4)
+
+这段录屏剪掉了：登录、等待的时间，以及大约 9 秒，这段时间 Chrome 会显示它从文件加载设置。其中一项是我们的 App 设置的。
+
+> 这不是 Google 的官方项目。
 >
-> **Google 对镜像的条款。** Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）本项目不含任何 Google 的文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
-
-![在平板上用 Chrome 打开网页，修改前后并排，4 倍速播放：41.5 秒与 8.6 秒](../showcase/tablet-chrome.webp)
-
-用 Chrome 打开网页，修改前后的对比，4 倍速播放。到第 28 秒时，旧版的窗口还是空白；新版在 8.6 秒就已经显示网页。[完整视频](../showcase/tablet-chrome.mp4)
+> **Google 对镜像的条款**。Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：恢复镜像文件（recovery image）仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
 
 ## 哪些可用，哪些还不行
 
@@ -18,41 +20,33 @@
 |---|---|
 | 桌面、窗口、任务栏 | 我们测试时可用 |
 | Chrome | 可以打开网页 |
-| 声音 | 还没有 |
-| Android 的后台进程数量限制 | 限制生效时，我们测试中可以用：启动 12 次，加上一次在后台放 21 分钟 |
+| Chrome 会显示的一行字 | "Chrome is loading flags from a command-line file. Stability and security may be affected."（Chrome 正从命令行文件加载标志，稳定性和安全性可能受影响。）原因是我们的 App 设置了一个 Chrome 选项（`--javaless-renderers=disabled`） |
+| Android 的后台进程数量限制 | 可以保持开启：测过启动 12 次，以及一次在后台放 21 分钟 |
 | 放在后台 | Android 会暂停这个 App，也可能结束里面的程序，例如开着的“终端” |
+| 声音 | 还没有 |
 | Google 的录音应用“Recorder” | 启动大约一秒后就自己关闭（看到过一次）。可能是它会检查运行环境，这部分我们不改动 |
 | 下载 | 还没有 |
 
 我们在一台 Galaxy Tab S9 上实测过。其他平板都还没有测试过。
 
-## 实测结果
+## 速度
 
-启动后第一次打开 Chrome，到网页出现为止的秒数（2026 年 12 月）：
+[![在平板上用 Chrome 打开网页，关闭和打开我们的加速设置并排，4 倍速播放：41.5 秒与 8.6 秒](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
 
-| | 修改前 | 修改后 |
+左边关闭我们的加速设置，右边打开，4 倍速播放（2026 年 12 月 20 日）。[视频](../showcase/tablet-chrome.mp4)
+
+Googlebook OS 开机后第一次启动 Chrome，从发出启动命令到网页完整显示。数字都是中位数，在同一台 Galaxy Tab S9 上测得，上面的 Chrome 已经编译好。启动命令由测试工具发出。每一行的两列都是我们 App 的同一个版本。
+
+| | 关闭加速设置 | 打开加速设置 |
 |---|---|---|
-| 12 月 20 日，每一次 | 39.3, 41.5, 44.2 | 8.53, 8.59, 9.20 |
-| 12 月 20 日，中位数 | 41.5 | **8.6**，4.8 倍速 |
-| 12 月 22 日，每一次 | 30.3, 32.0, 38.3 | 5.8, 9.25, 13.5 |
-| 12 月 22 日，中位数 | 32.0 | **9.25**，3.5 倍速 |
+| 12 月 20 日 | 41.5 秒 | **8.6 秒**，4.8 倍速 |
+| 12 月 22 日 | 32.0 秒 | **9.25 秒**，3.5 倍速 |
+| 12 月 22 日深夜到 23 日 | 37.1 秒 | **8.85 秒**，4.2 倍速 |
+| 12 月 23 日，6 种设置 | 没有测 | **8.6 到 11.6 秒** |
 
-12 月 23 日用更新的版本测了两组，次数更多：6 种设置，共启动 72 次。那天没有重测修改前的版本，所以没有倍数可比。
+**最新的设置，12 月 23 日**。开机后第一次启动 Chrome，从发出启动命令到 example.com 网页完整显示：和我们自己先前的设置相比，中位数 12.4 秒 → 6.95 秒，成对测试 20 次。画面上出现第一段文字：11.8 秒 → 6.9 秒，20 次里有 19 次更快。
 
-| 组别与设置 | 后台进程数量限制 | 中位数 | 每一次启动（秒） |
-|---|---|---|---|
-| A，当天的版本 | 关闭 | 10.3（11 次） | 6.74, 8.89, 12.21, 10.47, 没有出现, 12.31, 10.33, 11.10, 10.82, 5.16, 9.24, 9.16 |
-| A，加上我们更快的系统调用路径 | 关闭 | **8.6** | 8.77, 9.91, 9.13, 5.91, 9.59, 6.50, 7.45, 4.93, 8.16, 9.54, 9.45, 8.53 |
-| A，Chrome 的网页进程改用我们自己的进程池 | 关闭 | 10.6 | 11.36, 12.22, 8.67, 8.83, 9.88, 10.75, 9.67, 10.62, 11.63, 10.02, 10.61, 11.17 |
-| B，当天的版本 | 关闭 | 11.1（11 次） | 11.81, 没有出现, 9.67, 10.55, 11.66, 12.34, 13.59, 10.25, 10.55, 11.13, 12.74, 11.10 |
-| B，当天的版本 | 生效（Android 的默认设置） | 11.6 | 13.72, 10.34, 11.20, 12.54, 11.33, 11.15, 13.40, 14.23, 10.22, 11.85, 10.77, 12.28 |
-| B，事先备好一批进程；没有采用，因为登录变慢 | 生效 | 10.4 | 9.54, 10.60, 8.17, 7.37, 10.49, 10.40, 11.73, 9.59, 10.91, 9.41, 11.24, 11.36 |
-
-- **只适合同一天互相比较。** 12 月 22 日用的两个版本，都和 12 月 20 日的不同；12 月 23 日的版本又更新，而且只适合在 A 组内或 B 组内互相比较。
-- **Android 的后台进程数量限制**只在标示“生效”的两种设置里生效。12 月 20 日当时没有生效；12 月 22 日，以及 12 月 23 日的其他设置，都是关闭的。限制生效时启动 12 次，速度和没有限制时差不多（中位数 11.6 与 11.1 秒），也没有进程因为这项限制而被结束。另外测过一次：所有东西都开着，在后台放了 21 分钟，同样没有进程因为这项限制而结束；桌面只花 0.7 秒就回到画面上，网页、触控、按键和文件都正常。不过 Android 因为内存不足，结束了里面的一些程序，包括开着 shell 的“终端”。App 在后台时会被 Android 暂停，里面的程序这段时间不会继续运行。
-- **72 次启动里，有 2 次网页没有出现。** 其中一次是 Googlebook OS 的系统进程崩溃。
-- **那台平板上的 Chrome 已经编译好。** 全新安装时，大约要等设置完成一分钟后才会是这个状态。
-- 视频是 12 月 20 日的测试，两边都是中位数的那一次。
+那 6 种设置的 72 次启动里，有 2 次网页没有出现。只适合在同一行里比较。每一次启动的时间和所有条件：[docs/BENCHMARKS.zh-CN.md](../docs/BENCHMARKS.zh-CN.md#平板)。
 
 ## 工作原理
 

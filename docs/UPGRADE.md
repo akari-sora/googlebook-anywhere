@@ -21,7 +21,7 @@ install/check-updates.py [--json]   # --hint 只給 install.sh / update.sh 用�
 它只讀兩份公開的小 JSON，不下載映像、不帶 cookie 或 token，User-Agent 只有 `googlebook-anywhere-check-updates`，逾時 10 秒：
 
 - **Google**：`https://dl.google.com/dl/edgedl/device/recovery/production_recovery.json`（`base/builds/16452207.sh` 註明的 recovery 索引），找 `target` 為 `lapis-user` 的項目，`buildidentifier` 開頭的 build 編號比釘選的（`GBOS_LAPIS_BUILD`，預設 16452207）新時，印出 `newer Google build available: <新> (pinned <舊>)`。新 build 要等這個專案加上 `base/builds/<build>.sh` 才能建置（見「支援 Google 的新 build」）。
-- **這個專案**：GitLab Releases API（`https://gitlab.com/api/v4/projects/aa22396584%2Fgooglebook-anywhere/releases`，公開、不需 token），取 `upcoming_release` 不是 true 的最大 `vX.Y.Z` `tag_name`，和這份 checkout 的 `docs/RELEASE-NOTES.md` 第 1 行比較。有新版時印出 `newer release available: <新> (this checkout <舊>)`，先 `git pull` 再更新。
+- **這個專案**：GitLab Releases API（`https://gitlab.com/api/v4/projects/aa22396584%2Fgooglebook-anywhere/releases`，公開、不需 token），取 `upcoming_release` 不是 true 的最大 `vX.Y.Z` `tag_name`，和這份 checkout 的 [`docs/RELEASE-NOTES.md`](RELEASE-NOTES.md) 第 1 行比較。有新版時印出 `newer release available: <新> (this checkout <舊>)`，先 `git pull` 再更新。
 
 兩份格式都在 2026-10-23 對照實際回應確認過。網路不通或格式不對時印出 `could not check`，結束碼仍是 0。
 

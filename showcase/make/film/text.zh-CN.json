@@ -1,0 +1,94 @@
+{
+  "sec": "秒",
+  "newTab": "新标签页",
+  "hook": {
+    "head": "从点击到看见桌面",
+    "note": ["真实录屏，没有加速。再次访问，从保存好的桌面开始。", "第一次访问更久。"],
+    "square": ["没有加速：再次访问，从保存好的桌面开始。", "第一次访问更久。"]
+  },
+  "what": {
+    "lines": ["Google 官方的 Googlebook OS，", "在原本不支持的设备上运行。"],
+    "sub": "Android 17 桌面版",
+    "squareSize": 60
+  },
+  "how": {
+    "heads": ["来自 Google", "本项目", "你的设备"],
+    "image": ["官方镜像"],
+    "imageSub": ["由你自己从", "Google 下载"],
+    "pc": ["镜像构建工具：适配机型的 vendor 分区、", "启动菜单、你自己的签名密钥"],
+    "tab": ["网页与启动镜像：读取你的文件、启动", "Android，并保存下来供下次使用。", "Google 的分区不做任何修改"],
+    "slab": ["App：把镜像里的程序作为普通进程启动，", "画面显示在自己的窗口里。开发中"],
+    "credit": "建立在许多开源项目之上，包括 unkernel、wasmdroid、virglrenderer、Mesa 和 systemd-boot"
+  },
+  "numbers": {
+    "title": "回到保存好的桌面，要多久？",
+    "first": "到第一个画面",
+    "answer": "到恢复的系统响应一条命令",
+    "us": "本项目",
+    "noteHosted": ["这是仓库里的版本；片头的网页需要 {hosted} 秒。"],
+    "note": ["同一台 M6 芯片的 Mac、无头模式的 Chromium，各 {runs} 次的中位数。长条以实际速度增长。", "两边的系统不同：我们用官方桌面版镜像，wasmdroid 运行的是手机系统。"]
+  },
+  "end": {
+    "cta": "在你的浏览器里打开",
+    "not": "非 Google 官方项目",
+    "terms": ["不含 Google 恢复镜像里的任何文件。", "Google 只提供它给 Googlebook 设备使用：请先看过条款。"],
+    "termsSquare": ["不含 Google 恢复镜像里的任何文件。", "Google 只提供它给 Googlebook 设备使用：请先看过条款。"],
+    "small": ["GPL-3.0-or-later。Googlebook、Android 和 Chrome 是 Google 的产品名称。"],
+    "smallSquare": ["GPL-3.0-or-later", "Googlebook、Android 和 Chrome 是 Google 的产品名称。"]
+  },
+  "ways": {
+    "all": {
+      "not": "非 Google 官方项目",
+      "drawing": "示意动画"
+    },
+    "web": {
+      "title": ["打开网页"],
+      "status": ["新增"],
+      "device": "Mac（Apple M6）上的 Chrome",
+      "do": ["打开网页，", "选择 Google 的文件，", "桌面就出现。"],
+      "file": ["recovery.zip", "{download} GB，", "从 Google 下载"],
+      "wait": "大约 {first_start} 秒",
+      "cond": ["在没有其他任务的 M6 Mac 上；", "电脑较慢或正忙时，会更久"],
+      "shortened": "只有第一次要等。这里缩短了等待时间。",
+      "later": ["再次打开，", "桌面就回到画面上"],
+      "laterIf": ["文件还在内存里时"],
+      "last": ["不用安装任何东西。", "需要电脑上的 Chrome。"],
+      "page": "真实网页的画面",
+      "clip": "再次访问的真实录屏，以 {speed} 倍速播放",
+      "real": "再次访问的真实录屏，实际速度",
+      "zone": [0.0831, 0.8314, 0.8769, 0.152],
+      "windows": "点“设置”或“文件”后，大约 {content} 秒看到内容；刚完成第一次启动时会更久。",
+      "inside": "选好镜像文件，在一个标签页里就能运行。",
+      "terms": ["镜像由你向 Google 下载；", "Google 只提供给 Googlebook", "设备使用。"]
+    },
+    "app": {
+      "title": ["安装 App"],
+      "status": ["开发中，", "还不能下载"],
+      "device": "Samsung Galaxy Tab S9",
+      "do": ["装一个 App，", "像其他 App 一样打开，", "原有的 Android 还在。"],
+      "name": ["Googlebook OS", "App 版"],
+      "home": "平板原有的 Android",
+      "last": ["不需要 root，bootloader 保持锁定。", "平板原有的 Android 不会改变。"],
+      "clip": "真实录屏，以 {speed} 倍速播放",
+      "clipSquare": "真实录屏，以 {speed} 倍速播放，略过等待时间和一条 Chrome 提示",
+      "cut": ["略过登录、等待时间", "和一条 Chrome 提示"],
+      "still": "真机截图",
+      "peek": "真机截图，周围是画的",
+      "opening": "真实录屏，周围是画的",
+      "started": ["从打开 App", "到登录画面"],
+      "loaded": ["从按下回车", "到网页出现"]
+    },
+    "pc": {
+      "title": ["安装到电脑"],
+      "status": ["已发布，{version}"],
+      "device": "Acer Chromebook Spin 714",
+      "do": ["准备一个 U 盘，", "插上电脑，", "从它启动。"],
+      "image": ["你的镜像，", "用 Google 的", "文件做成"],
+      "stick": "U 盘",
+      "build": "用 Google 的文件做出镜像，写进 U 盘。",
+      "last": ["U 盘会被清空，装进内置硬盘时硬盘也会。", "Spin 714 要先更换固件。"],
+      "clip": "真机截图（繁体中文）",
+      "terms": ["镜像由你向 Google 下载；", "Google 只提供给 Googlebook", "设备使用。"]
+    }
+  }
+}
