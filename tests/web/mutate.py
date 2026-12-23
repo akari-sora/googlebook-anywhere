@@ -69,6 +69,8 @@ MUTATIONS = [
     ("part-goes-on", "page/parts.ts", "if ((await sizeOf(d, x.sha256)) === x.bytes) add(x.bytes); else todo.push(x);", "todo.push(x);", SITE),
     ("part-one-download", "page/parts.ts", "running ??= ", "running = ", SITE),
     ("check-phone-first", "site/checks.ts", 's.phone ? "phone" : !s.secure', '!s.webgl2 ? "webgl2" : s.phone ? "phone" : !s.secure', SITE),
+    ("helper-of-the-whole-host", "site/checks.ts", 'have?.scope === new URL("./", at).href ? have', "have ? have", SITE),
+    ("helper-registered-each-time", "site/checks.ts", 'have?.scope === new URL("./", at).href ? have : workers', "workers", SITE),
     ("check-memory64", "site/checks.ts", "!s.memory64 || !s.threads", "!s.threads", SITE),
     ("listen-address", "page/serve.mjs", '.listen(port, "127.0.0.1", ', ".listen(port, ", PAGE),
     ("host-header", "page/serve.mjs", "if (q.headers.host !== `127.0.0.1:${port}`) return end(403);", "", PAGE),

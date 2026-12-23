@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ImL1s
 // site.ts: the page around the machine when it comes from a web address. It says what is needed, asks the browser before anyone
 // downloads 7.7 GB, gets the page "cross-origin isolated" through sw.js (one reload, on the first visit only), and then starts gbos.ts.
-import { type Finding, look, verdict } from "/checks.ts";
+import { helper, type Finding, look, verdict } from "/checks.ts";
 import { end, play } from "/recording.ts";
 import { language } from "/first-start.ts";
 import { have, hear } from "/parts.ts";
@@ -52,23 +52,25 @@ function stop(no: Finding | "helper") { tell("stop", no); root.dataset.view = "s
 
 /** True when the page may use shared memory. Else the service worker is made ready, which sends the headers for it, and the page loads once more. */
 async function isolated() {
-	// It lives beside index.html: the page's address, not this file's. An isolated page has it already, and only asks for it: register() waits
-	// while the browser looks for a newer version, which it does after each load (1.5 s for a visitor who reloads at once, more on a slow line).
-	const reg = (globalThis.crossOriginIsolated && await navigator.serviceWorker.getRegistration()) || await navigator.serviceWorker.register("sw.js");
-	if (reg.waiting && navigator.serviceWorker.controller) { // a newer version of the page, fetched on an earlier visit: taken now, before a machine runs
-		const taken = new Promise((r) => { navigator.serviceWorker.addEventListener("controllerchange", r, { once: true }); setTimeout(r, 5000); }); reg.waiting.postMessage("now"); await taken; if (once("gbos-newer")) return again();
-	} else kept("gbos-newer", null, sessionStorage);
-	if (globalThis.crossOriginIsolated) { kept("gbos-again", null, sessionStorage); return true; }
-	await navigator.serviceWorker.ready; return once("gbos-again") ? again() : false; // ready: it is active, and the next load goes through it
+	const reg = await helper(navigator.serviceWorker, location.href);
+	if (reg.waiting && navigator.serviceWorker.controller && tries() < 2) { // a newer version of the page, fetched on an earlier visit: taken now, before a machine runs
+		const taken = new Promise((r) => { navigator.serviceWorker.addEventListener("controllerchange", r, { once: true }); setTimeout(r, 5000); }); reg.waiting.postMessage("now"); await taken; return again();
+	}
+	if (globalThis.crossOriginIsolated) return true;
+	await navigator.serviceWorker.ready; return tries() < 3 ? again() : false; // ready: it is active, and the next load goes through it
 }
+/**
+ * How often in a row the page has loaded itself again, so that a browser in which it does not help is not reloaded for ever. It is in the address
+ * (`go`, dropped when the page starts) and not in sessionStorage: the page with shared memory and the one without live in two processes, and Chrome 159
+ * was seen to show one of them what the other had removed. After an update and a reload without the cache, the page then took itself for tried and stopped.
+ */
+const tries = () => +new URLSearchParams(location.search).get("go")! || 0;
 /**
  * Loads the page once more; false when that did not happen. Under another address, in place of this one in the tab's history, and not with
  * location.reload(): Chrome 159 would keep this document, which is not isolated, in its back/forward cache under the same history entry, and
  * bring it back when the visitor reloads. On the third time the page stayed like that, and beside a running machine a reload did nothing.
  */
-async function again() { const u = new URL(location.href); if (u.searchParams.has("go")) u.searchParams.delete("go"); else u.searchParams.set("go", "1"); location.replace(u); await new Promise((r) => setTimeout(r, 10000)); return false; }
-/** Once in this tab, so that a browser in which it does not help is not reloaded for ever; without a memory of it, never. */
-const once = (k: string) => { if (kept(k, undefined, sessionStorage)) return false; kept(k, "1", sessionStorage); return kept(k, undefined, sessionStorage) !== null; };
+async function again() { const u = new URL(location.href); u.searchParams.set("go", String(tries() + 1)); location.replace(u); await new Promise((r) => setTimeout(r, 10000)); return false; }
 
 async function main() {
 	write(); const { no, care } = verdict(look()); if (no) return stop(no);

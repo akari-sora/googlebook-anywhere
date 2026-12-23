@@ -21,3 +21,11 @@ export function look(): Seen {
 		webgl2: !!document.createElement("canvas").getContext("webgl2"), storage: typeof n.storage?.getDirectory === "function" && typeof (globalThis as any).FileSystemFileHandle?.prototype?.createWritable === "function", helper: !!n.serviceWorker && !!n.locks, memory: n.deviceMemory ?? null,
 	};
 }
+/**
+ * The page's service worker, which lives beside index.html (`at`: the page's address). When it is there already, the page only asks for it:
+ * register() waits while the browser looks for a newer version, which it does after each load. That takes 1.5 s, and after a reload beside a
+ * running machine it was seen to take more than 16 s. Another page of the same host may have one for the whole host: that is not ours.
+ */
+export async function helper(workers: ServiceWorkerContainer, at: string): Promise<ServiceWorkerRegistration> {
+	const have = await workers.getRegistration(); return have?.scope === new URL("./", at).href ? have : workers.register("sw.js");
+}
