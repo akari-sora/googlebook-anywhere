@@ -10,7 +10,7 @@
 //   same machine and another page around it: again the kept page first, then the new one, and the desktop comes back from the same save.
 //   7. The browser has thrown the page's own files away, but not the desktop: they are loaded again, and the desktop comes back.
 // --rate: the server sends so many bytes in a second. Each line has what was loaded, and what the page said about it while the visitor waited: in 7 it
-// must say how much is there, and in 3 and 6 nothing of the page itself may be left to load.
+// must say how much is there, and in 3 and 6 nothing may be left to load, neither of the page itself nor of its disks.
 // Prints one JSON line for each step and writes OUT/STEP.png; ends with 1 if one went wrong.
 import { gl } from "./gl.mjs"; import { spawn } from "node:child_process"; import { createReadStream, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs"; import { createServer } from "node:http"; import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
@@ -63,7 +63,7 @@ const image = (k) => Object.entries(k).filter(([d]) => !["gbos-snap", "gbos-part
 const once = async (p) => { const checked = await p.mark("checked", 60), n = await p.ev(NOW); p.need(n.restored === true, "it did not come back"); const t = performance.now(); await p.until("navigator.serviceWorker.getRegistration().then((r) => !!r.waiting)", 200); const nextIsThereMs = Math.round(performance.now() - t); return { checked, nextIsThereMs, kept: await p.ev(KEPT) }; };
 await visit("2-kept-page", g("to"), once, A1);
 /** While the visitor waits for files, the page says how much is there; and it never goes back. */
-const says = (p) => { const n = p.said.map((s) => +/(\d+) %/.exec(s)?.[1]); p.need(!RATE || (n.length > 2 && n.every((x, i) => x >= (n[i - 1] ?? 0))), `it does not say how much is there: ${p.said.join(" | ")}`); }, there = (p) => { const l = asked.filter(([f]) => f.startsWith("v/")); p.need(!l.length, `it had to load ${l.map(([f]) => f).join(" ")}`); };
+const says = (p) => { const n = p.said.map((s) => +/(\d+) %/.exec(s)?.[1]); p.need(!RATE || (n.length > 2 && n.every((x, i) => x >= (n[i - 1] ?? 0))), `it does not say how much is there: ${p.said.join(" | ")}`); }, there = (p) => { const l = asked.filter(([f]) => /^(v|parts)\//.test(f)); p.need(!l.length, `it had to load ${l.map(([f]) => f).join(" ")}`); };
 const three = await visit("3-other-machine", g("to"), async (p) => {
 	const said = await p.until(`document.querySelector("#first")?.dataset.state === "renewed" && document.querySelector("#first span").textContent`, 60), starts = await p.mark("first_frame", 60); there(p); const during = await p.ev(KEPT); await p.shot("3-says");
 	p.need(during["gbos-snap"]?.names === names(one), `the old desktop is gone before there is a new one: ${JSON.stringify(during["gbos-snap"])}`); p.need(image(during) === image(one.kept), `the image changed: ${image(during)}, it was ${image(one.kept)}`);

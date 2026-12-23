@@ -54,7 +54,7 @@ const kernel = (path) => fetch(SCOPE + path, { cache: "only-if-cached", mode: "s
  * An update is loaded whole before it can take over, while the visitor still uses the version before it: else the next visit would wait for it.
  * A file that the version before kept is taken from there when its bytes still have the right hash; its ETag only says where to look. The kernel is
  * always loaded: Chrome keeps compiled code only beside its own download. If one file is missing or cannot be kept, this throws: the version before
- * goes on, and the next visit tries again with what is there already. The disks (parts.ts) are not among these files: the page loads them itself.
+ * goes on, and the next visit tries again with what is there already. The disks are not among these files: see disks().
  */
 async function whole() {
 	const cache = await caches.open(CACHE), had = new Map();
@@ -67,9 +67,22 @@ async function whole() {
 	})), bad = all.find((r) => r.status === "rejected"); if (bad) throw bad.reason;
 	if ((await (await caches.open(CACHE)).keys()).length < Object.keys(FILES).length) throw new Error("the browser has thrown files away meanwhile");
 }
+/**
+ * The disks of the new version, piece by piece to where parts.ts looks for them, each checked: else the next visit would wait for them. Nothing of the version before is touched, it may
+ * run from its own. The update does not depend on this: whatever does not come within `ms`, or finds no room beside the old desktop, the page loads itself, and it can make room.
+ */
+async function disks(ms) {
+	const end = AbortSignal.timeout(ms), { parts } = await (await own(Object.keys(FILES).find((p) => p.endsWith("/config.json")))).json(), d = await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-parts", { create: true });
+	const size = async (name) => { try { return (await (await d.getFileHandle(name)).getFile()).size; } catch { return -1; } };
+	for (const p of parts) if ((await size(p.file)) !== p.bytes) for (const x of p.pieces) if ((await size(x.sha256)) !== x.bytes) {
+		const r = await fetch(SCOPE + x.url, { cache: "no-store", credentials: "omit", signal: end }), b = await r.arrayBuffer(), is = [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].map((v) => v.toString(16).padStart(2, "0")).join("");
+		if (is !== x.sha256) throw new Error(`${x.url}: the server answered ${r.status}, and it is not the file it should be`); const w = await (await d.getFileHandle(x.sha256, { create: true })).createWritable(); await w.write(b); await w.close();
+	}
+}
 self.addEventListener("install", (e) => {
+	const began = Date.now(), update = async () => { await whole(); await disks(240000 - (Date.now() - began)).catch((x) => console.warn(`The disks of the new version ${BUILD} come with the next visit: ${x?.message ?? x}`)); }; // Chrome gives an installation five minutes
 	// The first version starts at once. A later one waits until no tab uses the one before, or until the page asks (site.ts), which it does only before a machine runs.
-	if (!self.registration.active) self.skipWaiting(); e.waitUntil(self.registration.active ? whole().catch((x) => { console.warn(`The new version ${BUILD} of this page waits for the next visit: ${x?.message ?? x}`); throw x; }) : own("index.html"));
+	if (!self.registration.active) self.skipWaiting(); e.waitUntil(self.registration.active ? update().catch((x) => { console.warn(`The new version ${BUILD} of this page waits for the next visit: ${x?.message ?? x}`); throw x; }) : own("index.html"));
 });
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
 	const tabs = await self.clients.matchAll({ type: "window", includeUncontrolled: true }); if (tabs.length < 2) for (const k of await caches.keys()) if (k.startsWith("gbos-site-") && k !== CACHE) await caches.delete(k); // a second tab may still run the old version
