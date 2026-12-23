@@ -8,7 +8,8 @@
 #   --download-recovery   read the same file from dl.google.com instead (7.9 GB). Only the parts that are needed are stored
 #   --check               say what is missing on this Mac; downloads nothing
 # Environment:
-#   GBOS_MAC_ROOT=DIR     where everything goes, default ~/googlebook-mac. Nothing is written outside of it. No Homebrew, no sudo
+#   GBOS_MAC_ROOT=DIR     where everything is built and kept, default ~/googlebook-mac: a folder that is new or empty, or one that
+#                         setup.sh made before. Its path has at most 43 bytes. No Homebrew, no sudo
 #   GBOS_JOBS=N           compile jobs, default 8
 # A second run goes on where the first one stopped. Your own disk (gbos-vm/work/image) is made once and never replaced.
 set -euo pipefail
@@ -21,7 +22,7 @@ while [ $# -gt 0 ]; do
 		--recovery) [ $# -ge 2 ] && [ -f "$2" ] || die "--recovery: not a file: ${2:-}"; RECOVERY=$(cd "$(dirname "$2")" && pwd)/$(basename "$2"); shift 2 ;;
 		--download-recovery) DOWNLOAD=1; shift ;;
 		--check) CHECK=1; shift ;;
-		-h|--help) sed -n '4,14p' "${BASH_SOURCE[0]}"; exit 0 ;;
+		-h|--help) sed -n '4,15p' "${BASH_SOURCE[0]}"; exit 0 ;;
 		*) die "unknown argument $1 (see --help)" ;;
 	esac
 done
@@ -32,14 +33,19 @@ row() { awk -F'\t' -v n="$1" -v c="$2" '$2 == n { print $c }' "$HERE/inputs.tsv"
 R=${GBOS_MAC_ROOT:-$HOME/googlebook-mac}
 case $R in /*) ;; *) R=$PWD/$R ;; esac
 case $R in *[[:space:]]*) die "the path of GBOS_MAC_ROOT must not contain a space: $R" ;; esac
+near=$R; while [ ! -d "$near" ]; do near=$(dirname "$near"); done
+real=$(cd "$near" && pwd -P)${R#"$near"}          # gbos-run sees the path without symbolic links
+# The app talks to the machine over files in work/logs/desktop-DATE-TIME-wait/, and macOS allows 103 bytes for the path of such a file.
+[ "$(printf %s "$real" | wc -c)" -le 43 ] || die "the path is too long, choose a shorter GBOS_MAC_ROOT (43 bytes at most): $real"
 C=$R/gbos-vm W=$R/gbos-vm/work L=$R/log S=$R/.stamps
+# Below, gbos-vm is fetched into $C and overwritten. So never into a folder that somebody else filled.
+[ -d "$S" ] || [ -z "$(find "$R/" -mindepth 1 -maxdepth 1 ! -name .DS_Store 2>/dev/null | head -1)" ] || die "$R has other files in it. Choose a new or empty folder with GBOS_MAC_ROOT"
 CLT=/Library/Developer/CommandLineTools
 # --- say everything that is missing at once. Looked up by path: calling /usr/bin/clang on a new Mac opens an install dialog
 missing=()
 [ "$(uname -s)-$(uname -m)" = Darwin-arm64 ] || missing+=("a Mac with Apple silicon")
 [ "$(sw_vers -productVersion 2>/dev/null | cut -d. -f1)" -ge 14 ] 2>/dev/null || missing+=("macOS 14 or later")
 [ -x "$CLT/usr/bin/clang" ] || missing+=("Apple's Command Line Tools (xcode-select --install)")
-near=$R; while [ ! -d "$near" ]; do near=$(dirname "$near"); done
 [ -f "$S/disk" ] || [ "$(df -g "$near" | awk 'NR == 2 { print $4 }')" -ge 35 ] || missing+=("35 GB of free disk space for $R")
 [ ${#missing[@]} = 0 ] || { echo "setup.sh: missing:" >&2; printf '  %s\n' "${missing[@]}" >&2; exit 2; }
 [ "$CHECK" = 0 ] || { echo "This Mac has what the build needs."; exit 0; }
@@ -59,7 +65,7 @@ stage_carve()      { rm -rf "$W/recovery"; mkdir -p "$W"; "$GB_PYTHON" -I "$HERE
 stage_sources()    { bash "$HERE/build/fetch-sources.sh"; }
 stage_tools()      { bash "$HERE/build/build-tools.sh"; }
 stage_cuttlefish() { (cd "$C" && bash "$HERE/build/fetch-cuttlefish.sh"); }
-stage_utm() { # the app out of its disk image: the VM uses QEMU's libraries, swtpm and ROM files from there
+stage_utm() { # the app out of its disk image: the VM uses QEMU's libraries and ROM files from there
 	local m=$W/utm-mount; mkdir -p "$m"
 	[ -d "$m/UTM.app" ] || hdiutil attach -quiet -nobrowse -readonly -mountpoint "$m" "$W/downloads/UTM-5.0.9-2.dmg"
 	codesign --verify --deep --strict "$m/UTM.app"
@@ -90,10 +96,16 @@ run() { # NAME: once per stamp, with its log
 }
 started=$(date +%s)
 run toolchain; . "$R/toolchain/env.sh"
-run carve & carve=$!; trap 'kill $carve 2>/dev/null || true' EXIT     # reading Google's file takes longest: beside the build
+# Reading Google's file takes longest, so it goes beside the build, as a process group of its own (set -m): when the build fails or is
+# interrupted, the download ends with it.
+set -m; run carve & carve=$!; set +m
+trap 'kill -- -$carve 2>/dev/null || true' EXIT; trap 'exit 130' INT; trap 'exit 143' TERM; trap 'exit 129' HUP
 for n in checkout sources tools utm cuttlefish host guest; do run $n; done
-wait $carve; trap - EXIT
+wait $carve; trap - EXIT INT TERM HUP
 run vendor; run disk
-[ -e "$W/image" ] || { mkdir -m 700 "$W/image"; cp -c "$W"/image-new/{kernel.Image,initrd.img,cmdline.txt,googlebook.raw} "$W/image/"; chmod 600 "$W"/image/*; }
+[ -e "$W/image" ] || { # your disk: under its own name only once it is complete
+	rm -rf "$W/image.part"; mkdir -m 700 "$W/image.part"
+	cp -c "$W"/image-new/{kernel.Image,initrd.img,cmdline.txt,googlebook.raw} "$W/image.part/"; chmod 600 "$W"/image.part/*; mv "$W/image.part" "$W/image"
+}
 echo "== done in $(( $(date +%s) - started )) s. Start it, now and later, with a double-click on the app or with:"
 echo "open \"$W/host/Googlebook VM.app\""

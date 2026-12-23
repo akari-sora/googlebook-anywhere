@@ -3,10 +3,10 @@
 # SPDX-FileCopyrightText: 2026 ImL1s
 """Times the app the way a person uses it: open the app (cold boot), close it (park), open it again (resume), power off.
 
-  app-cycle.py WORK GOLDEN_DIR OUT_DIR [--runs N] [--env NAME=VALUE ...]
+  app-cycle.py WORK GOLDEN_DIR OUT_DIR --replace-my-disk [--runs N] [--env NAME=VALUE ...]
 
-WARNING: this replaces WORK/image, your own disk, with a clone of GOLDEN_DIR in every round. GOLDEN_DIR is a copy of an image folder
-that you made yourself, with the setup done and the VM shut down. Times count from the `open` command to the app's own
+WARNING: this replaces WORK/image, your own disk, with a clone of GOLDEN_DIR in every round, and does nothing without
+--replace-my-disk. GOLDEN_DIR is a copy of an image folder that you made yourself, with the setup done and the VM shut down. Times count from the `open` command to the app's own
 frame log (see visible.py). `open` stands in for the double-click. Needs the app's settings (defaults domain
 local.googlebook.viewer): KeepReady, Resolution, MemoryMiB, CPUs. Cold, three clocks:
   cold_login_s              the login screen stands and the app's own start picture is gone: what the user waits for
@@ -33,12 +33,23 @@ def main():
     parser.add_argument("--to", choices=("lock-screen", "desktop"), default="lock-screen",
                         help="what this golden disk's guest shows after a resume; only names the number")
     parser.add_argument("--env", action="append", default=[])
+    parser.add_argument("--wait", type=float, default=14, help="seconds for a cold start before its pictures are read (with the changes switched off: 26)")
+    parser.add_argument("--replace-my-disk", action="store_true", help="yes, WORK/image may be deleted and replaced")
     args = parser.parse_args()
     os.umask(0o077)
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import visible as screen
     app = args.work / "host/Googlebook VM.app"
     binary, image, mark = str(app / "Contents/MacOS/GooglebookViewer"), args.work / "image", args.work / ".resident"
+    files = ("kernel.Image", "initrd.img", "cmdline.txt", "googlebook.raw")
+    missing = [f for f in files if not (args.golden / f).is_file()]
+    if missing:
+        raise SystemExit(f"{args.golden} lacks {', '.join(missing)}: nothing was touched")
+    mine = image.resolve()
+    if args.golden == mine or mine in args.golden.parents or args.golden in mine.parents:
+        raise SystemExit(f"GOLDEN_DIR must be a folder of its own, not {mine}: nothing was touched")
+    if not args.replace_my_disk:
+        raise SystemExit(f"this deletes {image} and everything you did in Android. If that is what you want, add --replace-my-disk")
     args.out.mkdir(parents=True, exist_ok=True)
 
     def viewers():
@@ -61,13 +72,13 @@ def main():
     for index in range(args.runs):
         shutil.rmtree(image, ignore_errors=True)
         image.mkdir()
-        for file in ("kernel.Image", "initrd.img", "cmdline.txt", "googlebook.raw"):
+        for file in files:
             subprocess.run(["cp", "-c", str(args.golden / file), str(image / file)], check=True)
             (image / file).chmod(0o600)
         mark.unlink(missing_ok=True)
         cold = args.out / f"cold-{index}.bin"
         clicked = click(cold)
-        time.sleep(14)
+        time.sleep(args.wait)
         frames, marks = screen.read(cold)
         end = time.time()
         since = lambda t: round(t - clicked, 3) if t else None

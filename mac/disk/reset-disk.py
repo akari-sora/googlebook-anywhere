@@ -8,7 +8,8 @@
 Punches holes (APFS F_PUNCHHOLE) over the GPT partitions misc, metadata and userdata, so the next boot formats
 /data and /metadata like a factory-fresh device, and the host gets the guest's written blocks back. GPT, super
 (system, system_ext, product, vendor, dlkm) and the boot partitions are not touched; their sha256 is printed
-before and after when --verify is given. Shut the VM down first. macOS only (fcntl F_PUNCHHOLE = 99).
+before and after when --verify is given. Refuses while a VM, running or paused, has the disk open: shut it down first.
+macOS only (fcntl F_PUNCHHOLE = 99).
 """
 from __future__ import annotations
 import argparse
@@ -18,6 +19,8 @@ import json
 import os
 from pathlib import Path
 import struct
+import subprocess
+import sys
 import zlib
 
 F_PUNCHHOLE = 99
@@ -54,12 +57,23 @@ def digest(f, offset, length):
     return h.hexdigest()
 
 
+def in_use(disk: Path) -> bool:
+    """A paused VM has no window, but its disk is open: emptied under it, the guest would write its old data back.
+    lsof names every process that has the file open, whichever program it is; with none it says nothing and returns 1."""
+    said = subprocess.run(["/usr/sbin/lsof", "-w", "-t", "--", str(disk)], capture_output=True, text=True)
+    if said.returncode not in (0, 1) or said.returncode == 1 and said.stderr.strip():
+        sys.exit(f"cannot tell whether {disk} is in use: {said.stderr.strip()}")
+    return bool(said.stdout.strip())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("disk", type=Path)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--verify", action="store_true", help="hash the kept partitions before and after")
     args = parser.parse_args()
+    if in_use(args.disk):
+        sys.exit(f"{args.disk} is open in another program. Shut the VM down first (a closed window only pauses it): Shut Down and Quit")
     before = os.stat(args.disk).st_blocks * 512
     with args.disk.open("r+b") as f:
         parts = gpt(f)

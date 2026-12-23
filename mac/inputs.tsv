@@ -4,10 +4,7 @@
 # `git archive` at that commit. recovery: Google's file, yours. built: what must come out, the same on every Mac.
 # stage	name	sha256	bytes	where it comes from	licence
 toolchain	cpython-3.14.11+20261215-aarch64-apple-darwin-install_only.tar.gz	1484d8e95022ead98930a7adb668a33f318c23e99ac148b416d8b9c31f37fcd9	24283713	https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-aarch64-apple-darwin-install_only.tar.gz	PSF-2.0 and others
-toolchain	OpenJDK21U-jdk_aarch64_mac_hotspot_21.0.13.1_2.tar.gz	48067f2b7c958ed104a9d8a5749be7d25220b0a356b4d2d1bcfaab3e16ad0b14	199772678	https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_aarch64_mac_hotspot_21.0.13.1_2.tar.gz	GPL-2.0-only WITH Classpath-exception-2.0
 toolchain	android-ndk-r28c-darwin.zip	0d4599e8bbf1a1668a0d51a541729b2246360f350018a2081d0b302dbb594f2a	952495160	https://dl.google.com/android/repository/android-ndk-r28c-darwin.zip	Android SDK licence agreement; parts Apache-2.0, BSD, GPL
-toolchain	platform-35_r02.zip	0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0	64273788	https://dl.google.com/android/repository/platform-35_r02.zip	Android SDK licence agreement
-toolchain	build-tools_r37_macosx.zip	b5b1ac529028a49f11b596b89d9b34252e0f39388ee7dbd16ae3110f1c9c5722	81933386	https://dl.google.com/android/repository/build-tools_r37_macosx.zip	Android SDK licence agreement
 toolchain	platform-tools_r37.0.3-darwin.zip	df21339b9371fef9b19264404338dc686f59a88a1dce634b963da344909001d6	16597626	https://dl.google.com/android/repository/platform-tools_r37.0.3-darwin.zip	Android SDK licence agreement; adb is Apache-2.0
 source	UTM-5.0.9-2.dmg	1a76ddcf61ab424a5ae1d1b68a16a9b2e84b748716afce905ee77740d8e86127	304699821	https://github.com/utmapp/UTM/releases/download/v5.0.9-2/UTM.dmg	Apache-2.0; QEMU in it is GPL-2.0-only, its libraries have their own licences
 source	mesa-26.2.4.tar.xz	bce5f7fbebb934373b86c999a064d52fb5065878dc57f287f95346648ec832e9	68613948	https://archive.mesa3d.org/mesa-26.2.4.tar.xz	MIT

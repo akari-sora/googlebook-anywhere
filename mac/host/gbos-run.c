@@ -28,16 +28,11 @@
 //   GB_HVF_EARLY_POWER=0        Android learns after its login screen that it is on mains power, and plays its "charging" sparkles
 //   GB_HVF_FAST_INIT=0          Android's init waits for every kernel module, stops the disk to set the read-ahead, and lets a
 //                               USB keyboard calm down for 50 ms (usbhid; the fast way uses its always-poll quirk)
-//   GB_HVF_SWTPM=1              software TPM (UTM's swtpm); its state file is only as safe as the disk beside it
 //   GB_HVF_PARK_MINUTES=N       how long a VM without a window is kept (30). 0: for ever, memory pressure or not
-//   GB_HVF_PARK_DISK=1          under test: after two minutes (or =N seconds) a parked VM's RAM moves to an encrypted disk
-//                               (see `vault` below and qemu-launcher.c); it is then kept without a limit
 //   GB_HVF_SOUND_FILE=FILE      a test records what Android plays
-#include <dlfcn.h>
 #include <libproc.h>
 #include <errno.h>
 #include <fcntl.h>
-#include <glob.h>
 #include <signal.h>
 #include <spawn.h>
 #include <stdarg.h>
@@ -158,7 +153,6 @@ static struct {
  const char *out, *mark; int listener, window, monitor, serial; enum { RUNNING, LOCKING, STOPPED } state;
  bool opened, locked, covered; double act; int tries; char heard[256];
  int lock; double keep, alone, look;   // seconds a VM without a window is kept; since when it is one; when to check on it next
- double to_disk; long memory; bool vault; pthread_t maker;   // seconds until its RAM goes to disk (0: never); the vault exists or is being made
 } vm = {.listener = -1, .window = -1, .monitor = -1, .serial = -1, .lock = -1};
 
 static void hear(int fd) { struct kevent e; EV_SET(&e, fd, EVFILT_READ, EV_ADD, 0, 0, NULL); kevent(queue, &e, 1, NULL, 0, NULL); }
@@ -170,10 +164,8 @@ static void note(const char *what) {   // RUN_DIR/window.log: when the window ca
 }
 static void *telling(void *line) { tell(vm.out, line); free(line); return NULL; }
 static void tell_later(char *line) { pthread_t t; if (!pthread_create(&t, NULL, telling, line)) pthread_detach(t); }
-// The guest's wall clock stood still while it was paused. 40 ms: about what the line takes to get there. A guest that has
-// to read its memory back from disk first needs up to 0.25 s, so it gets the time once more when that is over.
+// The guest's wall clock stood still while it was paused. 40 ms: about what the line takes to get there.
 static char *time_line(void) { return format("VM_TIME %lld", (long long)(clock_gettime_nsec_np(CLOCK_REALTIME) / 1000000) + 40); }
-static void *time_again(void *unused) { sleep(2); telling(time_line()); return unused; }
 static bool monitor(const char *command) {   // one QMP command, answered
  if (vm.monitor < 0) {
   if ((vm.monitor = dial(vm.out, "control.sock")) < 0) return false;
@@ -209,7 +201,6 @@ static void window_opened(void) {
   if (!monitor("cont")) { note("could not resume"); vm.opened = false; vm.alone = now(); say("gone\n"); return; }
   if (vm.covered) lock_guest();
   tell_later(time_line());
-  if (vm.vault) { pthread_t t; if (!pthread_create(&t, NULL, time_again, NULL)) pthread_detach(t); }
  }
  vm.state = RUNNING; note(was ? "resumed" : "window opened"); say("running\n");
 }
@@ -235,89 +226,11 @@ static bool memory_is_short(void) {
  int level = 0; size_t size = sizeof level; const char *name = getenv("GB_HVF_PRESSURE_SYSCTL") ?: "kern.memorystatus_vm_pressure_level";
  return !sysctlbyname(name, &level, &size, NULL, 0) && level >= 2;
 }
-// `vault`: the place for a parked guest's RAM, which holds its keys. With FileVault on every folder is encrypted. Otherwise
-// macOS makes an encrypted disk image for this one VM (AES-256). Its key is random, goes to macOS's tool through a pipe, and is
-// forgotten here at once: never in a file, an argument or a log. Once detached, nobody can open that image again.
-static int tool(const char *input, char **argv) {   // its exit code; what it says goes to vault.log
- int in[2], status = -1; pid_t pid; if (pipe(in)) return -1;
- fcntl(in[1], F_SETNOSIGPIPE, 1);
- posix_spawn_file_actions_t files; posix_spawnattr_t how; posix_spawn_file_actions_init(&files); posix_spawnattr_init(&how);
- posix_spawn_file_actions_addchdir_np(&files, vm.out); posix_spawn_file_actions_adddup2(&files, in[0], 0);
- posix_spawn_file_actions_addopen(&files, 1, "vault.log", O_WRONLY | O_CREAT | O_APPEND, 0600); posix_spawn_file_actions_adddup2(&files, 1, 2);
- sigset_t none, all; sigemptyset(&none); sigfillset(&all); posix_spawnattr_setsigmask(&how, &none); posix_spawnattr_setsigdefault(&how, &all);
- posix_spawnattr_setflags(&how, POSIX_SPAWN_SETSID | POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_CLOEXEC_DEFAULT);
- int error = posix_spawn(&pid, argv[0], &files, &how, argv, environ); close(in[0]);
- if (!error && input) write(in[1], input, strlen(input));
- close(in[1]); posix_spawn_file_actions_destroy(&files); posix_spawnattr_destroy(&how);
- if (error) return -1;
- while (waitpid(pid, &status, 0) < 0 && errno == EINTR);
- return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
-}
-static char *answer(char **argv) {   // what the tool said, or "" when it failed
- char *log = format("%s/vault.log", vm.out), *text = calloc(1, 4096); struct stat before = {0}; stat(log, &before);
- if (!tool(NULL, argv)) { int f = open(log, O_RDONLY | O_CLOEXEC); if (f >= 0) { ssize_t n = pread(f, text, 4095, before.st_size); if (n < 0) *text = 0; close(f); } }
- free(log); return text;
-}
-// FileVault protects the start disk only, and only once it is done: WORK may lie elsewhere, and a disk that is still being
-// encrypted or decrypted has plain parts.
-#ifndef FDESETUP
-#define FDESETUP "/usr/bin/fdesetup"
-#endif
-static bool filevault(void) {
- struct stat work, start; if (stat(vm.out, &work) || stat("/System/Volumes/Data", &start) || work.st_dev != start.st_dev) return false;
- char *said = answer((char *[]){FDESETUP, "status", NULL}); bool on = strstr(said, "FileVault is On.") && !strstr(said, "progress"); free(said); return on;
-}
-static bool encrypted(char *image) {   // read back from the image itself
- char *said = answer((char *[]){"/usr/bin/hdiutil", "isencrypted", image, NULL}); bool yes = strstr(said, "encrypted: YES"); free(said); return yes;
-}
-static void drop_vault(const char *run);
-static bool separate_disk(const char *folder) {
- struct stat here, there; char *parent = format("%s/..", folder); bool yes = !stat(folder, &there) && !stat(parent, &here) && here.st_dev != there.st_dev; free(parent); return yes;
-}
-static void *make_vault(void *unused) {
- (void)unused; char *folder = format("%s/vault", vm.out), *ready = format("%s/vault.ready", vm.out); const char *why = NULL; mkdir(folder, 0700);
- struct statfs disk; bool room = !statfs(vm.out, &disk) && (uint64_t)disk.f_bavail * disk.f_bsize >= ((uint64_t)vm.memory + 512 << 20) + (10ull << 30);
- if (!room) note("vault: the disk has less than the VM's memory and 10 GB left");
- else if (filevault()) why = "filevault";
- else {
-  unsigned char raw[32]; char key[65]; arc4random_buf(raw, sizeof raw); for (int i = 0; i < 32; i++) snprintf(key + 2 * i, 3, "%02x", raw[i]);
-  char *size = format("%ldm", vm.memory + 512);
-  // Newer macOS: 1.5 GB/s [M6]. Before that: a bundle with 64 MB bands, 0.8 GB/s (the plain sparse image: 0.3).
-  // The encryption is read back from the image before it is opened (macOS does not answer for one that is open).
-  bool there = !tool(key, (char *[]){"/usr/sbin/diskutil", "image", "create", "blank", "--stdinpassphrase", "--encrypt", "--format", "RAW", "--size", size, "--volumeName", "gbos-vault", "--fs", "APFS", "vault.dmg", NULL}) &&
-               encrypted("vault.dmg") && !tool(key, (char *[]){"/usr/sbin/diskutil", "image", "attach", "--stdinpassphrase", "--nobrowse", "--mountPoint", folder, "vault.dmg", NULL}) && separate_disk(folder);
-  if (!there) {
-   drop_vault(vm.out); mkdir(folder, 0700);
-   there = !tool(key, (char *[]){"/usr/bin/hdiutil", "create", "-quiet", "-size", size, "-type", "SPARSEBUNDLE", "-imagekey", "sparse-band-size=131072", "-encryption", "AES-256", "-stdinpass", "-fs", "APFS", "-volname", "gbos-vault", "vault.sparsebundle", NULL}) &&
-           encrypted("vault.sparsebundle") && !tool(key, (char *[]){"/usr/bin/hdiutil", "attach", "-quiet", "-stdinpass", "-nobrowse", "-mountpoint", folder, "vault.sparsebundle", NULL}) && separate_disk(folder);
-  }
-  if (there) why = "volume"; else drop_vault(vm.out);             // nothing half-made stays
-  free(size);
-  memset_s(raw, sizeof raw, 0, sizeof raw); memset_s(key, sizeof key, 0, sizeof key);
- }
- int f = why ? open(ready, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600) : -1; if (f >= 0) { write(f, why, strlen(why)); close(f); }
- note(why ? format("vault: %s", why) : "no vault, the memory stays memory"); free(folder); free(ready); return NULL;
-}
-// Also for the vault of a run that crashed: its image is of no use to anybody.
-static void drop_vault(const char *run) {
- char *folder = format("%s/vault", run), *image = format("%s/vault.dmg", run), *bundle = format("%s/vault.sparsebundle", run), *ready = format("%s/vault.ready", run);
- unlink(ready); if (separate_disk(folder)) tool(NULL, (char *[]){"/usr/bin/hdiutil", "detach", "-quiet", "-force", folder, NULL});
- unlink(image); if (exists(bundle)) tool(NULL, (char *[]){"/bin/rm", "-rf", bundle, NULL});
- rmdir(folder); free(folder); free(image); free(bundle); free(ready);
-}
-static void *sweep(void *logs) {
- glob_t g; if (!glob(format("%s/*/vault*", (char *)logs), 0, NULL, &g)) for (size_t i = 0; i < g.gl_pathc; i++) {
-  char *run = g.gl_pathv[i]; if (!strcmp(run + strlen(run) - 4, ".log")) continue;
-  *strrchr(run, '/') = 0; if (strcmp(run, vm.out) && (!i || strcmp(run, g.gl_pathv[i - 1]))) { drop_vault(run); note(format("dropped the vault of %s", strrchr(run, '/') + 1)); }
- }
- globfree(&g); return NULL;
-}
 // Nobody looks at the VM and no window is waiting to. Called every 5 s: has it been kept long enough?
 static bool let_go(void) {
  if (!vm.alone || now() < vm.look) return false;
  vm.look = now() + 5;
- if (vm.to_disk && !vm.vault && vm.state == STOPPED && now() >= vm.alone + vm.to_disk - 10) vm.vault = !pthread_create(&vm.maker, NULL, make_vault, NULL);
- char *parked = format("%s/parked", vm.out); bool on_disk = exists(parked); free(parked); if (!vm.keep || on_disk) return false;
+ if (!vm.keep) return false;
  bool old = now() >= vm.alone + vm.keep; if (!old && !memory_is_short()) return false;
  note(old ? "kept long enough: powering off" : "memory is short: powering off"); return true;
 }
@@ -383,11 +296,6 @@ static void write_command(const char *path, long limit) {
 
 int main(int argc, char **argv) {
  if (argc == 4 && !strcmp(argv[1], "--tell")) return tell(argv[2], argv[3]) ? 0 : 1;
- if (argc > 3 && !strcmp(argv[1], "--swtpm")) {   // UTM ships swtpm as a library; run it in a process of its own
-  void *library = dlopen(argv[2], RTLD_NOW); int (*run)(int, char **, const char *, const char *) = library ? dlsym(library, "swtpm_main") : NULL;
-  if (!run) die("%s", dlerror());
-  return run(argc - 3, argv + 3, "swtpm", "socket");
- }
  if (argc < 3 || argv[1][0] == '-') die("usage: gbos-run WORK RUN_NAME [options]; see host/gbos-run.c");
  umask(077);
  char *work = realpath(argv[1], NULL), *name = argv[2], *image = NULL, *display = "1920x1200"; if (!work) die("missing: %s", argv[1]);
@@ -414,7 +322,7 @@ int main(int argc, char **argv) {
                    format("%s/initrd.img", image), format("%s/kernel.Image", image), format("%s/Contents/Frameworks", utm), viewer ? viewer_path : host};
  for (size_t i = 0; i < sizeof needed / sizeof *needed; i++) if (!exists(needed[i])) die("missing: %s", needed[i]);
 
- char *logs = format("%s/logs", work), *out = format("%s/%s", logs, name), token[33] = ""; mkdir(logs, 0700);
+ char *logs = format("%s/logs", work), *out = format("%s/%s", logs, name); mkdir(logs, 0700);
  if (!show) {
   // The kernel drops this lock when we end, however we end. A VM that is just powering off is worth waiting for.
   int lock = vm.lock = open(format("%s/vm.lock", logs), O_RDWR | O_CREAT | O_CLOEXEC, 0600); double patience = now() + 45; char last[7] = "";
@@ -430,21 +338,15 @@ int main(int argc, char **argv) {
    if (!kill(orphan, 0)) die("an older VM (process %d) still has the disk open", orphan);
   }
   ftruncate(lock, 0);
+  if (strlen(out) + strlen("/control.sock") >= sizeof ((struct sockaddr_un *)0)->sun_path) die("the path of the work folder is too long for macOS: %s", work);
   if (mkdir(out, 0700)) die("%s: %s", out, strerror(errno));
  }
- // A new secret for the pointer and clipboard link on every boot (see guest/input).
- unsigned char random[16]; arc4random_buf(random, sizeof random); for (int i = 0; i < 16; i++) snprintf(token + 2 * i, 3, "%02x", random[i]);
- if (!show) { FILE *f = fopen(format("%s/token", out), "w"); if (!f) die("token: %s", strerror(errno)); fputs(token, f); fclose(f); }
-
  queue = kqueue(); int signals[] = {SIGTERM, SIGINT, SIGHUP, SIGCHLD};
  for (int i = 0; i < 4; i++) { struct kevent e; signal(signals[i], signals[i] == SIGCHLD ? SIG_DFL : SIG_IGN); EV_SET(&e, signals[i], EVFILT_SIGNAL, EV_ADD, 0, 0, NULL); kevent(queue, &e, 1, NULL, 0, NULL); }
 
- bool swtpm = on("GB_HVF_SWTPM", false), park = on("GB_HVF_PARK_DISK", false);
- double to_disk = park ? atof(getenv("GB_HVF_PARK_DISK")) : 0; if (to_disk <= 1) to_disk = 120;
  char *base = contents(format("%s/cmdline.txt", image)) ?: strdup(CMDLINE);
- char *line = format("%s androidboot.gbos_token=%s", base, token);
- // Read by our init file in the vendor image (quartz-vm.rc).
- if (!swtpm && on("GB_HVF_TPM0_PLACEHOLDER", true)) line = format("%s androidboot.gbos_tpm0=none", line);
+ char *line = base;   // the words below are read by our init file in the vendor image (quartz-vm.rc)
+ if (on("GB_HVF_TPM0_PLACEHOLDER", true)) line = format("%s androidboot.gbos_tpm0=none", line);
  if (on("GB_HVF_NO_BOOTANIM", true)) line = format("%s androidboot.gbos_bootanim=off", line);
  if (on("GB_HVF_EARLY_POWER", true)) line = format("%s androidboot.gbos_power=early", line);
  line = format("%s androidboot.gbos_init=%s", line, on("GB_HVF_FAST_INIT", true) ? "fast usbhid.quirks=0x0627:0x0001:0x400" : "wait");
@@ -471,17 +373,6 @@ int main(int argc, char **argv) {
      "-spice", "unix=on,addr=spice.sock,disable-ticketing=on,disable-copy-paste=on,disable-agent-file-xfer=on,gl=es",
      "-chardev", "socket,id=serial0,path=serial.sock,server=on,wait=off,logfile=serial.log", "-serial", "chardev:serial0",
      "-qmp", "unix:qmp.sock,server=on,wait=off", "-qmp", "unix:control.sock,server=on,wait=off", NULL);
- if (swtpm) {
-  char *state = format("%s/tpm2", image), *socket = format("%s/swtpm.sock", out); double limit = now() + 5; int code; if (!show) mkdir(state, 0700);
-  char *run[] = {realpath(argv[0], NULL) ?: argv[0], "--swtpm", format("%s/Contents/Frameworks/swtpm.0.framework/Versions/A/swtpm.0", utm), "socket", "--tpm2", "--tpmstate",
-                 format("dir=%s", state), "--ctrl", "type=unixio,path=swtpm.sock,mode=0600", "--terminate", NULL}, *more[] = {format("DYLD_FRAMEWORK_PATH=%s/Contents/Frameworks", utm), NULL};
-  if (!show) {
-   pid_t chip = start(run, with(environ, more), out, format("%s/swtpm.log", out));   // ends with QEMU's connection
-   while (!exists(socket)) { if (now() > limit || ended(chip, now() + .005, &code)) die("swtpm did not start, see %s/swtpm.log", out); }
-  }
-  add("-chardev", "socket,id=tpmctl,path=swtpm.sock", "-tpmdev", "emulator,id=tpm0,chardev=tpmctl", "-device", "tpm-tis-device,tpmdev=tpm0", NULL);
- }
- if (park) add("-qmp", "unix:park.sock,server=on,wait=off", NULL);
  if (snapshot) add("-snapshot", NULL);
  if (!offline) add("-netdev", adb ? format("user,id=googlebooknet,ipv6=off,hostfwd=tcp:127.0.0.1:%ld-:5555", adb) : "user,id=googlebooknet,ipv6=off",
                    "-device", "usb-net,id=ethernet,netdev=googlebooknet,bus=xhci.0,mac=52:54:00:12:34:56", NULL);
@@ -500,7 +391,7 @@ int main(int argc, char **argv) {
  char *icd = getenv("GB_HVF_MOLTENVK_ICD");
  char *more[] = {format("VM_QEMU_LIBRARY=%s", needed[1]), format("DYLD_FRAMEWORK_PATH=%s/Contents/Frameworks", utm), format("RENDER_SERVER_EXEC_PATH=%s", needed[2]),
                  icd ? format("VK_DRIVER_FILES=%s", icd) : format("VK_DRIVER_FILES=%s/Contents/Resources/vulkan/icd.d/MoltenVK_icd.json", utm), "ANGLE_DEFAULT_PLATFORM=metal",
-                 format("XDG_RUNTIME_DIR=%s", out), format("TMPDIR=%s", out), "APP_SANDBOX_GROUP_ID", format("VM_RAM_MIB=%ld", memory), format("VM_PARK_AFTER=%g", to_disk), park ? "VM_PARK_SOCK=park.sock" : NULL, NULL};
+                 format("XDG_RUNTIME_DIR=%s", out), format("TMPDIR=%s", out), "APP_SANDBOX_GROUP_ID", NULL};
  write_command(format("%s/command.json", out), seconds);
  int code = 0; pid_t qemu = start(command, with(environ, more), out, format("%s/host.log", out)), front = 0;
  printf("PID %d logs %s\n", qemu, out); fflush(stdout);
@@ -509,20 +400,17 @@ int main(int argc, char **argv) {
  if (viewer) {
   char *socket = format("%s/spice.sock", out); double limit = now() + 10;
   while (!exists(socket) && now() < limit && !told_to_stop && !(gone = ended(qemu, now() + .05, &code)));
-  char *run[] = {viewer_path, socket, NULL}, *plain[] = {"VM_INPUT_PORT=0", "VM_MOUSE_SEAMLESS=0", "VM_MOUSE_RELATIVE=0", NULL};
-  if (!gone && exists(socket)) front = start(run, with(environ, plain), out, format("%s/viewer.log", out));
+  char *run[] = {viewer_path, socket, NULL};
+  if (!gone && exists(socket)) front = start(run, environ, out, format("%s/viewer.log", out));
  }
  vm.out = out; vm.mark = format("%s/.resident", work);
  const char *minutes = getenv("GB_HVF_PARK_MINUTES"); vm.keep = 60 * (minutes && *minutes ? atof(minutes) : 30);
- vm.memory = memory; vm.to_disk = park ? to_disk : 0;
- pthread_t sweeper; if (!pthread_create(&sweeper, NULL, sweep, logs)) pthread_detach(sweeper);
  if (!gone) gone = serve(qemu, seconds ? now() + seconds : 0, &code);
  say_goodbye();
  if (!gone && vm.state == STOPPED && monitor("cont")) tell(out, time_line());   // a paused guest cannot shut down
  if (front) { int ignored; if (!ended(front, now() + .01, &ignored)) { kill(front, SIGTERM); ended(front, now() + 3, &ignored); } }
  if (!gone && tell(out, "VM_POWEROFF")) gone = ended(qemu, now() + 30, &code);
  if (!gone) { kill(-qemu, SIGTERM); if (!ended(qemu, now() + 8, &code)) { kill(-qemu, SIGKILL); ended(qemu, 0, &code); } }
- if (vm.vault) { pthread_join(vm.maker, NULL); drop_vault(out); }
  if (netsim) { int ignored; if (!ended(netsim, now() + 3, &ignored)) stop_group(netsim, 2); }
  char *pending = format("%s/result.json.tmp", out); FILE *f = fopen(pending, "w");
  if (f) { fprintf(f, "{\"exit_code\": %d}", code); fclose(f); rename(pending, format("%s/result.json", out)); }

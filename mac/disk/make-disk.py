@@ -142,11 +142,6 @@ def assemble_initrd():
         "cdc_ether.ko": ("usbnet.ko", "mii.ko"),
         "vmw_vsock_virtio_transport.ko": (),
     }
-    # Under test, off by default: Google's own TPM TIS driver in the ramdisk, for QEMU's tpm-tis-device (run_vm.py
-    # with GB_HVF_SWTPM=1). /dev/tpm0 then exists before init's `wait /dev/tpm0 10`.
-    tpm = {"tpm.ko": (), "tpm_tis_core.ko": ("tpm.ko",), "tpm_tis.ko": ("tpm_tis_core.ko", "tpm.ko")}
-    if os.environ.get("GB_HVF_TPM_MODULES") == "1":
-        modules.update(tpm)
     for folder in ("lib", "lib/modules"):
         overlay[folder] = (stat.S_IFDIR | 0o755, b"")
     donor = work / "cuttlefish/modules"
@@ -158,8 +153,7 @@ def assemble_initrd():
         if name in {"virtio_dma_buf.ko", "virtio-gpu.ko", "virtio_input.ko", "system_heap.ko"}:
             data = (donor / name).read_bytes()
         else:
-            source = "vendor_dlkm.img" if name in tpm else "system_dlkm.img"
-            data = subprocess.check_output([dump, "--cat", f"--path={path}", recovery / source])
+            data = subprocess.check_output([dump, "--cat", f"--path={path}", recovery / "system_dlkm.img"])
         assert data.startswith(b"\x7fELF"), name
         overlay[path[1:]] = (stat.S_IFREG | 0o644, data)
         modules_dep.append(path + ":" + "".join(f" {module_root}{item}" for item in deps))

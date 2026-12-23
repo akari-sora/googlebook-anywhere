@@ -16,7 +16,7 @@ mkdir -p "$T" "$S" "$B"
 if [ ! -x "$W/env/bin/meson" ]; then
   echo "== python venv"
   "$PY" -m venv "$W/env"
-  "$W/env/bin/pip" -q install --require-hashes --only-binary=:all: -r "$HERE/python.lock"
+  "$W/env/bin/pip" -q install --no-cache-dir --require-hashes --only-binary=:all: -r "$HERE/python.lock"
 fi
 export PATH="$W/env/bin:$PATH"
 

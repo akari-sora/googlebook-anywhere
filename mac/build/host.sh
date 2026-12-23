@@ -8,6 +8,11 @@ W=${GOOGLEBOOK_WORK:?}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-14.0} UTM_BETA_APP="$W/UTM-beta/UTM.app"
 export PATH="$W/tools/pkgconf/bin:$W/tools/erofs/bin:$W/tools/e2fsprogs/sbin:$W/env/bin:$PATH"
+(. ./lib.sh   # gbos-vm's own fetch, at its own commits
+for n in virglrenderer:VIRGL libepoxy:EPOXY CocoaSpice:COCOASPICE; do
+	d=$W/src/${n%:*} repo=${n#*:}_REPO commit=${n#*:}_COMMIT; checkout "${!repo}" "${!commit}" "$d"
+	[ "$(git -C "$d" archive "${!commit}" | shasum -a 256 | cut -d' ' -f1)" = "$(awk -F'\t' -v n="${n%:*}" '$1 == "git" && $2 == n { print $3 }' "$HERE/inputs.tsv")" ] || { echo "${n%:*}: wrong hash" >&2; exit 1; }
+done)
 GBOS_VIEWER_LATER=1 bash build-host.sh
 patched() { git -C "$W/src/$1" apply --reverse --check "$HERE/patches/$2" 2>/dev/null || git -C "$W/src/$1" apply "$HERE/patches/$2"; }
 patched virglrenderer virglrenderer-metal-row-pitch.patch      # Metal picks the row length of a shared picture itself

@@ -118,10 +118,25 @@ piece = lambda data, p: data[p.start_bytes:p.start_bytes + p.size_bytes]
 if sys.platform == "darwin":
     reset = lambda *a: subprocess.run([sys.executable, "-I", MAC / "disk/reset-disk.py", disk, *a], capture_output=True, text=True)
     check("reset --dry-run changes nothing", reset("--dry-run").returncode == 0 and disk.read_bytes() == before)
+    with disk.open("rb"):       # as a paused VM holds it
+        r = reset(); check("reset refuses a disk that is in use", r.returncode != 0 and "Shut the VM down" in r.stderr and disk.read_bytes() == before)
     r = reset("--verify"); after = disk.read_bytes()
     check("reset empties your data and settings", r.returncode == 0 and all(not any(piece(after, p)) for p in layout if p.name not in kept))
     check("reset keeps the system", all(piece(after, p) == piece(before, p) for p in layout if p.name in kept) and after[:MIB] == before[:MIB])
 else:
     print("SKIP the factory reset needs macOS")
+# --- the bench replaces your disk: only with a complete copy from elsewhere, and only when told to
+work = T / "work"; names = ("kernel.Image", "initrd.img", "cmdline.txt", "googlebook.raw")
+for folder in ("image", "golden", "half"):
+    (work / folder).mkdir(parents=True)
+    for n in names[:2 if folder == "half" else 4]:
+        (work / folder / n).write_text(folder)
+def bench(golden, *a):
+    r = subprocess.run([sys.executable, "-I", MAC / "bench/app-cycle.py", work, golden, T / "out", "--runs", "0", *a], capture_output=True, text=True)
+    return r.returncode, r.stderr, {n: (work / "image" / n).read_text() for n in names if (work / "image" / n).exists()} == dict.fromkeys(names, "image")
+for name, golden, extra, needle in (("asks first", work / "golden", (), "--replace-my-disk"), ("refuses half a copy", work / "half", ("--replace-my-disk",), "lacks"),
+                                    ("refuses your own disk as the copy", work / "image", ("--replace-my-disk",), "folder of its own")):
+    code, said, kept_it = bench(golden, *extra); check(f"bench {name}", code != 0 and needle in said and kept_it)
+
 print(f"{sum(results)} passed, {len(results) - sum(results)} failed; the test files are in {T}")
 sys.exit(0 if all(results) else 1)

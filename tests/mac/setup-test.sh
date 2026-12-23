@@ -30,7 +30,8 @@ stub py <<'S'
 # stands in for the pinned Python: -I SCRIPT ARGS
 name=$(basename "$2"); echo "$name $3 $4 $5" >> "$LOG"
 case $name in
-	carve.py) mkdir -p "$3"; [ -z "${STUB_CARVE_FAILS:-}" ] || exit 1 ;;
+	carve.py) mkdir -p "$3"; [ -z "${STUB_CARVE_FAILS:-}" ] || exit 1
+		[ -z "${STUB_CARVE_LONG:-}" ] || { echo $$ > "$T/carve.pid"; exec sleep 60; } ;;
 	make-vendor.py) mkdir -p "$3/artifacts/mica/rel8"; echo vendor > "$3/artifacts/mica/rel8/vendor.erofs" ;;
 	vendor-hash.py) printf '%s\n' "$STUB_VENDOR" ;;
 	make-disk.py) mkdir -p "$4"; for f in kernel.Image initrd.img cmdline.txt; do printf '%s' "${STUB_KERNEL:-$f}" > "$4/$f"; done; echo "new disk" > "$4/googlebook.raw"; chmod 644 "$4"/* ;;
@@ -38,13 +39,15 @@ esac
 S
 n=0
 copy() { # a fresh copy of mac/ whose build steps only write their name, and whose inputs.tsv has the hashes of the stubs' output
-	n=$((n + 1)); C=$T/$n; mkdir "$C"; cp -R "$MAC" "$C/mac"; : > "$LOG"
+	n=$((n + 1)); C=$ROOTS/$n; mkdir "$C"; cp -R "$MAC" "$C/mac"; : > "$LOG"
 	for f in toolchain build-tools fetch-sources fetch-cuttlefish host guest; do printf '#!/bin/bash\nset -e\necho %s >> "$LOG"\n[ "${STUB_FAILS:-}" != %s ] || { false; echo went on >> "$LOG"; }\n' $f $f > "$C/mac/build/$f.sh"; done
 	echo 'mkdir -p "$GB_HVF_ROOT/toolchain"; echo "export GB_PYTHON=$T/bin/py" > "$GB_HVF_ROOT/toolchain/env.sh"' >> "$C/mac/build/toolchain.sh"
 	{ printf 'git\tgbos-vm\t%s\t-\thttps://example.invalid 1234\tMIT\n' "$(hash gbos)"; printf 'recovery\trecovery.zip\t-\t9\thttps://example.invalid\t-\n'
 	  for f in kernel.Image initrd.img cmdline.txt; do printf 'built\t%s\t%s\t1\t-\t-\n' $f "$(hash $f)"; done; printf 'built\tvendor.erofs\t%s\t1\t-\t-\n' vendorhash; } > "$C/mac/inputs.tsv"
 }
 printf 123456789 > "$T/recovery.zip"; printf 12 > "$T/short.zip"; export STUB_VENDOR=vendorhash
+# The folder for the build has to have a short path, which $T is not (macOS: 103 bytes for a socket).
+ROOTS=$(mktemp -d /tmp/gbt.XXXXXX); trap 'rm -rf "${ROOTS:?}"; echo "the test files are in $T"' EXIT
 setup() { out=$(PATH="$T/bin:$PATH" GBOS_MAC_ROOT="${AT:-$C/work}" /bin/bash "$C/mac/setup.sh" "$@" 2>&1 < /dev/null); rc=$?; }
 if [ ! -x /Library/Developer/CommandLineTools/usr/bin/clang ]; then echo "Apple's Command Line Tools are missing: setup.sh looks for them"; exit 1; fi
 
@@ -54,6 +57,11 @@ setup; check "no file chosen" '[ $rc = 2 ] && grep -q "choose --recovery" <<< "$
 setup --recovery "$T/none.zip"; check "a file that is not there" '[ $rc = 2 ]'
 setup --recovery "$T/short.zip"; check "another recovery file" '[ $rc = 2 ] && grep -q "not the recovery.zip" <<< "$out"'
 setup --recovery "$T/recovery.zip" --download-recovery; check "both ways at once" '[ $rc = 2 ]'
+long=$C/work$(printf 'x%.0s' {1..43}); AT=$long setup --check; check "a path that is too long for macOS" '[ $rc = 2 ] && grep -q "too long" <<< "$out"'
+mkdir -p "$C/theirs/gbos-vm/.git"; echo mine > "$C/theirs/gbos-vm/file"; AT="$C/theirs" setup --download-recovery
+check "a folder that somebody else filled is left alone" '[ $rc = 2 ] && grep -q "other files" <<< "$out" && [ "$(ls -A "$C/theirs")$(cat "$C/theirs/gbos-vm/file")" = gbos-vmmine ]'
+ln -s "$C/theirs" "$C/link"; AT="$C/link" setup --check; check "also behind a symbolic link" '[ $rc = 2 ] && grep -q "other files" <<< "$out"'
+mkdir "$C/empty"; touch "$C/empty/.DS_Store"; AT="$C/empty" setup --check; check "an empty folder is fine, whatever the Finder left there" '[ $rc = 0 ]'
 AT="$C/a b" setup --check; check "a space in the folder" '[ $rc = 2 ] && grep -q space <<< "$out"'
 STUB_ARCH=x86_64 STUB_MACOS=13.6 STUB_FREE=10 setup --check; check "everything missing is said at once" '[ $rc = 2 ] && grep -q "Apple silicon" <<< "$out" && grep -q "macOS 14" <<< "$out" && grep -q "35 GB" <<< "$out"'
 setup --check; check "check says yes" '[ $rc = 0 ]'
@@ -67,11 +75,21 @@ check "the adb key is only yours" '[ "$(stat -f %Lp "$W/adb-home")$(stat -f %Lp 
 check "the same vendor image is said" 'grep -q "the same as ours" "$C/work/log/vendor.log" && ! grep -q NOTE <<< "$out"'
 echo "my data" > "$W/image/googlebook.raw"; : > "$LOG"; setup --recovery "$T/recovery.zip"
 check "a second run builds nothing and keeps your disk" '[ $rc = 0 ] && [ ! -s "$LOG" ] && [ "$(cat "$W/image/googlebook.raw")" = "my data" ]'
+rm -rf "$W/image"; mkdir "$W/image.part"; echo half > "$W/image.part/googlebook.raw"; setup; check "a copy that broke off is made again" '[ $rc = 0 ] && [ "$(cat "$W/image/googlebook.raw")" = "new disk" ] && [ ! -e "$W/image.part" ]'
+rm -rf "$W/image" "$W/image-new/googlebook.raw"; setup; check "half a disk never gets the name of a whole one" '[ $rc != 0 ] && [ ! -e "$W/image" ]'
+echo "new disk" > "$W/image-new/googlebook.raw"; mkdir "$W/image"; echo "my data" > "$W/image/googlebook.raw"
 rm "$C/work/.stamps/disk"; setup; check "a new disk does not replace yours, and needs no recovery file" '[ $rc = 0 ] && grep -q "^make-disk.py" "$LOG" && [ "$(cat "$W/image/googlebook.raw")" = "my data" ]'
 
 copy; setup --download-recovery; check "from Google" '[ $rc = 0 ] && grep -q "^carve.py $C/work/gbos-vm/work/recovery  *$" "$LOG"'
 copy; STUB_FAILS=fetch-sources setup --download-recovery; check "a stage that fails stops the build" '[ $rc != 0 ] && ! grep -q "went on" "$LOG" && ! grep -q "^host" "$LOG" && [ ! -e "$C/work/.stamps/sources" ] && grep -q "sources failed" <<< "$out"'
 : > "$LOG"; setup --download-recovery; check "the next run goes on there" '[ $rc = 0 ] && ! grep -q "^toolchain" "$LOG" && grep -q "^fetch-sources" "$LOG"'
+gone() { for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$1" 2>/dev/null || return 0; sleep .2; done; kill "$1"; return 1; }
+copy; STUB_CARVE_LONG=1 STUB_FAILS=host setup --download-recovery; check "a build that fails ends the download too" '[ $rc != 0 ] && gone "$(cat "$T/carve.pid")"'
+copy; rm "$T/carve.pid"; sed -i '' 's/^echo host .*/&; sleep 60/' "$C/mac/build/host.sh"
+# perl: a shell in the background ignores Control-C, and everything it starts would, too
+set -m; STUB_CARVE_LONG=1 PATH="$T/bin:$PATH" GBOS_MAC_ROOT="$C/work" perl -e '$SIG{INT} = "DEFAULT"; exec @ARGV' /bin/bash "$C/mac/setup.sh" --download-recovery > "$T/interrupted" 2>&1 < /dev/null & group=$!; set +m
+for _ in {1..100}; do [ -s "$T/carve.pid" ] && grep -q '^host' "$LOG" && break; sleep .1; done; kill -INT -- "-$group"; wait "$group"; rc=$?; out=$(cat "$T/interrupted")
+check "Control-C ends the build and the download" '[ $rc = 130 ] && gone "$(cat "$T/carve.pid")"'
 copy; STUB_CARVE_FAILS=1 setup --download-recovery; check "a recovery file that fails its checks stops the build" '[ $rc != 0 ] && [ ! -e "$C/work/gbos-vm/work/image" ]'
 copy; STUB_TREE=other setup --download-recovery; check "another gbos-vm" '[ $rc != 0 ] && ! grep -q "^apply" "$LOG"'
 copy; STUB_SIGNATURE=1 setup --download-recovery; check "a UTM.app with a broken signature" '[ $rc != 0 ] && ! grep -q "^host" "$LOG"'

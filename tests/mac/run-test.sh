@@ -20,7 +20,7 @@ WITH=(X=1); run; check "prints a command" '[ $rc = 0 ] && has "console=ttyAMA0" 
 check "no port leads into the guest" '[ $rc = 0 ] && has "user,id=googlebooknet" && ! has hostfwd'
 check "the control sockets are files, not ports" '! grep -E "^(tcp|telnet|vnc|0\.0\.0\.0)" <<< "$out" && has "unix:qmp.sock"'
 check "the fast start is the default" 'has gbos_init=fast && has gbos_tpm0=none && has gbos_bootanim=off && has gbos_power=early && has id=soundbus'
-check "experiments are off" '[ $rc = 0 ] && ! has tpm-tis && ! has park.sock'
+check "no secret and no link for a helper" '[ $rc = 0 ] && ! has gbos_token && ! has 27183'
 check "4 GB and 6 processors" 'grep -qx 4096 <<< "$out" && has "cpus=6,"'
 for s in "TPM0_PLACEHOLDER gbos_tpm0=none" "NO_BOOTANIM gbos_bootanim=off" "EARLY_POWER gbos_power=early" "SOUND_BUS id=soundbus"; do set -- $s; WITH=("GB_HVF_$1=0"); run; check "switch back: $1" "[ \$rc = 0 ] && ! has $2"; done
 WITH=(GB_HVF_FAST_INIT=0); run; check "switch back: FAST_INIT" 'has gbos_init=wait && ! has gbos_init=fast && ! has usbhid.quirks'
