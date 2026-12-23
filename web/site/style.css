@@ -107,9 +107,10 @@ progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress
 [data-view=desktop] main{display:block;padding:0}
 [data-view=desktop] header{padding-block:8px}
 [data-view=desktop] #window{border-radius:0;box-shadow:none;background:none}
-[data-view=desktop] #s{max-height:calc(100vh - 118px);object-fit:contain;object-position:center;background:#000}
+[data-view=desktop] #s{max-height:calc(100vh - 150px);object-fit:contain;object-position:center;background:#000}
 #bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:12px clamp(16px,2vw,28px);background:var(--deck);font-size:15px}
 #first{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0;flex:1 1 420px}#first span{flex:1 1 320px;color:var(--ice)}
+#typing{flex:1 1 100%;color:var(--ice);font-size:14px}#typing small{font-size:inherit;color:var(--quiet)}
 #bar button{padding:9px 14px;border:1.5px solid var(--line);border-radius:9px;background:none;cursor:pointer;color:var(--paper)}#bar button:hover{border-color:var(--mint)}
 #more{padding:8px clamp(16px,2vw,28px) 24px;font-size:14px;color:var(--quiet)}#more summary{cursor:pointer;padding:6px 0}
 #st,#log{white-space:pre;overflow:hidden;font:12.5px/1.5 ui-monospace,Menlo,monospace}#log{height:7.5em}

@@ -244,6 +244,7 @@ web:
     - runuser -u tester -- python3 -I tests/web/licence-test.py   # every file of web/ says its licence, the one in web/LICENSES.md
     - runuser -u tester -- bash tests/web/run-sh-test.sh
     - runuser -u tester -- node --no-warnings tests/web/page-test.mjs   # guards of the server, and the import of a made-up recovery disk
+    - runuser -u tester -- node --no-warnings tests/web/keyboard-test.mjs   # which keys go to the desktop, and that they all come up again
     - runuser -u tester -- node --no-warnings tests/web/site-test.mjs   # the page as plain files: its export, its service worker, and that no file of the recovery image gets in
     - runuser -u tester -- node --no-warnings web/bench/snap-limit-test.mjs   # a save that takes too long leaves the one before it as it was
     - apt-get install -y -qq --no-install-recommends wabt xz-utils > /dev/null   # for the next two lines

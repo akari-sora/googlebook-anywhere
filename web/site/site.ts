@@ -86,5 +86,5 @@ async function main() {
 	await import("/gbos.ts");
 }
 by("host").textContent = location.host; by("path").textContent = location.pathname.replace(/\/(index\.html)?$/, ""); // in the drawn window
-by("full").addEventListener("click", () => void by("s").requestFullscreen({ navigationUI: "hide" }).then(() => by("s").focus(), () => {}));
+by("full").addEventListener("click", () => by("typing").hidden && void by("s").requestFullscreen({ navigationUI: "hide" }).then(() => by("s").focus(), () => {})); // later the button is keyboard.ts's
 main().catch((e) => { root.dataset.view = "start"; tell("stop", [/^parts\//.test(e?.message) ? "partsFailed" : "broken", { why: why(e) }]); });

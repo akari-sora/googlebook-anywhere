@@ -15,6 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent.parent / "web"
 RUN, PAGE = ["bash", str(HERE / "run-sh-test.sh")], ["node", "--no-warnings", str(HERE / "page-test.mjs")]
+KEYS = ["node", "--no-warnings", str(HERE / "keyboard-test.mjs")]
 LIMIT = ["node", "--no-warnings", str(WEB / "bench/snap-limit-test.mjs")]
 SITE = ["node", "--no-warnings", str(HERE / "site-test.mjs")]
 SOURCE = ["bash", str(HERE / "source-test.sh")]     # Linux only
@@ -83,7 +84,7 @@ MUTATIONS = [
     ("only-models-are-dropped", "page/import-worker.ts", 'if (e.name === "preloads") walk(e.nid);', "walk(e.nid);", PAGE),
     ("page-code-hash", "page/serve.mjs", '.update("\\0").update(readFileSync(path.join(root, n)))', "", PAGE),
     ("page-code-around", "page/serve.mjs", ".filter((n) => !AROUND.test(n))", "", PAGE),
-    ("list-counts-itself", "page/machine.ts", "gbos|machine|", "gbos|", PAGE),
+    ("list-counts-itself", "page/machine.ts", "|machine|", "|", PAGE),
     ("worker-of-the-save-counts", "page/machine.ts", "|parts)\\.(ts", "|parts|snap-worker)\\.(ts", PAGE),
     ("key-is-what-is-given", "page/gbos.ts", "...machine, gl:", "...machine, sound: true, gl:", PAGE),
     ("key-has-the-options", "page/gbos.ts", "JSON.stringify([FORMAT, ...made, named(machine, stamps)])", "JSON.stringify([FORMAT, ...made, ...stamps])", PAGE),
@@ -174,6 +175,37 @@ MUTATIONS = [
     ("growing-is-another-file", "page/import-worker.ts", "if (f.size > size) give(", "if (false) give(", PAGE),
     ("growing-ends", "page/import-worker.ts", "f.size === size && Date.now() - f.lastModified > SETTLED ? null : 5 * LOOK", "5 * LOOK", PAGE),
     ("growing-has-holes", "page/import-worker.ts", "f.size === size && Date.now() - f.lastModified > SETTLED ? null : 5 * LOOK", "null", PAGE),
+    ("held-key-goes-once", "page/keyboard.ts", "if (e.repeat) return true; // Android repeats a held key by itself", "", KEYS),
+    ("the-computers-keys", "page/keyboard.ts", " || COMPUTER.test(e.code)", "", KEYS),
+    ("the-browsers-keys", "page/keyboard.ts", " || META.test(e.code) || BROWSER.test(e.code)", "", KEYS),
+    ("nothing-down-under-command", "page/keyboard.ts", "{ this.release(); return false; }", "return false;", KEYS),
+    ("up-with-command", "page/keyboard.ts", "if (META.test(e.code)) for (const k of [...this.#meta]) this.#up(k);", "", KEYS),
+    ("modifier-that-came-up-elsewhere", "page/keyboard.ts", "if (!e[flag]) for (const k of both) this.#up(k);", "", KEYS),
+    ("altgr-is-one-key", "page/keyboard.ts", 'if (e.code === "AltRight" && e.getModifierState("AltGraph")) this.#up("ControlLeft");', "", KEYS),
+    ("caps-lock-switched-elsewhere", "page/keyboard.ts", "if (caps !== this.#caps) {", "if (code === CAPS) {", KEYS),
+    ("number-block-as-here", "page/keyboard.ts", "if (/^Numpad([0-9]|Decimal)$/.test(e.code)) {", "if (false) {", KEYS),
+    ("pressed-twice", "page/keyboard.ts", "this.#up(e.code); this.#down.set(", "this.#down.set(", KEYS),
+    ("way-out-leaves-nothing-down", "page/keyboard.ts", "if (leave) this.release(); return", "return", KEYS),
+    ("shortcut-is-no-way-out", "page/keyboard.ts", "this.#leave = this.#down.size === 2 && LEAVE", "this.#leave = LEAVE", KEYS),
+    ("small-turn-is-no-tap", "page/keyboard.ts", "static SLIP = 0.012;", "static SLIP = 0;", KEYS),
+    ("first-move-is-seen", "page/keyboard.ts", "then(() => this.#step(), Wheel.START)", "then(() => this.#step(), Wheel.STEP)", KEYS),
+    ("finger-rests", "page/keyboard.ts", "then(() => this.end(), Wheel.REST)", "then(() => this.end(), 0)", KEYS),
+    ("finger-rests-at-the-edge", "page/keyboard.ts", "}, Wheel.TURN);", "}, 0);", KEYS),
+    ("finger-glides", "page/keyboard.ts", "Math.max(0.01, Math.min(0.1, far / 2)) / far)", "9)", KEYS),
+    ("finger-stays-off-the-edge", "page/keyboard.ts", "inside = (v: number) => Math.min(hi, Math.max(lo, v))", "inside = (v: number) => v", KEYS),
+    ("finger-goes-the-whole-way", "page/keyboard.ts", "v - (to[i] - this.#at[i]))", "v - want[i])", KEYS),
+    ("turn-has-an-end", "page/keyboard.ts", "Math.min(Wheel.MOST, Math.max(-Wheel.MOST, v - [dx, dy][i]))", "v - [dx, dy][i]", KEYS),
+    ("next-turn-same-finger", "page/keyboard.ts", "if (!this.#gliding) { clearTimeout(this.#timer);", "{ this.#lift(); clearTimeout(this.#timer);", KEYS),
+    ("tab-goes-past", "page/keyboard.ts", "if (!typing) { if (e.key", "if (false) { if (e.key", KEYS),
+    ("other-window-leaves-nothing-down", "page/keyboard.ts", 'canvas.addEventListener("blur", () => { keys.release(); ', 'canvas.addEventListener("blur", () => { ', KEYS),
+    ("hidden-page-leaves-nothing-down", "page/keyboard.ts", "if (document.hidden) { keys.release(); wheel.end(); }", "", KEYS),
+    ("click-elsewhere-ends-typing", "page/keyboard.ts", "if (document.activeElement !== canvas) typing = false;", "", KEYS),
+    ("desktop-not-ready", "page/keyboard.ts", "if (to.ready() && keys.press(e, all))", "if (keys.press(e, all))", KEYS),
+    ("page-scrolls-before-a-click", "page/keyboard.ts", "if (!typing || e.ctrlKey || !to.ready()) return;", "if (e.ctrlKey || !to.ready()) return;", KEYS),
+    ("ctrl-wheel-is-zoom", "page/keyboard.ts", "if (!typing || e.ctrlKey || !to.ready()) return;", "if (!typing || !to.ready()) return;", KEYS),
+    ("keys-only-in-full-screen", "page/keyboard.ts", "if (!document.fullscreenElement) { all = false;", "if (!document.fullscreenElement) {", KEYS),
+    ("way-out-of-full-screen", "page/keyboard.ts", "if (document.fullscreenElement) void document.exitFullscreen();", "", KEYS),
+    ("focus-is-seen", "page/keyboard.ts", "canvas.style.outline = here ?", "canvas.style.outline = false ?", KEYS),
 ]
 
 
@@ -202,7 +234,7 @@ def main():
         sys.exit(f"unknown: {', '.join(sorted(unknown))}")
     if sys.platform != "linux":
         print("SKIP the mutations of source/source.sh: Linux only")
-    for test in (RUN, PAGE, LIMIT, SITE, SOURCE): # a test that is red already proves nothing
+    for test in (RUN, PAGE, KEYS, LIMIT, SITE, SOURCE): # a test that is red already proves nothing
         if subprocess.run(test, env={**os.environ, "GBOS_WEB_DIR": str(WEB)}, capture_output=True).returncode:
             sys.exit(f"{Path(test[-1]).name} fails without a mutation: run it first")
     todo = [m for m in MUTATIONS if (not args or m[0] in args) and (m[4] is not SOURCE or sys.platform == "linux")]

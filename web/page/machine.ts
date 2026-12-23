@@ -8,7 +8,7 @@
 // Everything else on the page can change, and nobody loses a desktop.
 
 /** The page's own files that only surround the machine, by name: a file nobody thought of counts as the machine's. What these files change about it is in its options or in a disk's stamp. */
-export const AROUND = /^(gbos|machine|first-start|image|import-worker|recovery-plan|prepare|timers|timer-worker|serve|site|words|checks|recording|early|parts)\.(ts|js|mjs)$|\.html$|^style\.css$|^icon\.svg$|^fonts\/|^(film|poster)\.\w+$/;
+export const AROUND = /^(gbos|keyboard|machine|first-start|image|import-worker|recovery-plan|prepare|timers|timer-worker|serve|site|words|checks|recording|early|parts)\.(ts|js|mjs)$|\.html$|^style\.css$|^icon\.svg$|^fonts\/|^(film|poster)\.\w+$/;
 
 /**
  * createKernelOn's options as a text, the same for the same machine. Left out by name is only what the guest never sees: how this visit

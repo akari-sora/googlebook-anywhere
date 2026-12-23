@@ -10,6 +10,7 @@ import { FORMAT, forget, load, save } from "/snap.ts";
 import { complete, desktop, firstStart, offer, remembered, resting, settled, WINDOWS } from "/first-start.ts";
 import { atWork, onTime, patience } from "/timers.ts";
 import { policyDisk, preparePolicy } from "/prepare.ts";
+import { keyboard } from "/keyboard.ts";
 onTime(new Worker(new URL("/timer-worker.ts", location.href), { type: "module", name: "gbos-timer" }));
 const Q = new URLSearchParams(location.search), num = (k, d) => Number(Q.get(k) ?? d);
 const W = num("w", 1920), H = num("h", 1080), DPI = num("dpi", 160), t = () => performance.now();
@@ -82,18 +83,21 @@ function badOneGoes() { mind.failed(); return Promise.race([forget(), new Promis
 async function bootInstead(why: string) { if (restore) await badOneGoes(); const u = new URL(location.href); u.searchParams.set("why", why.slice(0, 200)); location.replace(u); }
 // The GPU's contents are compared with the saved ones while Android runs already (?check=now: before it starts).
 const restoreChecked = Q.get("check") === "now" ? undefined : (why?: string) => { if (why) return void bootInstead(why); facts.checked = true; mark("checked"); mind.worked(); };
+let hadKeys = false, lid = () => {};
 const vm = await createKernelOn(platform, {
 	...machine, gl: Q.get("session") === "0" ? machine.gl : { ...machine.gl, restoreChecked, preloaded }, kernel: await kernel, ...(restore ? { restore, transferRestore: true } : {}),
 	...(Q.get("profile") ? { profile: { hz: 0, insns: num("profile", 1000000) } } : {}),
 	onOutput, log: sdkLog, onProgress: (p) => { state.stage = p.stage; mark(`p_${p.stage}`); },
-	onDisplay: (d) => { state.display = d ? `${d.width}x${d.height}` : "closed"; show(); }, onInput: (i) => { if (i.tablet) mark("touch_open"); },
+	onDisplay: (d) => { state.display = d ? `${d.width}x${d.height}` : "closed"; show(); }, onInput: (i) => { if (i.tablet) mark("touch_open"); if (hadKeys && !i.keyboard) lid(); hadKeys = i.keyboard; },
 }).catch(async (e) => {
 	state.error = String(e?.stack ?? e); show(); if (restore) { void bootInstead(await saved.filled.then(() => String(e?.message ?? e), (f) => String(f?.message ?? f))); await new Promise(() => {}); }
 	throw e;
 });
 const sh = (c, ms = 60000) => vm.exec("/system/bin/sh", ["-c", c], { timeout: ms, user: "root" }); if (Q.get("dev") === "1") { window.vm = vm; window.android.exec = sh; }
+// This computer has no lid, which Googlebook OS takes for a closed one, and then it switches the built-in keyboard off, late in its start: the lid is open. A desktop that was saved before the page knew this hears of it now.
+lid = () => void sh("cmd device_state base-state 2", 20000).then((r) => { if (r.exitCode) lines.push(`[page] lid: ${r.stderr}`); }, (e) => lines.push(`[page] lid: ${e}`)); if (restore && !vm.evdev?.keyboardOpen) lid();
 // ?snap=auto and nothing to go on from: this start is the first. Clicks wait until it is saved, so the save holds nothing of the visitor's.
-const STUCK = num("stuck", 90000); let open = !auto || !!restore, touched = false, held: (() => void)[] | null = null; if (stop) say(stop); else if (restore) { if (saved.settled) say("restored"); else void later("restored"); } else if (auto) void first();
+const STUCK = num("stuck", 90000); let open = !auto || !!restore, touched = false, held: (() => void)[] | null = null; if (stop) say(stop); else if (restore) { if (saved.settled) say("restored"); else void later("restored"); } const begun = auto && !restore && !stop ? first() : null;
 async function first() {
 	say("starting"); busy ??= atWork(); setTimeout(idle, 1200000);
 	try {
@@ -161,3 +165,5 @@ const input = (f: () => void) => { if (open) f(); else held?.push(f); }; // befo
 canvas.addEventListener("pointerdown", (e) => { if (!open && !held) return; touched = true; canvas.setPointerCapture(e.pointerId); const p = pos(e); input(() => { vm.evdev?.moveTo(...p); vm.evdev?.tabletButton(BTN_LEFT, true); }); });
 canvas.addEventListener("pointermove", (e) => { if (e.buttons) { const p = pos(e); input(() => vm.evdev?.moveTo(...p)); } });
 for (const k of ["pointerup", "pointercancel"]) canvas.addEventListener(k, () => input(() => vm.evdev?.tabletButton(BTN_LEFT, false)));
+await begun; // the first start takes no input: the line about the keyboard comes after it
+keyboard(canvas, { ready: () => (open || held ? (touched = true) : false), key: (c, d) => input(() => vm.evdev?.key(c, d)), move: (x, y) => input(() => vm.evdev?.moveTo(x, y)), press: (d) => input(() => vm.evdev?.tabletButton(BTN_LEFT, d)), at: pos });

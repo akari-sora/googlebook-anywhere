@@ -81,7 +81,7 @@ try {
 		const build = async () => { const { port, server } = await serve(page); try { return (await (await fetch(`http://127.0.0.1:${port}/config.json`)).json()).build; } finally { server.kill(); } }; // a new server each time: it reads its code once
 		const first = await build(); assert.match(first, /^[0-9a-f]{64}$/); assert.equal(await build(), first); writeFileSync(path.join(page, "a.txt"), "x"); assert.equal(await build(), first);
 		writeFileSync(js, "export const a: number = 2;"); assert.notEqual(await build(), first, "another SDK"); writeFileSync(js, was); assert.equal(await build(), first);
-		for (const f of ["gbos.ts", "first-start.ts", "image.ts", "import-worker.ts", "recovery-plan.ts", "prepare.ts", "parts.ts", "machine.ts", "serve.mjs", "index.html"]) assert.equal(await changed(f), first, f);
+		for (const f of ["gbos.ts", "keyboard.ts", "first-start.ts", "image.ts", "import-worker.ts", "recovery-plan.ts", "prepare.ts", "parts.ts", "machine.ts", "serve.mjs", "index.html"]) assert.equal(await changed(f), first, f);
 		for (const f of ["snap.ts", "snap-worker.ts", "kernel-worker.ts"]) assert.notEqual(await changed(f), first, f);
 		const later = path.join(page, "later.ts"); writeFileSync(later, "export {};"); assert.notEqual(await build(), first, "a new file"); assert.equal(await changed("machine.ts", (s) => s.replace("^(gbos|", "^(gbos|later|")), first, "a new file that the list names");
 	});
