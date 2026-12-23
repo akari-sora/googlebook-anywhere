@@ -16,7 +16,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 **You need** Chrome on a computer, about 4.4 GB of free memory and 15 GB of disk space (an estimated 19 GB on Windows)
 
-**Not yet:** internet, sound, typing
+**Not yet:** internet, sound
 
 **On your machine:** nothing changes outside the browser
 
@@ -132,7 +132,7 @@ These are medians. Conditions, ranges and every single run: [docs/BENCHMARKS.md]
 
 - **PC:** writing the USB stick erases it, and a firmware change can brick a Chromebook. [Safety notes](docs/SAFETY.en.md)
 - **Browser:** nothing is uploaded, and what you change is not kept. [Safety and privacy](web/README.md#safety-and-privacy)
-- **Browser:** Android's SELinux only logs there, so enter nothing important.
+- **Browser:** Android's SELinux protection is on there, but its verified boot is not, so enter nothing important.
 - **Mac:** the virtual disk is a plain file, and its keys are kept by software. FileVault is what protects it on a lost Mac. [Details](mac/README.md#safety-and-privacy)
 - **Tablet:** no root, no unlocked bootloader. [Details](tablet/README.md#how-it-works)
 

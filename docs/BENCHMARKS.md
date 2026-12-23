@@ -51,12 +51,12 @@ Opening apps was counted separately, for the table at the top: one click 1.5 s a
 <a id="published-page"></a>
 ### The published page
 
-The files that the web address serves, counted on 23 December on an Apple M6 with nothing else running. They came from the same computer, so the way through the internet is not in these times. One more run opened the public address in a window: its three later visits are counted here, its first start (69.6 s) is not. [Every run](../web/bench/results/2026-12-23-web-address.json)
+The files that the web address served on 23 December, before the update that packs the saved desktop, counted on an Apple M6 with nothing else running. They came from the same computer, so the way through the internet is not in these times. One more run opened the public address in a window: its three later visits are counted here, its first start (69.6 s) is not. [Every run](../web/bench/results/2026-12-23-web-address.json)
 
 - **Return visit:** the desktop with its taskbar was in the picture after 0.27 s (14 visits, 0.26 to 0.29 s). Each visit came right after the save or the visit before it, so the 2.7 GB it reads were still in the computer's memory. After a restart they come from the disk, which takes longer; nobody has measured that. Do not set this against wasmdroid's 1.06 s above: only the two times there were measured in turn, in the same way.
 - **Settings and Files:** once the second save is done, they show their content 4.1 to 4.9 s after the click (4 clicks, median 4.6 s). Before it, that took 13.5 to 22.3 s (9 clicks, median 18.8 s). Here the time runs until the window looks as it does 30 s after the click, within 2%; small text may still be missing then. The count above runs until the last change in the window; after the second save, that came up to 0.9 s later.
 - **Download:** the first visit gets 55 MB from the web address. Google's file, 7.7 GB, comes on top.
-- **Disk space:** 6.3 GB at most on a Mac. All files together are 10.4 GB long; the Mac does not store their empty parts. The 11 GB for Windows are an estimate from that length, not a measurement.
+- **Disk space:** 6.3 GB at most on a Mac. With the update that packs the saved desktop it is 5.6 GB at most, while two saved desktops are there for a moment, and 4.4 GB afterwards (a Mac with an Apple M5 Ultra). The page asks for 6 and 4.7 GB, to leave some room. Measured on Macs only.
 
 ### Memory
 

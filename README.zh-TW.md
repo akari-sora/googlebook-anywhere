@@ -16,7 +16,7 @@
 
 **需要**：電腦上的 Chrome、約 4.4 GB 可用記憶體、約 15 GB 磁碟空間（在 Windows 上估計 19 GB）
 
-**還不能用**：網路、聲音、打字
+**還不能用**：網路、聲音
 
 **對你的裝置**：瀏覽器以外都不會改變
 
@@ -132,7 +132,7 @@ install/install.sh --work ~/gbos-work
 
 - **電腦**：寫入隨身碟會清空它；更換韌體有可能讓 Chromebook 變磚。[安全說明](docs/SAFETY.md)
 - **瀏覽器**：不會上傳任何東西，做過的變更也不會保留。[安全與隱私](web/README.zh-TW.md#安全與隱私)
-- **瀏覽器**：Android 的 SELinux 在這裡只記錄、不阻擋，請不要輸入重要的資料。
+- **瀏覽器**：Android 的 SELinux 保護在這裡有開啟，但驗證開機沒有作用，請不要輸入重要的資料。
 - **Mac**：虛擬磁碟是一般的檔案，金鑰由軟體保管；Mac 遺失時，保護它的是 FileVault。[詳細說明](mac/README.zh-TW.md#安全與隱私)
 - **平板**：不用 root，也不用解鎖 bootloader。[詳細說明](tablet/README.zh-TW.md#運作方式)
 
