@@ -5,7 +5,7 @@
 //   node web/bench/snap-limit-test.mjs        GBOS_WEB_DIR: another web/ to test (tests/web/mutate.py)
 // Runs snap.ts in Node against stand-ins for the browser's storage and for what the SDK promises: past the limit the guest runs
 // on in the memory that is being saved, snapshot() rejects and the signal aborts (maybe a moment later). In a browser the same is
-// `await android.save({ idle: 0, limit: 200 })` in a page with ?dev=1.
+// `await android.save({ idle: 0, limit: 200 })` in a page with ?dev=1&save=1.
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"; import { stripTypeScriptTypes } from "node:module"; import os from "node:os"; import path from "node:path";
 const src = path.join(process.env.GBOS_WEB_DIR ?? path.join(import.meta.dirname, ".."), "page/snap.ts"), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), err = (name) => Object.assign(new Error(name), { name });
 class F { data = new Uint8Array(0); locked = false;
