@@ -51,8 +51,9 @@ pack() {
 	To build from it, on Linux or macOS with docker:
 	  tar xf googlebook-web-source.tar && tar xf googlebook-web-source/recipe.tar
 	  GBOS_WEB_SOURCE=googlebook-web-source.tar web/build.sh all OUT
-	Compilers are not part of it: Debian 13's packages, Zig, Node.js, Binaryen and Emscripten come from their own addresses,
-	pinned by SHA-256 (the last rows of list.tsv, and web/kernel/build-android-kernel.sh).
+	Compilers are not part of it. Zig, Node.js, Binaryen and Emscripten come from their own addresses, pinned by SHA-256
+	(the last rows of list.tsv, and web/kernel/build-android-kernel.sh). The rest are Debian 13's packages, in the version
+	Debian has that day.
 	TEXT
 	(cd "$t/s" && LC_ALL=C sha256sum -- * > "$t/sums" && mv "$t/sums" SHA256SUMS); chmod -R u=rwX,go=rX "$t/s"
 	tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --format=gnu --transform='s,^\./*,googlebook-web-source/,' -cf "$t/out" -C "$t/s" .
