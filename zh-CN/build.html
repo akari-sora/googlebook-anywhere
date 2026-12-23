@@ -70,7 +70,7 @@ web/run.sh --build --download-recovery
 </ul>
 <p>浏览器需要多少空间，写在<a href="browser.html#再次访问">模块页面</a>。其他版本的恢复镜像文件要先整个解开，最多需要 8 GB。</p>
 <h2 id="工作原理">工作原理</h2>
-<p><code>run.sh</code> 下载或构建开源的部分，按 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/inputs.tsv"><code>inputs.tsv</code></a> 逐一校验 SHA-256，再在 127.0.0.1 上提供页面。服务器不响应其他地址。</p>
+<p><code>run.sh</code> 下载或构建开源的部分，按 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/inputs.tsv"><code>inputs.tsv</code></a> 逐一校验 SHA-256，再在 127.0.0.1 上提供页面。服务器不响应其他地址。</p>
 <p>页面接下来做的事：<a href="browser.html#工作原理">工作原理</a>。</p>
 <h2 id="文件与测试">文件与测试</h2>
 <div class="table"><table>
@@ -98,8 +98,8 @@ python3 -I tests/web/mutate.py
 <h2 id="构建出的文件的源代码">构建出的文件的源代码</h2>
 <p><code>web/build.sh source OUT</code> 会把这些文件的完整源代码打包成一个约 370 MB 的归档文件，放进文件夹 <code>OUT</code>；需要 Docker，以及 <code>web/</code> 里没有未提交更改的 git checkout。</p>
 <p>我们测试过 2026 年 12 月 23 日发布的页面所附的那个归档文件（SHA-256 <code>00b1ef2da6eded820acb5a71261ebbc534e5f8820a03668de38074b0d7bd8564</code>）：编译器装好之后断开网络，只用这个归档文件构建，四个文件（<code>gbos-boot.erofs</code>、<code>virgl.mjs</code>、<code>virgl.wasm</code>、<code>android.wasm</code>）都和发布的文件逐字节相同。测试用的是 arm64 的 Linux 电脑，以及 Debian 在 2026 年 12 月 23 日的编译器软件包；换成更新的 Debian 版本，结果可能会不同。还没有在 x86-64 上试过。</p>
-<p>所有文件的许可证在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/LICENSES.md">LICENSES.md</a>，构建出的文件需要附带的声明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/NOTICES.txt">NOTICES.txt</a>。</p>
-<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/BUILD.zh-CN.md">web/BUILD.zh-CN.md · 59120e3</a></p>
+<p>所有文件的许可证在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/LICENSES.md">LICENSES.md</a>，构建出的文件需要附带的声明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/NOTICES.txt">NOTICES.txt</a>。</p>
+<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/BUILD.zh-CN.md">web/BUILD.zh-CN.md · 9369e50</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

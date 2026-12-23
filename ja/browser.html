@@ -32,7 +32,7 @@
 <p><a class="button" href="https://akari-sora.github.io/gbos-web/">ブラウザーで開く</a></p>
 <p>これまで Apple M6 の Mac でしか試していません。</p>
 <p>Google からダウンロードしたリカバリーイメージを使って、Google 公式の Googlebook OS（arm64 版）を Chrome のタブ一つで起動します。インストールもビルドも要りません。<a href="index.html">Googlebook Anywhere</a> の一部です。インターネット、音、文字入力はまだ使えません。</p>
-<video src="../assets/way-web.ja.mp4" aria-label="ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている" width="960" height="540" controls loop muted playsinline preload="metadata"></video>
+<video src="../assets/way-web.ja.mp4" poster="../assets/way-web.ja.still.webp" aria-label="ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている" width="960" height="540" controls loop muted playsinline preload="metadata"></video>
 <h2 id="クイックスタート">クイックスタート</h2>
 <p>必要なものは、パソコンの Chrome、約 4.4 GB の空きメモリー、そしてディスクの空き（ファイル用に 7.7 GB、ブラウザー用に Mac と Linux では最大 7 GB、Windows では推定で最大 11 GB）です。</p>
 <ol>
@@ -63,12 +63,12 @@
 <li><strong>既知の問題</strong>：最初から起動するとき、Android のグラフィックサービスが一度止まり、自動で復帰することがあります。原因はまだわかっていません。</li>
 </ul>
 <h2 id="速さ">速さ</h2>
-<video src="../assets/browser-return.mp4" aria-label="実際の速度：保存したデスクトップを呼び戻し、「設定」と「ファイル」を開く" width="1280" height="720" controls loop muted playsinline preload="metadata"></video>
+<video src="../assets/browser-return.mp4" poster="../assets/browser-return.still.webp" aria-label="実際の速度：保存したデスクトップを呼び戻し、「設定」と「ファイル」を開く" width="1280" height="720" controls loop muted playsinline preload="metadata"></video>
 <p>2 回目以降の表示で、実際の速度です。<a href="../assets/browser-return.mp4">動画（1080p）</a></p>
 <p>2 回目以降は、保存したデスクトップが <strong>0.31 秒</strong>で画面に戻り、<strong>0.54 秒</strong>でコマンドに応答します。2 回目に保存したデスクトップから始めて、ページを同じ PC から配信し、ファイルがメモリーに残っている状態で、Apple M6 で測りました。スマートフォン用システムを動かす <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> は、私たちの測定で 1.06 秒と 1.45 秒でした。初回は wasmdroid より明らかに遅いです。公開しているページだけを後で測ったときは 0.27 秒でした。すべての条件と結果：<a href="benchmarks.html#ブラウザー">docs/BENCHMARKS.ja.md</a>。</p>
 <h2 id="2-回目以降">2 回目以降</h2>
 <p>初回の起動は一度だけです。Chrome またはこのページが更新されたあとは、もう一度行います。デスクトップが起動すると、操作を始める前に、ページがそれをブラウザーに保存します。次回からは毎回そこから始まります。</p>
-<video src="../assets/browser-first.mp4" aria-label="初回の表示を 10 倍速で再生：ページがリカバリーイメージを読み、Android が起動し、デスクトップが表示される" width="1280" height="796" controls loop muted playsinline preload="metadata"></video>
+<video src="../assets/browser-first.mp4" poster="../assets/browser-first.still.webp" aria-label="初回の表示を 10 倍速で再生：ページがリカバリーイメージを読み、Android が起動し、デスクトップが表示される" width="1280" height="796" controls loop muted playsinline preload="metadata"></video>
 <p>初回の表示を 10 倍速で再生しています。<a href="../assets/browser-first.mp4">動画</a></p>
 <p><img src="../assets/browser-saved.ja.webp" alt="2 回目以降のページ：保存済みのデスクトップの下に、変更した内容が残らないことを示す行と、削除用のボタンが二つ表示されている" width="1360" height="826" loading="lazy" decoding="async"></p>
 <p><a id="second-save"></a><strong>2 回目の保存</strong>。初回の起動のあとも、Android にはまだ作業が残っています。それが終わるとページがもう一度保存し、以後はアプリが速く開きます。画面の下の行に、待つようにという案内が出ます。Apple M6 で約 2 分です。その間はほかのタブを見ていてもかまいませんが、デスクトップはクリックしないでください。クリックすると待つのをやめ、次回にもう一度試します。</p>
@@ -98,9 +98,9 @@
 <h2 id="自分でビルドして動かす">自分でビルドして動かす</h2>
 <p>Docker を使ってすべてをソースからビルドし、自分の PC でページを配信することもできます。コマンド、オプション、ファイル、テスト：<a href="build.html">BUILD.ja.md</a>。</p>
 <h2 id="ライセンスと謝辞">ライセンスと謝辞</h2>
-<p>このディレクトリには複数のライセンスがあり、対応表は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/LICENSES.md">LICENSES.md</a> にあります。自分たちで書いたコードは、リポジトリ全体と同じ GPL-3.0-or-later です。ページ、<code>run.sh</code>、<code>build.sh</code>、測定用プログラム、起動イメージに入れた自作のプログラムがこれにあたります。カーネルと描画部品のビルドを制御する二つのスクリプトは GPL-2.0-or-later です。それぞれの GPL-2.0 の成果物のソースに含まれるためです。unkernel、wasmdroid、Linux、virglrenderer をもとにした部分は、元のプロジェクトのライセンスを引き継ぎます。ビルドしたカーネルは、全体として GPL-2.0-only です。ビルドしたファイルに添える表示は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/NOTICES.txt">NOTICES.txt</a> にあります。</p>
+<p>このディレクトリには複数のライセンスがあり、対応表は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/LICENSES.md">LICENSES.md</a> にあります。自分たちで書いたコードは、リポジトリ全体と同じ GPL-3.0-or-later です。ページ、<code>run.sh</code>、<code>build.sh</code>、測定用プログラム、起動イメージに入れた自作のプログラムがこれにあたります。カーネルと描画部品のビルドを制御する二つのスクリプトは GPL-2.0-or-later です。それぞれの GPL-2.0 の成果物のソースに含まれるためです。unkernel、wasmdroid、Linux、virglrenderer をもとにした部分は、元のプロジェクトのライセンスを引き継ぎます。ビルドしたカーネルは、全体として GPL-2.0-only です。ビルドしたファイルに添える表示は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/NOTICES.txt">NOTICES.txt</a> にあります。</p>
 <p>このモジュールは、Pooya Parsa の <a href="https://github.com/pithings/unkernel">unkernel</a> と Aditya Salunkhe の <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> を土台にしています。二人の仕事がなければ、このモジュールはありませんでした。</p>
-<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/README.ja.md">web/README.ja.md · 59120e3</a></p>
+<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/README.ja.md">web/README.ja.md · 9369e50</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

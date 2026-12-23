@@ -57,20 +57,20 @@
 <li><strong>システムが違います</strong>。こちらは公式のデスクトップ版イメージで、1920x1080、仮想プロセッサー 8 個です。<a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> はスマートフォン画面の LineageOS で、仮想プロセッサーは 4 個です。</li>
 <li><strong>最初の画面が、そのまま完全なデスクトップです</strong>。タスクバーもアイコンもカレンダーのカードも表示されていて、時計だけが保存したときの時刻のままです。wasmdroid の 3.4 倍の速さです（中央値は 314.5 ミリ秒と 1064.5 ミリ秒）。</li>
 <li><strong>測定条件</strong>：数字は中央値です。Apple M6 の Mac 1 台、ヘッドレスの Chromium 159 で測りました。どちらのファイルも同じ PC から読み、すでにファイルキャッシュに載っています。画面は 50 ミリ秒ごとに調べました。こちらのデスクトップは、ページが自動で<a href="browser.html#2-回目以降">2 回目に保存</a>したものです。最初に保存したものから始めると、コマンドへの応答には約 2 倍の時間がかかります。バージョン：コミット <code>6de22d8</code>。</li>
-<li>すべての結果、ばらつきの確認（このプロジェクト同士の比較）、使ったファイルのチェックサムは <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/bench/results/2026-12-23-return-visit.json"><code>bench/results/</code></a> にあります。</li>
-<li>測定の決まりは本番の測定より前に書き、あとで一か所だけ変えました。決まりと変更点は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/bench/ab.mjs"><code>bench/ab.mjs</code></a> の先頭にあります。</li>
+<li>すべての結果、ばらつきの確認（このプロジェクト同士の比較）、使ったファイルのチェックサムは <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/bench/results/2026-12-23-return-visit.json"><code>bench/results/</code></a> にあります。</li>
+<li>測定の決まりは本番の測定より前に書き、あとで一か所だけ変えました。決まりと変更点は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/bench/ab.mjs"><code>bench/ab.mjs</code></a> の先頭にあります。</li>
 </ul>
 <h3 id="初回">初回</h3>
 <ul>
-<li>初回の起動は、ほかの作業をしていない M6 Mac で約 70 秒です。遅い PC や作業中の PC では、もっとかかります。<a href="#published-page">公開しているページ</a>の 3 回の結果は 67 秒、70 秒、84 秒でした。同じ日の一つ前の版は 72 秒、77 秒、82 秒です。回数が少なく、差があるとは言えません。その 108〜126 秒後に、ページが 2 回目の保存をしました。すべての結果：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/bench/results/2026-12-23-web-address.json">公開しているページ</a>、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/bench/results/2026-12-23-app-times.json">一つ前の版</a></li>
-<li><strong>Google のファイルの読み込みは、13.6 秒から 2.5 秒になりました</strong>。ページが必要な 2.95 GB だけを、複数のスレッドで読むようになったためです。ページを開いてからデスクトップが描き終わるまでは、78.0 秒から 63.5 秒になりました。個々の結果は、以前が 72.4〜78.5 秒、現在が 61.7〜71.4 秒です。どちらも 3 回の中央値で、二つの版を交互に測りました。条件は Apple M5 Ultra、ウィンドウなしの Chrome for Testing 159、CPU による描画です。ファイルは一度読んだあとなのでメモリーから読まれ、同じ PC で仮想マシンも動いていました。上の 70 秒とは比べられません。チップが違い、描画もグラフィックスチップで行ったためです。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/bench/results/2026-12-23-import.json">すべての結果</a></li>
+<li>初回の起動は、ほかの作業をしていない M6 Mac で約 70 秒です。遅い PC や作業中の PC では、もっとかかります。<a href="#published-page">公開しているページ</a>の 3 回の結果は 67 秒、70 秒、84 秒でした。同じ日の一つ前の版は 72 秒、77 秒、82 秒です。回数が少なく、差があるとは言えません。その 108〜126 秒後に、ページが 2 回目の保存をしました。すべての結果：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/bench/results/2026-12-23-web-address.json">公開しているページ</a>、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/bench/results/2026-12-23-app-times.json">一つ前の版</a></li>
+<li><strong>Google のファイルの読み込みは、13.6 秒から 2.5 秒になりました</strong>。ページが必要な 2.95 GB だけを、複数のスレッドで読むようになったためです。ページを開いてからデスクトップが描き終わるまでは、78.0 秒から 63.5 秒になりました。個々の結果は、以前が 72.4〜78.5 秒、現在が 61.7〜71.4 秒です。どちらも 3 回の中央値で、二つの版を交互に測りました。条件は Apple M5 Ultra、ウィンドウなしの Chrome for Testing 159、CPU による描画です。ファイルは一度読んだあとなのでメモリーから読まれ、同じ PC で仮想マシンも動いていました。上の 70 秒とは比べられません。チップが違い、描画もグラフィックスチップで行ったためです。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/bench/results/2026-12-23-import.json">すべての結果</a></li>
 <li><strong>どちらもシステムを一から起動する場合、初回は wasmdroid より明らかに遅いです</strong>。さらにその前に、Google のファイルを一度読み込む必要があります。wasmdroid の通常の初回は、保存済みのスマートフォン環境をサーバーから読み込みます。こちらでは提供できません。Google のコードが含まれてしまうためです。正式な測定値は後日載せます。アイコンがそろい、クリックに反応するまでを測ります。</li>
 </ul>
 <h3 id="アプリを開く">アプリを開く</h3>
-<p>アプリを開く時間は別に測りました。数字はいちばん上の表にあります。最初の画面の 1.5 秒後に一度クリックしました。録画はしていません。ウィンドウの中が最後に変わるまでの時間です。2 回目の保存のあとの数字は、保存したデスクトップ四つで 2 回ずつ、各 8 回の中央値で、範囲は「設定」が 3.5〜4.6 秒、「ファイル」が 2.7〜4.7 秒です。その前は回ごとの差が大きいため、全回の範囲だけを載せています。<a href="browser.html">ブラウザーのページ</a>の動画は、別に録画した 1 回分で、これより少し長くかかっています。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/bench/results/2026-12-23-app-times.json">すべての結果</a></p>
+<p>アプリを開く時間は別に測りました。数字はいちばん上の表にあります。最初の画面の 1.5 秒後に一度クリックしました。録画はしていません。ウィンドウの中が最後に変わるまでの時間です。2 回目の保存のあとの数字は、保存したデスクトップ四つで 2 回ずつ、各 8 回の中央値で、範囲は「設定」が 3.5〜4.6 秒、「ファイル」が 2.7〜4.7 秒です。その前は回ごとの差が大きいため、全回の範囲だけを載せています。<a href="browser.html">ブラウザーのページ</a>の動画は、別に録画した 1 回分で、これより少し長くかかっています。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/bench/results/2026-12-23-app-times.json">すべての結果</a></p>
 <p><a id="published-page"></a></p>
 <h3 id="公開しているページ">公開しているページ</h3>
-<p>12 月 23 日に、ほかの作業をしていない Apple M6 で測りました。ファイルはウェブ上のものと同じですが、同じ PC から読み込んだので、インターネットの通信時間は含みません。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/bench/results/2026-12-23-web-address.json">すべての結果</a></p>
+<p>12 月 23 日に、ほかの作業をしていない Apple M6 で測りました。ファイルはウェブ上のものと同じですが、同じ PC から読み込んだので、インターネットの通信時間は含みません。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/bench/results/2026-12-23-web-address.json">すべての結果</a></p>
 <ul>
 <li><strong>2 回目以降の表示</strong>：0.27 秒で、タスクバーのあるデスクトップが画面に出ました（5 回、0.26〜0.29 秒）。どの回も、保存または前回の表示の直後だったので、読み込む 2.7 GB がまだ PC のメモリーに残っていました。再起動のあとはディスクから読むため、もっとかかります。これはまだ誰も測っていません。上の wasmdroid の 1.06 秒とは比べないでください。同じ方法で交互に測ったのは、上の二つの値だけです。</li>
 <li><strong>「設定」と「ファイル」</strong>：2 回目の保存のあとは、クリックから 4.1 秒、4.6 秒、4.9 秒で中身が表示されました。その前は 18.1 秒と 20.7 秒です。ここでは、ウィンドウの中がまったく変わらなくなるまでを測っています。上の測定では、最後の画面との違いが 2% 以内になれば完了としています。</li>
@@ -102,7 +102,7 @@
 <li><strong>Chrome のプロファイルは毎回そのまま使いました</strong>。どちらの側も同じです。そのため、example.com のページの一部は Chrome 自身のキャッシュから来ている可能性があります。</li>
 <li><strong>Chrome</strong> は、このアプリが入れるレンダラーの設定（<code>--javaless-renderers=disabled</code>）を使い、ログ、起動のトレース、開発者向けのアクセスなしで動かしました。どちらの側も、デバッグできるテスト用ビルドのアプリです。動いているシステムからツールが設定を読み返せるようにしてあります。通常のビルドでは、時間が違う可能性があります。</li>
 <li><strong><a href="tablet.html">タブレットのページ</a>の動画</strong>は、設定オフの 4 回目（AA4）と設定オンの 4 回目（AB4）です。それぞれの側で中央値にいちばん近い回で、同じ近さなら早いほうを選びました。この決まりも、最初の起動より前に書いたものです。</li>
-<li><strong>タブレットは熱くなると、自分で CPU のクロックを下げます</strong>。私たちの記録では、表面がおよそ 35〜37 °C になると始まります。ここには手を加えていません。これらの起動の間、いちばん速いコアは、設定オフで 2254 MHz、オンで 2244 MHz でした（中央値。最高は 3360 MHz）。Googlebook OS を起動する前のタブレットの表面は、それぞれ 38.5 °C と 39.5 °C でした。</li>
+<li><strong>タブレットは熱くなると、自分で CPU のクロックを下げます</strong>。私たちの記録では、表面がおよそ 35〜37 °C になると始まります。ここには手を加えていません。これらの起動の間、いちばん速いコアは、設定オフで 2254 MHz、オンで 2244 MHz でした（中央値。最高は 3360 MHz）。Googlebook OS を起動する前に Android が最後に読み取ったタブレットの表面温度は、それぞれ 38.5 °C と 39.5 °C でした。この値は数秒前のものである場合があります。</li>
 </ul>
 <h3 id="以前の測定">以前の測定</h3>
 <p>上の組とは録画の方法が違います。Chrome の時間は画面が最後に変わったところまでで、Chrome の設定も違います。比べられるのは同じ組の中の時間だけです。</p>
@@ -175,15 +175,15 @@
 </ul>
 <h2 id="mac">Mac</h2>
 <p>公式の arm64 イメージを仮想マシンで動かし、<a href="mac.html#クイックスタート"><code>mac/setup.sh</code></a> で作るアプリのウィンドウに表示します。アプリを開いてからログイン画面が出るまで 2.75 秒（2.73〜2.84）です。五つの変更をすべてオフにすると 18.06 秒（17.91〜18.30）かかります。ウィンドウを閉じると仮想マシンは一時停止し、しばらくメモリーに残ります。その間にアプリを開き直すと、変更の有無に関わらず 0.20 秒でロック画面が出ます。変更ごとの効果：<a href="mac.html#起動が速い理由">mac/README.ja.md</a></p>
-<p>測定条件：2026 年 12 月 23 日、Mac mini 1 台（Apple M6、メモリー 24 GB、macOS 27.0）。ダブルクリックと同じように macOS がアプリを開き、設定はアプリの初期値のままです。仮想マシンはメモリー 4 GB、プロセッサー 6 個、Mac と同じ解像度（1920x1080）です。毎回電源オフから起動し、保存した状態は使っていません。仮想マシンのディスクは設定済みで（セットアップウィザード完了、PIN 設定済み）、ファイルはすでに Mac のキャッシュに載っていました。二つの版を交互に動かし、除いた回はありません。アプリは別の Mac で作ってからコピーしました。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/showcase/results/2026-12-23-mac-default-settings.json">すべての結果</a></p>
+<p>測定条件：2026 年 12 月 23 日、Mac mini 1 台（Apple M6、メモリー 24 GB、macOS 27.0）。ダブルクリックと同じように macOS がアプリを開き、設定はアプリの初期値のままです。仮想マシンはメモリー 4 GB、プロセッサー 6 個、Mac と同じ解像度（1920x1080）です。毎回電源オフから起動し、保存した状態は使っていません。仮想マシンのディスクは設定済みで（セットアップウィザード完了、PIN 設定済み）、ファイルはすでに Mac のキャッシュに載っていました。二つの版を交互に動かし、除いた回はありません。アプリは別の Mac で作ってからコピーしました。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/showcase/results/2026-12-23-mac-default-settings.json">すべての結果</a></p>
 <ul>
 <li><strong>測定のあと</strong>、アプリをもう一度変更しました。Command と一緒に押すキーと、macOS の確認画面の一文です。測り直した 3 回は 2.70〜2.75 秒でした。ほかの 1 回は Mac のメモリーが不足したため除きました。18.06 秒のほうは測り直していません。</li>
 <li><strong>最初の起動</strong>：コピーしたばかりのアプリでは 5.70 秒かかりました。測ったのは 1 回だけです。Mac を再起動したあとの最初の起動は、測ったことがありません。</li>
-<li><strong>以前の版のアプリ</strong>を、テスト用のツールで仮想マシン 6 GB、1280x800 で起動したときは 2.38 秒、変更をすべてオフにすると 17.76 秒でした。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/showcase/results/2026-12-23-mac-start.json">すべての結果</a></li>
+<li><strong>以前の版のアプリ</strong>を、テスト用のツールで仮想マシン 6 GB、1280x800 で起動したときは 2.38 秒、変更をすべてオフにすると 17.76 秒でした。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/showcase/results/2026-12-23-mac-start.json">すべての結果</a></li>
 </ul>
 <h2 id="pc">PC</h2>
 <p>PC の実機で何が動くか、それぞれどう確認したかは、<a href="../pc.html#status-kano-hardware">PC マニュアルの状況表</a>にあります。</p>
-<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/docs/BENCHMARKS.ja.md">docs/BENCHMARKS.ja.md · 59120e3</a></p>
+<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/docs/BENCHMARKS.ja.md">docs/BENCHMARKS.ja.md · 9369e50</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

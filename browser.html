@@ -32,7 +32,7 @@
 <p><a class="button" href="https://akari-sora.github.io/gbos-web/">Open in your browser</a></p>
 <p>Tried so far only on Macs with an Apple M6.</p>
 <p>Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the recovery file you download from Google. Nothing to install, nothing to build. Part of <a href="index.html">Googlebook Anywhere</a>. It has no internet, no sound and no typing yet.</p>
-<video src="assets/way-web.mp4" aria-label="Desktop in a browser tab with two open windows, Settings and Files" width="960" height="540" controls loop muted playsinline preload="metadata"></video>
+<video src="assets/way-web.mp4" poster="assets/way-web.still.webp" aria-label="Desktop in a browser tab with two open windows, Settings and Files" width="960" height="540" controls loop muted playsinline preload="metadata"></video>
 <h2 id="quick-start">Quick start</h2>
 <p>You need Chrome on a computer, about 4.4 GB of free memory, and free disk space: 7.7 GB for the file and up to 7 GB for the browser on a Mac or Linux, up to 11 GB on Windows (an estimate).</p>
 <ol>
@@ -63,12 +63,12 @@
 <li><strong>Known problem:</strong> at a start from the beginning, Android's graphics service can stop once and come back by itself. We do not know the cause yet.</li>
 </ul>
 <h2 id="how-fast">How fast</h2>
-<video src="assets/browser-return.mp4" aria-label="Real time: a saved desktop comes back, then Settings and Files open" width="1280" height="720" controls loop muted playsinline preload="metadata"></video>
+<video src="assets/browser-return.mp4" poster="assets/browser-return.still.webp" aria-label="Real time: a saved desktop comes back, then Settings and Files open" width="1280" height="720" controls loop muted playsinline preload="metadata"></video>
 <p>A later visit, in real time. <a href="assets/browser-return.mp4">Video, 1080p</a></p>
 <p>On a later visit, the saved desktop is on screen after <strong>0.31 s</strong> and answers a command after <strong>0.54 s</strong>. That is from the second save, on an Apple M6, with the page served from the same computer and its files still in memory. For <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> with its phone system we measured 1.06 s and 1.45 s. Our first visit is clearly slower than wasmdroid's. The published page alone took 0.27 s, in a later count. All conditions and every run: <a href="benchmarks.html#browser">docs/BENCHMARKS.md</a>.</p>
 <h2 id="later-visits">Later visits</h2>
 <p>The first start happens once, and again after an update of Chrome or of this page. The page then saves the started desktop in the browser, before you have touched anything, and every later visit begins there.</p>
-<video src="assets/browser-first.mp4" aria-label="First visit at 10 times the speed: the page reads the recovery file, Android starts, and the desktop appears" width="1280" height="796" controls loop muted playsinline preload="metadata"></video>
+<video src="assets/browser-first.mp4" poster="assets/browser-first.still.webp" aria-label="First visit at 10 times the speed: the page reads the recovery file, Android starts, and the desktop appears" width="1280" height="796" controls loop muted playsinline preload="metadata"></video>
 <p>First visit at 10 times the speed. <a href="assets/browser-first.mp4">Video</a></p>
 <p><img src="assets/browser-saved.webp" alt="The page on a later visit: the saved desktop, below it the line that says what you change is not kept, and the two buttons that delete it" width="1360" height="826" loading="lazy" decoding="async"></p>
 <p><a id="second-save"></a><strong>The second save.</strong> After the first start, Android still has work to finish. When it is done, the page saves a second time, and apps open faster from then on. The line under the picture asks you to wait: about two minutes on an Apple M6. You can look at other tabs, but do not click on the desktop. A click ends the wait, and the next visit tries again.</p>
@@ -98,9 +98,9 @@
 <h2 id="build-and-run-it-yourself">Build and run it yourself</h2>
 <p>You can also build everything from source with Docker and serve the page on your own computer. Commands, options, files and tests: <a href="build.html">BUILD.md</a>.</p>
 <h2 id="license-and-thanks">License and thanks</h2>
-<p>This directory has more than one license; the table is in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/LICENSES.md">LICENSES.md</a>. Our own code is GPL-3.0-or-later, like the rest of the repo: the page, <code>run.sh</code>, <code>build.sh</code>, the benchmark and our own programs in the boot image. The two scripts that control the builds of the kernel and the renderer are GPL-2.0-or-later, because they belong to the source of those GPL-2.0 works. What derives from unkernel, wasmdroid, Linux and virglrenderer keeps the licenses of those projects. The built kernel as a whole is GPL-2.0-only. The notices for the built files are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/NOTICES.txt">NOTICES.txt</a>.</p>
+<p>This directory has more than one license; the table is in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/LICENSES.md">LICENSES.md</a>. Our own code is GPL-3.0-or-later, like the rest of the repo: the page, <code>run.sh</code>, <code>build.sh</code>, the benchmark and our own programs in the boot image. The two scripts that control the builds of the kernel and the renderer are GPL-2.0-or-later, because they belong to the source of those GPL-2.0 works. What derives from unkernel, wasmdroid, Linux and virglrenderer keeps the licenses of those projects. The built kernel as a whole is GPL-2.0-only. The notices for the built files are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/NOTICES.txt">NOTICES.txt</a>.</p>
 <p>This module stands on <a href="https://github.com/pithings/unkernel">unkernel</a> by Pooya Parsa and <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> by Aditya Salunkhe. Without their work it would not exist.</p>
-<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/README.md">web/README.md · 59120e3</a></p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/README.md">web/README.md · 9369e50</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

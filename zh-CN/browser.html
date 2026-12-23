@@ -32,7 +32,7 @@
 <p><a class="button" href="https://akari-sora.github.io/gbos-web/">在浏览器里打开</a></p>
 <p>目前只在 Apple M6 的 Mac 上试过。</p>
 <p>用你从 Google 下载的恢复镜像文件（recovery），在一个 Chrome 标签页里启动 Google 官方的 Googlebook OS（arm64 版）。不用安装，也不用构建。这是 <a href="index.html">Googlebook Anywhere</a> 的一部分。目前还不能联网、没有声音，也不能打字。</p>
-<video src="../assets/way-web.zh-CN.mp4" aria-label="浏览器标签页里的桌面，开着“设置”和“文件”两个窗口" width="960" height="540" controls loop muted playsinline preload="metadata"></video>
+<video src="../assets/way-web.zh-CN.mp4" poster="../assets/way-web.zh-CN.still.webp" aria-label="浏览器标签页里的桌面，开着“设置”和“文件”两个窗口" width="960" height="540" controls loop muted playsinline preload="metadata"></video>
 <h2 id="快速开始">快速开始</h2>
 <p>需要一台电脑和 Chrome、大约 4.4 GB 可用内存，以及可用磁盘空间：文件 7.7 GB，浏览器在 Mac 或 Linux 上最多 7 GB，在 Windows 上估计最多 11 GB。</p>
 <ol>
@@ -63,12 +63,12 @@
 <li><strong>已知问题</strong>：从头启动时，Android 的图形服务可能会停止一次，再自己恢复。原因还不清楚。</li>
 </ul>
 <h2 id="速度">速度</h2>
-<video src="../assets/browser-return.mp4" aria-label="实际速度：恢复保存的桌面，再打开“设置”和“文件”" width="1280" height="720" controls loop muted playsinline preload="metadata"></video>
+<video src="../assets/browser-return.mp4" poster="../assets/browser-return.still.webp" aria-label="实际速度：恢复保存的桌面，再打开“设置”和“文件”" width="1280" height="720" controls loop muted playsinline preload="metadata"></video>
 <p>再次访问，实际速度。<a href="../assets/browser-return.mp4">视频（1080p）</a></p>
 <p>再次访问时，保存的桌面 <strong>0.31 秒</strong>就回到画面上，<strong>0.54 秒</strong>就能响应命令；这是从第二次保存的桌面开始，在 Apple M6 上测得，页面由同一台电脑提供，文件还在内存里。运行手机系统的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a>，我们测到的是 1.06 秒和 1.45 秒。我们的首次访问明显比 wasmdroid 慢。正式上线的页面后来单独测过，是 0.27 秒。所有条件和每一次的结果：<a href="benchmarks.html#浏览器">docs/BENCHMARKS.zh-CN.md</a>。</p>
 <h2 id="再次访问">再次访问</h2>
 <p>第一次启动只需要一次；Chrome 或这个页面更新之后，会再做一次。桌面启动好之后、你还没有操作之前，页面就会把它保存到浏览器里，之后每次访问都从那里开始。</p>
-<video src="../assets/browser-first.mp4" aria-label="首次访问，10 倍速播放：页面读取恢复镜像文件、Android 启动、桌面出现" width="1280" height="796" controls loop muted playsinline preload="metadata"></video>
+<video src="../assets/browser-first.mp4" poster="../assets/browser-first.still.webp" aria-label="首次访问，10 倍速播放：页面读取恢复镜像文件、Android 启动、桌面出现" width="1280" height="796" controls loop muted playsinline preload="metadata"></video>
 <p>首次访问，10 倍速播放。<a href="../assets/browser-first.mp4">视频</a></p>
 <p><img src="../assets/browser-saved.zh-CN.webp" alt="再次访问时的页面：保存的桌面下方有一行字说明更改不会保留，旁边是两个用来删除的按钮" width="1360" height="788" loading="lazy" decoding="async"></p>
 <p><a id="second-save"></a><strong>第二次保存</strong>。第一次启动之后，Android 还有工作要完成。等它做完，页面会再保存一次，之后应用就会打开得更快。画面下方那行字会请你等一下，在 Apple M6 上大约两分钟。这段时间可以去看别的标签页，但不要点击桌面；点击后就会停止等待，下次访问再试一次。</p>
@@ -98,9 +98,9 @@
 <h2 id="自己构建和运行">自己构建和运行</h2>
 <p>也可以用 Docker 从源代码构建所有组件，在自己的电脑上提供页面。命令、选项、文件和测试：<a href="build.html">BUILD.zh-CN.md</a>。</p>
 <h2 id="许可证与致谢">许可证与致谢</h2>
-<p>这个目录有不止一种许可证，对照表在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/LICENSES.md">LICENSES.md</a>。我们自己写的程序与整个仓库相同，是 GPL-3.0-or-later：页面、<code>run.sh</code>、<code>build.sh</code>、测速工具，以及启动镜像里我们自己的程序。控制内核与图形组件构建过程的两个脚本是 GPL-2.0-or-later，因为它们属于那两个 GPL-2.0 作品的源代码。衍生自 unkernel、wasmdroid、Linux 和 virglrenderer 的部分沿用原项目的许可证。构建出的内核整体是 GPL-2.0-only。构建出的文件需要附带的声明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/NOTICES.txt">NOTICES.txt</a>。</p>
+<p>这个目录有不止一种许可证，对照表在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/LICENSES.md">LICENSES.md</a>。我们自己写的程序与整个仓库相同，是 GPL-3.0-or-later：页面、<code>run.sh</code>、<code>build.sh</code>、测速工具，以及启动镜像里我们自己的程序。控制内核与图形组件构建过程的两个脚本是 GPL-2.0-or-later，因为它们属于那两个 GPL-2.0 作品的源代码。衍生自 unkernel、wasmdroid、Linux 和 virglrenderer 的部分沿用原项目的许可证。构建出的内核整体是 GPL-2.0-only。构建出的文件需要附带的声明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/NOTICES.txt">NOTICES.txt</a>。</p>
 <p>这个模块基于 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a>。没有他们的成果，就没有这个模块。</p>
-<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/59120e3f95695fbede54b7281814e7151f5c23c4/web/README.zh-CN.md">web/README.zh-CN.md · 59120e3</a></p>
+<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9369e5097e2e8d3b771b3b5aa6a3000555417598/web/README.zh-CN.md">web/README.zh-CN.md · 9369e50</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
