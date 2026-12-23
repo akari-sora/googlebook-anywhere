@@ -8,7 +8,7 @@
 
 用你从 Google 下载的恢复镜像文件（recovery），在一个 Chrome 标签页里启动 Google 官方的 Googlebook OS（arm64 版）。不用安装，也不用构建。这是 [Googlebook Anywhere](../README.zh-CN.md) 的一部分。目前还不能联网，也没有声音。
 
-[![浏览器标签页里的桌面，开着“设置”和“文件”两个窗口](../showcase/way-web.zh-CN.webp)](../showcase/way-web.zh-CN.mp4)
+[![浏览器标签页里的桌面，开着“设置”窗口](../showcase/way-web.zh-CN.webp)](../showcase/way-web.zh-CN.mp4)
 
 ## 快速开始
 

@@ -8,7 +8,7 @@
 
 用你從 Google 下載的復原映像檔（recovery），在一個 Chrome 分頁裡啟動 Google 官方的 Googlebook OS（arm64 版）。不用安裝，也不用建置。這是 [Googlebook Anywhere](../README.zh-TW.md) 的一部分。目前還不能上網，也沒有聲音。
 
-[![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](../showcase/way-web.zh-TW.webp)](../showcase/way-web.zh-TW.mp4)
+[![瀏覽器分頁裡的桌面，開著「設定」視窗](../showcase/way-web.zh-TW.webp)](../showcase/way-web.zh-TW.mp4)
 
 ## 快速開始
 

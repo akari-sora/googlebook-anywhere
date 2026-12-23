@@ -8,7 +8,7 @@ Tried so far only on Macs with an Apple M6.
 
 Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the recovery file you download from Google. Nothing to install, nothing to build. Part of [Googlebook Anywhere](../README.md). It has no internet and no sound yet.
 
-[![Desktop in a browser tab with two open windows, Settings and Files](../showcase/way-web.webp)](../showcase/way-web.mp4)
+[![Desktop in a browser tab with the Settings window open](../showcase/way-web.webp)](../showcase/way-web.mp4)
 
 ## Quick start
 

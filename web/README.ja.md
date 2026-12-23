@@ -8,7 +8,7 @@
 
 Google からダウンロードしたリカバリーイメージを使って、Google 公式の Googlebook OS（arm64 版）を Chrome のタブ一つで起動します。インストールもビルドも要りません。[Googlebook Anywhere](../README.ja.md) の一部です。インターネットと音はまだ使えません。
 
-[![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](../showcase/way-web.ja.webp)](../showcase/way-web.ja.mp4)
+[![ブラウザーのタブに表示されたデスクトップ。「設定」のウィンドウが開いている](../showcase/way-web.ja.webp)](../showcase/way-web.ja.mp4)
 
 ## クイックスタート
 
