@@ -11,16 +11,29 @@ let running: Promise<void> | null = null; const heard = new Set<(share: number, 
 /** `f` hears the share of the files that is there, and the bytes, whoever asked for them. */
 export const hear = (f: (share: number, got: number, of: number) => void) => void heard.add(f);
 
+/**
+ * Counts what is still to come, from whoever tells of it: each call gets [name, bytes that are there, all its bytes] of some files, and returns how much is there of all of
+ * them, in whole percent, or null when nothing is missing. The number never goes back. What was there when it was first told of is not counted.
+ */
+export function tally() {
+	const come = new Map<string, [number, number]>(); let most = 0;
+	return (news: [name: string, got: number, of: number][]) => {
+		for (const [name, got, of] of news) if (got < of || come.has(name)) come.set(name, [got, of]);
+		const sum = (i: 0 | 1) => [...come.values()].reduce((n, x) => n + x[i], 0), got = sum(0), of = sum(1); if (got >= of) { come.clear(); most = 0; return null; }
+		return (most = Math.max(most, Math.floor((got / of) * 100)));
+	};
+}
+
 /** Resolves when all of `parts` are in this browser. Calls at the same time share one download. */
 export function have(parts: Part[], base: string): Promise<void> {
 	running ??= navigator.locks.request(DIR, () => all(parts, base)).finally(() => { running = null; }); return running;
 }
 async function all(parts: Part[], base: string) {
-	const d = await (await navigator.storage.getDirectory()).getDirectoryHandle(DIR, { create: true }), total = parts.reduce((n, p) => n + p.bytes, 0); let got = 0, told = 0;
+	const d = await (await navigator.storage.getDirectory()).getDirectoryHandle(DIR, { create: true }), total = parts.reduce((n, p) => n + p.bytes, 0); let got = 0, told = -Infinity;
 	const add = (n: number) => { got += n; const t = performance.now(); if (t - told > 100 || got >= total) { told = t; for (const f of heard) f(Math.min(1, got / total), got, total); } };
 	const todo: Part["pieces"] = [], short: Part[] = [];
-	for (const p of parts) { if ((await sizeOf(d, p.file)) === p.bytes) { add(p.bytes); continue; } short.push(p); for (const x of p.pieces) if ((await sizeOf(d, x.sha256)) === x.bytes) add(x.bytes); else todo.push(x); }
-	if (!short.length) return;
+	for (const p of parts) { if ((await sizeOf(d, p.file)) === p.bytes) { got += p.bytes; continue; } short.push(p); for (const x of p.pieces) if ((await sizeOf(d, x.sha256)) === x.bytes) got += x.bytes; else todo.push(x); }
+	add(0); if (!short.length) return; // the first word: how much was there before
 	const lane = async () => { for (let x; (x = todo.shift());) await put(d, x.sha256, await piece(x, base, add)); };
 	await Promise.all(Array.from({ length: 4 }, lane));
 	for (const p of short) await put(d, p.file, new Blob(await Promise.all(p.pieces.map(async (x) => (await d.getFileHandle(x.sha256)).getFile()))).stream());

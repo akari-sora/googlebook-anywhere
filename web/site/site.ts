@@ -5,7 +5,7 @@
 import { fault, helper, type Finding, look, roomy, verdict, within } from "/checks.ts";
 import { end, play } from "/recording.ts";
 import { language } from "/first-start.ts";
-import { have, hear } from "/parts.ts";
+import { have, hear, tally } from "/parts.ts";
 import { type Key, WORDS } from "/words.ts";
 const root = document.documentElement, by = (id: string) => document.getElementById(id)!, bring = by("bring"), pick = by("file") as HTMLInputElement;
 const kept = (k: string, v?: string | null, store: Storage = localStorage) => { try { if (v === undefined) return store.getItem(k); if (v === null) store.removeItem(k); else store.setItem(k, v); } catch {} return null; }, TERMS = "https://developers.google.com/googlebook";
@@ -41,13 +41,10 @@ function ahead() {
 
 /**
  * Said under the picture on every visit that has to load something, but only when there is nothing else to wait for: how much is there of the disks
- * (parts.ts) and of the big files that sw.js loads. A file can be asked for twice at the same time: the one that is further counts. And the number
- * never goes back, also when one more file joins in.
+ * (parts.ts) and of the big files that sw.js loads. On a visit after one that was cut off, nobody clicks on anything before the disks come: the other files are asked for then too.
  */
-let most = 0; const come = new Map<string, [got: number, of: number]>(), fetching = () => {
-	const p = by("parts"), sum = (i: 0 | 1) => [...come.values()].reduce((n, x) => n + x[i], 0), got = sum(0), of = sum(1); p.hidden = got >= of || !bring.hidden; most = p.hidden ? 0 : Math.max(most, Math.floor((got / of) * 100)); if (!p.hidden) p.textContent = word("parts", { p: String(most) });
-}, comes = (what: string, got: number, of: number) => { come.set(what, [what === "" ? got : Math.max(got, come.get(what)?.[0] ?? 0), of]); fetching(); };
-hear((_, got, of) => comes("", got, of)); navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data?.of) comes(e.data.path, e.data.got, e.data.of); });
+let there: number | null = null, alone = true; const count = tally(), fetching = () => { const p = by("parts"); p.hidden = there === null || !bring.hidden; if (!p.hidden) p.textContent = word("parts", { p: String(there) }); }, comes = (news: Parameters<typeof count>[0]) => { there = count(news); fetching(); };
+hear((_, got, of) => { if (alone && got < of) ahead(); alone = false; comes([["", got, of]]); }); navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data?.all) comes(e.data.all); });
 
 // --- the page
 /** The three steps: one is open, those before it are done. */

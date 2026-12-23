@@ -14,15 +14,30 @@ const headers = (path) => ({
 	"Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin", "Content-Security-Policy": POLICY,
 });
 const sha256 = async (b) => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", b))));
-/** What the server sends of a file. While a big one comes, the pages of this version hear how much of it is there (site.ts). */
+/** How much is there of each big file that was loaded since this worker began. */
+const got = new Map(); let told = false;
+/**
+ * The pages hear how much is there (site.ts), and each time of all big files that were loaded or still have to be: who hears of one alone takes it for everything, and stands
+ * at 98 % of a small one while the big one begins. A file that is kept is not among them. A page of the version before knows only `path`, `got` and `of`.
+ */
+async function tell(path) {
+	told = true; const cache = await caches.open(CACHE), kept = new Set(); for (const p of Object.keys(BIG)) if (await cache.match(SCOPE + p)) kept.add(p); const tabs = await self.clients.matchAll({ type: "window" });
+	const all = Object.entries(BIG).filter(([p]) => got.has(p) || !kept.has(p)).map(([p, of]) => [p, got.get(p) ?? 0, of]); for (const c of tabs) c.postMessage({ path, got: got.get(path), of: BIG[path], all });
+}
+/** Nothing more has to come of it: it is there, or it does not come at all. */
+const over = (path) => { if (!Object.hasOwn(BIG, path)) return; got.set(path, BIG[path]); if (told) void tell(path); };
+/** What the server sends of a file. While a big one comes, the pages hear of it. It can be asked for twice at the same time: the one that is further counts. */
 function read(r, path) {
-	const of = BIG[path]; let got = 0, told = 0; if (!of) return r.arrayBuffer();
-	const tell = async () => { told = Date.now(); const m = { path, got, of }; for (const c of await self.clients.matchAll({ type: "window" })) c.postMessage(m); }; void tell();
-	return new Response(r.body.pipeThrough(new TransformStream({ transform(x, c) { got += x.length; c.enqueue(x); if (got >= of || Date.now() - told > 200) void tell(); } }))).arrayBuffer();
+	const of = BIG[path]; let n = 0, at = 0; if (!of) return r.arrayBuffer(); if (!(got.get(path) < of)) got.set(path, 0);
+	const say = () => { at = Date.now(); got.set(path, Math.max(n, got.get(path))); void tell(path); }; say();
+	return new Response(r.body.pipeThrough(new TransformStream({ transform(x, c) { n += x.length; c.enqueue(x); if (n >= of || Date.now() - at > 200) say(); } }))).arrayBuffer();
 }
 /** One of the page's own files: the kept one, else from the server, checked, then kept. */
 async function own(path) {
 	const cache = await caches.open(CACHE), key = SCOPE + path, kept = await cache.match(key); if (kept) return kept;
+	try { return await fetched(path, key, cache); } finally { over(path); }
+}
+async function fetched(path, key, cache) {
 	let b; for (const how of ["no-cache", "reload"]) { // the second time all of it: the browser's own cache may hold other bytes under the label that the server still gives
 		const r = await fetch(key, { cache: how, credentials: "omit" }); if (!r.ok) return new Response(`${path}: the server answered ${r.status}`, { status: 503, headers: { "Content-Type": "text/plain" } });
 		b = await read(r, path); if ((await sha256(b)) === FILES[path]) break; b = null; // not `integrity`: with that, the browser hands nothing on before all of it is there
@@ -34,7 +49,7 @@ async function own(path) {
  * The kernel as the browser's own cache still has it from the download, checked like every file: only beside such an answer does Chrome
  * keep the compiled code for the next visit, not beside one made here. It is never asked from the server; not there any more: the kept one.
  */
-const kernel = (path) => fetch(SCOPE + path, { cache: "only-if-cached", mode: "same-origin", credentials: "omit", integrity: `sha256-${FILES[path]}` }).then((r) => (r.ok && r.headers.get("content-type") === TYPES.wasm ? r : own(path)), () => own(path));
+const kernel = (path) => fetch(SCOPE + path, { cache: "only-if-cached", mode: "same-origin", credentials: "omit", integrity: `sha256-${FILES[path]}` }).then((r) => (r.ok && r.headers.get("content-type") === TYPES.wasm ? (over(path), r) : own(path)), () => own(path));
 /**
  * An update is loaded whole before it can take over, while the visitor still uses the version before it: else the next visit would wait for it.
  * A file that the version before kept is taken from there when its bytes still have the right hash; its ETag only says where to look. The kernel is
