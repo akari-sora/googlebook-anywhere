@@ -3,14 +3,13 @@
  "date": "2026-12-23",
  "made_with": [
   "web/bench/page-site.mjs",
-  "web/bench/page-run.mjs"
+  "web/bench/page-run.mjs",
+  "web/bench/return-visits.mjs",
+  "web/bench/file-cache.c"
  ],
- "web_commit": "82c69f6",
- "web_commit_before": "5f9efe2",
- "web_commit_later_visits": {
-  "this_update": "d2dd93d",
-  "public_before": "22ad151"
- },
+ "web_commit": "d2dd93d",
+ "web_commit_before": "22ad151",
+ "commits": "First starts, Settings and Files, disk and download: 82c69f6. Later visits: d2dd93d (only words and numbers changed in between) against 22ad151. Memory: 82c69f6 against 5f9efe2 (the public page before 22ad151, which changed starts only)",
  "conditions": [
   "Apple M6, 24 GB, macOS",
   "Chrome for Testing 159.0.8154.112, headless, with the graphics chip",
@@ -319,12 +318,328 @@
  ],
  "return_visit_rule": {
   "what_counts_as_cold": "A visit counts as cold if it read from the disk at least 80 % of the size on the disk of the saved desktop that it loads (memory parts and head), per page. Fewer than 5 such visits of a page: no number for it",
+  "what_counts_as_warm": "A visit counts as warm if it read from the disk at most 5 % of the size on the disk of that saved desktop. Fixed on 23 December 2026 after the disk reads of the visits had been seen and before any of their times had been read: in the first warm visit to the public page only half of the saved desktop was still in memory",
   "wording_before": "at least 80 % of the size of the files that the visit opens",
   "why_changed": "a visit opens Google's unpacked partitions too, but reads only parts of them, so nothing could ever reach that limit",
   "when": "23 December 2026, before the visits below were made",
   "end_point": "marks.first_frame on both pages: the first picture of the running machine, not the stored picture that this update shows before it (marks.look)",
-  "how_made_cold": "the browser, its profile and with it the saved desktop put out of the computer's file cache right before the visit; the computer was not restarted",
-  "not_used": "An earlier series of 6 warm and 6 cold visits per page, made the same way on the same day, did not record what the disk read. Its times had been read when the rule was made. They are not in this file"
+  "how_made_cold": "the browser, its profile and with it the saved desktop put out of the computer's file cache right before the visit (web/bench/return-visits.mjs with web/bench/file-cache.c); the computer was not restarted",
+  "not_used": "An earlier series of 6 warm and 6 cold visits per page, made the same way on the same day, did not record what the disk read, and its times had been read when the rule was made. It is kept as earlier_series_without_disk_reads and gives no number"
+ },
+ "cold_how": "cache",
+ "cold_rule": "Before: at least 80 % of the size of the files that the visit opens. Now: at least 80 % of the size on the disk of the saved desktop that the visit loads (memory parts and head), per page. Why: a visit opens Google's unpacked partitions too, but reads only parts of them, so the first limit could never be reached. When: 23 December 2026, before the counted visits were made",
+ "saved_desktop_on_disk_bytes": {
+  "this_update": 1068199936,
+  "public_before": 2646216704
+ },
+ "later_visits": {
+  "this_update": {
+   "warm": [
+    {
+     "round": 1,
+     "read_from_disk_bytes": 2072576,
+     "saved_desktop_in_memory_before_bytes": 1068269568,
+     "saved_desktop_in_memory_after_bytes": 1068269568
+    },
+    {
+     "round": 2,
+     "read_from_disk_bytes": 5709824,
+     "saved_desktop_in_memory_before_bytes": 1068269568,
+     "saved_desktop_in_memory_after_bytes": 1068269568
+    },
+    {
+     "round": 3,
+     "read_from_disk_bytes": 4476928,
+     "saved_desktop_in_memory_before_bytes": 1068269568,
+     "saved_desktop_in_memory_after_bytes": 1068269568
+    },
+    {
+     "round": 4,
+     "read_from_disk_bytes": 4562944,
+     "saved_desktop_in_memory_before_bytes": 1068269568,
+     "saved_desktop_in_memory_after_bytes": 1068269568
+    },
+    {
+     "round": 5,
+     "read_from_disk_bytes": 3178496,
+     "saved_desktop_in_memory_before_bytes": 1068269568,
+     "saved_desktop_in_memory_after_bytes": 1068269568
+    },
+    {
+     "round": 6,
+     "read_from_disk_bytes": 3571712,
+     "saved_desktop_in_memory_before_bytes": 1068269568,
+     "saved_desktop_in_memory_after_bytes": 1068269568
+    }
+   ],
+   "cold": [
+    {
+     "round": 1,
+     "read_from_disk_bytes": 1455890432,
+     "saved_desktop_in_memory_before_bytes": 0,
+     "saved_desktop_in_memory_after_bytes": 1068269568
+    },
+    {
+     "round": 2,
+     "read_from_disk_bytes": 1462272000,
+     "saved_desktop_in_memory_before_bytes": 0,
+     "saved_desktop_in_memory_after_bytes": 1068269568
+    },
+    {
+     "round": 3,
+     "read_from_disk_bytes": 1473110016,
+     "saved_desktop_in_memory_before_bytes": 0,
+     "saved_desktop_in_memory_after_bytes": 1068269568
+    },
+    {
+     "round": 4,
+     "read_from_disk_bytes": 1488691200,
+     "saved_desktop_in_memory_before_bytes": 0,
+     "saved_desktop_in_memory_after_bytes": 1068269568
+    },
+    {
+     "round": 5,
+     "read_from_disk_bytes": 1498669056,
+     "saved_desktop_in_memory_before_bytes": 0,
+     "saved_desktop_in_memory_after_bytes": 1068269568
+    },
+    {
+     "round": 6,
+     "read_from_disk_bytes": 1508663296,
+     "saved_desktop_in_memory_before_bytes": 0,
+     "saved_desktop_in_memory_after_bytes": 1068269568
+    }
+   ]
+  },
+  "public_before": {
+   "warm": [
+    {
+     "round": 2,
+     "read_from_disk_bytes": 4210688,
+     "saved_desktop_in_memory_before_bytes": 2646245376,
+     "saved_desktop_in_memory_after_bytes": 2646245376
+    },
+    {
+     "round": 3,
+     "read_from_disk_bytes": 5464064,
+     "saved_desktop_in_memory_before_bytes": 2646245376,
+     "saved_desktop_in_memory_after_bytes": 2646245376
+    },
+    {
+     "round": 4,
+     "read_from_disk_bytes": 21622784,
+     "saved_desktop_in_memory_before_bytes": 2646245376,
+     "saved_desktop_in_memory_after_bytes": 2646245376
+    },
+    {
+     "round": 5,
+     "read_from_disk_bytes": 3821568,
+     "saved_desktop_in_memory_before_bytes": 2646245376,
+     "saved_desktop_in_memory_after_bytes": 2646245376
+    },
+    {
+     "round": 6,
+     "read_from_disk_bytes": 3989504,
+     "saved_desktop_in_memory_before_bytes": 2646245376,
+     "saved_desktop_in_memory_after_bytes": 2646245376
+    }
+   ],
+   "cold": [
+    {
+     "round": 1,
+     "read_from_disk_bytes": 2936098816,
+     "saved_desktop_in_memory_before_bytes": 0,
+     "saved_desktop_in_memory_after_bytes": 2646245376
+    },
+    {
+     "round": 2,
+     "read_from_disk_bytes": 2935037952,
+     "saved_desktop_in_memory_before_bytes": 0,
+     "saved_desktop_in_memory_after_bytes": 2646245376
+    },
+    {
+     "round": 3,
+     "read_from_disk_bytes": 2937950208,
+     "saved_desktop_in_memory_before_bytes": 0,
+     "saved_desktop_in_memory_after_bytes": 2646245376
+    },
+    {
+     "round": 4,
+     "read_from_disk_bytes": 2937131008,
+     "saved_desktop_in_memory_before_bytes": 0,
+     "saved_desktop_in_memory_after_bytes": 2646245376
+    },
+    {
+     "round": 5,
+     "read_from_disk_bytes": 2937311232,
+     "saved_desktop_in_memory_before_bytes": 0,
+     "saved_desktop_in_memory_after_bytes": 2646245376
+    },
+    {
+     "round": 6,
+     "read_from_disk_bytes": 2953560064,
+     "saved_desktop_in_memory_before_bytes": 0,
+     "saved_desktop_in_memory_after_bytes": 2646245376
+    }
+   ]
+  }
+ },
+ "later_visits_not_counted": [
+  {
+   "page": "public_before",
+   "meant_as": "warm",
+   "round": 1,
+   "read_from_disk_bytes": 1453854720,
+   "saved_desktop_in_memory_before_bytes": 1288175616,
+   "saved_desktop_in_memory_after_bytes": 2646245376
+  }
+ ],
+ "earlier_series_without_disk_reads": {
+  "note": "not used: nobody recorded what was read from the disk. The public page here was that of commit 5f9efe2",
+  "this_update": {
+   "warm": [
+    {
+     "round": 1,
+     "saved_picture_ms": 86,
+     "machine_picture_ms": 282,
+     "takes_clicks_ms": 374
+    },
+    {
+     "round": 2,
+     "saved_picture_ms": 86,
+     "machine_picture_ms": 289,
+     "takes_clicks_ms": 378
+    },
+    {
+     "round": 3,
+     "saved_picture_ms": 83,
+     "machine_picture_ms": 285,
+     "takes_clicks_ms": 357
+    },
+    {
+     "round": 4,
+     "saved_picture_ms": 87,
+     "machine_picture_ms": 290,
+     "takes_clicks_ms": 403
+    },
+    {
+     "round": 5,
+     "saved_picture_ms": 86,
+     "machine_picture_ms": 286,
+     "takes_clicks_ms": 363
+    },
+    {
+     "round": 6,
+     "saved_picture_ms": 83,
+     "machine_picture_ms": 283,
+     "takes_clicks_ms": 371
+    }
+   ],
+   "cold": [
+    {
+     "round": 1,
+     "saved_picture_ms": 125,
+     "machine_picture_ms": 342,
+     "takes_clicks_ms": 451
+    },
+    {
+     "round": 2,
+     "saved_picture_ms": 132,
+     "machine_picture_ms": 348,
+     "takes_clicks_ms": 459
+    },
+    {
+     "round": 3,
+     "saved_picture_ms": 143,
+     "machine_picture_ms": 353,
+     "takes_clicks_ms": 465
+    },
+    {
+     "round": 4,
+     "saved_picture_ms": 128,
+     "machine_picture_ms": 363,
+     "takes_clicks_ms": 478
+    },
+    {
+     "round": 5,
+     "saved_picture_ms": 125,
+     "machine_picture_ms": 346,
+     "takes_clicks_ms": 434
+    },
+    {
+     "round": 6,
+     "saved_picture_ms": 131,
+     "machine_picture_ms": 355,
+     "takes_clicks_ms": 469
+    }
+   ]
+  },
+  "public_before": {
+   "warm": [
+    {
+     "round": 1,
+     "machine_picture_ms": 252,
+     "takes_clicks_ms": 449
+    },
+    {
+     "round": 2,
+     "machine_picture_ms": 245,
+     "takes_clicks_ms": 428
+    },
+    {
+     "round": 3,
+     "machine_picture_ms": 246,
+     "takes_clicks_ms": 435
+    },
+    {
+     "round": 4,
+     "machine_picture_ms": 261,
+     "takes_clicks_ms": 441
+    },
+    {
+     "round": 5,
+     "machine_picture_ms": 260,
+     "takes_clicks_ms": 441
+    },
+    {
+     "round": 6,
+     "machine_picture_ms": 277,
+     "takes_clicks_ms": 469
+    }
+   ],
+   "cold": [
+    {
+     "round": 1,
+     "machine_picture_ms": 537,
+     "takes_clicks_ms": 750
+    },
+    {
+     "round": 2,
+     "machine_picture_ms": 550,
+     "takes_clicks_ms": 764
+    },
+    {
+     "round": 3,
+     "machine_picture_ms": 543,
+     "takes_clicks_ms": 781
+    },
+    {
+     "round": 4,
+     "machine_picture_ms": 536,
+     "takes_clicks_ms": 746
+    },
+    {
+     "round": 5,
+     "machine_picture_ms": 551,
+     "takes_clicks_ms": 792
+    },
+    {
+     "round": 6,
+     "machine_picture_ms": 531,
+     "takes_clicks_ms": 749
+    }
+   ]
+  }
  },
  "later_visits_memory_mib": {
   "this_update": {
@@ -367,85 +682,165 @@
  "compiled_kernel": {
   "what": "Later visits of this update without and with the change that lets Chrome keep the kernel's compiled code on the web address (web/site/sw.js); an earlier boot image",
   "conditions": [
-   "Apple M5 Ultra, drawn by the processor, other work on the computer",
+   "Apple M5 Ultra, drawn by the graphics chip, other work on the computer at the same time",
    "the two in turn"
   ],
-  "cold_visits": "6 per side were made, too, without a record of what the disk read, so they are not given",
-  "without": [
-   {
-    "round": 1,
-    "saved_picture_ms": 95,
-    "machine_picture_ms": 329,
-    "takes_clicks_ms": 460
-   },
-   {
-    "round": 2,
-    "saved_picture_ms": 103,
-    "machine_picture_ms": 349,
-    "takes_clicks_ms": 504
-   },
-   {
-    "round": 3,
-    "saved_picture_ms": 100,
-    "machine_picture_ms": 333,
-    "takes_clicks_ms": 502
-   },
-   {
-    "round": 4,
-    "saved_picture_ms": 98,
-    "machine_picture_ms": 340,
-    "takes_clicks_ms": 483
-   },
-   {
-    "round": 5,
-    "saved_picture_ms": 127,
-    "machine_picture_ms": 396,
-    "takes_clicks_ms": 569
-   },
-   {
-    "round": 6,
-    "saved_picture_ms": 122,
-    "machine_picture_ms": 435,
-    "takes_clicks_ms": 608
-   }
-  ],
-  "with": [
-   {
-    "round": 1,
-    "saved_picture_ms": 114,
-    "machine_picture_ms": 371,
-    "takes_clicks_ms": 476
-   },
-   {
-    "round": 2,
-    "saved_picture_ms": 102,
-    "machine_picture_ms": 352,
-    "takes_clicks_ms": 439
-   },
-   {
-    "round": 3,
-    "saved_picture_ms": 104,
-    "machine_picture_ms": 354,
-    "takes_clicks_ms": 458
-   },
-   {
-    "round": 4,
-    "saved_picture_ms": 99,
-    "machine_picture_ms": 339,
-    "takes_clicks_ms": 447
-   },
-   {
-    "round": 5,
-    "saved_picture_ms": 122,
-    "machine_picture_ms": 443,
-    "takes_clicks_ms": 561
-   },
-   {
-    "round": 6,
-    "saved_picture_ms": 124,
-    "machine_picture_ms": 416,
-    "takes_clicks_ms": 564
-   }
-  ]
+  "cold_visits": "The file cache was emptied in the same way, but what the disk read was not recorded",
+  "without": {
+   "warm": [
+    {
+     "round": 1,
+     "saved_picture_ms": 95,
+     "machine_picture_ms": 329,
+     "takes_clicks_ms": 460
+    },
+    {
+     "round": 2,
+     "saved_picture_ms": 103,
+     "machine_picture_ms": 349,
+     "takes_clicks_ms": 504
+    },
+    {
+     "round": 3,
+     "saved_picture_ms": 100,
+     "machine_picture_ms": 333,
+     "takes_clicks_ms": 502
+    },
+    {
+     "round": 4,
+     "saved_picture_ms": 98,
+     "machine_picture_ms": 340,
+     "takes_clicks_ms": 483
+    },
+    {
+     "round": 5,
+     "saved_picture_ms": 127,
+     "machine_picture_ms": 396,
+     "takes_clicks_ms": 569
+    },
+    {
+     "round": 6,
+     "saved_picture_ms": 122,
+     "machine_picture_ms": 435,
+     "takes_clicks_ms": 608
+    }
+   ],
+   "cold": [
+    {
+     "round": 1,
+     "saved_picture_ms": 170,
+     "machine_picture_ms": 444,
+     "takes_clicks_ms": 618
+    },
+    {
+     "round": 2,
+     "saved_picture_ms": 164,
+     "machine_picture_ms": 443,
+     "takes_clicks_ms": 614
+    },
+    {
+     "round": 3,
+     "saved_picture_ms": 156,
+     "machine_picture_ms": 439,
+     "takes_clicks_ms": 657
+    },
+    {
+     "round": 4,
+     "saved_picture_ms": 161,
+     "machine_picture_ms": 435,
+     "takes_clicks_ms": 621
+    },
+    {
+     "round": 5,
+     "saved_picture_ms": 183,
+     "machine_picture_ms": 500,
+     "takes_clicks_ms": 697
+    },
+    {
+     "round": 6,
+     "saved_picture_ms": 179,
+     "machine_picture_ms": 495,
+     "takes_clicks_ms": 681
+    }
+   ]
+  },
+  "with": {
+   "warm": [
+    {
+     "round": 1,
+     "saved_picture_ms": 114,
+     "machine_picture_ms": 371,
+     "takes_clicks_ms": 476
+    },
+    {
+     "round": 2,
+     "saved_picture_ms": 102,
+     "machine_picture_ms": 352,
+     "takes_clicks_ms": 439
+    },
+    {
+     "round": 3,
+     "saved_picture_ms": 104,
+     "machine_picture_ms": 354,
+     "takes_clicks_ms": 458
+    },
+    {
+     "round": 4,
+     "saved_picture_ms": 99,
+     "machine_picture_ms": 339,
+     "takes_clicks_ms": 447
+    },
+    {
+     "round": 5,
+     "saved_picture_ms": 122,
+     "machine_picture_ms": 443,
+     "takes_clicks_ms": 561
+    },
+    {
+     "round": 6,
+     "saved_picture_ms": 124,
+     "machine_picture_ms": 416,
+     "takes_clicks_ms": 564
+    }
+   ],
+   "cold": [
+    {
+     "round": 1,
+     "saved_picture_ms": 146,
+     "machine_picture_ms": 429,
+     "takes_clicks_ms": 547
+    },
+    {
+     "round": 2,
+     "saved_picture_ms": 156,
+     "machine_picture_ms": 413,
+     "takes_clicks_ms": 549
+    },
+    {
+     "round": 3,
+     "saved_picture_ms": 146,
+     "machine_picture_ms": 417,
+     "takes_clicks_ms": 537
+    },
+    {
+     "round": 4,
+     "saved_picture_ms": 149,
+     "machine_picture_ms": 405,
+     "takes_clicks_ms": 546
+    },
+    {
+     "round": 5,
+     "saved_picture_ms": 160,
+     "machine_picture_ms": 462,
+     "takes_clicks_ms": 587
+    },
+    {
+     "round": 6,
+     "saved_picture_ms": 166,
+     "machine_picture_ms": 480,
+     "takes_clicks_ms": 620
+    }
+   ]
+  }
  }
 }
