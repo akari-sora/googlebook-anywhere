@@ -6,7 +6,7 @@ This builds the parts of the [browser module](README.md) from source and serves 
 
 ## Build and start
 
-You need macOS or Linux, Chrome, git, curl, Node.js 24 or later, and Docker. Free disk space: 15 GB for the build, 1 GB for the downloads and up to 7 GB for the browser. The first build took us 26 to 40 minutes.
+You need macOS or Linux, Chrome, git, curl, Node.js 24 or later, and Docker. Free disk space: 15 GB for the build, 1 GB for the downloads and up to 6 GB for the browser. The first build took us 26 to 40 minutes.
 
 After the build, the page gets the parts it needs from Google's recovery file. Read [Google's terms for it](README.md#google-terms) first.
 
@@ -75,9 +75,10 @@ The tests need no network, Docker or browser. The last one takes checks out of a
 bash tests/web/run-sh-test.sh
 bash tests/web/source-test.sh      # Linux only
 node --no-warnings tests/web/page-test.mjs
+node --no-warnings tests/web/keyboard-test.mjs
 node --no-warnings tests/web/site-test.mjs
 node --no-warnings web/bench/snap-limit-test.mjs
-node --no-warnings web/bench/snap-sum-test.mjs
+node --no-warnings web/bench/snap-pack-test.mjs
 python3 -I tests/web/mutate.py
 ```
 

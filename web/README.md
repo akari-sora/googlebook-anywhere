@@ -6,17 +6,17 @@
 
 Tried so far only on Macs with an Apple M6.
 
-Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the recovery file you download from Google. Nothing to install, nothing to build. Part of [Googlebook Anywhere](../README.md). It has no internet, no sound and no typing yet.
+Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the recovery file you download from Google. Nothing to install, nothing to build. Part of [Googlebook Anywhere](../README.md). It has no internet and no sound yet.
 
 [![Desktop in a browser tab with two open windows, Settings and Files](../showcase/way-web.webp)](../showcase/way-web.mp4)
 
 ## Quick start
 
-You need Chrome on a computer, about 4.4 GB of free memory, and free disk space: 7.7 GB for the file and up to 7 GB for the browser on a Mac or Linux, up to 11 GB on Windows (an estimate).
+You need Chrome on a computer, about 4.4 GB of free memory, and free disk space: 7.7 GB for the file, and for the browser up to 6 GB for a moment and 4.7 GB afterwards.
 
 1. **Download the system from Google.** One file, [recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip), 7.7 GB, straight from Google. Google's server lets no other web page read it, and we do not pass it on, so you download it yourself, once. Read [Google's terms](https://developers.google.com/googlebook) first.
 2. **Choose the file on the page.** The page reads it once. Use a normal window, not an incognito one.
-3. **Wait one to three minutes, once.** After an update of Chrome or of this page, it happens once more. The first start takes about 70 seconds on an otherwise idle M6 Mac, and longer on a slower or busy computer. You can look at other tabs meanwhile: the title of this one says when it is ready. Clicks count only after the line under the picture says **Ready**. On [later visits](#later-visits), the desktop is there in 0.3 seconds while its files are still in the computer's memory; after a restart it takes longer (not measured).
+3. **Wait one to three minutes, once.** Only some updates of this page need it again. The first start takes about 70 seconds on an otherwise idle M6 Mac, and longer on a slower or busy computer. You can look at other tabs meanwhile: the title of this one says when it is ready. Clicks count only after the line under the picture says **Ready**. On [later visits](#later-visits), the desktop is there in 0.3 seconds while its files are still in the computer's memory; after a restart it takes longer (not measured).
 
 > This is not an official Google project. Neither the repo nor the page contains a file from Google's recovery image: you download the image from Google, and it stays on your computer.
 >
@@ -30,7 +30,8 @@ You need Chrome on a computer, about 4.4 GB of free memory, and free disk space:
 | Mouse | Works |
 | Touch | Implemented, not tested |
 | Settings and Files | Show their content about 5 s after a click once the [second save](#second-save) is done, about 19 s before it |
-| Internet, sound, keyboard | Not there yet |
+| Keyboard | Works, always with the US layout. No Chinese or Japanese input yet |
+| Internet, sound | Not there yet |
 | Setup wizard | Skipped |
 | Files and settings after closing the tab | Not kept |
 
@@ -48,7 +49,7 @@ On a later visit, the saved desktop is on screen after **0.31 s** and answers a 
 
 ## Later visits
 
-The first start happens once, and again after an update of Chrome or of this page. The page then saves the started desktop in the browser, before you have touched anything, and every later visit begins there.
+The first start happens once, and again only after some updates of this page; the page then says so, and your image stays. The page saves the started desktop in the browser, before you have touched anything, and every later visit begins there.
 
 [![First visit at 10 times the speed: the page reads the recovery file, Android starts, and the desktop appears](../showcase/browser-first.webp)](../showcase/browser-first.mp4)
 
@@ -63,7 +64,8 @@ First visit at 10 times the speed. [Video](../showcase/browser-first.mp4)
 - To do without it, clear the box beside the file chooser. Every visit then takes about a minute to start.
 - The buttons under the picture delete the saved desktop, or your image together with it.
 - When a saved desktop does not start twice in a row, or the disk is too slow to save it, the page says so and stops saving. **Try again** turns saving on again.
-- The browser needs up to 7 GB of disk space on a Mac or Linux, and up to 11 GB on Windows. The number for Windows is an estimate; nobody has tried the page there yet. On a Mac we measured 6.3 GB at most. If there is no room for the second save, the first one stays.
+- An update of Chrome does not cost you the saved desktop: it came back in Chrome 160 after a save in 159, and the other way round. If it ever does not start, the page starts from the beginning once and saves a new one.
+- The browser needs up to 6 GB of disk space for a moment and 4.7 GB afterwards: 3.4 GB for your image and up to 1.3 GB for the started desktop, which is packed. If there is no room for the second save, the first one stays.
 
 ## How it works
 
@@ -78,7 +80,7 @@ First visit at 10 times the speed. [Video](../showcase/browser-first.mp4)
 
 - The page talks only to the address it came from. Nothing is uploaded.
 - Google's partitions and the saved desktop stay in this browser's private storage. The saved desktop is not encrypted. The buttons under the picture delete them.
-- Android's SELinux protection only logs in this module and does not block. Do not enter anything important in it.
+- Android's SELinux protection is on, with our own additions to its rules. Android's verified boot is not. Do not enter anything important in it.
 
 ## Build and run it yourself
 

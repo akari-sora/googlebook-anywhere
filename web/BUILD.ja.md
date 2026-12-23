@@ -6,7 +6,7 @@
 
 ## ビルドと起動
 
-macOS または Linux、Chrome、git、curl、Node.js 24 以降、そして Docker が必要です。ディスクの空きは、ビルドに 15 GB、ダウンロードに 1 GB、ブラウザー用に最大 7 GB です。最初のビルドには、私たちの環境で 26〜40 分かかりました。
+macOS または Linux、Chrome、git、curl、Node.js 24 以降、そして Docker が必要です。ディスクの空きは、ビルドに 15 GB、ダウンロードに 1 GB、ブラウザー用に最大 6 GB です。最初のビルドには、私たちの環境で 26〜40 分かかりました。
 
 ビルドのあと、ページが Google のリカバリーイメージから必要な部分を取得します。先に [Google の規約](README.ja.md#google-terms)をお読みください。
 
@@ -75,9 +75,10 @@ web/run.sh --build --download-recovery
 bash tests/web/run-sh-test.sh
 bash tests/web/source-test.sh      # Linux only
 node --no-warnings tests/web/page-test.mjs
+node --no-warnings tests/web/keyboard-test.mjs
 node --no-warnings tests/web/site-test.mjs
 node --no-warnings web/bench/snap-limit-test.mjs
-node --no-warnings web/bench/snap-sum-test.mjs
+node --no-warnings web/bench/snap-pack-test.mjs
 python3 -I tests/web/mutate.py
 ```
 

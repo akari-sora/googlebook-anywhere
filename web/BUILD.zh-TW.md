@@ -6,7 +6,7 @@
 
 ## 建置並啟動
 
-需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 以上，以及 Docker。可用磁碟空間：建置 15 GB、下載 1 GB、瀏覽器最多 7 GB。第一次建置，我們實測花了 26 到 40 分鐘。
+需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 以上，以及 Docker。可用磁碟空間：建置 15 GB、下載 1 GB、瀏覽器最多 6 GB。第一次建置，我們實測花了 26 到 40 分鐘。
 
 建置完成後，頁面會從 Google 的復原映像檔取得需要的部分。請先看 [Google 對它的條款](README.zh-TW.md#google-terms)。
 
@@ -75,9 +75,10 @@ web/run.sh --build --download-recovery
 bash tests/web/run-sh-test.sh
 bash tests/web/source-test.sh      # Linux only
 node --no-warnings tests/web/page-test.mjs
+node --no-warnings tests/web/keyboard-test.mjs
 node --no-warnings tests/web/site-test.mjs
 node --no-warnings web/bench/snap-limit-test.mjs
-node --no-warnings web/bench/snap-sum-test.mjs
+node --no-warnings web/bench/snap-pack-test.mjs
 python3 -I tests/web/mutate.py
 ```
 

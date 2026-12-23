@@ -6,7 +6,7 @@
 
 ## 构建并启动
 
-需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 或更新版本，以及 Docker。可用磁盘空间：构建 15 GB、下载 1 GB、浏览器最多 7 GB。第一次构建，我们实测用了 26 到 40 分钟。
+需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 或更新版本，以及 Docker。可用磁盘空间：构建 15 GB、下载 1 GB、浏览器最多 6 GB。第一次构建，我们实测用了 26 到 40 分钟。
 
 构建完成后，页面会从 Google 的恢复镜像文件取得需要的部分。请先看 [Google 对它的条款](README.zh-CN.md#google-terms)。
 
@@ -75,9 +75,10 @@ web/run.sh --build --download-recovery
 bash tests/web/run-sh-test.sh
 bash tests/web/source-test.sh      # Linux only
 node --no-warnings tests/web/page-test.mjs
+node --no-warnings tests/web/keyboard-test.mjs
 node --no-warnings tests/web/site-test.mjs
 node --no-warnings web/bench/snap-limit-test.mjs
-node --no-warnings web/bench/snap-sum-test.mjs
+node --no-warnings web/bench/snap-pack-test.mjs
 python3 -I tests/web/mutate.py
 ```
 
