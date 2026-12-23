@@ -90,7 +90,7 @@ python3 -I tests/stick/docs-links-test.py
 - 首頁（`README*.md`）、瀏覽器和平板模組的說明（`web/README*.md`、`web/BUILD*.md`、`tablet/README*.md`）以及測量結果（`docs/BENCHMARKS*.md`）有英文、繁體中文、簡體中文和日文四種語言，要一起改，以英文那份為準。測量數字和條件都寫在測量結果那一頁，其他頁面只引用。少了一份，或標題、指令、圖片、表格、連結對不上，`tests/stick/docs-links-test.py` 就會失敗。
 - `docs/` 底下有 `X.md`（中文）和 `X.en.md`（英文）成對的文件，兩份一起改。中文那份是依據。`tests/stick/docs-links-test.py` 會檢查兩份的標題層級和程式碼區塊對得上，也會檢查所有相對連結和標題錨點。
 - 有些句子被測試釘住了（`tests/stick/docs-story-test.py` 等）。測試說少了哪一句，通常是那一句要留著；只有在行為真的變了的時候才去改測試。
-- 目前這一版的說明在 `docs/RELEASE-NOTES.md`，格式有嚴格規定，見 [PC 手冊](PC.md#開發者)的「維護者：發布規則」。
+- 目前這一版的說明在 [`docs/RELEASE-NOTES.md`](RELEASE-NOTES.md)，格式有嚴格規定，見 [PC 手冊](PC.md#開發者)的「維護者：發布規則」。
 
 ## 不要放進 repo 的東西
 

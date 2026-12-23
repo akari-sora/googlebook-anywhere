@@ -346,9 +346,9 @@ tests/probe/probe-test.py        # install/gbos-probe.sh（新機型的唯讀硬
 tests/report/report-test.sh       # install/gbos-report.sh：清除、允許清單的拒絕、假的擷取（不連實機）
 tests/harness/run.sh              # harness 防呆（假的 ssh／序列埠，不碰實機）與 mutation 檢查
 tests/stick/docs-links-test.py    # Markdown 檔裡每個相對連結和標題錨點都找得到；每份 docs/X.en.md 的結構要跟 docs/X.md 一致
-tests/builder/e2e.sh <空目錄> [--zip 已下載的 zip]   # 新使用者完整流程 + QEMU 自我測試
+tests/builder/e2e.sh <空目錄> [--zip <已下載的 zip>]   # 新使用者完整流程 + QEMU 自我測試
 tests/update/qemu-update.py <空目錄> <舊映像> <新映像>  # 更新的完整流程：舊版開機、更新、新 slot 與 previous version 開機（QEMU）
-tests/builder/repro.sh <參考映像> <空目錄> [允許的 ESP 差異] [之後刪掉的 ESP 檔案]   # 用開發設定重建，與實機驗證過的映像逐檔比對
+tests/builder/repro.sh <參考映像> <空目錄> [<允許的 ESP 差異>] [<之後刪掉的 ESP 檔案>]   # 用開發設定重建，與實機驗證過的映像逐檔比對
 tests/stick/qemu-install.py ...   # 安裝碟的舊參數：用隨身碟分割區 dump，測試會在自己的副本上注入維護系統
 tests/stick/qemu-install.py --produced <工作目錄> <Googlebook 映像> <安裝碟檔> <pristine 目錄>
                               # 直接開 make-installer-stick.sh 的檔，不注入、不改那個檔。
