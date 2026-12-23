@@ -4,29 +4,29 @@
  "made_with": "web/bench/page-site.mjs",
  "conditions": [
   "Apple M6, 24 GB, macOS",
-  "Chrome for Testing 159.0.8154.112, headless, with the graphics chip",
+  "Chrome for Testing 159.0.8154.112, headless, with the graphics chip, unless a run says otherwise",
   "nothing else running",
-  "page served from the same computer, so the internet is not in the times",
+  "page served from the same computer, so the internet is not in the times, unless a run says otherwise",
   "a new browser profile for every first start, a new browser for every visit"
  ],
  "numbers": [
   {
    "name": "first_start",
    "unit": "s",
-   "median": 70.3,
-   "lowest": 66.6,
+   "median": 68.6,
+   "lowest": 66.3,
    "highest": 83.9,
-   "count": 3,
-   "conditions": "From the choice of the recovery file until the desktop is saved, import included, each time in a new browser profile. The third one was recorded at 1920x1080 at the same time"
+   "count": 6,
+   "conditions": "From the choice of the recovery file until the desktop is saved, import included, each time in a new browser profile. The third one was recorded at 1920x1080 at the same time. A seventh, in a window and from the public address, took 69.6 s and is not counted here"
   },
   {
    "name": "later_visit_desktop",
    "unit": "s",
-   "median": 0.269,
+   "median": 0.272,
    "lowest": 0.263,
-   "highest": 0.29,
-   "count": 5,
-   "conditions": "A new browser each time; from the opening of the page until the desktop with its taskbar is in the picture. Three from the second save, two from the first"
+   "highest": 0.293,
+   "count": 14,
+   "conditions": "A new browser each time; from the opening of the page until the desktop with its taskbar is in the picture. 4 from the second save, 10 from the first; three of all in a window, from the public address"
   },
   {
    "name": "later_visit_window_settings",
@@ -34,8 +34,8 @@
    "median": 1.2,
    "lowest": 1.15,
    "highest": 1.25,
-   "count": 2,
-   "conditions": "From the click until the window is there; second save"
+   "count": 3,
+   "conditions": "From the click until the window is there; second save. One of them in a window, from the public address"
   },
   {
    "name": "later_visit_window_files",
@@ -49,11 +49,11 @@
   {
    "name": "later_visit_content",
    "unit": "s",
-   "median": 4.55,
+   "median": 4.58,
    "lowest": 4.1,
    "highest": 4.9,
-   "count": 3,
-   "conditions": "From the click on Settings (2) or Files (1) until nothing in the window changes any more; second save"
+   "count": 4,
+   "conditions": "From the click until the window looks as it does 30 s after the click (within 2 %); Settings (3) or Files (1), second save. One of them in a window, from the public address"
   },
   {
    "name": "later_visit_content_again",
@@ -67,11 +67,11 @@
   {
    "name": "later_visit_content_before_second_save",
    "unit": "s",
-   "median": 19.38,
-   "lowest": 18.1,
-   "highest": 20.65,
-   "count": 2,
-   "conditions": "From the click on Settings (1) or Files (1) until nothing in the window changes any more; the desktop was saved only once so far"
+   "median": 18.8,
+   "lowest": 13.5,
+   "highest": 22.3,
+   "count": 9,
+   "conditions": "From the click until the window looks as it does 30 s after the click (within 2 %); Settings (5) or Files (4), the desktop was saved only once so far. One of them in a window, from the public address"
   },
   {
    "name": "second_save_after_first",
@@ -254,6 +254,220 @@
    },
    "file_chosen_ms": 6158,
    "visits": []
+  },
+  {
+   "page_version": "cc076cf39a19",
+   "first_start_ms": 66264,
+   "second_save_after_ms": null,
+   "visits": [
+    {
+     "first_picture_ms": 242,
+     "desktop_with_taskbar_ms": 275,
+     "app": "Settings",
+     "window_ms": 1851,
+     "content_ms": 19001
+    },
+    {
+     "first_picture_ms": 267,
+     "desktop_with_taskbar_ms": 275,
+     "app": "Files",
+     "window_ms": 2702,
+     "content_ms": 20004
+    }
+   ],
+   "first_visit_bytes_from_the_host": 55199133,
+   "marks_ms": {
+    "image_ready": 4705,
+    "parts_ready": 4706,
+    "prepared": 7672,
+    "r_begin": 7679,
+    "create": 7680,
+    "r_renderer": 7728,
+    "r_compiled": 7790,
+    "p_worker": 7791,
+    "p_memory": 7796,
+    "p_instantiate": 7796,
+    "p_start": 7797,
+    "kernel_up": 7829,
+    "init_second_stage": 8034,
+    "zygote_start": 11597,
+    "touch_open": 11941,
+    "preload_end": 15847,
+    "system_server": 16464,
+    "first_frame": 17073,
+    "first_scanout": 25272,
+    "touchable": 25272,
+    "ams_ready": 31101,
+    "enable_screen": 34964,
+    "boot_completed": 38946,
+    "home_screen_line": 39087,
+    "user_unlocked": 48678,
+    "desktop_drawn": 63113,
+    "first_saved": 68027
+   },
+   "visits_start_from": "first save"
+  },
+  {
+   "page_version": "cc076cf39a19",
+   "first_start_ms": 66868,
+   "second_save_after_ms": null,
+   "visits": [
+    {
+     "first_picture_ms": 269,
+     "desktop_with_taskbar_ms": 293,
+     "app": "Settings",
+     "window_ms": 2100,
+     "content_ms": 15001
+    },
+    {
+     "first_picture_ms": 251,
+     "desktop_with_taskbar_ms": 272,
+     "app": "Files",
+     "window_ms": 3101,
+     "content_ms": 17452
+    }
+   ],
+   "first_visit_bytes_from_the_host": 55185572,
+   "marks_ms": {
+    "image_ready": 4196,
+    "parts_ready": 4197,
+    "prepared": 7150,
+    "r_begin": 7154,
+    "create": 7155,
+    "r_renderer": 7194,
+    "r_compiled": 7229,
+    "p_worker": 7229,
+    "p_memory": 7234,
+    "p_instantiate": 7234,
+    "p_start": 7236,
+    "kernel_up": 7268,
+    "init_second_stage": 7472,
+    "zygote_start": 10733,
+    "touch_open": 11121,
+    "first_frame": 11741,
+    "preload_end": 14752,
+    "system_server": 15388,
+    "first_scanout": 23653,
+    "touchable": 23653,
+    "ams_ready": 29377,
+    "enable_screen": 33377,
+    "boot_completed": 36963,
+    "home_screen_line": 37154,
+    "user_unlocked": 44674,
+    "desktop_drawn": 63946,
+    "first_saved": 68707
+   },
+   "visits_start_from": "first save"
+  },
+  {
+   "page_version": "cc076cf39a19",
+   "first_start_ms": 72651,
+   "second_save_after_ms": null,
+   "visits": [
+    {
+     "first_picture_ms": 251,
+     "desktop_with_taskbar_ms": 263,
+     "app": "Settings",
+     "window_ms": 2654,
+     "content_ms": 13502
+    },
+    {
+     "first_picture_ms": 245,
+     "desktop_with_taskbar_ms": 270,
+     "app": "Files",
+     "window_ms": 4753,
+     "content_ms": 18801
+    }
+   ],
+   "first_visit_bytes_from_the_host": 55199133,
+   "marks_ms": {
+    "image_ready": 4124,
+    "parts_ready": 4126,
+    "prepared": 6994,
+    "r_begin": 7001,
+    "create": 7003,
+    "r_renderer": 7048,
+    "r_compiled": 7083,
+    "p_worker": 7084,
+    "p_memory": 7089,
+    "p_instantiate": 7089,
+    "p_start": 7090,
+    "kernel_up": 7122,
+    "init_second_stage": 7326,
+    "zygote_start": 10399,
+    "touch_open": 10863,
+    "first_frame": 11348,
+    "preload_end": 14340,
+    "system_server": 15041,
+    "first_scanout": 23380,
+    "touchable": 23380,
+    "ams_ready": 29198,
+    "enable_screen": 33176,
+    "boot_completed": 36621,
+    "home_screen_line": 36774,
+    "user_unlocked": 47127,
+    "desktop_drawn": 59798,
+    "first_saved": 74203
+   },
+   "visits_start_from": "first save"
+  },
+  {
+   "page_version": "cc076cf39a19",
+   "made_with": "another script with the same start and end points",
+   "from": "https://akari-sora.github.io/gbos-web/, in a window (not headless); the page's own files were there before the recovery file was chosen",
+   "first_start_ms": 69626,
+   "visits": [
+    {
+     "first_picture_ms": 252,
+     "desktop_with_taskbar_ms": 270,
+     "app": "Settings",
+     "window_ms": 2352,
+     "content_ms": 22301,
+     "starts_from": "first save"
+    },
+    {
+     "first_picture_ms": 283,
+     "desktop_with_taskbar_ms": 291,
+     "starts_from": "first save"
+    },
+    {
+     "first_picture_ms": 273,
+     "desktop_with_taskbar_ms": 289,
+     "app": "Settings",
+     "window_ms": 1202,
+     "content_ms": 4601,
+     "starts_from": "second save"
+    }
+   ],
+   "marks_ms": {
+    "image_ready": 5367,
+    "parts_ready": 5368,
+    "prepared": 9274,
+    "r_begin": 9610,
+    "create": 9612,
+    "r_renderer": 9657,
+    "r_compiled": 10066,
+    "p_worker": 10066,
+    "p_memory": 10071,
+    "p_instantiate": 10071,
+    "p_start": 10072,
+    "kernel_up": 10105,
+    "init_second_stage": 10308,
+    "zygote_start": 14172,
+    "touch_open": 14508,
+    "first_frame": 15175,
+    "preload_end": 18243,
+    "system_server": 18826,
+    "first_scanout": 27159,
+    "touchable": 27159,
+    "ams_ready": 33311,
+    "enable_screen": 37338,
+    "boot_completed": 40605,
+    "home_screen_line": 40823,
+    "user_unlocked": 52192,
+    "desktop_drawn": 65441,
+    "first_saved": 71629
+   }
   }
  ]
 }
