@@ -2,10 +2,10 @@
 // SPDX-FileCopyrightText: 2026 ImL1s
 // page-site.mjs: visits the page that build.sh site makes, as a web host would serve it: from a path, by a server that sends no
 // COOP, COEP or CSP. In headless Chromium with a profile of its own.
-//   node page-site.mjs --chrome BIN --site DIR --out DIR [--file recovery.zip] [--visits N] [--profile DIR] [--size 1440x900] [--lang ja] [--query dev=1] [--rate BYTES_PER_S] [--rest SECONDS] [--gl software]
+//   node page-site.mjs --chrome BIN --site DIR --out DIR [--file recovery.zip] [--visits N] [--profile DIR] [--size 1440x900] [--lang ja] [--query dev=1] [--rate BYTES_PER_S] [--rest SECONDS] [--gl software] [--incognito yes]
 //        [--port N] [--base /a/path/] (a saved desktop belongs to its address: with these, another tool can open it later)
 // Without --file: is the page cross-origin isolated, also in a worker, does the content policy hold in both, does anything leave for
-// another address? With it: the import, the first start and N visits after it, each in a new browser. What counts is a desktop that can be
+// another address? With --incognito yes: does the page say no in such a window, before the download? With --file: the import, the first start and N visits after it, each in a new browser. What counts is a desktop that can be
 // used, not a first picture: the taskbar in the picture and in the guest's own list, for the first start and for every visit, its wallpaper, and then an
 // app opened with a click on the first visit (Settings), on the second (Files), and on the third (Settings, twice). A run where one of these is missing ends with exit code 1.
 // --rest: after the first start the page is left alone until it has saved the desktop a second time, at most that long; without it the visits start
@@ -24,7 +24,7 @@ const server = createServer((q, r) => {
 }); await new Promise((r) => server.listen(+g("port", 0), "127.0.0.1", r)); const origin = `http://127.0.0.1:${server.address().port}`, home = origin + BASE;
 
 async function browser() {
-	const port = 21000 + Math.floor(Math.random() * 9000), ch = spawn(g("chrome"), ["--headless=new", ...(g("gl") === "software" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]), "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", `--window-size=${W},${H}`, `--remote-debugging-port=${port}`, `--user-data-dir=${g("profile", path.join(OUT, "profile"))}`, ...(g("lang") ? [`--accept-lang=${g("lang")}`] : []), "about:blank"], { stdio: "ignore" });
+	const port = 21000 + Math.floor(Math.random() * 9000), ch = spawn(g("chrome"), ["--headless=new", ...(g("incognito") ? ["--incognito"] : []), ...(g("gl") === "software" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]), "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", `--window-size=${W},${H}`, `--remote-debugging-port=${port}`, `--user-data-dir=${g("profile", path.join(OUT, "profile"))}`, ...(g("lang") ? [`--accept-lang=${g("lang")}`] : []), "about:blank"], { stdio: "ignore" });
 	process.once("exit", () => ch.kill("SIGKILL")); // also when this script itself fails
 	for (const k of ["SIGALRM", "SIGTERM", "SIGINT"]) process.once(k, () => { ch.kill("SIGKILL"); process.exit(1); });
 	let tg; for (let k = 0; k < 200 && !tg; k++) { await sleep(100); try { tg = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch {} }
@@ -55,10 +55,10 @@ const SEEN = (ref) => `(() => { const ref = ${JSON.stringify(ref)}; window.barAt
 const ASK = `window.android.exec("dumpsys window Taskbar | grep -o 'mDrawState=[A-Z_]*' | head -n 1; dumpsys activity activities | grep -m 1 topResumedActivity; echo processors $(cat /sys/devices/system/cpu/online)", 30000).then((r) => r.stdout.trim().split("\\n").map((l) => l.trim()), (e) => [String(e)])`;
 const APPS = [["Settings", "0.92,0.555", /settings/i], ["Files", "0.63,0.974", /documentsui|\.files|nbu\.files/i], ["Settings", "0.92,0.555", /settings/i]], CLOSE = "0.841,0.124"; // where they are on this desktop, of the screen's width and height
 const FIT = "document.documentElement.dataset.fit", ABROAD = `(async () => { const seen = []; const heard = (e) => seen.push(e.effectiveDirective + " " + e.blockedURI); addEventListener("securitypolicyviolation", heard); const r = await fetch("https://example.com/").then(() => "sent", (e) => e.name); await new Promise((r) => setTimeout(r, 200)); removeEventListener("securitypolicyviolation", heard); return r + ", " + (seen[0] ?? "no violation"); })()`;
-let REF = null, b = await browser(); const t0 = performance.now(); await b.open(); const fit = await b.until(FIT, 20000);
+let REF = null, b = await browser(); const t0 = performance.now(); await b.open(); const fit = await b.until(FIT, 30000);
 say({ step: "first visit", fit, says: await b.ev("document.getElementById('fit').textContent"), ms: Math.round(performance.now() - t0), loads: b.loads, isolated: await b.ev("crossOriginIsolated"), sharedMemory: await b.ev("new WebAssembly.Memory({ initial: 1, maximum: 2, shared: true }).buffer instanceof SharedArrayBuffer"), url: (await b.ev("location.href")).replace(home, ""), errors: b.errors });
 await sleep(1500); await b.shot("start"); await b.shot("start-whole", true);
-if (!g("file")) {
+if (g("incognito")) { if (fit !== "no") bad++; } else if (!g("file")) {
 	const code = await b.ev("[...document.querySelectorAll('script[type=module]')].pop().src.replace(/site\\.js$/, 'kernel-worker.js')"); await b.ev(`void (window.probe = new Worker(${JSON.stringify(code)}, { type: "module" }))`); let s; for (let k = 0; k < 50 && !s; k++) { await sleep(100); s = [...b.workers].find(([, w]) => w.url.endsWith("kernel-worker.js"))?.[0]; }
 	say({ step: "a worker", isolated: s && (await b.ev("crossOriginIsolated", s)), abroad: s && (await b.ev(ABROAD, s)) }); say({ step: "the page", abroad: await b.ev(ABROAD), inlineScript: await b.ev("(() => { const s = document.createElement('script'); s.textContent = 'window.ran = 1'; document.body.append(s); return window.ran === 1; })()") });
 	const before = sent, NEW = `window.old ? "" : ${FIT}`; await b.ev("window.old = 1"); await b.send("Page.reload", { ignoreCache: true }); await b.until(NEW, 20000); say({ step: "reload without cache", fit: await b.ev(FIT), isolated: await b.ev("crossOriginIsolated"), loads: b.loads }); await b.ev("window.old = 1"); await b.open(); await b.until(NEW, 20000); say({ step: "second visit", fit: await b.ev(FIT), isolated: await b.ev("crossOriginIsolated"), loads: b.loads, bytesSinceFirst: sent - before });
@@ -90,4 +90,4 @@ for (let n = 1; g("file") && n <= +g("visits", 3); n++) {
 	}
 	say({ ...o, marks: await b.ev("JSON.stringify(window.android?.marks)"), errors: b.errors }); await b.close();
 }
-server.close(); if (bad) console.log(`page-site.mjs: ${bad} steps without a usable desktop`); process.exit(bad ? 1 : 0);
+server.close(); if (bad) console.log(`page-site.mjs: ${bad} steps that did not end as they should`); process.exit(bad ? 1 : 0);

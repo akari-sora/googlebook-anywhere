@@ -39,7 +39,7 @@ belongs to the source of someone else's GPL-2.0 work.
 | `NOTICES.txt`, `LICENSES/` | none of ours: the notices and licence texts of others | unkernel, wasmdroid and the projects named there | in each |
 
 Texts: [GPL-3.0](../LICENSE), [GPL-2.0](LICENSES/GPL-2.0.txt), [LGPL-2.1](LICENSES/LGPL-2.1.txt), [MIT, unkernel](LICENSES/MIT-unkernel.txt),
-[MIT, wasmdroid](LICENSES/MIT-wasmdroid.txt), [OFL-1.1](LICENSES/OFL-1.1.txt).
+[MIT, wasmdroid](LICENSES/MIT-wasmdroid.txt), [OFL-1.1](LICENSES/OFL-1.1.txt), [Mesa's, as Android ships them](LICENSES/Mesa.txt).
 
 ## Built and fetched files
 

@@ -13,23 +13,24 @@
 <header><a class="name" href="./">Googlebook Anywhere</a></header>
 <main class="text"><div>
 <h1>Licences and source code</h1>
-<p>Everything this address hands out is open source. Nothing from Google's recovery image is stored here. There is no warranty, to the extent the law permits.</p>
+<p>Every program this address hands out is open source. No file from Google's recovery image is stored here. There is no warranty, to the extent the law permits.</p>
 <h2>What this address hands out</h2>
 <table>
 <tr><th>File</th><th>What it is</th><th>Licence</th></tr>
 <tr><td><code>kernel.wasm</code></td><td>Linux 7.3.4, the emulated processor and BusyBox, as WebAssembly</td><td><a href="LICENSES/GPL-2.0.txt">GPL-2.0-only</a> as a whole</td></tr>
 <tr><td><code>virgl.mjs</code>, <code>virgl.wasm</code></td><td>virglrenderer 1.3.0 for WebGL 2</td><td><a href="LICENSES/GPL-2.0.txt">GPL-2.0-or-later</a> as a whole</td></tr>
 <tr><td>the start-up image</td><td>our first process and start-up files</td><td><a href="LICENSES/GPL-2.0.txt">GPL-2.0-or-later</a> and <a href="LICENSES/GPL-3.0.txt">GPL-3.0-or-later</a>, file by file</td></tr>
-<tr><td>the driver image</td><td>the vendor partition of LineageOS 24 for a virtual machine, from <a href="https://github.com/Aditya1404Sal/wasmdroid/releases/tag/v0.0.1">wasmdroid's release v0.0.1</a>, without its kernel modules, its two software Vulkan drivers and its other partitions</td><td>mostly Apache-2.0; two libraries, alsa-lib and libexif, are <a href="LICENSES/LGPL-2.1.txt">LGPL-2.1-or-later</a>. Each project's own licence is in the notices inside the image (<code>vendor/etc/NOTICE.xml.gz</code>)</td></tr>
+<tr><td>the driver image</td><td>the vendor partition of LineageOS 24 for a virtual machine, from <a href="https://github.com/Aditya1404Sal/wasmdroid/releases/tag/v0.0.1">wasmdroid's release v0.0.1</a>, without its kernel modules, its two software Vulkan drivers and its other partitions</td><td>mostly Apache-2.0; two libraries, alsa-lib and libexif, are <a href="LICENSES/LGPL-2.1.txt">LGPL-2.1-or-later</a>. The notices and licence texts of most of its projects are inside the image (<code>vendor/etc/NOTICE.xml.gz</code>); those of <a href="LICENSES/Mesa.txt">Mesa</a>, wireless-regdb, <code>pci.ids</code> and <code>usb.ids</code> are in <a href="NOTICES.txt">NOTICES.txt</a></td></tr>
 <tr><td><code>sdk/</code></td><td>unkernel's browser SDK, with our patch</td><td><a href="LICENSES/MIT-unkernel.txt">MIT</a></td></tr>
 <tr><td><code>fonts/</code></td><td>Anybody and Instrument Sans, cut down to Latin letters</td><td><a href="LICENSES/OFL-1.1.txt">SIL Open Font License 1.1</a></td></tr>
+<tr><td><code>film.mp4</code>, <code>poster.webp</code></td><td>our own recording of this page at work, and a still picture</td><td>The recording is ours, under <a href="LICENSES/GPL-3.0.txt">GPL-3.0-or-later</a>. What it shows, Googlebook OS with its wallpaper and icons, belongs to Google and the makers of the apps, and is not ours to license</td></tr>
 <tr><td>the page itself</td><td>our own code</td><td><a href="LICENSES/GPL-3.0.txt">GPL-3.0-or-later</a></td></tr>
 </table>
 <p>The full notices: <a href="NOTICES.txt">NOTICES.txt</a>. The parts taken from wasmdroid are <a href="LICENSES/MIT-wasmdroid.txt">MIT</a>.</p>
 <h2>Source code</h2>
 <p>The complete source of the kernel, the renderer and the start-up image, with everything needed to build them, and that of the two LGPL libraries is one archive: <a href="@SOURCE@">googlebook-web-source.tar</a> (SHA-256 <code>@SOURCE_SHA256@</code>). The recipes, the page and this site are in the directory <code>web/</code> of <a href="@REPO@">the project</a>, at commit <code>@COMMIT@</code>.</p>
 <h2>What this page does with your data</h2>
-<p>It talks only to the address it came from, and only to fetch the files listed here. The browser enforces that: the page's content policy allows no other address. The recovery file you choose is read inside the browser and stored there, unencrypted, until you delete it with the button under the desktop or clear the site's data. There are no cookies, no counters and no accounts.</p>
+<p>It talks only to the address it came from, and only to fetch the files listed here. The browser enforces that: the page's content policy allows no other address. The recovery file you choose is read inside the browser and stored there, unencrypted, until you delete it with the button under the desktop or clear the site's data. There are no cookies, no counters and no accounts. Like every web host, the one that serves this page (GitHub, at an address that ends in github.io) sees the network address of your computer.</p>
 </div></main>
 </body>
 </html>
