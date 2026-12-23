@@ -1,6 +1,7 @@
 # Licences of the Mac module
 
-There is no single licence for `mac/`: each file keeps the licence of what it derives from, and says so in its first lines (SPDX).
+There is no single licence for `mac/`: each file keeps the licence of what it derives from. The
+programs and scripts say so in their first lines (SPDX); for the patches, the texts and `NOTICES.txt` the table below says it.
 
 ## Whose work this stands on
 
@@ -41,7 +42,7 @@ the GPL and LGPL parts the complete source.
 | `tools/e2fsprogs` | e2fsprogs 1.47.4 | GPL-2.0-only; parts LGPL-2.0, BSD, MIT | `inputs.tsv` |
 | `tools/lz4` | lz4 1.11.1 | program GPL-2.0-or-later, library BSD-2-Clause | `inputs.tsv` |
 | `tools/pkgconf` | pkgconf 2.5.1 | ISC | `inputs.tsv` |
-| `toolchain/`, `env/` | CPython 3.14, Temurin JDK 21, the Android SDK and NDK r28c; meson, ninja, Mako, MarkupSafe, PyYAML, packaging. Used for building; adb also makes your debugging key | each its own; the Android SDK and NDK under Google's SDK licence agreement | `inputs.tsv`, `build/python.lock` |
+| `toolchain/`, `env/` | CPython 3.14, the Android NDK r28c and adb; meson, ninja, Mako, MarkupSafe, PyYAML, packaging. Used for building; adb also makes your debugging key | each its own; the Android NDK and adb under Google's [SDK licence agreement](https://developer.android.com/studio/terms) | `inputs.tsv`, `build/python.lock` |
 | `vendor/tools/guest_graphics_memfd_policy` | gbos-vm's policy tool with our rules, linked with libsepol 3.11 | MIT, libsepol LGPL-2.1-or-later | gbos-vm, `disk/make-vendor.py`, `inputs.tsv` |
 
 **On the Android side**
@@ -49,7 +50,7 @@ the GPL and LGPL parts the complete source.
 | File | What it is | Licence | Source |
 | --- | --- | --- | --- |
 | Mesa's drivers (`libvulkan_virtio.so`, the OpenGL ES libraries) | Mesa 26.2.4 with libdrm 2.4.133 and expat 2.5.0, gbos-vm's patches | MIT | `inputs.tsv` |
-| `guest-vulkan-probe`, `vm-input.jar` | gbos-vm's test program and pointer helper | MIT | gbos-vm |
+| `guest-vulkan-probe` | gbos-vm's test program | MIT | gbos-vm |
 | the parts of Cuttlefish | Android's open versions of the hardware services: display, sound, Bluetooth, key storage in software. AOSP build 16373615 | Apache-2.0 for most, minigbm BSD-3-Clause; the packages carry their own notices | [Android's public build page](https://ci.android.com/builds/submitted/16373615/aosp_cf_arm64_only_phone-userdebug/latest) and the Android Open Source Project |
 | its 8 kernel modules | from Linux 6.12.74 | GPL-2.0-only | Android's common kernel, build 15076761, commit 3ec022196c4e |
 | `kernel.Image`, `initrd.img`, `googlebook.raw` | made from Google's recovery file; the kernel is Linux, GPL-2.0-only | Google's terms for the rest | yours, from dl.google.com; this project never passes it on |

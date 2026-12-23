@@ -6,11 +6,11 @@ Runs Google's official Googlebook OS (arm64 edition) in a virtual machine on a M
 
 ![The desktop of Googlebook OS in the virtual machine, without an account](../showcase/module-mac.webp)
 
-> This is not an official Google project. The repo contains no Google files: you download the official image from Google yourself, or a script does it on your computer, and everything is built and kept on your side.
+> This is not an official Google project. The system image is not in this repo: you download it from Google yourself, or a script does it on your computer, and everything is built and kept on your side.
 >
 > **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." This project contains no Google file and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.
 
-**This module stands on [gbos-vm](https://github.com/skylartaylor/gbos-vm) by Skylar Taylor-Barrick**, an independent project that ran Googlebook OS on Macs before this module existed. Its image builder, its graphics path and the base of the app are used here. Ours are the faster start, keeping the machine ready after its window is closed, the current recovery build, and a build without Homebrew that checks every file.
+**This module stands on [gbos-vm](https://github.com/skylartaylor/gbos-vm) by Skylar Taylor-Barrick**, an independent project that ran Googlebook OS on Macs before this module existed. Its image builder, its graphics path and the base of the app are used here. Ours are the faster start, keeping the machine ready after its window is closed, the current recovery build, and a build without Homebrew that checks every download.
 
 ## Quick start
 
@@ -19,7 +19,8 @@ You need:
 - A Mac with Apple silicon. We ran it with 24 GB of memory; the virtual machine takes 4 GB by default.
 - macOS 14 or later. **Built for macOS 14 or later, run only on macOS 27.0 (M6)** so far. Everything our programs use asks for macOS 14 at most. UTM.app also holds a library for Windows games (D3DMetal) that asks for 15.4; it was not loaded in the run we checked.
 - Apple's Command Line Tools: `xcode-select --install`. No Homebrew and no administrator password.
-- About 35 GB of free disk space. The downloads are about 10.7 GB, 7.9 GB of it Google's recovery file.
+- About 35 GB of free disk space. The downloads are about 10.4 GB, 7.9 GB of it Google's recovery file.
+- Android tools from Google: `setup.sh` downloads the Android NDK and adb. Read the [Android SDK licence agreement](https://developer.android.com/studio/terms) first; it applies to them.
 
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
@@ -45,18 +46,18 @@ mac/setup.sh --recovery <recovery.zip>
 | `--check` | Says what is missing on this Mac. Downloads nothing. |
 | `--recovery FILE` | Uses your copy of Google's `recovery.zip`. |
 | `--download-recovery` | Reads that file from Google. Only the parts that are needed are stored. |
-| `GBOS_MAC_ROOT=DIR` | Another folder than `~/googlebook-mac`. Nothing is written outside of it. |
+| `GBOS_MAC_ROOT=DIR` | Another folder than `~/googlebook-mac`: a new or empty one, with a path of at most 43 bytes. Everything is built and kept there. |
 | `GBOS_JOBS=N` | Compile jobs, 8 by default. |
 
-Run it again after an interruption: it goes on where it stopped. Your own disk is made once and never replaced. To remove everything, shut the VM down and delete the folder; the app keeps its settings under `local.googlebook.viewer`.
+Run it again after an interruption: it goes on where it stopped. Your own disk is made once and never replaced. To remove everything, shut the VM down and delete the folder. The app's settings are kept by macOS: `defaults delete local.googlebook.viewer` removes them.
 
 ## Everyday use
 
 - **Closing the window** locks Android if it has a PIN or a password, and pauses the machine. Opening the app again brings it back in about 0.2 seconds. It is kept for 30 minutes, or until macOS runs short of memory; then Android is shut down cleanly. Until then it keeps its memory. Settings has a switch for this.
 - **Shut Down and Quit** in the app's menu ends Android at once.
-- **Mouse:** click to capture it, Control-Option releases it. View > Next Pointer Mode has two ways without capturing; they are experimental.
+- **Mouse:** click to capture it, Control-Option releases it. The Mac and Android do not share a clipboard.
 - **Window:** it has the shape of the guest's screen. Settings > Resolution applies to the next start.
-- **Local network:** during Android's setup, macOS asks whether "Googlebook VM" may find devices on your local network. Until you allow it, Android reaches nothing there (all 6 attempts blocked; with access, all 6 worked). The internet worked without it on our M6, which uses a public DNS server. If your router is the DNS server, as in many homes, Android will probably have no internet until you choose Allow; we have not tested that. You can change the answer in System Settings > Privacy & Security > Local Network.
+- **Local network:** during Android's setup, macOS asks whether "Googlebook VM" may find devices on your local network. While that question is open, Android reaches nothing there (0 of 6 attempts; 6 of 6 when macOS had no reason to ask). **If your router answers DNS, as in most homes, choose Allow**, or Android will probably find no website: a DNS server on the local network got no answer through (0 of 3), while two on the internet answered every time. Our M6 uses one on the internet, and there everything worked without an answer. We did not test a Mac that uses its router for DNS, and not "Don't Allow". You can change the answer in System Settings > Privacy & Security > Local Network.
 - **When a start does not work:** if the kernel modules do not load, the app says so and starts once more in Android's own, slower way. If that ends early too, it does not try again. A message "Googlebook VM couldn't start" gives the reason and the path of the log, and the app closes when you click OK. A second start that hangs ends the same way after 4 minutes. The log is `serial.log` in the newest folder under `~/googlebook-mac/gbos-vm/work/logs/`. It is Android's own start log; read it before you pass it on.
 
 ## What works, and what does not
@@ -73,7 +74,7 @@ Run it again after an interruption: it goes on where it stopped. Your own disk i
 | Camera, fingerprint, sensors | Not there |
 | The app on another Mac | Build it there. It has no signature of an Apple developer. Built on your own Mac it opens normally. If it carries the mark of a download, macOS does not open it: it says that Apple could not verify the app and offers only "Done" and "Move to Trash" |
 
-Not tested or measured: any Mac other than the M6 with macOS 27.0, the first start after a restart of the Mac, a Mac that sleeps while the machine is paused, a disk that goes away during a pause, and building on anything smaller than an M5 Ultra. One pause of an hour worked, with an older version of the image.
+Not tested or measured: any Mac other than the M6 with macOS 27.0, the first start after a restart of the Mac, a Mac that sleeps while the machine is paused, and building on anything smaller than an M5 Ultra. One pause of an hour worked, with an older version of the image.
 
 ## Measured results
 
@@ -104,12 +105,12 @@ Most of the 17.76 seconds were waits for things a virtual machine does not have.
 | Mains power was reported late, and Android celebrated a charger being plugged in | 1.4 s | `GB_HVF_EARLY_POWER=0` |
 | Android waits for 111 kernel modules, six disk settings and the keyboard | 0.2 to 0.3 s | `GB_HVF_FAST_INIT=0` |
 
-The empty stand-in for the chip pretends nothing: every program that opens it fails as it does without one, and the key storage is the same with and without it. The modules now load beside the rest, and Android opens your data only after they are there. If they do not load in 10 seconds, the machine stops before it touches your data.
+The stand-in is an empty folder where the chip would be. It only ends the wait. A program that tries to use it still gets an error, with a different text. Key storage is in software either way. The modules now load beside the rest, and Android opens your data only after they are there. If they do not load in 10 seconds, the machine stops before it touches your data.
 
 ## How it works
 
 1. `setup.sh` fetches the open parts and checks each one by SHA-256 against [`inputs.tsv`](inputs.tsv). It reads Google's file once and keeps the partitions the machine needs, unchanged.
-2. The partition that belongs to the hardware is rebuilt for a virtual machine: display, sound, Bluetooth and key storage come from Android's own virtual device, Cuttlefish.
+2. The partition that belongs to the hardware is rebuilt for a virtual machine: display, sound, Bluetooth and key storage come from Android's own virtual device, Cuttlefish, build 16373615 on Android's public build page. If Google takes that build down, `setup.sh` cannot finish until this project moves to another one.
 3. QEMU, from [UTM](https://github.com/utmapp/UTM), runs the machine with Apple's Hypervisor. Mesa in the guest and virglrenderer on the Mac pass the graphics on to Metal.
 4. The app shows the picture, starts the machine and pauses it.
 
@@ -119,7 +120,8 @@ At the end, `setup.sh` compares the image with the one we tested, by hash.
 
 - **The virtual disk is a plain file.** Android encrypts its data, but the keys are guarded by a program inside the same machine, not by a chip. A short PIN could be guessed by someone who has the file. Turn on FileVault: it is what protects the guest on a lost Mac.
 - **A paused machine keeps its memory**, storage keys included, even while its screen is locked. macOS encrypts what it swaps out.
-- Every installation makes its own debugging key (adb) and puts its public half into its own image. Nothing from outside reaches the guest: its network goes out through the Mac, and no port leads in unless you start `gbos-run` with `--adb-port`, which listens on 127.0.0.1.
+- Every installation makes its own debugging key (adb) and puts its public half into its own image. No port leads into the guest unless you start `gbos-run` with `--adb-port`, which listens on 127.0.0.1.
+- **The way out is open.** Every Android app with internet access can also reach programs that listen on your Mac's own 127.0.0.1, at the address 10.0.2.2; macOS does not ask about that. It reaches your home network once you allow it (see Local network above).
 - With the Android emulator installed, the virtual Bluetooth radio listens on 127.0.0.1 without a password. Another program on your Mac could join it. Switch Bluetooth off in the app's Settings if you do not want that.
 - The rebuilt partition is not covered by Google's signature, so the machine starts without Android's verified boot.
 - Google's file, the image made from it and the app stay on your Mac. Do not pass them on.
@@ -135,14 +137,13 @@ At the end, `setup.sh` compares the image with the one we tested, by hash.
 | `patches/` | Our changes to gbos-vm, virglrenderer and CocoaSpice |
 | `bench/` | How the times above were taken |
 
-`GB_HVF_SWTPM=1` (a security chip in software) is an experiment and off. `GB_HVF_PARK_DISK=1` (moves the memory of a paused machine to an encrypted disk) is experimental and unfinished, and off. Still open there: the disk goes away during a pause, the Mac sleeps during the write, a graphics buffer is made at the last moment, and the graphics side writes to the memory while it is moved. Do not use either with data you need.
-
 The tests need no network, no Google file and no virtual machine. The last one takes checks out of a copy, one at a time, and fails if no test notices:
 
 ```sh
 bash tests/mac/setup-test.sh
 bash tests/mac/run-test.sh          # needs Apple's Command Line Tools
 python3 -I tests/mac/disk-test.py
+python3 -I tests/mac/window-test.py # needs them too
 python3 -I tests/mac/mutate.py
 ```
 

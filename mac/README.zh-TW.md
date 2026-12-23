@@ -6,11 +6,11 @@
 
 ![虛擬機裡的 Googlebook OS 桌面，沒有登入任何帳號](../showcase/module-mac.webp)
 
-> 這不是 Google 的官方專案。repo 裡沒有任何 Google 的檔案：官方映像由你自己向 Google 下載，或由腳本在你的電腦上下載，建置和存放也都在你這邊。
+> 這不是 Google 的官方專案。系統映像不在這個 repo 裡：你自己向 Google 下載，或由腳本在你的電腦上下載；所有東西都在你這邊建置和保存。
 >
 > **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）本專案不含任何 Google 的檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
-**這個模組建立在 Skylar Taylor-Barrick 的 [gbos-vm](https://github.com/skylartaylor/gbos-vm) 之上**。那是一個獨立的專案，在這個模組出現之前就已經能在 Mac 上執行 Googlebook OS。這裡用了它的映像建置工具、繪圖路徑和 App 的基礎。我們做的是：更快的啟動、關閉視窗後讓虛擬機待命、支援目前的 recovery 版本，以及不需要 Homebrew、每個檔案都會核對的建置流程。
+**這個模組建立在 Skylar Taylor-Barrick 的 [gbos-vm](https://github.com/skylartaylor/gbos-vm) 之上**。那是一個獨立的專案，在這個模組出現之前就已經能在 Mac 上執行 Googlebook OS。這裡用了它的映像建置工具、繪圖路徑和 App 的基礎。我們做的是：更快的啟動、關閉視窗後讓虛擬機待命、支援目前的 recovery 版本，以及不需要 Homebrew、每個下載都會核對的建置流程。
 
 ## 快速開始
 
@@ -19,7 +19,8 @@
 - 一台 Apple 晶片的 Mac。我們用 24 GB 記憶體的機器執行；虛擬機預設占 4 GB。
 - macOS 14 以上。**以 macOS 14 以上為目標建置，但目前只在 macOS 27.0（M6）上執行過。** 我們的程式用到的元件最高只要求 macOS 14。UTM.app 另外帶有一個給 Windows 遊戲用的程式庫（D3DMetal），要求 15.4；在我們檢查的那次執行中沒有載入它。
 - Apple 的 Command Line Tools：`xcode-select --install`。不需要 Homebrew，也不需要管理者密碼。
-- 約 35 GB 可用磁碟空間。下載量約 10.7 GB，其中 Google 的 recovery 檔案占 7.9 GB。
+- 約 35 GB 可用磁碟空間。下載量約 10.4 GB，其中 Google 的 recovery 檔案占 7.9 GB。
+- Google 的 Android 工具：`setup.sh` 會下載 Android NDK 和 adb。請先閱讀適用於它們的 [Android SDK 授權協議](https://developer.android.com/studio/terms)。
 
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
@@ -45,18 +46,18 @@ mac/setup.sh --recovery <recovery.zip>
 | `--check` | 說明這台 Mac 還缺什麼。不下載任何東西。 |
 | `--recovery FILE` | 使用你手上的 Google `recovery.zip`。 |
 | `--download-recovery` | 從 Google 讀取同一個檔案，只存下需要的部分。 |
-| `GBOS_MAC_ROOT=DIR` | 改用 `~/googlebook-mac` 以外的資料夾。不會寫到這個資料夾外面。 |
+| `GBOS_MAC_ROOT=DIR` | 改用 `~/googlebook-mac` 以外的資料夾：必須是新的或空的，路徑最長 43 個位元組。所有東西都在裡面建置和保存。 |
 | `GBOS_JOBS=N` | 同時編譯的工作數，預設 8。 |
 
-中斷之後再執行一次，就會從停下的地方繼續。你自己的虛擬磁碟只會建立一次，不會被換掉。要全部移除時，先把虛擬機關機，再刪除資料夾；App 的設定存在 `local.googlebook.viewer`。
+中斷之後再執行一次，就會從停下的地方繼續。你自己的虛擬磁碟只會建立一次，不會被換掉。要全部移除時，先把虛擬機關機，再刪除資料夾。App 的設定由 macOS 保存，用 `defaults delete local.googlebook.viewer` 移除。
 
 ## 日常使用
 
 - **關閉視窗**時，如果 Android 有 PIN 或密碼就會先鎖定，然後暫停虛擬機。再開啟 App，約 0.2 秒就回來。虛擬機會保留 30 分鐘，或到 macOS 記憶體不足為止；之後 Android 會正常關機。在那之前它會一直占用記憶體。設定裡可以關掉這個功能。
 - App 選單的 **Shut Down and Quit** 會立刻將 Android 關機。
-- **滑鼠**：點一下就會鎖進視窗，按 Control-Option 放開。View > Next Pointer Mode 有兩種不必鎖定的方式，還在試驗中。
+- **滑鼠**：點一下就會鎖進視窗，按 Control-Option 放開。Mac 和 Android 不共用剪貼簿。
 - **視窗**：形狀和虛擬機的螢幕相同。Settings > Resolution 從下一次啟動開始生效。
-- **區域網路**：Android 進行設定時，macOS 會詢問是否允許「Googlebook VM」尋找區域網路上的裝置。在你允許之前，Android 連不到區域網路上的任何裝置（6 次嘗試全部被擋；有權限時 6 次全部成功）。我們的 M6 使用公用 DNS 伺服器，不允許也能上網。如果你的 DNS 伺服器就是路由器（很多家庭是這樣），在你按「允許」之前，Android 很可能無法上網；這一點我們還沒測試。之後可以在「系統設定 > 隱私權與安全性 > 區域網路」更改。
+- **區域網路**：Android 進行設定時，macOS 會詢問是否允許「Googlebook VM」尋找區域網路上的裝置。在你回答之前，Android 連不到區域網路上的任何裝置（6 次嘗試成功 0 次；在 macOS 不需要詢問的情況下，6 次全部成功）。**如果你的 DNS 伺服器就是路由器（多數家庭是這樣），請按「允許」**，否則 Android 很可能打不開任何網站：區域網路上的 DNS 伺服器完全沒有回應（3 次成功 0 次），網際網路上的兩台則每次都有回應。我們的 M6 用的是網際網路上的 DNS 伺服器，不回答也一切正常。使用路由器當 DNS 的 Mac，以及按「不允許」之後的情況，我們都沒有測試。之後可以在「系統設定 > 隱私權與安全性 > 區域網路」更改。
 - **啟動失敗時**：如果核心模組沒有載入，App 會說明，並改用 Android 原本較慢的方式再啟動一次。如果又提早結束，就不會再試。畫面會出現「Googlebook VM couldn't start」訊息，寫出原因和紀錄檔的路徑，按 OK 後 App 就結束。第二次啟動如果卡住，4 分鐘後也會這樣結束。紀錄檔是 `~/googlebook-mac/gbos-vm/work/logs/` 底下最新資料夾裡的 `serial.log`。那是 Android 自己的啟動紀錄，轉給別人之前請先看過。
 
 ## 哪些能用，哪些還不能
@@ -73,7 +74,7 @@ mac/setup.sh --recovery <recovery.zip>
 | 相機、指紋、感應器 | 沒有 |
 | 把 App 拿到另一台 Mac | 請在那台上重新建置。App 沒有 Apple 開發者簽章。在自己的 Mac 上建置的可以正常打開；如果帶有「從網路下載」的標記，macOS 不會打開它，會說 Apple 無法驗證這個 App，只提供「完成」與「丟到垃圾桶」 |
 
-尚未測試或測量：M6 加 macOS 27.0 以外的任何 Mac、Mac 重新開機後的第一次啟動、虛擬機暫停時 Mac 進入睡眠、暫停期間磁碟消失，以及在比 M5 Ultra 小的機器上建置。暫停一小時的測試成功過一次，用的是較舊的映像。
+尚未測試或測量：M6 加 macOS 27.0 以外的任何 Mac、Mac 重新開機後的第一次啟動、虛擬機暫停時 Mac 進入睡眠，以及在比 M5 Ultra 小的機器上建置。暫停一小時的測試成功過一次，用的是較舊的映像。
 
 ## 實測結果
 
@@ -104,12 +105,12 @@ mac/setup.sh --recovery <recovery.zip>
 | 太晚回報接了電源，Android 播放插上充電器的動畫 | 1.4 秒 | `GB_HVF_EARLY_POWER=0` |
 | Android 在等 111 個核心模組、六項磁碟設定和鍵盤 | 0.2 到 0.3 秒 | `GB_HVF_FAST_INIT=0` |
 
-安全晶片的位置只放了一個空的替代品，並不假裝有晶片：開啟它的程式都會失敗，和沒有晶片時一樣；金鑰儲存的方式有沒有它都相同。核心模組現在和其他工作同時載入，全部就緒之後 Android 才會開啟你的資料。如果 10 秒內沒有載入，虛擬機會在碰到你的資料之前停下來。
+替代品只是一個空的資料夾，放在晶片原本該在的位置，唯一的作用是結束等待。想使用它的程式還是會得到錯誤，只是錯誤訊息不同。不論有沒有它，金鑰都由軟體保管。核心模組現在和其他工作同時載入，全部就緒之後 Android 才會開啟你的資料。如果 10 秒內沒有載入，虛擬機會在碰到你的資料之前停下來。
 
 ## 運作方式
 
 1. `setup.sh` 取得開源的部分，並依照 [`inputs.tsv`](inputs.tsv) 核對每個檔案的 SHA-256。它把 Google 的檔案讀過一次，原樣留下虛擬機需要的分割區。
-2. 屬於硬體的那個分割區會為虛擬機重新建置：顯示、聲音、藍牙和金鑰儲存來自 Android 自己的虛擬裝置 Cuttlefish。
+2. 屬於硬體的那個分割區會為虛擬機重新建置：顯示、聲音、藍牙和金鑰儲存來自 Android 自己的虛擬裝置 Cuttlefish，取自 Android 公開建置頁面的 build 16373615。如果 Google 移除那個 build，在這個專案換用另一個之前，`setup.sh` 就無法完成。
 3. [UTM](https://github.com/utmapp/UTM) 的 QEMU 透過 Apple 的 Hypervisor 執行虛擬機。虛擬機裡的 Mesa 和 Mac 上的 virglrenderer 把繪圖交給 Metal。
 4. App 負責顯示畫面，以及啟動和暫停虛擬機。
 
@@ -119,7 +120,8 @@ mac/setup.sh --recovery <recovery.zip>
 
 - **虛擬磁碟是一般的檔案。** Android 會加密自己的資料，但保管金鑰的是同一台虛擬機裡的程式，不是晶片。拿到這個檔案的人有可能猜出短的 PIN。請開啟 FileVault：Mac 遺失時，真正保護虛擬機的是它。
 - **暫停中的虛擬機會保留它的記憶體**，包括儲存空間的金鑰，即使畫面已經鎖定。macOS 會加密換出到磁碟的內容。
-- 每次安裝都會產生自己的偵錯金鑰（adb），並把公開的那一半放進自己的映像。外面連不進虛擬機：它的網路經由 Mac 出去，沒有任何連接埠通往裡面，除非你用 `--adb-port` 啟動 `gbos-run`，而那也只在 127.0.0.1 上接聽。
+- 每次安裝都會產生自己的偵錯金鑰（adb），並把公開的那一半放進自己的映像。沒有任何連接埠通往虛擬機裡面，除非你用 `--adb-port` 啟動 `gbos-run`，而那也只在 127.0.0.1 上接聽。
+- **往外的路是開著的。** 能上網的 Android App 都可以透過位址 10.0.2.2，連到在你的 Mac 自己的 127.0.0.1 上接聽的程式；macOS 不會為此詢問。家裡的網路則要等你允許之後才連得到（見上面的「區域網路」）。
 - 如果裝了 Android 模擬器，虛擬藍牙會在 127.0.0.1 上接聽，沒有密碼，Mac 上的其他程式可以加入。不想要的話，請在 App 的設定裡關掉藍牙。
 - 重新建置的分割區沒有 Google 的簽章，所以虛擬機啟動時沒有 Android 的開機驗證（verified boot）。
 - Google 的檔案、由它做出的映像和 App 都留在你的 Mac 上。請不要轉給別人。
@@ -135,14 +137,13 @@ mac/setup.sh --recovery <recovery.zip>
 | `patches/` | 我們對 gbos-vm、virglrenderer 和 CocoaSpice 的修改 |
 | `bench/` | 上面的時間是怎麼量的 |
 
-`GB_HVF_SWTPM=1`（用軟體做的安全晶片）是試驗功能，預設關閉。`GB_HVF_PARK_DISK=1`（把暫停中虛擬機的記憶體移到加密磁碟）是試驗性質、尚未完成的功能，預設關閉。它還沒解決的情況有：暫停期間磁碟消失、寫入時 Mac 進入睡眠、最後一刻才建立的圖形緩衝區，以及搬移時圖形端仍在寫入記憶體。有重要資料時，兩者都不要使用。
-
 這些測試不需要網路、Google 的檔案或虛擬機。最後一個會在副本裡逐一拿掉檢查，如果沒有測試發現就算失敗：
 
 ```sh
 bash tests/mac/setup-test.sh
 bash tests/mac/run-test.sh          # 需要 Apple 的 Command Line Tools
 python3 -I tests/mac/disk-test.py
+python3 -I tests/mac/window-test.py # 也需要 Command Line Tools
 python3 -I tests/mac/mutate.py
 ```
 
