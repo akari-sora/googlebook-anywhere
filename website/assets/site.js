@@ -63,8 +63,8 @@ for (const race of all(".race")) {
 	b.hidden = false;
 }
 
-// the film
-for (const p of all(".play")) { const v = p.parentElement.querySelector("video"); p.hidden = false; p.onclick = () => { v.play(); v.focus(); }; v.addEventListener("play", () => (p.hidden = true)); v.addEventListener("ended", () => (p.hidden = false)); }
+// the film: until it plays, its picture is the button, with the mark that is drawn on it. Without this script the video has its controls
+for (const p of all(".play")) { const v = p.parentElement.querySelector("video"); p.hidden = false; v.controls = false; p.onclick = () => { p.hidden = true; v.controls = true; v.play().catch(() => {}); v.focus(); }; }
 
 // a page of text: the list of its headings is folded on a narrow window, and shows where one is
 const toc = document.querySelector(".headings");

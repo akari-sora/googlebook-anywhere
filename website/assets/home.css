@@ -72,7 +72,7 @@ section>.in>h2,.words h2,.start h2,.know h2{font-size:clamp(28px,3.1vw,46px);lin
 .film .in{padding-block:clamp(64px,10vh,112px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:28px 56px;align-items:center}
 .film p{margin-top:14px;color:var(--quiet)}
 .film .screen{position:relative}
-.play{position:absolute;left:28px;bottom:76px;display:flex;align-items:center;gap:12px;padding:15px 24px 15px 20px;border:0;border-radius:10px;background:var(--mint);color:var(--ink);font-weight:680;cursor:pointer}.play:hover{background:var(--ice)}
+.play{position:absolute;inset:0;width:100%;border:0;border-radius:10px;background:none;cursor:pointer}.play:hover{box-shadow:inset 0 0 0 2px var(--mint)}
 .film video{width:100%;aspect-ratio:16/9;border-radius:10px;background:#060d16;box-shadow:0 0 0 1px var(--line)}
 
 /* who made which layer */
@@ -131,7 +131,6 @@ section>.in>h2,.words h2,.start h2,.know h2{font-size:clamp(28px,3.1vw,46px);lin
 }
 @media(max-width:560px){
 h1,:root:lang(zh) h1{font-size:clamp(27px,8.1vw,36px)}:root:lang(ja) h1{font-size:clamp(24px,7.2vw,34px)}
-.play{left:12px;bottom:52px;padding:11px 16px}
 .way:first-of-type dl{grid-template-columns:minmax(0,1fr);gap:12px}.way:first-of-type dl div:first-child{grid-row:auto}
 .start .in,.know .in{gap:44px}.code pre{font-size:13.5px;padding:0 16px 16px}
 .go{padding:13px 18px}.terms blockquote{padding:18px}

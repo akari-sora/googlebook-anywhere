@@ -76,7 +76,7 @@
 <section class="film" id="film">
 <div class="in">
 <div class="words"><h2>{{film_h}}</h2><p>{{film_p}}</p></div>
-<div class="screen"><video controls playsinline preload="none" width="1920" height="1080" poster="{{up}}assets/film-poster.{{lang}}.webp" aria-label="{{film_h}}"><source src="{{up}}assets/film.{{lang}}.mp4" type="video/mp4"></video><button type="button" class="play" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.500v17l15-8.500z" fill="currentColor"/></svg>{{film_play}}</button></div>
+<div class="screen"><video controls playsinline preload="none" width="1920" height="1080" poster="{{up}}assets/film-poster.{{lang}}.webp" aria-label="{{film_h}}"><source src="{{up}}assets/film.{{lang}}.mp4" type="video/mp4"></video><button type="button" class="play" aria-label="{{film_play}}: {{film_h}}" hidden></button></div>
 </div>
 </section>
 <!-- end -->
