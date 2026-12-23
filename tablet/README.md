@@ -28,19 +28,22 @@ Tested by us on one Galaxy Tab S9. Not tested: any other tablet.
 
 ## How fast
 
-[![Opening a page in Chrome on the tablet, before and after our changes, side by side at 4 times the speed: 41.5 s and 8.6 s](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
+[![Opening a page in Chrome on the tablet with our speed settings off and on, side by side at 4 times the speed: 41.5 s and 8.6 s](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
 
-Chrome opens a page before and after our changes, at 4 times the speed (20 December 2026). [Video](../showcase/tablet-chrome.mp4)
+Left: our speed settings are switched off. Right: they are on. The clip runs at 4 times the speed (20 December 2026). [Video](../showcase/tablet-chrome.mp4)
 
-The first opening of Chrome after a start, until the page is there. All numbers are medians, on one Galaxy Tab S9 where Chrome was already compiled.
+The first start of Chrome after Googlebook OS boots, from the launch command to the finished page. All numbers are medians, on one Galaxy Tab S9 where Chrome was already compiled. A test tool gave the launch command. In each row, both columns are the same build of our app.
 
-| | Before our changes | After |
+| | Speed settings off | Speed settings on |
 |---|---|---|
 | 20 December | 41.5 s | **8.6 s**, 4.8 times faster |
-| 22 December, other builds | 32.0 s | **9.25 s**, 3.5 times faster |
-| 23 December, newer builds, 6 settings | not measured that day | **8.6 to 11.6 s** |
+| 22 December | 32.0 s | **9.25 s**, 3.5 times faster |
+| Night of 22 to 23 December | 37.1 s | **8.85 s**, 4.2 times faster |
+| 23 December, 6 settings | not measured | **8.6 to 11.6 s** |
 
-In 2 of the 72 starts of 23 December no page appeared. Compare within one day only. Every start and all conditions: [docs/BENCHMARKS.md](../docs/BENCHMARKS.md#tablet).
+**Newest settings, 23 December.** First Chrome start after boot, from launch command to the finished example.com page: median 12.4 s → 7.0 s against our own earlier settings, 20 pairs of runs. First text on screen: 11.8 s → 6.9 s, faster in 19 of 20.
+
+In 2 of the 72 starts with the 6 settings no page appeared. Compare within one row only. Every start and all conditions: [docs/BENCHMARKS.md](../docs/BENCHMARKS.md#tablet).
 
 ## How it works
 

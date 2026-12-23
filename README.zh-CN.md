@@ -90,8 +90,8 @@ install/install.sh --work ~/gbos-work     # 电脑：构建 U 盘要用的镜像
 |---|---|---|
 | 浏览器：恢复保存的桌面（M6 Mac） | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 的手机系统 |
 | 浏览器：第一次启动（没有其他任务的 M6 Mac） | **约 75 秒** | 这一项 wasmdroid 明显更快 |
-| 平板：第一次用 Chrome 打开网页（Galaxy Tab S9，四组测试） | **8.6 到 11.6 秒** | 我们修改前是 32.0 与 41.5 秒 |
-| Mac：从关机到登录画面（M6 Mac） | **2.38 秒** | 不用我们的修改是 17.76 秒 |
+| 平板：Googlebook OS 开机后第一次启动 Chrome（Galaxy Tab S9，三组测试） | **8.6 到 9.25 秒** | 关闭我们的加速设置是 32.0 到 41.5 秒 |
+| Mac：从关机到登录画面（M6 Mac，虚拟机 6 GB、1280x800） | **2.38 秒** | 不用我们的修改是 17.76 秒 |
 
 数字都是中位数。测量条件、范围和每一次的结果：[docs/BENCHMARKS.zh-CN.md](docs/BENCHMARKS.zh-CN.md)。
 

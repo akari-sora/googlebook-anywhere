@@ -90,8 +90,8 @@ Each one downloads 7.7 GB from Google. What you need first: [browser](web/BUILD.
 |---|---|---|
 | Browser: the saved desktop is back (M6 Mac) | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system |
 | Browser: the first start (otherwise idle M6 Mac) | **about 75 s** | wasmdroid is clearly faster here |
-| Tablet: Chrome shows its first page (Galaxy Tab S9, four sessions) | **8.6 to 11.6 s** | 32.0 and 41.5 s before our changes |
-| Mac: from off to the login screen (M6 Mac) | **2.38 s** | 17.76 s without our changes |
+| Tablet: the first start of Chrome after Googlebook OS boots (Galaxy Tab S9, three sessions) | **8.6 to 9.25 s** | 32.0 to 41.5 s with our speed settings switched off |
+| Mac: from off to the login screen (M6 Mac, virtual machine with 6 GB, 1280x800) | **2.38 s** | 17.76 s without our changes |
 
 These are medians. Conditions, ranges and every single run: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 

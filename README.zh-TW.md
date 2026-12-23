@@ -90,8 +90,8 @@ install/install.sh --work ~/gbos-work     # 電腦：建置隨身碟要用的映
 |---|---|---|
 | 瀏覽器：叫回存好的桌面（M6 Mac） | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 的手機系統 |
 | 瀏覽器：第一次啟動（沒有其他工作的 M6 Mac） | **約 75 秒** | 這一項 wasmdroid 明顯較快 |
-| 平板：第一次用 Chrome 打開網頁（Galaxy Tab S9，四組測試） | **8.6 到 11.6 秒** | 我們修改前是 32.0 與 41.5 秒 |
-| Mac：從關機到登入畫面（M6 Mac） | **2.38 秒** | 不用我們的修改是 17.76 秒 |
+| 平板：Googlebook OS 開機後第一次啟動 Chrome（Galaxy Tab S9，三組測試） | **8.6 到 9.25 秒** | 關閉我們的加速設定是 32.0 到 41.5 秒 |
+| Mac：從關機到登入畫面（M6 Mac，虛擬機 6 GB、1280x800） | **2.38 秒** | 不用我們的修改是 17.76 秒 |
 
 數字都是中位數。測量條件、範圍和每一次的結果：[docs/BENCHMARKS.zh-TW.md](docs/BENCHMARKS.zh-TW.md)。
 
