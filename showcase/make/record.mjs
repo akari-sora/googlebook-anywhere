@@ -3,12 +3,13 @@
 // record.mjs: record one real run of a page in headless Chromium, frame by frame, with the time of each frame since the page
 // was opened. No npm packages.
 //   node record.mjs --chrome BIN --profile DIR --out DIR --url URL --do first|return|apps [--file recovery.zip] [--size 1920x1240]
-//        [--session KEY=VALUE] [--linger S] [--limit S] [--quality 92] [--clicks x,y,wait;x,y,wait] [--mark first_saved]
+//        [--session KEY=VALUE] [--linger S] [--limit S] [--quality 92] [--clicks x,y,wait;x,y,wait] [--mark first_saved] [--then later_saved]
 //        [--cast 0] [--dpr 2] [--language ja]
 // Writes DIR/f00001.jpg ... and DIR/run.json {frames:[[ms, file]], marks, first, rect}. A frame's time is Chromium's own
 // presentation time minus performance.timeOrigin. "first" uses the sampler of the benchmark: a 54x96 thumbnail of the
 // screen every 50 ms, the first one with at least a quarter of its pixels lit. With --do first the recording goes on until the page has
-// --mark: "first_saved" is the end of the first start of our page.
+// --mark: "first_saved" is the end of the first start of our page. With --then the page stays open after the recording until it has that
+// mark too: "later_saved" is its second save. "settled" in run.json: this visit started from the second save.
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -46,10 +47,11 @@ try {
 	await sleep(LINGER);
 	for (const c of g("clicks", "").split(";").filter(Boolean)) { const [x, y, w] = c.split(",").map(Number); await click(x, y); await sleep(w * 1000); }
 	const rect = await ev("(()=>{const c=[...document.querySelectorAll('canvas')].filter(k=>k.width>=700&&k.height>=700)[0];if(!c)return null;const r=c.getBoundingClientRect();return [r.x,r.y,r.width,r.height,c.width,c.height]})()"), origin = await ev("performance.timeOrigin");
-	const marks = await marksOf(), first = await ev("window.__first"), ending = casting; casting = false; if (ending) await send("Page.stopScreencast");
+	const first = await ev("window.__first"), ending = casting; casting = false; if (ending) await send("Page.stopScreencast"); if (g("then")) await until(g("then"));
+	const marks = await marksOf(), settled = await ev("window.android?.facts?.settled ?? null");
 	const list = frames.map(([ms, buf], i) => { const f = `f${String(i + 1).padStart(5, "0")}.jpg`; writeFileSync(path.join(OUT, f), buf); return [+(ms - origin).toFixed(1), f]; });
-	writeFileSync(path.join(OUT, "run.json"), JSON.stringify({ do: DO, url: g("url").replace(/^https?:\/\/[^/]+/, ""), first, marks, notes, rect, size: [W, H], errors, chrome: await ev("navigator.userAgent"), frames: list }));
+	writeFileSync(path.join(OUT, "run.json"), JSON.stringify({ do: DO, url: g("url").replace(/^https?:\/\/[^/]+/, ""), first, marks, settled, notes, rect, size: [W, H], errors, chrome: await ev("navigator.userAgent"), frames: list }));
 	writeFileSync(path.join(OUT, "end.png"), Buffer.from((await send("Page.captureScreenshot", { format: "png" })).result.data, "base64"));
-	const seen = list.filter(([ms]) => ms >= 0); console.log(JSON.stringify({ do: DO, first, touch: marks.touchable, woken: marks.woken ?? marks.woke, home: marks.home_screen_line, ready: marks.image_ready, frames: seen.length, last: seen.at(-1)?.[0], rect, errors: errors.length })); code = 0;
+	const seen = list.filter(([ms]) => ms >= 0); console.log(JSON.stringify({ do: DO, first, touch: marks.touchable, woken: marks.woken ?? marks.woke, home: marks.home_screen_line, ready: marks.image_ready, settled, frames: seen.length, last: seen.at(-1)?.[0], rect, errors: errors.length })); code = 0;
 } catch (e) { console.log("FAILED", String(e?.message ?? e).slice(0, 600)); } finally { ch.kill(); await Promise.race([new Promise((r) => ch.once("exit", r)), sleep(5000)]); }
 process.exit(code);
