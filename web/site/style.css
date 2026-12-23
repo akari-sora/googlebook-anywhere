@@ -100,7 +100,7 @@ progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress
 [data-view=start] #s,[data-view=desktop] #film,[data-view=start] #bar,[data-view=start] #more,[data-view=desktop] #tell,[data-view=desktop] .under,[data-view=desktop] .tabs,[data-view=desktop] .tools,[data-view=desktop] .hand,[data-view=desktop] .blank,[data-view=desktop] .rest,[data-view=desktop] #langs{display:none}
 
 #s:fullscreen{width:100%;height:100%;max-height:none!important;aspect-ratio:auto}
-#parts{padding:12px clamp(16px,2vw,28px);color:var(--ice);font-size:15px}
+#parts{flex:1 1 320px;color:var(--ice)}
 #bring:not([hidden])~#notyet,#notyet:has(~#bring:not([hidden])){display:none!important}
 
 /* after the first start: nothing but the desktop */

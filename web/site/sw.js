@@ -10,7 +10,7 @@ const CACHE = `gbos-site-${BUILD}`, SCOPE = new URL("./", location.href).href;
 const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json", wasm: "application/wasm", svg: "image/svg+xml", webp: "image/webp", jpg: "image/jpeg", png: "image/png", woff2: "font/woff2", mp4: "video/mp4", webm: "video/webm" };
 const POLICY = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self'; media-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const headers = (path) => ({
-	"Content-Type": TYPES[path.split(".").pop()] ?? "application/octet-stream", ETag: `"${FILES[path]}"`, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
+	"Content-Type": TYPES[path.split(".").pop()] ?? "application/octet-stream", ...(FILES[path] ? { ETag: `"${FILES[path]}"` } : {}), "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
 	"Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin", "Content-Security-Policy": POLICY,
 });
 const sha256 = async (b) => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", b))));
@@ -23,8 +23,11 @@ function read(r, path) {
 /** One of the page's own files: the kept one, else from the server, checked, then kept. */
 async function own(path) {
 	const cache = await caches.open(CACHE), key = SCOPE + path, kept = await cache.match(key); if (kept) return kept;
-	const r = await fetch(key, { cache: "no-cache", credentials: "omit" }); if (!r.ok) return new Response(`${path}: the server answered ${r.status}`, { status: 503, headers: { "Content-Type": "text/plain" } });
-	const b = await read(r, path); if ((await sha256(b)) !== FILES[path]) throw new TypeError("it is not the file it should be"); // not `integrity`: with that, the browser hands nothing on before all of it is there
+	let b; for (const how of ["no-cache", "reload"]) { // the second time all of it: the browser's own cache may hold other bytes under the label that the server still gives
+		const r = await fetch(key, { cache: how, credentials: "omit" }); if (!r.ok) return new Response(`${path}: the server answered ${r.status}`, { status: 503, headers: { "Content-Type": "text/plain" } });
+		b = await read(r, path); if ((await sha256(b)) === FILES[path]) break; b = null; // not `integrity`: with that, the browser hands nothing on before all of it is there
+	}
+	if (!b) throw new TypeError("it is not the file it should be");
 	const made = new Response(b, { headers: headers(path) }); await cache.put(key, made.clone()).catch(() => {}); return made; // no room to keep it: it still works
 }
 /**
@@ -36,7 +39,7 @@ const kernel = (path) => fetch(SCOPE + path, { cache: "only-if-cached", mode: "s
  * An update is loaded whole before it can take over, while the visitor still uses the version before it: else the next visit would wait for it.
  * A file that the version before kept is taken from there when its bytes still have the right hash; its ETag only says where to look. The kernel is
  * always loaded: Chrome keeps compiled code only beside its own download. If one file is missing or cannot be kept, this throws: the version before
- * goes on, and the next visit tries again with what is there already.
+ * goes on, and the next visit tries again with what is there already. The disks (parts.ts) are not among these files: the page loads them itself.
  */
 async function whole() {
 	const cache = await caches.open(CACHE), had = new Map();
@@ -47,10 +50,11 @@ async function whole() {
 		if (b) await cache.put(key, new Response(b, { headers: headers(path) })); else { await cache.delete(key); await own(path); }
 		if (!(await cache.match(key))) throw new Error(`${path}: not there`);
 	})), bad = all.find((r) => r.status === "rejected"); if (bad) throw bad.reason;
+	if ((await (await caches.open(CACHE)).keys()).length < Object.keys(FILES).length) throw new Error("the browser has thrown files away meanwhile");
 }
 self.addEventListener("install", (e) => {
 	// The first version starts at once. A later one waits until no tab uses the one before, or until the page asks (site.ts), which it does only before a machine runs.
-	if (!self.registration.active) self.skipWaiting(); e.waitUntil(self.registration.active ? whole() : own("index.html"));
+	if (!self.registration.active) self.skipWaiting(); e.waitUntil(self.registration.active ? whole().catch((x) => { console.warn(`The new version ${BUILD} of this page waits for the next visit: ${x?.message ?? x}`); throw x; }) : own("index.html"));
 });
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
 	const tabs = await self.clients.matchAll({ type: "window", includeUncontrolled: true }); if (tabs.length < 2) for (const k of await caches.keys()) if (k.startsWith("gbos-site-") && k !== CACHE) await caches.delete(k); // a second tab may still run the old version
@@ -60,6 +64,6 @@ self.addEventListener("message", (e) => { if (e.data === "now") self.skipWaiting
 self.addEventListener("fetch", (e) => {
 	const { method, url } = e.request, u = new URL(url); if (!url.startsWith(SCOPE) || (method !== "GET" && method !== "HEAD")) return;
 	const path = decodeURIComponent(u.pathname.slice(new URL(SCOPE).pathname.length)) || "index.html";
-	if (!Object.hasOwn(FILES, path)) { if (path.startsWith("v/")) e.respondWith(caches.match(u.origin + u.pathname).then((r) => r ?? fetch(e.request))); return; } // the version of an older tab; anything else is the browser's own business
+	if (!Object.hasOwn(FILES, path)) { if (path.startsWith("v/")) e.respondWith(caches.match(u.origin + u.pathname).then((r) => r ?? fetch(e.request).then((x) => (x.ok ? new Response(x.body, { headers: headers(path) }) : x)))); return; } // the version of an older tab, whose workers need the headers too; anything else is the browser's own business
 	e.respondWith((method === "GET" && path.endsWith("/kernel.wasm") ? kernel(path) : own(path)).then((r) => (method === "HEAD" ? new Response(null, { status: r.status, headers: r.headers }) : r), (x) => new Response(`${path}: ${x?.message ?? x}`, { status: 503, headers: { "Content-Type": "text/plain" } })));
 });

@@ -47,7 +47,7 @@ const kernelUrl = new URL(Q.get("kernel") ? `/kernel/${Q.get("kernel")}.wasm` : 
 const base = "console=hvc0 rdinit=/init printk.devkmsg=on kwinput.touch=1 kw.uts_release=6.6.117-unkernel gbos.disks=system:wdb,system_ext:wdc,product:wdd,vendor:wde/vendor,odm:wde/odm,vendor_dlkm:wde/vendor_dlkm,system_dlkm:wde/system_dlkm" + (other ? ",other:wdf " : " ");
 // The policy for this system over this vendor with our own rules (guest/add/usr/lib/gbos/gbos.cil, in the boot image): made when the image is brought,
 // again when one of these has changed (or with ?prepare=1), used when it is there (?prep=0: init compiles it).
-const hadDesktop = async () => { try { await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-snap"); return true; } catch { return false; } }; // snap.ts keeps it there
+const hadDesktop = async () => { try { await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-snap").then((d) => d.getFileHandle("meta.json")); return true; } catch { return false; } }; // snap.ts keeps it there
 const policyOf = JSON.stringify(await Promise.all(disks.slice(0, 5).map((d) => d.stamp ?? etag(d.url))));
 if (Q.get("prepare") === "1" || own?.fresh || (own && (await oldPolicy(policyOf)))) {
 	state.stage = "preparing your image"; show(); say?.(stop ?? (!own?.fresh && (await hadDesktop()) ? "renewed" : "starting")); // else the page says nothing for about five seconds
