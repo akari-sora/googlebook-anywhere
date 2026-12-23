@@ -191,3 +191,10 @@ export async function resting(ticks: () => Promise<[number, number]>, over: () =
 		if (enough()) return true; was = now; await new Promise((r) => setTimeout(r, every));
 	}
 }
+
+/** A machine that came back may be dead behind a good picture. Asks it until it answers; false: it ended, or nothing came for `ms` in the visitor's sight. */
+export async function answers(ask: () => Promise<unknown>, ended: () => boolean, ms: number, every = 200) {
+	const late = patience(ms); let yes = false, asked = false;
+	for (; !yes && !ended() && !late(); await new Promise((r) => setTimeout(r, every))) if (!asked) { asked = true; void ask().then(() => { yes = true; }, () => { asked = false; }); }
+	return yes;
+}

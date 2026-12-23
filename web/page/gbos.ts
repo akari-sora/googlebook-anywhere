@@ -7,7 +7,7 @@ import { preloadGl } from "/sdk/js/core/gl.ts";
 import { dropImage, ownDisks, ownImage } from "/image.ts";
 import { named } from "/machine.ts";
 import { FORMAT, forget, load, save } from "/snap.ts";
-import { complete, desktop, firstStart, offer, remembered, resting, settled, WINDOWS } from "/first-start.ts";
+import { answers, complete, desktop, firstStart, offer, remembered, resting, settled, WINDOWS } from "/first-start.ts";
 import { atWork, onTime, patience } from "/timers.ts";
 import { policyDisk, preparePolicy } from "/prepare.ts";
 import { keyboard } from "/keyboard.ts";
@@ -56,7 +56,7 @@ const cmdline = base + (policy ? `gbos.prep=wd${"abcdefgh"[disks.length - 1]} ` 
 	` -- androidboot.hardware=virtio androidboot.selinux=permissive androidboot.verifiedbootstate=orange androidboot.lcd_density=${DPI} androidboot.hwui_renderer=skiagl androidboot.nobootanim=1`;
 // The machine, as createKernelOn gets it below. What a saved one belongs to is named after this, so whatever is added here counts (machine.ts).
 const machine = { worker: true, cpus: num("cpus", 4), memoryMiB: num("mem", 3072), vsock: true, cmdline, disks, gpu: true, gl: { module: gl, forwarder: false, ...(Q.get("session") === "0" ? {} : { snapshots: true }) }, display: { width: W, height: H, dpi: DPI } };
-// A saved machine starts only on the very files, options and browser version it was made with; anything of these unknown: none is saved or used.
+// A saved machine starts only on the very files and options it was made with; anything of these unknown: none is saved or used. The key also says which browser made it (machine.ts, fits).
 const again = Q.has("why"), browser = async () => (await navigator.userAgentData?.getHighEntropyValues?.(["fullVersionList"]))?.fullVersionList?.map((b) => `${b.brand} ${b.version}`).sort().join() || navigator.userAgent;
 const made = auto ? [cfg.build, await browser(), ...(await Promise.all([kernelUrl.href, gl.href, new URL("/virgl/virgl.wasm", location.href).href].map(etag)))] : [], stamps = auto ? await Promise.all(disks.map((d) => d.stamp ?? etag(d.url))) : [], nameless = [...made, ...stamps].some((s) => !s);
 if (nameless) { facts.nosave = "a file of this machine has no version stamp (ETag), so a saved machine could not be matched to it"; lines.push(`[page] ${facts.nosave}`); }
@@ -82,9 +82,9 @@ const restore = saved?.restore ?? null; facts.restored = !!restore; if (saved) f
 function badOneGoes() { mind.failed(); return Promise.race([forget(), new Promise((r) => setTimeout(r, 5000))]).catch((e) => void lines.push(`[page] delete: ${e?.stack ?? e}`)); }
 async function bootInstead(why: string) { if (restore) await badOneGoes(); const u = new URL(location.href); u.searchParams.set("why", why.slice(0, 200)); location.replace(u); }
 // The GPU's contents are compared with the saved ones while Android runs already (?check=now: before it starts).
-const restoreChecked = Q.get("check") === "now" ? undefined : (why?: string) => { if (why) return void bootInstead(why); facts.checked = true; mark("checked"); mind.worked(); };
+const restoreChecked = Q.get("check") === "now" ? undefined : (why?: string) => { if (why) return void bootInstead(why); facts.checked = true; mark("checked"); good(); }, good = () => { if (facts.checked && marks.woken !== undefined) mind.worked(); };
 let hadKeys = false, lid = () => {};
-const vm = await createKernelOn(platform, {
+const up = createKernelOn(platform, {
 	...machine, gl: Q.get("session") === "0" ? machine.gl : { ...machine.gl, restoreChecked, preloaded }, kernel: await kernel, ...(restore ? { restore, transferRestore: true } : {}),
 	...(Q.get("profile") ? { profile: { hz: 0, insns: num("profile", 1000000) } } : {}),
 	onOutput, log: sdkLog, onProgress: (p) => { state.stage = p.stage; mark(`p_${p.stage}`); },
@@ -93,6 +93,9 @@ const vm = await createKernelOn(platform, {
 	state.error = String(e?.stack ?? e); show(); if (restore) { void bootInstead(await saved.filled.then(() => String(e?.message ?? e), (f) => String(f?.message ?? f))); await new Promise(() => {}); }
 	throw e;
 });
+// A dead kernel does not say so: it is given as long as the guest behind it below, from the moment its memory is read.
+if (restore) void saved.filled.then(() => answers(() => up, () => false, num("answer", 20000))).then((yes) => { if (!yes) return bootInstead("the saved desktop did not start"); }, () => {});
+const vm = await up;
 const sh = (c, ms = 60000) => vm.exec("/system/bin/sh", ["-c", c], { timeout: ms, user: "root" }); if (Q.get("dev") === "1") { window.vm = vm; window.android.exec = sh; }
 // This computer has no lid, which Googlebook OS takes for a closed one, and then it switches the built-in keyboard off, late in its start: the lid is open. A desktop that was saved before the page knew this hears of it now.
 lid = () => void sh("cmd device_state base-state 2", 20000).then((r) => { if (r.exitCode) lines.push(`[page] lid: ${r.stderr}`); }, (e) => lines.push(`[page] lid: ${e}`)); if (restore && !vm.evdev?.keyboardOpen) lid();
@@ -133,8 +136,9 @@ async function later(state: "saved" | "restored") {
 	} catch (e) { facts.notLater = String(e?.message ?? e); lines.push(`[page] second save: ${e?.stack ?? e}`); }
 	if (mind.stop === null) say(state);
 }
-if (restore) void sh("service call SurfaceFlinger 1004", 10000).then(() => mark("woken"), (e) => lines.push(`[page] wake: ${e}`)); // a still screen draws nothing by itself
 void vm.exited.then((r) => { state.ended = JSON.stringify(r); show(); });
+// A still screen draws nothing by itself: this makes it. And it shows whether anybody is behind the picture; if not, this visit boots the image.
+if (restore) void answers(() => sh("service call SurfaceFlinger 1004", 10000).then((r) => { if (!/^Result: Parcel\((?!Error)/.test(r.stdout)) throw new Error(r.stdout + r.stderr); }), () => !!state.ended, num("answer", 20000)).then((yes) => { if (!yes) return bootInstead("the saved desktop did not answer"); mark("woken"); good(); });
 const ctx = canvas.getContext("2d"); let force = true, shown = -1, image = new ImageData(W, H); facts.pictures = 0;
 const small = document.createElement("canvas");
 function draw() {

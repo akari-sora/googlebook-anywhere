@@ -4,7 +4,8 @@
 //   - the files that make the machine, as stamps: the kernel, the renderer, the disks; and `build` in config.json, one hash over the
 //     SDK and the page's files that hold the save (site/make.mjs and serve.mjs make it, both without AROUND);
 //   - what the machine is started with, as named() writes it down: processors, memory, kernel words, devices, the disks in their order;
-//   - the browser's version, and FORMAT (snap.ts), raised by hand.
+//   - FORMAT (snap.ts), raised by hand.
+// The key also says which browser version made the save, but a save starts in every other version too, unless APART names one of the two.
 // Everything else on the page can change, and nobody loses a desktop.
 
 /** The page's own files that only surround the machine, by name: a file nobody thought of counts as the machine's. What these files change about it is in its options or in a disk's stamp. */
@@ -17,8 +18,18 @@ export const AROUND = /^(gbos|keyboard|machine|first-start|image|import-worker|r
 export function named({ kernel, restore, transferRestore, profile, onOutput, log, onProgress, onDisplay, onInput, gl: { module, preloaded, restoreChecked, ...gl }, disks, ...rest }: any, stamps: string[]) {
 	return text({ ...rest, gl, disks: disks.map(({ kind, url, path, prefetch, httpCache, stamp, ...disk }, i) => ({ ...disk, stamp: stamps[i] })) }, "options");
 }
-/** Whether a machine saved under the key `saved` may start under the key `now`: only under the same. snap.ts asks here and compares no key itself: it counts as the machine's, so a change of the rule there would cost every visitor a first start. */
-export const fits = (saved: string | undefined, now: string) => saved === now;
+/** Versions of Chrome that share no saved machine with any other, as "159" or "159.0.8154.112". A new Chrome comes about every week, and none so far needed this. */
+export const APART: readonly string[] = [];
+/** Whether a machine saved under the key `saved` may start under the key `now`: under the same, or under one that differs only in the browser's version. snap.ts asks here and compares no key itself: it counts as the machine's, so a change of the rule there would cost every visitor a first start. */
+export function fits(saved: string | undefined, now: string, apart = APART) {
+	if (saved === now) return true;
+	try {
+		const keys = [saved!, now].map((k) => JSON.parse(k)), made = keys.map((k) => k.splice(BROWSER, 1)[0].replace(/.*Chrom(?:ium|e)[ \/]([\d.]+).*/, "$1."));
+		return JSON.stringify(keys[0]) === JSON.stringify(keys[1]) && !made.some((v) => apart.some((a) => v.startsWith(`${a}.`)));
+	} catch { return false; } // none, or no key of this page
+}
+/** Where the browser's version stands in the key (gbos.ts). */
+const BROWSER = 2;
 /** Keys in order. A value that JSON would leave out without a word throws. */
 function text(v: any, at: string): string {
 	if (v === null || ["string", "number", "boolean"].includes(typeof v)) return JSON.stringify(v);
