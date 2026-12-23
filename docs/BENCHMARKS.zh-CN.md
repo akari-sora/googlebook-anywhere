@@ -19,7 +19,7 @@
 | Mac，虚拟机关机时打开 App：到登录画面 | **2.75 秒** | 18.06 秒，五项修改全部关闭 | 各 5 次 |
 | Mac，虚拟机暂停时再打开 App：到锁屏画面 | **0.20 秒** | 0.20 秒：这些修改只影响开机 | 各 5 次 |
 
-平板那几次 32.0 到 41.5 秒的启动，我们自己的启动脚本在每次开机后，还会重新编译七个 App，可能因此比较慢。[详细说明](#平板)
+平板那几次 32.0 到 41.5 秒的启动，我们自己的启动脚本在每次开机后，还会重新编译七个 App，可能因此比较慢。打开加速设置时，Googlebook OS 有 25 个后台软件包是停用的，省下的时间有很大一部分来自这里。[详细说明](#平板)
 
 ## 浏览器
 
@@ -76,6 +76,18 @@ Googlebook OS 开机后第一次启动 Chrome，从发出启动命令到 example
 
 12.96 秒那一次，录屏在整个网页出现之前就结束了，所以实际时间至少这么长；中位数不受影响。
 
+**省下的时间，有很大一部分来自不再运行的程序**。其中一项加速设置会停用 Googlebook OS 的 25 个后台软件包，包括语音识别和朗读、App 要求选择的证书，以及打印；停用之后就没有这些功能。我们也单独测过这一项设置，是 12 月 20 日较早的两组测试，每种情况各启动 3 次：
+
+| 组别与设置 | 中位数 | 每一次启动（秒） |
+|---|---|---|
+| 第一组，全部关闭 | 46.0 | 45.6, 46.0, 52.5 |
+| 第一组，只打开这一项 | 24.6 | 21.4, 24.6, 26.9 |
+| 第一组，其他设置也打开 | **9.0** | 8.7, 9.0, 9.5 |
+| 第二组，全部关闭 | 45.8 | 44.3, 45.8, 52.7 |
+| 第二组，只打开这一项 | 20.8 | 20.4, 20.8, 24.4 |
+
+在第一组里，光是这一项就占了省下时间的一半以上。除了“其他设置也打开”的那几次，这些启动都还包含我们自己加的重新编译步骤。12 月 23 日的各次启动，两边都打开了这一项，所以 12.4 秒 → 6.95 秒和它无关。25 个软件包的名称列在下面。
+
 12 月 23 日用更新的版本测了两组，次数更多：6 种设置，共启动 72 次。这两组没有测关闭加速设置的情况，所以没有倍数可比。
 
 | 组别与设置 | 后台进程数量限制 | 中位数 | 每一次启动（秒） |
@@ -100,6 +112,7 @@ Googlebook OS 开机后第一次启动 Chrome，从发出启动命令到 example
 - **Android 的后台进程数量限制**在标示“生效”的两种设置，以及最新设置的比较里是生效的。12 月 20 日当时没有生效；12 月 22 日和那天深夜，以及 12 月 23 日的其他设置，都是关闭的。限制生效时启动 12 次，速度和没有限制时差不多（中位数 11.6 与 11.1 秒），也没有进程因为这项限制而被结束。另外测过一次：所有东西都开着，在后台放了 21 分钟，同样没有进程因为这项限制而结束；桌面只花 0.7 秒就回到画面上，网页、触控、按键和文件都正常。不过 Android 因为内存不足，结束了里面的一些程序，包括开着 shell 的“终端”。App 在后台时会被 Android 暂停，里面的程序这段时间不会继续运行。
 - **72 次启动里，有 2 次网页没有出现**。其中一次是 Googlebook OS 的系统进程崩溃。
 - **那台平板上的 Chrome 已经编译好**。全新安装时，大约要等设置完成一分钟后才会是这个状态。
+- **这项设置停用的 25 个软件包**：`com.google.android.tts`、`com.android.keychain`、`com.google.android.healthconnect.controller`、`com.google.android.apps.restore`、`com.google.ambient.streaming`、`com.google.android.apps.aiwallpapers`、`com.google.android.configupdater`、`com.android.printspooler`、`com.google.android.as`、`com.google.android.as.oss`、`com.google.android.desktop.alai`、`com.google.android.adservices.api`、`com.google.android.ondevicepersonalization.services`、`com.google.android.federatedcompute`、`com.google.android.partnersetup`、`com.google.android.apps.setupwizard.searchselector`、`com.android.providers.partnerbookmarks`、`com.android.localtransport`、`com.android.devicelockcontroller`、`com.android.devicediagnostics`、`com.android.dynsystem`、`com.android.traceur`、`com.google.android.desktop.repairmode`、`com.qti.diagservices`、`com.qualcomm.qti.services.systemhelper`。同一项设置也会在登录前停止 Play 商店和“设置”，之后有东西打开它们时才会启动。我们最新的版本已经不再停用打印（`com.android.printspooler`）。
 - **测量时 Chrome 同时在写日志**。12 月 22 日、那天深夜，以及最新设置的比较，Chrome 都另外写下网络日志和启动跟踪，并打开开发者访问，让我们读取它自己的计时。在最新设置的比较里（12.4 秒到 6.95 秒），Chrome 还用了我们 App 设置的 renderer 选项（`--javaless-renderers=disabled`）。12 月 20 日那几次没有写这两种日志，但打开了开发者访问。这些在比较的两边都相同。
 - **12 月 23 日次数较多的那两组**，也都开着网络日志、启动跟踪和开发者访问。B 组里网页没有出现的那一次，没有留下这方面的记录。renderer 选项在 B 组全部打开；在 A 组只有“网页进程固定用我们自己的进程池”那一行打开，那一行的差别就在这里。没有这个选项时由 Chrome 自己决定，在 A 组的另外两行，12 次启动里各有 9 次用了我们的进程池。
 - [平板页面](../tablet/README.zh-CN.md)上的视频是 12 月 20 日的测试，两边都是中位数的那一次。到第 28 秒时，关闭加速设置的那一边，窗口还是空白；另一边在 8.6 秒就已经显示网页。

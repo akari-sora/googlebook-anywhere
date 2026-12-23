@@ -23,6 +23,7 @@ Cut out of this recording: the login, waiting time, and about 9 seconds in which
 | A line that Chrome shows | "Chrome is loading flags from a command-line file. Stability and security may be affected." The cause is one Chrome setting that our app sets (`--javaless-renderers=disabled`) |
 | Android's limit on background processes | Can stay on: 12 starts and one 21-minute stay in the background |
 | In the background | Android pauses the app, and may end programs inside, for example an open Terminal |
+| Switched off by us to start faster | 25 background packages of Googlebook OS. So these are missing: speech recognition and reading aloud, certificates that apps ask for (Key Chain), Health Connect, Android Switch, Cross-Device Services, AI wallpaper, and updates of some system lists. We did not try them one by one. Printing was off too in all starts shown here; our newest build leaves it on, but we have not tried to print. [All names](../docs/BENCHMARKS.md#tablet) |
 | Sound | Not there yet |
 | Google's Recorder app | Closes itself about a second after its start (seen once). It probably checks its surroundings; we do not change that |
 | Download | None yet |
@@ -45,6 +46,8 @@ The first start of Chrome after Googlebook OS boots, from the launch command to 
 | 23 December, 6 settings | not measured | **8.6 to 11.6 s** |
 
 With the speed settings off, our own start script also compiled Chrome and six other apps again after every boot. We added that step ourselves on 10 December, and one of the settings turns it off. That may have made this side slower.
+
+Much of the gain comes from programs that no longer run: one of the speed settings switches off the 25 packages in the list above. In an earlier session on 20 December the medians were 46.0 s with all speed settings off, 24.6 s with only this one on, and 9.0 s with the others on as well.
 
 **Newest settings, 23 December.** First Chrome start after boot, from launch command to the finished example.com page: median 12.4 s → 6.95 s against our own earlier settings, 20 pairs of runs. First text on screen: 11.8 s → 6.9 s, faster in 19 of 20.
 
