@@ -68,7 +68,9 @@ async function main() {
 	tell(care.length ? "care" : "good", care.length ? care[0] : "fine", ...care.slice(1), "needs"); root.dataset.fit = "yes";
 	// What the machine is started with; a test (dev=1) may say otherwise.
 	const given = new URLSearchParams(location.search), q = new URLSearchParams(given.get("dev") === "1" ? given : undefined), set = (k: string, v: string) => { if (!q.has(k)) q.set(k, v); };
-	set("image", "own"); set("cpus", navigator.hardwareConcurrency >= 8 ? "8" : "4"); set("add", "gbos.setup=skip"); set("snap", "auto"); if (given.has("why")) q.set("why", given.get("why")!); history.replaceState(null, "", `?${q}`);
+	// kw.smp=boot: else the kernel starts its other processors when the first one rests. With every disk in this browser it never waits for
+	// one, so it never rests: the whole first start ran on one processor and took 4.5 times as long.
+	set("image", "own"); set("cpus", navigator.hardwareConcurrency >= 8 ? "8" : "4"); set("add", "gbos.setup=skip kw.smp=boot"); set("snap", "auto"); if (given.has("why")) q.set("why", given.get("why")!); history.replaceState(null, "", `?${q}`);
 	new MutationObserver(view).observe(bring, { attributes: true, attributeFilter: ["hidden"] }); started = true; if (root.dataset.view === "start") play();
 	by("google").addEventListener("click", ahead); pick.addEventListener("change", ahead);
 	for (const k of ["dragover", "drop"]) addEventListener(k, (e: any) => { e.preventDefault(); if (k !== "drop" || bring.hidden || pick.disabled || !e.dataTransfer?.files.length) return; pick.files = e.dataTransfer.files; pick.dispatchEvent(new Event("change")); });
