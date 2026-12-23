@@ -16,7 +16,20 @@ Installs Google's official **Googlebook OS** (lapis, the desktop edition of Andr
 >
 > **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." This project contains no Google file and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.
 
-**Contents:** [At a glance](#at-a-glance) · [Screenshots](#screenshots) · [Status](#status-kano-hardware) · [Installation](#installation) · [Other x86-64 computers](#other-x86-64-computers-experimental-v02) · [Report your machine](#report-your-machine) · [Documentation](#documentation) · [Repo layout](#repo-layout) · [Developers](#developers) · [Contributing](#contributing) · [License](#license)
+**Contents:** [Quick start](#quick-start) · [At a glance](#at-a-glance) · [Screenshots](#screenshots) · [Status](#status-kano-hardware) · [Installation](#installation) · [Other x86-64 computers](#other-x86-64-computers-experimental-v02) · [Report your machine](#report-your-machine) · [Documentation](#documentation) · [Repo layout](#repo-layout) · [Developers](#developers) · [Contributing](#contributing) · [License](#license)
+
+## Quick start
+
+You need a Linux x86-64 computer (or Windows with WSL2, or macOS with Docker), 80 GB of free disk space and a USB stick. The download is 7.7 GB; the build takes 10 to 30 minutes. `install/install.sh --check-host` tells you whether this computer has everything the build needs, and names the missing packages. It downloads nothing.
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+install/install.sh --work ~/gbos-work
+sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/by-id/usb-<your-stick>
+```
+
+The last line erases the stick. A Spin 714 first needs [UEFI firmware](FIRMWARE.en.md), a step that can brick the machine. For another PC, read [Other x86-64 computers](#other-x86-64-computers-experimental-v02) first: that profile is experimental.
 
 ## At a glance
 
@@ -272,6 +285,7 @@ Paste `summary.md` into it or attach it.
 | [docs/DISPLAY-DENSITY.md](DISPLAY-DENSITY.md) | Choosing `[display] density` when the smallest display size is still too large |
 | [docs/KANO-REMAINING-GOALS.md](KANO-REMAINING-GOALS.md) (Chinese) | What is done and what is still open for KANO, HX370 and ROG Ally |
 | [docs/UNIVERSAL-INSTALLER.md](UNIVERSAL-INSTALLER.md) (Chinese) | Plan and status of a shared install and rescue stick for several models (not usable for installs yet) |
+| [docs/BENCHMARKS.md](BENCHMARKS.md) ([中文](BENCHMARKS.zh-TW.md)) | Every measured time of the browser, tablet and Mac modules, with conditions |
 | [docs/CONTRIBUTING.en.md](CONTRIBUTING.en.md) ([中文](CONTRIBUTING.md)) | How to report a machine or a bug, and how to send a change |
 
 ## Repo layout

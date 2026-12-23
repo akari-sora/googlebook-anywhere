@@ -11,6 +11,25 @@ What this project needs most is **test results from other machines**. Reporting 
 - Issues and merge requests go to GitLab: <https://gitlab.com/aa22396584/googlebook-anywhere>.
 - `akari-sora/googlebook-anywhere` on GitHub is a read-only mirror and takes no issues; a pull request opened there is not merged, so open a merge request on GitLab instead.
 
+## Good first tasks
+
+Five things that nobody has done yet. Open an issue that says which one you take.
+
+1. **Try the browser module in Chrome on Linux.** Follow its [quick start](../web/README.md#quick-start). Report the system, the Chrome version, the graphics card, and whether the desktop appears.
+2. **Build the browser module on macOS or on an x86-64 computer.** `web/run.sh --build --check` builds and checks everything, without Google's file. Report whether it ends without an error, and how long it took.
+3. **Try touch in the browser module.** It is implemented, and nobody has tested it. You need Chrome on a computer with a touch screen.
+4. **Make the issue templates bilingual.** The two files in [`.gitlab/issue_templates/`](../.gitlab/issue_templates/) are in Chinese only.
+5. **Translate [HOW-IT-WORKS.md](HOW-IT-WORKS.md) into English**, as `docs/HOW-IT-WORKS.en.md`. `tests/stick/docs-links-test.py` checks that the two match.
+
+## Where things are
+
+| Module | Directories |
+|---|---|
+| PC | `install/`, `base/`, `builder/`, `profiles/`, `tools/`, `tests/` ([what each one holds](PC.en.md#repo-layout)) |
+| Browser | [`web/`](../web/README.md), `tests/web/` |
+| Tablet | [`tablet/`](../tablet/README.md): only its page, the code is not in this repo yet |
+| All | `docs/`, `showcase/` (pictures and clips, and the scripts that made them) |
+
 ## Reporting a machine or a bug
 
 1. Before installing, boot any live Linux on the target machine and run `install/gbos-probe.sh --out gbos-probe`. It only reads `/sys` and `/proc`, does not touch disks and does not read serial numbers.
@@ -70,7 +89,7 @@ From the Android side, nothing may write to the AP SPI flash, the EC, Cr50, touc
 
 ### Changes to documentation
 
-- The front page (`README*.md`) and the browser module's page (`web/README*.md`) exist in English, Traditional Chinese, Simplified Chinese and Japanese. Change all four together; the English one is the reference. `tests/stick/docs-links-test.py` fails when one is missing or when headings, commands, pictures, tables or links differ.
+- The front page (`README*.md`), the pages of the browser and tablet modules (`web/README*.md`, `tablet/README*.md`) and the benchmarks (`docs/BENCHMARKS*.md`) exist in English, Traditional Chinese, Simplified Chinese and Japanese. Change all four together; the English one is the reference. A measured number belongs on the benchmarks page, with its conditions; the other pages only quote it. `tests/stick/docs-links-test.py` fails when one is missing or when headings, commands, pictures, tables or links differ.
 - Some documents under `docs/` come as a pair, `X.md` (Chinese) and `X.en.md` (English); change both. The Chinese one is the reference. `tests/stick/docs-links-test.py` checks that the heading levels and code blocks of a pair match, and that every relative link and heading anchor resolves.
 - Some sentences are pinned by tests (`tests/stick/docs-story-test.py` and others). When a test says a sentence is missing, that sentence usually has to stay; change the test only when the behaviour really changed.
 - The notes of the current release are in `docs/RELEASE-NOTES.md`, and their format is strict; see "Maintainers: release rules" in the [PC manual](PC.en.md#developers).

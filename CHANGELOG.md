@@ -1,0 +1,11 @@
+# Changelog
+
+What changed in the project as a whole, newest first. Changes of the PC installer, version by version: [release notes](docs/RELEASE-NOTES.md) and [earlier versions](docs/RELEASE-HISTORY.md).
+
+## 2026-12-23
+
+- **New: the browser module.** Googlebook OS (arm64 edition) runs in one Chrome tab, from the recovery file you choose. Built from source with `web/run.sh --build`. [web/README.md](web/README.md)
+- **New: a page for the tablet module.** The app is still in development, with nothing to download yet. [tablet/README.md](tablet/README.md)
+- **The pages come in four languages:** English, 繁體中文, 简体中文 and 日本語.
+- **All measured times have their own page,** with conditions and every run. [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
+- **A shorter front page.** The PC manual is now [docs/PC.en.md](docs/PC.en.md).

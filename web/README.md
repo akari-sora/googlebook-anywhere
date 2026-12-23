@@ -2,11 +2,11 @@
 
 **English** · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-Boots Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the recovery file you download. Part of [Googlebook Anywhere](../README.md).
+Google's official Googlebook OS (arm64 edition) inside one Chrome tab, started from the recovery file you download. Part of [Googlebook Anywhere](../README.md).
 
-![Real time: a saved desktop comes back, then Settings and Files open](../showcase/browser-return.webp)
+[![Real time: a saved desktop comes back, then Settings and Files open](../showcase/browser-return.webp)](../showcase/browser-return.mp4)
 
-Real time: a later visit starts from the saved desktop, which had been left alone once as described [below](#come-back-to-the-started-desktop); then Settings and Files open. [Full video, 1080p](../showcase/browser-return.mp4)
+A later visit, in real time. [Video, 1080p](../showcase/browser-return.mp4)
 
 > This is not an official Google project. The repo contains no Google files: you download the official image from Google, and it stays on your computer.
 >
@@ -14,15 +14,7 @@ Real time: a later visit starts from the saved desktop, which had been left alon
 
 ## Quick start
 
-You need:
-
-- macOS or Linux, as a normal user, and Chrome.
-- git, curl and Node.js 24 or later.
-- Docker, to build our three parts from source. No release holds them yet, so this step cannot be skipped today. The first build took us 26 to 40 minutes.
-- Free disk space: about 15 GB for the build and 9 GB for the downloads, 7.7 GB of it Google's recovery file.
-- For the browser: another 11 GB of free disk space, up to 8 GB for your image and up to 3 GB for the started desktop, and about 4.4 GB of free memory. If there is no room for the second save, the first one stays.
-
-Tested so far: the build on a Linux computer (arm64), and the page in Chrome 159 on Macs with Apple silicon. Not tested: the build on macOS or x86-64, and the page on Linux, on Windows or in other browsers.
+You need macOS or Linux, Chrome, git, curl, Node.js 24 or later, and Docker. Free disk space: 15 GB for the build, 9 GB for the downloads and 11 GB for the browser. The first build took us 26 to 40 minutes.
 
 ```sh
 git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
@@ -31,34 +23,53 @@ web/run.sh --build --download-recovery
 ```
 
 1. Open the address it prints in Chrome, on the same computer.
-2. Choose the recovery file in the page. The page reads it once, and keeps the parts it needs (3.4 GB) in the browser.
-3. Wait until the line under the picture says **Ready**. The first start takes about 75 seconds on an Apple M6, and clicks count only after it.
-4. Leave the desktop alone for about two more minutes, just once. Apps then open faster on every later visit. Ctrl-C in the terminal ends the server.
+2. Choose the recovery file in the page. The page reads it once.
+3. Wait until the line under the picture says **Ready**, about 75 seconds on an Apple M6. Clicks count only after it.
+4. Leave the desktop alone for about two more minutes, [just once](#later-visits). Apps then open faster on every later visit.
 
-![First visit at 10 times the speed: the page reads the recovery file, Android starts, and the desktop appears](../showcase/browser-first.webp)
-
-First visit at 10 times the speed. [Full video](../showcase/browser-first.mp4)
-
-If you already have the file, use `--recovery` instead of the download. It is checked, and never copied:
+Ctrl-C in the terminal ends the server. If you already have the recovery file, use it instead of the download:
 
 ```sh
 web/run.sh --build --recovery <recovery.zip>
 ```
 
-## Come back to the started desktop
+[![First visit at 10 times the speed: the page reads the recovery file, Android starts, and the desktop appears](../showcase/browser-first.webp)](../showcase/browser-first.mp4)
 
-The first start happens once. When the desktop is ready, the page saves it in the browser, before you have touched anything. Every later visit starts from that saved desktop.
+First visit at 10 times the speed. [Video](../showcase/browser-first.mp4)
 
-**Leave it alone for about two more minutes, just once.** Android is still finishing the work of its first start then. When it is done, the page saves the desktop a second time, and apps open faster on every later visit. Until then, the line under the picture asks you to wait. Keep the tab in front, and do not click on the desktop: a click ends the wait, and the next visit tries again. The two minutes are from an Apple M6.
+## What works, and what does not
+
+| | State |
+|---|---|
+| Desktop, windows, taskbar | Works |
+| Mouse | Works |
+| Touch | Implemented, not tested |
+| Settings and Files | Open in 3.7 and 3.6 s after the second save, in 11 to 25 s before it |
+| Internet, sound, keyboard | Not there yet |
+| Setup wizard | Skipped by the address `run.sh` prints |
+| Files and settings after closing the tab | Not kept |
+
+- **Tested by us:** the page in Chrome 159 on Macs with an Apple M6, the build on a Linux computer (arm64), recovery build 16560795.
+- **Not tested:** the page on Linux, on Windows, in other browsers or on other processors, and the build on macOS or x86-64.
+
+## How fast
+
+On a later visit, the saved desktop is on screen after **0.31 s** and answers a command after **0.54 s**. That is from the second save, on an Apple M6. For [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system we measured 1.06 s and 1.45 s. Our first visit is clearly slower than wasmdroid's. All conditions and every run: [docs/BENCHMARKS.md](../docs/BENCHMARKS.md#browser).
+
+## Later visits
+
+The first start happens once. The page then saves the started desktop in the browser, before you have touched anything, and every later visit begins there.
 
 ![The page on a later visit: the saved desktop, below it the line that says what you change is not kept, and the two buttons that delete it](../showcase/browser-saved.webp)
 
-- **What you change on the desktop is not kept.** The next visit starts from the same saved desktop again.
+**The second save.** After the first start, Android still has work to finish. When it is done, the page saves a second time, and apps open faster from then on. The line under the picture asks you to wait: about two minutes on an Apple M6. Keep the tab in front, and do not click on the desktop. A click ends the wait, and the next visit tries again.
+
+- **What you change on the desktop is not kept.** The next visit starts from the same saved desktop.
 - The saved desktop is not encrypted. It stays in this browser, on this computer.
-- To do without it, clear the box beside the file chooser. Then every visit starts from the beginning, which takes about a minute.
+- To do without it, clear the box beside the file chooser. Every visit then takes about a minute to start.
 - The buttons under the picture delete the saved desktop, or your image together with it.
-- After an update of Chrome or of this page, the first start happens once more, and the page saves a new desktop.
-- When a saved desktop does not start twice in a row, or the disk is too slow to save it, the page starts from the beginning on every visit and says so. **Try again** turns saving on again.
+- After an update of Chrome or of this page, the first start happens once more.
+- When a saved desktop does not start twice in a row, or the disk is too slow to save it, the page says so and stops saving. **Try again** turns saving on again.
 
 ## Options
 
@@ -72,38 +83,12 @@ The first start happens once. When the desktop is ready, the page saves it in th
 
 The cache is `~/.cache/googlebook-web`; `GBOS_WEB_CACHE` moves it.
 
-## What works, and what does not
+## Disk space and memory
 
-| | State |
-|---|---|
-| Desktop, windows, taskbar | Works |
-| Mouse and touch | Mouse tested by us; touch is implemented, not tested |
-| Opening apps | Settings and Files tested by us. After the second save, the complete window is there 3.7 s (Settings) and 3.6 s (Files) after the click; before that, it takes 11 to 25 s |
-| Setup wizard | Skipped by the address `run.sh` prints |
-| Internet, sound, keyboard | Not there yet |
-| Files and settings after closing the tab | Not kept: every visit starts from the same desktop |
-
-Tested by us with recovery build 16560795 in Chrome 159 on Macs with an Apple M6. Not tested: Linux, Windows, other browsers and other processors.
-
-## Measured results
-
-| What was measured | This project | wasmdroid | Runs |
-|---|---|---|---|
-| Return visit: until the first picture | **0.31 s** | 1.06 s | 10 each |
-| Return visit: until the restored system answers a command | **0.54 s** | 1.45 s | the same 10 |
-
-![Return visit side by side: this project shows its desktop after 0.31 s, wasmdroid its phone after 1.06 s](../showcase/browser-race.webp)
-
-Real time, two separate runs on the same computer, for each project the one nearest to its median: 0.31 s and 1.06 s. [Full video](../showcase/browser-race.mp4)
-
-- **The systems differ.** Ours is the official desktop image at 1920x1080 with 8 virtual processors; [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) runs LineageOS on a phone screen with 4.
-- **The first picture is the whole desktop**, with the taskbar, the icons and the calendar card; only the clock still shows the time when it was saved. It appears 3.4 times as fast as wasmdroid's (medians: 314.5 and 1064.5 ms).
-- **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
-- **Conditions:** medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was the page's own second save, as described above; from the first save, the answer takes about twice as long. Version: commit `6de22d8`.
-- **Memory:** at its peak, the whole browser took 4.4 GB with ours. With wasmdroid it varied between 3.9 and 4.7 GB, in two series of 10 runs on the same day, with the same version and settings; we do not know why.
-- **Opening apps** was counted separately, for the table further up: one click 1.5 s after the first picture, nothing recorded, and the time runs until the last change in the window. The times after the second save are medians of 8 visits each, two from each of four saved desktops; the ranges are 3.5 to 4.6 s (Settings) and 2.7 to 4.7 s (Files). For the time before it there is only the range of all visits, because they differ a lot. The clip at the top is one visit that was recorded, and takes a little longer. [Every run](bench/results/2026-12-23-app-times.json)
-- Every run, the noise check (this project against itself) and the checksums of the files used are in [`bench/results/`](bench/results/2026-12-23-return-visit.json).
-- The rules, written before the counted runs, and the one change made to them later are at the top of [`bench/ab.mjs`](bench/ab.mjs).
+- **Build:** about 15 GB. Docker builds our three parts from source, because no release holds them yet.
+- **Downloads:** about 9 GB, 7.7 GB of it Google's recovery file. A file given with `--recovery` is checked, and never copied.
+- **Browser:** 11 GB, up to 8 GB for your image and up to 3 GB for the started desktop. The page keeps only the 3.4 GB of the image it needs. If there is no room for the second save, the first one stays.
+- **Memory:** about 4.4 GB of free memory.
 
 ## How it works
 
@@ -129,7 +114,7 @@ Real time, two separate runs on the same computer, for each project the one near
 | `kernel/` | Patches for unkernel and Linux, and the build script |
 | `guest/` | Our boot image: the first program and the start-up files |
 | `source/` | List of the source code behind the files we build, and the script that packs it into one archive |
-| `bench/` | The benchmark above, the result of every run, and the tests of saving |
+| `bench/` | The benchmark, the result of every run, and the tests of saving |
 | `tools/` | Puts the vendor partition into the right order |
 
 The tests need no network, Docker or browser. The last one takes checks out of a copy, one at a time, and fails if no test notices:

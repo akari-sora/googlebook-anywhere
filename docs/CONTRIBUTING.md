@@ -9,6 +9,25 @@
 - issue 和 merge request 都開在 GitLab：<https://gitlab.com/aa22396584/googlebook-anywhere>。
 - GitHub 上的 `akari-sora/googlebook-anywhere` 是唯讀鏡像，不收 issue；在那邊開的 pull request 不會被合併，請改到 GitLab 開 merge request。
 
+## 適合入門的工作
+
+下面五件事都還沒有人做。想做哪一件，請先開一個 issue 說明。
+
+1. **在 Linux 的 Chrome 上試用瀏覽器模組。** 照它的[快速開始](../web/README.zh-TW.md#快速開始)做，再回報作業系統、Chrome 版本、顯示卡，以及桌面有沒有出現。
+2. **在 macOS 或 x86-64 電腦上建置瀏覽器模組。** `web/run.sh --build --check` 會建置並核對所有檔案，不需要 Google 的檔案。請回報有沒有正常結束，以及花了多少時間。
+3. **測試瀏覽器模組的觸控。** 功能已經實作，但還沒有人測過。需要一台有觸控螢幕、裝了 Chrome 的電腦。
+4. **把 issue 範本改成中英雙語。** [`.gitlab/issue_templates/`](../.gitlab/issue_templates/) 裡的兩個檔案目前只有中文。
+5. **把 [HOW-IT-WORKS.md](HOW-IT-WORKS.md) 翻譯成英文**，存成 `docs/HOW-IT-WORKS.en.md`。`tests/stick/docs-links-test.py` 會檢查兩份對不對得上。
+
+## 目錄屬於哪個模組
+
+| 模組 | 目錄 |
+|---|---|
+| 電腦 | `install/`、`base/`、`builder/`、`profiles/`、`tools/`、`tests/`（[各目錄的內容](PC.md#repo-結構)） |
+| 瀏覽器 | [`web/`](../web/README.zh-TW.md)、`tests/web/` |
+| 平板 | [`tablet/`](../tablet/README.zh-TW.md)：目前只有說明頁，程式碼還不在這個 repo 裡 |
+| 共用 | `docs/`、`showcase/`（圖片與影片，以及產生它們的腳本） |
+
 ## 回報一台機器或一個問題
 
 1. 還沒裝之前，先在目標機器上用任何 live Linux 跑 `install/gbos-probe.sh --out gbos-probe`。它只讀 `/sys` 和 `/proc`，不碰磁碟、不讀序號。
@@ -68,7 +87,7 @@ python3 -I tests/stick/docs-links-test.py
 
 ### 改文件
 
-- 首頁（`README*.md`）和瀏覽器模組的說明（`web/README*.md`）有英文、繁體中文、簡體中文和日文四種語言，要一起改，以英文那份為準。少了一份，或標題、指令、圖片、表格、連結對不上，`tests/stick/docs-links-test.py` 就會失敗。
+- 首頁（`README*.md`）、瀏覽器和平板模組的說明（`web/README*.md`、`tablet/README*.md`）以及測量結果（`docs/BENCHMARKS*.md`）有英文、繁體中文、簡體中文和日文四種語言，要一起改，以英文那份為準。測量數字和條件都寫在測量結果那一頁，其他頁面只引用。少了一份，或標題、指令、圖片、表格、連結對不上，`tests/stick/docs-links-test.py` 就會失敗。
 - `docs/` 底下有 `X.md`（中文）和 `X.en.md`（英文）成對的文件，兩份一起改。中文那份是依據。`tests/stick/docs-links-test.py` 會檢查兩份的標題層級和程式碼區塊對得上，也會檢查所有相對連結和標題錨點。
 - 有些句子被測試釘住了（`tests/stick/docs-story-test.py` 等）。測試說少了哪一句，通常是那一句要留著；只有在行為真的變了的時候才去改測試。
 - 目前這一版的說明在 `docs/RELEASE-NOTES.md`，格式有嚴格規定，見 [PC 手冊](PC.md#開發者)的「維護者：發布規則」。

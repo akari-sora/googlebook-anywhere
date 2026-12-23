@@ -8,7 +8,7 @@
    the same sequence of heading levels, the same number of fenced code blocks, and in each code block the same
    command lines. Comments (from " #" or a leading "#") and <placeholders> may be translated; nothing else may differ.
    Both files of a docs pair carry the language switch line on line 3.
-3. The front page and the pages of the browser and tablet modules exist in all four languages of LANGUAGES. A missing
+3. The front page, the pages of the browser and tablet modules and the benchmarks exist in all four languages of LANGUAGES. A missing
    one is an error.
    Each keeps the structure of the English one as in 2, and also the same pictures in the same order, the same tables
    (rows and columns) and the same links (each language may link to its own version of a page), and it carries the
@@ -26,12 +26,13 @@ from urllib.parse import unquote
 
 REPO = Path(__file__).resolve().parents[2]
 LINK = re.compile(r'!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)')
+LINKED_PICTURE = re.compile(r'\[(!\[[^\]]*\]\([^)]*\))\](?=\()')
 FENCE = re.compile(r'^\s{0,3}(```|~~~)')
 HEADING = re.compile(r'^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$')
 CODE_SPAN = re.compile(r'(`+)(?:(?!\1).)+?\1')
 PLACEHOLDER = re.compile(r'<[^<>\n]*>')
 LANGUAGES = (("", "English"), (".zh-TW", "繁體中文"), (".zh-CN", "简体中文"), (".ja", "日本語"))
-PAGES = ("README", "web/README", "tablet/README")
+PAGES = ("README", "web/README", "tablet/README", "docs/BENCHMARKS")
 
 
 def tracked_markdown():
@@ -39,6 +40,11 @@ def tracked_markdown():
     if out.returncode != 0:
         return None
     return [name for name in out.stdout.decode("utf-8").split("\0") if name]
+
+
+def unnest(line):
+    """[![text](picture)](target), a picture that is a link, as a picture and a link side by side."""
+    return LINKED_PICTURE.sub(r'\1 []', line)
 
 
 def slug(title):
@@ -67,7 +73,7 @@ def shape(path):
             fenced = not fenced
         if fenced:
             continue
-        plain = CODE_SPAN.sub(lambda m: m.group(1) * 2, line)
+        plain = unnest(CODE_SPAN.sub(lambda m: m.group(1) * 2, line))
         for match in LINK.finditer(plain):
             (pictures if match.group(0).startswith('!') else others).append(neutral(match.group(1)))
         if plain.startswith('|'):
@@ -101,7 +107,7 @@ def scan(path):
             anchors.add(anchor if count == 0 else f"{anchor}-{count}")
         for match in re.finditer(r'<a\s+(?:name|id)="([^"]+)"', line):
             anchors.add(match.group(1))
-        for match in LINK.finditer(CODE_SPAN.sub(lambda m: m.group(1) * 2, line)):
+        for match in LINK.finditer(unnest(CODE_SPAN.sub(lambda m: m.group(1) * 2, line))):
             links.append((number, match.group(1)))
     if block is not None:
         blocks.append(block)
@@ -180,7 +186,7 @@ def main():
             for index, (a, b) in enumerate(zip(blocks_a, blocks_b), 1):
                 if command_lines(a) != command_lines(b):
                     problems.append(f"{translation}: code block {index} has different command lines than in {source}")
-        if translation.startswith("docs/"):
+        if (source, translation) in pairs:
             base = Path(source).name
             for name, want in ((source, f"**繁體中文** | [English]({Path(translation).name})"),
                                (translation, f"[繁體中文]({base}) | **English**")):

@@ -16,7 +16,20 @@
 >
 > **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）本專案不含任何 Google 的檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
-**目錄：**[一眼看懂](#一眼看懂) · [畫面](#畫面) · [現況](#現況kano-實機) · [安裝步驟](#安裝步驟) · [其他 x86-64 電腦](#其他-x86-64-電腦實驗性v02) · [回報你的機器](#回報你的機器) · [文件](#文件) · [Repo 結構](#repo-結構) · [開發者](#開發者) · [參與貢獻](#參與貢獻) · [授權](#授權)
+**目錄：**[快速開始](#快速開始) · [一眼看懂](#一眼看懂) · [畫面](#畫面) · [現況](#現況kano-實機) · [安裝步驟](#安裝步驟) · [其他 x86-64 電腦](#其他-x86-64-電腦實驗性v02) · [回報你的機器](#回報你的機器) · [文件](#文件) · [Repo 結構](#repo-結構) · [開發者](#開發者) · [參與貢獻](#參與貢獻) · [授權](#授權)
+
+## 快速開始
+
+需要一台 Linux x86-64 電腦（或 Windows 加 WSL2、macOS 加 Docker）、80 GB 可用磁碟空間和一支隨身碟。要下載 7.7 GB，建置約 10 到 30 分鐘。`install/install.sh --check-host` 會檢查這台電腦是否具備建置需要的一切，並列出缺少的套件，不會下載任何東西。
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+install/install.sh --work ~/gbos-work
+sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/by-id/usb-<你的隨身碟>
+```
+
+最後一行會清空隨身碟。Spin 714 要先換成 [UEFI 韌體](FIRMWARE.md)，這一步有可能讓機器變磚。其他電腦請先讀[其他 x86-64 電腦](#其他-x86-64-電腦實驗性v02)：那個機型設定還在實驗階段。
 
 ## 一眼看懂
 
@@ -270,6 +283,7 @@ install/gbos-report.sh --probe gbos-probe --out gbos-report
 | [docs/DISPLAY-DENSITY.md](DISPLAY-DENSITY.md)（英文） | 最小的顯示大小還是太大時，怎麼選 `[display] density` |
 | [docs/KANO-REMAINING-GOALS.md](KANO-REMAINING-GOALS.md) | KANO、HX370、ROG Ally 已完成的成果與剩餘目標 |
 | [docs/UNIVERSAL-INSTALLER.md](UNIVERSAL-INSTALLER.md) | 多機型共用的安裝與救援碟：規劃與現況（還不能用來安裝） |
+| [docs/BENCHMARKS.zh-TW.md](BENCHMARKS.zh-TW.md)（[English](BENCHMARKS.md)） | 瀏覽器、平板和 Mac 模組所有測過的時間，以及測量條件 |
 | [docs/CONTRIBUTING.md](CONTRIBUTING.md)（[English](CONTRIBUTING.en.md)） | 怎麼回報機器或問題、怎麼送修改 |
 
 ## Repo 結構

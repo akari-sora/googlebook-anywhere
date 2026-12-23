@@ -1,0 +1,81 @@
+# Benchmarks
+
+**English** · [繁體中文](BENCHMARKS.zh-TW.md) · [简体中文](BENCHMARKS.zh-CN.md) · [日本語](BENCHMARKS.ja.md)
+
+How fast the browser, tablet and Mac modules are: every time on the other pages comes from here, with its conditions and a link to the raw data. Times are medians, unless a line says something else.
+
+## All results
+
+| What was measured | This project | Compared with | Runs |
+|---|---|---|---|
+| Browser, return visit: until the first picture | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 each |
+| Browser, return visit: until the restored system answers a command | **0.54 s** | 1.45 s, wasmdroid | the same 10 |
+| Browser, return visit: opening Settings, and opening Files | **3.7 s** and **3.6 s**, after the second save | 11 to 25 s, before the second save | 8 each |
+| Browser, first start: from choosing the image file until the desktop is there and saved | **about 75 s** | not compared | 3 |
+| Tablet, first opening of Chrome: until the page is there | **8.6 to 11.6 s**, medians of four sessions | 32.0 and 41.5 s, before our changes, in the first two | 3 each in the first two, 11 or 12 per setting in the later two |
+| Mac, cold start of the virtual machine: until the login screen | **2.38 s** | 17.76 s, with our changes switched off | 4 and 5 |
+
+## Browser
+
+### Return visit
+
+![Return visit side by side: this project shows its desktop after 0.31 s, wasmdroid its phone after 1.06 s](../showcase/browser-race.webp)
+
+Real time, two separate runs on the same computer, for each project the one nearest to its median: 0.31 s and 1.06 s. [Full video](../showcase/browser-race.mp4)
+
+- **The systems differ.** Ours is the official desktop image at 1920x1080 with 8 virtual processors; [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) runs LineageOS on a phone screen with 4.
+- **The first picture is the whole desktop**, with the taskbar, the icons and the calendar card; only the clock still shows the time when it was saved. It appears 3.4 times as fast as wasmdroid's (medians: 314.5 and 1064.5 ms).
+- **Conditions:** medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was the page's own [second save](../web/README.md#later-visits); from the first save, the answer takes about twice as long. Version: commit `6de22d8`.
+- Every run, the noise check (this project against itself) and the checksums of the files used are in [`bench/results/`](../web/bench/results/2026-12-23-return-visit.json).
+- The rules, written before the counted runs, and the one change made to them later are at the top of [`bench/ab.mjs`](../web/bench/ab.mjs).
+
+### First visit
+
+- The first start takes about 75 s on an Apple M6: 72, 77 and 82 s in three runs. The second save followed 116 to 126 s later. [Every run](../web/bench/results/2026-12-23-app-times.json)
+- **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
+
+### Opening apps
+
+Opening apps was counted separately, for the table at the top: one click 1.5 s after the first picture, nothing recorded, and the time runs until the last change in the window. The times after the second save are medians of 8 visits each, two from each of four saved desktops; the ranges are 3.5 to 4.6 s (Settings) and 2.7 to 4.7 s (Files). For the time before it there is only the range of all visits, because they differ a lot. The clip on the [browser page](../web/README.md) is one visit that was recorded, and takes a little longer. [Every run](../web/bench/results/2026-12-23-app-times.json)
+
+### Memory
+
+- **Memory:** at its peak, the whole browser took 4.4 GB with ours. With wasmdroid it varied between 3.9 and 4.7 GB, in two series of 10 runs on the same day, with the same version and settings; we do not know why.
+
+## Tablet
+
+The first opening of Chrome after a start, until the page is there, in seconds, on one Galaxy Tab S9 (December 2026):
+
+| | Before our changes | After |
+|---|---|---|
+| 20 December, every run | 39.3, 41.5, 44.2 | 8.53, 8.59, 9.20 |
+| 20 December, median | 41.5 | **8.6**, 4.8 times faster |
+| 22 December, every run | 30.3, 32.0, 38.3 | 5.8, 9.25, 13.5 |
+| 22 December, median | 32.0 | **9.25**, 3.5 times faster |
+
+On 23 December we measured two larger sessions with newer builds: 72 starts in 6 settings. The version without our changes was not measured again that day, so there is no multiple for them.
+
+| Session and setting | Limit on background processes | Median | Every start, in seconds |
+|---|---|---|---|
+| A, that day's build | off | 10.3 (11 starts) | 6.74, 8.89, 12.21, 10.47, no page, 12.31, 10.33, 11.10, 10.82, 5.16, 9.24, 9.16 |
+| A, with our faster path for system calls | off | **8.6** | 8.77, 9.91, 9.13, 5.91, 9.59, 6.50, 7.45, 4.93, 8.16, 9.54, 9.45, 8.53 |
+| A, with Chrome's page processes from our own pool | off | 10.6 | 11.36, 12.22, 8.67, 8.83, 9.88, 10.75, 9.67, 10.62, 11.63, 10.02, 10.61, 11.17 |
+| B, that day's build | off | 11.1 (11 starts) | 11.81, no page, 9.67, 10.55, 11.66, 12.34, 13.59, 10.25, 10.55, 11.13, 12.74, 11.10 |
+| B, that day's build | on, Android's default | 11.6 | 13.72, 10.34, 11.20, 12.54, 11.33, 11.15, 13.40, 14.23, 10.22, 11.85, 10.77, 12.28 |
+| B, with a reserve of processes prepared in advance; not adopted, because the login became slower | on | 10.4 | 9.54, 10.60, 8.17, 7.37, 10.49, 10.40, 11.73, 9.59, 10.91, 9.41, 11.24, 11.36 |
+
+- **Compare within one day only.** Both versions of 22 December were other builds than those of 20 December, and the builds of 23 December are newer again. For 23 December, compare only within session A or within session B.
+- **Android's limit on background processes** was in force only in the two settings marked "on". On 20 December it was not being enforced; on 22 December and in the other settings of 23 December it was switched off. With the limit on, 12 starts were about as fast as without it (medians 11.6 and 11.1 s), and the limit ended none of our processes. In one test with everything open and then 21 minutes in the background, the limit again ended none of them, the desktop was back in 0.7 s, and page, touch, keys and files worked. Android had ended some programs inside for lack of memory, among them the Terminal with its open shell. While the app is in the background, Android pauses it, so programs inside do not keep working there.
+- **In 2 of the 72 starts no page appeared.** In one of them, the system process of Googlebook OS had crashed.
+- **Chrome was already compiled on that tablet.** On a new installation, that is so from about one minute after the setup.
+- The clip on the [tablet page](../tablet/README.md) shows the two runs of 20 December that are the medians.
+
+## Mac
+
+In development, and there is nothing to download yet. The official arm64 image runs in a virtual machine on a Mac with an M6 chip. From a cold start, the login screen is there after 2.38 s; with our changes switched off it takes 17.76 s. If the machine was kept in memory after its window was closed, opening the app again brings the lock screen after 0.19 s.
+
+Conditions: one Mac with an M6 chip, the virtual machine started from off without a saved state, its disk set up before (setup wizard done, PIN set), its files already in the Mac's cache. Both versions took turns, and the numbers are medians. A fifth run of ours is left out because the Mac was short of memory; with it, the median is 2.39 s. The 0.19 s are the median of 5 runs, each after 45 s in memory; a test tool started the app, not a double-click. [Every run](../showcase/results/2026-12-23-mac-start.json)
+
+## PC
+
+What works on PC hardware, and how each point was checked, is in the [status table of the PC manual](PC.en.md#status-kano-hardware).
