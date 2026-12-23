@@ -67,7 +67,7 @@ async function write1(vm, key, quietMs, { dropCaches = true, stop = false, repla
 				const parts = all.map((r) => r.value);
 				facts.memMs = Math.round(now() - t); facts.bytes = parts.reduce((a, p) => a + p.bytes, 0); facts.held = parts.reduce((a, p) => a + p.held, 0); facts.runs = parts.reduce((a, p) => a + p.runs, 0); facts.freeBytes = s.freeBytes ?? 0; facts.gpuBytes = s.gpu?.byteLength ?? 0;
 				const h = encodeHead(s, 1), front = h.length - (s.gpu?.byteLength ?? 0); await write(d, head, h); if (look) await write(d, seen, look); // the front, then the renderer's bytes, which have hashes of their own
-				const done = { v: FORMAT, key, made: Date.now(), settled, look: seen, head, front: { bytes: front, sha256: await sha256(h.subarray(0, front)) }, parts: parts.map((p, i) => ({ file: `mem-${id}-${i}.bin`, bytes: p.bytes, held: p.held, runs: p.runs, blocks: p.blocks, sum: p.sum })) };
+				const done = { v: FORMAT, key, made: Date.now(), settled, look: seen, memory: { bytes: s.memory.byteLength, wide: s.memory64 === true }, head, front: { bytes: front, sha256: await sha256(h.subarray(0, front)) }, parts: parts.map((p, i) => ({ file: `mem-${id}-${i}.bin`, bytes: p.bytes, held: p.held, runs: p.runs, blocks: p.blocks, sum: p.sum })) };
 				signal.throwIfAborted(); await write(d, META, JSON.stringify(done)); // the switch to the new save: META is replaced whole or not at all
 				facts.commitMs = Math.round(now() - t);
 			} catch (e) { failed = e; throw e; } finally { for (const w of ws) w.terminate(); }
@@ -93,12 +93,15 @@ async function record() { try { return JSON.parse(new TextDecoder().decode(await
 async function read1(key, mark, overlap, check, seen) {
 	const meta = await record(), d = meta && (await dir());
 	if (!meta) return null; if (meta.v !== FORMAT || !fits(meta.key, key)) return { old: true };
-	mark("r_meta"); if (meta.look) void d.getFileHandle(meta.look).then((f) => f.getFile()).then(seen).catch(() => {}); const ws = meta.parts.map(worker), h = await bytesOf(d, meta.head); if (check && (await sha256(h.subarray(0, meta.front.bytes))) !== meta.front.sha256) { for (const w of ws) w.terminate(); throw new Error(`${meta.head} does not hold what was saved`); }
-	const head = decodeHead(h), n = head.memoryBytes / 65536, wide = head.snapshot.memory64;
+	mark("r_meta"); if (meta.look) void d.getFileHandle(meta.look).then((f) => f.getFile()).then(seen).catch(() => {});
+	// The memory is most of it, so its workers begin at once. The head, which says all the rest, comes meanwhile.
+	const { bytes, wide } = meta.memory, n = bytes / 65536, ws = meta.parts.map(worker);
 	// The kernel runs in the very memory the pages are read into: no second copy (KernelSnapshot.adopt; meta.key names the kernel file).
-	const adopt = new WebAssembly.Memory(wide ? { initial: BigInt(n), maximum: BigInt(n), address: "i64", shared: true } : { initial: n, maximum: n, shared: true }), memory = new Uint8Array(adopt.buffer), ready = new Int32Array(new SharedArrayBuffer(4)); mark("r_head");
+	const adopt = new WebAssembly.Memory(wide ? { initial: BigInt(n), maximum: BigInt(n), address: "i64", shared: true } : { initial: n, maximum: n, shared: true }), memory = new Uint8Array(adopt.buffer), ready = new Int32Array(new SharedArrayBuffer(4));
 	const tell = (v) => { Atomics.store(ready, 0, v); Atomics.notify(ready, 0); };
-	const filled = Promise.all(ws.map((w, i) => ask(w, { t: "load", dir: DIR, ...meta.parts[i], ...(check ? {} : { sum: undefined }), memory }))).finally(() => { for (const w of ws) w.terminate(); }).then(() => { mark("r_memory"); tell(1); }, (e) => { tell(2); throw e; });
+	const filled = Promise.all(ws.map((w, i) => ask(w, { t: "load", dir: DIR, ...meta.parts[i], ...(check ? {} : { sum: undefined }), memory }))).finally(() => { for (const w of ws) w.terminate(); }).then(() => { mark("r_memory"); tell(1); }, (e) => { tell(2); throw e; }); filled.catch(() => {});
+	const h = await bytesOf(d, meta.head); if (check && (await sha256(h.subarray(0, meta.front.bytes))) !== meta.front.sha256) { for (const w of ws) w.terminate(); throw new Error(`${meta.head} does not hold what was saved`); }
+	const head = decodeHead(h); if (head.memoryBytes !== bytes || (head.snapshot.memory64 === true) !== wide) throw new Error(`${meta.head} is of another memory`); mark("r_head");
 	const settled = meta.settled === true; if (!overlap) { await filled; return { restore: { ...head.snapshot, memory, adopt }, filled, settled }; }
-	filled.catch(() => {}); return { restore: { ...head.snapshot, memory, adopt, ready }, filled, settled };
+	return { restore: { ...head.snapshot, memory, adopt, ready }, filled, settled };
 }
