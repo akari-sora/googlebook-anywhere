@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 // serve.mjs: a dependency-free local server for the page, 127.0.0.1 only.
 //   node serve.mjs --sdk UNKERNEL_DIR --kernel FILE --virgl DIR --disks boot.erofs,system.img,... [--port 8498] [--kernels DIR]

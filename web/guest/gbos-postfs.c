@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 /*
  * gbos-postfs: at post-fs-data, before any HAL starts: what the virtual vendor (LineageOS's virt vendor, not part of the

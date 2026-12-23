@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 // import-worker.ts: the user's own official recovery file (the download's .zip, or the disk image in it) to the partitions
 // the page boots, in this browser's private storage (OPFS). The file is streamed: inflated, its GPT read, the "super"

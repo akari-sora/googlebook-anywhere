@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 ImL1s
 # build.sh boot|renderer|kernel|all|source OUT: make our three parts of the web module from source, in a local docker container.
 #   boot      gbos-boot.erofs          guest/: PID 1, start-up files (about a minute, after the tools)

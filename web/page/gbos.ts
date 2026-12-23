@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 // gbos.ts: boot the user's own Googlebook OS partitions in this tab. Query: ?w=1920&h=1080&dpi=160&mem=3072&cpus=4&add=kernel+args&session=0&kernel=NAME&profile=1000000&image=own&snap=auto (the first start saves itself, before any input, and later visits go on from it, if the visitor's choice says so; see first-start.ts), dev=1 (window.vm, a root console and android.save for tests), sum=0 (a saved machine is read without comparing its checksums, to measure them), limit=200 (the first start may take so many ms to save: a test of a slow disk), rest=20000 (so many ms without work before the second save)
 import { createKernelOn } from "/sdk/js/core/instance.ts";

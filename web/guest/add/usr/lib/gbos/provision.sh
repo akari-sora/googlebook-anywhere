@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 ImL1s
 # gbos.setup=skip: what the setup wizard does when it is switched off (ro.setupwizard.mode=DISABLED), done through Android's
 # own services before the first HOME: the device and its users count as set up, and the wizard's HOME activity is off. The

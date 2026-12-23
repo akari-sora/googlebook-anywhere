@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 ImL1s
 # source.sh: the source archive of the files that build.sh makes. Runs inside the build container: use ../build.sh.
 #   pack OUT RECIPE.tar COMMIT  fetch everything list.tsv names, check it, and write one .tar with it, the recipe (this

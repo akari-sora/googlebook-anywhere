@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 ImL1s
 # Laid over the image's gscd.rc: the daemon of the laptop's security chip. There is no such chip here; the daemon aborts
 # after 5 s, init restarts it, and the crash loop counts against the system's update health. Off, not replaced.

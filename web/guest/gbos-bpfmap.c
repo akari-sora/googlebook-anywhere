@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 // gbos-bpfmap PATH KEY VALUE ENTRIES : create an empty BPF hash map with these sizes and pin it at PATH (readable by
 // everyone, writable by root). For a reader that treats a missing map as fatal while the program that would fill the map

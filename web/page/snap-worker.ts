@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 // snap-worker.ts: one worker of snap.ts's pool: writes the used 4 KiB pages of the machine's memory to its own OPFS file, or
 // reads them back to their places. A file is the pages, back to back, then its runs: u32 pairs (first page, pages). Both have a

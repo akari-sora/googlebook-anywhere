@@ -1,7 +1,9 @@
 # Licences of the web module
 
 There is no single licence for `web/`: each file keeps the licence of what it derives from, and says so in its first
-lines (SPDX). Where a file cannot carry a line of its own, a `.license` file stands beside it.
+lines (SPDX). Where a file cannot carry a line of its own, a `.license` file stands beside it, or, for the texts and the
+results of the benchmarks, the table below says it. What is our own is GPL-3.0-or-later, like the rest of the repo, unless it
+belongs to the source of someone else's GPL-2.0 work.
 
 ## Whose work this stands on
 
@@ -18,8 +20,10 @@ lines (SPDX). Where a file cannot carry a line of its own, a `.license` file sta
 | Path | Licence | Derives from | Copyright |
 | --- | --- | --- | --- |
 | `run.sh`, `inputs.tsv`, `.gitignore`, `bench/`, `tools/unremap.mjs`, the texts (`README*.md`, `LICENSES.md`) | GPL-3.0-or-later | ours | ImL1s |
-| `page/*.ts`, `page/snap-sum.wat`, `page/index.html`, `page/serve.mjs` | GPL-2.0-or-later | ours; they call unkernel's SDK and run with a GPL-2.0-only kernel | ImL1s |
-| `build.sh`, `kernel/build-android-kernel.sh`, `guest/inside-boot.sh`, `guest/mkboot.py`, `page/build-virgl.sh`, `source/` | GPL-2.0-or-later | ours; the recipes of the files we build, so part of their source | ImL1s |
+| `page/*.ts`, `page/snap-sum.wat`, `page/index.html`, `page/serve.mjs` | GPL-3.0-or-later | ours; they call unkernel's SDK (MIT), and load and run the kernel as a boot loader does, without being part of it | ImL1s |
+| `build.sh`, `guest/inside-boot.sh`, `guest/mkboot.py`, `source/` | GPL-3.0-or-later | ours; they start the builds, make the boot image and pack the source archive | ImL1s |
+| `kernel/build-android-kernel.sh` | GPL-2.0-or-later | ours; it controls the build of `android.wasm`, so it is part of the source of a GPL-2.0-only work | ImL1s |
+| `page/build-virgl.sh` | GPL-2.0-or-later | ours; it controls the build of `virgl.wasm`, so it is part of the source of a GPL-2.0-or-later work | ImL1s |
 | `page/unkernel-js.patch` | MIT | unkernel `js/` | Pooya Parsa; changes ImL1s |
 | `page/unkernel-gl.patch` | GPL-2.0-or-later AND MIT | unkernel `gl/wasm` (GPL), virglrenderer and the SDK's side of it (MIT) | Pooya Parsa; changes ImL1s |
 | `kernel/check-bundle.mjs` | GPL-3.0-or-later | ours | ImL1s |
@@ -29,7 +33,7 @@ lines (SPDX). Where a file cannot carry a line of its own, a `.license` file sta
 | `guest/gbos-init.c` | GPL-2.0-or-later | wasmdroid's `kw-init.c` | Aditya Salunkhe; changes ImL1s |
 | `guest/add/system/etc/init/zz-gbos.rc` | GPL-2.0-or-later | wasmdroid's `zz-kw-android.rc` | Aditya Salunkhe; changes ImL1s |
 | `guest/add/usr/lib/gbos/watch.sh` | GPL-2.0-or-later | wasmdroid | Aditya Salunkhe |
-| the other files of `guest/add/`, `guest/gbos-bpfmap.c`, `guest/gbos-postfs.c` | GPL-2.0-or-later | ours | ImL1s |
+| `guest/gbos-bpfmap.c`, `guest/gbos-postfs.c`, `guest/add/usr/lib/gbos/bpfmaps.sh`, `guest/add/usr/lib/gbos/provision.sh`, `guest/add/system/etc/init/gscd.rc`, `guest/add/system/etc/init/gscutil.rc` | GPL-3.0-or-later | ours; programs and start-up files of their own beside `gbos-init` | ImL1s |
 | `tools/vendor-chunks.txt` | MIT | the chunk map of wasmdroid's page, release v0.0.1 | Aditya Salunkhe |
 | `NOTICES.txt`, `LICENSES/` | none of ours: the notices and licence texts of others | unkernel, wasmdroid and the projects named there | in each |
 
@@ -44,7 +48,7 @@ None of these is in Git. [`inputs.tsv`](inputs.tsv) has the SHA-256 of each.
 | --- | --- | --- |
 | `android.wasm` | GPL-2.0-only as a whole: Linux 7.3.4, the emulated CPU, unkernel's guest tools, BusyBox 1.37.0 | `build.sh kernel` with `kernel/` |
 | `virgl.mjs`, `virgl.wasm` | GPL-2.0-or-later as a whole; virglrenderer and the parts of Emscripten are MIT | `build.sh renderer` with `page/unkernel-gl.patch` |
-| `gbos-boot.erofs` | GPL-2.0-or-later, with musl (MIT) in its programs | `build.sh boot` with `guest/` |
+| `gbos-boot.erofs` | programs and scripts side by side, each under its own licence: `gbos-init`, `zz-gbos.rc` and `watch.sh` GPL-2.0-or-later, the others GPL-3.0-or-later; musl (MIT) in the programs | `build.sh boot` with `guest/` |
 | unkernel's SDK | MIT | fetched from the fork at the commit in `run.sh`, then `page/unkernel-js.patch` |
 | the vendor partition | LineageOS's and its projects' own licences | fetched from wasmdroid's release v0.0.1 |
 | the recovery file | Google's terms | yours, from dl.google.com; this project never passes it on |

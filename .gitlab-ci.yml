@@ -241,6 +241,7 @@ web:
     - useradd -m tester && chown -R tester:tester "$CI_PROJECT_DIR"
     - for f in $(git ls-files 'web/*.sh' 'tests/web/*.sh'); do bash -n "$f" || exit 1; done
     - for f in $(git ls-files 'web/*.mjs' 'tests/web/*.mjs'); do node --check "$f" || exit 1; done
+    - runuser -u tester -- python3 -I tests/web/licence-test.py   # every file of web/ says its licence, the one in web/LICENSES.md
     - runuser -u tester -- bash tests/web/run-sh-test.sh
     - runuser -u tester -- node --no-warnings tests/web/page-test.mjs   # guards of the server, and the import of a made-up recovery disk
     - runuser -u tester -- node --no-warnings web/bench/snap-limit-test.mjs   # a save that takes too long leaves the one before it as it was

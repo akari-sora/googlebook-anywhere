@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 ImL1s
 # The source of the files web/build.sh makes; source.sh packs it. "git URL COMMIT [PATHS]": git archive of that commit, and
 # the SHA-256 is that of the .tar inside the .xz. Otherwise one or more addresses of the same file.

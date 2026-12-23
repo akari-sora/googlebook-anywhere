@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 // snap.ts: a booted machine kept in this browser (OPFS) and started again from there. The first visit boots the user's own
 // image; save() then writes the machine's memory, raw, on a pool of workers while the guest waits; a later visit reads it

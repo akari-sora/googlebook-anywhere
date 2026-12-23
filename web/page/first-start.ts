@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 // first-start.ts: the choice beside the file chooser, what the page says around the first start (?snap=auto), and what this browser
 // remembers of both. The import ends with a started desktop, saved in this browser before anyone has touched it; every later visit

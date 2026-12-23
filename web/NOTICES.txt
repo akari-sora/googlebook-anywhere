@@ -5,8 +5,9 @@ https://gitlab.com/aa22396584/googlebook-anywhere (web/build.sh, web/kernel, web
 code is the archive googlebook-web-source.tar, offered in the same place as these files (web/build.sh source makes it).
 unkernel means https://github.com/Aditya1404Sal/unkernel at commit 45b9cf64a9f2392c7627f4f3b03ff7a3e3571e25, a fork of
 https://github.com/pithings/unkernel. Copyright (C) 2026 Pooya Parsa <pooya@pi0.io>, Copyright (C) 2026 Aditya Salunkhe.
-Our changes: Copyright (C) 2026 ImL1s. The texts of the GNU GPL version 2 and of the two MIT licences of unkernel and
-wasmdroid are in web/LICENSES. There is no warranty, to the extent the law permits.
+Our changes and our own files: Copyright (C) 2026 ImL1s. The texts of the GNU GPL version 2 and of the two MIT licences of
+unkernel and wasmdroid are in web/LICENSES, that of the GNU GPL version 3 is the file LICENSE beside web/; the archive has
+them all in its recipe.tar. There is no warranty, to the extent the law permits.
 
 1. android.wasm (GPL-2.0-only as a whole)
 -----------------------------------------
@@ -61,9 +62,11 @@ LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
 OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
-3. gbos-boot.erofs (GPL-2.0-or-later)
--------------------------------------
-- gbos-init (from wasmdroid's kw-init), gbos-bpfmap, gbos-postfs, start-up files and scripts: web/guest.
+3. gbos-boot.erofs (programs and scripts side by side, each under its own licence)
+----------------------------------------------------------------------------------
+- gbos-init (from wasmdroid's kw-init), zz-gbos.rc (from its zz-kw-android.rc) and watch.sh (wasmdroid's):
+  GPL-2.0-or-later. Source: web/guest.
+- gbos-bpfmap, gbos-postfs, bpfmaps.sh, provision.sh, gscd.rc and gscutil.rc: GPL-3.0-or-later. Source: web/guest.
 - musl and Zig 0.16.0's compiler_rt, linked into these programs: see 4.
 
 4. The MIT parts

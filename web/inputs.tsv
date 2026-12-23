@@ -4,7 +4,7 @@
 android.wasm	af64cdf522e060ad289f5d67825eab2cfe85f9cd6d51b859e15af35097d58d50	14760416	ours: build.sh kernel
 virgl.mjs	ec9320ee7a79a83b78e91b5dd7066e7764c344be085728a164200cfacd799f57	116303	ours: build.sh renderer
 virgl.wasm	977d9f9d8595bc56dbd21eb304681b15d47f1f1ac6a2225b9ac945d0f252ffc6	533386	ours: build.sh renderer
-gbos-boot.erofs	5287bd7e2fe9f6d9e9e34cc031243279803ceef93074a66a2ee84b5ea6e840a5	102400	ours: build.sh boot
+gbos-boot.erofs	79e8442938d36233acfa9e641fb44ac2e20a296bd88d039c4562e72edf79157c	102400	ours: build.sh boot
 sdk	ff562129380ac6f58f131aea85779c274f202ddec0f121aa0a26770807d1800c	0	js/ of github.com/Aditya1404Sal/unkernel at 45b9cf64a9f2392c7627f4f3b03ff7a3e3571e25 with page/unkernel-js.patch; the hash of its files' sha256 list
 vendor-served.erofs	25b3694716302df89192b2b07dece3faf82a100e4ef8aae6566af6a4d2309847	983195648	https://github.com/Aditya1404Sal/wasmdroid/releases/download/v0.0.1/android-25b3694716302df8.erofs
 vendor.erofs	01e0208bc155720ff9e49173c8d628f0bef78cb06b5598c18a61a7cec1a8aa33	983195648	tools/unremap.mjs from the row above: wasmdroid's LineageOS 24 image; the boot uses its vendor, odm and dlkm directories

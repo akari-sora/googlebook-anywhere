@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-2.0-or-later
+;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; SPDX-FileCopyrightText: 2026 ImL1s
 ;; snap-sum.wat: the checksum of the saved memory, as text. snap-worker.ts holds the same module, assembled, in base64 (SUM):
 ;;   wat2wasm snap-sum.wat -o - | base64

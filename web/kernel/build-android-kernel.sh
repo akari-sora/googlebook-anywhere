@@ -10,8 +10,9 @@
 #   linux/*.patch         the kernel: what Android's own BPF loader needs without an eBPF JIT, kw.uts_release=, and lz4
 #                         clusters of several megabytes read through a window
 #
-# It runs INSIDE the build container: use ../build.sh. The tree stays in the container's volume, so a second run is
-# incremental.
+# It runs INSIDE the build container: use ../build.sh, which only makes that container (debian:trixie-slim, a volume at /work),
+# copies this directory into it, calls this script and takes the result out: everything that controls the build is here. The
+# tree stays in the container's volume, so a second run is incremental.
 #   build-android-kernel.sh checkout       only the patched source tree and the tools
 #   build-android-kernel.sh build          everything; the result is $BUNDLE below
 #   build-android-kernel.sh shell CMD...    a command with the same tools

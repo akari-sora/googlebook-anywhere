@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 // prepare.ts: work that init would do at every first boot because the official system runs over another vendor image, done once
 // when the user brings the image: the SELinux policy, compiled by the image's own init and secilc in a
