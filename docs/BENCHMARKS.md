@@ -46,7 +46,7 @@ Real time, two separate runs on the same computer, for each project the one near
 
 ### Opening apps
 
-Opening apps was counted separately, for the table at the top: one click 1.5 s after the first picture, nothing recorded, and the time runs until the last change in the window. The times after the second save are medians of 8 visits each, two from each of four saved desktops; the ranges are 3.5 to 4.6 s (Settings) and 2.7 to 4.7 s (Files). For the time before it there is only the range of all visits, because they differ a lot. The clip on the [browser page](../web/README.md) is one visit that was recorded, and takes a little longer. [Every run](../web/bench/results/2026-12-23-app-times.json)
+Opening apps was counted separately, for the table at the top: one click 1.5 s after the first picture, nothing recorded, and the time runs until the last change in the window. The times after the second save are medians of 8 visits each, two from each of four saved desktops; the ranges are 3.5 to 4.6 s (Settings) and 2.7 to 4.7 s (Files). For the time before it there is only the range of all visits (39 in all; for 28 of them, the time ends when the window is within 2% of its picture 30 s after the click), because they differ a lot. The clip on the [browser page](../web/README.md) is one visit that was recorded, and takes a little longer. [Every run](../web/bench/results/2026-12-23-app-times.json)
 
 <a id="published-page"></a>
 ### The published page
@@ -54,7 +54,7 @@ Opening apps was counted separately, for the table at the top: one click 1.5 s a
 The files that the web address serves, counted on 23 December on an Apple M6 with nothing else running. They came from the same computer, so the way through the internet is not in these times. One more run opened the public address in a window: its three later visits are counted here, its first start (69.6 s) is not. [Every run](../web/bench/results/2026-12-23-web-address.json)
 
 - **Return visit:** the desktop with its taskbar was in the picture after 0.27 s (14 visits, 0.26 to 0.29 s). Each visit came right after the save or the visit before it, so the 2.7 GB it reads were still in the computer's memory. After a restart they come from the disk, which takes longer; nobody has measured that. Do not set this against wasmdroid's 1.06 s above: only the two times there were measured in turn, in the same way.
-- **Settings and Files:** once the second save is done, they show their content 4.1 to 4.9 s after the click (4 clicks, median 4.6 s). Before it, that took 13.5 to 22.3 s (9 clicks, median 18.8 s). Here the time runs until the window looks as it does 30 s after the click, within 2%; small text may still be missing then. The count above runs until the last change in the window, which came up to 0.9 s later.
+- **Settings and Files:** once the second save is done, they show their content 4.1 to 4.9 s after the click (4 clicks, median 4.6 s). Before it, that took 13.5 to 22.3 s (9 clicks, median 18.8 s). Here the time runs until the window looks as it does 30 s after the click, within 2%; small text may still be missing then. The count above runs until the last change in the window; after the second save, that came up to 0.9 s later.
 - **Download:** the first visit gets 55 MB from the web address. Google's file, 7.7 GB, comes on top.
 - **Disk space:** 6.3 GB at most on a Mac. All files together are 10.4 GB long; the Mac does not store their empty parts. The 11 GB for Windows are an estimate from that length, not a measurement.
 
