@@ -106,7 +106,7 @@ missed=''; for f in $(cd "$C/mac" && ls build/* disk/* host/* patches/*); do ech
 check "no file of build, disk, host or patches is forgotten" '[ -z "$missed" ] || { echo "$missed"; false; }'
 echo "# new" >> "$C/mac/disk/make-vendor.py"; STUB_VENDOR=newer setup; check "a new Android side: you are told that your disk has the old one" '[ $rc = 0 ] && grep -q "NOTE your virtual disk is from an earlier version" <<< "$out" && [ "$(cat "$W/image/googlebook.raw")" = "my data" ]'
 rm -rf "$W/image"; setup; check "a new disk when you delete yours, and no more note" '[ $rc = 0 ] && ran "" && [ "$(cat "$W/image/googlebook.raw")" = "new disk" ] && ! grep -q "NOTE your" <<< "$out"'
-rm -rf "$W/image"; STUB_KILLED=1 setup; setup; check "broken off right after the new disk: it is not called an old one" '[ $rc = 0 ] && [ "$(cat "$W/image/googlebook.raw")" = "new disk" ] && ! grep -q "NOTE your" <<< "$out"'
+rm -rf "$W/image"; echo older > "$C/work/.googlebook-mac/your-disk.is"; STUB_KILLED=1 setup; setup; check "broken off right after the new disk: it is not called an old one" '[ $rc = 0 ] && [ "$(cat "$W/image/googlebook.raw")" = "new disk" ] && ! grep -q "NOTE your" <<< "$out"'
 mv "$W/image" "$C/external"; ln -s "$C/unplugged" "$W/image"; echo "// link" >> "$C/mac/host/viewer.m"; setup; check "your disk is a link and what it leads to is away: said before anything is built" '[ $rc = 2 ] && grep -q "Connect that disk" <<< "$out" && ran "" && [ -L "$W/image" ]'
 rm "$W/image"; ln -s "$C/external" "$W/image"; setup; check "and with the disk there it stays a link" '[ $rc = 0 ] && ran host && [ -L "$W/image" ] && [ "$(cat "$C/external/googlebook.raw")" = "new disk" ]'
 rm "$W/image"; mv "$C/external" "$W/image"
