@@ -4,8 +4,8 @@
 //   1. It adds the headers a static host does not send. Shared memory, which a machine with several processors needs, exists
 //      only in a page with COOP and COEP ("cross-origin isolated"), and the content policy lets the page talk to nobody else.
 //   2. It keeps the page's own files, each checked by SHA-256, so a later visit needs no network and never mixes two versions.
-// make.mjs fills in FILES (path: SHA-256 in base64) and BUILD. It reads and sends nothing of yours.
-const BUILD = "", FILES = {};
+// make.mjs fills in FILES (path: SHA-256 in base64), BIG (path: bytes, of the files that take a moment) and BUILD. It reads and sends nothing of yours.
+const BUILD = "", FILES = {}, BIG = {};
 const CACHE = `gbos-site-${BUILD}`, SCOPE = new URL("./", location.href).href;
 const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json", wasm: "application/wasm", svg: "image/svg+xml", webp: "image/webp", jpg: "image/jpeg", png: "image/png", woff2: "font/woff2", mp4: "video/mp4", webm: "video/webm" };
 const POLICY = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self'; media-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
@@ -13,11 +13,19 @@ const headers = (path) => ({
 	"Content-Type": TYPES[path.split(".").pop()] ?? "application/octet-stream", ETag: `"${FILES[path]}"`, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
 	"Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin", "Content-Security-Policy": POLICY,
 });
+const sha256 = async (b) => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", b))));
+/** What the server sends of a file. While a big one comes, the pages of this version hear how much of it is there (site.ts). */
+function read(r, path) {
+	const of = BIG[path]; let got = 0, told = 0; if (!of) return r.arrayBuffer();
+	const tell = async () => { told = Date.now(); const m = { path, got, of }; for (const c of await self.clients.matchAll({ type: "window" })) c.postMessage(m); }; void tell();
+	return new Response(r.body.pipeThrough(new TransformStream({ transform(x, c) { got += x.length; c.enqueue(x); if (got >= of || Date.now() - told > 200) void tell(); } }))).arrayBuffer();
+}
 /** One of the page's own files: the kept one, else from the server, checked, then kept. */
 async function own(path) {
 	const cache = await caches.open(CACHE), key = SCOPE + path, kept = await cache.match(key); if (kept) return kept;
-	const r = await fetch(key, { cache: "no-cache", credentials: "omit", integrity: `sha256-${FILES[path]}` }); if (!r.ok) return new Response(`${path}: the server answered ${r.status}`, { status: 503, headers: { "Content-Type": "text/plain" } });
-	const made = new Response(await r.arrayBuffer(), { headers: headers(path) }); await cache.put(key, made.clone()).catch(() => {}); return made; // no room to keep it: it still works
+	const r = await fetch(key, { cache: "no-cache", credentials: "omit" }); if (!r.ok) return new Response(`${path}: the server answered ${r.status}`, { status: 503, headers: { "Content-Type": "text/plain" } });
+	const b = await read(r, path); if ((await sha256(b)) !== FILES[path]) throw new TypeError("it is not the file it should be"); // not `integrity`: with that, the browser hands nothing on before all of it is there
+	const made = new Response(b, { headers: headers(path) }); await cache.put(key, made.clone()).catch(() => {}); return made; // no room to keep it: it still works
 }
 /**
  * The kernel as the browser's own cache still has it from the download, checked like every file: only beside such an answer does Chrome

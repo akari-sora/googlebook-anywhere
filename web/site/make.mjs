@@ -65,8 +65,8 @@ const fill = { V, REPO: repo, RECOVERY: rows.get("recovery.zip").from, FILM: `${
 const page = (f) => Buffer.from(readFileSync(path.join(site, f), "utf8").replace(/@([A-Z0-9_]+)@/g, (_, k) => fill[k] ?? die(`${f}: @${k}@`)));
 for (const f of ["index.html", "licences.html"]) files.set(f, page(f));
 files.set("NOTICES.txt", readFileSync(path.join(web, "NOTICES.txt"))); for (const f of readdirSync(path.join(web, "LICENSES"))) files.set(`LICENSES/${f}`, readFileSync(path.join(web, "LICENSES", f))); files.set("LICENSES/GPL-3.0.txt", readFileSync(path.join(web, "../LICENSE")));
-const sums = Object.fromEntries([...files].filter(([p]) => !p.startsWith("parts/")).map(([p, b]) => [p, sha(b, "base64")])), sw = readFileSync(path.join(site, "sw.js"), "utf8"), slot = 'const BUILD = "", FILES = {};';
-if (sw.split(slot).length !== 2) die("sw.js has no place for its list of files"); files.set("sw.js", Buffer.from(sw.replace(slot, () => `const BUILD = ${JSON.stringify(build.slice(0, 12))}, FILES = ${JSON.stringify(sums)};`)));
+const sums = Object.fromEntries([...files].filter(([p]) => !p.startsWith("parts/")).map(([p, b]) => [p, sha(b, "base64")])), sw = readFileSync(path.join(site, "sw.js"), "utf8"), slot = 'const BUILD = "", FILES = {}, BIG = {};', big = Object.fromEntries([...ver].filter(([p]) => p.endsWith(".wasm")).map(([p, b]) => [`${V}/${p}`, b.length]));
+if (sw.split(slot).length !== 2) die("sw.js has no place for its list of files"); files.set("sw.js", Buffer.from(sw.replace(slot, () => `const BUILD = ${JSON.stringify(build.slice(0, 12))}, FILES = ${JSON.stringify(sums)}, BIG = ${JSON.stringify(big)};`)));
 files.set(".nojekyll", Buffer.alloc(0)); // GitHub Pages: serve the files as they are
 for (const [p, b] of files) { const f = path.join(out, p); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, b); }
 const mb = (n) => (n / 1e6).toFixed(1), size = (f) => [...files].filter(([p]) => f(p)).reduce((n, [, b]) => n + b.length, 0);

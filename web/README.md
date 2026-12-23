@@ -38,6 +38,7 @@ You need Chrome on a computer, about 5 GB of free memory, and free disk space: 7
 - **Tested by us:** the page in Chrome 159 on Macs with an Apple M6, served from the same computer, with recovery build 16560795.
 - **Not tested:** the page on Linux, on Windows, in other browsers or on other processors.
 - **If Android's sign-in picture appears** ("User", "Use as guest"), its graphics service has stopped and come back by itself. Click **User**, and the desktop is there again.
+- **Two rare faults while Android starts,** causes not known yet: Android stands still, or one of its system services (apexd) stops and the start ends. The page then starts Android again by itself: after three minutes without a new step in the first case, at once in the second.
 
 ## How fast
 

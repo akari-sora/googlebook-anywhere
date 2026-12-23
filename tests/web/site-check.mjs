@@ -46,7 +46,7 @@ export function check(out, rows, pictures, words = [], commit = null) {
 	if (!offer || /^https:\/\/([^/]+\.)?(example\.(org|com|net)|[^/]*\.(example|invalid|test)|localhost)([:/]|$)/.test(offer)) bad.push(`licences.html: the source code is offered at no real address (${offer ?? "none"})`);
 	if (!from || (commit && from !== commit)) bad.push(`licences.html: names the commit ${from ?? "nowhere"}${commit ? `, not ${commit}` : ""}`);
 	// the service worker
-	const sw = /const BUILD = "([0-9a-f]{12})", FILES = (\{.*?\});/.exec(text.get("sw.js") ?? ""), list = sw ? JSON.parse(sw[2]) : {}; if (sw?.[1] !== versions[0]) bad.push("sw.js is of another version");
+	const sw = /const BUILD = "([0-9a-f]{12})", FILES = (\{.*?\}), BIG = \{.*?\};/.exec(text.get("sw.js") ?? ""), list = sw ? JSON.parse(sw[2]) : {}; if (sw?.[1] !== versions[0]) bad.push("sw.js is of another version");
 	for (const [p, b] of files) if (p !== "sw.js" && p !== ".nojekyll" && !p.startsWith("parts/") && list[p] !== sha(b, "base64")) bad.push(`sw.js does not have the hash of ${p}`); for (const p of Object.keys(list)) if (!files.has(p)) bad.push(`sw.js names ${p}, which is not there`);
 	for (const h of ['"Cross-Origin-Opener-Policy": "same-origin"', '"Cross-Origin-Embedder-Policy": "require-corp"']) if (!text.get("sw.js")?.includes(h)) bad.push(`sw.js does not send ${h}`);
 	return bad;

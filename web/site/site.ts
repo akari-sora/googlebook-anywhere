@@ -39,9 +39,14 @@ function ahead() {
 	early.catch(() => { early = null; }); // gbos.ts asks for them again, and says why it does not work
 }
 
-/** Said under the picture, but only when there is nothing else to wait for. */
-let share = 1; const fetching = () => { const p = by("parts"); p.hidden = share >= 1 || !bring.hidden; if (!p.hidden) p.textContent = word("parts", { p: String(Math.round(share * 100)) }); };
-hear((s) => { share = s; fetching(); });
+/**
+ * Said under the picture on every visit that has to load something, but only when there is nothing else to wait for: how much is there of the disks
+ * (parts.ts) and of the big files that sw.js loads. A file can be asked for twice at the same time: the one that is further counts.
+ */
+const come = new Map<string, [got: number, of: number]>(), fetching = () => {
+	const p = by("parts"), sum = (i: 0 | 1) => [...come.values()].reduce((n, x) => n + x[i], 0), got = sum(0), of = sum(1); p.hidden = got >= of || !bring.hidden; if (!p.hidden) p.textContent = word("parts", { p: String(Math.floor((got / of) * 100)) });
+}, comes = (what: string, got: number, of: number) => { come.set(what, [what === "" ? got : Math.max(got, come.get(what)?.[0] ?? 0), of]); fetching(); };
+hear((_, got, of) => comes("", got, of)); navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data?.of) comes(e.data.path, e.data.got, e.data.of); });
 
 // --- the page
 /** The three steps: one is open, those before it are done. */
