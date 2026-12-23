@@ -1,4 +1,4 @@
-# PC 模組：在 x86-64 電腦上執行 Googlebook OS
+# 把 Googlebook OS 安裝到 x86-64 電腦
 
 **繁體中文** | [English](PC.en.md)
 
@@ -7,16 +7,31 @@
 把 Google 官方的 **Googlebook OS**（lapis，Android 17 桌面版）裝到原本不支援它的 x86-64 電腦上。第一個目標機型是
 **Acer Chromebook Spin 714（KANO 主機板）**。
 
+[![做一支開機隨身碟，插上電腦，從它開機：繪製的 Acer Chromebook Spin 714，螢幕上是兩張設定過程的實機截圖](../showcase/way-pc.zh-TW.webp)](../showcase/way-pc.zh-TW.mp4)
+
 - 下載與版本說明：[GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases)（目前版本見 [docs/RELEASE-NOTES.md](RELEASE-NOTES.md)，較早版本見 [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md)，皆為中英雙語）
 - 實機證據：KANO 0023 已通過內建 SSD 保留資料更新及原生相機驗收。[內建 SSD 結果](STATUS-KANO.md) · [先前的 USB 相機與 s2idle 驗收](VERIFICATION-v0.3.3.md) · [v0.3.0 驗收](VERIFICATION-v0.3.0.md) · [v0.3.1](VERIFICATION-v0.3.1.md) · [v0.2.3](VERIFICATION-v0.2.3.md)
 - 原始碼與 issue：[gitlab.com/aa22396584/googlebook-anywhere](https://gitlab.com/aa22396584/googlebook-anywhere)（正本）。GitHub 上的 [akari-sora/googlebook-anywhere](https://github.com/akari-sora/googlebook-anywhere) 是唯讀鏡像，issue 與下載請到 GitLab。
 
-> 這不是 Google 的官方專案。repo 裡沒有任何 Google 的檔案：腳本從 Google 下載官方 recovery 映像，用固定的 SHA-256 核對後，
+> 這不是 Google 的官方專案。repo 裡沒有 Google 復原映像裡的任何檔案：腳本從 Google 下載官方 recovery 映像，用固定的 SHA-256 核對後，
 > 在你自己的電腦上建出可開機的映像。不刷韌體、不寫 SPI／EC／Cr50。
 >
-> **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）本專案不含任何 Google 的檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
+> **Google 對映像的條款**。Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：復原映像檔（recovery image）僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
-**目錄：**[一眼看懂](#一眼看懂) · [畫面](#畫面) · [現況](#現況kano-實機) · [安裝步驟](#安裝步驟) · [其他 x86-64 電腦](#其他-x86-64-電腦實驗性v02) · [回報你的機器](#回報你的機器) · [文件](#文件) · [Repo 結構](#repo-結構) · [開發者](#開發者) · [參與貢獻](#參與貢獻) · [授權](#授權)
+**目錄：**[快速開始](#快速開始) · [一眼看懂](#一眼看懂) · [畫面](#畫面) · [現況](#現況kano-實機) · [安裝步驟](#安裝步驟) · [其他 x86-64 電腦](#其他-x86-64-電腦實驗性v02) · [回報你的機器](#回報你的機器) · [文件](#文件) · [Repo 結構](#repo-結構) · [開發者](#開發者) · [參與貢獻](#參與貢獻) · [授權](#授權)
+
+## 快速開始
+
+需要一台 Linux x86-64 電腦（或 Windows 加 WSL2、macOS 加 Docker）、80 GB 可用磁碟空間和一支隨身碟。要下載 7.7 GB，建置約 10 到 30 分鐘。`install/install.sh --check-host` 會檢查這台電腦是否具備建置需要的一切，並列出缺少的套件，不會下載任何東西。
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+install/install.sh --work ~/gbos-work
+sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/by-id/usb-<你的隨身碟>
+```
+
+最後一行會清空隨身碟。Spin 714 要先換成 [UEFI 韌體](FIRMWARE.md)，這一步有可能讓機器變磚。其他電腦請先讀[其他 x86-64 電腦](#其他-x86-64-電腦實驗性v02)：那個機型設定還在實驗階段。
 
 ## 一眼看懂
 
@@ -270,7 +285,9 @@ install/gbos-report.sh --probe gbos-probe --out gbos-report
 | [docs/DISPLAY-DENSITY.md](DISPLAY-DENSITY.md)（英文） | 最小的顯示大小還是太大時，怎麼選 `[display] density` |
 | [docs/KANO-REMAINING-GOALS.md](KANO-REMAINING-GOALS.md) | KANO、HX370、ROG Ally 已完成的成果與剩餘目標 |
 | [docs/UNIVERSAL-INSTALLER.md](UNIVERSAL-INSTALLER.md) | 多機型共用的安裝與救援碟：規劃與現況（還不能用來安裝） |
+| [docs/BENCHMARKS.zh-TW.md](BENCHMARKS.zh-TW.md)（[English](BENCHMARKS.md)） | 瀏覽器、平板和 Mac 模組所有測過的時間，以及測量條件 |
 | [docs/CONTRIBUTING.md](CONTRIBUTING.md)（[English](CONTRIBUTING.en.md)） | 怎麼回報機器或問題、怎麼送修改 |
+| [docs/MAINTAINING.md](MAINTAINING.md)（[English](MAINTAINING.en.md)） | 給維護者：發布一版之前要符合的條件 |
 
 ## Repo 結構
 
@@ -290,7 +307,7 @@ install/gbos-report.sh --probe gbos-probe --out gbos-report
 發版的安裝包（`googlebook-anywhere-<版本>.tar.gz`）只有四種語言的首頁（`README.md`、`README.zh-TW.md`、`README.zh-CN.md`、`README.ja.md`）、舊路徑相容頁 `README.en.md`、`LICENSE`、`base/`、`builder/`、`install/`、`profiles/`、`docs/`、`tools/mesa/`
 與 `tests/` 的 `builder`、`install`、`probe`、`report`、`stick`、`update`，另外附 `tools/minigbm/NOTICES.txt`（映像安裝 notice 時要讀）、
 `tests/builder` 會用到的 `tools/release/png-ok.py` 與 `tools/release/published-images.sha256`。
-`tools/minigbm` 的建置腳本、`amdgpu_linear.c` 與 `upstream-delta.patch`，以及其他 `tools/` 與 `tests/harness/`，只在 git repo 裡；瀏覽器模組（`web/`）和首頁的圖片（`showcase/`）也一樣。
+`tools/minigbm` 的建置腳本、`amdgpu_linear.c` 與 `upstream-delta.patch`，以及其他 `tools/` 與 `tests/harness/`，只在 git repo 裡；瀏覽器模組（`web/`）、首頁的圖片和本頁最上面的圖片（`showcase/`）也一樣。
 
 ## 開發者
 
@@ -330,9 +347,10 @@ tests/probe/probe-test.py        # install/gbos-probe.sh（新機型的唯讀硬
 tests/report/report-test.sh       # install/gbos-report.sh：清除、允許清單的拒絕、假的擷取（不連實機）
 tests/harness/run.sh              # harness 防呆（假的 ssh／序列埠，不碰實機）與 mutation 檢查
 tests/stick/docs-links-test.py    # Markdown 檔裡每個相對連結和標題錨點都找得到；每份 docs/X.en.md 的結構要跟 docs/X.md 一致
-tests/builder/e2e.sh <空目錄> [--zip 已下載的 zip]   # 新使用者完整流程 + QEMU 自我測試
+tests/stick/website-test.py       # website/build.py 用 Markdown 檔產生網站；檢查結果裡的每個連結、圖片和標題
+tests/builder/e2e.sh <空目錄> [--zip <已下載的 zip>]   # 新使用者完整流程 + QEMU 自我測試
 tests/update/qemu-update.py <空目錄> <舊映像> <新映像>  # 更新的完整流程：舊版開機、更新、新 slot 與 previous version 開機（QEMU）
-tests/builder/repro.sh <參考映像> <空目錄> [允許的 ESP 差異] [之後刪掉的 ESP 檔案]   # 用開發設定重建，與實機驗證過的映像逐檔比對
+tests/builder/repro.sh <參考映像> <空目錄> [<允許的 ESP 差異>] [<之後刪掉的 ESP 檔案>]   # 用開發設定重建，與實機驗證過的映像逐檔比對
 tests/stick/qemu-install.py ...   # 安裝碟的舊參數：用隨身碟分割區 dump，測試會在自己的副本上注入維護系統
 tests/stick/qemu-install.py --produced <工作目錄> <Googlebook 映像> <安裝碟檔> <pristine 目錄>
                               # 直接開 make-installer-stick.sh 的檔，不注入、不改那個檔。
@@ -341,26 +359,6 @@ tests/stick/qemu-install.py --asis <工作目錄> <Googlebook 映像> <安裝碟
                               # 開機副本與產出檔逐位元組相同，寫入進 snapshot，不改選單。
                               # 普通畫面的虛擬鍵盤跑 Install／Update。結果與序列埠案例分開印。
 ```
-
-</details>
-
-<details>
-<summary>維護者：發版規則（點開）</summary>
-
-打 tag 的那個 commit 要讓 `docs/RELEASE-NOTES.md` 同時滿足下面幾件事。狀態只看固定行，整個檔案每行與每個 Markdown 段落（空行分隔的段落、清單項目、表格列或標題，包含 `>` 引用區塊內）都會掃描，不靠猜版本段落或程式碼區塊的邊界：
-
-- 第 1 行必須正好是 `# Googlebook Anywhere <tag>`（例如 `# Googlebook Anywhere v0.2.1`）。拿掉標題上的 ` (未發布)`。
-- 第 2 行是空行。
-- 第 3 行必須正好是 `<!-- release-status: released -->`（開發期間是 `unreleased`）。寫在別行的 released 不算。
-- 第 3 行狀態註解之後，發行說明必須是中英雙語：先寫 `## 中文`，再寫 `## English`。中文在前。各語言區塊內的小標題用 `###`。不要再加任何版本的 `# Googlebook Anywhere v<版本>` 標題。英文不得使用 gate 禁止的 unpublished 用語。
-- 這個檔案只放目前這一版：第 2 行以後不能有任何版本（包括目前這一版）的 `# Googlebook Anywhere v<版本>` 標題（確切規則見下面的標題檢查）。較早版本的段落都在 `docs/RELEASE-HISTORY.md`（第 1 行是 `# Googlebook Anywhere release history`）；每次發版時，先把上一版的整段原樣移到該檔標題下方的最前面（只刪掉該段第 3 行的 `<!-- release-status: ... -->` 狀態註解；history 裡不能有任何狀態行），再在 `docs/RELEASE-NOTES.md` 寫新版本。搬完後 history 的樣子是：第 1 行標題、第 2 行空行、接著搬進來的整段（從它的 `# Googlebook Anywhere <版本>` 標題開始），再一個空行，然後是原本較早的各段；history 第 2 行原本有沒有空行都可以，gate 只檢查第 1 行標題與沒有狀態行。
-- 檔案必須以恰好一個換行結尾（最後一行後面沒有空行），否則 release job 接上的 history 連結會黏到最後一段；gate 會帶行號拒絕。
-- 標題檢查（heading lint）是盡力而為的撰寫輔助，不是 Markdown 解析器，只抓最常見的疏忽：第 2 行以後，從第 0 欄開始、以 1–6 個 `#` 加一個空白或 tab 再接 `Googlebook Anywhere v<數字>` 的行（任何版本，包括目前這一版）一律拒絕，程式碼區塊裡也一樣；要在範例裡保留這種行，就把它縮排 4 格，或把整個程式碼區塊放進清單項目或 `>` 引用（lint 不看那些地方；只把那一行放進清單或引用會變成真的標題）。其他都不檢查。已知漏洞：縮排、放在 `>` 引用或清單裡、setext、粗體／連結／程式碼標記或表格形式的舊版標題都會通過，`#` 後沒空白、沒有版號、7 個以上 `#`、小寫名稱或名稱裡其他空白也會通過。真正的保證是結構上的：發版只發布 `docs/RELEASE-NOTES.md` 本身（加上 history 連結），而上面的程序會把上一版移出這個檔案。
-- 整個檔案只接受純 Markdown（除了第 3 行的狀態註解外，行內 code span 以外的任何原始 HTML 標籤、註解或 `<https://...>` 自動連結一律拒絕；任何數字字元參照 `&#`——不論是否帶分號——與具名字元參照 `&name;` 一律拒絕；含空白、引號、括號、title 或跨行的連結目標 `](...)` 一律拒絕；跳脫方括號 `\[`、`\]` 與跳脫括號 `\(`、`\)` 一律拒絕；連結目標裡的反引號、參考式連結 `[文字][標籤]` 與連結定義 `[標籤]: 網址` 一律拒絕，請用 `[文字](網址)`；第 3 行以外的 HTML 註解 `<!--` 一律拒絕），且從頭到尾不能出現任何未發布字樣（包含三個反引號或 `~~~` 圍起來的程式碼區塊與縮排區塊，沒有任何豁免）：除了逐行檢查列出的字樣外，也會以每個 Markdown 段落（空行或僅含 `>` 的行、setext 底線／分隔線、清單項目、表格列或標題，包含引用區塊內）為單位，在移除連結目標（`](...)`）與單行參考連結標籤（`][...]`）後，並把圖片的 `![`、GitLab 行內差異的 `{+ +}`／`[+ +]`／`{- -}` 與行內數學式的 `` $` ``／`` `$ `` 當成標記移除後，以兩種英文檢視（一種刪除標記符號並將空白與換行折成單一空白，另一種將標記符號與 `-_/` 換成空白再將空白與換行折成單一空白）及一種中文檢視（僅刪除標記符號、空白與換行）比對，因此跨行換行、清單或引用續行、連字號／底線／斜線、連結或強調標記拆開的列出字樣一樣會被擋下。限制：同一段落內相鄰的表格儲存格或句子接起來若剛好湊出禁語仍可能被擋下（請換個寫法）；刻意混淆（例如長得像的字母、不可見字元）不在這個檢查的範圍內——打 tag 的 commit 會經過審查。這一段要拿掉標題的 `(未發布)` 和導言的「這一版還沒有發布。」。會被擋下的字樣還有：未發布、還沒有發布、還沒發布、待發布、即將發布、沒正式發布、沒有正式發布、未正式發布、未發佈、還沒有發佈、還沒發佈、未发布、unreleased、unpublished、not yet released（英文不分大小寫）。
-
-私有 GitLab 專案的 CI/CD 變數 `GBOS_REQUIRE_PRIVATE_SCAN` 寫在專案設定，不寫進 repo。沒有設、去頭尾空白後是空字串、`0` 或 `false`（不分大小寫）時，真正的公開匯出仍會 SKIP。其他任何非空值（包含 `1` 和 `true`）都會強制掃描，缺少 `tools/release/private-patterns.txt` 就失敗。不要把這個變數勾成 Protect variable，否則未受保護的分支和 merge request pipeline 拿不到它，會在沒有掃描的情況下跑。公開 CI 不要設這個變數。
-
-打 tag 的 pipeline 會核對發行說明第 1 行與 tag 一致，把整個 `docs/RELEASE-NOTES.md` 原樣當成發行說明發布（不切段），並在結尾空一行補上指向同一個 tag 的 `docs/RELEASE-HISTORY.md` 完整版本紀錄絕對連結，讓發版附加檔案保持好找。
 
 </details>
 

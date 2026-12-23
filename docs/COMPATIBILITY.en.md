@@ -9,10 +9,8 @@ This document describes support for each model and what has **not yet been verif
 - All other KANO SKUs and all other x86-64 machines have **not been run on real
   hardware**; their status is always marked "expected to work, untested".
 - This document only covers image-level compatibility. For firmware flashing,
-  writing the USB, and safety trade-offs, see `FIRMWARE.md`, `SAFETY.md`, and
-  `HOW-IT-WORKS.md`.
-
-> 中文版：`COMPATIBILITY.md`.
+  writing the USB, and safety trade-offs, see [`FIRMWARE.en.md`](FIRMWARE.en.md), [`SAFETY.en.md`](SAFETY.en.md), and
+  [`HOW-IT-WORKS.md`](HOW-IT-WORKS.md).
 
 The v0.3.0 16658739 pins and Microdroid IFMA pins do not establish hardware acceptance; see the [verification record](VERIFICATION-v0.3.0.md). Hardware results below are from earlier images.
 
@@ -155,4 +153,4 @@ install/gbos-probe.sh --out gbos-probe
 
 It only reads `/sys` and `/proc`; the result is in `gbos-probe/report.txt`.
 Attach the report to a report ticket (the GitLab issue template). For the full
-new-device bring-up flow, see `NEW-DEVICE.md`.
+new-device bring-up flow, see [`NEW-DEVICE.en.md`](NEW-DEVICE.en.md).

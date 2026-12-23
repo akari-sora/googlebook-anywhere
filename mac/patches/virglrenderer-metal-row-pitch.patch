@@ -1,0 +1,47 @@
+Changes to virglrenderer for the Mac module. Licence: MIT, like virglrenderer itself. (c) 2026 ImL1s
+
+--- a/src/venus/vkr_image.c	2026-12-22 11:55:38
++++ b/src/venus/vkr_image.c	2026-12-22 11:55:38
+@@ -76,14 +76,28 @@
+                            struct vn_command_vkCreateImage *args)
+ {
+    struct vkr_device *dev = vkr_device_from_handle(args->device);
++   VkImageCreateInfo *create_info = (VkImageCreateInfo *)args->pCreateInfo;
++   const VkImageDrmFormatModifierExplicitCreateInfoEXT *explicit_layout =
++      vkr_find_struct(create_info, VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_EXPLICIT_CREATE_INFO_EXT);
++   const bool validate_layout = explicit_layout && dev->physical_device->is_dma_buf_emulated;
+ 
+-   vkr_image_fix_create_info(dev, (VkImageCreateInfo *)args->pCreateInfo);
++   vkr_image_fix_create_info(dev, create_info);
+ 
+-   if (!dev->physical_device->EXT_image_drm_format_modifier) {
+-      args->ret = vkr_image_fix_drm_format(dev, (VkImageCreateInfo *)args->pCreateInfo);
++   /* A guest minigbm pitch belongs to the emulated dma-buf. Let MoltenVK
++    * pick the aligned physical pitch of our POSIX-shm-backed linear image. */
++   if (!dev->physical_device->EXT_image_drm_format_modifier ||
++       (validate_layout && explicit_layout->drmFormatModifier == DRM_FORMAT_MOD_LINEAR)) {
++      args->ret = vkr_image_fix_drm_format(dev, create_info);
+       if (args->ret != VK_SUCCESS) {
+          return;
+       }
++      VkBaseInStructure *prev = vkr_find_prev_struct(
++         create_info, VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_EXPLICIT_CREATE_INFO_EXT);
++      if (prev)
++         prev->pNext = prev->pNext->pNext;
++      prev = vkr_find_prev_struct(create_info, VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_LIST_CREATE_INFO_EXT);
++      if (prev)
++         prev->pNext = prev->pNext->pNext;
+    }
+ 
+    /* XXX If VkExternalMemoryImageCreateInfo is chained by the app, all is
+@@ -105,10 +119,6 @@
+     * situation because the app does not consider the memory external.
+     */
+ 
+-   const VkImageDrmFormatModifierExplicitCreateInfoEXT *explicit_layout =
+-      vkr_find_struct(args->pCreateInfo,
+-                       VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_EXPLICIT_CREATE_INFO_EXT);
+-   const bool validate_layout = explicit_layout && dev->physical_device->is_dma_buf_emulated;
+    if (validate_layout && explicit_layout->drmFormatModifierPlaneCount != 1) {
+       args->ret = VK_ERROR_FORMAT_NOT_SUPPORTED;
+       return;

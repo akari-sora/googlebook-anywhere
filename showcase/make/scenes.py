@@ -6,7 +6,7 @@
 usage: scenes.py return RUN END            a run at full size, in real time, up to END seconds
        scenes.py first RUN READY           a first visit at 10 times the speed, no clock; READY: when the desktop is there (s)
        scenes.py race OURS OTHER           two return visits side by side, in real time
-       scenes.py tablet BEFORE AFTER       two screen recordings at 4 times the speed: DIR/f00001.png ..., DIR/pts.txt and
+       scenes.py tablet OFF ON             two screen recordings at 4 times the speed: DIR/f00001.png ..., DIR/pts.txt and
                                            DIR/clock.txt (start, end of the start mark, page finished; in s)
 """
 import json, sys
@@ -32,6 +32,6 @@ else:
         r = Path(run).resolve(); zero, end, stop = map(float, (r / "clock.txt").read_text().split())
         fr = [[float(v) * 1000, str(r / f"f{i:05d}.png")] for i, v in enumerate((r / "pts.txt").read_text().split(), 1)]
         return dict(x=x, y=84, w=608, h=380, frames=fr, crop=[0, 0, 640, 400], size=[640, 400], cover=[zero * 1000 - 1, end * 1000], stop=(stop - zero) * 1000, name=name, hy=30, digits=1, radius=8, **{"from": zero * 1000})
-    p = [pane(a[0], 16, "Before"), pane(a[1], 656, "After")]
+    p = [pane(a[0], 16, "Speed settings off"), pane(a[1], 656, "Speed settings on")]
     s = dict(w=1280, h=536, fps=15, speed=4, seconds=(max(q["stop"] for q in p) + 1000) / 4000, tail=1.6, text=24, clock=36, badge=dict(x=16, y=484, text="4x speed"), panes=p)
 json.dump(s, sys.stdout)

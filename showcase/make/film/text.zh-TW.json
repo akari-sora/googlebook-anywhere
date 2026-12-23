@@ -1,0 +1,95 @@
+{
+  "sec": "秒",
+  "newTab": "新分頁",
+  "hook": {
+    "head": "從點擊到看見桌面",
+    "note": ["實際錄影，沒有加速。再次造訪，從存好的桌面開始。", "第一次造訪比較久。"],
+    "square": ["沒有加速：再次造訪，從存好的桌面開始。", "第一次造訪比較久。"]
+  },
+  "what": {
+    "lines": ["Google 官方的 Googlebook OS，", "在原本不支援的裝置上執行。"],
+    "square": ["Google 官方的 Googlebook OS，", "在原本不支援的裝置上執行。"],
+    "sub": "Android 17 桌面版",
+    "squareSize": 60
+  },
+  "how": {
+    "heads": ["來自 Google", "本專案", "你的裝置"],
+    "image": ["官方映像"],
+    "imageSub": ["由你自己向", "Google 下載"],
+    "pc": ["映像建置工具：配合機型的 vendor 分割區、", "開機選單、你自己的簽章金鑰"],
+    "tab": ["網頁與開機映像：讀取你的檔案、啟動", "Android，並保存起來供下次使用。", "Google 的分割區不做任何修改"],
+    "slab": ["App：把映像裡的程式當成一般行程啟動，", "畫面顯示在自己的視窗裡。開發中"],
+    "credit": "建立在許多開源專案之上，包括 unkernel、wasmdroid、virglrenderer、Mesa 與 systemd-boot"
+  },
+  "numbers": {
+    "title": "回到存好的桌面，要多久？",
+    "first": "到第一個畫面",
+    "answer": "到叫回的系統回應一個指令",
+    "us": "本專案",
+    "noteHosted": ["這是儲存庫裡的版本；片頭的網頁需要 {hosted} 秒。"],
+    "note": ["同一台 M6 晶片的 Mac、無視窗模式的 Chromium，各 {runs} 次的中位數。長條以實際速度增長。", "兩邊的系統不同：我們用官方桌面版映像，wasmdroid 執行的是手機系統。"]
+  },
+  "end": {
+    "cta": "在你的瀏覽器裡打開",
+    "not": "非 Google 官方專案",
+    "terms": ["不含 Google 復原映像裡的任何檔案。", "Google 只提供它給 Googlebook 裝置使用：請先看過條款。"],
+    "termsSquare": ["不含 Google 復原映像裡的任何檔案。", "Google 只提供它給 Googlebook 裝置使用：請先看過條款。"],
+    "small": ["GPL-3.0-or-later。Googlebook、Android 與 Chrome 是 Google 的產品名稱。"],
+    "smallSquare": ["GPL-3.0-or-later", "Googlebook、Android 與 Chrome 是 Google 的產品名稱。"]
+  },
+  "ways": {
+    "all": {
+      "not": "非 Google 官方專案",
+      "drawing": "示意動畫"
+    },
+    "web": {
+      "title": ["打開網頁"],
+      "status": ["新增"],
+      "device": "Mac（Apple M6）上的 Chrome",
+      "do": ["打開網頁，", "選 Google 的檔案，", "桌面就出現。"],
+      "file": ["recovery.zip", "{download} GB，", "從 Google 下載"],
+      "wait": "大約 {first_start} 秒",
+      "cond": ["在沒有其他工作的 M6 Mac 上；", "電腦較慢或正在忙時，會更久"],
+      "shortened": "只有第一次要等。這裡縮短了等待時間。",
+      "later": ["再次打開，", "桌面就回到畫面上"],
+      "laterIf": ["檔案還在記憶體裡時"],
+      "last": ["不用安裝任何東西。", "需要電腦上的 Chrome。"],
+      "page": "實際網頁的畫面",
+      "clip": "再次造訪的實際錄影，以 {speed} 倍速播放",
+      "real": "再次造訪的實際錄影，實際速度",
+      "zone": [0.0831, 0.8314, 0.8769, 0.152],
+      "windows": "點「設定」或「檔案」後，大約 {content} 秒看到內容；剛完成第一次啟動時會更久。",
+      "inside": "選好映像檔，在一個分頁裡就能執行。",
+      "terms": ["映像由你向 Google 下載；", "Google 只提供給 Googlebook", "裝置使用。"]
+    },
+    "app": {
+      "title": ["安裝 App"],
+      "status": ["開發中，", "還不能下載"],
+      "device": "Samsung Galaxy Tab S9",
+      "do": ["裝一個 App，", "像其他 App 一樣打開，", "原本的 Android 還在。"],
+      "name": ["Googlebook OS", "App 版"],
+      "home": "平板原本的 Android",
+      "last": ["不用 root，bootloader 維持鎖定。", "平板原本的 Android 不會改變。"],
+      "clip": "實際錄影，以 {speed} 倍速播放",
+      "clipSquare": "實際錄影，以 {speed} 倍速播放，略過等待時間和一則 Chrome 提示",
+      "cut": ["略過登入、等待時間，", "和一則 Chrome 提示"],
+      "still": "實機截圖",
+      "peek": "實機截圖，周圍是畫的",
+      "opening": "實際錄影，周圍是畫的",
+      "started": ["從打開 App", "到登入畫面"],
+      "loaded": ["從按下 Enter", "到網頁出現"]
+    },
+    "pc": {
+      "title": ["安裝到電腦"],
+      "status": ["已發布，{version}"],
+      "device": "Acer Chromebook Spin 714",
+      "do": ["準備一支隨身碟，", "插上電腦，", "從它開機。"],
+      "image": ["你的映像，", "用 Google 的", "檔案做成"],
+      "stick": "隨身碟",
+      "build": "用 Google 的檔案做出映像，寫進隨身碟。",
+      "last": ["隨身碟會被清空，裝進內建硬碟時硬碟也會。", "Spin 714 要先更換韌體。"],
+      "clip": "實機截圖",
+      "terms": ["映像由你向 Google 下載；", "Google 只提供給 Googlebook", "裝置使用。"]
+    }
+  }
+}

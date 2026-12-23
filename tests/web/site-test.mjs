@@ -122,7 +122,7 @@ await test("checks.ts: a window that gives the page too little room is seen befo
 	assert.equal(await roomy({ getDirectory: async () => { throw new DOMException("no", "SecurityError"); } }), false);
 });
 await test("checks.ts: what takes too long is given up, what comes in time is not, and an error stays one", async () => {
-	const { within } = await load("site", "checks"); assert.equal(await within(new Promise(() => {}), 20, "late"), "late"); assert.equal(await within(Promise.resolve("there"), 20, "late"), "there"); await assert.rejects(within(Promise.reject(new Error("no")), 20, "late"), /no/);
+	const { within } = await load("site", "checks"); assert.equal(await Promise.race([within(new Promise(() => {}), 20, "late"), new Promise((r) => wait(r, 2000, "it waits for ever"))]), "late"); assert.equal(await within(Promise.resolve("there"), 20, "late"), "there"); await assert.rejects(within(Promise.reject(new Error("no")), 20, "late"), /no/);
 	assert.match(readFileSync(path.join(WEB, "site/site.ts"), "utf8"), /within\(isolated\(\), 20000, false\)/, "the page waits for its service worker without a limit");
 	assert.match(readFileSync(path.join(WEB, "site/site.ts"), "utf8"), /for \(const k of \["why", "times"\]\) if \(given\.has\(k\)\) q\.set/, "a start that ended would be counted from zero for ever");
 });

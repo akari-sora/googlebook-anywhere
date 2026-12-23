@@ -1,0 +1,677 @@
+{
+ "what": "The Mac app: opened by macOS as after a double-click, closed (the machine pauses), opened again; pauses of 45 s, 10 min and 1 h; pictures of the Mac's display",
+ "date": "2026-12-23",
+ "computer": {
+  "chip": "Apple M6",
+  "memory_gb": 24,
+  "macos": "27.0"
+ },
+ "virtual_machine": {
+  "image": "official arm64 image, build 17068098",
+  "processors": 6,
+  "memory_gb": 6,
+  "screen": "1280x800",
+  "disk": "set up before: setup wizard done, PIN set"
+ },
+ "what_was_removed": "the names of the computer, its user and folders, and columns about the test tool's own memory and processor use",
+ "build_with_setup_sh_from_an_empty_folder_s": {
+  "chip": "Apple M5 Ultra",
+  "memory_gb": 256,
+  "macos": "27.2.1",
+  "jobs": 16,
+  "runs": [
+   599,
+   463
+  ],
+  "result": "the hardware partition, the kernel, the ramdisk and the command line are the same as in the image that was tested"
+ },
+ "app_opened_by_macos": {
+  "runs": [
+   {
+    "cold_start_to_login_screen_s": 2.676,
+    "own_start_picture_shown_from_to_s": [
+     0.145,
+     2.673
+    ],
+    "after_closing_the_window_s": {
+     "window closed": 0.0,
+     "guest at its login screen": 0.065,
+     "paused": 0.079
+    },
+    "paused": true,
+    "opened_again_to_lock_screen_s": 0.207,
+    "shut_down_cleanly": true
+   },
+   {
+    "cold_start_to_login_screen_s": 2.732,
+    "own_start_picture_shown_from_to_s": [
+     0.164,
+     2.683
+    ],
+    "after_closing_the_window_s": {
+     "window closed": 0.0,
+     "guest at its login screen": 0.059,
+     "paused": 0.073
+    },
+    "paused": true,
+    "opened_again_to_lock_screen_s": 0.205,
+    "shut_down_cleanly": true
+   },
+   {
+    "cold_start_to_login_screen_s": 2.795,
+    "own_start_picture_shown_from_to_s": [
+     0.154,
+     2.749
+    ],
+    "after_closing_the_window_s": {
+     "window closed": 0.0,
+     "guest at its login screen": 0.061,
+     "paused": 0.076
+    },
+    "paused": true,
+    "opened_again_to_lock_screen_s": 0.184,
+    "shut_down_cleanly": true
+   },
+   {
+    "cold_start_to_login_screen_s": 2.796,
+    "own_start_picture_shown_from_to_s": [
+     0.152,
+     2.739
+    ],
+    "after_closing_the_window_s": {
+     "window closed": 0.0,
+     "guest at its login screen": 0.06,
+     "paused": 0.074
+    },
+    "paused": true,
+    "opened_again_to_lock_screen_s": 0.201,
+    "shut_down_cleanly": true
+   },
+   {
+    "cold_start_to_login_screen_s": 2.774,
+    "own_start_picture_shown_from_to_s": [
+     0.164,
+     2.759
+    ],
+    "after_closing_the_window_s": {
+     "window closed": 0.0,
+     "guest at its login screen": 0.063,
+     "paused": 0.077
+    },
+    "paused": true,
+    "opened_again_to_lock_screen_s": 0.196,
+    "shut_down_cleanly": true
+   },
+   {
+    "cold_start_to_login_screen_s": 2.84,
+    "own_start_picture_shown_from_to_s": [
+     0.154,
+     2.761
+    ],
+    "after_closing_the_window_s": {
+     "window closed": 0.0,
+     "guest at its login screen": 0.058,
+     "paused": 0.072
+    },
+    "paused": true,
+    "opened_again_to_lock_screen_s": 0.201,
+    "shut_down_cleanly": true
+   }
+  ],
+  "cold_start_to_login_screen": {
+   "n": 6,
+   "median_s": 2.784,
+   "min_s": 2.676,
+   "max_s": 2.84
+  },
+  "opened_again_to_lock_screen": {
+   "n": 6,
+   "median_s": 0.201,
+   "min_s": 0.184,
+   "max_s": 0.207
+  }
+ },
+ "pauses_app_started_by_the_test_tool": {
+  "image": "the same image, 45 s and 10 min",
+  "after_45_s": [
+   {
+    "paused_for_s": 45.0,
+    "app_to_lock_screen_s": 0.182,
+    "first_new_picture_from_the_guest_s": 0.195,
+    "pin_to_desktop_s": 0.517,
+    "clock_off_after_4_s_s": -0.007,
+    "network": "ok 204",
+    "sound_frames_played": 143360,
+    "android_says_locked": true,
+    "desktop_seen_before_the_lock_screen": false,
+    "memory_pressure": false
+   },
+   {
+    "paused_for_s": 45.0,
+    "app_to_lock_screen_s": 0.194,
+    "first_new_picture_from_the_guest_s": 1.163,
+    "pin_to_desktop_s": 0.724,
+    "clock_off_after_4_s_s": -0.008,
+    "network": "ok 204",
+    "sound_frames_played": 143360,
+    "android_says_locked": true,
+    "desktop_seen_before_the_lock_screen": false,
+    "memory_pressure": false
+   },
+   {
+    "paused_for_s": 45.0,
+    "app_to_lock_screen_s": 0.188,
+    "first_new_picture_from_the_guest_s": 1.189,
+    "pin_to_desktop_s": 0.718,
+    "clock_off_after_4_s_s": -0.006,
+    "network": "ok 204",
+    "sound_frames_played": 139264,
+    "android_says_locked": true,
+    "desktop_seen_before_the_lock_screen": false,
+    "memory_pressure": false
+   },
+   {
+    "paused_for_s": 45.0,
+    "app_to_lock_screen_s": 0.201,
+    "first_new_picture_from_the_guest_s": 1.182,
+    "pin_to_desktop_s": 0.721,
+    "clock_off_after_4_s_s": -0.01,
+    "network": "ok 204",
+    "sound_frames_played": 139264,
+    "android_says_locked": true,
+    "desktop_seen_before_the_lock_screen": false,
+    "memory_pressure": false
+   },
+   {
+    "paused_for_s": 45.0,
+    "app_to_lock_screen_s": 0.177,
+    "first_new_picture_from_the_guest_s": 1.175,
+    "pin_to_desktop_s": 0.733,
+    "clock_off_after_4_s_s": -0.004,
+    "network": "ok 204",
+    "sound_frames_played": 139264,
+    "android_says_locked": true,
+    "desktop_seen_before_the_lock_screen": false,
+    "memory_pressure": false
+   }
+  ],
+  "app_to_lock_screen": {
+   "n": 5,
+   "median_s": 0.188,
+   "min_s": 0.177,
+   "max_s": 0.201
+  },
+  "pin_to_desktop": {
+   "n": 5,
+   "median_s": 0.721,
+   "min_s": 0.517,
+   "max_s": 0.733
+  },
+  "after_10_min": [
+   {
+    "paused_for_s": 600.0,
+    "app_to_lock_screen_s": 0.179,
+    "first_new_picture_from_the_guest_s": 1.17,
+    "pin_to_desktop_s": 0.718,
+    "clock_off_after_4_s_s": -0.006,
+    "network": "ok 204",
+    "sound_frames_played": 139264,
+    "android_says_locked": true,
+    "desktop_seen_before_the_lock_screen": false,
+    "memory_pressure": false
+   }
+  ],
+  "after_1_h_with_an_older_image": [
+   {
+    "paused_for_s": 3600.0,
+    "app_to_lock_screen_s": 0.199,
+    "first_new_picture_from_the_guest_s": 0.213,
+    "pin_to_desktop_s": 0.567,
+    "clock_off_after_4_s_s": 0.022,
+    "network": "ok 204",
+    "sound_frames_played": 143360,
+    "android_says_locked": true,
+    "desktop_seen_before_the_lock_screen": false,
+    "memory_pressure": true
+   }
+  ]
+ },
+ "pictures_of_the_display": {
+  "how": "the whole display about 8 times a second beside the test, while the Mac was also busy with other work: only the delay counts here, not the start time. The first picture with the login or lock screen in it",
+  "seen_at_most_this_much_after_the_logged_frame_s": [
+   {
+    "run": "cold-0",
+    "s": 0.06
+   },
+   {
+    "run": "opened again-0",
+    "s": 0.103
+   },
+   {
+    "run": "cold-1",
+    "s": 0.109
+   },
+   {
+    "run": "opened again-1",
+    "s": 0.151
+   },
+   {
+    "run": "cold-2",
+    "s": 0.066
+   },
+   {
+    "run": "opened again-2",
+    "s": 0.155
+   },
+   {
+    "run": "cold-3",
+    "s": 0.156
+   },
+   {
+    "run": "opened again-3",
+    "s": 0.176
+   },
+   {
+    "run": "cold-4",
+    "s": 0.183
+   },
+   {
+    "run": "opened again-4",
+    "s": 0.19
+   }
+  ]
+ },
+ "shape_of_the_window": {
+  "which_app": "the same source files, built into our test pack; so are the second starts below",
+  "screen_of_the_mac": "1920x1080",
+  "rows": [
+   {
+    "guest": "1920x1080",
+    "state": "starting",
+    "window": "1655x963",
+    "black_bars_left_right_top_bottom": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "guest": "1920x1080",
+    "state": "started",
+    "window": "1655x963",
+    "black_bars_left_right_top_bottom": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "guest": "1920x1080",
+    "state": "again",
+    "window": "1658x965",
+    "black_bars_left_right_top_bottom": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "guest": "1920x1080",
+    "state": "full-screen-on",
+    "window": "1920x1080",
+    "black_bars_left_right_top_bottom": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "guest": "1920x1080",
+    "state": "full-screen-off",
+    "window": "1658x965",
+    "black_bars_left_right_top_bottom": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "guest": "1920x1200",
+    "state": "starting",
+    "window": "1492x965",
+    "black_bars_left_right_top_bottom": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "guest": "1920x1200",
+    "state": "started",
+    "window": "1492x965",
+    "black_bars_left_right_top_bottom": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "guest": "1920x1200",
+    "state": "again",
+    "window": "1492x965",
+    "black_bars_left_right_top_bottom": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "guest": "1920x1200",
+    "state": "full-screen-on",
+    "window": "1920x1080",
+    "black_bars_left_right_top_bottom": [
+     96,
+     96,
+     0,
+     0
+    ]
+   },
+   {
+    "guest": "1920x1200",
+    "state": "full-screen-off",
+    "window": "1491x964",
+    "black_bars_left_right_top_bottom": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "guest": "2560x1080",
+    "state": "starting",
+    "window": "1920x842",
+    "black_bars_left_right_top_bottom": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "guest": "2560x1080",
+    "state": "started",
+    "window": "1920x842",
+    "black_bars_left_right_top_bottom": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "guest": "2560x1080",
+    "state": "again",
+    "window": "1920x842",
+    "black_bars_left_right_top_bottom": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "guest": "2560x1080",
+    "state": "full-screen-on",
+    "window": "1920x1080",
+    "black_bars_left_right_top_bottom": [
+     0,
+     0,
+     135,
+     135
+    ]
+   },
+   {
+    "guest": "2560x1080",
+    "state": "full-screen-off",
+    "window": "1920x842",
+    "black_bars_left_right_top_bottom": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "second_start_after_the_modules_failed": [
+  {
+   "broken_image": "the module script fails, and the second start ends early too",
+   "result": "message",
+   "after_s": 12,
+   "starts": [
+    {
+     "way": "fast",
+     "ended_by": "gbos-modules-failed"
+    },
+    {
+     "way": "wait",
+     "ended_by": "gbos-modules-late"
+    }
+   ]
+  },
+  {
+   "broken_image": "the module script fails in the fast start only",
+   "result": "login screen",
+   "after_s": 5,
+   "starts": [
+    {
+     "way": "fast",
+     "ended_by": "gbos-modules-failed"
+    },
+    {
+     "way": "wait",
+     "ended_by": "us, after the test"
+    }
+   ]
+  },
+  {
+   "broken_image": "the module script never ends in the fast start only",
+   "result": "login screen",
+   "after_s": 15,
+   "starts": [
+    {
+     "way": "fast",
+     "ended_by": "gbos-modules-late"
+    },
+    {
+     "way": "wait",
+     "ended_by": "us, after the test"
+    }
+   ]
+  },
+  {
+   "broken_image": "the module script fails in both starts",
+   "result": "login screen",
+   "after_s": 4,
+   "starts": [
+    {
+     "way": "fast",
+     "ended_by": "gbos-modules-failed"
+    },
+    {
+     "way": "wait",
+     "ended_by": "us, after the test"
+    }
+   ]
+  },
+  {
+   "broken_image": "the module script never ends in both starts",
+   "result": "message",
+   "after_s": 251,
+   "starts": [
+    {
+     "way": "fast",
+     "ended_by": "gbos-modules-late"
+    },
+    {
+     "way": "wait",
+     "ended_by": "us, after the test"
+    }
+   ]
+  }
+ ],
+ "app_built_by_this_version": {
+  "note": "setup.sh from an empty folder on the M5 Ultra, its programs run on the M6, opened by macOS, the same disk; the first run is the very first start of these programs",
+  "runs": [
+   {
+    "cold_start_to_login_screen_s": 12.553,
+    "own_start_picture_shown_from_to_s": [
+     1.374,
+     10.653
+    ],
+    "after_closing_the_window_s": {
+     "window closed": 0.0,
+     "guest at its login screen": 0.06,
+     "paused": 0.074
+    },
+    "paused": true,
+    "opened_again_to_lock_screen_s": 0.21,
+    "shut_down_cleanly": true
+   },
+   {
+    "cold_start_to_login_screen_s": 2.797,
+    "own_start_picture_shown_from_to_s": [
+     0.153,
+     2.751
+    ],
+    "after_closing_the_window_s": {
+     "window closed": 0.0,
+     "guest at its login screen": 0.07,
+     "paused": 0.084
+    },
+    "paused": true,
+    "opened_again_to_lock_screen_s": 0.197,
+    "shut_down_cleanly": true
+   },
+   {
+    "cold_start_to_login_screen_s": 2.837,
+    "own_start_picture_shown_from_to_s": [
+     0.161,
+     2.754
+    ],
+    "after_closing_the_window_s": {
+     "window closed": 0.0,
+     "guest at its login screen": 0.065,
+     "paused": 0.078
+    },
+    "paused": true,
+    "opened_again_to_lock_screen_s": 0.218,
+    "shut_down_cleanly": true
+   }
+  ],
+  "cold_start_to_login_screen": {
+   "n": 3,
+   "median_s": 2.837,
+   "min_s": 2.797,
+   "max_s": 12.553
+  },
+  "opened_again_to_lock_screen": {
+   "n": 3,
+   "median_s": 0.21,
+   "min_s": 0.197,
+   "max_s": 0.218
+  }
+ },
+ "very_first_start_with_a_new_disk": {
+  "how": "three copies of the programs that never ran, each with a disk that was never started; then the same programs once more with another new disk",
+  "until_the_setup_page_new_programs": {
+   "n": 3,
+   "median_s": 13.93,
+   "min_s": 12.85,
+   "max_s": 14.06
+  },
+  "until_the_setup_page_second_start": {
+   "n": 3,
+   "median_s": 10.89,
+   "min_s": 10.88,
+   "max_s": 10.97
+  },
+  "rows": [
+   {
+    "round": 1,
+    "programs": "new",
+    "app_picture_s": 1.61,
+    "start_picture_gone_s": 13.39,
+    "setup_page_bright_s": 14.06
+   },
+   {
+    "round": 1,
+    "programs": "second start",
+    "app_picture_s": 0.16,
+    "start_picture_gone_s": 10.59,
+    "setup_page_bright_s": 10.89
+   },
+   {
+    "round": 2,
+    "programs": "new",
+    "app_picture_s": 1.52,
+    "start_picture_gone_s": 13.51,
+    "setup_page_bright_s": 13.93
+   },
+   {
+    "round": 2,
+    "programs": "second start",
+    "app_picture_s": 0.18,
+    "start_picture_gone_s": 10.58,
+    "setup_page_bright_s": 10.88
+   },
+   {
+    "round": 3,
+    "programs": "new",
+    "app_picture_s": 1.57,
+    "start_picture_gone_s": 12.55,
+    "setup_page_bright_s": 12.85
+   },
+   {
+    "round": 3,
+    "programs": "second start",
+    "app_picture_s": 0.17,
+    "start_picture_gone_s": 10.66,
+    "setup_page_bright_s": 10.97
+   }
+  ]
+ },
+ "local_network": {
+  "how": "from inside Android to another computer on the Mac's local network, three times each; macOS had asked about the local network and nobody had answered",
+  "app_opened_by_macos": {
+   "udp_answers": "0 of 3",
+   "tcp_connections": "0 of 3, no route to host",
+   "internet": "ok 204"
+  },
+  "app_started_by_the_test_tool_which_macos_does_not_ask_about": {
+   "udp_answers": "3 of 3",
+   "tcp_connections": "3 of 3",
+   "internet": "ok 204"
+  },
+  "dns_server_of_that_mac": "a public one",
+  "starts_with_a_new_disk_at_which_macos_saw_local_traffic": "6 of 6",
+  "not_tested": "a Mac whose DNS server is on its local network"
+ },
+ "app_with_the_mark_of_a_download": {
+  "macos_says": "未打開「Googlebook VM」 / Apple無法驗證「Googlebook VM」是否為惡意軟體，它可能會損害你的Mac或危害你的隱私權。",
+  "buttons": [
+   "完成",
+   "丟到垃圾桶"
+  ],
+  "language_of_that_mac": "Traditional Chinese"
+ }
+}

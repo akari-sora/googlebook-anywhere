@@ -198,8 +198,9 @@ function arrived(r, kind) {
 	assert.deepEqual(new Map(r.done.parts.map((p) => [p.name, p.stamp])), new Map(Object.entries(official).map(([n, b]) => [n, stamp64(b)]))); assert.deepEqual([...kept().keys()].sort(), ["image.json", "product_a.img", "system_a.img", "system_b.img", "system_ext_a.img"]);
 }
 /** A server of `real` that answers ranges, and does to them what `act(number, from)` says. */
-let act = () => null, asked = []; const ranges = http.createServer((q, r) => {
+let act = () => null, asked = []; const ranges = http.createServer(async (q, r) => {
 	const [, a, b] = /^bytes=(\d+)-(\d+)$/.exec(q.headers.range), body = Buffer.from(real.subarray(+a, +b + 1)), w = act(asked.length, +a) ?? {}; asked.push([+a, +b + 1]);
+	for (let i = 0; w.after && i < 400 && !w.after(); i++) await new Promise((k) => setTimeout(k, 5));
 	if (w.flip) body[body.length >> 1] ^= 0x10; if (w.cut === "half") w.cut = body.length >> 1; const status = w.status ?? 206; r.on("error", () => {}); r.writeHead(status, { "Content-Length": status === 200 ? real.length : body.length, ...(status === 206 ? { "Content-Range": `bytes ${a}-${b}/${w.size ?? real.length}` } : {}) });
 	if (status === 200) return r.end(real); if (w.cut) { r.write(body.subarray(0, w.cut)); return setTimeout(() => r.destroy(), 20); } if (w.hang) return void r.write(body.subarray(0, w.hang)); r.end(body);
 }); await new Promise((r) => ranges.listen(0, "127.0.0.1", r)); const url = `http://127.0.0.1:${ranges.address().port}/`;
@@ -224,7 +225,9 @@ await served("a damaged answer, a broken connection, a busy server and one that 
 await served("a server that keeps failing is not asked for ever, and no image is left behind that looks whole", async () => { await fetchBy({ url }); act = () => ({ cut: 10 }); kept().delete("product_a.img"); const r = await fetchBy({ url }); assert.match(r.error, /connection to the server failed/); assert(!kept().has("image.json")); });
 for (const [what, w, why] of [["does not know ranges", { status: 200 }, /not the one this page knows/], ["has another file", { size: 5 }, /not the one this page knows/], ["does not have the file", { status: 404 }, /answered 404/]]) await served(`refused at once: a server that ${what}`, async () => { act = () => w; const r = await fetchBy({ url }); assert.match(r.error, why); assert(asked.length <= 4, `${asked.length} questions`); });
 await served("what an interrupted import left is kept, what is wrong in it is not", async () => {
-	act = (n) => (n < 5 ? null : { status: 404 }); assert((await fetchBy({ url })).error); assert(!kept().has("image.json")); const before = kept().get("system_a.img").data; assert(before.subarray(0, 65536).equals(A.subarray(0, 65536)), "nothing is there after five pieces");
+	// Up to six questions are under way at once, so the refusal waits for the first piece: a busy computer sent it before that was written.
+	const first = () => kept()?.get("system_a.img")?.data.subarray(0, 65536).equals(A.subarray(0, 65536));
+	act = (n) => (n < 5 ? null : { status: 404, after: first }); assert((await fetchBy({ url })).error); assert(!kept().has("image.json")); const before = kept().get("system_a.img").data; assert(before.subarray(0, 65536).equals(A.subarray(0, 65536)), "nothing is there after five pieces");
 	before[70000] ^= 1; before[700 * 1024] = 1; act = () => null; asked = []; arrived(await fetchBy({ url }), "url"); assert(asked.some(([a]) => a === PLAN.pieces[0].at), "the damaged piece was not fetched again"); assert(asked.length < PLAN.pieces.length, "everything was fetched again");
 	asked = []; arrived(await fetchBy({ url }), "url"); assert.equal(asked.length, 0);
 });

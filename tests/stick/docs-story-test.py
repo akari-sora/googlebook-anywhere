@@ -15,6 +15,8 @@ ZH_README = REPO / "README.zh-TW.md"
 # The PC manual, which was the root README until it became a front page. The sentences pinned below live there.
 EN_MANUAL = REPO / "docs/PC.en.md"
 ZH_MANUAL = REPO / "docs/PC.md"
+EN_RULES = REPO / "docs/MAINTAINING.en.md"
+ZH_RULES = REPO / "docs/MAINTAINING.md"
 LEGACY_EN_README = REPO / "README.en.md"
 INITCALLS = REPO / "install/stick/builtin-initcalls.txt"
 RESULT = REPO / "tests/stick/RESULT.md"
@@ -68,6 +70,8 @@ def main():
     front_zh = read(ZH_README)
     en = read(EN_MANUAL)
     zh = read(ZH_MANUAL)
+    en_rules = read(EN_RULES)
+    zh_rules = read(ZH_RULES)
     legacy_en = read(LEGACY_EN_README)
     if CANNOT in stick or CANNOT in zh or CANNOT in front_zh or CANNOT in read(INSTALL_INTERNAL) or CANNOT in read(RELEASE):
         fail("the stick readme says the repo commands cannot build the stick")
@@ -197,34 +201,34 @@ def main():
     if "## Installation" in legacy_en or "## 安裝步驟" in legacy_en:
         fail("README.en.md became a divergent front page")
     if (REPO / "docs/RELEASE-PROCESS.md").exists():
-        fail("docs/RELEASE-PROCESS.md must be folded into docs/PC.md and docs/PC.en.md")
-    if "把整個 `docs/RELEASE-NOTES.md` 原樣當成發行說明發布（不切段）" not in zh or "指向同一個 tag 的 `docs/RELEASE-HISTORY.md` 完整版本紀錄絕對連結" not in zh:
-        fail("docs/PC.md release rules lost the folded RELEASE-PROCESS sentence")
+        fail("docs/RELEASE-PROCESS.md must be folded into docs/MAINTAINING.md and docs/MAINTAINING.en.md")
+    if "把整個 `docs/RELEASE-NOTES.md` 原樣當成發行說明發布（不切段）" not in zh_rules or "指向同一個 tag 的 `docs/RELEASE-HISTORY.md` 完整版本紀錄絕對連結" not in zh_rules:
+        fail("docs/MAINTAINING.md release rules lost the folded RELEASE-PROCESS sentence")
     if (
-        "publishes the whole `docs/RELEASE-NOTES.md` verbatim as the release description (nothing is cut)" not in en
-        or "an absolute link to the full release history `docs/RELEASE-HISTORY.md` at the same tag" not in en
+        "publishes the whole `docs/RELEASE-NOTES.md` verbatim as the release description (nothing is cut)" not in en_rules
+        or "an absolute link to the full release history `docs/RELEASE-HISTORY.md` at the same tag" not in en_rules
     ):
-        fail("docs/PC.en.md release rules lost the folded RELEASE-PROCESS sentence")
-    if "這個檔案只放目前這一版" not in zh or "把上一版的整段原樣移到該檔標題下方的最前面" not in zh:
-        fail("docs/PC.md lost the rule that docs/RELEASE-NOTES.md holds only the current version and the previous section moves to the top of docs/RELEASE-HISTORY.md")
-    if "The file holds only the current version" not in en or "move the previous current section unchanged to the top of that file" not in en:
-        fail("docs/PC.en.md lost the rule that docs/RELEASE-NOTES.md holds only the current version and the previous section moves to the top of docs/RELEASE-HISTORY.md")
+        fail("docs/MAINTAINING.en.md release rules lost the folded RELEASE-PROCESS sentence")
+    if "這個檔案只放目前這一版" not in zh_rules or "把上一版的整段原樣移到該檔標題下方的最前面" not in zh_rules:
+        fail("docs/MAINTAINING.md lost the rule that docs/RELEASE-NOTES.md holds only the current version and the previous section moves to the top of docs/RELEASE-HISTORY.md")
+    if "The file holds only the current version" not in en_rules or "move the previous current section unchanged to the top of that file" not in en_rules:
+        fail("docs/MAINTAINING.en.md lost the rule that docs/RELEASE-NOTES.md holds only the current version and the previous section moves to the top of docs/RELEASE-HISTORY.md")
     for rname, rtext in (("docs/PC.md", zh), ("docs/PC.en.md", en)):
         if "| [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md)" not in rtext:
             fail(f"{rname} lost the table entry for docs/RELEASE-HISTORY.md")
     if not read(REPO / "docs/RELEASE-HISTORY.md").startswith("# Googlebook Anywhere release history\n"):
         fail("docs/RELEASE-HISTORY.md must start with its title line")
     history_path = REPO / "docs/RELEASE-HISTORY.md"
-    if "只刪掉該段第 3 行的 `<!-- release-status: ... -->` 狀態註解" not in zh:
-        fail("docs/PC.md lost the rule that a moved section drops its status line")
-    if "dropping only that section's line 3, the `<!-- release-status: ... -->` status comment" not in en:
-        fail("docs/PC.en.md lost the rule that a moved section drops its status line")
+    if "只刪掉該段第 3 行的 `<!-- release-status: ... -->` 狀態註解" not in zh_rules:
+        fail("docs/MAINTAINING.md lost the rule that a moved section drops its status line")
+    if "dropping only that section's line 3, the `<!-- release-status: ... -->` status comment" not in en_rules:
+        fail("docs/MAINTAINING.en.md lost the rule that a moved section drops its status line")
     if "the `<!-- release-status: ... -->` comment, which is dropped" not in read(REPO / "tools/release/README.md"):
         fail("tools/release/README.md lost the rule that a moved section drops its status line")
-    if "發行說明必須是中英雙語" not in zh or "先寫 `## 中文`" not in zh or "再寫 `## English`" not in zh:
-        fail("docs/PC.md lost the rule that release notes are bilingual (zh-TW then English)")
-    if "the notes must be bilingual" not in en or "a `## 中文` section first" not in en or "then a `## English` section" not in en:
-        fail("docs/PC.en.md lost the rule that release notes are bilingual (zh-TW then English)")
+    if "發行說明必須是中英雙語" not in zh_rules or "先寫 `## 中文`" not in zh_rules or "再寫 `## English`" not in zh_rules:
+        fail("docs/MAINTAINING.md lost the rule that release notes are bilingual (zh-TW then English)")
+    if "the notes must be bilingual" not in en_rules or "a `## 中文` section first" not in en_rules or "then a `## English` section" not in en_rules:
+        fail("docs/MAINTAINING.en.md lost the rule that release notes are bilingual (zh-TW then English)")
     if "the body must be bilingual" not in read(REPO / "tools/release/README.md") or "a `## 中文` section first" not in read(REPO / "tools/release/README.md"):
         fail("tools/release/README.md lost the rule that release notes are bilingual (zh-TW then English)")
     notes = read(RELEASE)
@@ -244,9 +248,9 @@ def main():
     # L5 (round 4): the layout after the move, the final-newline rule, the lint's best-effort
     # status and the structural guarantee are documented in all three files.
     for rname, rtext, phrases in (
-        ("docs/PC.md", zh, ("第 1 行標題、第 2 行空行、接著搬進來的整段", "以恰好一個換行結尾", "盡力而為的撰寫輔助，不是 Markdown 解析器", "真正的保證是結構上的",
+        ("docs/MAINTAINING.md", zh_rules, ("第 1 行標題、第 2 行空行、接著搬進來的整段", "以恰好一個換行結尾", "盡力而為的撰寫輔助，不是 Markdown 解析器", "真正的保證是結構上的",
                              ZH_LINT_RULE, '已知漏洞：縮排、放在 `>` 引用或清單裡、setext、粗體／連結／程式碼標記或表格形式的舊版標題都會通過，`#` 後沒空白、沒有版號、7 個以上 `#`、小寫名稱或名稱裡其他空白也會通過')),
-        ("docs/PC.en.md", en, ("line 1 the title, line 2 empty, the moved section", "end with exactly one newline", "best-effort authoring aid, not a Markdown parser", "The guarantee is structural",
+        ("docs/MAINTAINING.en.md", en_rules, ("line 1 the title, line 2 empty, the moved section", "end with exactly one newline", "best-effort authoring aid, not a Markdown parser", "The guarantee is structural",
                               EN_LINT_RULE, EN_LINT_GAP)),
         ("tools/release/README.md", read(REPO / "tools/release/README.md"), ("line 1 the title, line 2 empty, the moved section", "end with exactly one newline", "best-effort authoring aid, not a Markdown parser", "The guarantee is structural",
                                                                          EN_LINT_RULE, EN_LINT_GAP)),
