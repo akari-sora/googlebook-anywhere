@@ -17,6 +17,7 @@ names the commit it was made from, so a file that differs from it, or that Git d
 the later address where a page still has a placeholder, and says "draft" at the end of each page.
 Test: python3 -I tests/stick/website-test.py
 """
+import hashlib
 import html
 import json
 import os
@@ -337,6 +338,13 @@ def build(out, draft):
     return site
 
 
+def fingerprint(out):
+    """One hash over all files of the site; the same as: cd OUT; find . -type f | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256"""
+    names = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
+    lines = "".join(f"{hashlib.sha256((out / name).read_bytes()).hexdigest()}  ./{name}\n" for name in names)
+    return hashlib.sha256(lines.encode()).hexdigest()
+
+
 def main(argv):
     draft, rest = "--draft" in argv, [a for a in argv if a != "--draft"]
     if len(rest) != 1 or rest[0].startswith("-"):
@@ -352,7 +360,7 @@ def main(argv):
         print(f"website: {problem}", file=sys.stderr)
         return 1
     total = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
-    print(f"website: {len(site.written)} pages, {len(site.assets)} files with them, {total / 1e6:.1f} MB, from {site.commit[:7]}{' (draft)' if draft else ''}")
+    print(f"website: {len(site.written)} pages, {len(site.assets)} files with them, {total / 1e6:.1f} MB, from {site.commit[:7]}{' (draft)' if draft else ''}\nsha256 of all: {fingerprint(out)}")
     return 0
 
 

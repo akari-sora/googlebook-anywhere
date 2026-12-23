@@ -341,7 +341,7 @@ def published(folder):
             before = len(problems)
             look(out)
             problems[before:] = [f"{what}: {line}" for line in problems[before:]]
-            return (out / "index.html").read_text(encoding="utf-8")
+            return done.stdout.splitlines()[-1] + (out / "index.html").read_text(encoding="utf-8")
         return ""
 
     git("init", "-q")
@@ -352,6 +352,8 @@ def published(folder):
         file.unlink()
     git("add", "-A", "-f")
     git("commit", "-q", "-m", "x")
+    if run("without the film") != run("without the film"):
+        problem("website/build.py", "two builds of one commit differ")
     if "<video controls" in run("without the film"):
         problem("website/home.html", "the part about the film is there without the film")
     for code in build.LANGUAGES:
