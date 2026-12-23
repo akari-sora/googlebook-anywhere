@@ -2,7 +2,8 @@
 # SPDX-FileCopyrightText: 2026 ImL1s
 """Markdown to HTML, for exactly the Markdown that the pages of this project use, with nothing but Python's own library.
 
-It follows CommonMark and GitHub's tables, so a page reads the same here as on GitLab. What it does not know is an error with its line,
+It follows CommonMark and GitHub's tables, so a page reads the same here as on GitLab; only the space that a line end leaves between
+two Chinese or Japanese letters is gone. What it does not know is an error with its line,
 never a guess: single-star emphasis, setext headings, footnotes, task lists, reference links, bare addresses, and any HTML except
 <details>, <summary>, <code>, <br> and <a id>.
 
@@ -25,6 +26,14 @@ HTML_LINE = re.compile(r'^</?(?:details|summary)\b')
 LINK_TARGET = re.compile(r'\(\s*<?([^)\s>]+)>?(?:\s+"([^"]*)")?\s*\)')
 PUNCTUATION = re.compile(r'[!-/:-@\[-`{-~]')
 ALLOWED = re.compile(r'</?(?:details|summary|code)>|<br ?/?>|<a id="[\w-]+">|</a>|<details open>')
+
+
+FULL_STOPS = tuple('，。、；：！？）」』')
+
+
+def wide(character):
+    """Whether this is a Chinese or Japanese letter or sign."""
+    return unicodedata.east_asian_width(character) in ('W', 'F') if character else False
 
 
 class Unknown(Exception):
@@ -310,9 +319,11 @@ class Renderer:
                 out.append(html.escape(shown, quote=False))
                 i += len(entity[0]) if entity else 1
             elif ch == '\n':
-                if out and isinstance(out[-1], str) and text[max(0, i - 2):i] == '  ':
+                if text[max(0, i - 2):i] == '  ':
                     out.append('<br>')
-                out.append('\n')
+                before, after = text[:i].rstrip(' *`)')[-1:] or text[i - 1:i], text[i + 1:].lstrip(' *`[')[:1]
+                if not (wide(before) and wide(after) or text[i - 1:i] in FULL_STOPS):    # Chinese and Japanese have no space there
+                    out.append('\n')
                 i += 1
             else:
                 out.append(html.escape(ch, quote=False))

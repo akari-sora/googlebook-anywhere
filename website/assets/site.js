@@ -35,6 +35,12 @@ if (still) {
 	act();
 }
 
+// the short clips in the text: they run while one can see them, until somebody stops them
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+	const eye = new IntersectionObserver((es) => { for (const { target: v, isIntersecting: here } of es) if (here && !v.dataset.stopped) v.play().catch(() => {}); else if (!here && !v.paused) { v.dataset.left = 1; v.pause(); } }, { threshold: 0.4 });
+	for (const v of all("main video[loop]")) { v.addEventListener("pause", () => { if (v.dataset.left) delete v.dataset.left; else v.dataset.stopped = 1; }); v.addEventListener("play", () => delete v.dataset.stopped); eye.observe(v); }
+}
+
 // the waits: every bar grows for exactly as long as it stands for
 for (const race of all(".race")) {
 	const b = race.querySelector("button"), lanes = all(".lane", race).map((l) => ({ b: l.querySelector("b"), text: l.querySelector("b").textContent, from: +l.dataset.s, to: +(l.dataset.till || l.dataset.s), bar: l.querySelector(".run"), till: l.querySelector(".till") }));

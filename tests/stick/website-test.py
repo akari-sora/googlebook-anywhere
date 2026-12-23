@@ -235,6 +235,7 @@ def numbers():
 SAMPLES = (
     ("a **b** `c <d>`\ne", "<p>a <strong>b</strong> <code>c &lt;d&gt;</code>\ne</p>"),
     ("使用**粗體**字", "<p>使用<strong>粗體</strong>字</p>"),
+    ("第一行，\n第二行\n`code`\nand 三", "<p>第一行，第二行\n<code>code</code>\nand 三</p>"),
     ("- a\n- b\n\n  c", "<ul>\n<li><p>a</p></li>\n<li><p>b</p>\n<p>c</p></li>\n</ul>"),
     ("3. a\n4. b\n   - c", '<ol start="3">\n<li>a</li>\n<li>b\n<ul>\n<li>c</li>\n</ul></li>\n</ol>'),
     ("| a | b |\n|---|--:|\n| `x \\| y` | 2 |", '<table>\n<thead><tr><th scope="col">a</th><th scope="col" style="text-align:right">b</th></tr></thead>\n'
