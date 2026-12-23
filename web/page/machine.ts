@@ -28,6 +28,13 @@ export function fits(saved: string | undefined, now: string, apart = APART) {
 		return JSON.stringify(keys[0]) === JSON.stringify(keys[1]) && !made.some((v) => apart.some((a) => v.startsWith(`${a}.`)));
 	} catch { return false; } // none, or no key of this page
 }
+/**
+ * Whether the machine saved under `saved` can never start here: the form of the save, the code or one of the disks is another (`stamps`: those that this page
+ * brings). It can be asked before the rest of the key is known. False when there is none.
+ */
+export function outdated(saved: string | undefined, form: number, build: string, stamps: string[]) {
+	try { const k = JSON.parse(saved!); return k[0] !== form || k[1] !== build || !stamps.every((s) => k.at(-1).includes(s)); } catch { return false; }
+}
 /** Where the browser's version stands in the key (gbos.ts). */
 const BROWSER = 2;
 /** Keys in order. A value that JSON would leave out without a word throws. */

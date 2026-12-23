@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ImL1s
 // page-site.mjs: visits the page that build.sh site makes, as a web host would serve it: from a path, by a server that sends no
 // COOP, COEP or CSP. In headless Chromium with a profile of its own.
-//   node page-site.mjs --chrome BIN --site DIR --out DIR [--file recovery.zip] [--visits N] [--profile DIR] [--size 1440x900] [--lang ja] [--query dev=1] [--rate BYTES_PER_S] [--rest SECONDS] [--gl chip] [--incognito yes]
+//   node page-site.mjs --chrome BIN --site DIR --out DIR [--file recovery.zip] [--visits N] [--profile DIR] [--size 1440x900] [--lang ja] [--query 'dev=1&save=1'] [--rate BYTES_PER_S] [--rest SECONDS] [--gl chip] [--incognito yes]
 //        [--port N] [--base /a/path/] (a saved desktop belongs to its address: with these, another tool can open it later)
 // Without --file: is the page cross-origin isolated, also in a worker, does the content policy hold in both, does anything leave for
 // another address? With --incognito yes: does the page say no in such a window, before the download? With --file: the import, the first start and N visits after it, each in a new browser. What counts is a desktop that can be
@@ -44,7 +44,7 @@ async function browser() {
 	const click = async (at) => { const [left, top, w, h] = JSON.parse(await ev(`(() => { const s = document.getElementById("s"), r = s.getBoundingClientRect(), k = Math.min(r.width / s.width, r.height / s.height), w = s.width * k, h = s.height * k; return JSON.stringify([r.left + (r.width - w) / 2, r.top + (r.height - h) / 2, w, h]); })()`)), [x, y] = at.split(",").map(Number), p = { x: left + x * w, y: top + y * h, button: "left", clickCount: 1 }; await send("Input.dispatchMouseEvent", { type: "mousePressed", ...p }); await sleep(60); await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...p }); };
 	const shot = async (name, full = false) => { const r = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: full }); if (r.result) writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(r.result.data, "base64")); };
 	const until = async (e, ms, every = 100) => { for (const t = performance.now(); performance.now() - t < ms; await sleep(every)) { const v = await ev(e); if (v && !String(v).startsWith("EXC")) return v; } return null; };
-	return { send, ev, until, shot, click, workers, away, errors, get loads() { return loads; }, open: () => send("Page.navigate", { url: home + (g("query") || g("file") ? `?${g("query", "dev=1")}` : "") }), async close() { ws.close(); ch.kill(); await Promise.race([new Promise((r) => ch.once("exit", r)), sleep(6000)]); } };
+	return { send, ev, until, shot, click, workers, away, errors, get loads() { return loads; }, open: () => send("Page.navigate", { url: home + (g("query") || g("file") ? `?${g("query", "dev=1&save=1")}` : "") }), async close() { ws.close(); ch.kill(); await Promise.race([new Promise((r) => ch.once("exit", r)), sleep(6000)]); } };
 }
 // In the page: the strip of the screen where the taskbar is, and when it first looked like the strip `ref` (at most 3 % of it differs).
 const STRIP = `(() => { const s = document.getElementById("s"), c = window.stripOf ??= Object.assign(document.createElement("canvas"), { width: 192, height: 12 }), k = c.getContext("2d", { willReadFrequently: true }); k.drawImage(s, 0, s.height * 0.94, s.width, s.height * 0.06, 0, 0, 192, 12); return [...k.getImageData(0, 0, 192, 12).data]; })()`;

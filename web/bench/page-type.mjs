@@ -3,7 +3,7 @@
 // page-type.mjs: the keyboard and the wheel in the real desktop. Real clicks, keys and wheel turns of a headless Chrome go through
 // the page into Settings' search, Files' search and Chrome's address field; what stands there is read back out of the guest.
 //   node page-type.mjs --chrome BIN --profile DIR --url URL --out DIR [--secs 300] [--until MARK]
-// DIR: a browser profile that has the image (page-import.mjs --profile). The page is ready at MARK (first_frame), then it is typed on.
+// URL: with dev=1 (the text is read out of the guest). DIR: a browser profile that has the image (page-import.mjs --profile). The page is ready at MARK (first_frame), then it is typed on.
 // Writes OUT/NAME.jpg after each part, OUT/console.log, OUT/result.json; ends with 1 if a text is not what was typed.
 import { gl } from "./gl.mjs"; import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";

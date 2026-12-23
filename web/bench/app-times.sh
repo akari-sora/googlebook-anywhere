@@ -11,7 +11,7 @@
 # Look at the pictures before you believe a number: Photos ends at its wish to sign in, and the taskbar's icons move when an app is open.
 # The area is x 28 to 163, y 12 to 87 of the picture at 192x108: where these apps open. The pictures in OUT/*/eval.txt show it.
 set -u; cd "$(dirname "$0")/.." || exit 1; C=${CHROME:?}; : "${FIRST:?}" "${SECOND:?}"; O=${OUT:-run/apps} APPS=${APPS:-settings files photos}; mkdir -p "$O"
-URL="${BASE:-http://127.0.0.1:8498}/?cpus=8&image=own&snap=auto&add=gbos.setup%3Dskip&dev=1&rest=3600000" # rest: no second save meanwhile
+URL="${BASE:-http://127.0.0.1:8498}/?cpus=8&image=own&snap=auto&add=gbos.setup%3Dskip&dev=1&save=1&rest=3600000" # rest: no second save meanwhile
 look() { cat <<J
 (async () => {
 	const a = window.android, s = document.getElementById("s"), c = document.createElement("canvas"), k = c.getContext("2d", { willReadFrequently: true }), sleep = (ms) => new Promise((r) => setTimeout(r, ms)); c.width = 192; c.height = 108;

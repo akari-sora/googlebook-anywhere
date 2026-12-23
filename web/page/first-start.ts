@@ -130,6 +130,9 @@ export function importing(wanted: readonly string[] = navigator.languages) {
 	return { progress: (part: number, got: boolean) => (got ? w.getting : w.reading).replace("{n}", String(Math.round(part * 100))), failed: (e: any, got: boolean) => { const m = String(e?.message ?? e); return e?.name === "QuotaExceededError" || /no more room/.test(m) ? w.full : (got ? w.noget : w.nofile).replace("{why}", () => why(m)); } };
 }
 
+/** The browser had no more room for what it should keep: in its own words, in Chrome's for a full disk, or in ours. */
+export const full = (e: any) => e?.name === "QuotaExceededError" || /no more room|no space available/i.test(e?.message);
+
 /**
  * What asks for the file (`ask`), the choice beside it (`choice`), the line under the picture (`box`) and its buttons, which delete the saved desktop
  * (`forget`), delete the image with it (`drop`), or start again and keep the desktop (`restart`). `say(state)`: one of the words above; `leave`: with the wish to leave the desktop alone.
@@ -140,7 +143,7 @@ export function firstStart(box: HTMLElement, ask: HTMLElement, choice: HTMLEleme
 	tick.addEventListener("change", () => { mind.choose(tick.checked); needs(); });
 	const say = (state: "starting" | "renewed" | "anew" | "saved" | "waking" | "restored" | "failed" | "dead" | "off" | "broken" | "slowdisk" | "forgotten" | "dropped" | "lost" | "busy", e?: any, leave = false) => {
 		box.hidden = false; box.dataset.state = state; one.hidden = state !== "saved" && state !== "restored"; all.hidden = ["starting", "renewed", "anew", "waking", "dropped", "lost"].includes(state); more.hidden = !["dead", "off", "broken", "slowdisk", "forgotten"].includes(state); more.textContent = ["dead", "broken", "slowdisk"].includes(state) ? w.retry : w.again;
-		line.textContent = w[state].replace("{why}", () => (e?.name === "QuotaExceededError" || /no more room|no space available/i.test(e?.message) ? w.room : e?.name === "SaveTooSlowError" ? w.slow : e?.name === "NoDesktopError" ? w.bare : `${String(e?.message ?? e)}.`)) + (leave ? w.leave : "");
+		line.textContent = w[state].replace("{why}", () => (full(e) ? w.room : e?.name === "SaveTooSlowError" ? w.slow : e?.name === "NoDesktopError" ? w.bare : `${String(e?.message ?? e)}.`)) + (leave ? w.leave : "");
 		if (state === "saved" && document.hidden && !document.title.startsWith(w.ready)) { const was = document.title; document.title = w.ready + was; document.addEventListener("visibilitychange", () => { document.title = was; }, { once: true }); } // seen from another tab
 	};
 	// Deleted is deleted: without this the next visit would write the gigabytes again.

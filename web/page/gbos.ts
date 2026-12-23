@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
-// gbos.ts: boot the user's own Googlebook OS partitions in this tab. Query: ?w=1920&h=1080&dpi=160&mem=3072&cpus=4&add=kernel+args&session=0&kernel=NAME&profile=1000000&image=own&snap=auto (the default: the first start saves itself, before any input, and later visits go on from it, if the visitor's choice says so; see first-start.ts), snap=0 (every visit boots, nothing is saved or used), dev=1 (window.vm, a root console and android.save for tests; this is another machine, with a saved desktop of its own), sum=0 (a saved machine is read without comparing its checksums, to measure them), limit=200 (the first start may take so many ms to save: a test of a slow disk), rest=20000 (so many ms without work before the second save)
+// gbos.ts: boot the user's own Googlebook OS partitions in this tab. Query: ?w=1920&h=1080&dpi=160&mem=3072&cpus=4&add=kernel+args&session=0&kernel=NAME&profile=1000000&image=own&snap=auto (the default: the first start saves itself, before any input, and later visits go on from it, if the visitor's choice says so; see first-start.ts), snap=0 (every visit boots, nothing is saved or used), dev=1 (window.vm and a root console, for tests; its kernel words make it another machine, so nothing is saved or used, as with snap=0: the visitor's desktop would go), dev=1&save=1 (it is saved in the place of the visitor's, and there is android.save), sum=0 (a saved machine is read without comparing its checksums, to measure them), limit=200 (the first start may take so many ms to save: a test of a slow disk), rest=20000 (so many ms without work before the second save)
 import { createKernelOn } from "/sdk/js/core/instance.ts";
 import { webPlatform } from "/sdk/js/web/platform.ts";
 import { preloadGl } from "/sdk/js/core/gl.ts";
 import { dropImage, ownDisks, ownImage } from "/image.ts";
-import { named } from "/machine.ts";
+import { named, outdated } from "/machine.ts";
 import { FORMAT, forget, load, save } from "/snap.ts";
-import { alike, answers, complete, desktop, firstStart, glance, offer, remembered, resting, ring, settled, windows } from "/first-start.ts";
+import { alike, answers, complete, desktop, firstStart, full, glance, offer, remembered, resting, ring, settled, windows } from "/first-start.ts";
 import { atWork, onTime, patience } from "/timers.ts";
 import { policyDisk, policyDue, preparePolicy } from "/prepare.ts";
 import { keyboard } from "/keyboard.ts";
@@ -33,13 +33,18 @@ const cfg = await (await fetch("/config.json")).json();
 const web = (url) => (url?.kind ? url : { kind: "http", url: new URL(url, location.href).href, readOnly: true, prefetch: false, httpCache: false }), etag = async (u) => (await fetch(u, { method: "HEAD" })).headers.get("etag");
 // The choice, the words and the buttons of the first start that saves itself. The image cannot go while a machine runs from it: the page starts again and deletes it first.
 // The page skips the setup wizard, unless ?add= says something else about it (gbos.setup=show shows it). A start that shows it waits for the visitor and has no desktop to save: it is as with ?snap=0.
-const add = Q.get("add") ?? "", wizard = /(^|\s)gbos\.setup=(?!(skip|wizard)(\s|$))/.test(add), wanted = (Q.get("snap") ?? "auto") === "auto" && !wizard, mind = remembered(), afresh = () => { const u = new URL(location.href); for (const k of ["why", "times"]) u.searchParams.delete(k); location.replace(u); }, choice = document.getElementById("keep"); choice.hidden = !wanted;
+const add = Q.get("add") ?? "", wizard = /(^|\s)gbos\.setup=(?!(skip|wizard)(\s|$))/.test(add), wanted = (Q.get("snap") ?? "auto") === "auto" && !wizard && (Q.get("dev") !== "1" || Q.get("save") === "1"), mind = remembered(), afresh = () => { const u = new URL(location.href); for (const k of ["why", "times"]) u.searchParams.delete(k); location.replace(u); }, choice = document.getElementById("keep"); choice.hidden = !wanted;
 const say = wanted ? firstStart(document.getElementById("first"), document.querySelector("#bring label"), choice, mind, forget, () => { sessionStorage.setItem("gbos-drop", "1"); location.reload(); }, afresh) : null;
 if (wanted && sessionStorage.getItem("gbos-drop")) { sessionStorage.removeItem("gbos-drop"); try { await dropImage(); await forget(); mind.fresh(); say("dropped"); } catch (e) { lines.push(`[page] delete: ${e?.stack ?? e}`); say("busy"); await new Promise(() => {}); } }
 if (cfg.recovery) offer(document.getElementById("fetch"));
 let busy: (() => void) | null = null; const idle = () => { busy?.(); busy = null; }; // the visitor waits for the import and for the first start
 const own = Q.get("image") === "own" ? await ownImage((k, v) => { state[k] = v; show(); if (v.endsWith("%")) busy ??= atWork(); else idle(); }, (lost) => { if (lost) say?.("lost"); }, cfg.recovery) : null; if (own) { facts.image = own; mark("image_ready"); }
-if (cfg.parts) { const { have, hear } = await import("/parts.ts"); hear((p) => { state.parts = `${Math.round(p * 100)} %`; show(); }); await have(cfg.parts, document.baseURI); mark("parts_ready"); } // from a web address: site/make.mjs
+const meta = async () => (await (await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-snap")).getFileHandle("meta.json")), savedUnder = async () => { try { return JSON.parse(await (await (await meta()).getFile()).text()).key; } catch { return undefined; } }; // snap.ts keeps it there
+if (cfg.parts) { // from a web address: site/make.mjs
+	const { have, hear } = await import("/parts.ts"), bring = () => have(cfg.parts, document.baseURI); hear((p) => { state.parts = `${Math.round(p * 100)} %`; show(); });
+	// A new version whose files find no room: the desktop of the version before takes gigabytes and never starts with them. Only then does it go before there is a new one (`old` below).
+	await bring().catch(async (e) => { if (!wanted || !full(e) || !outdated(await savedUnder(), FORMAT, cfg.build, cfg.parts.map((p) => p.sha256))) throw e; await forget().catch(() => { throw e; }); facts.old = true; lines.push("[page] no room for the new version: the desktop of the one before is gone"); return bring(); }); mark("parts_ready");
+}
 let stop = wanted ? mind.stop : null, auto = wanted && !stop; if (stop) { facts.stop = stop; void forget().catch((e) => lines.push(`[page] delete: ${e?.stack ?? e}`)); } // no desktop is kept: an old one only takes room
 // The last disk, if there is one: the image's system_b, its apps' precompiled code (?other=0: without it).
 const code = Q.get("other") === "0" ? [] : own ? ownDisks(own, true) : cfg.disks.slice(5, 6).map(web), other = code.length > 0, disks = [web(cfg.disks[0]), ...(own ? ownDisks(own) : cfg.disks.slice(1, 4).map(web)), web(cfg.disks[4]), ...code];
@@ -47,12 +52,16 @@ const kernelUrl = new URL(Q.get("kernel") ? `/kernel/${Q.get("kernel")}.wasm` : 
 const base = "console=hvc0 rdinit=/init printk.devkmsg=on kwinput.touch=1 kw.uts_release=6.6.117-unkernel gbos.disks=system:wdb,system_ext:wdc,product:wdd,vendor:wde/vendor,odm:wde/odm,vendor_dlkm:wde/vendor_dlkm,system_dlkm:wde/system_dlkm" + (other ? ",other:wdf " : " ");
 // The policy for this system over this vendor with our own rules (guest/add/usr/lib/gbos/gbos.cil, in the boot image): made when the image is brought,
 // again when one of these has changed (or with ?prepare=1), used when it is there (?prep=0: init compiles it).
-const hadDesktop = async () => { try { await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-snap").then((d) => d.getFileHandle("meta.json")); return true; } catch { return false; } }; // snap.ts keeps it there
+const hadDesktop = () => meta().then(() => true, () => facts.old === true);
 const policyOf = JSON.stringify(await Promise.all(disks.slice(0, 5).map((d) => d.stamp ?? etag(d.url))));
-if (Q.get("prepare") === "1" || (own && (await policyDue(policyOf, own.fresh)))) {
-	state.stage = "preparing your image"; show(); say?.(again ? "anew" : stop ?? (!own?.fresh && (await hadDesktop()) ? "renewed" : "starting")); // else the page says nothing for about five seconds
-	await preparePolicy(() => createKernelOn(webPlatform(kernelUrl), { worker: true, cpus: 2, kernel: kernelUrl, memoryMiB: 1024, vsock: true, cmdline: `${base}gbos.prepare=1`, disks, onOutput: (b) => lines.push(...dec.decode(b).split("\n").filter(Boolean).map((l) => `[prepare] ${l.trimEnd()}`)), log: (m) => lines.push(`[prepare sdk] ${m}`) }), policyOf)
-		.then((r) => { facts.prepared = r; }, (e) => { facts.prepared = String(e?.message ?? e); lines.push(`[page] prepare: ${e?.stack ?? e}`); }); mark("prepared");
+// One tab makes it. Another one that is opened meanwhile waits, says so after a moment, and then finds it there; a visit that has it asks nobody.
+if (Q.get("prepare") === "1" || (own && (own.fresh || !(await policyDisk(policyOf))))) {
+	const words = async () => { state.stage = "preparing your image"; show(); say?.(again ? "anew" : stop ?? (!own?.fresh && (await hadDesktop()) ? "renewed" : "starting")); }, waits = setTimeout(words, 300); // else the page says nothing for about five seconds
+	await navigator.locks.request("gbos-prep", async () => {
+		clearTimeout(waits); if (Q.get("prepare") !== "1" && !(await policyDue(policyOf, own.fresh))) return; await words();
+		await preparePolicy(() => createKernelOn(webPlatform(kernelUrl), { worker: true, cpus: 2, kernel: kernelUrl, memoryMiB: 1024, vsock: true, cmdline: `${base}gbos.prepare=1`, disks, onOutput: (b) => lines.push(...dec.decode(b).split("\n").filter(Boolean).map((l) => `[prepare] ${l.trimEnd()}`)), log: (m) => lines.push(`[prepare sdk] ${m}`) }), policyOf)
+			.then((r) => { facts.prepared = r; }, (e) => { facts.prepared = String(e?.message ?? e); lines.push(`[page] prepare: ${e?.stack ?? e}`); }); mark("prepared");
+	});
 }
 const policy = Q.get("prep") === "0" ? null : await policyDisk(policyOf); if (policy) disks.push(policy);
 // SELinux enforces, unless ?add= says something else about it (gbos.enforce=status: the kernel only logs).
@@ -151,7 +160,7 @@ async function through(there: () => boolean, then: string) {
 }
 if (stop) void through(() => marks.home_screen_line !== undefined, stop).then((up) => { if (up && again) say(stop); }); // a visit that keeps no desktop, for whatever reason; with ?snap=0 nothing starts again, or a measurement would not see it
 async function first() {
-	const now = again ? "anew" : saved?.old ? "renewed" : "starting"; say(now); busy ??= atWork(); setTimeout(idle, 1200000);
+	const now = again ? "anew" : facts.old ? "renewed" : "starting"; say(now); busy ??= atWork(); setTimeout(idle, 1200000);
 	try {
 		if (!key) throw new Error(facts.nosave);
 		// The unlock comes about 10 s after the home screen; if its lines are lost, the picture alone decides (settled).

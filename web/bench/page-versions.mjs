@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ImL1s
 // page-versions.mjs: a desktop saved in one version of Chrome, opened in another; and a broken save.
 //   node page-versions.mjs --save BIN --open BIN --profile DIR --work DIR --url URL --out DIR [--rounds 5] [--break memory|picture]
-// --profile: a browser profile that has the image (page-import.mjs --profile); each round works on a copy of it in --work.
+// URL: with dev=1&save=1 (the clicks are checked in the guest, and the page saves). --profile: a browser profile that has the image (page-import.mjs --profile); each round works on a copy of it in --work.
 // A round: 1. BIN of --save makes the first start and saves the desktop. 2. BIN of --open comes back from it, and a click opens Settings.
 // 3. It comes back once more, nobody touches it, and it saves the desktop again. 4. It comes back from its own save, and Settings opens.
 // --break: the save of step 1 is whole for the page, but the machine in it is dead: `memory`, the kernel's own data is gone; `picture`, what
