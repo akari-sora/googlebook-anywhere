@@ -18,10 +18,10 @@ class D { kids = new Map();
 let root, disk, slow = 0; let tail = Promise.resolve();
 Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 1, storage: { getDirectory: async () => root }, locks: { request: (_n, _o, f) => { const r = tail.then(f); tail = r.catch(() => {}); return r; } } } });
 globalThis.location = { href: "http://x/" };
-globalThis.Worker = class { terminate() { this.dead = true; if (this.f) setTimeout(() => { this.f.locked = false; }, 150); } // a real one lets go of its file a little later, too
-	async postMessage(m) { const f = (this.f = await (await root.getDirectoryHandle(m.dir)).getFileHandle(m.file, { create: true })); f.locked = true; const half = m.memory.length / 2, a = m.memory.slice(0, half); await sleep(disk); if (this.dead) return; f.data = new Uint8Array(Buffer.concat([a, m.memory.slice(half)])); f.locked = false; this.onmessage({ data: { bytes: f.data.length, runs: 1 } }); } };
-const out = path.join(mkdtempSync(path.join(os.tmpdir(), "snap-")), "snap.mjs"); writeFileSync(path.join(path.dirname(out), "machine.mjs"), stripTypeScriptTypes(readFileSync(path.join(path.dirname(src), "machine.ts"), "utf8"))); writeFileSync(out, stripTypeScriptTypes(readFileSync(src, "utf8")).replace('"/machine.ts"', '"./machine.mjs"').replace(/^import .*snapshot-pieces.*$/m, "const encodeHead = () => new Uint8Array(1), decodeHead = () => ({});"));
-const { save } = await import(out), json = (x) => new TextEncoder().encode(JSON.stringify(x)); let bad = 0;
+let running = 0; globalThis.Worker = class { constructor() { running++; } terminate() { if (!this.dead) running--; this.dead = true; if (this.f) setTimeout(() => { this.f.locked = false; }, 150); } // a real one lets go of its file a little later, too
+	async postMessage(m) { if (m.t === "load") return void setTimeout(() => this.dead || this.onmessage({ data: {} }), disk); const f = (this.f = await (await root.getDirectoryHandle(m.dir)).getFileHandle(m.file, { create: true })); f.locked = true; const half = m.memory.length / 2, a = m.memory.slice(0, half); await sleep(disk); if (this.dead) return; f.data = new Uint8Array(Buffer.concat([a, m.memory.slice(half)])); f.locked = false; this.onmessage({ data: { bytes: f.data.length, runs: 1 } }); } };
+const out = path.join(mkdtempSync(path.join(os.tmpdir(), "snap-")), "snap.mjs"); writeFileSync(path.join(path.dirname(out), "machine.mjs"), stripTypeScriptTypes(readFileSync(path.join(path.dirname(src), "machine.ts"), "utf8"))); writeFileSync(out, stripTypeScriptTypes(readFileSync(src, "utf8")).replace('"/machine.ts"', '"./machine.mjs"').replace(/^import .*snapshot-pieces.*$/m, "const encodeHead = () => new Uint8Array(1), decodeHead = (h) => globalThis.headIs(h);"));
+const { load, save } = await import(out), json = (x) => new TextEncoder().encode(JSON.stringify(x)), format = +/FORMAT = (\d+)/.exec(readFileSync(src, "utf8"))[1]; let bad = 0;
 /** One save over an old one: the disk needs `ms`, the kernel waits 200, its signal is heard `late` ms after the guest ran on, and the head takes `head` ms. */
 async function one(name, ms, late, want, head = 0) {
 	disk = ms; slow = head; root = new D(); const old = new D(), memory = new Uint8Array(8192).fill(1); root.kids.set("gbos-snap", old);
@@ -47,4 +47,14 @@ await second("the second save takes the place of the first", first, "saved, the 
 await second("the first save was deleted meanwhile", undefined, "not saved, none is there");
 await second("another tab was quicker", { ...first, settled: true }, "not saved, the save before it is there, settled");
 await second("another page made its own first save", { ...first, key: "other" }, "not saved, the save before it is there");
+/** The memory is read before the head is. A head that is missing, damaged or of another memory ends that: nobody holds the files, which go next. */
+async function headOf(name, how, want) {
+	disk = 60; root = new D(); const d = new D(), h = new Uint8Array([7]), sum = Buffer.from(await crypto.subtle.digest("SHA-256", h)).toString("hex"), meta = { v: format, key: "k", settled: true, memory: { bytes: 65536, wide: false }, head: "head-old.bin", front: { bytes: 1, sha256: how === "damaged" ? sum.replace(/^./, (c) => (c === "0" ? "1" : "0")) : sum }, parts: [{ file: "mem-old-0.bin", bytes: 8192, runs: 1 }] };
+	root.kids.set("gbos-snap", d); for (const [n, b] of [["meta.json", json(meta)], ["mem-old-0.bin", new Uint8Array(1)], ...(how === "missing" ? [] : [["head-old.bin", h]])]) { const f = new F(); f.data = b; d.kids.set(n, f); }
+	globalThis.headIs = () => ({ memoryBytes: how === "larger" ? 131072 : 65536, snapshot: { memory64: how === "wide" ? true : undefined } }); running = 0; const marks = [];
+	const got = await load("k", (m) => marks.push(m)).then(async (s) => { const early = Atomics.load(s.restore.ready, 0); await s.filled; return `loaded, its memory ${early ? "was" : "was not"} there yet, then ${Atomics.load(s.restore.ready, 0)}`; }, (e) => `${e.name === "NotFoundError" ? "not found" : e.message}`), all = `${got}; ${running} workers left`, ok = all === want; if (!ok) bad++; console.log(ok ? "PASS" : "FAIL", name, "|", all, ok ? "" : `| wanted: ${want}`);
+}
+await headOf("a save that is whole", "", "loaded, its memory was not there yet, then 1; 0 workers left");
+for (const how of ["damaged", "larger", "wide"]) await headOf(`the head is ${how === "damaged" ? how : `of a ${how === "wide" ? "64-bit" : how} memory`}`, how, "head-old.bin does not hold what was saved; 0 workers left");
+await headOf("the head is missing", "missing", "not found; 0 workers left");
 process.exit(bad ? 1 : 0);

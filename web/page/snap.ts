@@ -100,8 +100,11 @@ async function read1(key, mark, overlap, check, seen) {
 	const adopt = new WebAssembly.Memory(wide ? { initial: BigInt(n), maximum: BigInt(n), address: "i64", shared: true } : { initial: n, maximum: n, shared: true }), memory = new Uint8Array(adopt.buffer), ready = new Int32Array(new SharedArrayBuffer(4));
 	const tell = (v) => { Atomics.store(ready, 0, v); Atomics.notify(ready, 0); };
 	const filled = Promise.all(ws.map((w, i) => ask(w, { t: "load", dir: DIR, ...meta.parts[i], ...(check ? {} : { sum: undefined }), memory }))).finally(() => { for (const w of ws) w.terminate(); }).then(() => { mark("r_memory"); tell(1); }, (e) => { tell(2); throw e; }); filled.catch(() => {});
-	const h = await bytesOf(d, meta.head); if (check && (await sha256(h.subarray(0, meta.front.bytes))) !== meta.front.sha256) { for (const w of ws) w.terminate(); throw new Error(`${meta.head} does not hold what was saved`); }
-	const head = decodeHead(h); if (head.memoryBytes !== bytes || (head.snapshot.memory64 === true) !== wide) throw new Error(`${meta.head} is of another memory`); mark("r_head");
+	let head; try {
+		const h = await bytesOf(d, meta.head), whole = !check || (await sha256(h.subarray(0, meta.front.bytes))) === meta.front.sha256; head = whole && decodeHead(h);
+		if (!head || head.memoryBytes !== bytes || (head.snapshot.memory64 === true) !== wide) throw new Error(`${meta.head} does not hold what was saved`);
+	} catch (e) { for (const w of ws) w.terminate(); throw e; } // their files can be deleted then
+	mark("r_head");
 	const settled = meta.settled === true; if (!overlap) { await filled; return { restore: { ...head.snapshot, memory, adopt }, filled, settled }; }
 	return { restore: { ...head.snapshot, memory, adopt, ready }, filled, settled };
 }
