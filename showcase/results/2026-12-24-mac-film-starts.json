@@ -15,7 +15,7 @@
   "disk": "set up before, without an account: setup wizard done, PIN set, started three times with these settings; every start begins from off, on a fresh copy of it"
  },
  "app": "built by mac/setup.sh from commit b745ca9c on an M5 Ultra and copied to the M6; opened by macOS as after a double-click, with the app's own settings",
- "login_screen_s": "from the open command until the login screen stands and the app's own start picture is gone, from the app's own log of its pictures (cold_login_s of mac/bench/app-cycle.py). The line at the top of the login screen, with the clock, is not waited for. It was complete 0.31 to 0.35 s later in the three starts where that was checked: 5, '1, repeated' and the one before the repeat",
+ "login_screen_s": "from the open command until the login screen stands and the app's own start picture is gone, from the app's own log of its pictures (cold_login_s of mac/bench/app-cycle.py). The line at the top of the login screen, with the clock, is not waited for. It was complete 0.3 to 0.4 s later in three recorded starts: 5, the repeat and the one before it",
  "rule": "fixed before the first start: one start that does not count, then seven. The film shows the one nearest to the median of the seven, the earlier one if two are equally near. A start is void only if its recording is missing or broken, something covers the window, or somebody else's work begins on that Mac; a slow start is not void",
  "void_starts": [
   {
@@ -30,9 +30,15 @@
    "shut_down_cleanly": true,
    "in_the_film": false,
    "opened_at": "05:02:40",
-   "why": "about one second after its login screen, while it was still being recorded, somebody else read 1.8 GB from that Mac's disk for ten seconds. That was found out afterwards. It was repeated under the same rule, after one more start that does not count"
+   "why": "about four seconds after its login screen, while it was still being recorded, somebody else read 1.8 GB from that Mac's disk for five seconds. It was repeated under the same rule, after one more start that does not count. This did not change the result: with 2.727 s instead of 2.703 s the median is also 2.683 s, and start 5 the one shown"
   }
  ],
+ "other_work_on_that_mac": {
+  "how_checked": "Whoever read the disk told us afterwards. Then we compared all starts with the list of times from whoever read the disk, and with that Mac's own record of remote logins, which has the reading at the same time. Nothing on that list touches another start. A comparison of the running programs before and after each start had not shown it, because it began and ended in between",
+  "starts_3_to_7_and_the_repeat": "no login from outside",
+  "start_2": "two short logins, both from the regular check of that Mac, which runs about every five minutes and lasts about a second (list of programs, power), from 0.9 to 2.1 s after the open command, before the login screen. We count it as a part of that Mac's normal state, not as somebody's work, so the start stays in. It could not have been repeated: when we found the check, the app and its disk on that Mac had been deleted. Without it the median of the other six is 2.678 s, and start 5 would still be the one shown"
+ },
+ "what_is_left": "the recording of start 5, and the frame logs of the repeat and of the start before it. The frame logs of starts 0 to 7 were deleted before the review: the times of those starts can only be read here",
  "recording": "the whole screen, 30 pictures a second, cut to the app's window. A plain window covered the desktop. After it opened, the app's window was moved to the left and made smaller (1536x896), because notices of macOS lay in the upper right corner. window_at_its_place_s is the first picture in which it stands there. The film shows the recording from 0.3 s after the open command",
  "median_s": 2.683,
  "min_s": 2.63,
