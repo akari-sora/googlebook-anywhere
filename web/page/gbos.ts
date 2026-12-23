@@ -68,8 +68,8 @@ if (key) { if (Q.get("dev") === "1") window.android.save = (o) => save(vm, key, 
 // While the saved memory is read, the rest gets ready: the kernel module and the kernel's worker off this thread, the renderer on it (?early=0: one after the other).
 const early = !!key && !again && Q.get("early") !== "0", sdkLog = (m: string) => lines.push(`[sdk] ${m}`), platform = webPlatform(kernelUrl, { module: gl });
 function compiled() {
-	const w = new Worker(new URL("/kernel-worker.ts", location.href), { type: "module", name: "gbos-kernel-module" }); w.postMessage({ url: kernelUrl.href, smp: num("cpus", 4) > 1 });
-	return new Promise((res) => { w.onmessage = (e) => { if (e.data.module) mark("r_compiled"); else lines.push(`[page] kernel module: ${e.data.error}`); res(e.data.module ?? kernelUrl); }; w.onerror = () => res(kernelUrl); }).finally(() => w.terminate()); // failed: createKernelOn compiles it, or says why not
+	const w = new Worker(new URL("/kernel-worker.ts", location.href), { type: "module", name: "gbos-kernel-module" }); w.postMessage({ url: kernelUrl.href });
+	return new Promise((res) => { w.onmessage = (e) => { if (e.data.module) mark("r_compiled"); else lines.push(`[page] kernel module: ${e.data.error}`); res(e.data.module ?? kernelUrl); }; w.onerror = () => res(kernelUrl); }); // failed: createKernelOn compiles it, or says why not
 }
 /** The worker of the next kernel, started now: what it says before the kernel listens is kept for it. */
 function started(spawn) {

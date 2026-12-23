@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { AROUND } from "../page/machine.ts";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
 const die = (m) => { console.error(`make.mjs: ${m}`); process.exit(2); }, need = (k) => A.get(k) ?? die(`--${k} is missing`);
@@ -17,7 +18,7 @@ const repo = A.get("repo") ?? "https://gitlab.com/aa22396584/googlebook-anywhere
 if (existsSync(out) && readdirSync(out).length) die(`${out} is not empty`); if (!/^https:\/\/\S+$|^[\w./-]+$/.test(source)) die("--source is neither an https address nor a path beside the page"); if (!/^[0-9a-f]{7,40}$/.test(commit)) die("--commit is not a commit"); if (!/^[0-9a-f]{64}$/.test(sourceSha)) die("--source-sha256 is not a SHA-256");
 const sha = (b, how = "hex") => createHash("sha256").update(b).digest(how), PIECE = 16 << 20; // Cloudflare Pages takes files of up to 25 MiB, GitHub up to 100 MB
 const rows = new Map(readFileSync(path.join(web, "inputs.tsv"), "utf8").split("\n").filter((l) => l && !l.startsWith("#")).map((l) => { const c = l.split("\t"); return [c[0], { sha256: c[1], bytes: +c[2], from: c[3] }]; }));
-const input = (name, file) => { const r = rows.get(name) ?? die(`inputs.tsv has no ${name}`), b = readFileSync(file); if (b.length !== r.bytes || sha(b) !== r.sha256) die(`${file} is not the ${name} that inputs.tsv names (wrong SHA-256)`); return b; };
+const input = (name, file, b = readFileSync(file)) => { const r = rows.get(name) ?? die(`inputs.tsv has no ${name}`); if (b.length !== r.bytes || sha(b) !== r.sha256) die(`${file} is not the ${name} that inputs.tsv names (wrong SHA-256)`); return b; };
 
 // The SDK: the SHA-256 of the list that run.sh makes of its files (`sha256sum`, in byte order; links are not files).
 const listed = readdirSync(path.join(sdk, "js"), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => `./${path.relative(path.join(sdk, "js"), path.join(e.parentPath, e.name))}`).sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
@@ -41,7 +42,9 @@ function add(p) { // p: the module's path from the root of the local server, wit
 START.forEach(add);
 const files = new Map(); // path from the root of the site: bytes
 const ver = new Map([...code].map(([p, s]) => [p, Buffer.from(s)])); // the same below v/BUILD/
-ver.set("kernel.wasm", input("android.wasm", path.join(parts, "android.wasm"))); for (const f of ["virgl.mjs", "virgl.wasm"]) ver.set(`virgl/${f}`, input(f, path.join(parts, f)));
+// android.wasm has the kernel for several processors as a patch in it. Made here with the SDK's own code, and not in the browser on every visit, so that Chrome can keep its compiled code.
+const { smpKernelFromBundle } = await import(pathToFileURL(path.join(sdk, "js/core/kpatch.ts")).href), smp = await smpKernelFromBundle(input("android.wasm", path.join(parts, "android.wasm"))) ?? die("android.wasm has no kernel for several processors in it");
+ver.set("kernel.wasm", input("android-smp.wasm", "the kernel out of android.wasm", Buffer.from(smp))); for (const f of ["virgl.mjs", "virgl.wasm"]) ver.set(`virgl/${f}`, input(f, path.join(parts, f)));
 for (const f of ["early.js", "style.css", "icon.svg"]) ver.set(f, readFileSync(path.join(site, f))); for (const f of ["anybody", "instrument"]) ver.set(`fonts/${f}.woff2`, readFileSync(path.join(site, "fonts", `${f}.woff2`)));
 const filmName = `film${path.extname(film)}`, posterName = `poster${path.extname(poster)}`; ver.set(filmName, readFileSync(film)); ver.set(posterName, readFileSync(poster));
 

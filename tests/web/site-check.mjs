@@ -12,7 +12,7 @@ import { lstatSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 const sha = (b, how = "hex") => createHash("sha256").update(b).digest(how), MiB = 1 << 20;
 const NAMES = /^(index\.html|licences\.html|sw\.js|\.nojekyll|NOTICES\.txt|LICENSES\/[\w.-]+\.txt|parts\/[0-9a-f]{64}|v\/[0-9a-f]{12}\/(config\.json|kernel\.wasm|virgl\/virgl\.(mjs|wasm)|film\.(mp4|webm)|poster\.(webp|jpg|png)|fonts\/[\w-]+\.woff2|icon\.svg|style\.css|[\w-]+\.js|sdk\/js\/[\w/-]+\.js))$/;
-const OURS = { "kernel.wasm": "android.wasm", "virgl/virgl.mjs": "virgl.mjs", "virgl/virgl.wasm": "virgl.wasm" }, DISKS = ["gbos-boot.erofs", "vendor-small.erofs"]; // names in inputs.tsv; no other row may be there
+const OURS = { "kernel.wasm": "android-smp.wasm", "virgl/virgl.mjs": "virgl.mjs", "virgl/virgl.wasm": "virgl.wasm" }, DISKS = ["gbos-boot.erofs", "vendor-small.erofs"]; // names in inputs.tsv; no other row may be there
 const PRIVATE = [[/\/Users\/\w|\/home\/(?!web_user\b)\w|[A-Z]:\\Users\\/, "a path of somebody's computer"], /* web_user: Emscripten's own */ [/\b(10\.\d+|192\.168|172\.(1[6-9]|2\d|3[01])|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d+\.\d+\b/, "an address of a private network"], [/\b[\w-]+\.(ts\.net|local|lan|internal)\b/, "a name of a private network"], [/\b(feat|fix|wip)\/[\w-]+/, "a name of a branch"]];
 /** What is wrong with the site in `out`, as lines; none: it may be published. `pictures`: SHA-256 of the pictures, films and fonts in Git. `commit`: what the site was built from. */
 export function check(out, rows, pictures, words = [], commit = null) {

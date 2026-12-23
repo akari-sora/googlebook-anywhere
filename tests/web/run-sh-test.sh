@@ -16,14 +16,14 @@ check() { if eval "$2"; then ok "$1"; else bad "$1 ($2)"; fi; }
 sha() { if command -v sha256sum >/dev/null; then sha256sum < "$1"; else shasum -a 256 < "$1"; fi | cut -c1-64; }
 size() { wc -c < "$1" | tr -d ' '; }
 
-# --- made-up inputs: four parts, a "served" image of 2.5 chunks in the order 1 0 2, a recovery file, an SDK of one file
+# --- made-up inputs: four parts, a "served" image of 2.5 chunks in the order 1 0 2, a recovery file, an SDK of two files
 mkdir -p "$T/assets" "$T/dl" "$T/bin" "$T/sdk/js/core"
 for f in android.wasm virgl.mjs virgl.wasm gbos-boot.erofs; do echo "part $f" > "$T/assets/$f"; done
 for c in A B C; do n=262144; [ "$c" != C ] || n=131072; head -c "$n" /dev/zero | tr '\0' "$c" > "$T/chunk$c"; done
 cat "$T/chunkB" "$T/chunkA" "$T/chunkC" > "$T/dl/served.erofs"; cat "$T/chunkA" "$T/chunkB" "$T/chunkC" > "$T/vendor"
 echo "the recovery file" > "$T/dl/recovery.zip"
-echo 'export const one: number = 1;' > "$T/sdk/js/core/instance.ts"
-(cd "$T/sdk/js" && echo "$(sha ./core/instance.ts)  ./core/instance.ts") > "$T/sdk.list"
+echo 'export const one: number = 1;' > "$T/sdk/js/core/instance.ts"; echo 'export const smpKernelFromBundle = async (b: Uint8Array) => new TextEncoder().encode(`out of ${new TextDecoder().decode(b)}`);' > "$T/sdk/js/core/kpatch.ts"
+(cd "$T/sdk/js" && for f in ./core/instance.ts ./core/kpatch.ts; do echo "$(sha "$f")  $f"; done) > "$T/sdk.list"
 n=0
 copy() { # a fresh copy of web/ with those inputs, and an empty cache
 	n=$((n + 1)); C=$T/$n; mkdir "$C"; cp -R "$WEB" "$C/web"
@@ -125,7 +125,7 @@ for sh in "${BASHES[@]}"; do
 	check "[$sh] it prints the page's address" 'grep -q "http://127.0.0.1:$port/?image=own" <<< "$out"'
 	check "[$sh] the address keeps the started desktop, and it says so" 'grep -q "http://127.0.0.1:$port/?image=own.*&snap=auto$" <<< "$out" && grep -q "keeps the started desktop too" <<< "$out"'
 	check "[$sh] the page, the SDK without types, the parts and the vendor disk are served" \
-'gives / "recovery file" && gives /sdk/js/core/instance.ts "one         = 1" && gives /kernel.wasm "^200 part android.wasm" && gives /virgl/virgl.mjs "part virgl.mjs" && gives /disk/4 "^200 AAAA" && gives /disk/0 "gbos-boot"'
+'gives / "recovery file" && gives /sdk/js/core/instance.ts "one         = 1" && gives /kernel.wasm "^200 out of part android.wasm" && gives /virgl/virgl.mjs "part virgl.mjs" && gives /disk/4 "^200 AAAA" && gives /disk/0 "gbos-boot"'
 	check "[$sh] there is no disk 1 to 3: those come from the user's file, in the browser" 'gives /disk/1 ^404 && gives /disk/3 ^404'
 	check "[$sh] without a file, the page can get the image from Google, through this server" 'gives /config.json "\"recovery\":\"/recovery\"" && grep -q "Press the button in the page" <<< "$out"'
 	refuses "a port that is in use" "port $port is in use" --port "$port"

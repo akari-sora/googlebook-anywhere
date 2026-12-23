@@ -48,6 +48,7 @@ None of these is in Git. [`inputs.tsv`](inputs.tsv) has the SHA-256 of each.
 | File | Licence | Source |
 | --- | --- | --- |
 | `android.wasm` | GPL-2.0-only as a whole: Linux 7.3.4, the emulated CPU, unkernel's guest tools, BusyBox 1.37.0 | `build.sh kernel` with `kernel/` |
+| `android-smp.wasm`, only for the page on a web address, where it is `kernel.wasm` | the same | out of `android.wasm` by `site/make.mjs`: the kernel for several processors, which lies in there as a patch |
 | `virgl.mjs`, `virgl.wasm` | GPL-2.0-or-later as a whole; virglrenderer and the parts of Emscripten are MIT | `build.sh renderer` with `page/unkernel-gl.patch` |
 | `gbos-boot.erofs` | programs and scripts side by side, each under its own licence: `gbos-init`, `zz-gbos.rc` and `watch.sh` GPL-2.0-or-later, the others GPL-3.0-or-later; musl (MIT) in the programs | `build.sh boot` with `guest/` |
 | unkernel's SDK | MIT | fetched from the fork at the commit in `run.sh`, then `page/unkernel-js.patch` |

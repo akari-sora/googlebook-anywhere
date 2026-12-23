@@ -22,6 +22,8 @@ them all in its recipe.tar. There is no warranty, to the extent the law permits.
   https://gitlab.alpinelinux.org/alpine/aports, main/busybox, commit c3ef5d10e6ef6528852c51f0564963e2f8c1be19.
 - Zig 0.16.0's standard library and compiler_rt, in the emulated CPU and the guest programs, MIT: see 4.
 - musl, linked into the guest programs: see 4.
+- The page on a web address hands it out as kernel.wasm: the kernel for several processors, which lies in android.wasm as
+  a patch, taken out by web/site/make.mjs.
 
 2. virgl.mjs and virgl.wasm (GPL-2.0-or-later as a whole)
 ---------------------------------------------------------

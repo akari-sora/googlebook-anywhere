@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2026 ImL1s
 # name	sha256	bytes	where it comes from (run.sh reads the first three columns; an https URL there is what it downloads)
 android.wasm	af64cdf522e060ad289f5d67825eab2cfe85f9cd6d51b859e15af35097d58d50	14760416	ours: build.sh kernel
+android-smp.wasm	a6d9b0568b844521001902c059ce40b2fc41df3aba6681777831d3af02b0ea56	13682986	out of the row above by site/make.mjs, with the SDK's js/core/kpatch.ts: the kernel for several processors, which lies in android.wasm as a patch. Only the page on a web address holds it as a file
 virgl.mjs	ec9320ee7a79a83b78e91b5dd7066e7764c344be085728a164200cfacd799f57	116303	ours: build.sh renderer
 virgl.wasm	977d9f9d8595bc56dbd21eb304681b15d47f1f1ac6a2225b9ac945d0f252ffc6	533386	ours: build.sh renderer
 gbos-boot.erofs	00f522e319d0bf7d54156c0a1bc8228d0fd23bf873e5abdc553b5e385b1c9f4c	118784	ours: build.sh boot
