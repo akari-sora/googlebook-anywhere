@@ -14,7 +14,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 **New.** Tested on Macs with an Apple M6
 
-**You need** Chrome on a computer, about 4.4 GB of free memory and 15 GB of disk space (an estimated 19 GB on Windows)
+**You need** Chrome on a computer, about 5 GB of free memory and about 14 GB of disk space (7.7 GB for the file, up to 6 GB in the browser for a moment)
 
 **Not yet:** internet, sound
 
@@ -80,7 +80,7 @@ The devices, the browser window, the Mac's desktop and the tablet's own home scr
 
 [![Film, 60 seconds, no sound: Googlebook OS opening in a browser tab, on a PC and on an Android tablet](showcase/film-poster.webp)](showcase/film.mp4)
 
-[Film, 60 seconds, no sound](showcase/film.mp4). On a later visit, the browser shows the desktop after about 0.3 s (longer after a restart of the computer). The first start takes about 70 s on an otherwise idle M6 Mac, longer on a slower or busy computer.
+[Film, 60 seconds, no sound](showcase/film.mp4). On a later visit, the browser shows the desktop after about 0.3 s while its files are still in the computer's memory. When they have to be read from the disk, it takes about 0.4 s (measured on an Apple M6). The first start takes about 70 s on an otherwise idle M6 Mac, longer on a slower or busy computer.
 
 > This is not an official Google project. The repo contains no file from Google's recovery image: the system goes from Google's server straight to your computer.
 >

@@ -29,7 +29,7 @@ You need Chrome on a computer, about 5 GB of free memory, and free disk space: 7
 | Desktop, windows, taskbar | Works |
 | Mouse | Works |
 | Touch | Implemented, not tested |
-| Settings and Files | Show their content about 5 s after a click once the [second save](#second-save) is done, about 15 s before it |
+| Settings and Files | Show their content about 5 s after a click once the [second save](#second-save) is done; before it, after 14.0 s (median; 13.3 to 15.1 s) |
 | Keyboard | Works, always with the US layout. No Chinese or Japanese input yet |
 | Internet, sound | Not there yet |
 | Setup wizard | Skipped |
@@ -38,7 +38,8 @@ You need Chrome on a computer, about 5 GB of free memory, and free disk space: 7
 - **Tested by us:** the page in Chrome 159 on Macs with an Apple M6, served from the same computer, with recovery build 16560795.
 - **Not tested:** the page on Linux, on Windows, in other browsers or on other processors.
 - **If Android's sign-in picture appears** ("User", "Use as guest"), its graphics service has stopped and come back by itself. Click **User**, and the desktop is there again.
-- **Two rare faults while Android starts,** causes not known yet: Android stands still, or one of its system services (apexd) stops and the start ends. The page then starts Android again by itself: after three minutes without a new step in the first case, at once in the second.
+- **Two rare faults while Android starts,** causes not known yet: Android stands still, or one of its system services (apexd) stops and the start ends. The page then starts Android again by itself: after three minutes without a new step in the first case, at once in the second. Meanwhile it shows the words of a first start and does not say that it is starting again.
+- **No room left when a new version of this page takes over:** if this browser's storage is completely full then, the page can stop and say that there is no room left. A desktop saved with the old version still takes up space there, even when the new version cannot use it. Free some space on the disk, then open the page again. Seen in a test with the browser's storage limited; a disk that is really full was not tried.
 
 ## How fast
 
@@ -48,7 +49,7 @@ A later visit, in real time. [Video, 1080p](../showcase/browser-return.mp4)
 
 On a later visit, the saved desktop is on screen after **0.31 s** and answers a command after **0.54 s**. That is from the second save, on an Apple M6, with the page served from the same computer and its files still in memory. For [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system we measured 1.06 s and 1.45 s. Our first visit is clearly slower than wasmdroid's.
 
-The page on its web address, by itself, on the same chip: right after the visit before, the running desktop is there after 0.29 s and takes clicks after 0.38 s. With the page before this update, that was 0.26 s and 0.45 s. When the files have to be read from the disk, it is there after 0.36 s and takes clicks after 0.46 s; before this update, 0.53 s and 0.75 s. For that, the files were put out of the computer's memory; a restart was not measured. A stored picture of the desktop shows sooner, after 0.1 s.
+The page on its web address, by itself, on the same chip: right after the visit before, the running desktop is there after 0.29 s and takes clicks after 0.39 s. With the page before this update, that was 0.26 s and 0.43 s. When the files have to be read from the disk, it is there after 0.36 s and takes clicks after 0.48 s; before this update, 0.55 s and 0.77 s. For that, the files were put out of the computer's memory; a restart was not measured. A stored picture of the desktop shows sooner, after 0.1 s.
 
 All conditions and every run: [docs/BENCHMARKS.md](../docs/BENCHMARKS.md#browser).
 

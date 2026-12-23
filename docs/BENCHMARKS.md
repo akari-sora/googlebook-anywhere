@@ -2,7 +2,7 @@
 
 **English** · [繁體中文](BENCHMARKS.zh-TW.md) · [简体中文](BENCHMARKS.zh-CN.md) · [日本語](BENCHMARKS.ja.md)
 
-How fast the browser, tablet and Mac modules are: every time on the other pages comes from here, with its conditions and a link to the raw data. Times are medians, unless a line says something else.
+How fast the browser, tablet and Mac modules are: every time on the other pages comes from here, with its conditions and a link to the raw data. The list behind the counts of [starts that went wrong](#page-update) is not published. Times are medians, unless a line says something else.
 
 ## All results
 
@@ -11,7 +11,9 @@ How fast the browser, tablet and Mac modules are: every time on the other pages 
 | Browser, return visit: until the first picture | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 each |
 | Browser, return visit: until the restored system answers a command | **0.54 s** | 1.45 s, wasmdroid | the same 10 |
 | Browser, return visit: opening Settings, and opening Files | **3.7 s** and **3.6 s**, after the second save | 11 to 25 s, before the second save | 8 each |
-| Browser, return visit to the published page: until the desktop with its taskbar | **0.27 s** | not compared | 14 |
+| Browser, return visit since the update of 24 December, files still in memory: until the running system's first picture | **0.29 s** | 0.26 s, the page before the update | 6 each |
+| Browser, return visit since the update of 24 December, files read from the disk: until the running system's first picture | **0.36 s** | 0.55 s, the page before the update | 6 each |
+| Browser, return visit to the page before its update: until the desktop with its taskbar | **0.27 s** | not compared | 14 |
 | Browser, first start: from choosing the image file until the desktop is there and saved | **about 70 s** | not compared | 6 |
 | Tablet, first start of Chrome after Googlebook OS boots: from the launch command to the finished page | **8.05 s** | 42.3 s, the same build with our speed settings switched off | 12 each |
 | Tablet, first start of Chrome, three earlier sessions | **8.6 to 9.25 s** | 32.0 to 41.5 s, the same builds with our speed settings switched off | 3 each per session |
@@ -40,7 +42,7 @@ Real time, two separate runs on the same computer, for each project the one near
 
 ### First visit
 
-- The first start takes about 70 s on an otherwise idle M6 Mac, longer on a slower or busy computer. In six runs of the [published page](#published-page) the median was 68.6 s, the shortest 66.3 s and the longest 83.9 s. The version before it, on the same day, took 72, 77 and 82 s; that is too few runs to call it a difference. The second save followed 108 to 126 s later. Every run: [published page](../web/bench/results/2026-12-23-web-address.json), [version before](../web/bench/results/2026-12-23-app-times.json)
+- The first start takes about 70 s on an otherwise idle M6 Mac, longer on a slower or busy computer. In six runs of the [page before its update](#published-page) the median was 68.6 s, the shortest 66.3 s and the longest 83.9 s. The version before it, on the same day, took 72, 77 and 82 s; that is too few runs to call it a difference. The second save followed 108 to 126 s later. Every run: [the page before its update](../web/bench/results/2026-12-23-web-address.json), [version before](../web/bench/results/2026-12-23-app-times.json)
 - **Reading Google's file: 2.5 s instead of 13.6 s**, because the page now reads only the 2.95 GB it needs, in several threads. From opening the page until the desktop is finished: 63.5 s instead of 78.0 s; the single runs took 61.7 to 71.4 s and 72.4 to 78.5 s. Medians of three runs each, taken in turn, on an Apple M5 Ultra, in Chrome for Testing 159 without a window, drawn by the CPU. The file came from memory, because it had been read before, and a virtual machine ran on the same computer. Do not compare this with the 70 s above: that was another chip, and its graphics chip did the drawing. [Every run](../web/bench/results/2026-12-23-import.json)
 - **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
 
@@ -48,19 +50,42 @@ Real time, two separate runs on the same computer, for each project the one near
 
 Opening apps was counted separately, for the table at the top: one click 1.5 s after the first picture, nothing recorded, and the time runs until the last change in the window. The times after the second save are medians of 8 visits each, two from each of four saved desktops; the ranges are 3.5 to 4.6 s (Settings) and 2.7 to 4.7 s (Files). For the time before it there is only the range of all visits (39 in all; for 28 of them, the time ends when the window is within 2% of its picture 30 s after the click), because they differ a lot. The clip on the [browser page](../web/README.md) is one visit that was recorded, and takes a little longer. [Every run](../web/bench/results/2026-12-23-app-times.json)
 
+<a id="page-update"></a>
+### The page since its update of 24 December
+
+The page that the web address serves since this update, and the page from before it, opened in turn on the same Mac on 24 December (Apple M6, 24 GB, Chrome 159 without a window). The files came from the same computer, so the way through the internet is not in these times. [Every run](../web/bench/results/2026-12-23-web-update.json)
+
+| Return visit | New page | Page before the update |
+|---|---|---|
+| Files still in the computer's memory: until the running system's first picture (6 visits each) | **0.29 s** (0.28 to 0.30) | 0.26 s (0.25 to 0.27) |
+| Files still in the computer's memory: until it takes clicks (6 visits each) | **0.39 s** (0.37 to 0.41) | 0.43 s (0.40 to 0.45) |
+| Files read from the disk: until the running system's first picture (6 visits each) | **0.36 s** (0.36 to 0.36) | 0.55 s (0.55 to 0.56) |
+| Files read from the disk: until it takes clicks (6 visits each) | **0.48 s** (0.45 to 0.49) | 0.77 s (0.74 to 0.80) |
+
+The times are medians, with the lowest and the highest in brackets. They start when the page is opened. The new page also shows a stored picture of the desktop after about 0.1 s; that is only a picture, and it is not counted here. The same file also holds earlier series of visits. They are marked as not used, with the reason.
+
+- **Files still in memory:** Among the visits counted, the system's first picture came later in each one to the new page than in any to the page before the update. The times until clicks count overlap, so we do not say which page is faster there.
+- **Files read from the disk:** Right before each of these visits, the browser, its profile and with it the saved desktop were put out of the Mac's file cache; the Mac was not restarted. During each of them, the disk read at least 1.4 GB (new page) and 2.9 GB (page before the update); the saved desktop that a visit loads has 1.1 and 2.6 GB there. Among the visits counted, the system's first picture came sooner in each one to the new page than in any to the page before the update. Clicks counted sooner in each of them than in any to the page before the update.
+- **First start of the new page:** 62, 63 and 74 s, from choosing the image file until the desktop is there and saved (3 runs).
+- **Settings and Files on the new page:** once the second save is done, they showed their content 4.3 s after the click (median; 3.6 to 4.3 s, 3 clicks); before it, after 14.0 s (13.3 to 15.1 s, 3 clicks). The time runs until the window looks as it does 30 s after the click, within 2%. The page before the update was not measured in the same series. The second save was done 105 s after the first.
+- **Memory:** on later visits, the whole browser took 4.8 GB at its peak (4.8 to 4.9 GB, 12 visits). The page before the update took 4.7 GB, counted in the same way.
+- **Download:** the first visit gets 54 MB from the web address. Google's file, 7.7 GB, comes on top.
+- **Disk space:** 5.6 GB at most, while two saved desktops are there for a moment, and 4.6 GB afterwards (Apple M6, 3 runs, one of them with the second save, looked at ten times per second). The page asks for 6 and 4.7 GB, to leave some room. Measured on Macs only.
+- **Starts that went wrong:** on 23 December we counted 20 full starts and 60 short ones on an Apple M6. They used the boot image of this page, but in a test page of ours and with the complete driver image instead of the smaller one that the web address serves. No start ended by itself, and neither Android's graphics service nor its system service apexd stopped. Android did not stand still in any of the 20 full starts either. In 2 of 362 earlier ones, over several of our images, it did, so 20 starts do not show that this is over. For a short start, the page is opened and closed again after 5.5 s, about when the first picture appears and long before the desktop is there; whether Android stands still cannot be seen in it. In every full start, one of Android's own setup steps, the one for compressed memory (mmd_setup), stops with an error. That does not stop the start. The list of all these starts is not published.
+
 <a id="published-page"></a>
-### The published page
+### The page before its update
 
 The files that the web address served on 23 December, before the update that packs the saved desktop, counted on an Apple M6 with nothing else running. They came from the same computer, so the way through the internet is not in these times. One more run opened the public address in a window: its three later visits are counted here, its first start (69.6 s) is not. [Every run](../web/bench/results/2026-12-23-web-address.json)
 
-- **Return visit:** the desktop with its taskbar was in the picture after 0.27 s (14 visits, 0.26 to 0.29 s). Each visit came right after the save or the visit before it, so the 2.7 GB it reads were still in the computer's memory. After a restart they come from the disk, which takes longer; nobody has measured that. Do not set this against wasmdroid's 1.06 s above: only the two times there were measured in turn, in the same way.
+- **Return visit:** the desktop with its taskbar was in the picture after 0.27 s (14 visits, 0.26 to 0.29 s). Each visit came right after the save or the visit before it, so the 2.7 GB it reads were still in the computer's memory. When they come from the disk, it takes longer: [measured since the update](#page-update). Do not set this against wasmdroid's 1.06 s above: only the two times there were measured in turn, in the same way.
 - **Settings and Files:** once the second save is done, they show their content 4.1 to 4.9 s after the click (4 clicks, median 4.6 s). Before it, that took 13.5 to 22.3 s (9 clicks, median 18.8 s). Here the time runs until the window looks as it does 30 s after the click, within 2%; small text may still be missing then. The count above runs until the last change in the window; after the second save, that came up to 0.9 s later.
 - **Download:** the first visit gets 55 MB from the web address. Google's file, 7.7 GB, comes on top.
-- **Disk space:** 6.3 GB at most on a Mac. With the update that packs the saved desktop it is 5.6 GB at most, while two saved desktops are there for a moment, and 4.4 GB afterwards (a Mac with an Apple M5 Ultra). The page asks for 6 and 4.7 GB, to leave some room. Measured on Macs only.
+- **Disk space:** 6.3 GB at most on a Mac. All files together are 10.4 GB long; the Mac does not store their empty parts. The page asked for 11 GB on Windows then: an estimate from that length, not a measurement.
 
 ### Memory
 
-- **Memory:** at its peak, the whole browser took 4.4 GB with ours. With wasmdroid it varied between 3.9 and 4.7 GB, in two series of 10 runs on the same day, with the same version and settings; we do not know why.
+- **Memory, an earlier version of the page:** at its peak, the whole browser took 4.4 GB with ours. With wasmdroid it varied between 3.9 and 4.7 GB, in two series of 10 runs on the same day, with the same version and settings; we do not know why.
 
 ## Tablet
 

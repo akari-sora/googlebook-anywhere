@@ -1,409 +1,410 @@
 {
  "what": "The update of the page on its web address: first starts with the import, later visits against the page as it was public before, Settings and Files, disk space, memory and download",
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "made_with": [
   "web/bench/page-site.mjs",
   "web/bench/page-run.mjs",
   "web/bench/return-visits.mjs",
   "web/bench/file-cache.c"
  ],
- "web_commit": "b22cafd",
+ "web_commit": "64bb1fd",
  "web_commit_before": "22ad151",
- "commits": "First starts, Settings and Files, disk and download: e85c3c3. Later visits: b22cafd (only words and numbers changed in between) against 22ad151. Memory: e85c3c3 against 5f9efe2 (the public page before 22ad151, which changed starts only)",
+ "commits": "This update: 64bb1fd, first starts, Settings and Files, disk, download, memory and later visits, all in one run. The page as it was public before: 22ad151. compiled_kernel is older and has a date of its own",
  "conditions": [
   "Apple M6, 24 GB, macOS",
   "Chrome for Testing 159.0.8154.112, headless, with the graphics chip",
   "nothing else running",
   "page served from the same computer, so the internet is not in the times",
   "a new browser profile for every first start, a new browser for every visit",
-  "the later visits: the two pages in turn, each with one saved desktop of its own, saved twice"
+  "the later visits: the two pages in turn, each with one saved desktop of its own, saved twice",
+  "nothing else running means: no other work. Other computers logged in on this one for a moment now and then, for most of the time every 30 seconds, to ask whether it was free. Two of the 24 later visits had such a login in the 2 s before they opened or in the timed part: one warm visit to each page, and the one to the public page was the slowest of its six by takes_clicks. They count like the others; without them no median moves by more than 0.006 s"
  ],
  "numbers": [
   {
    "name": "first_start",
    "unit": "s",
-   "median": 65.564,
-   "lowest": 63.119,
-   "highest": 70.189,
+   "median": 63.449,
+   "lowest": 62.389,
+   "highest": 73.729,
    "count": 3,
    "conditions": "From the choice of the recovery file until the desktop is saved, import included, each time in a new browser profile"
   },
   {
    "name": "second_save_after_first",
    "unit": "s",
-   "median": 114.891,
-   "lowest": 114.891,
-   "highest": 114.891,
+   "median": 104.661,
+   "lowest": 104.661,
+   "highest": 104.661,
    "count": 1,
    "conditions": "From the first save until the second one is done; the page left alone"
   },
   {
    "name": "later_visit_warm_saved_picture",
    "unit": "s",
-   "median": 0.088,
-   "lowest": 0.085,
-   "highest": 0.099,
+   "median": 0.092,
+   "lowest": 0.083,
+   "highest": 0.101,
    "count": 6,
    "conditions": "this update; right after the visit before, the files still in the computer's memory; from the opening of the page until the stored picture of the saved desktop is there; second save"
   },
   {
    "name": "later_visit_warm_machine_picture",
    "unit": "s",
-   "median": 0.29,
-   "lowest": 0.283,
-   "highest": 0.3,
+   "median": 0.293,
+   "lowest": 0.282,
+   "highest": 0.304,
    "count": 6,
    "conditions": "this update; right after the visit before, the files still in the computer's memory; from the opening of the page until the first picture of the running machine; second save"
   },
   {
    "name": "later_visit_warm_takes_clicks",
    "unit": "s",
-   "median": 0.379,
-   "lowest": 0.368,
-   "highest": 0.401,
+   "median": 0.394,
+   "lowest": 0.371,
+   "highest": 0.41,
    "count": 6,
    "conditions": "this update; right after the visit before, the files still in the computer's memory; from the opening of the page until the machine has answered its first command; from then on it takes clicks; second save"
   },
   {
    "name": "later_visit_warm_before_machine_picture",
    "unit": "s",
-   "median": 0.258,
-   "lowest": 0.247,
-   "highest": 0.268,
-   "count": 5,
+   "median": 0.256,
+   "lowest": 0.245,
+   "highest": 0.265,
+   "count": 6,
    "conditions": "the page as it was public before; right after the visit before, the files still in the computer's memory; from the opening of the page until the first picture of the running machine; second save"
   },
   {
    "name": "later_visit_warm_before_takes_clicks",
    "unit": "s",
-   "median": 0.446,
-   "lowest": 0.431,
-   "highest": 0.491,
-   "count": 5,
+   "median": 0.427,
+   "lowest": 0.404,
+   "highest": 0.45,
+   "count": 6,
    "conditions": "the page as it was public before; right after the visit before, the files still in the computer's memory; from the opening of the page until the machine has answered its first command; from then on it takes clicks; second save"
   },
   {
    "name": "later_visit_cold_saved_picture",
    "unit": "s",
-   "median": 0.142,
-   "lowest": 0.127,
-   "highest": 0.144,
+   "median": 0.134,
+   "lowest": 0.126,
+   "highest": 0.143,
    "count": 6,
    "conditions": "this update; file cache emptied before (see return_visit_rule), only visits that count as cold; from the opening of the page until the stored picture of the saved desktop is there; second save"
   },
   {
    "name": "later_visit_cold_machine_picture",
    "unit": "s",
-   "median": 0.363,
-   "lowest": 0.353,
-   "highest": 0.369,
+   "median": 0.359,
+   "lowest": 0.358,
+   "highest": 0.363,
    "count": 6,
    "conditions": "this update; file cache emptied before (see return_visit_rule), only visits that count as cold; from the opening of the page until the first picture of the running machine; second save"
   },
   {
    "name": "later_visit_cold_takes_clicks",
    "unit": "s",
-   "median": 0.461,
-   "lowest": 0.458,
-   "highest": 0.469,
+   "median": 0.478,
+   "lowest": 0.451,
+   "highest": 0.488,
    "count": 6,
    "conditions": "this update; file cache emptied before (see return_visit_rule), only visits that count as cold; from the opening of the page until the machine has answered its first command; from then on it takes clicks; second save"
   },
   {
    "name": "later_visit_cold_before_machine_picture",
    "unit": "s",
-   "median": 0.53,
-   "lowest": 0.527,
-   "highest": 0.534,
+   "median": 0.554,
+   "lowest": 0.547,
+   "highest": 0.561,
    "count": 6,
    "conditions": "the page as it was public before; file cache emptied before (see return_visit_rule), only visits that count as cold; from the opening of the page until the first picture of the running machine; second save"
   },
   {
    "name": "later_visit_cold_before_takes_clicks",
    "unit": "s",
-   "median": 0.751,
-   "lowest": 0.725,
-   "highest": 0.788,
+   "median": 0.773,
+   "lowest": 0.738,
+   "highest": 0.801,
    "count": 6,
    "conditions": "the page as it was public before; file cache emptied before (see return_visit_rule), only visits that count as cold; from the opening of the page until the machine has answered its first command; from then on it takes clicks; second save"
   },
   {
    "name": "later_visit_content_settings",
    "unit": "s",
-   "median": 4.628,
-   "lowest": 4.554,
-   "highest": 4.701,
+   "median": 4.277,
+   "lowest": 4.252,
+   "highest": 4.303,
    "count": 2,
    "conditions": "From the click until the window looks as it does 30 s after the click, within 2 %"
   },
   {
    "name": "later_visit_content_settings_before_second_save",
    "unit": "s",
-   "median": 11.802,
-   "lowest": 11.351,
-   "highest": 12.252,
+   "median": 13.627,
+   "lowest": 13.252,
+   "highest": 14.001,
    "count": 2,
    "conditions": "From the click until the window looks as it does 30 s after the click, within 2 %"
   },
   {
    "name": "later_visit_content_files",
    "unit": "s",
-   "median": 3.701,
-   "lowest": 3.701,
-   "highest": 3.701,
+   "median": 3.601,
+   "lowest": 3.601,
+   "highest": 3.601,
    "count": 1,
    "conditions": "From the click until the window looks as it does 30 s after the click, within 2 %"
   },
   {
    "name": "later_visit_content_files_before_second_save",
    "unit": "s",
-   "median": 14.401,
-   "lowest": 14.401,
-   "highest": 14.401,
+   "median": 15.101,
+   "lowest": 15.101,
+   "highest": 15.101,
    "count": 1,
    "conditions": "From the click until the window looks as it does 30 s after the click, within 2 %"
   },
   {
    "name": "disk_most",
    "unit": "GB",
-   "median": 5.676,
-   "lowest": 5.676,
-   "highest": 5.676,
+   "median": 5.636,
+   "lowest": 5.636,
+   "highest": 5.636,
    "count": 1,
    "conditions": "Largest size on the disk of the whole browser profile at any moment, looked at ten times a second, with the second save, when two saved desktops are there for a moment"
   },
   {
    "name": "disk_most_before_second_save",
    "unit": "GB",
-   "median": 4.647,
-   "lowest": 4.627,
-   "highest": 4.668,
+   "median": 4.604,
+   "lowest": 4.602,
+   "highest": 4.606,
    "count": 2,
    "conditions": "The same, import and first save only"
   },
   {
    "name": "disk_at_the_end",
    "unit": "GB",
-   "median": 4.627,
-   "lowest": 4.604,
-   "highest": 4.668,
+   "median": 4.602,
+   "lowest": 4.578,
+   "highest": 4.606,
    "count": 3,
    "conditions": "The same at the end of the run, one saved desktop"
   },
   {
    "name": "length_of_all_files_most",
    "unit": "GB",
-   "median": 4.666,
-   "lowest": 4.625,
-   "highest": 5.69,
+   "median": 4.604,
+   "lowest": 4.599,
+   "highest": 5.637,
    "count": 3,
    "conditions": "Length of all files of the profile, holes included"
   },
   {
    "name": "download_first_visit",
    "unit": "MB",
-   "median": 54.213,
-   "lowest": 54.213,
-   "highest": 54.228,
+   "median": 54.254,
+   "lowest": 54.254,
+   "highest": 54.254,
    "count": 3,
    "conditions": "What the web host sends for a first visit, not compressed, without the recovery file"
   },
   {
    "name": "memory_most",
    "unit": "GiB",
-   "median": 4.542,
-   "lowest": 4.512,
-   "highest": 4.622,
+   "median": 4.5,
+   "lowest": 4.49,
+   "highest": 4.518,
    "count": 12,
    "conditions": "this update; Peak memory of all processes of the browser together (the sum of their resident sizes, so what they share counts more than once) on a later visit, looked at 3.5 s after the start; second save"
   },
   {
    "name": "memory_most_before",
    "unit": "GiB",
-   "median": 4.466,
-   "lowest": 4.426,
-   "highest": 4.493,
+   "median": 4.402,
+   "lowest": 4.386,
+   "highest": 4.417,
    "count": 12,
    "conditions": "the page as it was public before; Peak memory of all processes of the browser together (the sum of their resident sizes, so what they share counts more than once) on a later visit, looked at 3.5 s after the start; second save"
   },
   {
    "name": "memory_most_first_start_profile",
    "unit": "GiB",
-   "median": 4.729,
-   "lowest": 4.714,
-   "highest": 4.748,
+   "median": 4.532,
+   "lowest": 4.521,
+   "highest": 4.542,
    "count": 10,
    "conditions": "this update, the same count in the profile of the first of the three first starts, with the console for tests on"
   }
  ],
  "first_starts": [
   {
-   "disk_most_kib": 5543420,
-   "length_most_kib": 5556981,
-   "disk_end_kib": 4496208,
-   "length_end_kib": 4494448,
+   "disk_most_kib": 5503684,
+   "length_most_kib": 5504596,
+   "disk_end_kib": 4470508,
+   "length_end_kib": 4468733,
    "visits": [
     {
      "machine_picture_ms": 281,
-     "with_taskbar_ms": 288,
+     "with_taskbar_ms": 290,
      "app": "Settings",
-     "window_ms": 1251,
-     "content_ms": 4554,
+     "window_ms": 1023,
+     "content_ms": 4303,
+     "restored": true
+    },
+    {
+     "machine_picture_ms": 282,
+     "with_taskbar_ms": 291,
+     "app": "Files",
+     "window_ms": 1802,
+     "content_ms": 3601,
      "restored": true
     },
     {
      "machine_picture_ms": 279,
      "with_taskbar_ms": 288,
-     "app": "Files",
-     "window_ms": 1650,
-     "content_ms": 3701,
-     "restored": true
-    },
-    {
-     "machine_picture_ms": 281,
-     "with_taskbar_ms": 289,
      "app": "Settings",
-     "window_ms": 1152,
-     "content_ms": 4701,
+     "window_ms": 1003,
+     "content_ms": 4252,
      "restored": true
     }
    ],
    "desktop": true,
-   "first_start_ms": 65564,
+   "first_start_ms": 73729,
    "marks_ms": {
-    "image_ready": 4785,
-    "parts_ready": 4788,
-    "prepared": 7613,
-    "r_begin": 7618,
-    "create": 7619,
-    "r_renderer": 7664,
-    "r_compiled": 7664,
-    "p_worker": 7665,
-    "p_memory": 7671,
-    "p_instantiate": 7671,
-    "p_start": 7672,
-    "kernel_up": 7707,
-    "init_second_stage": 7934,
-    "zygote_start": 11528,
-    "touch_open": 11897,
-    "first_frame": 12308,
-    "preload_end": 15483,
-    "system_server": 16093,
-    "first_scanout": 24556,
-    "touchable": 24556,
-    "ams_ready": 30344,
-    "enable_screen": 34368,
-    "boot_completed": 37829,
-    "home_screen_line": 38052,
-    "user_unlocked": 47024,
-    "desktop_drawn": 62139,
-    "first_saved": 67364
+    "image_ready": 3941,
+    "parts_ready": 3942,
+    "prepared": 6732,
+    "r_begin": 6736,
+    "create": 6737,
+    "r_renderer": 6776,
+    "r_compiled": 6776,
+    "p_worker": 6777,
+    "p_memory": 6782,
+    "p_instantiate": 6782,
+    "p_start": 6783,
+    "kernel_up": 6814,
+    "init_second_stage": 7051,
+    "zygote_start": 10423,
+    "touch_open": 10789,
+    "first_frame": 11208,
+    "preload_end": 14335,
+    "system_server": 14979,
+    "first_scanout": 23360,
+    "touchable": 23360,
+    "ams_ready": 29212,
+    "enable_screen": 33239,
+    "boot_completed": 37991,
+    "home_screen_line": 38318,
+    "user_unlocked": 43294,
+    "desktop_drawn": 61057,
+    "first_saved": 75453
    },
-   "second_save_after_ms": 114891,
-   "first_visit_bytes_from_the_host": 54227612
+   "second_save_after_ms": 104661,
+   "first_visit_bytes_from_the_host": 54253608
   },
   {
-   "disk_most_kib": 4558604,
-   "length_most_kib": 4556342,
-   "disk_end_kib": 4558600,
-   "length_end_kib": 4556342,
+   "disk_most_kib": 4498320,
+   "length_most_kib": 4496067,
+   "disk_end_kib": 4498304,
+   "length_end_kib": 4496062,
    "visits": [
     {
-     "machine_picture_ms": 288,
-     "with_taskbar_ms": 327,
+     "machine_picture_ms": 299,
+     "with_taskbar_ms": 340,
      "app": "Settings",
-     "window_ms": 1906,
-     "content_ms": 11351,
+     "window_ms": 1951,
+     "content_ms": 13252,
+     "restored": true
+    },
+    {
+     "machine_picture_ms": 292,
+     "with_taskbar_ms": 299,
+     "app": "Files",
+     "window_ms": 2602,
+     "content_ms": 15101,
      "restored": true
     },
     {
      "machine_picture_ms": 300,
-     "with_taskbar_ms": 324,
-     "app": "Files",
-     "window_ms": 4802,
-     "content_ms": 14401,
-     "restored": true
-    },
-    {
-     "machine_picture_ms": 291,
-     "with_taskbar_ms": 349,
+     "with_taskbar_ms": 325,
      "app": "Settings",
-     "window_ms": 1900,
-     "content_ms": 12252,
+     "window_ms": 1951,
+     "content_ms": 14001,
      "restored": true
     }
    ],
    "desktop": true,
-   "first_start_ms": 70189,
+   "first_start_ms": 63449,
    "marks_ms": {
-    "image_ready": 3996,
-    "parts_ready": 3997,
-    "prepared": 7651,
-    "r_begin": 7656,
-    "create": 7658,
-    "r_renderer": 7704,
-    "r_compiled": 7706,
-    "p_worker": 7709,
-    "p_memory": 7713,
-    "p_instantiate": 7713,
-    "p_start": 7714,
-    "kernel_up": 7746,
-    "init_second_stage": 7973,
-    "zygote_start": 11173,
-    "touch_open": 11479,
-    "first_frame": 11956,
-    "preload_end": 15110,
-    "system_server": 15721,
-    "first_scanout": 24059,
-    "touchable": 24059,
-    "ams_ready": 29490,
-    "enable_screen": 33311,
-    "boot_completed": 36032,
-    "home_screen_line": 36300,
-    "user_unlocked": 44221,
-    "desktop_drawn": 58122,
-    "first_saved": 71987
+    "image_ready": 4004,
+    "parts_ready": 4005,
+    "prepared": 6689,
+    "r_begin": 6693,
+    "create": 6694,
+    "r_renderer": 6731,
+    "r_compiled": 6732,
+    "p_worker": 6733,
+    "p_memory": 6737,
+    "p_instantiate": 6737,
+    "p_start": 6738,
+    "kernel_up": 6771,
+    "init_second_stage": 7027,
+    "zygote_start": 10239,
+    "touch_open": 10593,
+    "first_frame": 11029,
+    "preload_end": 14143,
+    "system_server": 14808,
+    "first_scanout": 22998,
+    "touchable": 22998,
+    "ams_ready": 28704,
+    "enable_screen": 32531,
+    "boot_completed": 35197,
+    "home_screen_line": 35491,
+    "user_unlocked": 43174,
+    "desktop_drawn": 59714,
+    "first_saved": 65240
    },
-   "first_visit_bytes_from_the_host": 54213366
+   "first_visit_bytes_from_the_host": 54253608
   },
   {
-   "disk_most_kib": 4518360,
-   "length_most_kib": 4516947,
-   "disk_end_kib": 4518360,
-   "length_end_kib": 4516947,
+   "disk_most_kib": 4493844,
+   "length_most_kib": 4491572,
+   "disk_end_kib": 4493844,
+   "length_end_kib": 4491572,
    "visits": [],
    "desktop": true,
-   "first_start_ms": 63119,
+   "first_start_ms": 62389,
    "marks_ms": {
     "image_ready": 4012,
-    "parts_ready": 4014,
-    "prepared": 6812,
-    "r_begin": 6816,
-    "create": 6818,
-    "r_renderer": 6870,
-    "r_compiled": 6870,
-    "p_worker": 6871,
-    "p_memory": 6875,
-    "p_instantiate": 6875,
-    "p_start": 6876,
-    "kernel_up": 6910,
-    "init_second_stage": 7156,
-    "zygote_start": 10678,
-    "touch_open": 11081,
-    "first_frame": 11444,
-    "preload_end": 14590,
-    "system_server": 15186,
-    "first_scanout": 23628,
-    "touchable": 23628,
-    "ams_ready": 29498,
-    "enable_screen": 33372,
-    "boot_completed": 37158,
-    "home_screen_line": 37426,
-    "user_unlocked": 44268,
-    "desktop_drawn": 60136,
-    "first_saved": 64912
+    "parts_ready": 4013,
+    "prepared": 6907,
+    "r_begin": 6913,
+    "create": 6914,
+    "r_renderer": 6955,
+    "r_compiled": 6956,
+    "p_worker": 6957,
+    "p_memory": 6961,
+    "p_instantiate": 6961,
+    "p_start": 6962,
+    "kernel_up": 6994,
+    "init_second_stage": 7239,
+    "zygote_start": 10530,
+    "touch_open": 10952,
+    "first_frame": 11264,
+    "preload_end": 14557,
+    "system_server": 15115,
+    "first_scanout": 23435,
+    "touchable": 23435,
+    "ams_ready": 29412,
+    "enable_screen": 33258,
+    "boot_completed": 36873,
+    "home_screen_line": 37075,
+    "user_unlocked": 43486,
+    "desktop_drawn": 58828,
+    "first_saved": 64165
    },
-   "first_visit_bytes_from_the_host": 54213366
+   "first_visit_bytes_from_the_host": 54253608
   }
  ],
  "return_visit_rule": {
@@ -419,231 +420,228 @@
  "cold_how": "cache",
  "cold_rule": "Before: at least 80 % of the size of the files that the visit opens. Now: at least 80 % of the size on the disk of the saved desktop that the visit loads (memory parts and head), per page. Why: a visit opens Google's unpacked partitions too, but reads only parts of them, so the first limit could never be reached. When: 23 December 2026, before the counted visits were made",
  "saved_desktop_on_disk_bytes": {
-  "this_update": 1068199936,
-  "public_before": 2646216704
+  "this_update": 1054195712,
+  "public_before": 2623463424
  },
  "later_visits": {
   "this_update": {
    "warm": [
     {
      "round": 1,
-     "read_from_disk_bytes": 2072576,
-     "saved_desktop_in_memory_before_bytes": 1068269568,
-     "saved_desktop_in_memory_after_bytes": 1068269568,
-     "saved_picture_ms": 85,
-     "machine_picture_ms": 288,
-     "takes_clicks_ms": 368
+     "read_from_disk_bytes": 20815872,
+     "saved_desktop_in_memory_before_bytes": 1054261248,
+     "saved_desktop_in_memory_after_bytes": 1054261248,
+     "saved_picture_ms": 98,
+     "machine_picture_ms": 293,
+     "takes_clicks_ms": 391
     },
     {
      "round": 2,
-     "read_from_disk_bytes": 5709824,
-     "saved_desktop_in_memory_before_bytes": 1068269568,
-     "saved_desktop_in_memory_after_bytes": 1068269568,
-     "saved_picture_ms": 85,
-     "machine_picture_ms": 283,
-     "takes_clicks_ms": 380
+     "read_from_disk_bytes": 6336512,
+     "saved_desktop_in_memory_before_bytes": 1054261248,
+     "saved_desktop_in_memory_after_bytes": 1054261248,
+     "saved_picture_ms": 84,
+     "machine_picture_ms": 293,
+     "takes_clicks_ms": 371
     },
     {
      "round": 3,
-     "read_from_disk_bytes": 4476928,
-     "saved_desktop_in_memory_before_bytes": 1068269568,
-     "saved_desktop_in_memory_after_bytes": 1068269568,
-     "saved_picture_ms": 88,
-     "machine_picture_ms": 300,
-     "takes_clicks_ms": 401
+     "read_from_disk_bytes": 19419136,
+     "saved_desktop_in_memory_before_bytes": 1054261248,
+     "saved_desktop_in_memory_after_bytes": 1054261248,
+     "saved_picture_ms": 101,
+     "machine_picture_ms": 296,
+     "takes_clicks_ms": 405
     },
     {
      "round": 4,
-     "read_from_disk_bytes": 4562944,
-     "saved_desktop_in_memory_before_bytes": 1068269568,
-     "saved_desktop_in_memory_after_bytes": 1068269568,
-     "saved_picture_ms": 99,
-     "machine_picture_ms": 297,
-     "takes_clicks_ms": 373
+     "read_from_disk_bytes": 3584000,
+     "saved_desktop_in_memory_before_bytes": 1054261248,
+     "saved_desktop_in_memory_after_bytes": 1054261248,
+     "saved_picture_ms": 86,
+     "machine_picture_ms": 282,
+     "takes_clicks_ms": 381
     },
     {
      "round": 5,
-     "read_from_disk_bytes": 3178496,
-     "saved_desktop_in_memory_before_bytes": 1068269568,
-     "saved_desktop_in_memory_after_bytes": 1068269568,
-     "saved_picture_ms": 87,
-     "machine_picture_ms": 286,
-     "takes_clicks_ms": 378
+     "read_from_disk_bytes": 20041728,
+     "saved_desktop_in_memory_before_bytes": 1054261248,
+     "saved_desktop_in_memory_after_bytes": 1054261248,
+     "saved_picture_ms": 83,
+     "machine_picture_ms": 284,
+     "takes_clicks_ms": 397
     },
     {
      "round": 6,
-     "read_from_disk_bytes": 3571712,
-     "saved_desktop_in_memory_before_bytes": 1068269568,
-     "saved_desktop_in_memory_after_bytes": 1068269568,
-     "saved_picture_ms": 90,
-     "machine_picture_ms": 292,
-     "takes_clicks_ms": 395
+     "read_from_disk_bytes": 8568832,
+     "saved_desktop_in_memory_before_bytes": 1054261248,
+     "saved_desktop_in_memory_after_bytes": 1054261248,
+     "saved_picture_ms": 101,
+     "machine_picture_ms": 304,
+     "takes_clicks_ms": 410
     }
    ],
    "cold": [
     {
      "round": 1,
-     "read_from_disk_bytes": 1455890432,
+     "read_from_disk_bytes": 1491046400,
      "saved_desktop_in_memory_before_bytes": 0,
-     "saved_desktop_in_memory_after_bytes": 1068269568,
-     "saved_picture_ms": 144,
-     "machine_picture_ms": 353,
-     "takes_clicks_ms": 458
+     "saved_desktop_in_memory_after_bytes": 1054261248,
+     "saved_picture_ms": 142,
+     "machine_picture_ms": 358,
+     "takes_clicks_ms": 479
     },
     {
      "round": 2,
-     "read_from_disk_bytes": 1462272000,
+     "read_from_disk_bytes": 1492328448,
      "saved_desktop_in_memory_before_bytes": 0,
-     "saved_desktop_in_memory_after_bytes": 1068269568,
-     "saved_picture_ms": 127,
-     "machine_picture_ms": 357,
+     "saved_desktop_in_memory_after_bytes": 1054261248,
+     "saved_picture_ms": 126,
+     "machine_picture_ms": 359,
      "takes_clicks_ms": 459
     },
     {
      "round": 3,
-     "read_from_disk_bytes": 1473110016,
+     "read_from_disk_bytes": 1490489344,
      "saved_desktop_in_memory_before_bytes": 0,
-     "saved_desktop_in_memory_after_bytes": 1068269568,
-     "saved_picture_ms": 142,
-     "machine_picture_ms": 360,
-     "takes_clicks_ms": 459
+     "saved_desktop_in_memory_after_bytes": 1054261248,
+     "saved_picture_ms": 127,
+     "machine_picture_ms": 359,
+     "takes_clicks_ms": 477
     },
     {
      "round": 4,
-     "read_from_disk_bytes": 1488691200,
+     "read_from_disk_bytes": 1491415040,
      "saved_desktop_in_memory_before_bytes": 0,
-     "saved_desktop_in_memory_after_bytes": 1068269568,
-     "saved_picture_ms": 141,
-     "machine_picture_ms": 366,
-     "takes_clicks_ms": 463
+     "saved_desktop_in_memory_after_bytes": 1054261248,
+     "saved_picture_ms": 143,
+     "machine_picture_ms": 363,
+     "takes_clicks_ms": 451
     },
     {
      "round": 5,
-     "read_from_disk_bytes": 1498669056,
+     "read_from_disk_bytes": 1491410944,
      "saved_desktop_in_memory_before_bytes": 0,
-     "saved_desktop_in_memory_after_bytes": 1068269568,
-     "saved_picture_ms": 142,
-     "machine_picture_ms": 369,
-     "takes_clicks_ms": 469
+     "saved_desktop_in_memory_after_bytes": 1054261248,
+     "saved_picture_ms": 126,
+     "machine_picture_ms": 359,
+     "takes_clicks_ms": 488
     },
     {
      "round": 6,
-     "read_from_disk_bytes": 1508663296,
+     "read_from_disk_bytes": 1501569024,
      "saved_desktop_in_memory_before_bytes": 0,
-     "saved_desktop_in_memory_after_bytes": 1068269568,
-     "saved_picture_ms": 140,
-     "machine_picture_ms": 369,
-     "takes_clicks_ms": 469
+     "saved_desktop_in_memory_after_bytes": 1054261248,
+     "saved_picture_ms": 141,
+     "machine_picture_ms": 362,
+     "takes_clicks_ms": 479
     }
    ]
   },
   "public_before": {
    "warm": [
     {
+     "round": 1,
+     "read_from_disk_bytes": 52445184,
+     "saved_desktop_in_memory_before_bytes": 2623520768,
+     "saved_desktop_in_memory_after_bytes": 2623520768,
+     "machine_picture_ms": 250,
+     "takes_clicks_ms": 421
+    },
+    {
      "round": 2,
-     "read_from_disk_bytes": 4210688,
-     "saved_desktop_in_memory_before_bytes": 2646245376,
-     "saved_desktop_in_memory_after_bytes": 2646245376,
-     "machine_picture_ms": 265,
-     "takes_clicks_ms": 431
+     "read_from_disk_bytes": 4104192,
+     "saved_desktop_in_memory_before_bytes": 2623520768,
+     "saved_desktop_in_memory_after_bytes": 2623520768,
+     "machine_picture_ms": 258,
+     "takes_clicks_ms": 450
     },
     {
      "round": 3,
-     "read_from_disk_bytes": 5464064,
-     "saved_desktop_in_memory_before_bytes": 2646245376,
-     "saved_desktop_in_memory_after_bytes": 2646245376,
-     "machine_picture_ms": 247,
-     "takes_clicks_ms": 491
+     "read_from_disk_bytes": 20692992,
+     "saved_desktop_in_memory_before_bytes": 2623520768,
+     "saved_desktop_in_memory_after_bytes": 2623520768,
+     "machine_picture_ms": 264,
+     "takes_clicks_ms": 446
     },
     {
      "round": 4,
-     "read_from_disk_bytes": 21622784,
-     "saved_desktop_in_memory_before_bytes": 2646245376,
-     "saved_desktop_in_memory_after_bytes": 2646245376,
-     "machine_picture_ms": 249,
-     "takes_clicks_ms": 454
+     "read_from_disk_bytes": 4464640,
+     "saved_desktop_in_memory_before_bytes": 2623520768,
+     "saved_desktop_in_memory_after_bytes": 2623520768,
+     "machine_picture_ms": 265,
+     "takes_clicks_ms": 404
     },
     {
      "round": 5,
-     "read_from_disk_bytes": 3821568,
-     "saved_desktop_in_memory_before_bytes": 2646245376,
-     "saved_desktop_in_memory_after_bytes": 2646245376,
-     "machine_picture_ms": 268,
-     "takes_clicks_ms": 441
+     "read_from_disk_bytes": 6381568,
+     "saved_desktop_in_memory_before_bytes": 2623520768,
+     "saved_desktop_in_memory_after_bytes": 2623520768,
+     "machine_picture_ms": 245,
+     "takes_clicks_ms": 428
     },
     {
      "round": 6,
-     "read_from_disk_bytes": 3989504,
-     "saved_desktop_in_memory_before_bytes": 2646245376,
-     "saved_desktop_in_memory_after_bytes": 2646245376,
-     "machine_picture_ms": 258,
-     "takes_clicks_ms": 446
+     "read_from_disk_bytes": 4378624,
+     "saved_desktop_in_memory_before_bytes": 2623520768,
+     "saved_desktop_in_memory_after_bytes": 2623520768,
+     "machine_picture_ms": 254,
+     "takes_clicks_ms": 426
     }
    ],
    "cold": [
     {
      "round": 1,
-     "read_from_disk_bytes": 2936098816,
+     "read_from_disk_bytes": 2975604736,
      "saved_desktop_in_memory_before_bytes": 0,
-     "saved_desktop_in_memory_after_bytes": 2646245376,
-     "machine_picture_ms": 534,
-     "takes_clicks_ms": 725
+     "saved_desktop_in_memory_after_bytes": 2623520768,
+     "machine_picture_ms": 561,
+     "takes_clicks_ms": 799
     },
     {
      "round": 2,
-     "read_from_disk_bytes": 2935037952,
+     "read_from_disk_bytes": 2974486528,
      "saved_desktop_in_memory_before_bytes": 0,
-     "saved_desktop_in_memory_after_bytes": 2646245376,
-     "machine_picture_ms": 527,
-     "takes_clicks_ms": 744
+     "saved_desktop_in_memory_after_bytes": 2623520768,
+     "machine_picture_ms": 547,
+     "takes_clicks_ms": 767
     },
     {
      "round": 3,
-     "read_from_disk_bytes": 2937950208,
+     "read_from_disk_bytes": 2975731712,
      "saved_desktop_in_memory_before_bytes": 0,
-     "saved_desktop_in_memory_after_bytes": 2646245376,
-     "machine_picture_ms": 531,
-     "takes_clicks_ms": 765
+     "saved_desktop_in_memory_after_bytes": 2623520768,
+     "machine_picture_ms": 551,
+     "takes_clicks_ms": 780
     },
     {
      "round": 4,
-     "read_from_disk_bytes": 2937131008,
+     "read_from_disk_bytes": 2974359552,
      "saved_desktop_in_memory_before_bytes": 0,
-     "saved_desktop_in_memory_after_bytes": 2646245376,
-     "machine_picture_ms": 529,
-     "takes_clicks_ms": 748
+     "saved_desktop_in_memory_after_bytes": 2623520768,
+     "machine_picture_ms": 557,
+     "takes_clicks_ms": 801
     },
     {
      "round": 5,
-     "read_from_disk_bytes": 2937311232,
+     "read_from_disk_bytes": 2976583680,
      "saved_desktop_in_memory_before_bytes": 0,
-     "saved_desktop_in_memory_after_bytes": 2646245376,
-     "machine_picture_ms": 527,
-     "takes_clicks_ms": 754
+     "saved_desktop_in_memory_after_bytes": 2623520768,
+     "machine_picture_ms": 549,
+     "takes_clicks_ms": 762
     },
     {
      "round": 6,
-     "read_from_disk_bytes": 2953560064,
+     "read_from_disk_bytes": 2973831168,
      "saved_desktop_in_memory_before_bytes": 0,
-     "saved_desktop_in_memory_after_bytes": 2646245376,
-     "machine_picture_ms": 531,
-     "takes_clicks_ms": 788
+     "saved_desktop_in_memory_after_bytes": 2623520768,
+     "machine_picture_ms": 560,
+     "takes_clicks_ms": 738
     }
    ]
   }
  },
- "later_visits_not_counted": [
-  {
-   "page": "public_before",
-   "meant_as": "warm",
-   "round": 1,
-   "read_from_disk_bytes": 1453854720,
-   "saved_desktop_in_memory_before_bytes": 1288175616,
-   "saved_desktop_in_memory_after_bytes": 2646245376,
-   "machine_picture_ms": 312,
-   "takes_clicks_ms": 521
-  }
- ],
+ "later_visits_not_counted": [],
  "earlier_series_without_disk_reads": {
   "note": "not used: nobody recorded what was read from the disk. The public page here was that of commit 5f9efe2",
   "this_update": {
@@ -794,42 +792,43 @@
  "later_visits_memory_mib": {
   "this_update": {
    "warm": [
-    4628,
-    4625,
-    4620,
-    4653,
-    4620,
-    4733
+    4610,
+    4603,
+    4598,
+    4603,
+    4607,
+    4611
    ],
    "cold": [
-    4658,
-    4649,
-    4644,
-    4657,
-    4722,
-    4727
+    4603,
+    4613,
+    4626,
+    4611,
+    4612,
+    4602
    ]
   },
   "public_before": {
    "warm": [
-    4601,
-    4586,
-    4585,
-    4584,
-    4591,
-    4600
+    4506,
+    4516,
+    4510,
+    4509,
+    4500,
+    4523
    ],
    "cold": [
-    4536,
-    4548,
-    4537,
-    4532,
-    4543,
-    4562
+    4491,
+    4501,
+    4492,
+    4516,
+    4522,
+    4497
    ]
   }
  },
  "compiled_kernel": {
+  "date": "2026-12-23",
   "what": "Later visits of this update without and with the change that lets Chrome keep the kernel's compiled code on the web address (web/site/sw.js); an earlier boot image",
   "conditions": [
    "Apple M5 Ultra, drawn by the graphics chip, other work on the computer at the same time",
@@ -992,5 +991,996 @@
     }
    ]
   }
+ },
+ "earlier_series_on_64bb1fd_disturbed": {
+  "note": "not used: other work on the same computer copied, unpacked and searched files several times while these visits were timed. That was decided before any of their times was read, and all visits were made again with the same saved desktops",
+  "date": "2026-12-24",
+  "web_commit": "64bb1fd",
+  "web_commit_before": "22ad151",
+  "saved_desktop_on_disk_bytes": {
+   "this_update": 1054195712,
+   "public_before": 2623463424
+  },
+  "later_visits": {
+   "this_update": {
+    "warm": [
+     {
+      "round": 2,
+      "read_from_disk_bytes": 4067328,
+      "saved_desktop_in_memory_before_bytes": 1054261248,
+      "saved_desktop_in_memory_after_bytes": 1054261248,
+      "saved_picture_ms": 95,
+      "machine_picture_ms": 289,
+      "takes_clicks_ms": 390
+     },
+     {
+      "round": 3,
+      "read_from_disk_bytes": 3788800,
+      "saved_desktop_in_memory_before_bytes": 1054261248,
+      "saved_desktop_in_memory_after_bytes": 1054261248,
+      "saved_picture_ms": 102,
+      "machine_picture_ms": 311,
+      "takes_clicks_ms": 406
+     },
+     {
+      "round": 4,
+      "read_from_disk_bytes": 7188480,
+      "saved_desktop_in_memory_before_bytes": 1054261248,
+      "saved_desktop_in_memory_after_bytes": 1054261248,
+      "saved_picture_ms": 85,
+      "machine_picture_ms": 278,
+      "takes_clicks_ms": 360
+     },
+     {
+      "round": 5,
+      "read_from_disk_bytes": 4505600,
+      "saved_desktop_in_memory_before_bytes": 1054261248,
+      "saved_desktop_in_memory_after_bytes": 1054261248,
+      "saved_picture_ms": 104,
+      "machine_picture_ms": 290,
+      "takes_clicks_ms": 369
+     },
+     {
+      "round": 6,
+      "read_from_disk_bytes": 3506176,
+      "saved_desktop_in_memory_before_bytes": 1054261248,
+      "saved_desktop_in_memory_after_bytes": 1054261248,
+      "saved_picture_ms": 86,
+      "machine_picture_ms": 294,
+      "takes_clicks_ms": 376
+     }
+    ],
+    "cold": [
+     {
+      "round": 1,
+      "read_from_disk_bytes": 1468301312,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 1054261248,
+      "saved_picture_ms": 123,
+      "machine_picture_ms": 342,
+      "takes_clicks_ms": 455
+     },
+     {
+      "round": 2,
+      "read_from_disk_bytes": 1496637440,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 1054261248,
+      "saved_picture_ms": 127,
+      "machine_picture_ms": 358,
+      "takes_clicks_ms": 479
+     },
+     {
+      "round": 3,
+      "read_from_disk_bytes": 1468698624,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 1054261248,
+      "saved_picture_ms": 140,
+      "machine_picture_ms": 357,
+      "takes_clicks_ms": 466
+     },
+     {
+      "round": 4,
+      "read_from_disk_bytes": 1476956160,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 1054261248,
+      "saved_picture_ms": 140,
+      "machine_picture_ms": 360,
+      "takes_clicks_ms": 464
+     },
+     {
+      "round": 5,
+      "read_from_disk_bytes": 1486716928,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 1054261248,
+      "saved_picture_ms": 138,
+      "machine_picture_ms": 365,
+      "takes_clicks_ms": 465
+     },
+     {
+      "round": 6,
+      "read_from_disk_bytes": 1494867968,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 1054261248,
+      "saved_picture_ms": 141,
+      "machine_picture_ms": 363,
+      "takes_clicks_ms": 452
+     }
+    ]
+   },
+   "public_before": {
+    "warm": [
+     {
+      "round": 2,
+      "read_from_disk_bytes": 4485120,
+      "saved_desktop_in_memory_before_bytes": 2623520768,
+      "saved_desktop_in_memory_after_bytes": 2623520768,
+      "machine_picture_ms": 261,
+      "takes_clicks_ms": 466
+     },
+     {
+      "round": 3,
+      "read_from_disk_bytes": 3055616,
+      "saved_desktop_in_memory_before_bytes": 2623520768,
+      "saved_desktop_in_memory_after_bytes": 2623520768,
+      "machine_picture_ms": 241,
+      "takes_clicks_ms": 453
+     },
+     {
+      "round": 4,
+      "read_from_disk_bytes": 4390912,
+      "saved_desktop_in_memory_before_bytes": 2623520768,
+      "saved_desktop_in_memory_after_bytes": 2623520768,
+      "machine_picture_ms": 245,
+      "takes_clicks_ms": 419
+     },
+     {
+      "round": 5,
+      "read_from_disk_bytes": 2932736,
+      "saved_desktop_in_memory_before_bytes": 2623520768,
+      "saved_desktop_in_memory_after_bytes": 2623520768,
+      "machine_picture_ms": 245,
+      "takes_clicks_ms": 413
+     },
+     {
+      "round": 6,
+      "read_from_disk_bytes": 5992448,
+      "saved_desktop_in_memory_before_bytes": 2623520768,
+      "saved_desktop_in_memory_after_bytes": 2623520768,
+      "machine_picture_ms": 251,
+      "takes_clicks_ms": 465
+     }
+    ],
+    "cold": [
+     {
+      "round": 1,
+      "read_from_disk_bytes": 2970877952,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 2623520768,
+      "machine_picture_ms": 525,
+      "takes_clicks_ms": 733
+     },
+     {
+      "round": 2,
+      "read_from_disk_bytes": 2973237248,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 2623520768,
+      "machine_picture_ms": 539,
+      "takes_clicks_ms": 764
+     },
+     {
+      "round": 3,
+      "read_from_disk_bytes": 2970374144,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 2623520768,
+      "machine_picture_ms": 538,
+      "takes_clicks_ms": 726
+     },
+     {
+      "round": 4,
+      "read_from_disk_bytes": 2969583616,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 2623520768,
+      "machine_picture_ms": 531,
+      "takes_clicks_ms": 744
+     },
+     {
+      "round": 5,
+      "read_from_disk_bytes": 2970517504,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 2623520768,
+      "machine_picture_ms": 540,
+      "takes_clicks_ms": 744
+     },
+     {
+      "round": 6,
+      "read_from_disk_bytes": 2968977408,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 2623520768,
+      "machine_picture_ms": 530,
+      "takes_clicks_ms": 742
+     }
+    ]
+   }
+  },
+  "later_visits_not_counted": [
+   {
+    "page": "this_update",
+    "meant_as": "warm",
+    "round": 1,
+    "read_from_disk_bytes": 335253504,
+    "saved_desktop_in_memory_before_bytes": 1054261248,
+    "saved_desktop_in_memory_after_bytes": 1054261248,
+    "saved_picture_ms": 85,
+    "machine_picture_ms": 298,
+    "takes_clicks_ms": 381
+   },
+   {
+    "page": "public_before",
+    "meant_as": "warm",
+    "round": 1,
+    "read_from_disk_bytes": 1770270720,
+    "saved_desktop_in_memory_before_bytes": 965050368,
+    "saved_desktop_in_memory_after_bytes": 2623520768,
+    "machine_picture_ms": 353,
+    "takes_clicks_ms": 518
+   }
+  ],
+  "numbers": [
+   {
+    "name": "later_visit_warm_saved_picture",
+    "unit": "s",
+    "median": 0.095,
+    "lowest": 0.085,
+    "highest": 0.104,
+    "count": 5,
+    "conditions": "this update; right after the visit before, the files still in the computer's memory; from the opening of the page until the stored picture of the saved desktop is there; second save"
+   },
+   {
+    "name": "later_visit_warm_machine_picture",
+    "unit": "s",
+    "median": 0.29,
+    "lowest": 0.278,
+    "highest": 0.311,
+    "count": 5,
+    "conditions": "this update; right after the visit before, the files still in the computer's memory; from the opening of the page until the first picture of the running machine; second save"
+   },
+   {
+    "name": "later_visit_warm_takes_clicks",
+    "unit": "s",
+    "median": 0.376,
+    "lowest": 0.36,
+    "highest": 0.406,
+    "count": 5,
+    "conditions": "this update; right after the visit before, the files still in the computer's memory; from the opening of the page until the machine has answered its first command; from then on it takes clicks; second save"
+   },
+   {
+    "name": "later_visit_warm_before_machine_picture",
+    "unit": "s",
+    "median": 0.245,
+    "lowest": 0.241,
+    "highest": 0.261,
+    "count": 5,
+    "conditions": "the page as it was public before; right after the visit before, the files still in the computer's memory; from the opening of the page until the first picture of the running machine; second save"
+   },
+   {
+    "name": "later_visit_warm_before_takes_clicks",
+    "unit": "s",
+    "median": 0.453,
+    "lowest": 0.413,
+    "highest": 0.466,
+    "count": 5,
+    "conditions": "the page as it was public before; right after the visit before, the files still in the computer's memory; from the opening of the page until the machine has answered its first command; from then on it takes clicks; second save"
+   },
+   {
+    "name": "later_visit_cold_saved_picture",
+    "unit": "s",
+    "median": 0.139,
+    "lowest": 0.123,
+    "highest": 0.141,
+    "count": 6,
+    "conditions": "this update; file cache emptied before (see return_visit_rule), only visits that count as cold; from the opening of the page until the stored picture of the saved desktop is there; second save"
+   },
+   {
+    "name": "later_visit_cold_machine_picture",
+    "unit": "s",
+    "median": 0.359,
+    "lowest": 0.342,
+    "highest": 0.365,
+    "count": 6,
+    "conditions": "this update; file cache emptied before (see return_visit_rule), only visits that count as cold; from the opening of the page until the first picture of the running machine; second save"
+   },
+   {
+    "name": "later_visit_cold_takes_clicks",
+    "unit": "s",
+    "median": 0.465,
+    "lowest": 0.452,
+    "highest": 0.479,
+    "count": 6,
+    "conditions": "this update; file cache emptied before (see return_visit_rule), only visits that count as cold; from the opening of the page until the machine has answered its first command; from then on it takes clicks; second save"
+   },
+   {
+    "name": "later_visit_cold_before_machine_picture",
+    "unit": "s",
+    "median": 0.534,
+    "lowest": 0.525,
+    "highest": 0.54,
+    "count": 6,
+    "conditions": "the page as it was public before; file cache emptied before (see return_visit_rule), only visits that count as cold; from the opening of the page until the first picture of the running machine; second save"
+   },
+   {
+    "name": "later_visit_cold_before_takes_clicks",
+    "unit": "s",
+    "median": 0.743,
+    "lowest": 0.726,
+    "highest": 0.764,
+    "count": 6,
+    "conditions": "the page as it was public before; file cache emptied before (see return_visit_rule), only visits that count as cold; from the opening of the page until the machine has answered its first command; from then on it takes clicks; second save"
+   }
+  ]
+ },
+ "earlier_series_on_b22cafd": {
+  "note": "not used: the same script, rules and computer on 23 December 2026, on the code before the page's service worker, the preparation of the image and some words were changed once more",
+  "date": "2026-12-23",
+  "web_commit": "b22cafd",
+  "web_commit_before": "22ad151",
+  "saved_desktop_on_disk_bytes": {
+   "this_update": 1068199936,
+   "public_before": 2646216704
+  },
+  "later_visits": {
+   "this_update": {
+    "warm": [
+     {
+      "round": 1,
+      "read_from_disk_bytes": 2072576,
+      "saved_desktop_in_memory_before_bytes": 1068269568,
+      "saved_desktop_in_memory_after_bytes": 1068269568,
+      "saved_picture_ms": 85,
+      "machine_picture_ms": 288,
+      "takes_clicks_ms": 368
+     },
+     {
+      "round": 2,
+      "read_from_disk_bytes": 5709824,
+      "saved_desktop_in_memory_before_bytes": 1068269568,
+      "saved_desktop_in_memory_after_bytes": 1068269568,
+      "saved_picture_ms": 85,
+      "machine_picture_ms": 283,
+      "takes_clicks_ms": 380
+     },
+     {
+      "round": 3,
+      "read_from_disk_bytes": 4476928,
+      "saved_desktop_in_memory_before_bytes": 1068269568,
+      "saved_desktop_in_memory_after_bytes": 1068269568,
+      "saved_picture_ms": 88,
+      "machine_picture_ms": 300,
+      "takes_clicks_ms": 401
+     },
+     {
+      "round": 4,
+      "read_from_disk_bytes": 4562944,
+      "saved_desktop_in_memory_before_bytes": 1068269568,
+      "saved_desktop_in_memory_after_bytes": 1068269568,
+      "saved_picture_ms": 99,
+      "machine_picture_ms": 297,
+      "takes_clicks_ms": 373
+     },
+     {
+      "round": 5,
+      "read_from_disk_bytes": 3178496,
+      "saved_desktop_in_memory_before_bytes": 1068269568,
+      "saved_desktop_in_memory_after_bytes": 1068269568,
+      "saved_picture_ms": 87,
+      "machine_picture_ms": 286,
+      "takes_clicks_ms": 378
+     },
+     {
+      "round": 6,
+      "read_from_disk_bytes": 3571712,
+      "saved_desktop_in_memory_before_bytes": 1068269568,
+      "saved_desktop_in_memory_after_bytes": 1068269568,
+      "saved_picture_ms": 90,
+      "machine_picture_ms": 292,
+      "takes_clicks_ms": 395
+     }
+    ],
+    "cold": [
+     {
+      "round": 1,
+      "read_from_disk_bytes": 1455890432,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 1068269568,
+      "saved_picture_ms": 144,
+      "machine_picture_ms": 353,
+      "takes_clicks_ms": 458
+     },
+     {
+      "round": 2,
+      "read_from_disk_bytes": 1462272000,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 1068269568,
+      "saved_picture_ms": 127,
+      "machine_picture_ms": 357,
+      "takes_clicks_ms": 459
+     },
+     {
+      "round": 3,
+      "read_from_disk_bytes": 1473110016,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 1068269568,
+      "saved_picture_ms": 142,
+      "machine_picture_ms": 360,
+      "takes_clicks_ms": 459
+     },
+     {
+      "round": 4,
+      "read_from_disk_bytes": 1488691200,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 1068269568,
+      "saved_picture_ms": 141,
+      "machine_picture_ms": 366,
+      "takes_clicks_ms": 463
+     },
+     {
+      "round": 5,
+      "read_from_disk_bytes": 1498669056,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 1068269568,
+      "saved_picture_ms": 142,
+      "machine_picture_ms": 369,
+      "takes_clicks_ms": 469
+     },
+     {
+      "round": 6,
+      "read_from_disk_bytes": 1508663296,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 1068269568,
+      "saved_picture_ms": 140,
+      "machine_picture_ms": 369,
+      "takes_clicks_ms": 469
+     }
+    ]
+   },
+   "public_before": {
+    "warm": [
+     {
+      "round": 2,
+      "read_from_disk_bytes": 4210688,
+      "saved_desktop_in_memory_before_bytes": 2646245376,
+      "saved_desktop_in_memory_after_bytes": 2646245376,
+      "machine_picture_ms": 265,
+      "takes_clicks_ms": 431
+     },
+     {
+      "round": 3,
+      "read_from_disk_bytes": 5464064,
+      "saved_desktop_in_memory_before_bytes": 2646245376,
+      "saved_desktop_in_memory_after_bytes": 2646245376,
+      "machine_picture_ms": 247,
+      "takes_clicks_ms": 491
+     },
+     {
+      "round": 4,
+      "read_from_disk_bytes": 21622784,
+      "saved_desktop_in_memory_before_bytes": 2646245376,
+      "saved_desktop_in_memory_after_bytes": 2646245376,
+      "machine_picture_ms": 249,
+      "takes_clicks_ms": 454
+     },
+     {
+      "round": 5,
+      "read_from_disk_bytes": 3821568,
+      "saved_desktop_in_memory_before_bytes": 2646245376,
+      "saved_desktop_in_memory_after_bytes": 2646245376,
+      "machine_picture_ms": 268,
+      "takes_clicks_ms": 441
+     },
+     {
+      "round": 6,
+      "read_from_disk_bytes": 3989504,
+      "saved_desktop_in_memory_before_bytes": 2646245376,
+      "saved_desktop_in_memory_after_bytes": 2646245376,
+      "machine_picture_ms": 258,
+      "takes_clicks_ms": 446
+     }
+    ],
+    "cold": [
+     {
+      "round": 1,
+      "read_from_disk_bytes": 2936098816,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 2646245376,
+      "machine_picture_ms": 534,
+      "takes_clicks_ms": 725
+     },
+     {
+      "round": 2,
+      "read_from_disk_bytes": 2935037952,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 2646245376,
+      "machine_picture_ms": 527,
+      "takes_clicks_ms": 744
+     },
+     {
+      "round": 3,
+      "read_from_disk_bytes": 2937950208,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 2646245376,
+      "machine_picture_ms": 531,
+      "takes_clicks_ms": 765
+     },
+     {
+      "round": 4,
+      "read_from_disk_bytes": 2937131008,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 2646245376,
+      "machine_picture_ms": 529,
+      "takes_clicks_ms": 748
+     },
+     {
+      "round": 5,
+      "read_from_disk_bytes": 2937311232,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 2646245376,
+      "machine_picture_ms": 527,
+      "takes_clicks_ms": 754
+     },
+     {
+      "round": 6,
+      "read_from_disk_bytes": 2953560064,
+      "saved_desktop_in_memory_before_bytes": 0,
+      "saved_desktop_in_memory_after_bytes": 2646245376,
+      "machine_picture_ms": 531,
+      "takes_clicks_ms": 788
+     }
+    ]
+   }
+  },
+  "later_visits_not_counted": [
+   {
+    "page": "public_before",
+    "meant_as": "warm",
+    "round": 1,
+    "read_from_disk_bytes": 1453854720,
+    "saved_desktop_in_memory_before_bytes": 1288175616,
+    "saved_desktop_in_memory_after_bytes": 2646245376,
+    "machine_picture_ms": 312,
+    "takes_clicks_ms": 521
+   }
+  ],
+  "numbers": [
+   {
+    "name": "later_visit_warm_saved_picture",
+    "unit": "s",
+    "median": 0.088,
+    "lowest": 0.085,
+    "highest": 0.099,
+    "count": 6,
+    "conditions": "this update; right after the visit before, the files still in the computer's memory; from the opening of the page until the stored picture of the saved desktop is there; second save"
+   },
+   {
+    "name": "later_visit_warm_machine_picture",
+    "unit": "s",
+    "median": 0.29,
+    "lowest": 0.283,
+    "highest": 0.3,
+    "count": 6,
+    "conditions": "this update; right after the visit before, the files still in the computer's memory; from the opening of the page until the first picture of the running machine; second save"
+   },
+   {
+    "name": "later_visit_warm_takes_clicks",
+    "unit": "s",
+    "median": 0.379,
+    "lowest": 0.368,
+    "highest": 0.401,
+    "count": 6,
+    "conditions": "this update; right after the visit before, the files still in the computer's memory; from the opening of the page until the machine has answered its first command; from then on it takes clicks; second save"
+   },
+   {
+    "name": "later_visit_warm_before_machine_picture",
+    "unit": "s",
+    "median": 0.258,
+    "lowest": 0.247,
+    "highest": 0.268,
+    "count": 5,
+    "conditions": "the page as it was public before; right after the visit before, the files still in the computer's memory; from the opening of the page until the first picture of the running machine; second save"
+   },
+   {
+    "name": "later_visit_warm_before_takes_clicks",
+    "unit": "s",
+    "median": 0.446,
+    "lowest": 0.431,
+    "highest": 0.491,
+    "count": 5,
+    "conditions": "the page as it was public before; right after the visit before, the files still in the computer's memory; from the opening of the page until the machine has answered its first command; from then on it takes clicks; second save"
+   },
+   {
+    "name": "later_visit_cold_saved_picture",
+    "unit": "s",
+    "median": 0.142,
+    "lowest": 0.127,
+    "highest": 0.144,
+    "count": 6,
+    "conditions": "this update; file cache emptied before (see return_visit_rule), only visits that count as cold; from the opening of the page until the stored picture of the saved desktop is there; second save"
+   },
+   {
+    "name": "later_visit_cold_machine_picture",
+    "unit": "s",
+    "median": 0.363,
+    "lowest": 0.353,
+    "highest": 0.369,
+    "count": 6,
+    "conditions": "this update; file cache emptied before (see return_visit_rule), only visits that count as cold; from the opening of the page until the first picture of the running machine; second save"
+   },
+   {
+    "name": "later_visit_cold_takes_clicks",
+    "unit": "s",
+    "median": 0.461,
+    "lowest": 0.458,
+    "highest": 0.469,
+    "count": 6,
+    "conditions": "this update; file cache emptied before (see return_visit_rule), only visits that count as cold; from the opening of the page until the machine has answered its first command; from then on it takes clicks; second save"
+   },
+   {
+    "name": "later_visit_cold_before_machine_picture",
+    "unit": "s",
+    "median": 0.53,
+    "lowest": 0.527,
+    "highest": 0.534,
+    "count": 6,
+    "conditions": "the page as it was public before; file cache emptied before (see return_visit_rule), only visits that count as cold; from the opening of the page until the first picture of the running machine; second save"
+   },
+   {
+    "name": "later_visit_cold_before_takes_clicks",
+    "unit": "s",
+    "median": 0.751,
+    "lowest": 0.725,
+    "highest": 0.788,
+    "count": 6,
+    "conditions": "the page as it was public before; file cache emptied before (see return_visit_rule), only visits that count as cold; from the opening of the page until the machine has answered its first command; from then on it takes clicks; second save"
+   }
+  ]
+ },
+ "earlier_series_on_e85c3c3": {
+  "note": "not used: the same script and computer on 23 December 2026, on the code before those changes. The memory of the public page was that of commit 5f9efe2",
+  "date": "2026-12-23",
+  "web_commit": "e85c3c3",
+  "first_starts": [
+   {
+    "disk_most_kib": 5543420,
+    "length_most_kib": 5556981,
+    "disk_end_kib": 4496208,
+    "length_end_kib": 4494448,
+    "visits": [
+     {
+      "machine_picture_ms": 281,
+      "with_taskbar_ms": 288,
+      "app": "Settings",
+      "window_ms": 1251,
+      "content_ms": 4554,
+      "restored": true
+     },
+     {
+      "machine_picture_ms": 279,
+      "with_taskbar_ms": 288,
+      "app": "Files",
+      "window_ms": 1650,
+      "content_ms": 3701,
+      "restored": true
+     },
+     {
+      "machine_picture_ms": 281,
+      "with_taskbar_ms": 289,
+      "app": "Settings",
+      "window_ms": 1152,
+      "content_ms": 4701,
+      "restored": true
+     }
+    ],
+    "desktop": true,
+    "first_start_ms": 65564,
+    "marks_ms": {
+     "image_ready": 4785,
+     "parts_ready": 4788,
+     "prepared": 7613,
+     "r_begin": 7618,
+     "create": 7619,
+     "r_renderer": 7664,
+     "r_compiled": 7664,
+     "p_worker": 7665,
+     "p_memory": 7671,
+     "p_instantiate": 7671,
+     "p_start": 7672,
+     "kernel_up": 7707,
+     "init_second_stage": 7934,
+     "zygote_start": 11528,
+     "touch_open": 11897,
+     "first_frame": 12308,
+     "preload_end": 15483,
+     "system_server": 16093,
+     "first_scanout": 24556,
+     "touchable": 24556,
+     "ams_ready": 30344,
+     "enable_screen": 34368,
+     "boot_completed": 37829,
+     "home_screen_line": 38052,
+     "user_unlocked": 47024,
+     "desktop_drawn": 62139,
+     "first_saved": 67364
+    },
+    "second_save_after_ms": 114891,
+    "first_visit_bytes_from_the_host": 54227612
+   },
+   {
+    "disk_most_kib": 4558604,
+    "length_most_kib": 4556342,
+    "disk_end_kib": 4558600,
+    "length_end_kib": 4556342,
+    "visits": [
+     {
+      "machine_picture_ms": 288,
+      "with_taskbar_ms": 327,
+      "app": "Settings",
+      "window_ms": 1906,
+      "content_ms": 11351,
+      "restored": true
+     },
+     {
+      "machine_picture_ms": 300,
+      "with_taskbar_ms": 324,
+      "app": "Files",
+      "window_ms": 4802,
+      "content_ms": 14401,
+      "restored": true
+     },
+     {
+      "machine_picture_ms": 291,
+      "with_taskbar_ms": 349,
+      "app": "Settings",
+      "window_ms": 1900,
+      "content_ms": 12252,
+      "restored": true
+     }
+    ],
+    "desktop": true,
+    "first_start_ms": 70189,
+    "marks_ms": {
+     "image_ready": 3996,
+     "parts_ready": 3997,
+     "prepared": 7651,
+     "r_begin": 7656,
+     "create": 7658,
+     "r_renderer": 7704,
+     "r_compiled": 7706,
+     "p_worker": 7709,
+     "p_memory": 7713,
+     "p_instantiate": 7713,
+     "p_start": 7714,
+     "kernel_up": 7746,
+     "init_second_stage": 7973,
+     "zygote_start": 11173,
+     "touch_open": 11479,
+     "first_frame": 11956,
+     "preload_end": 15110,
+     "system_server": 15721,
+     "first_scanout": 24059,
+     "touchable": 24059,
+     "ams_ready": 29490,
+     "enable_screen": 33311,
+     "boot_completed": 36032,
+     "home_screen_line": 36300,
+     "user_unlocked": 44221,
+     "desktop_drawn": 58122,
+     "first_saved": 71987
+    },
+    "first_visit_bytes_from_the_host": 54213366
+   },
+   {
+    "disk_most_kib": 4518360,
+    "length_most_kib": 4516947,
+    "disk_end_kib": 4518360,
+    "length_end_kib": 4516947,
+    "visits": [],
+    "desktop": true,
+    "first_start_ms": 63119,
+    "marks_ms": {
+     "image_ready": 4012,
+     "parts_ready": 4014,
+     "prepared": 6812,
+     "r_begin": 6816,
+     "create": 6818,
+     "r_renderer": 6870,
+     "r_compiled": 6870,
+     "p_worker": 6871,
+     "p_memory": 6875,
+     "p_instantiate": 6875,
+     "p_start": 6876,
+     "kernel_up": 6910,
+     "init_second_stage": 7156,
+     "zygote_start": 10678,
+     "touch_open": 11081,
+     "first_frame": 11444,
+     "preload_end": 14590,
+     "system_server": 15186,
+     "first_scanout": 23628,
+     "touchable": 23628,
+     "ams_ready": 29498,
+     "enable_screen": 33372,
+     "boot_completed": 37158,
+     "home_screen_line": 37426,
+     "user_unlocked": 44268,
+     "desktop_drawn": 60136,
+     "first_saved": 64912
+    },
+    "first_visit_bytes_from_the_host": 54213366
+   }
+  ],
+  "later_visits_memory_mib": {
+   "this_update": {
+    "warm": [
+     4628,
+     4625,
+     4620,
+     4653,
+     4620,
+     4733
+    ],
+    "cold": [
+     4658,
+     4649,
+     4644,
+     4657,
+     4722,
+     4727
+    ]
+   },
+   "public_before": {
+    "warm": [
+     4601,
+     4586,
+     4585,
+     4584,
+     4591,
+     4600
+    ],
+    "cold": [
+     4536,
+     4548,
+     4537,
+     4532,
+     4543,
+     4562
+    ]
+   }
+  },
+  "numbers": [
+   {
+    "name": "first_start",
+    "unit": "s",
+    "median": 65.564,
+    "lowest": 63.119,
+    "highest": 70.189,
+    "count": 3,
+    "conditions": "From the choice of the recovery file until the desktop is saved, import included, each time in a new browser profile"
+   },
+   {
+    "name": "second_save_after_first",
+    "unit": "s",
+    "median": 114.891,
+    "lowest": 114.891,
+    "highest": 114.891,
+    "count": 1,
+    "conditions": "From the first save until the second one is done; the page left alone"
+   },
+   {
+    "name": "later_visit_content_settings",
+    "unit": "s",
+    "median": 4.628,
+    "lowest": 4.554,
+    "highest": 4.701,
+    "count": 2,
+    "conditions": "From the click until the window looks as it does 30 s after the click, within 2 %"
+   },
+   {
+    "name": "later_visit_content_settings_before_second_save",
+    "unit": "s",
+    "median": 11.802,
+    "lowest": 11.351,
+    "highest": 12.252,
+    "count": 2,
+    "conditions": "From the click until the window looks as it does 30 s after the click, within 2 %"
+   },
+   {
+    "name": "later_visit_content_files",
+    "unit": "s",
+    "median": 3.701,
+    "lowest": 3.701,
+    "highest": 3.701,
+    "count": 1,
+    "conditions": "From the click until the window looks as it does 30 s after the click, within 2 %"
+   },
+   {
+    "name": "later_visit_content_files_before_second_save",
+    "unit": "s",
+    "median": 14.401,
+    "lowest": 14.401,
+    "highest": 14.401,
+    "count": 1,
+    "conditions": "From the click until the window looks as it does 30 s after the click, within 2 %"
+   },
+   {
+    "name": "disk_most",
+    "unit": "GB",
+    "median": 5.676,
+    "lowest": 5.676,
+    "highest": 5.676,
+    "count": 1,
+    "conditions": "Largest size on the disk of the whole browser profile at any moment, looked at ten times a second, with the second save, when two saved desktops are there for a moment"
+   },
+   {
+    "name": "disk_most_before_second_save",
+    "unit": "GB",
+    "median": 4.647,
+    "lowest": 4.627,
+    "highest": 4.668,
+    "count": 2,
+    "conditions": "The same, import and first save only"
+   },
+   {
+    "name": "disk_at_the_end",
+    "unit": "GB",
+    "median": 4.627,
+    "lowest": 4.604,
+    "highest": 4.668,
+    "count": 3,
+    "conditions": "The same at the end of the run, one saved desktop"
+   },
+   {
+    "name": "length_of_all_files_most",
+    "unit": "GB",
+    "median": 4.666,
+    "lowest": 4.625,
+    "highest": 5.69,
+    "count": 3,
+    "conditions": "Length of all files of the profile, holes included"
+   },
+   {
+    "name": "download_first_visit",
+    "unit": "MB",
+    "median": 54.213,
+    "lowest": 54.213,
+    "highest": 54.228,
+    "count": 3,
+    "conditions": "What the web host sends for a first visit, not compressed, without the recovery file"
+   },
+   {
+    "name": "memory_most",
+    "unit": "GiB",
+    "median": 4.542,
+    "lowest": 4.512,
+    "highest": 4.622,
+    "count": 12,
+    "conditions": "this update; Peak memory of all processes of the browser together (the sum of their resident sizes, so what they share counts more than once) on a later visit, looked at 3.5 s after the start; second save"
+   },
+   {
+    "name": "memory_most_before",
+    "unit": "GiB",
+    "median": 4.466,
+    "lowest": 4.426,
+    "highest": 4.493,
+    "count": 12,
+    "conditions": "the page as it was public before; Peak memory of all processes of the browser together (the sum of their resident sizes, so what they share counts more than once) on a later visit, looked at 3.5 s after the start; second save"
+   },
+   {
+    "name": "memory_most_first_start_profile",
+    "unit": "GiB",
+    "median": 4.729,
+    "lowest": 4.714,
+    "highest": 4.748,
+    "count": 10,
+    "conditions": "this update, the same count in the profile of the first of the three first starts, with the console for tests on"
+   }
+  ]
  }
 }

@@ -8,7 +8,7 @@
 "open_do":"在瀏覽器裡打開","film_do":"看影片（1 分鐘）",
 "unofficial":"非官方專案，與 Google 沒有關係，也沒有取得 Google 的許可。使用前請先讀 <a href=\"#terms\">Google 的條款</a>。",
 "need":"需要","change":"對你的裝置",
-"web_name":"在瀏覽器裡","web_state":"新增，在 Apple M6 的 Mac 上實測","web_need":"電腦上的 Chrome、大約 4.4 GB 可用記憶體。磁碟空間：下載檔 7.7 GB；瀏覽器裡短時間內最多 6 GB，之後 4.7 GB。","web_change":"瀏覽器以外都不會改變。","web_not":"還不能用","web_not_what":"網路和聲音。滑鼠和鍵盤可以用（美式鍵盤）。","web_read":"怎麼打開","web_pic":"錄影：瀏覽器分頁裡的 Googlebook OS，打開設定和檔案",
+"web_name":"在瀏覽器裡","web_state":"新增，在 Apple M6 的 Mac 上實測","web_need":"電腦上的 Chrome、大約 5 GB 可用記憶體。磁碟空間：下載檔 7.7 GB；瀏覽器裡短時間內最多 6 GB，之後 4.7 GB。","web_change":"瀏覽器以外都不會改變。","web_not":"還不能用","web_not_what":"網路和聲音。滑鼠和鍵盤可以用（美式鍵盤）。","web_read":"怎麼打開","web_pic":"錄影：瀏覽器分頁裡的 Googlebook OS，打開設定和檔案",
 "mac_name":"在 Mac 上","mac_state":"新增，在一台 Mac mini M6 上實測","mac_need":"Apple 晶片的 Mac、macOS 14 以上、約 35 GB 磁碟空間。在 macOS 27.0 上測試過。","mac_change":"多一個資料夾，不用 sudo。App 從原始碼建置。","mac_read":"怎麼建置","mac_pic":"錄影：Mac 虛擬機裡的 Googlebook OS，先是鎖定畫面，接著是開著 Chrome 的桌面",
 "pc_name":"裝進電腦","pc_state":"已發布 v0.3.6","pc_need":"x86-64 電腦和隨身碟。在一台 Acer Chromebook Spin 714（工程樣機）上實測。","pc_change":"隨身碟會被清空；裝進內建硬碟時，硬碟也會。Spin 714 還要更換韌體。","pc_read":"怎麼安裝","pc_pic":"螢幕截圖：電腦上的 Googlebook OS 第一次開機，畫面寫著「你好」",
 "tab_name":"裝在平板","tab_state":"開發中，還不能下載","tab_need":"Android 平板。在一台 Galaxy Tab S9 上實測。","tab_change":"多一個 App，不用 root。","tab_read":"目前進度","tab_pic":"錄影：Galaxy Tab S9 上的 Googlebook OS 打開 Chrome 並載入網頁",
