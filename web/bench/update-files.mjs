@@ -11,8 +11,9 @@
 //   damaged   a file of the kept version has other bytes under its right name and ETag: it is not taken over, but loaded.
 //   cut       the server goes away in the middle of the kernel. The kept page goes on, now and without a server, and nothing waits to take its
 //             place. The server is back: only the kernel is loaded, and of two files that were damaged meanwhile the one that the kept version does not have.
-//   wrong     the server gives other bytes for one file than sw.js names: as with cut, until it gives the right ones.
-//   tabs      two tabs with the kept page; one of them takes the new one, and the other can still get each of its files.
+//   wrong     the server gives other bytes for one file than sw.js names: as with cut, until it gives the right ones. And again with the ETag of
+//             the right ones: the browser then has the wrong bytes under it, and the server says that nothing has changed.
+//   tabs      two tabs with the kept page; one of them takes the new one, and the other can still get each of its files and start its workers.
 //   killed    the browser is killed in the middle of the kernel, and then while the new page takes over, at several moments.
 //   room      the browser gives this address no room for the new files. Who has brought no image yet hears that there is no room for one; for
 //             the others the kept page goes on, as with cut, until there is room.
@@ -29,13 +30,13 @@ const was = listed(path.resolve(need("from"))), is = listed(path.resolve(need("t
 
 // --- the server: like GitHub Pages it lets a file be kept for ten minutes, says when it has not changed, and gives the rest of a broken-off one
 const TYPE = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".webp": "image/webp", ".mp4": "video/mp4", ".woff2": "font/woff2" };
-const S = { root: was.dir, rate: 0, empty: false, gone: false, cutAt: 0, wrong: "" }, sockets = new Set(); let asked = [], sent = new Map(), free = 0;
+const S = { root: was.dir, rate: 0, empty: false, gone: false, cutAt: 0, wrong: "", tagged: false }, sockets = new Set(); let asked = [], sent = new Map(), free = 0;
 const away = () => { S.gone = true; for (const s of sockets) s.destroy(); };
 const server = createServer(async (q, r) => {
 	const u = decodeURIComponent(new URL(q.url, "http://x").pathname).slice(BASE.length) || "index.html"; asked.push(u); let b = null; if (S.gone) return void r.destroy();
 	for (const dir of u.startsWith("v/") ? (S.empty ? [] : [S.root, was.dir]) : [S.root]) try { const f = path.resolve(dir, u); if (!b && f.startsWith(dir + path.sep) && statSync(f).isFile()) b = readFileSync(f); } catch {} // the folder of the version before stays on the server
-	if (!b) { r.writeHead(404); return r.end(); } if (S.wrong && u.endsWith(`/${S.wrong}`)) { b = Buffer.from(b); b[b.length >> 1] ^= 1; }
-	const tag = `"${sha(b).slice(0, 16)}"`, head = { "Content-Type": TYPE[path.extname(u)] ?? "application/octet-stream", "Cache-Control": "max-age=600", ETag: tag, "Accept-Ranges": "bytes" }; if (q.headers["if-none-match"] === tag) { r.writeHead(304, head); return r.end(); }
+	if (!b) { r.writeHead(404); return r.end(); } const right = `"${sha(b).slice(0, 16)}"`; if (S.wrong && u.endsWith(`/${S.wrong}`)) { b = Buffer.from(b); b[b.length >> 1] ^= 1; }
+	const tag = S.tagged ? right : `"${sha(b).slice(0, 16)}"`, head = { "Content-Type": TYPE[path.extname(u)] ?? "application/octet-stream", "Cache-Control": "max-age=600", ETag: tag, "Accept-Ranges": "bytes" }; if (q.headers["if-none-match"] === tag) { r.writeHead(304, head); return r.end(); }
 	const from = /^bytes=(\d+)-$/.exec(q.headers.range ?? "")?.[1], start = from !== undefined && (!q.headers["if-range"] || q.headers["if-range"] === tag) && +from < b.length ? +from : null; if (start !== null) { head["Content-Range"] = `bytes ${start}-${b.length - 1}/${b.length}`; b = b.subarray(start); }
 	r.writeHead(start === null ? 200 : 206, { ...head, "Content-Length": b.length }); if (q.method === "HEAD") return r.end(); const kernel = u.endsWith(`/${KERNEL}`);
 	for (let i = 0; i < b.length; i += 65536) { const x = b.subarray(i, i + 65536); if (S.rate) { const at = Math.max(free, performance.now()); free = at + (x.length / S.rate) * 1000; await sleep(at - performance.now()); } if (r.destroyed) return; if (!r.write(x)) await new Promise((go) => { r.once("drain", go); r.once("close", go); }); sent.set(u, i + x.length); if (kernel && S.cutAt && i + x.length >= S.cutAt) return away(); }
@@ -91,7 +92,7 @@ const KEPTAT = path.join(OUT, "kept"); let b = await browser(KEPTAT); const one 
 const before = (await b.ev(KEPT(was.v))) ?? {}, had = new Set(Object.values(before)), changed = [...is.files].filter(([p, h]) => p === KERNEL || !had.has(h)).map(([p]) => p).sort(); // the workers come only with a machine: what the first visit had no use for is not there to be taken
 step("the first version", { ...one, kept: Object.keys(before).length, changed: changed.length, of: is.files.size }, one.version !== "kept" && "another version", !one.ready && "the page is not ready", !got && "its files are not kept"); await b.end(); if (bad) process.exit(1);
 const kept = Object.keys(before).filter((f) => f !== KERNEL && is.files.get(f) === before[f]), victim = kept.includes("virgl/virgl.wasm") ? "virgl/virgl.wasm" : kept[0], one_ = changed.includes("site.js") ? "site.js" : changed.find((f) => f !== KERNEL);
-const start = async (name) => { Object.assign(S, { root: is.dir, rate: RATE, empty: false, gone: false, cutAt: 0, wrong: "" }); const at = path.join(OUT, name); cpSync(KEPTAT, at, { recursive: true, verbatimSymlinks: true }); return browser(at); };
+const start = async (name) => { Object.assign(S, { root: is.dir, rate: RATE, empty: false, gone: false, cutAt: 0, wrong: "", tagged: false }); const at = path.join(OUT, name); cpSync(KEPTAT, at, { recursive: true, verbatimSymlinks: true }); return browser(at); };
 const CASE = {
 	async plain() { const b = await start("plain"); await finishes(b, "plain", changed); await b.end(); },
 	async damaged() {
@@ -106,11 +107,12 @@ const CASE = {
 	},
 	async wrong() {
 		const b = await start("wrong"); S.wrong = one_; const v = await b.visit(), state = await b.comes(); S.wrong = ""; await stays(b, `wrong: other bytes for ${one_}`, v, state); await finishes(b, "wrong: now the right ones", [one_]); await b.end();
+		const c = await start("wrong-tagged"); S.wrong = one_; S.tagged = true; const w = await c.visit(), left = await c.comes(); S.wrong = ""; await stays(c, `wrong: once other bytes for ${one_} under the ETag of the right ones`, w, left); await finishes(c, "wrong: the right ones under that ETag, which the browser believes to have", [one_]); await c.end();
 	},
 	async tabs() {
 		const b = await start("tabs"); S.root = was.dir; const two = await b.more(); await two.visit(); S.root = is.dir; const v = await b.visit(), state = await b.comes(), now = await b.visit(), files = [...was.files]; // the first tab takes the new page, the second still runs the kept one
-		const still = await two.ev(VERSION), all = await two.ev(`Promise.all(${JSON.stringify(files.map(([f]) => f))}.map(async (f) => { const r = await fetch("${BASE}v/${was.v}/" + f); return r.ok ? [...new Uint8Array(await crypto.subtle.digest("SHA-256", await r.arrayBuffer()))].map((x) => x.toString(16).padStart(2, "0")).join("") : r.status; }))`), other = files.filter(([, h], i) => all?.[i] !== h).map(([f]) => f);
-		step("tabs: one takes the new page, the other keeps the one it has", { first: v, state, then: now, second: named(still), notItsOwnFiles: other }, !(v.ready && v.version === "kept") && "the first visit is not the kept page", state !== "waits" && "the new one does not wait", !(now.ready && now.version === "new") && "the first tab does not get the new page", named(still) !== "kept" && "the second tab lost its page", other.length > 0 && "the second tab does not get its files");
+		const still = await two.ev(VERSION), all = await two.ev(`Promise.all(${JSON.stringify(files.map(([f]) => f))}.map(async (f) => { const r = await fetch("${BASE}v/${was.v}/" + f); return r.ok ? [...new Uint8Array(await crypto.subtle.digest("SHA-256", await r.arrayBuffer()))].map((x) => x.toString(16).padStart(2, "0")).join("") : r.status; }))`), other = files.filter(([, h], i) => all?.[i] !== h).map(([f]) => f), worker = await two.ev(`new Promise((r) => { const w = new Worker("${BASE}v/${was.v}/snap-worker.js", { type: "module" }); w.onmessage = (e) => r("answers: " + JSON.stringify(e.data).slice(0, 80)); w.onerror = (e) => { e.preventDefault(); r("does not start"); }; setTimeout(r, 10000, "says nothing"); w.postMessage({ t: "load", dir: "none", file: "none" }); })`); // one that this tab has not used yet; any answer will do
+		step("tabs: one takes the new page, the other keeps the one it has", { first: v, state, then: now, second: named(still), notItsOwnFiles: other, worker }, !(v.ready && v.version === "kept") && "the first visit is not the kept page", state !== "waits" && "the new one does not wait", !(now.ready && now.version === "new") && "the first tab does not get the new page", named(still) !== "kept" && "the second tab lost its page", other.length > 0 && "the second tab does not get its files", !worker?.startsWith("answers") && "a worker of the second tab does not start");
 		const after = await two.visit(); step("tabs: the second one, opened again", after, !(after.ready && after.version === "new") && "it is not the new page"); await two.close(); await taken(b, "tabs: the first one again, with nothing left on the server"); await b.end();
 	},
 	async killed() {
