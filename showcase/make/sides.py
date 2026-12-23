@@ -73,6 +73,8 @@ def look(name, t):
     if abs(end - zero - page["page_s"]) > 0.002: sys.exit(f"sides.py: STOP: {name}: finished page at {page['page_s']} s, but the recording has no picture there, the nearest is at {end - zero:.3f} s")
     x, y, nw, nh = NOTE[0] * w // 640, NOTE[1] * h // 400, NOTE[2] * w // 640, NOTE[3] * h // 400; k = nw * nh * 3
     raw = subprocess.run(FF + rec + ["-vf", f"format=rgb24,crop={nw}:{nh}:{x}:{y}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout; last = raw[-k:]
+    ground = sum(last[i + 2] - last[i + 1] > 6 and sum(last[i:i + 3]) > 600 for i in range(0, k, 3)) / (nw * nh) # the message is dark on light lilac, the page there is grey
+    if ground > .005: sys.exit(f"sides.py: STOP: {name}: the recording ends while a message of Chrome still covers the page, so it does not show when the message is gone")
     gone = next(s for i, s in enumerate(pts) if s >= end and max(abs(p - q) for p, q in zip(raw[i * k:(i + 1) * k], last)) <= 12) # like the recording's last picture there: no trace of the message
     return pts, zero, end, gone, size
 
