@@ -18,16 +18,9 @@
     "imageSub": ["You download it", "from Google."],
     "pc": ["Image builder: a vendor partition for", "your model, a boot menu, your own", "signing key"],
     "tab": ["Page and boot image: reads your file,", "starts Android, keeps it for next time.", "Google’s partitions stay unchanged"],
+    "mac": ["Virtual machine: runs Google’s partitions.", "Only the one for the hardware is rebuilt;", "the Mac’s graphics chip does the drawing"],
     "slab": ["App: starts the image’s programs as", "ordinary processes, in its own window.", "In development"],
-    "credit": "Stands on open source work, among it unkernel, wasmdroid, virglrenderer, Mesa and systemd-boot"
-  },
-  "numbers": {
-    "title": "Coming back to a saved desktop",
-    "first": "Until the first picture",
-    "answer": "Until the restored system answers a command",
-    "us": "this project",
-    "noteHosted": ["This is the repository version. The web page at the start of this film also needs about {hosted} s, files still in memory."],
-    "note": ["Medians of {runs} runs each on one Mac with an M6 chip, headless Chromium. The bars grow in real time.", "The systems differ: ours is the official desktop image, wasmdroid runs a phone system."]
+    "credit": "Stands on open source work, among it unkernel, wasmdroid, gbos-vm, virglrenderer, Mesa and systemd-boot"
   },
   "end": {
     "cta": "Open it in your browser",
@@ -61,6 +54,18 @@
       "zone": [0.0811, 0.7937, 0.8789, 0.1447],
       "windows": "Settings and Files show their content after about {content} s; soon after the first start it takes longer.",
       "inside": "Runs inside one tab, from the image file you choose.",
+      "terms": ["You download the image", "from Google; it is provided", "only for Googlebook devices."]
+    },
+    "mac": {
+      "title": ["Run it", "on a Mac"],
+      "status": ["New"],
+      "device": "Mac mini (Apple M6), {mac_system}",
+      "do": ["Build it once,", "open the app,", "login screen."],
+      "build": "One script builds it on your Mac, from Google’s file and open source parts.",
+      "started": ["from opening the app", "to the login screen"],
+      "runs": ["median of {mac_runs} later starts"],
+      "clip": "Real recording of one start ({mac_shown} s), real time",
+      "last": ["Needs Apple silicon and about {mac_disk} GB of disk space. No sudo.", "Built for {mac_needs} or later, tried on {mac_system}."],
       "terms": ["You download the image", "from Google; it is provided", "only for Googlebook devices."]
     },
     "app": {

@@ -78,7 +78,7 @@
 
 裝置、瀏覽器視窗、Mac 的桌面和平板自己的主畫面是繪製的。上面的 Googlebook OS 畫面都是真的：實際的錄影和截圖。等待的時間已剪掉，在 Mac 上輸入 PIN 的那一段也是。
 
-[![影片，60 秒，沒有聲音：Googlebook OS 在瀏覽器分頁、電腦和 Android 平板上打開](showcase/film-poster.zh-TW.webp)](showcase/film.zh-TW.mp4)
+[![影片，60 秒，沒有聲音：Googlebook OS 在瀏覽器分頁、Mac、Android 平板和電腦上打開](showcase/film-poster.zh-TW.webp)](showcase/film.zh-TW.mp4)
 
 [影片，60 秒，沒有聲音](showcase/film.zh-TW.mp4)。再次造訪時，只要檔案還在電腦的記憶體裡，瀏覽器大約 0.3 秒就顯示桌面。檔案要從磁碟讀取時，大約要 0.4 秒（在 Apple M6 上測量）。第一次啟動，在沒有其他工作的 M6 Mac 上大約要 70 秒；電腦較慢或正在忙時，會更久。
 

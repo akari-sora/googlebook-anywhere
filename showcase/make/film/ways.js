@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
-// ways.js: the three ways to get the system: open a web page (web), install an app (app), install on a computer (pc). Each is one
-// scene, drawn once: the film plays it as its middle part, and way-web, way-app and way-pc are the same scene as a loop.
+// ways.js: the four ways to get the system: open a web page (web), run it on a Mac (mac), install an app (app), install on a computer (pc). Each is one
+// scene, drawn once: the film plays it as its middle part, and way-web, way-app and way-pc are the same scene as a loop. The Mac is only in the film.
 //
 // The footage always lies in the machine it was taken on (devices.js), and that machine is named under it. Drawn are only the pointer,
 // the file, the app on its way onto the tablet and the stick on its way into the computer; while such a drawing is all there is to see,
@@ -31,7 +31,7 @@ function around(t, loop, q, w, r, d, notes) {
 	q.title.forEach((l, i) => title(l, { x: COL - 4, y: y0 + i * lh, s, wd: 100, p: open(i), max: left - COL - 30 }));
 	q.status.forEach((l, i) => T(fill(l), { x: COL, y: y1 + i * 54, s: 44, w: 600, c: w === WAYS.app ? PAL.az : PAL.mint, p: open(i + 2), max: left - COL - 30 }));
 	T(X.ways.all.not, { x: COL, y: 862, s: 30, c: PAL.mute, p: open(3), max: left - COL - 24 });
-	T(q.device, { x: left, y: 862, s: 46, w: 650, p: open(2), max: W - 60 - left }); notes.forEach(([l, op]) => T(fill(l), { x: left, y: 904, s: 30, c: PAL.mute, op: loop ? op : op * soft(t, START + 0.5), max: W - 60 - left }));
+	T(fill(q.device), { x: left, y: 862, s: 46, w: 650, p: open(2), max: W - 60 - left }); notes.forEach(([l, op]) => T(fill(l), { x: left, y: 904, s: 30, c: PAL.mute, op: loop ? op : op * soft(t, START + 0.5), max: W - 60 - left }));
 	// the three steps in one line, and what they cost in two
 	const out = 1 - soft(t, w.last - 0.25, 0.2), z = q.doSize ?? 54; let x = COL; if (t >= a) q.do.forEach((l, i) => { const lit = soft(t, w.act[i], 0.2) * (i < 2 ? 1 - soft(t, w.act[i + 1], 0.2) : 1), h = (u, v) => Math.round(lerp(u, v, lit)).toString(16).padStart(2, "0"), o = { x, y: 996, s: z, w: 620, op: out, p: OPEN(seg(t, a + 0.12 * i, a + 0.6 + 0.12 * i)), c: `#${h(0x6f, 0xf4)}${h(0x84, 0xfb)}${h(0x9c, 0xfa)}`, max: W - COL - x }; T(l, o); x += len(l, o) + (CJK ? 0 : len("a a", o) - len("aa", o)); });
 	(w.detail ?? []).forEach(([k, b, e]) => T(fill(q[k]), { x: COL, y: 1054, s: 40, c: PAL.ice, op: out * (1 - soft(t, e - 0.2, 0.2)), p: OPEN(seg(t, b, b + 0.6)), max: W - 2 * COL }));
@@ -65,6 +65,18 @@ const WAYS = {
 			if (wait > 0) { const cx = x + w / 2, cy = y + h / 2, bw = 640 * k, by = cy + 12 * k; front += rect(x, y, w, h, 6 * k, PAL.ink, `opacity="${(0.55 * wait).toFixed(3)}"`) + rect(cx - 400 * k, cy - 190 * k, 800 * k, 350 * k, 26 * k, PAL.ink, `opacity="${(0.95 * wait).toFixed(3)}" stroke="${PAL.line}" stroke-width="3"`) + g(wait, rect(cx - bw / 2, by, bw, 20 * k, 10 * k, PAL.base) + rect(cx - bw / 2, by, Math.max(20 * k, bw * MOVE(seg(t, WAIT + 0.1, RUN - 0.1))), 20 * k, 10 * k, PAL.mint)); T(fill(q.wait), { x: cx, y: cy - 58 * k, align: "middle", s: 104 * k, f: CJK ? "J" : "A", w: CJK ? 750 : 700, wd: 92, op: wait, max: 760 * k }); small(q.cond, { x: cx, y: cy + 82 * k, lh: 46 * k, align: "middle", s: 34 * k, w: 550, c: PAL.ice, op: wait, max: 770 * k }); }
 			const back = t < 3 ? (loop ? gone : 0) : soft(t, RUN + BACK, 0.3); real("hosted", q.later, 472, back, q.about); if (N.values.hosted) small(q.laterIf, { x: COL, y: 628, lh: 40, s: 32, c: PAL.mute, op: back, max: 560 });
 			const fast = t < 3 ? (loop ? gone : 0) : !REAL ? res : soft(t, RUN + REAL - 0.1, 0.2); return [[X.ways.all.drawing, on(t, loop ? FIRST + 0.3 : 0, PAGE)], [q.page, on(t, PAGE, RUN)], [q.clip, fast], [q.real, t < 3 || !REAL ? 0 : on(t, RUN, RUN + REAL, 0.2)]];
+		},
+	},
+	mac: { // on the monitor of the scene before it: the browser is closed, and our app opened from the row of apps. Only in the film
+		dev: "tab", SHUT: 1.4, CLICK: 2.35, WIN: 0.3, act: [1.3, 2.2, 5.1], last: 6.1, terms: 690, detail: [["build", 1.5, 4.6]], // WIN: so long after the click the window is there and the recording begins; from there on it runs in real time
+		end: () => pick("mac", 99), at: PLACE,
+		machine(t) { return { ...WAYS.web.machine(9), desk: soft(t, this.SHUT, 0.12), press: tap(t, this.CLICK), window: this.there(t) }; },
+		there(t) { return seg(t, this.CLICK + this.WIN - 0.05, this.CLICK + this.WIN); },
+		draw(t, r, loop, q) {
+			const { SHUT, CLICK, WIN } = this, [x, y, w] = r, k = w / 1040, z = k * ZOOM, [dx, dy, dz, gap, n] = DESK(r), icon = [dx + (n - 1) * (dz + gap) + dz * 0.55, dy + dz * 0.55], red = [x + 21 * z, y - 64 * z], from = [x + w * 0.4, y + w * 0.2], a = go(t, START + 0.1, SHUT - 0.1), c = go(t, SHUT + 0.15, CLICK - 0.1), at = (i) => lerp(lerp(from[i], red[i], a), icon[i], c), open = t - CLICK - WIN, done = soft(t, CLICK + N.values.mac_start.value, 0.3), win = this.at(r);
+			put("tab", "tab", r, WAYS.web.end(), 1 - soft(t, SHUT, 0.12)); put("over", "tab", win, pick("mac", Math.max(0, open)), this.there(t), [11 * k, 11 * k]); pointer(at(0), at(1), tap(t, SHUT) + tap(t, CLICK), on(t, START + 0.05, CLICK + 0.7, 0.2));
+			real("mac_start", q.started, 472, done); small(q.runs, { x: COL, y: 628, lh: 40, s: 32, c: PAL.mute, op: done, max: 560 });
+			return [[X.ways.all.drawing, on(t, SHUT, CLICK + WIN)], [q.clip, soft(t, CLICK + WIN, 0.2)]];
 		},
 	},
 	app: {

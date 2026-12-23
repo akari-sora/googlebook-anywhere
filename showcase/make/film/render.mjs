@@ -13,7 +13,7 @@ import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
 const g = (k, d) => A.get(k) ?? d, here = path.dirname(fileURLToPath(import.meta.url)), show = path.resolve(here, "../.."), cut = g("cut", "film"), lang = g("lang", "en"), fps = +g("fps", 60), work = path.resolve(g("work")), fonts = path.resolve(g("fonts")), ff = g("ffmpeg", "ffmpeg");
 const SIZE = cut.startsWith("card-") ? [1600, 1000] : { square: [1080, 1080] }[cut] ?? [1920, 1080], url = (f) => pathToFileURL(f).href;
-const CLIPS = { first: ["make/film/in/first-picture.mp4", 60], back: ["make/film/in/return.mp4", 30], boot: ["make/film/in/tablet-start.mp4", 30], tablet: ["make/film/in/tablet-open.mp4", 30], welcome: ["../docs/images/kano-welcome.png", 1], setup: ["../docs/images/kano-setup.png", 1], page: ["make/film/in/tablet-page.webp", 1], open: ["make/film/in/mac-open.mp4", 30], start: [`make/film/in/start-page.${lang}.webp`, 1] };
+const CLIPS = { first: ["make/film/in/first-picture.mp4", 60], back: ["make/film/in/return.mp4", 30], boot: ["make/film/in/tablet-start.mp4", 30], tablet: ["make/film/in/tablet-open.mp4", 30], welcome: ["../docs/images/kano-welcome.png", 1], setup: ["../docs/images/kano-setup.png", 1], page: ["make/film/in/tablet-page.webp", 1], open: ["make/film/in/mac-open.mp4", 30], mac: ["make/film/in/mac-start.mp4", 30], start: [`make/film/in/start-page.${lang}.webp`, 1] };
 const SRC = ["film.js", "devices.js", "ways.js"], json = (f) => JSON.parse(readFileSync(path.join(here, f), "utf8")), cjk = { "zh-TW": "tc.ttf", "zh-CN": "sc.ttf", ja: "jp.ttf" }[lang];
 const face = (n, f, w, s, range) => `@font-face{font-family:${n};src:url("${url(path.join(fonts, f))}");font-weight:${w};font-stretch:${s}${range ? `;unicode-range:${range}` : ""}}`;
 const latin = cjk ? "U+0020-007E" : ""; // in the CJK languages every other mark comes from the CJK font
@@ -21,7 +21,7 @@ const html = (cfg) => `<!doctype html><html lang="${{ "zh-TW": "zh-Hant-TW", "zh
 ${face("A", "anybody.ttf", "100 900", "50% 150%")}${face("I", "instrument.ttf", "400 700", "75% 100%", latin)}${face("M", "martianmono.ttf", "100 800", "75% 112.5%")}${cjk ? face("J", cjk, "100 900", "100%") : ""}
 *{margin:0;padding:0}html,body{width:${SIZE[0]}px;height:${SIZE[1]}px;overflow:hidden;background:#0b1420}svg{position:absolute;inset:0;width:${SIZE[0]}px;height:${SIZE[1]}px}text{white-space:pre;text-rendering:geometricPrecision;font-kerning:normal}
 .f{position:absolute;overflow:hidden;display:none}.f img{display:block;width:100%;height:100%}#measure{visibility:hidden}</style>
-<body><svg id="back"></svg><div class="f" id="pc"><img></div><div class="f" id="tab"><img></div><div class="f" id="slab"><img></div><div class="f" id="over"><img></div><svg id="front"></svg><svg id="measure"></svg>
+<body><svg id="back"></svg><div class="f" id="pc"><img></div><div class="f" id="tab"><img></div><div class="f" id="slab"><img></div><div class="f" id="mac"><img></div><div class="f" id="over"><img></div><svg id="front"></svg><svg id="measure"></svg>
 <script>window.CFG=${JSON.stringify(cfg).replace(/</g, "\\u003c")}</script>${SRC.map((f) => `<script src="${url(path.join(here, f))}"></script>`).join("")}<script>window.ready=start()</script></body></html>`;
 const stop = (m) => { console.error(`render.mjs: ${m}`); process.exit(1); };
 if (typeof WebSocket !== "function") stop(`this is Node ${process.versions.node}, and it needs Node 22 or newer`);

@@ -78,7 +78,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 The devices, the browser window, the Mac's desktop and the tablet's own home screen are drawn. What Googlebook OS shows on them is real: recordings and screenshots (the PC is set to Chinese). The waits are cut out, and so is typing the PIN on the Mac.
 
-[![Film, 60 seconds, no sound: Googlebook OS opening in a browser tab, on a PC and on an Android tablet](showcase/film-poster.webp)](showcase/film.mp4)
+[![Film, 60 seconds, no sound: Googlebook OS opening in a browser tab, on a Mac, on an Android tablet and on a PC](showcase/film-poster.webp)](showcase/film.mp4)
 
 [Film, 60 seconds, no sound](showcase/film.mp4). On a later visit, the browser shows the desktop after about 0.3 s while its files are still in the computer's memory. When they have to be read from the disk, it takes about 0.4 s (measured on an Apple M6). The first start takes about 70 s on an otherwise idle M6 Mac, longer on a slower or busy computer.
 

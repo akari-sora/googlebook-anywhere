@@ -1,0 +1,176 @@
+{
+ "what": "The start of the Mac app that the film shows, and every other start recorded for it: from opening the app to the login screen",
+ "date": "2026-12-24",
+ "computer": {
+  "chip": "Apple M6",
+  "memory_gb": 24,
+  "macos": "27.0",
+  "display": "1920x1080"
+ },
+ "virtual_machine": {
+  "image": "official arm64 image, build 17068098",
+  "processors": 6,
+  "memory_gb": 4,
+  "screen": "1920x1080, the app's default on this display",
+  "disk": "set up before, without an account: setup wizard done, PIN set, started three times with these settings; every start begins from off, on a fresh copy of it"
+ },
+ "app": "built by mac/setup.sh from commit b745ca9c on an M5 Ultra and copied to the M6; opened by macOS as after a double-click, with the app's own settings",
+ "login_screen_s": "from the open command until the login screen stands and the app's own start picture is gone, from the app's own log of its pictures (cold_login_s of mac/bench/app-cycle.py). The line at the top of the login screen, with the clock, is not waited for. It was complete 0.31 to 0.35 s later in the three starts where that was checked: 5, '1, repeated' and the one before the repeat",
+ "rule": "fixed before the first start: one start that does not count, then seven. The film shows the one nearest to the median of the seven, the earlier one if two are equally near. A start is void only if its recording is missing or broken, something covers the window, or somebody else's work begins on that Mac; a slow start is not void",
+ "void_starts": [
+  {
+   "start": 1,
+   "login_screen_s": 2.727,
+   "login_screen_first_drawn_s": 2.573,
+   "start_picture_s": [
+    0.168,
+    2.659
+   ],
+   "window_at_its_place_s": 0.294,
+   "shut_down_cleanly": true,
+   "in_the_film": false,
+   "opened_at": "05:02:40",
+   "why": "about one second after its login screen, while it was still being recorded, somebody else read 1.8 GB from that Mac's disk for ten seconds. That was found out afterwards. It was repeated under the same rule, after one more start that does not count"
+  }
+ ],
+ "recording": "the whole screen, 30 pictures a second, cut to the app's window. A plain window covered the desktop. After it opened, the app's window was moved to the left and made smaller (1536x896), because notices of macOS lay in the upper right corner. window_at_its_place_s is the first picture in which it stands there. The film shows the recording from 0.3 s after the open command",
+ "median_s": 2.683,
+ "min_s": 2.63,
+ "max_s": 2.759,
+ "in_the_film": 5,
+ "not_counted": [
+  {
+   "start": 0,
+   "login_screen_s": 2.808,
+   "login_screen_first_drawn_s": 2.643,
+   "start_picture_s": [
+    0.182,
+    2.725
+   ],
+   "window_at_its_place_s": 0.31,
+   "shut_down_cleanly": true,
+   "in_the_film": false
+  },
+  {
+   "start": "before the repeat",
+   "login_screen_s": 2.736,
+   "login_screen_first_drawn_s": 2.619,
+   "start_picture_s": [
+    0.175,
+    2.706
+   ],
+   "window_at_its_place_s": 0.308,
+   "shut_down_cleanly": true,
+   "in_the_film": false
+  }
+ ],
+ "starts": [
+  {
+   "start": 2,
+   "login_screen_s": 2.759,
+   "login_screen_first_drawn_s": 2.612,
+   "start_picture_s": [
+    0.166,
+    2.699
+   ],
+   "window_at_its_place_s": 0.291,
+   "shut_down_cleanly": true,
+   "in_the_film": false
+  },
+  {
+   "start": 3,
+   "login_screen_s": 2.699,
+   "login_screen_first_drawn_s": 2.571,
+   "start_picture_s": [
+    0.156,
+    2.658
+   ],
+   "window_at_its_place_s": 0.279,
+   "shut_down_cleanly": true,
+   "in_the_film": false
+  },
+  {
+   "start": 4,
+   "login_screen_s": 2.666,
+   "login_screen_first_drawn_s": 2.531,
+   "start_picture_s": [
+    0.155,
+    2.616
+   ],
+   "window_at_its_place_s": 0.278,
+   "shut_down_cleanly": true,
+   "in_the_film": false
+  },
+  {
+   "start": 5,
+   "login_screen_s": 2.683,
+   "login_screen_first_drawn_s": 2.543,
+   "start_picture_s": [
+    0.156,
+    2.631
+   ],
+   "window_at_its_place_s": 0.265,
+   "shut_down_cleanly": true,
+   "in_the_film": true
+  },
+  {
+   "start": 6,
+   "login_screen_s": 2.63,
+   "login_screen_first_drawn_s": 2.542,
+   "start_picture_s": [
+    0.154,
+    2.629
+   ],
+   "window_at_its_place_s": 0.295,
+   "shut_down_cleanly": true,
+   "in_the_film": false
+  },
+  {
+   "start": 7,
+   "login_screen_s": 2.673,
+   "login_screen_first_drawn_s": 2.578,
+   "start_picture_s": [
+    0.171,
+    2.666
+   ],
+   "window_at_its_place_s": 0.309,
+   "shut_down_cleanly": true,
+   "in_the_film": false
+  },
+  {
+   "start": "1, repeated",
+   "login_screen_s": 2.703,
+   "login_screen_first_drawn_s": 2.568,
+   "start_picture_s": [
+    0.159,
+    2.657
+   ],
+   "window_at_its_place_s": 0.281,
+   "shut_down_cleanly": true,
+   "in_the_film": false
+  }
+ ],
+ "before_that": {
+  "first_three_starts_after_the_setup_s": [
+   3.248,
+   2.676,
+   2.466
+  ],
+  "how": "the same Mac and settings, without the recorder, one after the other on the same disk, not on fresh copies. In these two minutes another program copied files for about 20 s; whether that touched one of the three starts is not known. After them the disk was the one described above",
+  "trials_s": {
+   "straight from the setup, on fresh copies; the recorder ran in the second and third, while another program copied files": [
+    3.946,
+    3.606,
+    3.618
+   ],
+   "after the three starts, without and with the recorder": [
+    2.891,
+    2.754
+   ],
+   "the same with the window moved": [
+    2.809,
+    2.75
+   ]
+  }
+ }
+}

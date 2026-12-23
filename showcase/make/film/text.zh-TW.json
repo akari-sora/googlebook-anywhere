@@ -18,16 +18,9 @@
     "imageSub": ["由你自己向", "Google 下載"],
     "pc": ["映像建置工具：配合機型的 vendor 分割區、", "開機選單、你自己的簽章金鑰"],
     "tab": ["網頁與開機映像：讀取你的檔案、啟動", "Android，並保存起來供下次使用。", "Google 的分割區不做任何修改"],
+    "mac": ["虛擬機執行 Google 的分割區，只重新", "建置對應硬體的那一個；畫面由 Mac 的", "繪圖晶片繪製"],
     "slab": ["App：把映像裡的程式當成一般行程啟動，", "畫面顯示在自己的視窗裡。開發中"],
-    "credit": "建立在許多開源專案之上，包括 unkernel、wasmdroid、virglrenderer、Mesa 與 systemd-boot"
-  },
-  "numbers": {
-    "title": "回到存好的桌面，要多久？",
-    "first": "到第一個畫面",
-    "answer": "到叫回的系統回應一個指令",
-    "us": "本專案",
-    "noteHosted": ["這是儲存庫裡的版本；片頭的網頁，檔案還在記憶體裡時，也大約需要 {hosted} 秒。"],
-    "note": ["同一台 M6 晶片的 Mac、無視窗模式的 Chromium，各 {runs} 次的中位數。長條以實際速度增長。", "兩邊的系統不同：我們用官方桌面版映像，wasmdroid 執行的是手機系統。"]
+    "credit": "建立在許多開源專案之上，包括 unkernel、wasmdroid、gbos-vm、virglrenderer、Mesa 與 systemd-boot"
   },
   "end": {
     "cta": "在你的瀏覽器裡打開",
@@ -61,6 +54,18 @@
       "zone": [0.0831, 0.8314, 0.8769, 0.152],
       "windows": "點「設定」或「檔案」後，大約 {content} 秒看到內容；剛完成第一次啟動時會更久。",
       "inside": "選好映像檔，在一個分頁裡就能執行。",
+      "terms": ["映像由你向 Google 下載；", "Google 只提供給 Googlebook", "裝置使用。"]
+    },
+    "mac": {
+      "title": ["在 Mac 上", "執行"],
+      "status": ["新增"],
+      "device": "Mac mini（Apple M6），{mac_system}",
+      "do": ["建置一次，", "打開 App，", "登入畫面就出現。"],
+      "build": "一個腳本，用 Google 的檔案和開放原始碼元件，在你的 Mac 上建置完成。",
+      "started": ["從打開 App", "到登入畫面"],
+      "runs": ["之後 {mac_runs} 次啟動的中位數"],
+      "clip": "一次啟動的實際錄影（{mac_shown} 秒），實際速度",
+      "last": ["需要 Apple 晶片和約 {mac_disk} GB 磁碟空間，不用 sudo。", "為 {mac_needs} 以上建置，在 {mac_system} 上試過。"],
       "terms": ["映像由你向 Google 下載；", "Google 只提供給 Googlebook", "裝置使用。"]
     },
     "app": {

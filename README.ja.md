@@ -78,7 +78,7 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 デバイス、ブラウザーのウィンドウ、Mac のデスクトップ、タブレット自体のホーム画面は絵です。その中の Googlebook OS の画面は本物で、録画とスクリーンショットです（PC の画面は中国語）。待ち時間と、Mac で PIN を入力する部分は省いています。
 
-[![動画、60 秒、音声なし：ブラウザーのタブ、PC、Android タブレットで開く Googlebook OS](showcase/film-poster.ja.webp)](showcase/film.ja.mp4)
+[![動画、60 秒、音声なし：ブラウザーのタブ、Mac、Android タブレット、PC で開く Googlebook OS](showcase/film-poster.ja.webp)](showcase/film.ja.mp4)
 
 [動画、60 秒、音声なし](showcase/film.ja.mp4)。2 回目以降、ファイルが PC のメモリーに残っていれば、ブラウザーは約 0.3 秒でデスクトップを表示します。ディスクから読むときは、約 0.4 秒かかります（Apple M6 で測定）。初回の起動は、ほかの作業をしていない M6 Mac で約 70 秒です。遅い PC や作業中の PC では、もっとかかります。
 

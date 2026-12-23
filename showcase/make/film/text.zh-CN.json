@@ -17,16 +17,9 @@
     "imageSub": ["由你自己从", "Google 下载"],
     "pc": ["镜像构建工具：适配机型的 vendor 分区、", "启动菜单、你自己的签名密钥"],
     "tab": ["网页与启动镜像：读取你的文件、启动", "Android，并保存下来供下次使用。", "Google 的分区不做任何修改"],
+    "mac": ["虚拟机运行 Google 的分区，只重新", "构建对应硬件的那一个；画面由 Mac 的", "图形芯片绘制"],
     "slab": ["App：把镜像里的程序作为普通进程启动，", "画面显示在自己的窗口里。开发中"],
-    "credit": "建立在许多开源项目之上，包括 unkernel、wasmdroid、virglrenderer、Mesa 和 systemd-boot"
-  },
-  "numbers": {
-    "title": "回到保存好的桌面，要多久？",
-    "first": "到第一个画面",
-    "answer": "到恢复的系统响应一条命令",
-    "us": "本项目",
-    "noteHosted": ["这是仓库里的版本；片头的网页，文件还在内存里时，也大约需要 {hosted} 秒。"],
-    "note": ["同一台 M6 芯片的 Mac、无头模式的 Chromium，各 {runs} 次的中位数。长条以实际速度增长。", "两边的系统不同：我们用官方桌面版镜像，wasmdroid 运行的是手机系统。"]
+    "credit": "建立在许多开源项目之上，包括 unkernel、wasmdroid、gbos-vm、virglrenderer、Mesa 和 systemd-boot"
   },
   "end": {
     "cta": "在你的浏览器里打开",
@@ -60,6 +53,18 @@
       "zone": [0.0831, 0.8314, 0.8769, 0.152],
       "windows": "点“设置”或“文件”后，大约 {content} 秒看到内容；刚完成第一次启动时会更久。",
       "inside": "选好镜像文件，在一个标签页里就能运行。",
+      "terms": ["镜像由你向 Google 下载；", "Google 只提供给 Googlebook", "设备使用。"]
+    },
+    "mac": {
+      "title": ["在 Mac 上", "运行"],
+      "status": ["新增"],
+      "device": "Mac mini（Apple M6），{mac_system}",
+      "do": ["构建一次，", "打开 App，", "登录画面就出现。"],
+      "build": "一个脚本，用 Google 的文件和开源组件，在你的 Mac 上构建完成。",
+      "started": ["从打开 App", "到登录画面"],
+      "runs": ["之后 {mac_runs} 次启动的中位数"],
+      "clip": "一次启动的真实录屏（{mac_shown} 秒），实际速度",
+      "last": ["需要 Apple 芯片和约 {mac_disk} GB 磁盘空间，不用 sudo。", "为 {mac_needs} 或更新版本构建，在 {mac_system} 上试过。"],
       "terms": ["镜像由你向 Google 下载；", "Google 只提供给 Googlebook", "设备使用。"]
     },
     "app": {

@@ -19,11 +19,11 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 // the cuts: scenes in order, with their length in seconds
 const CUTS = {
-	film: [["mark", 0.5], ["hook", 5.0], ["what", 4.4], ["web", 9.0], ["app", 10.8], ["pc", 9.0], ["how", 7.5], ["numbers", 7.5], ["end", 6.0]],
+	film: [["mark", 0.5], ["hook", 5.0], ["what", 4.4], ["web", 9.0], ["mac", 7.5], ["app", 10.8], ["pc", 9.0], ["how", 7.5], ["end", 6.0]],
 	square: [["mark", 0.5], ["hook", 4.1], ["what", 3.4], ["web", 3.2], ["app", 3.5], ["pc", 3.0], ["end", 3.2]],
 };
 let at0 = 0; const SCENES = (CUTS[C.cut] ?? []).map(([name, d]) => { const s = { name, a: at0, d }; at0 += d; return s; }), TOTAL = WAY ? { web: 10, app: 11.8, pc: 10 }[WAY] : CARD ? { web: 10.6, mac: 7.8, app: 12.0, pc: 7.2 }[CARD] : at0; window.TOTAL = TOTAL; window.END = SCENES.at(-1)?.a; // the end card can be made again alone
-const MORPH = 0.95, CLICK = 1.1, BACK = (N.values.clock ?? N.values.first).value; // BACK: until the running system is there in the recording of the page on the web, where the clock stops, not at the stored picture before it; the chart keeps the number of the version in the repository
+const MORPH = 0.95, CLICK = 1.1, BACK = N.values.clock.value; // BACK: until the running system is there in the recording of the page on the web, where the clock stops, not at the stored picture before it
 
 // places of the three screens, per cut. hero(): the arrangement of the banner (showcase/make/hero.py) at the scale u
 const U = SQ ? 0.8 : 1.4, OX = SQ ? 28 : 64;
@@ -37,20 +37,23 @@ const P = SQ ? (() => {
 		FROM: { pc: { pc: off(pc, 1300) }, end: { pc: off(hero(250).pc, 1300), tab: off(hero(250).tab, 1300), slab: off(hero(250).slab, 1300) } } };
 })() : (() => {
 	const hook = [384, 286, 1152, 648], pc = [820, 54, 960, 600], tab = [796, 144, 1040, 585], slab = [716, 64, 1120, 700], h = hero(300);
-	const small = { tab: [1512, 254, 240, 135], slab: [1512, 513, 240, 150], pc: [1524, 772, 216, 135] };
+	const small = { tab: [1516, 238, 204, 115], mac: [1528, 420, 178, 100], slab: [1516, 598, 204, 128], pc: [1524, 782, 190, 119] };
 	return { hook, pc, tab, slab, A: {
 		mark: hero(432), hook: { pc: off(h.pc, -1200), tab: hook, slab: off(h.slab, 900) }, what: h,
-		web: { pc: off(pc, -2100), tab, slab: off(slab, 1500) }, app: { pc: off(pc, -4000), tab: off(tab, -3800), slab }, pc: { pc, tab: off(tab, -4000), slab: off(slab, -3800) },
-		how: small, numbers: { pc: off(small.pc, 700), tab: off(small.tab, 700), slab: off(small.slab, 700) }, end: hero(176) },
+		web: { pc: off(pc, -2100), tab, slab: off(slab, 1500) }, mac: { pc: off(pc, -2100), tab, slab: off(slab, 1500) }, app: { pc: off(pc, -4000), tab: off(tab, -3800), slab }, pc: { pc, tab: off(tab, -4000), slab: off(slab, -3800) },
+		how: small, end: hero(176) },
 		// where a screen that nobody sees at that moment comes from, if not from its last place
-		FROM: { pc: { pc: off(pc, 1600) }, how: { tab: off(small.tab, 700), slab: off(small.slab, 700) }, end: { pc: off(hero(176).pc, 1900), tab: off(hero(176).tab, 1900), slab: off(hero(176).slab, 1900) } } };
+		FROM: { pc: { pc: off(pc, 1600) }, how: { tab: off(small.tab, 700), slab: off(small.slab, 700) } } };
 })();
+/** the place of our app's window on the monitor of the browser, when the browser is closed, in the shape of its recording */
+const SHAPE = [1536, 896], PLACE = ([x, y, w]) => { const k = w / 1040, q = 938 * k; return [x + (w - q) / 2, y - 80 * k, q, (q * SHAPE[1]) / SHAPE[0]]; };
+for (const a of Object.values(P.A)) a.mac ??= [W + 300, 420, 178, 100]; // the fourth screen is there only in the overview; the scene of the Mac has the monitor of the browser
 /** is screen k a machine with footage in scene s, or one of the three frames of the banner? */
-const machine = (s, k) => (s === "hook" ? k === "tab" : s === "how" || s === "numbers" || (s in WAYS && WAYS[s].dev === k)) ? 1 : 0;
+const machine = (s, k) => (s === "hook" ? k === "tab" : s === "how" || k === "mac" || (s in WAYS && WAYS[s].dev === k)) ? 1 : 0;
 
 // footage: file, frames per second and the size at which it is shown (render.mjs takes the frames out of the files at exactly that size)
 const round = (r) => [Math.round(r[2]), Math.round(r[3])];
-window.CLIPS = CARD ? { web: { back: [1200, 675] }, mac: { open: [1080, 608] }, app: { tablet: [1420, 888], page: [1420, 888] }, pc: { welcome: [1100, 688], setup: [1100, 688] } }[CARD] : WAY ? { web: { start: round(P.tab), back: round(P.tab) }, app: { boot: round(P.slab), tablet: round(P.slab), page: round(P.slab) }, pc: { welcome: round(P.pc), setup: round(P.pc) } }[WAY] : { first: round(P.hook), back: round(P.tab), tablet: round(P.slab), welcome: round(P.pc), setup: round(P.pc), page: round(P.slab), ...(SQ ? {} : { start: round(P.tab), boot: round(P.slab) }) };
+window.CLIPS = CARD ? { web: { back: [1200, 675] }, mac: { open: [1080, 608] }, app: { tablet: [1420, 888], page: [1420, 888] }, pc: { welcome: [1100, 688], setup: [1100, 688] } }[CARD] : WAY ? { web: { start: round(P.tab), back: round(P.tab) }, app: { boot: round(P.slab), tablet: round(P.slab), page: round(P.slab) }, pc: { welcome: round(P.pc), setup: round(P.pc) } }[WAY] : { first: round(P.hook), back: round(P.tab), tablet: round(P.slab), welcome: round(P.pc), setup: round(P.pc), page: round(P.slab), ...(SQ ? {} : { start: round(P.tab), boot: round(P.slab), mac: round(PLACE(P.tab)), open: round(P.A.how.mac) }) };
 const F = C.frames ?? {}, SPEED = N.values.speed.value;
 const pick = (clip, s) => { const f = F[clip]; return f && f.files[clamp(Math.floor(s * f.fps + 1e-6), 0, f.files.length - 1)]; };
 
@@ -83,8 +86,8 @@ const flow = (t) => 0.42 * t;
 function wave(i, x, ph) { const n = 15, t = i / (n - 1), u = x / 1280, a = Math.sin(u * Math.PI * 2.05 + 0.55 + t * 1.15 + ph), b = Math.sin(u * Math.PI * 0.9 + 0.2); return 122 + 204 * 0.6 + (t - 0.5) * 204 * (0.25 + 0.95 * b * b) + a * 204 * (0.3 - 0.2 * t); }
 
 function screen(d, r, o, t) {
-	let [x, y, w, h] = r; const k = 1.4 * Math.pow(h / 286, 0.42), rx = (d === "slab" ? 16 : 10) * k * 0.8, real = o.real ?? 0, corner = CORNER[d](w).map((c) => lerp(rx, c, real)); if (x > W + 90 || x + w < -90) { foot[d] = null; return; }
-	const id = `c${uid++}`, f = (v) => v.toFixed(2), op = 1 - real; if (real > 0) back += `<g opacity="${real.toFixed(3)}">${DEVICE[d](r, o)}</g>`; foot[d] = o.foot ? { ...o.foot, op: o.foot.op ?? 1, x, y, w, h, br: `${f(corner[0])}px ${f(corner[0])}px ${f(corner[1])}px ${f(corner[1])}px` } : null; if (op <= 0) return;
+	let [x, y, w, h] = r; const k = 1.4 * Math.pow(h / 286, 0.42), rx = (d === "slab" ? 16 : 10) * k * 0.8, real = o.real ?? 0, corner = CORNER[d](w).map((c) => lerp(rx, c, real)), q = o.foot?.at ? o.foot.at(r) : r, c = o.foot?.at ? [11 * (w / 1040), 11 * (w / 1040)] : corner; if (x > W + 90 || x + w < -90) { foot[d] = null; return; }
+	const id = `c${uid++}`, f = (v) => v.toFixed(2), op = 1 - real; if (real > 0) back += `<g opacity="${real.toFixed(3)}">${DEVICE[d](r, o)}</g>`; foot[d] = o.foot ? { ...o.foot, op: o.foot.op ?? 1, x: q[0], y: q[1], w: q[2], h: q[3], br: `${f(c[0])}px ${f(c[0])}px ${f(c[1])}px ${f(c[1])}px` } : null; if (op <= 0) return;
 	back += `<g opacity="${op}"><clipPath id="${id}"><rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${f(rx)}"/></clipPath><rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${f(rx)}" fill="${PAL.panel}"/>`;
 	if ((o.foot?.op ?? 0) < 1) { const [hx, hw] = HB[d]; back += `<g clip-path="url(#${id})" fill="none" stroke="url(#wv)" stroke-width="${f(1.15 * k)}">`; for (let i = 0; i < 15; i++) { let p = ""; for (let j = 0; j <= 36; j++) { const u = j / 36; p += `${j ? "L" : "M"}${f(x + u * w)} ${f(y + ((wave(i, hx + u * hw, flow(t)) - 122) / 204) * h)}`; } back += `<path opacity="${(0.28 + 0.42 * Math.sin((Math.PI * (i + 0.5)) / 15)).toFixed(2)}" d="${p}"/>`; } back += "</g>"; }
 	back += "</g>";
@@ -105,16 +108,16 @@ const cursor = (x, y, s, press) => { front += `<g transform="translate(${x.toFix
 
 // the scenes. Each one gets its own time lt, its length d and the opacity o that takes its text away at the end.
 const words = (lt, i) => SOFT(seg(lt, 0.4 + 0.06 * i, 0.85 + 0.06 * i));
-const DEV = ["pc", "tab", "slab"];
-/** what is in the three screens in scene i */
+const FRAMES = ["pc", "tab", "slab"], DEV = [...FRAMES, "mac"]; // the three frames of the banner, and the small Mac of the overview
+/** what is in the screens in scene i */
 function content(i, lt) {
-	const { name } = SCENES[i], prev = SCENES[i - 1]?.name, gone = 1 - SOFT(seg(lt, 0, 0.3)), r = { pc: {}, tab: {}, slab: {} }, hold = (s) => ({ src: s, op: 1 }), first = { other: X.newTab, page: N.web_address };
-	const was = (o) => { if (prev in WAYS) { const w = WAYS[prev]; Object.assign(r[w.dev], w.machine(9), { foot: { src: w.end(), op: o } }); } };
-	if (prev === "mark" || prev === "what") DEV.forEach((k) => { r[k].word = gone; });
+	const { name } = SCENES[i], prev = SCENES[i - 1]?.name, gone = 1 - SOFT(seg(lt, 0, 0.3)), r = { pc: {}, tab: {}, slab: {}, mac: {} }, hold = (s) => ({ src: s, op: 1 }), first = { other: X.newTab, page: N.web_address };
+	const was = (o) => { if (prev in WAYS) { const w = WAYS[prev]; Object.assign(r[w.dev], w.machine(9), { foot: { src: w.end(), op: o, at: w.at } }); } }, all = (o) => { for (const [n, w] of Object.entries(WAYS)) if (n !== "mac") Object.assign(r[w.dev], w.machine(9), { foot: { src: w.end(), op: o } }); r.mac.foot = hold(pick("open", 99)); };
+	if (prev === "mark" || prev === "what") FRAMES.forEach((k) => { r[k].word = gone; });
 	if (name === "hook") Object.assign(r.tab, first, { away: lt < CLICK, empty: lt < CLICK, foot: lt >= CLICK + 0.02 ? { src: pick("first", lt - CLICK), op: 1 } : null });
-	if (name === "what" || name === "mark" || name === "end") { DEV.forEach((k, j) => { r[k].word = i === 0 ? 1 : words(lt, j); }); const out = 1 - SOFT(seg(lt, 0.25, 0.7)); if (prev === "hook") Object.assign(r.tab, first, { foot: { src: pick("first", 9), op: out } }); if (SQ) was(out); }
+	if (name === "what" || name === "mark" || name === "end") { FRAMES.forEach((k, j) => { r[k].word = i === 0 ? 1 : words(lt, j); }); const out = 1 - SOFT(seg(lt, 0.25, 0.7)); if (prev === "hook") Object.assign(r.tab, first, { foot: { src: pick("first", 9), op: out } }); if (SQ) was(out); else if (prev === "how") all(out); }
 	if (name in WAYS) { was(1); if (SQ) Object.assign(r[WAYS[name].dev], WAYS[name].machine(9), { foot: { src: WAYS[name].short(Math.max(0, lt - 0.42)).src, op: SOFT(seg(lt, 0.42, 0.72)) } }); else Object.assign(r[WAYS[name].dev], WAYS[name].machine(START + lt)); }
-	if (name === "how" || name === "numbers") for (const w of Object.values(WAYS)) Object.assign(r[w.dev], w.machine(9), { foot: hold(w.end()) });
+	if (name === "how") all(1);
 	return r;
 }
 const D = {
@@ -137,27 +140,16 @@ const D = {
 		const list = [q.do.slice(0, 2).join(CJK ? "" : " "), q.do[2]]; list.forEach((l, i) => T(l, { x: 48, y: 268 + i * 56, s: q.squareSize ?? 44, w: 600, p: p(2 + i), max: 984 })); T(q.device, { x: 48, y: 1006, s: 42, w: 650, p: p(2), max: 984 }); T(fill(q.clipSquare ?? q.clip), { x: 48, y: 1048, s: 30, c: PAL.mute, op: SOFT(seg(lt, 0.6, 0.9)), max: 984 });
 	},
 	how(lt, d, o) {
-		const q = X.how, x0 = 120, w0 = 372, x1 = 640, w1 = 700, y0 = 200, h0 = 740, rows = ["tab", "slab", "pc"], cy = rows.map((k) => P.A.how[k][1] + P.A.how[k][3] / 2), run = MOVE(seg(lt, 0.55, 2.3)), xe = lerp(x0 + w0 - 20, 1500, run), id = `h${uid++}`;
-		// fifteen lines: five for each device, from the image through this project to the screen
+		const q = X.how, x0 = 120, w0 = 372, x1 = 640, w1 = 700, y0 = 200, h0 = 740, rows = ["tab", "mac", "slab", "pc"], cy = [292, 477, 662, 847], run = MOVE(seg(lt, 0.55, 2.3)), xe = lerp(x0 + w0 - 20, 1500, run), id = `h${uid++}`;
+		// sixteen lines: four for each device, from the image through this project to the screen
 		back += `<g opacity="${o}"><clipPath id="${id}"><rect x="0" y="0" width="${xe.toFixed(1)}" height="${H}"/></clipPath><g clip-path="url(#${id})" fill="none" stroke="url(#wh)" stroke-width="3">`;
-		for (let i = 0; i < 15; i++) { const r = Math.floor(i / 5), m = (i % 5) - 2, ya = y0 + 70 + (i / 14) * (h0 - 140) + 6 * Math.sin(flow(lt * 4) + i * 0.7), yb = cy[r] + m * 17; const path = `M${x0 + w0 - 20} ${ya.toFixed(1)}C${x0 + w0 + 80} ${ya.toFixed(1)} ${x1 - 110} ${yb.toFixed(1)} ${x1} ${yb.toFixed(1)}H1520`, glow = SOFT(seg(lt, 2.2, 2.8)); back += `<path opacity=".6" d="${path}"/>`;
-			if (glow > 0) back += `<path pathLength="1000" stroke="${PAL.white}" stroke-width="4" stroke-linecap="round" stroke-dasharray="26 474" stroke-dashoffset="${(-((lt - 2.2) * 330 + ((i * 7) % 15) * 33)).toFixed(1)}" opacity="${glow.toFixed(3)}" d="${path}"/>`; } back += "</g></g>";
+		for (let i = 0; i < 16; i++) { const r = Math.floor(i / 4), m = (i % 4) - 1.5, ya = y0 + 70 + (i / 15) * (h0 - 140) + 6 * Math.sin(flow(lt * 4) + i * 0.7), yb = cy[r] + m * 17; const path = `M${x0 + w0 - 20} ${ya.toFixed(1)}C${x0 + w0 + 80} ${ya.toFixed(1)} ${x1 - 110} ${yb.toFixed(1)} ${x1} ${yb.toFixed(1)}H1520`, glow = SOFT(seg(lt, 2.2, 2.8)); back += `<path opacity=".6" d="${path}"/>`;
+			if (glow > 0) back += `<path pathLength="1000" stroke="${PAL.white}" stroke-width="4" stroke-linecap="round" stroke-dasharray="26 474" stroke-dashoffset="${(-((lt - 2.2) * 330 + ((i * 7) % 16) * 31)).toFixed(1)}" opacity="${glow.toFixed(3)}" d="${path}"/>`; } back += "</g></g>";
 		const open = (x, y, w, h, t0, color, stroke) => { const p = OPEN(seg(lt, t0, t0 + 0.8)); if (p > 0) front += `<rect x="${x}" y="${y}" width="${(w * p).toFixed(1)}" height="${h}" rx="14" fill="${color}" opacity="${o}"${stroke ? ` stroke="${stroke}" stroke-width="2.5"` : ""}/>`; };
 		open(x0, y0, w0, h0, 0.25, PAL.ice); lines(q.image, { x: x0 + 34, y: y0 + 92, s: q.imageSize ?? 50, lh: 62, w: 700, c: PAL.ink, op: o, f: "J", wd: 92, max: w0 - 50 }, lt, 0.4); lines(q.imageSub, { x: x0 + 34, y: y0 + h0 - 92, s: 32, lh: 44, c: "#25414a", op: o, max: w0 - 50 }, lt, 0.6);
 		const heads = [[x0, 0.3], [x1, 0.9], [1500 - 6, 1.5]]; q.heads.forEach((s, i) => T(s, { x: heads[i][0], y: 142, s: 38, w: 650, c: [PAL.ice, PAL.az, PAL.white][i], p: OPEN(seg(lt, heads[i][1], heads[i][1] + 0.8)), op: o }));
-		rows.forEach((k, i) => { const hh = 176, t0 = 1.0 + i * 0.22, list = q[k], lh = 46; open(x1, cy[i] - hh / 2, w1, hh, t0, "#12233a", PAL.az); lines(list, { x: x1 + 32, y: cy[i] - ((list.length - 1) * lh) / 2 + 11, s: q.rowSize ?? 32, lh, w: 500, op: o, max: w1 - 56 }, lt, t0 + 0.2); });
+		rows.forEach((k, i) => { const hh = 152, t0 = 1.0 + i * 0.18, list = q[k], lh = 42; open(x1, cy[i] - hh / 2, w1, hh, t0, "#12233a", PAL.az); lines(list, { x: x1 + 32, y: cy[i] - ((list.length - 1) * lh) / 2 + 11, s: q.rowSize ?? 32, lh, w: 500, op: o, max: w1 - 56 }, lt, t0 + 0.2); });
 		T(q.credit, { x: x0, y: 1012, s: 32, c: PAL.mute, p: OPEN(seg(lt, 2.3, 3.1)), op: o, max: W - 2 * x0 });
-	},
-	numbers(lt, d, o) {
-		const q = X.numbers, x = 128, px = 870; title(q.title, { x, y: 176, s: q.size ?? 72, wd: 96, w: CJK ? 780 : 660, p: OPEN(seg(lt, 0.25, 1.05)), op: o, max: W - 2 * x });
-		["first", "answer"].forEach((k, i) => {
-			const v = N.values[k].value, z = N.values[`${k}_other`].value, t0 = 0.95 + i * 1.75, y = 262 + i * 318, run = lt - t0; T(q[k], { x, y: y + 30, s: 38, w: 550, c: PAL.mute, p: OPEN(seg(lt, t0 - 0.35, t0 + 0.35)), op: o }); if (run < 0) return;
-			const a = Math.min(run, v), b = Math.min(run, z), dn = run >= v, dz = run >= z, h1 = 96, h2 = 62, y1 = y + 58, y2 = y1 + h1 + 12, f = (n) => n.toFixed(2);
-			front += `<g opacity="${o}"><rect x="${x}" y="${y1}" width="${f(a * px)}" height="${h1}" rx="8" fill="${dn ? PAL.mint : PAL.ice}"/><rect x="${x}" y="${y2}" width="${f(b * px)}" height="${h2}" rx="8" fill="${PAL.line}"/></g>`;
-			const row = (n, bar, yy, size, col, unit, who, uc, vis) => { const nx = x + bar * px + 26, z0 = { x: nx, y: yy, s: size, wd: 100, w: 740, c: col, op: o }; title(f(n), z0); const ux = nx + len("0".repeat(1) + f(n).slice(1), { ...z0, f: "A" }) + size * 0.1; T(X.sec, { x: ux, y: yy, s: unit, w: 600, c: uc, op: o }); T(who, { x: ux + unit * 1.35, y: yy, s: unit, w: 550, c: uc, op: o * vis }); };
-			row(a, a, y1 + 84, 112, dn ? PAL.mint : PAL.white, 44, q.us, dn ? PAL.mint : PAL.white, SOFT(seg(run, v, v + 0.25))); row(b, b, y2 + 50, 54, PAL.white, 34, "wasmdroid", PAL.mute, SOFT(seg(run, z, z + 0.25)));
-		});
-		lines(N.values.hosted ? [...q.note, ...q.noteHosted] : q.note, { x, y: 938, s: 32, lh: 44, c: PAL.mute, op: o, max: W - 2 * x }, lt, 1.3);
 	},
 	end(lt, d, o) {
 		if (SQ) lt += 0.6 * seg(lt, 0.4, 1); // the short cut has less time to read
@@ -175,10 +167,10 @@ const G = { back: document.getElementById("back"), front: document.getElementByI
 const DEFS = `<defs><linearGradient id="wv" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="0"><stop offset="0" stop-color="#3f6fd1"/><stop offset=".45" stop-color="#8fe3dc"/><stop offset=".7" stop-color="#6fa8ff"/><stop offset="1" stop-color="#8fe3dc"/></linearGradient><linearGradient id="wh" gradientUnits="userSpaceOnUse" x1="490" y1="0" x2="1500" y2="0"><stop offset="0" stop-color="#d3f5ee"/><stop offset=".3" stop-color="#6fa8ff"/><stop offset="1" stop-color="#8fe3dc"/></linearGradient></defs>`;
 const play = ([x, y, w, h]) => { const cx = x + w / 2, cy = y + h / 2; front += `<circle cx="${cx}" cy="${cy}" r="92" fill="${PAL.ink}" fill-opacity=".82" stroke="${PAL.ice}" stroke-width="5"/><path d="M${cx - 26} ${cy - 44}L${cx + 50} ${cy}L${cx - 26} ${cy + 44}Z" fill="${PAL.ice}" stroke="${PAL.ice}" stroke-width="8" stroke-linejoin="round"/>`; };
 window.at = async (t) => {
-	t = clamp(t, 0, TOTAL - 1e-6); let i = SCENES.findIndex((s) => t < s.a + s.d); const { name, a, d } = SCENES[i], lt = t - a, prev = SCENES[i - 1]?.name, A = P.A[name], B = i ? { ...P.A[prev], ...P.FROM?.[name] } : A, order = name === "how" ? [0, 6, 7] : B.tab[0] > A.tab[0] ? [0, 1, 2] : [2, 1, 0], // the one in front moves first, so that they never cross
+	t = clamp(t, 0, TOTAL - 1e-6); let i = SCENES.findIndex((s) => t < s.a + s.d); const { name, a, d } = SCENES[i], lt = t - a, prev = SCENES[i - 1]?.name, A = P.A[name], B = i ? { ...P.A[prev], ...P.FROM?.[name] } : A, order = name === "how" ? [0, 6, 8, 7] : B.tab[0] > A.tab[0] ? [0, 1, 2, 0] : [2, 1, 0, 0], // the one in front moves first, so that they never cross
 		 o = i === SCENES.length - 1 ? 1 : 1 - SOFT(seg(lt, d - 0.22, d)), at = {};
 	back = front = ""; uid = 0; veil = 1; foot.over = null; const c = content(i, lt);
-	DEV.forEach((k, j) => { const p = i ? MOVE(seg(lt, 0.05 * order[j], 0.05 * order[j] + MORPH)) : 1, m = machine(name, k); at[k] = A[k].map((v, n) => lerp(B[k][n], v, p)); screen(k, at[k], { ...c[k], real: lerp(prev && name !== "end" ? machine(prev, k) : prev in WAYS && machine(prev, k) ? 1 : m, m, clamp(p * 1.5)) }, t); });
+	DEV.forEach((k, j) => { const p = i ? MOVE(seg(lt, 0.05 * order[j], 0.05 * order[j] + MORPH)) : 1, m = machine(name, k); at[k] = A[k].map((v, n) => lerp(B[k][n], v, p)); screen(k, at[k], { ...c[k], real: lerp(prev && (name !== "end" || prev === "how") ? machine(prev, k) : prev in WAYS && machine(prev, k) ? 1 : m, m, clamp(p * 1.5)) }, t); });
 	if (SQ && name in WAYS) { const w = WAYS[name], z = w.short(Math.max(0, lt - 0.42)); put("over", w.dev, at[w.dev], z.next, z.p); }
 	if (name === "hook") { const [x, y, w, h] = at.tab, m = MOVE(seg(lt, CLICK - 0.75, CLICK - 0.12)), press = tap(lt, CLICK), to = TAB(at.tab), cx = lerp(x + w * 0.62, to[0], m), cy = lerp(y + h * 0.62, to[1], m), op = SOFT(seg(lt, 0.15, 0.4)) * (1 - SOFT(seg(lt, CLICK + 0.5, CLICK + 1.0))); if (press > 0) front += `<circle cx="${cx}" cy="${cy}" r="${26 * press}" fill="none" stroke="#2f6fd6" stroke-width="4" opacity="${press}"/>`; front += `<g opacity="${op.toFixed(3)}">`; cursor(cx, cy, 1.7, press); front += "</g>"; }
 	if (name in WAYS) D.way(name, at[WAYS[name].dev], lt, o); else D[name](lt, d, o, i); veil = 1; if (C.poster) play(P.hook); await show();

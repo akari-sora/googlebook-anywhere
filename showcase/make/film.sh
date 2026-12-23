@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 ImL1s
-# film.sh [LANG...]: render the film, the three loops, one for each way to get the system in the film, and those and the Mac without words (default: en zh-TW zh-CN ja).
+# film.sh [LANG...]: render the film, the three loops (web page, app, computer) and those and the Mac without words (default: en zh-TW zh-CN ja).
 # Writes to showcase/, English without a suffix, the others as NAME.LANG.EXT:
 #   film.mp4  film-poster.webp      the film, and its picture with a play mark
 #   film-square.mp4                 the short square cut, only en and zh-TW and only with ONLY=square: it is for other places, not for this repository
