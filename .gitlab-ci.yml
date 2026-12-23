@@ -134,7 +134,6 @@ stick:
         - README.zh-TW.md
         - README.en.md
         - LICENSE
-        - RELEASE-PLAN.md
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: never
     - if: $CI_COMMIT_BRANCH
