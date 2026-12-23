@@ -16,12 +16,12 @@ Real time, in a browser tab: a later visit. It starts from the saved desktop, wh
 
 | PC | Browser | Mac | Tablet |
 |---|---|---|---|
-| ![Welcome screen in Chinese on an Acer Chromebook Spin 714](showcase/module-pc.webp) | ![Desktop in a browser tab with two open windows, Settings and Files](showcase/module-browser.webp) | ![Desktop of Googlebook OS in a virtual machine on a Mac, without an account](showcase/module-mac.webp) | ![Chrome showing a web page, on an Android tablet](showcase/module-tablet.webp) |
+| ![Welcome screen in Chinese on an Acer Chromebook Spin 714](showcase/module-pc.webp) | ![Desktop in a browser tab with two open windows, Settings and Files](showcase/module-browser.webp) | ![Desktop in a virtual machine on a Mac with two open windows, Settings and Files](showcase/module-mac.webp) | ![Chrome showing a web page, on an Android tablet](showcase/module-tablet.webp) |
 | **Released, v0.3.6** | **New** | **New** | **In development** |
 
 - **PC**: boots an x86-64 computer into Googlebook OS, from a USB stick or from the internal disk. Tested by us on one Acer Chromebook Spin 714 (KANO), an engineering sample. [Quick start](#pc) · [Manual](docs/PC.en.md)
 - **Browser**: boots the arm64 edition inside one browser tab, from the image file you choose. Tested by us with Chrome 159 on Macs with Apple silicon. [Quick start](#browser) · [More](web/README.md)
-- **Mac**: runs the arm64 edition in a virtual machine, in a window of its own. Built from source on your Mac. Tested by us on one Mac mini M6 with macOS 27.0. [Quick start](#mac) · [More](mac/README.md)
+- **Mac**: runs the arm64 edition in a virtual machine, in a window of its own. Built from source on your Mac; run only on one Mac mini M6 with macOS 27.0 so far. [Quick start](#mac) · [More](mac/README.md)
 - **Tablet**: runs the arm64 edition as an app beside the tablet's own Android, without root and without unlocking the bootloader. No download yet. Tested by us on one Galaxy Tab S9. [What works so far](tablet/README.md)
 
 ## Quick start

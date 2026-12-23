@@ -16,12 +16,12 @@
 
 | 電腦 | 瀏覽器 | Mac | 平板 |
 |---|---|---|---|
-| ![Acer Chromebook Spin 714 實機的歡迎畫面](showcase/module-pc.webp) | ![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](showcase/module-browser.webp) | ![Mac 虛擬機裡的 Googlebook OS 桌面，沒有登入帳號](showcase/module-mac.webp) | ![在 Android 平板上用 Chrome 開啟網頁](showcase/module-tablet.webp) |
+| ![Acer Chromebook Spin 714 實機的歡迎畫面](showcase/module-pc.webp) | ![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](showcase/module-browser.webp) | ![Mac 虛擬機裡的桌面，開著「設定」和「檔案」兩個視窗](showcase/module-mac.webp) | ![在 Android 平板上用 Chrome 開啟網頁](showcase/module-tablet.webp) |
 | **已發布，v0.3.6** | **新增** | **新增** | **開發中** |
 
 - **電腦**：用隨身碟或內建硬碟，讓 x86-64 電腦開機進入 Googlebook OS。我們在一台 Acer Chromebook Spin 714（KANO）工程樣機上實測過。[快速開始](#電腦) · [完整手冊](docs/PC.md)
 - **瀏覽器**：用你選的映像檔，在一個瀏覽器分頁裡啟動 arm64 版。我們用 Chrome 159 在 Apple 晶片的 Mac 上實測過。[快速開始](#瀏覽器) · [詳細說明](web/README.zh-TW.md)
-- **Mac**：在虛擬機裡執行 arm64 版，顯示在自己的視窗裡，由你的 Mac 從原始碼建置。我們在一台 Mac mini M6（macOS 27.0）上實測過。[快速開始](#mac) · [詳細說明](mac/README.zh-TW.md)
+- **Mac**：在虛擬機裡執行 arm64 版，顯示在自己的視窗裡，由你的 Mac 從原始碼建置；目前只在一台 Mac mini M6（macOS 27.0）上執行過。[快速開始](#mac) · [詳細說明](mac/README.zh-TW.md)
 - **平板**：以 App 的形式執行 arm64 版，和平板原本的 Android 並存，不用 root，也不用解鎖 bootloader。還沒有下載檔。我們在一台 Galaxy Tab S9 上實測過。[目前進度](tablet/README.zh-TW.md)
 
 ## 快速開始

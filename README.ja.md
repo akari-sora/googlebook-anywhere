@@ -16,12 +16,12 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 | PC | ブラウザー | Mac | タブレット |
 |---|---|---|---|
-| ![Acer Chromebook Spin 714 実機のようこそ画面（中国語表示）](showcase/module-pc.webp) | ![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](showcase/module-browser.webp) | ![Mac の仮想マシンで動く Googlebook OS のデスクトップ。アカウントは未登録](showcase/module-mac.webp) | ![Android タブレットの Chrome で開いたウェブページ](showcase/module-tablet.webp) |
+| ![Acer Chromebook Spin 714 実機のようこそ画面（中国語表示）](showcase/module-pc.webp) | ![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](showcase/module-browser.webp) | ![Mac の仮想マシンのデスクトップ。「設定」と「ファイル」のウィンドウが開いている](showcase/module-mac.webp) | ![Android タブレットの Chrome で開いたウェブページ](showcase/module-tablet.webp) |
 | **公開済み、v0.3.6** | **新規追加** | **新規追加** | **開発中** |
 
 - **PC**：USB メモリーまたは内蔵ディスクから、x86-64 の PC で Googlebook OS を起動します。Acer Chromebook Spin 714（KANO）の試作機 1 台で確認済み。[クイックスタート](#pc) · [マニュアル（英語）](docs/PC.en.md)
 - **ブラウザー**：自分で選んだイメージファイルから、arm64 版をブラウザーのタブ一つで起動します。Apple シリコンの Mac と Chrome 159 で確認済み。[クイックスタート](#ブラウザー) · [詳しい説明](web/README.ja.md)
-- **Mac**：arm64 版を仮想マシンで動かし、専用のウィンドウに表示します。自分の Mac でソースから作成します。Mac mini M6 1 台（macOS 27.0）で確認済み。[クイックスタート](#mac) · [詳しい説明](mac/README.ja.md)
+- **Mac**：arm64 版を仮想マシンで動かし、専用のウィンドウに表示します。自分の Mac でソースから作成します。動かしたのは、まだ Mac mini M6 1 台（macOS 27.0）だけです。[クイックスタート](#mac) · [詳しい説明](mac/README.ja.md)
 - **タブレット**：arm64 版をアプリとして、タブレット本来の Android と並べて動かします。root もブートローダーのロック解除も不要です。ダウンロードはまだありません。Galaxy Tab S9 1 台で確認済み。[現在の状況](tablet/README.ja.md)
 
 ## クイックスタート
