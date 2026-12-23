@@ -9,6 +9,8 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 Real time, in a browser tab: a later visit. It starts from the saved desktop, which had been left alone once for about two minutes; then Settings and Files open. The first use takes clearly longer. [Full video, 1080p](showcase/browser-return.mp4) · No pictures? See the [project page](https://gitlab.com/aa22396584/googlebook-anywhere).
 
 > This is not an official Google project. The repo contains no Google files: you download the official image from Google yourself, or a script does it on your computer, and everything is built and kept on your side.
+>
+> **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." This project contains no Google file and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.
 
 ## Three ways to run it
 

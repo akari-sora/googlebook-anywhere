@@ -13,6 +13,8 @@
 
 > 這不是 Google 的官方專案。repo 裡沒有任何 Google 的檔案：腳本從 Google 下載官方 recovery 映像，用固定的 SHA-256 核對後，
 > 在你自己的電腦上建出可開機的映像。不刷韌體、不寫 SPI／EC／Cr50。
+>
+> **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）本專案不含任何 Google 的檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
 **目錄：**[一眼看懂](#一眼看懂) · [畫面](#畫面) · [現況](#現況kano-實機) · [安裝步驟](#安裝步驟) · [其他 x86-64 電腦](#其他-x86-64-電腦實驗性v02) · [回報你的機器](#回報你的機器) · [文件](#文件) · [Repo 結構](#repo-結構) · [開發者](#開發者) · [參與貢獻](#參與貢獻) · [授權](#授權)
 
@@ -103,7 +105,7 @@ GPU 加速，尚未在任何實體 PC 上測試，見下面「其他 x86-64 電�
 
 ### 2. 建置映像（在你的電腦上，約 10～30 分鐘，不含 7.7 GB 下載）
 
-Google 的映像不能轉散布，所以每個人都要從官方 zip 自己建一次。腳本會自動下載、核對、建置。需要約 80 GB 磁碟空間。
+本專案不轉交 Google 的映像，所以每個人都要從官方 zip 自己建一次。腳本會自動下載、核對、建置。需要約 80 GB 磁碟空間。
 
 | 你的電腦 | 指令 |
 |---|---|

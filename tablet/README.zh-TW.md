@@ -5,6 +5,8 @@
 以 App 的形式執行 Google 官方的 Googlebook OS（arm64 版），和平板原本的 Android 並存。這是 [Googlebook Anywhere](../README.zh-TW.md) 的一部分。
 
 > **開發中。** 目前還沒有東西可以下載，也還沒有日期。程式碼還不在這個 repo 裡。這不是 Google 的官方專案。
+>
+> **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）本專案不含任何 Google 的檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
 ![在平板上用 Chrome 開啟網頁，修改前後並排，以 4 倍速播放：41.5 秒與 8.6 秒](../showcase/tablet-chrome.webp)
 

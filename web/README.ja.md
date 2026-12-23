@@ -9,6 +9,8 @@
 実際の速度です。2 回目以降は、保存済みのデスクトップ（[下の説明](#次回から起動済みのデスクトップで始める)のとおり、一度そのまま待ったもの）から始まり、続けて「設定」と「ファイル」を開きます。[動画全編（1080p）](../showcase/browser-return.mp4)
 
 > Google の公式プロジェクトではありません。このリポジトリに Google のファイルは含まれていません。公式イメージは自分で Google からダウンロードし、自分の PC の外には出ません。
+>
+> **イメージについての Google の規約。** Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）このプロジェクトは Google のファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。
 
 ## クイックスタート
 

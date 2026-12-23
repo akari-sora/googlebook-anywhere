@@ -13,6 +13,8 @@ Installs Google's official **Googlebook OS** (lapis, the desktop edition of Andr
 
 > This is not an official Google project. The repo contains no Google files: the scripts download the official recovery image from Google, check it against a fixed SHA-256,
 > and build a bootable image on your own computer. It does not flash firmware and does not write SPI/EC/Cr50.
+>
+> **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." This project contains no Google file and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.
 
 **Contents:** [At a glance](#at-a-glance) · [Screenshots](#screenshots) · [Status](#status-kano-hardware) · [Installation](#installation) · [Other x86-64 computers](#other-x86-64-computers-experimental-v02) · [Report your machine](#report-your-machine) · [Documentation](#documentation) · [Repo layout](#repo-layout) · [Developers](#developers) · [Contributing](#contributing) · [License](#license)
 
@@ -103,7 +105,7 @@ This step can brick the machine. This project does not flash for you; the offici
 
 ### 2. Build the image (on your computer, about 10–30 minutes, not counting the 7.7 GB download)
 
-Google's image cannot be redistributed, so everyone has to build it once from the official zip. The script downloads, checks and builds automatically. You need about 80 GB of disk space.
+This project does not pass on Google's image, so everyone builds it once from the official zip. The script downloads, checks and builds automatically. You need about 80 GB of disk space.
 
 | Your computer | Command |
 |---|---|

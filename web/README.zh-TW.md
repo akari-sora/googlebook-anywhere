@@ -9,6 +9,8 @@
 實際速度：再次造訪時從存好的桌面開始（之前已照[下面的說明](#下次直接從啟動好的桌面開始)放著等過一次），接著開啟「設定」和「檔案」。[完整影片（1080p）](../showcase/browser-return.mp4)
 
 > 這不是 Google 的官方專案。repo 裡沒有任何 Google 的檔案：官方映像由你向 Google 下載，並且只留在你的電腦上。
+>
+> **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）本專案不含任何 Google 的檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
 ## 快速開始
 

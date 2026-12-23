@@ -9,6 +9,8 @@
 实际速度：再次访问时从保存好的桌面开始（之前已按[下面的说明](#下次直接从启动好的桌面开始)放着等过一次），接着打开“设置”和“文件”。[完整视频（1080p）](../showcase/browser-return.mp4)
 
 > 这不是 Google 的官方项目。仓库里没有任何 Google 的文件：官方镜像由你从 Google 下载，并且只留在你的电脑上。
+>
+> **Google 对镜像的条款。** Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）本项目不含任何 Google 的文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
 
 ## 快速开始
 

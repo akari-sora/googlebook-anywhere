@@ -9,6 +9,8 @@ Boots Google's official Googlebook OS (arm64 edition) inside one Chrome tab, fro
 Real time: a later visit starts from the saved desktop, which had been left alone once as described [below](#come-back-to-the-started-desktop); then Settings and Files open. [Full video, 1080p](../showcase/browser-return.mp4)
 
 > This is not an official Google project. The repo contains no Google files: you download the official image from Google, and it stays on your computer.
+>
+> **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." This project contains no Google file and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.
 
 ## Quick start
 

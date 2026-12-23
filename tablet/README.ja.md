@@ -5,6 +5,8 @@
 Google 公式の Googlebook OS（arm64 版）をアプリとして、タブレット本来の Android と並べて動かします。[Googlebook Anywhere](../README.ja.md) の一部です。
 
 > **開発中です。** ダウンロードできるものはまだなく、時期も決まっていません。コードはまだこのリポジトリにありません。Google の公式プロジェクトではありません。
+>
+> **イメージについての Google の規約。** Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）このプロジェクトは Google のファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。
 
 ![タブレットの Chrome でページを開く様子。変更前と変更後を並べて 4 倍速で再生：41.5 秒と 8.6 秒](../showcase/tablet-chrome.webp)
 
