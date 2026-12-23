@@ -72,7 +72,7 @@ First visit at 10 times the speed. [Video](../showcase/browser-first.mp4)
 - When a start ends or stands still, the page starts it again by itself: twice when it ended, once after three minutes without a new step. If that does not help, it says so.
 - When a saved desktop does not start twice in a row, or the disk is too slow to save it, the page says so and stops saving. **Try again** turns saving on again.
 - An update of Chrome does not cost you the saved desktop: it came back in Chrome 160 after a save in 159, and the other way round. If it ever does not start, the page starts from the beginning once and saves a new one.
-- **An update of this page** is loaded while you still use the version you have, and the next visit shows the new one. Chrome itself chooses when it begins: in our tests that was between 4 seconds and about a minute after the page was opened. Known limits: if you close the tab while it is loading, the largest file, the kernel (14 MB), is loaded from the beginning on the next visit. And if the open-source disks have changed and could not be loaded in time (the tab was closed, there was no room, or the whole update took longer than four minutes), the first visit with the new version loads what is missing; the page then shows how much is there.
+- **An update of this page** is loaded while you still use the version you have, and the next visit shows the new one. Chrome itself chooses when it begins: in our tests that was between 4 seconds and about a minute after the page was opened. Known limits: if you close the tab while it is loading, the largest file, the kernel (14 MB), is loaded from the beginning on the next visit. And if the open-source disks have changed and could not be loaded in time (there was no room, or the whole update took longer than four minutes), the first visit with the new version loads what is missing; the page then shows how much is there.
 - The browser needs up to 6 GB of disk space for a moment and 4.7 GB afterwards: 3.4 GB for your image and up to 1.3 GB for the started desktop, which is packed. If there is no room for the second save, the first one stays.
 
 ## How it works
@@ -92,7 +92,7 @@ First visit at 10 times the speed. [Video](../showcase/browser-first.mp4)
 
 ## Build and run it yourself
 
-You can also build everything from source with Docker and serve the page on your own computer. Commands, options, files and tests: [BUILD.md](BUILD.md).
+You can also build our three parts from source with Docker and serve the page on your own computer. Commands, options, files and tests: [BUILD.md](BUILD.md).
 
 ## License and thanks
 
