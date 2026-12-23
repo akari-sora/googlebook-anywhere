@@ -32,7 +32,8 @@ const cfg = await (await fetch("/config.json")).json();
 // The three official partitions: ?image=own reads them from the file the user chose (kept in this browser); else the local helper serves them.
 const web = (url) => (url?.kind ? url : { kind: "http", url: new URL(url, location.href).href, readOnly: true, prefetch: false, httpCache: false }), etag = async (u) => (await fetch(u, { method: "HEAD" })).headers.get("etag");
 // The choice, the words and the buttons of the first start that saves itself. The image cannot go while a machine runs from it: the page starts again and deletes it first.
-const wanted = (Q.get("snap") ?? "auto") === "auto", mind = remembered(), afresh = () => { const u = new URL(location.href); u.searchParams.delete("why"); location.replace(u); }, choice = document.getElementById("keep"); choice.hidden = !wanted;
+// The page skips the setup wizard, unless ?add= says something else about it (gbos.setup=show shows it). A start that shows it waits for the visitor and has no desktop to save: it is as with ?snap=0.
+const add = Q.get("add") ?? "", wizard = /(^|\s)gbos\.setup=(?!(skip|wizard)(\s|$))/.test(add), wanted = (Q.get("snap") ?? "auto") === "auto" && !wizard, mind = remembered(), afresh = () => { const u = new URL(location.href); u.searchParams.delete("why"); location.replace(u); }, choice = document.getElementById("keep"); choice.hidden = !wanted;
 const say = wanted ? firstStart(document.getElementById("first"), document.querySelector("#bring label"), choice, mind, forget, () => { sessionStorage.setItem("gbos-drop", "1"); location.reload(); }, afresh) : null;
 if (wanted && sessionStorage.getItem("gbos-drop")) { sessionStorage.removeItem("gbos-drop"); try { await forget(); await dropImage(); mind.fresh(); say("dropped"); } catch (e) { lines.push(`[page] delete: ${e?.stack ?? e}`); say("busy"); await new Promise(() => {}); } }
 if (cfg.recovery) offer(document.getElementById("fetch"));
@@ -54,7 +55,7 @@ if (Q.get("prepare") === "1" || own?.fresh || (own && (await oldPolicy(policyOf)
 }
 const policy = Q.get("prep") === "0" ? null : await policyDisk(policyOf); if (policy) disks.push(policy);
 // SELinux enforces, unless ?add= says something else about it (gbos.enforce=status: the kernel only logs).
-const add = Q.get("add") ?? "", cmdline = base + (Q.get("dev") === "1" ? "gbos.exec=1 " : "") + (policy ? `gbos.prep=wd${"abcdefgh"[disks.length - 1]} ` : "") + (/(^|\s)gbos\.enforce=/.test(add) ? "" : "gbos.enforce=real ") + add +
+const cmdline = base + (Q.get("dev") === "1" ? "gbos.exec=1 " : "") + (policy ? `gbos.prep=wd${"abcdefgh"[disks.length - 1]} ` : "") + (/(^|\s)gbos\.enforce=/.test(add) ? "" : "gbos.enforce=real ") + (/(^|\s)gbos\.setup=/.test(add) ? "" : "gbos.setup=skip ") + add +
 	` -- androidboot.hardware=virtio androidboot.selinux=permissive androidboot.verifiedbootstate=orange androidboot.lcd_density=${DPI} androidboot.hwui_renderer=skiagl androidboot.nobootanim=1`;
 // The machine, as createKernelOn gets it below. What a saved one belongs to is named after this, so whatever is added here counts (machine.ts).
 const machine = { worker: true, cpus: num("cpus", 4), memoryMiB: num("mem", 3072), vsock: true, cmdline, disks, gpu: true, gl: { module: gl, forwarder: false, ...(Q.get("session") === "0" ? {} : { snapshots: true }) }, display: { width: W, height: H, dpi: DPI } };

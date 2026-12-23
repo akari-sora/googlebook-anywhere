@@ -516,6 +516,17 @@ await test("SELinux enforces, and there is no root console, unless the address a
 	const line = async (query) => (await visit({ query })).options.cmdline.split(" -- ")[0].split(" ").filter((w) => /^gbos\.(enforce|exec)=/.test(w)); assert.deepEqual(await line(""), ["gbos.enforce=real"]); assert.deepEqual(await line("&add=gbos.setup%3Dskip"), ["gbos.enforce=real"]);
 	assert.deepEqual(await line("&add=gbos.enforce%3Dstatus"), ["gbos.enforce=status"]); assert.deepEqual(await line("&dev=1"), ["gbos.exec=1", "gbos.enforce=real"]);
 });
+await test("the page skips the setup wizard, unless the address says something else about it; a start that shows it keeps and saves nothing", async () => {
+	const go = async (add) => { const v = await visit({ query: add ? `&add=${encodeURIComponent(add)}` : "", vm: guest(nothing) }); await nap(20); return [v.options.cmdline.split(" -- ")[0].split(" ").filter((w) => w.startsWith("gbos.setup=")).join(), typeof v.key, v.said.join()]; };
+	for (const [add, word] of [["", "skip"], ["kw.smp=boot", "skip"], ["gbos.setup=skip kw.smp=boot", "skip"], ["gbos.setup=wizard", "wizard"]]) assert.deepEqual(await go(add), [`gbos.setup=${word}`, "string", "starting"], add);
+	for (const add of ["gbos.setup=show", "kw.smp=boot gbos.setup=show", "gbos.setup=skipper"]) assert.deepEqual(await go(add), [add.split(" ").at(-1), "object", ""], add);
+});
+await test("a first start that stops is started once more and no further; one that cannot be saved is not started again: the page says why, and goes on", async () => {
+	const stopped = { query: "&stuck=250", vm: guest(nothing) }, one = await visit(stopped); await nap(700); assert.equal(one.did.length, 1, String(one.did)); assert.match(one.did[0], /^the first start stopped after /);
+	const two = await visit({ ...stopped, query: "&stuck=250&why=it+stopped", vm: guest(nothing) }); await nap(1500); assert.deepEqual([two.did, two.said], [[], ["starting", "failed"]]);
+	const whole = "Taskbar:HAS_DRAWN NexusLauncherActivity:HAS_DRAWN ImageWallpaper:HAS_DRAWN | 1920x1920"; let saves = 0; const g = guest((w) => (w === "desk" ? whole : undefined)), full = await visit({ vm: g, save: async () => { saves++; throw Object.assign(new Error("the disk is full"), { name: "QuotaExceededError" }); } });
+	g.log("unkwatch: home screen"); g.log("ssm_user_unlocked: 10"); await nap(4000); assert.deepEqual([full.did, full.said, saves], [[], ["starting", "failed"], 1]);
+});
 await test("a desktop of an earlier version of the page is deleted before the machine starts, and the page says why there is one more first start", async () => {
 	const old = await visit({ saved: "old", vm: guest(nothing) }); assert.deepEqual(old.did, ["forgot"]); assert.equal(old.options.restore, undefined); await nap(50); assert.deepEqual(old.said, ["renewed"]); const none = await visit({ vm: guest(nothing) }); await nap(50); assert.deepEqual([none.did, none.said], [[], ["starting"]]);
 	for (const lang of ["en-US", "zh-TW", "zh-CN", "ja"]) { const l = line(remembered(store()), undefined, [lang]); l.say("renewed"); assert.equal(l.text.textContent, TEXT[language([lang])].renewed); assert(l.one.hidden && l.all.hidden && l.more.hidden); }

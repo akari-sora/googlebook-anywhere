@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 // page-import.mjs: give the page a recovery file as a user would (the file chooser) and time the import.
-//   node page-import.mjs --chrome BIN --url URL (--file recovery.zip | --button 1: the button that gets it from Google) --profile DIR [--until MARK] [--secs 900] [--shots FILE.png] [--quota BYTES: the browser has only so much room from the home screen on] [--untick 1: every visit boots]
+//   node page-import.mjs --chrome BIN --url URL (--file recovery.zip | --button 1: the button that gets it from Google) --profile DIR [--until MARK] [--secs 900] [--shots FILE.png] [--room BYTES: from the home screen on, the browser has only so much more room than it uses] [--untick 1: every visit boots]
 // Prints the import's own record (partition sizes, stamps, bytes read, ms) and the page's marks.
 import { spawn, execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -22,7 +22,7 @@ try {
 		if (asks && !given) { given = true; if (A.get("untick")) await ev('document.querySelector("#keep input").click()'); if (A.get("button")) { await ev("document.getElementById('get').click()"); console.log("button pressed"); continue; } const root = (await send("DOM.getDocument")).result.root.nodeId, n = (await send("DOM.querySelector", { nodeId: root, selector: "#file" })).result.nodeId; await send("DOM.setFileInputFiles", { nodeId: n, files: [A.get("file")] }); console.log("file given"); }
 		const s = (await ev("window.android?JSON.stringify({s:window.android.state,m:window.android.marks,n:document.getElementById('note').textContent}):''")) ?? ""; const o = s ? JSON.parse(s) : { m: {} };
 		if (o.s?.import && o.s.import !== last && /[05] %$|done|not/.test(o.s.import)) { last = o.s.import; const rss = execFileSync("ps", ["-axo", "rss=,command="], { encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter((l) => l.includes(A.get("profile"))).reduce((a, l) => a + Number(l.trim().split(/\s+/)[0]), 0); peak = Math.max(peak, rss / 1024); console.log(Math.round((performance.now() - t0) / 1000) + " s", last, Math.round(rss / 1024) + " MiB rss"); }
-		if (A.get("quota") && o.m.home_screen_line !== undefined) { await send("Storage.overrideQuotaForOrigin", { origin: new URL(A.get("url")).origin, quotaSize: +A.get("quota") }); A.delete("quota"); }
+		if (A.get("room") && o.m.home_screen_line !== undefined) { const origin = new URL(A.get("url")).origin, { usage } = (await send("Storage.getUsageAndQuota", { origin })).result; await send("Storage.overrideQuotaForOrigin", { origin, quotaSize: usage + +A.get("room") }); console.log("in use", usage, "bytes; room for", A.get("room"), "more"); A.delete("room"); }
 		if (was && asks) { console.log("asked again:", o.n); break; }
 		if (o.m[until] !== undefined) { code = 0; break; }
 	}
