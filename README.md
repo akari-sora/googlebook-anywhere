@@ -1,6 +1,6 @@
 # ![Googlebook Anywhere](showcase/hero.svg)
 
-Google's official **Googlebook OS**, the desktop edition of Android 17, on machines it was not made for: a PC, a browser tab and, still in development, an Android tablet.
+Google's official **Googlebook OS**, the desktop edition of Android 17, on machines it was not made for: a PC, a browser tab, a Mac and, still in development, an Android tablet.
 
 **English** · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
@@ -12,15 +12,16 @@ Real time, in a browser tab: a later visit. It starts from the saved desktop, wh
 >
 > **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." This project contains no Google file and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.
 
-## Three ways to run it
+## Four ways to run it
 
-| PC | Browser | Tablet |
-|---|---|---|
-| ![Welcome screen in Chinese on an Acer Chromebook Spin 714](showcase/module-pc.webp) | ![Desktop in a browser tab with two open windows, Settings and Files](showcase/module-browser.webp) | ![Chrome showing a web page, on an Android tablet](showcase/module-tablet.webp) |
-| **Released, v0.3.6** | **New** | **In development** |
+| PC | Browser | Mac | Tablet |
+|---|---|---|---|
+| ![Welcome screen in Chinese on an Acer Chromebook Spin 714](showcase/module-pc.webp) | ![Desktop in a browser tab with two open windows, Settings and Files](showcase/module-browser.webp) | ![Desktop of Googlebook OS in a virtual machine on a Mac, without an account](showcase/module-mac.webp) | ![Chrome showing a web page, on an Android tablet](showcase/module-tablet.webp) |
+| **Released, v0.3.6** | **New** | **New** | **In development** |
 
 - **PC**: boots an x86-64 computer into Googlebook OS, from a USB stick or from the internal disk. Tested by us on one Acer Chromebook Spin 714 (KANO), an engineering sample. [Quick start](#pc) · [Manual](docs/PC.en.md)
 - **Browser**: boots the arm64 edition inside one browser tab, from the image file you choose. Tested by us with Chrome 159 on Macs with Apple silicon. [Quick start](#browser) · [More](web/README.md)
+- **Mac**: runs the arm64 edition in a virtual machine, in a window of its own. Built from source on your Mac. Tested by us on one Mac mini M6 with macOS 27.0. [Quick start](#mac) · [More](mac/README.md)
 - **Tablet**: runs the arm64 edition as an app beside the tablet's own Android, without root and without unlocking the bootloader. No download yet. Tested by us on one Galaxy Tab S9. [What works so far](tablet/README.md)
 
 ## Quick start
@@ -59,6 +60,21 @@ web/run.sh --build --download-recovery
 
 Open the address it prints in Chrome on the same computer, and choose the recovery file in the page. When the desktop is ready, leave it alone for about two more minutes, just once: apps then open faster on every later visit. What the browser keeps for the next visit, all options and the limits: [web/README.md](web/README.md).
 
+### Mac
+
+You need a Mac with Apple silicon, macOS 14 or later, Apple's Command Line Tools (`xcode-select --install`) and about 35 GB of free disk space. The downloads are about 10.7 GB, 7.9 GB of it Google's file. The build took us 8 to 10 minutes on an M5 Ultra. There is no finished app to download; everything is built on your Mac.
+
+Tested so far: the build on an M5 Ultra, and the virtual machine on a Mac mini M6 with macOS 27.0. Built for macOS 14 or later, run only on macOS 27.0 (M6).
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+mac/setup.sh --check
+mac/setup.sh --download-recovery
+```
+
+At the end it prints the line that opens the app. Opened from off, the app shows the login screen after 2.78 s. Closing the window pauses the machine, and opening the app again brings the lock screen after 0.20 s. Key storage is in software, because a virtual machine has no security chip. Options, limits and every number: [mac/README.md](mac/README.md). It stands on [gbos-vm](https://github.com/skylartaylor/gbos-vm) by Skylar Taylor-Barrick.
+
 ### Tablet
 
 In development, and there is nothing to download yet. An app starts the programs of the official arm64 image as ordinary processes and draws their screen in its own window; the tablet's own Android keeps running underneath. There is no sound yet.
@@ -68,10 +84,6 @@ In development, and there is nothing to download yet. An app starts the programs
 The first opening of Chrome after a start became **3.5 to 4.8 times faster**: from 41.5 s to 8.6 s on 20 December 2026, and from 32.0 s to 9.25 s on 22 December with other builds. Medians of 3 runs each, on one Galaxy Tab S9; on 22 December the single runs after our changes took from 5.8 s to 13.5 s. Two larger sessions on 23 December with newer builds, 72 starts in 6 settings, gave medians from 8.6 to 11.6 s; in 2 starts no page appeared. The version without our changes was not measured again that day, so there is no multiple for them. The clip shows 20 December. [Full video](showcase/tablet-chrome.mp4)
 
 Two conditions belong to the multiples: Android's limit on background processes was not in force, and Chrome was already compiled on that tablet. With Android's limit on, 12 starts were about as fast as without it (medians 11.6 and 11.1 s), and the limit ended none of our processes. In one test with everything open and then 21 minutes in the background, the limit again ended none of them, the desktop was back in 0.7 s, and page, touch, keys and files worked. Android had ended some programs inside for lack of memory, among them the Terminal with its open shell. While the app is in the background, Android pauses it, so programs inside do not keep working there. Every run and the known limits: [tablet/README.md](tablet/README.md).
-
-### Mac
-
-In development, and there is nothing to download yet. The official arm64 image runs in a virtual machine on a Mac with an M6 chip. From a cold start, the login screen is there after 2.38 s; with our changes switched off it takes 17.76 s. If the machine was kept in memory after its window was closed, opening the app again brings the lock screen after 0.19 s.
 
 ## Measured results
 
@@ -86,7 +98,7 @@ Conditions of the browser rows: one Mac with Apple silicon (M6), headless Chromi
 
 Conditions of the tablet row: one Galaxy Tab S9, Chrome already compiled on it, Android's limit on background processes in force only in two of the six settings of 23 December (medians 11.6 and 10.4 s). [Every run](tablet/README.md)
 
-Conditions of the Mac row: one Mac with an M6 chip, the virtual machine started from off without a saved state, its disk set up before (setup wizard done, PIN set), its files already in the Mac's cache. Both versions took turns, and the numbers are medians. A fifth run of ours is left out because the Mac was short of memory; with it, the median is 2.39 s. The 0.19 s are the median of 5 runs, each after 45 s in memory; a test tool started the app, not a double-click. [Every run](showcase/results/2026-12-23-mac-start.json)
+Conditions of the Mac row: one Mac with an M6 chip, the virtual machine started from off without a saved state, its disk set up before (setup wizard done, PIN set), its files already in the Mac's cache. Both versions took turns, and the numbers are medians. A fifth run of ours is left out because the Mac was short of memory; with it, the median is 2.39 s. A test tool started the app for these numbers. Opened by macOS, as after a double-click, it took 2.78 s to the login screen, and 0.20 s to the lock screen when opened again (medians of 6 runs). Every run: [cold starts](showcase/results/2026-12-23-mac-start.json), [the app](showcase/results/2026-12-23-mac-app.json)
 
 ![Return visit side by side: this project shows its desktop after 0.31 s, wasmdroid its phone after 1.06 s](showcase/browser-race.webp)
 
@@ -103,12 +115,14 @@ Real time, two separate runs on the same computer, for each project the one near
 
 - **PC:** a script turns the official image into one that starts from UEFI, with a vendor partition for your model, and signs it with your own key.
 - **Browser:** Linux and an arm64 processor run as WebAssembly. The official partitions stay unchanged and are only read. Drawing goes through WebGL to your graphics card.
+- **Mac:** QEMU runs the official partitions in a virtual machine, with the part for the hardware rebuilt. Drawing goes through Mesa and virglrenderer to Metal.
 - **Tablet:** no virtual machine. The image's programs run directly on the tablet's processor and kernel.
 
 ## Safety
 
 - **PC:** writing the USB stick erases it, and installing to the internal disk has [its own guide](docs/INSTALL-INTERNAL.en.md). Changing the firmware of a Chromebook can leave it unable to start. The image removes the known firmware updaters; [what is blocked, and what is still open](docs/SAFETY.en.md).
 - **Browser:** the server answers only on your own computer (127.0.0.1). Google's file and the saved desktop stay in the browser's private storage, and nothing is uploaded. Android's SELinux protection only logs there and does not block, so do not enter anything important in it. What you change on the desktop is not kept.
+- **Mac:** the virtual disk is a plain file, and its keys are kept by software. FileVault is what protects it on a lost Mac. A machine paused by closing its window keeps its memory, keys included, for up to 30 minutes. [More](mac/README.md#safety-and-privacy)
 - **Tablet:** no root and no unlocked bootloader.
 
 ## FAQ
@@ -131,6 +145,7 @@ Real time, two separate runs on the same computer, for each project the one near
 |---|---|
 | PC | `install/`, `base/`, `builder/`, `profiles/`, `tools/`, `tests/` ([what each one holds](docs/PC.en.md#repo-layout)) |
 | Browser | [`web/`](web/README.md), `tests/web/` |
+| Mac | [`mac/`](mac/README.md), `tests/mac/` |
 | Tablet | [`tablet/`](tablet/README.md): only its page, the code is not in this repo yet |
 | All | `docs/`, `showcase/` (pictures and clips, and the scripts that made them) |
 
@@ -140,6 +155,6 @@ Reports from other machines, bug reports and merge requests go to [GitLab](https
 
 ## License
 
-GPL-3.0-or-later, Copyright 2026 ImL1s ([full text](LICENSE)). Exceptions: some files under `tools/minigbm/` ([list](docs/PC.en.md#license)), and `web/`, where files that derive from other projects keep those projects' licenses ([list](web/LICENSES.md)). The browser module stands on [unkernel](https://github.com/pithings/unkernel) by Pooya Parsa and [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) by Aditya Salunkhe. The letters in our pictures are drawn from fonts under the SIL Open Font License.
+GPL-3.0-or-later, Copyright 2026 ImL1s ([full text](LICENSE)). Exceptions: some files under `tools/minigbm/` ([list](docs/PC.en.md#license)), and `web/` and `mac/`, where files that derive from other projects keep those projects' licenses (lists: [web](web/LICENSES.md), [mac](mac/LICENSES.md)). The browser module stands on [unkernel](https://github.com/pithings/unkernel) by Pooya Parsa and [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) by Aditya Salunkhe. The letters in our pictures are drawn from fonts under the SIL Open Font License.
 
 Googlebook, Android and Chrome are names of Google products. This project is not connected with Google.

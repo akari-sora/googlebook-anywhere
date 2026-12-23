@@ -1,6 +1,6 @@
 # ![Googlebook Anywhere](showcase/hero.svg)
 
-Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を、本来は対応していない環境で動かすプロジェクトです。対象は PC、ブラウザーのタブ、そして開発中の Android タブレットです。
+Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を、本来は対応していない環境で動かすプロジェクトです。対象は PC、ブラウザーのタブ、Mac、そして開発中の Android タブレットです。
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · **日本語**
 
@@ -12,15 +12,16 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 >
 > **イメージについての Google の規約。** Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）このプロジェクトは Google のファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。
 
-## 三つの動かし方
+## 四つの動かし方
 
-| PC | ブラウザー | タブレット |
-|---|---|---|
-| ![Acer Chromebook Spin 714 実機のようこそ画面（中国語表示）](showcase/module-pc.webp) | ![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](showcase/module-browser.webp) | ![Android タブレットの Chrome で開いたウェブページ](showcase/module-tablet.webp) |
-| **公開済み、v0.3.6** | **新規追加** | **開発中** |
+| PC | ブラウザー | Mac | タブレット |
+|---|---|---|---|
+| ![Acer Chromebook Spin 714 実機のようこそ画面（中国語表示）](showcase/module-pc.webp) | ![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](showcase/module-browser.webp) | ![Mac の仮想マシンで動く Googlebook OS のデスクトップ。アカウントは未登録](showcase/module-mac.webp) | ![Android タブレットの Chrome で開いたウェブページ](showcase/module-tablet.webp) |
+| **公開済み、v0.3.6** | **新規追加** | **新規追加** | **開発中** |
 
 - **PC**：USB メモリーまたは内蔵ディスクから、x86-64 の PC で Googlebook OS を起動します。Acer Chromebook Spin 714（KANO）の試作機 1 台で確認済み。[クイックスタート](#pc) · [マニュアル（英語）](docs/PC.en.md)
 - **ブラウザー**：自分で選んだイメージファイルから、arm64 版をブラウザーのタブ一つで起動します。Apple シリコンの Mac と Chrome 159 で確認済み。[クイックスタート](#ブラウザー) · [詳しい説明](web/README.ja.md)
+- **Mac**：arm64 版を仮想マシンで動かし、専用のウィンドウに表示します。自分の Mac でソースから作成します。Mac mini M6 1 台（macOS 27.0）で確認済み。[クイックスタート](#mac) · [詳しい説明](mac/README.ja.md)
 - **タブレット**：arm64 版をアプリとして、タブレット本来の Android と並べて動かします。root もブートローダーのロック解除も不要です。ダウンロードはまだありません。Galaxy Tab S9 1 台で確認済み。[現在の状況](tablet/README.ja.md)
 
 ## クイックスタート
@@ -59,6 +60,21 @@ web/run.sh --build --download-recovery
 
 表示されたアドレスを同じ PC の Chrome で開き、ページ上でリカバリーファイルを選びます。デスクトップの準備ができたら、一度だけ、そのままあと約 2 分間操作しないでおくと、次回からアプリが速く開きます。次回のためにブラウザーに残るもの、すべてのオプション、現在の制限は [web/README.ja.md](web/README.ja.md) にあります。
 
+### Mac
+
+Apple シリコンの Mac、macOS 14 以降、Apple の Command Line Tools（`xcode-select --install`）、約 35 GB のディスクの空きが必要です。ダウンロードは約 10.7 GB で、そのうち 7.9 GB は Google のファイルです。作成には M5 Ultra で 8～10 分かかりました。完成したアプリの配布はなく、すべて自分の Mac で作成します。
+
+これまでに確認したのは、M5 Ultra での作成と、Mac mini M6（macOS 27.0）での仮想マシンの動作です。macOS 14 以降向けに作成していますが、ほかの版ではまだ動かしていません。
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+mac/setup.sh --check
+mac/setup.sh --download-recovery
+```
+
+終わると、アプリを開くコマンドが表示されます。電源オフの状態からアプリを開くと、2.78 秒でログイン画面が出ます。ウィンドウを閉じると仮想マシンは一時停止し、アプリをもう一度開いてから 0.20 秒でロック画面が出ます。仮想マシンにはセキュリティチップがないため、鍵はソフトウェアで保管します。オプション、制限、すべての数字：[mac/README.ja.md](mac/README.ja.md)。Skylar Taylor-Barrick さんの [gbos-vm](https://github.com/skylartaylor/gbos-vm) をもとにしています。
+
 ### タブレット
 
 開発中で、ダウンロードできるものはまだありません。アプリが公式 arm64 イメージ内のプログラムを普通のプロセスとして起動し、その画面を自分のウィンドウに表示します。タブレット本来の Android はその下で動き続けます。音はまだ出ません。
@@ -68,10 +84,6 @@ web/run.sh --build --download-recovery
 起動後に初めて Chrome を開くときの速さは、**以前の 3.5〜4.8 倍**になりました。2026 年 12 月 20 日は 41.5 秒から 8.6 秒に、別のビルドで測った 12 月 22 日は 32.0 秒から 9.25 秒に縮まりました。どちらも同じ Galaxy Tab S9 1 台で各 3 回測った中央値です。12 月 22 日の変更後は、1 回ごとに 5.8〜13.5 秒の幅がありました。12 月 23 日には、さらに新しいビルドで 2 組を測りました。6 通りの設定で 72 回起動し、中央値は 8.6〜11.6 秒、2 回はページが表示されませんでした。この日は変更前のビルドを測り直していないため、何倍とは言えません。動画は 12 月 20 日のものです。[動画全編](showcase/tablet-chrome.mp4)
 
 この倍率には前提が二つあります。Android のバックグラウンドプロセス数の制限が働いていなかったことと、そのタブレットの Chrome がコンパイル済みだったことです。制限ありでの 12 回の起動は、制限なしとほぼ同じ速さで（中央値 11.6 秒と 11.1 秒）、この制限で終了したプロセスはありませんでした。ほかに 1 回、すべてを開いたまま 21 分間バックグラウンドに置くテストもしました。このときも、この制限で終了したプロセスはなく、デスクトップは 0.7 秒で画面に戻り、ページ、タッチ、キー、ファイルも動きました。ただし Android はメモリー不足のため、中のプログラムをいくつか終了させていました。シェルを開いたままの「ターミナル」もその一つです。バックグラウンドにある間は Android がアプリを一時停止するため、中のプログラムは進みません。すべての結果と現在の制限：[tablet/README.ja.md](tablet/README.ja.md)。
-
-### Mac
-
-開発中で、ダウンロードできるものはまだありません。公式の arm64 イメージを、M6 チップの Mac の仮想マシンで動かします。電源オフの状態から起動して、2.38 秒でログイン画面が出ます。変更をすべて無効にすると 17.76 秒かかります。ウィンドウを閉じたあとも仮想マシンがメモリーに残っていれば、アプリをもう一度開いてから 0.19 秒でロック画面が出ます。
 
 ## 測定結果
 
@@ -86,7 +98,7 @@ web/run.sh --build --download-recovery
 
 タブレットの行の測定条件：Galaxy Tab S9 1 台、Chrome はコンパイル済み、Android のバックグラウンドプロセス数の制限が働いていたのは、12 月 23 日の 6 通りの設定のうち二つだけ（中央値 11.6 秒と 10.4 秒）。[すべての結果](tablet/README.ja.md)
 
-Mac の行の測定条件：M6 チップの Mac 1 台。仮想マシンは電源オフから起動し、保存した状態は使っていません。仮想マシンのディスクは設定済みです（セットアップウィザード完了、PIN 設定済み）。ファイルはすでに Mac のキャッシュに載っています。二つの版を交互に動かしました。数字は中央値です。変更後の 5 回目は Mac のメモリーが不足したため除きました。含めた場合の中央値は 2.39 秒です。0.19 秒は、毎回 45 秒間メモリーに残してから開いた 5 回の中央値です。アプリはダブルクリックではなく、テスト用のツールで起動しました。[すべての結果](showcase/results/2026-12-23-mac-start.json)
+Mac の行の測定条件：M6 チップの Mac 1 台。仮想マシンは電源オフから起動し、保存した状態は使っていません。仮想マシンのディスクは設定済みです（セットアップウィザード完了、PIN 設定済み）。ファイルはすでに Mac のキャッシュに載っています。二つの版を交互に動かしました。数字は中央値です。変更後の 5 回目は Mac のメモリーが不足したため除きました。含めた場合の中央値は 2.39 秒です。これらの数字は、テスト用のツールがアプリを起動して測りました。ダブルクリックと同じように macOS が開いた場合は、ログイン画面まで 2.78 秒、もう一度開いたときのロック画面まで 0.20 秒でした（どちらも 6 回の中央値）。すべての結果：[コールドスタート](showcase/results/2026-12-23-mac-start.json)、[アプリ](showcase/results/2026-12-23-mac-app.json)
 
 ![2 回目以降の表示を並べて比較：このプロジェクトは 0.31 秒でデスクトップを、wasmdroid は 1.06 秒でスマートフォン画面を表示](showcase/browser-race.webp)
 
@@ -103,12 +115,14 @@ Mac の行の測定条件：M6 チップの Mac 1 台。仮想マシンは電源
 
 - **PC**：スクリプトが公式イメージを UEFI から起動できるイメージに作り替え、機種に合わせた vendor パーティションを入れ、自分の鍵で署名します。
 - **ブラウザー**：Linux と arm64 プロセッサーが WebAssembly として動きます。公式のパーティションは変更せず、読み取るだけです。描画は WebGL を通して手元の GPU で行います。
+- **Mac**：QEMU が仮想マシンで公式のパーティションを動かします。ハードウェア用の部分だけを作り直しています。描画は Mesa と virglrenderer を通して Metal で行います。
 - **タブレット**：仮想マシンは使いません。イメージ内のプログラムが、タブレットのプロセッサーとカーネルの上で直接動きます。
 
 ## 安全について
 
 - **PC**：USB メモリーに書き込むと中身は消えます。内蔵ディスクへのインストールには[専用の手順](docs/INSTALL-INTERNAL.en.md)があります。Chromebook のファームウェアを書き換えると、起動しなくなるおそれがあります。既知のファームウェア更新プログラムはイメージから取り除いてあります。[何を止めているか、何が未解決か](docs/SAFETY.en.md)。
 - **ブラウザー**：サーバーは自分の PC（127.0.0.1）にだけ応答します。Google のファイルと保存したデスクトップはブラウザーの専用領域に置かれ、アップロードはされません。ここでは Android の SELinux は記録するだけで、止めはしません。大切な情報は入力しないでください。デスクトップで変更した内容は残りません。
+- **Mac**：仮想ディスクは普通のファイルで、鍵はソフトウェアが保管します。Mac をなくしたときに守るのは FileVault です。ウィンドウを閉じて一時停止した仮想マシンは、最長 30 分間、鍵を含むメモリーを保持します。[詳しい説明](mac/README.ja.md#安全とプライバシー)
 - **タブレット**：root もブートローダーのロック解除も不要です。
 
 ## よくある質問
@@ -131,6 +145,7 @@ Mac の行の測定条件：M6 チップの Mac 1 台。仮想マシンは電源
 |---|---|
 | PC | `install/`、`base/`、`builder/`、`profiles/`、`tools/`、`tests/`（[それぞれの内容](docs/PC.en.md#repo-layout)） |
 | ブラウザー | [`web/`](web/README.ja.md)、`tests/web/` |
+| Mac | [`mac/`](mac/README.ja.md)、`tests/mac/` |
 | タブレット | [`tablet/`](tablet/README.ja.md)：いまは説明ページだけで、コードはまだこのリポジトリにありません |
 | 共通 | `docs/`、`showcase/`（画像と動画、それを作るスクリプト） |
 
@@ -140,6 +155,6 @@ Mac の行の測定条件：M6 チップの Mac 1 台。仮想マシンは電源
 
 ## ライセンス
 
-GPL-3.0-or-later、Copyright 2026 ImL1s（[全文](LICENSE)）。例外は `tools/minigbm/` の一部のファイル（[一覧](docs/PC.en.md#license)）と `web/` です。`web/` のうち、ほかのプロジェクトをもとにしたファイルは、そのライセンスを引き継ぎます（[一覧](web/LICENSES.md)）。ブラウザーモジュールは、Pooya Parsa の [unkernel](https://github.com/pithings/unkernel) と Aditya Salunkhe の [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) を土台にしています。画像の文字は SIL Open Font License のフォントで描いています。
+GPL-3.0-or-later、Copyright 2026 ImL1s（[全文](LICENSE)）。例外は `tools/minigbm/` の一部のファイル（[一覧](docs/PC.en.md#license)）と `web/`、`mac/` です。`web/` と `mac/` のうち、ほかのプロジェクトをもとにしたファイルは、そのライセンスを引き継ぎます（一覧：[web](web/LICENSES.md)、[mac](mac/LICENSES.md)）。ブラウザーモジュールは、Pooya Parsa の [unkernel](https://github.com/pithings/unkernel) と Aditya Salunkhe の [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) を土台にしています。画像の文字は SIL Open Font License のフォントで描いています。
 
 Googlebook、Android、Chrome は Google の製品名です。このプロジェクトは Google とは関係ありません。

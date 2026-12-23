@@ -1,6 +1,6 @@
 # ![Googlebook Anywhere](showcase/hero.svg)
 
-讓 Google 官方的 **Googlebook OS**（Android 17 桌面版）在原本不支援的裝置上執行：電腦、瀏覽器分頁，以及還在開發中的 Android 平板。
+讓 Google 官方的 **Googlebook OS**（Android 17 桌面版）在原本不支援的裝置上執行：電腦、瀏覽器分頁、Mac，以及還在開發中的 Android 平板。
 
 [English](README.md) · **繁體中文** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
@@ -12,15 +12,16 @@
 >
 > **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）本專案不含任何 Google 的檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
-## 三種執行方式
+## 四種執行方式
 
-| 電腦 | 瀏覽器 | 平板 |
-|---|---|---|
-| ![Acer Chromebook Spin 714 實機的歡迎畫面](showcase/module-pc.webp) | ![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](showcase/module-browser.webp) | ![在 Android 平板上用 Chrome 開啟網頁](showcase/module-tablet.webp) |
-| **已發布，v0.3.6** | **新增** | **開發中** |
+| 電腦 | 瀏覽器 | Mac | 平板 |
+|---|---|---|---|
+| ![Acer Chromebook Spin 714 實機的歡迎畫面](showcase/module-pc.webp) | ![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](showcase/module-browser.webp) | ![Mac 虛擬機裡的 Googlebook OS 桌面，沒有登入帳號](showcase/module-mac.webp) | ![在 Android 平板上用 Chrome 開啟網頁](showcase/module-tablet.webp) |
+| **已發布，v0.3.6** | **新增** | **新增** | **開發中** |
 
 - **電腦**：用隨身碟或內建硬碟，讓 x86-64 電腦開機進入 Googlebook OS。我們在一台 Acer Chromebook Spin 714（KANO）工程樣機上實測過。[快速開始](#電腦) · [完整手冊](docs/PC.md)
 - **瀏覽器**：用你選的映像檔，在一個瀏覽器分頁裡啟動 arm64 版。我們用 Chrome 159 在 Apple 晶片的 Mac 上實測過。[快速開始](#瀏覽器) · [詳細說明](web/README.zh-TW.md)
+- **Mac**：在虛擬機裡執行 arm64 版，顯示在自己的視窗裡，由你的 Mac 從原始碼建置。我們在一台 Mac mini M6（macOS 27.0）上實測過。[快速開始](#mac) · [詳細說明](mac/README.zh-TW.md)
 - **平板**：以 App 的形式執行 arm64 版，和平板原本的 Android 並存，不用 root，也不用解鎖 bootloader。還沒有下載檔。我們在一台 Galaxy Tab S9 上實測過。[目前進度](tablet/README.zh-TW.md)
 
 ## 快速開始
@@ -59,6 +60,21 @@ web/run.sh --build --download-recovery
 
 在同一台電腦的 Chrome 開啟它印出的網址，再在頁面上選擇 recovery 檔案。桌面準備好之後，再放著大約兩分鐘不要操作，只需要這樣做一次；之後每次造訪，應用程式都會開得更快。瀏覽器會替下次造訪保留什麼、全部選項，以及目前的限制，見 [web/README.zh-TW.md](web/README.zh-TW.md)。
 
+### Mac
+
+需要一台 Apple 晶片的 Mac、macOS 14 以上、Apple 的 Command Line Tools（`xcode-select --install`），以及約 35 GB 可用磁碟空間。下載量約 10.7 GB，其中 Google 的檔案占 7.9 GB。建置在 M5 Ultra 上花了 8 到 10 分鐘。沒有做好的 App 可以下載，全部都在你的 Mac 上建置。
+
+目前測試過的是：在 M5 Ultra 上建置，以及在 Mac mini M6（macOS 27.0）上執行虛擬機。它以 macOS 14 以上為目標建置，但還沒有在其他版本上執行過。
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+mac/setup.sh --check
+mac/setup.sh --download-recovery
+```
+
+完成後會印出開啟 App 的指令。從關機狀態打開 App，2.78 秒後出現登入畫面。關閉視窗會暫停虛擬機，再開啟 App 只要 0.20 秒就回到鎖定畫面。虛擬機沒有安全晶片，所以金鑰以軟體儲存。選項、限制和每個數字的來源：[mac/README.zh-TW.md](mac/README.zh-TW.md)。它建立在 Skylar Taylor-Barrick 的 [gbos-vm](https://github.com/skylartaylor/gbos-vm) 之上。
+
 ### 平板
 
 開發中，目前還沒有東西可以下載。我們的 App 會把官方 arm64 映像裡的程式當成一般行程啟動，並把畫面顯示在自己的視窗裡；平板原本的 Android 一直在底下執行。目前還沒有聲音。
@@ -68,10 +84,6 @@ web/run.sh --build --download-recovery
 啟動後第一次開啟 Chrome，**速度是原來的 3.5 到 4.8 倍**：2026 年 12 月 20 日從 41.5 秒降到 8.6 秒，12 月 22 日換了版本再測，從 32.0 秒降到 9.25 秒。都在同一台 Galaxy Tab S9 上，各測 3 次取中位數；12 月 22 日修改後的單次結果落在 5.8 到 13.5 秒之間。12 月 23 日用更新的版本又測了兩組，6 種設定共啟動 72 次，中位數在 8.6 到 11.6 秒之間，其中 2 次網頁沒有出現；那天沒有重測修改前的版本，所以沒有倍數可比。影片是 12 月 20 日的測試。[完整影片](showcase/tablet-chrome.mp4)
 
 這些倍數有兩個前提：Android 對背景行程數量的限制當時沒有生效，而且那台平板上的 Chrome 已經編譯好。限制生效時啟動 12 次，速度和沒有限制時差不多（中位數 11.6 與 11.1 秒），也沒有行程因為這項限制而被結束。另外測過一次：所有東西都開著，在背景放了 21 分鐘，同樣沒有行程因為這項限制而結束；桌面只花 0.7 秒就回到畫面上，網頁、觸控、按鍵和檔案都正常。不過 Android 因為記憶體不足，結束了裡面的一些程式，包括開著 shell 的「終端機」。App 在背景時會被 Android 暫停，裡面的程式這段時間不會繼續執行。每一次的結果和目前的限制：[tablet/README.zh-TW.md](tablet/README.zh-TW.md)。
-
-### Mac
-
-開發中，目前還沒有東西可以下載。官方 arm64 映像在 M6 晶片 Mac 的虛擬機裡執行。從關機狀態啟動，2.38 秒後就出現登入畫面；關閉我們的修改則要 17.76 秒。關閉視窗後，虛擬機如果還留在記憶體裡，再開啟 App 只要 0.19 秒就回到鎖定畫面。
 
 ## 實測結果
 
@@ -86,7 +98,7 @@ web/run.sh --build --download-recovery
 
 平板那一列的測量條件：一台 Galaxy Tab S9，上面的 Chrome 已經編譯好，Android 的背景行程數量限制只在 12 月 23 日六種設定中的兩種生效（中位數 11.6 與 10.4 秒）。[每一次的結果](tablet/README.zh-TW.md)
 
-Mac 那一列的測量條件：一台 M6 晶片的 Mac；虛擬機從關機狀態啟動，沒有使用存好的狀態；虛擬機的磁碟事先設定過（跑完設定精靈、設好 PIN）；檔案已經在 Mac 的快取裡。兩種版本輪流執行，數字是中位數。我們的第五次因為 Mac 記憶體不足而不計入；算進去的話，中位數是 2.39 秒。0.19 秒是 5 次的中位數，每次都先在記憶體裡停留 45 秒；App 由測試工具啟動，不是用滑鼠連按兩下開啟。[每一次的結果](showcase/results/2026-12-23-mac-start.json)
+Mac 那一列的測量條件：一台 M6 晶片的 Mac；虛擬機從關機狀態啟動，沒有使用存好的狀態；虛擬機的磁碟事先設定過（跑完設定精靈、設好 PIN）；檔案已經在 Mac 的快取裡。兩種版本輪流執行，數字是中位數。我們的第五次因為 Mac 記憶體不足而不計入；算進去的話，中位數是 2.39 秒。以上數字是由測試工具啟動 App 測得。由 macOS 打開（和連按兩下相同）時，到登入畫面是 2.78 秒，再次打開到鎖定畫面是 0.20 秒（各為 6 次的中位數）。每一次的結果：[冷啟動](showcase/results/2026-12-23-mac-start.json)、[App](showcase/results/2026-12-23-mac-app.json)
 
 ![再次造訪並排比較：本專案 0.31 秒後顯示桌面，wasmdroid 1.06 秒後顯示手機畫面](showcase/browser-race.webp)
 
@@ -103,12 +115,14 @@ Mac 那一列的測量條件：一台 M6 晶片的 Mac；虛擬機從關機狀�
 
 - **電腦**：腳本把官方映像改成可以從 UEFI 開機的映像，換上配合機型的 vendor 分割區，並用你自己的金鑰簽章。
 - **瀏覽器**：Linux 和一顆 arm64 處理器以 WebAssembly 執行。官方分割區不做任何修改，只供讀取；畫面經由 WebGL 交給你的顯示卡繪製。
+- **Mac**：QEMU 在虛擬機裡執行官方分割區，屬於硬體的部分重新建置；畫面經由 Mesa 和 virglrenderer 交給 Metal 繪製。
 - **平板**：沒有虛擬機。映像裡的程式直接在平板的處理器和核心上執行。
 
 ## 安全須知
 
 - **電腦**：寫入隨身碟會清空它；要裝到內建硬碟，請看[專用說明](docs/INSTALL-INTERNAL.md)。更換 Chromebook 的韌體有可能讓機器無法開機。映像已移除已知的韌體更新程式；[擋掉了什麼、還有哪些問題沒解決](docs/SAFETY.md)。
 - **瀏覽器**：伺服器只回應你自己的電腦（127.0.0.1）。Google 的檔案和存好的桌面都放在瀏覽器的私有儲存空間，不會上傳。Android 的 SELinux 保護在這裡只記錄、不阻擋，所以不要在裡面輸入重要的資料。在桌面上做的變更不會保留。
+- **Mac**：虛擬磁碟是一般的檔案，金鑰由軟體保管；Mac 遺失時，保護它的是 FileVault。關閉視窗後暫停的虛擬機最多保留記憶體 30 分鐘，其中包括金鑰。[詳細說明](mac/README.zh-TW.md#安全與隱私)
 - **平板**：不用 root，也不用解鎖 bootloader。
 
 ## 常見問題
@@ -131,6 +145,7 @@ Mac 那一列的測量條件：一台 M6 晶片的 Mac；虛擬機從關機狀�
 |---|---|
 | 電腦 | `install/`、`base/`、`builder/`、`profiles/`、`tools/`、`tests/`（[各目錄的內容](docs/PC.md#repo-結構)） |
 | 瀏覽器 | [`web/`](web/README.zh-TW.md)、`tests/web/` |
+| Mac | [`mac/`](mac/README.zh-TW.md)、`tests/mac/` |
 | 平板 | [`tablet/`](tablet/README.zh-TW.md)：目前只有說明頁，程式碼還不在這個 repo 裡 |
 | 共用 | `docs/`、`showcase/`（圖片與影片，以及產生它們的腳本） |
 
@@ -140,6 +155,6 @@ Mac 那一列的測量條件：一台 M6 晶片的 Mac；虛擬機從關機狀�
 
 ## 授權
 
-GPL-3.0-or-later，Copyright 2026 ImL1s（[全文](LICENSE)）。例外：`tools/minigbm/` 的部分檔案（[清單](docs/PC.md#授權)），以及 `web/`，其中衍生自其他專案的檔案沿用原專案的授權（[清單](web/LICENSES.md)）。瀏覽器模組以 Pooya Parsa 的 [unkernel](https://github.com/pithings/unkernel) 和 Aditya Salunkhe 的 [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 為基礎。圖片裡的文字以 SIL Open Font License 授權的字型繪製。
+GPL-3.0-or-later，Copyright 2026 ImL1s（[全文](LICENSE)）。例外：`tools/minigbm/` 的部分檔案（[清單](docs/PC.md#授權)），以及 `web/` 和 `mac/`，其中衍生自其他專案的檔案沿用原專案的授權（清單：[web](web/LICENSES.md)、[mac](mac/LICENSES.md)）。瀏覽器模組以 Pooya Parsa 的 [unkernel](https://github.com/pithings/unkernel) 和 Aditya Salunkhe 的 [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 為基礎。圖片裡的文字以 SIL Open Font License 授權的字型繪製。
 
 Googlebook、Android 和 Chrome 是 Google 產品的名稱。本專案與 Google 沒有關係。
