@@ -60,11 +60,12 @@ web/run.sh --build --recovery <recovery.zip>
 |---|---|
 | `run.sh`、`build.sh`、`inputs.tsv` | 起動、ソースからのビルド、すべての入力とその SHA-256 |
 | `page/` | ページとローカルサーバー |
+| `site/` | 同じページを、専用のサーバーなしでウェブアドレスに置けるファイルにしたもの。`build.sh vendor` のあとに `build.sh site` を実行します |
 | `kernel/` | unkernel と Linux へのパッチ、ビルドスクリプト |
 | `guest/` | 起動イメージ：最初のプログラムと起動用のファイル |
 | `source/` | ビルドしたファイルのソースコードの一覧と、一つのアーカイブにまとめるスクリプト |
 | `bench/` | 測定に使ったプログラム、すべての結果、保存機能のテスト |
-| `tools/` | vendor パーティションを正しい順序に並べ替える道具 |
+| `tools/` | vendor パーティションを正しい順序に並べ替え、ウェブアドレス用の小さい版を作り、リカバリーファイルの必要な部分を見つける道具 |
 
 テストにはネットワークも Docker もブラウザーも要りません。最後のテストは、コピーからチェックを一つずつ外し、どのテストも気づかなければ失敗します：
 
@@ -72,6 +73,7 @@ web/run.sh --build --recovery <recovery.zip>
 bash tests/web/run-sh-test.sh
 bash tests/web/source-test.sh      # Linux only
 node --no-warnings tests/web/page-test.mjs
+node --no-warnings tests/web/site-test.mjs
 node --no-warnings web/bench/snap-limit-test.mjs
 node --no-warnings web/bench/snap-sum-test.mjs
 python3 -I tests/web/mutate.py

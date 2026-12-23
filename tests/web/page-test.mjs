@@ -9,7 +9,7 @@
 //     kept any more, and what a save that fails leaves behind.
 //   node tests/web/page-test.mjs        GBOS_WEB_DIR: another web/ to test (tests/web/mutate.py)
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import http from "node:http";
@@ -17,6 +17,7 @@ import { stripTypeScriptTypes } from "node:module";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
+import { Worker as Thread } from "node:worker_threads";
 import { deflateRawSync } from "node:zlib";
 const WEB = process.env.GBOS_WEB_DIR ?? path.join(import.meta.dirname, "../../web"), T = mkdtempSync(path.join(os.tmpdir(), "gbos-page-test-"));
 let pass = 0, fail = 0;
@@ -29,10 +30,10 @@ for (const d of ["sdk/js", "virgl"]) mkdirSync(path.join(T, d), { recursive: tru
 writeFileSync(path.join(T, "sdk/js/a.ts"), "export const a: number = 1;"); symlinkSync("../vendor/build/none.mjs", path.join(T, "sdk/js/none.mjs")); writeFileSync(path.join(T, "secret.txt"), "SECRET"); writeFileSync(path.join(T, "sdk/secret.txt"), "SECRET");
 writeFileSync(path.join(T, "disk"), "0123456789"); writeFileSync(path.join(T, "kernel.wasm"), "kernel"); writeFileSync(path.join(T, "virgl/virgl.mjs"), "gl");
 /** The server of the page in `page`, on a free port. Another program may take the port first (mutate.py runs this file four times at once): only the server's own line says that it listens. */
-async function serve(page) {
+async function serve(page, ...more) {
 	for (let left = 5; ; left--) {
 		const port = await new Promise((r) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); });
-		const server = spawn(process.execPath, [path.join(page, "serve.mjs"), "--port", String(port), "--sdk", path.join(T, "sdk"), "--virgl", path.join(T, "virgl"), "--kernel", path.join(T, "kernel.wasm"), "--disks", path.join(T, "disk")], { stdio: ["ignore", "pipe", "ignore"] });
+		const server = spawn(process.execPath, [path.join(page, "serve.mjs"), "--port", String(port), "--sdk", path.join(T, "sdk"), "--virgl", path.join(T, "virgl"), "--kernel", path.join(T, "kernel.wasm"), "--disks", path.join(T, "disk"), ...more], { stdio: ["ignore", "pipe", "ignore"] });
 		if (await new Promise((r) => { server.stdout.once("data", () => r(true)); server.once("exit", () => r(false)); })) return { port, server }; if (!left) return { port, server };
 	}
 }
@@ -62,6 +63,17 @@ try {
 		const r = await ask("/"); assert.equal(r.code, 200); assert.equal(r.headers["cross-origin-opener-policy"], "same-origin"); assert.equal(r.headers["cross-origin-embedder-policy"], "require-corp"); assert.equal(r.headers["access-control-allow-origin"], undefined);
 		const d = await ask("/disk/0", { range: "bytes=2-4" }); assert.equal(d.code, 206); assert.equal(d.text, "234"); assert.equal((await ask("/sdk/js/a.ts")).text, "export const a         = 1;");
 	});
+	await test("the recovery file's pieces come from the one address the server was given, and only pieces", async () => {
+		assert.equal((await ask("/recovery", { range: "bytes=0-1" })).code, 404); assert.equal(JSON.parse((await ask("/config.json")).text).recovery, undefined);
+		const seen = []; let how = 206; const there = http.createServer((q, r) => { seen.push([q.method, q.url, q.headers.range]); if (how === 302) return r.writeHead(302, { Location: `http://127.0.0.1:${port}/disk/0` }).end(); r.writeHead(how, how === 206 ? { "Content-Range": "bytes 2-4/10", "Content-Length": 3, "Access-Control-Allow-Origin": "*" } : {}); r.end("234"); }); await new Promise((r) => there.listen(0, "127.0.0.1", r));
+		const s = await serve(path.join(WEB, "page"), "--recovery-url", `http://127.0.0.1:${there.address().port}/file.zip`), get = (o, p = "/recovery") => fetch(`http://127.0.0.1:${s.port}${p}`, o);
+		try {
+			assert.equal((await (await get({}, "/config.json")).json()).recovery, "/recovery"); const r = await get({ headers: { Range: "bytes=2-4" } }); assert.equal(r.status, 206); assert.equal(await r.text(), "234"); assert.equal(r.headers.get("content-range"), "bytes 2-4/10"); assert.equal(r.headers.get("access-control-allow-origin"), null); assert.deepEqual(seen, [["GET", "/file.zip", "bytes=2-4"]]);
+			for (const o of [{}, { headers: { Range: "bytes=0-" } }, { headers: { Range: "bytes=0-1,3-4" } }, { method: "POST", headers: { Range: "bytes=2-4" } }]) assert.equal((await get(o)).status, 416, JSON.stringify(o)); assert.equal((await get({ headers: { Range: "bytes=2-4", "Sec-Fetch-Site": "cross-site" } })).status, 403, "another site"); assert.equal(seen.length, 1, "it was asked for more than the piece");
+			for (const [status, says] of [[200, 502], [404, 404], [302, 502]]) { how = status; assert.equal((await get({ headers: { Range: "bytes=2-4" } })).status, says, `it answers ${status}`); }
+			there.close(); there.closeAllConnections(); assert.equal((await get({ headers: { Range: "bytes=2-4" } })).status, 502, "it is gone");
+		} finally { s.server.kill(); there.close(); there.closeAllConnections(); }
+	});
 	await test("the hash of the page's own code changes with the page and with the SDK, and with nothing else", async () => {
 		const page = path.join(T, "page"), js = path.join(T, "sdk/js/a.ts"), was = readFileSync(js); cpSync(path.join(WEB, "page"), page, { recursive: true });
 		const build = async () => { const { port, server } = await serve(page); try { return (await (await fetch(`http://127.0.0.1:${port}/config.json`)).json()).build; } finally { server.kill(); } }; // a new server each time: it reads its code once
@@ -78,14 +90,16 @@ class Dir {
 	async getFileHandle(n, { create } = {}) { if (!this.kids.has(n)) { if (!create) throw notFound(); this.kids.set(n, { data: Buffer.alloc(0) }); } const f = this.kids.get(n); return { createSyncAccessHandle: async () => ({ truncate(k) { const b = Buffer.alloc(k); f.data.copy(b); f.data = b; }, write(b, { at = 0 } = {}) { if (at + b.length > f.data.length) this.truncate(at + b.length); Buffer.from(b.buffer, b.byteOffset, b.length).copy(f.data, at); return b.length; }, read(b, { at = 0 } = {}) { return f.data.copy(b, 0, at); }, getSize: () => f.data.length, flush() {}, close() {} }) }; }
 	async removeEntry(n) { if (!this.kids.delete(n)) throw notFound(); }
 }
-let root = new Dir(), told; Object.defineProperty(globalThis, "navigator", { value: { storage: { getDirectory: async () => root }, locks: { request: (_n, _o, f) => f() } }, configurable: true });
+let root = new Dir(), told; Object.defineProperty(globalThis, "navigator", { value: { storage: { getDirectory: async () => root }, locks: { request: (_n, _o, f) => f() }, languages: ["en"] }, configurable: true });
 globalThis.self = { postMessage: (m) => { if (m.progress === undefined) told(m); } };
 const mod = path.join(T, "import-worker.mjs"); writeFileSync(mod, stripTypeScriptTypes(readFileSync(path.join(WEB, "page/import-worker.ts"), "utf8"))); await import(mod);
 const bring = (bytes, want = ["system_a", "product_a"], also) => new Promise((r) => { told = r; self.onmessage({ data: { file: new File([bytes], "recovery"), want, also } }); });
 
 /** A disk: GPT with "other" and "super"; in super system_a in two pieces with a hole, longer than a chunk, product_a, and system_b. */
 const SECTOR = 512, MiB = 1 << 20, noise = (n, seed) => { const b = Buffer.alloc(n); let x = seed; for (let i = 0; i < n; i += 4) { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; b.writeUInt32LE(x, i); } return b; };
-const sys = Buffer.concat([noise(5 * MiB, 1), Buffer.alloc(MiB), noise(64 * 1024, 2)]), prod = noise(300 * 1024, 3), SUPER = MiB, END = 16 * MiB;
+const sys = Buffer.concat([noise(5 * MiB, 1), Buffer.alloc(MiB), noise(64 * 1024, 2)]), prod = noise(300 * 1024, 3), SUPER = MiB, END = 16 * MiB, SUPER_SIZE = END - SUPER;
+/** Noise in which the second half of every 4 KiB repeats the first half of the 4 KiB before: a decoder that starts in it misses what came before. */
+const woven = (n, seed) => { const b = noise(n, seed); for (let i = 4096; i + 4096 <= n; i += 4096) b.copy(b, i + 2048, i - 4096, i - 2048); return b; };
 /** system_b, a tiny erofs: /preloads/model and /oat, both of 1 MiB and 100 bytes, stored plainly. */
 const MODEL = 4 * 4096, codeB = (() => {
 	const b = Buffer.alloc(600 * 4096), inode = (nid, layout, mode, size, block) => { const o = 4096 + nid * 32; b.writeUInt16LE(layout << 1, o); b.writeUInt16LE(mode, o + 4); b.writeUInt32LE(size, o + 8); b.writeUInt32LE(block, o + 16); return o + 32; };
@@ -96,15 +110,17 @@ const MODEL = 4 * 4096, codeB = (() => {
 	for (const [nid, block, seed] of [[10, 4, 4], [11, 300, 5]]) { inode(nid, 0, 0x81a4, MiB + 100, block); noise(MiB + 100, seed).copy(b, block * 4096); }
 	return b;
 })();
-function disk({ damage = () => {}, extent = {}, label = "super", other = codeB } = {}) {
+function disk({ damage = () => {}, extent = {}, label = "super", other = codeB, official = null } = {}) {
 	const d = Buffer.alloc(20 * MiB), s = d.subarray(SUPER, END);
 	const gpt = d.subarray(SECTOR); gpt.write("EFI PART"); gpt.writeBigUInt64LE(2n, 72); gpt.writeUInt32LE(8, 80); gpt.writeUInt32LE(128, 84);
 	for (const [i, n, a, b] of [[0, "other", 100, 200], [1, label, SUPER / SECTOR, END / SECTOR - 1]]) { const e = d.subarray(2 * SECTOR + i * 128); e.fill(1, 0, 16); e.writeBigUInt64LE(BigInt(a), 32); e.writeBigUInt64LE(BigInt(b), 40); e.write(n, 56, "utf16le"); }
 	// pieces: [sectors, type (0 data, 1 zeros), first sector in super]; product lies before system on the disk
 	const A = 2 * MiB / SECTOR, B = 3 * MiB / SECTOR, C = 9 * MiB / SECTOR, D = 10 * MiB / SECTOR; other.copy(s, D * SECTOR); prod.copy(s, A * SECTOR); sys.copy(s, B * SECTOR, 0, 5 * MiB); sys.copy(s, C * SECTOR, 6 * MiB);
-	const pieces = [[5 * MiB / SECTOR, 0, B], [MiB / SECTOR, 1, 0], [128, 0, C], [prod.length / SECTOR, 0, A], [other.length / SECTOR, 0, D]], t = Buffer.alloc(4 * 52 + pieces.length * 24);
+	let pieces = [[5 * MiB / SECTOR, 0, B], [MiB / SECTOR, 1, 0], [128, 0, C], [prod.length / SECTOR, 0, A], [other.length / SECTOR, 0, D]], names = [["system_a", 0, 3], ["product_a", 3, 1], ["vendor_a", 0, 0], ["system_b", 4, 1]];
+	if (official) { names = Object.keys(official).map((n, i) => [n, i, 1]); let at = MiB; woven(SUPER_SIZE - MiB, 7).copy(s, MiB); pieces = Object.values(official).map((b) => { const q = [b.length / SECTOR, 0, at / SECTOR]; b.copy(s, at); at += b.length + 300 * 1024; return q; }); }
+	const t = Buffer.alloc(4 * 52 + pieces.length * 24);
 	if (extent.sectors) pieces[3][0] = extent.sectors; if (extent.first) pieces[3][2] = extent.first;
-	for (const [i, [n, first, count]] of [["system_a", 0, 3], ["product_a", 3, 1], ["vendor_a", 0, 0], ["system_b", 4, 1]].entries()) { t.write(n, i * 52); t.writeUInt32LE(first, i * 52 + 40); t.writeUInt32LE(count, i * 52 + 44); }
+	for (const [i, [n, first, count]] of names.entries()) { t.write(n, i * 52); t.writeUInt32LE(first, i * 52 + 40); t.writeUInt32LE(count, i * 52 + 44); }
 	pieces.forEach(([n, type, at], i) => { const o = 4 * 52 + i * 24; t.writeBigUInt64LE(BigInt(n), o); t.writeUInt32LE(type, o + 8); t.writeBigUInt64LE(BigInt(at), o + 12); t.writeUInt32LE(extent.source ?? 0, o + 20); });
 	const h = Buffer.alloc(256); h.writeUInt32LE(0x414c5030, 0); h.writeUInt16LE(10, 4); h.writeUInt32LE(256, 8); h.writeUInt32LE(t.length, 44); sha(t).copy(h, 48);
 	[[0, 4, 52], [208, pieces.length, 24]].forEach((q, i) => q.forEach((v, k) => h.writeUInt32LE(v, 80 + i * 12 + k * 4))); sha(h).copy(h, 12);
@@ -155,13 +171,98 @@ await refused("a piece on another device", disk({ extent: { source: 1 } }), /a r
 await refused("a cut disk image", good.subarray(0, 8 * MiB), /ends early/);
 await refused("a cut disk image in a zip", zip([["image.bin", good.subarray(0, 8 * MiB)]]), /ends early/);
 
+// --- 2b. the same out of pieces: the plan's maker and the import, both with chunks of 64 KiB instead of 4 MiB, and short waits
+const small = path.join(T, "small"), swap = (f, ...edits) => { let s = readFileSync(path.join(WEB, f), "utf8"); for (const [a, b] of edits) { assert.equal(s.split(a).length, 2, `${f}: ${a}`); s = s.replace(a, b); } writeFileSync(path.join(small, f), s); };
+for (const d of ["page", "tools"]) mkdirSync(path.join(small, d), { recursive: true });
+swap("page/import-worker.ts", ["CHUNK = 4 << 20", "CHUNK = 64 << 10"], ["WAIT = 500", "WAIT = 1"], ["QUIET = 30_000", "QUIET = 300"], ["LOOK = 1000", "LOOK = 5"], ["at + (1 << 20)", "at + (16 << 10)"], ["SETTLED = 10_000", "SETTLED = 100"]); swap("tools/recovery-plan.mjs", ["CHUNK = 4 << 20", "CHUNK = 64 << 10"]);
+const A = woven(1300 * 1024, 11), P = woven(1500 * 1024, 12), E = woven(200 * 1024, 13); A.fill(0, 600 * 1024, 800 * 1024);
+const official = { system_a: A, system_b: codeB, product_a: P, system_ext_a: E }, real = zip([["readme.txt", Buffer.from("hello")], ["image.bin", disk({ official })]]), zipFile = path.join(T, "official.zip"); writeFileSync(zipFile, real);
+const made = spawnSync(process.execPath, [path.join(small, "tools/recovery-plan.mjs"), zipFile, "http://example.invalid/recovery.zip"], { encoding: "utf8", maxBuffer: 1 << 26 }); if (made.status) console.log(made.stderr);
+const PLAN = made.status ? { parts: [], pieces: [], size: 0 } : (await import(`data:text/javascript,${encodeURIComponent(made.stdout)}`)).PLAN;
+const smallWorker = await import(`data:text/javascript,${encodeURIComponent(stripTypeScriptTypes(readFileSync(path.join(small, "page/import-worker.ts"), "utf8")))}`), byPieces = self.onmessage;
+/** A browser's Worker, as a thread of Node. */
+globalThis.Worker = class {
+	constructor(url) { this.t = new Thread('const { parentPort: p, workerData } = require("node:worker_threads"); Object.defineProperty(globalThis, "self", { value: { postMessage: (m, t) => p.postMessage(m, t) } }); import(workerData).then(() => p.on("message", (data) => self.onmessage({ data })));', { eval: true, workerData: url }); this.t.on("message", (data) => this.onmessage({ data })); this.t.on("error", (e) => this.onerror(e)); }
+	postMessage(m, t) { this.t.postMessage(m, t); } terminate() { void this.t.terminate(); }
+};
+const soon = (p, ms = 20000) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("it hangs")), ms); })]).finally(() => clearTimeout(t)); };
+const fetchBy = (job) => soon(new Promise((r) => { told = r; byPieces({ data: { plan: PLAN, ...job } }); }));
+const slimB = Buffer.from(codeB); slimB.fill(0, MODEL, MODEL + MiB); const stamp64 = (b) => { const l = []; for (let i = 0; i < b.length; i += 65536) l.push(sha(b.subarray(i, i + 65536))); return sha(Buffer.concat(l)).toString("hex"); };
+function arrived(r, kind) {
+	assert(r.done, r.error); assert.equal(r.done.source.from, kind); for (const [n, b] of Object.entries({ ...official, system_b: slimB })) assert(kept().get(`${n}.img`).data.equals(b), `${n} differs`);
+	assert.deepEqual(new Map(r.done.parts.map((p) => [p.name, p.stamp])), new Map(Object.entries(official).map(([n, b]) => [n, stamp64(b)]))); assert.deepEqual([...kept().keys()].sort(), ["image.json", "product_a.img", "system_a.img", "system_b.img", "system_ext_a.img"]);
+}
+/** A server of `real` that answers ranges, and does to them what `act(number, from)` says. */
+let act = () => null, asked = []; const ranges = http.createServer((q, r) => {
+	const [, a, b] = /^bytes=(\d+)-(\d+)$/.exec(q.headers.range), body = Buffer.from(real.subarray(+a, +b + 1)), w = act(asked.length, +a) ?? {}; asked.push([+a, +b + 1]);
+	if (w.flip) body[body.length >> 1] ^= 0x10; if (w.cut === "half") w.cut = body.length >> 1; const status = w.status ?? 206; r.on("error", () => {}); r.writeHead(status, { "Content-Length": status === 200 ? real.length : body.length, ...(status === 206 ? { "Content-Range": `bytes ${a}-${b}/${w.size ?? real.length}` } : {}) });
+	if (status === 200) return r.end(real); if (w.cut) { r.write(body.subarray(0, w.cut)); return setTimeout(() => r.destroy(), 20); } if (w.hang) return void r.write(body.subarray(0, w.hang)); r.end(body);
+}); await new Promise((r) => ranges.listen(0, "127.0.0.1", r)); const url = `http://127.0.0.1:${ranges.address().port}/`;
+const served = (name, f) => test(name, async () => { await new Promise((r) => setTimeout(r, 50)); /* a question of the test before may still be under way */ root = new Dir(); act = () => null; asked = []; await f(); }), amount = () => asked.reduce((n, [a, b]) => n + b - a, 0);
+await test("the plan's maker finds pieces that start in the middle of a byte, and asks for no more than they need", () => {
+	assert.equal(made.status, 0, made.stderr); assert(new Set(PLAN.pieces.map((w) => w.bit)).size > 1, "every piece starts at the same bit"); assert(PLAN.pieces.some((w) => w.drop)); const sum = PLAN.pieces.reduce((n, w) => n + w.n, 0); assert(sum < real.length / 2, `${sum} of ${real.length} bytes`);
+	assert.equal(PLAN.size, real.length); assert.deepEqual(PLAN.pieces.map((w) => w.at), PLAN.pieces.map((w) => w.at).sort((a, b) => a - b));
+});
+await test("a piece is whole however slowly it is read, wherever in a byte it ends", async () => {
+	for (let end = 0; end < 8; end++) { const l = smallWorker.lead(end), bytes = end ? Buffer.concat([l.out, Buffer.of(l.end | (0xff << end))]) : Buffer.from(l.out); let n = 0; for await (const b of smallWorker.inflated(new Blob([bytes]).stream(), { n: bytes.length, bit: 0, end })) n += b.length; assert.equal(n, 32768 + l.raw, `it ends at bit ${end}`); }
+	for (const w of PLAN.pieces) { // all that a slow reader gets is what a fast one gets, and the stream ends without an error
+		const bytes = Buffer.from(real.subarray(w.at, w.at + w.n)), all = async (ms) => { const r = smallWorker.inflated(new Blob([bytes]).stream(), w).getReader(), out = []; for (;;) { if (ms) await new Promise((k) => setTimeout(k, ms)); const { done, value } = await r.read(); if (done) return Buffer.concat(out); out.push(Buffer.from(value)); } }, fast = await all(0), slow = await all(3);
+		assert(slow.equals(fast)); const k = Buffer.from(w.sums, "base64").length / 32, p = Object.values({ system_a: A, system_ext_a: E, product_a: P, system_b: codeB })[w.part], want = p.subarray(w.first * 65536, (w.first + k) * 65536), l = smallWorker.lead(w.bit), from = l.raw + w.drop; assert(slow.length >= from + want.length && slow.subarray(from, from + want.length).equals(want), `piece ${w.part} ${w.first}`);
+		bytes[0] ^= (bytes[0] ^ ~l.end) & ((1 << w.bit) - 1); assert((await all(0)).equals(fast), "what the block before left in the first byte is read"); // by chance it is often what lead() puts there
+	}
+});
+await served("pieces from the finished file give what the whole import gives", async () => arrived(await fetchBy({ file: new File([real], "recovery.zip") }), "file"));
+await served("and from a server, which is asked for the pieces only", async () => { arrived(await fetchBy({ url }), "url"); assert.equal(asked.length, PLAN.pieces.length); assert.equal(amount(), PLAN.pieces.reduce((n, w) => n + w.n, 0)); });
+await served("a damaged answer, a broken connection, a busy server and one that falls silent are asked again", async () => {
+	act = (n) => [{ flip: true }, { cut: "half" }, { status: 503 }, { hang: 1000 }, { status: 429 }][n]; arrived(await fetchBy({ url }), "url"); assert.equal(asked.length, PLAN.pieces.length + 5); const starts = PLAN.pieces.map((w) => w.at); /* a set: a question for the rest may meet the next fault, and is put again */ assert.equal(new Set(asked.map(([a]) => a).filter((a) => !starts.includes(a))).size, 2, "what a broken connection had brought was fetched again");
+});
+await served("a server that keeps failing is not asked for ever, and no image is left behind that looks whole", async () => { await fetchBy({ url }); act = () => ({ cut: 10 }); kept().delete("product_a.img"); const r = await fetchBy({ url }); assert.match(r.error, /connection to the server failed/); assert(!kept().has("image.json")); });
+for (const [what, w, why] of [["does not know ranges", { status: 200 }, /not the one this page knows/], ["has another file", { size: 5 }, /not the one this page knows/], ["does not have the file", { status: 404 }, /answered 404/]]) await served(`refused at once: a server that ${what}`, async () => { act = () => w; const r = await fetchBy({ url }); assert.match(r.error, why); assert(asked.length <= 4, `${asked.length} questions`); });
+await served("what an interrupted import left is kept, what is wrong in it is not", async () => {
+	act = (n) => (n < 5 ? null : { status: 404 }); assert((await fetchBy({ url })).error); assert(!kept().has("image.json")); const before = kept().get("system_a.img").data; assert(before.subarray(0, 65536).equals(A.subarray(0, 65536)), "nothing is there after five pieces");
+	before[70000] ^= 1; before[700 * 1024] = 1; act = () => null; asked = []; arrived(await fetchBy({ url }), "url"); assert(asked.some(([a]) => a === PLAN.pieces[0].at), "the damaged piece was not fetched again"); assert(asked.length < PLAN.pieces.length, "everything was fetched again");
+	asked = []; arrived(await fetchBy({ url }), "url"); assert.equal(asked.length, 0);
+});
+await served("a disk without room says so, and is not tried again, however the browser puts it: a short write, or an error", async () => {
+	const real = Dir.prototype.getFileHandle, no = () => { throw Object.assign(new Error("Failed to execute 'write'"), { name: "QuotaExceededError" }); };
+	try { for (const full of [{ write: (b, { at }) => (at ? 0 : b.length) }, { write: no }, { truncate: (n) => { if (n) no(); } }]) for (const job of [{ url }, { plan: undefined, file: new File([disk({ official })], "x.bin"), want: ["system_a"], also: ["system_b"] }]) {
+		root = new Dir(); asked = []; Dir.prototype.getFileHandle = async function (n, o) { const f = await real.call(this, n, o); return { createSyncAccessHandle: async () => ({ ...(await f.createSyncAccessHandle()), ...full }) }; }; assert.match((await fetchBy(job)).error, /no more room/); assert(asked.length <= 5);
+	} } finally { Dir.prototype.getFileHandle = real; }
+});
+await served("a browser that starts no thread says so", async () => {
+	const real = globalThis.Worker, no = (w) => w.onerror({ message: "blocked" }); // before it has work, and when it has
+	try { for (const W of [class { constructor() { queueMicrotask(() => no(this)); } postMessage() {} terminate() {} }, class { postMessage() { no(this); } terminate() {} }]) { globalThis.Worker = W; assert.match((await fetchBy({ url })).error, /did not start a thread: blocked/); } } finally { globalThis.Worker = real; }
+});
+/** A file that is being downloaded: `size` bytes are there (`step` more at every look), but none of the holes; reading may fail because it grew. */
+const growing = (state) => ({ growing: { getFile: async () => {
+	if (state.gone) throw notFound(); const size = state.size = Math.min(real.length, state.size + (state.step ?? 0)), torn = state.torn-- > 0, holes = [...(state.holes ?? [])];
+	return { size, lastModified: state.time ?? Date.now(), slice: (a, z) => ({ arrayBuffer: async () => { if (torn) throw new Error("it changed"); const b = Uint8Array.from(real.subarray(a, Math.min(z, size))); for (const [x, y] of holes) if (y > a) b.fill(0, Math.max(0, x - a), y - a); return b.buffer; } }) };
+} } });
+await served("a file that is still being downloaded is read as it grows, holes and all", async () => {
+	const state = { size: 1000, torn: 9, holes: [[real.length >> 2, real.length >> 1]] }, t = setInterval(() => { state.size = Math.min(real.length, state.size + 400000); if (state.size === real.length) state.holes = []; }, 5); try { arrived(await fetchBy(growing(state)), "growing"); } finally { clearInterval(t); }
+});
+await served("what is not there yet is waited for, and nothing is read twice", async () => { const r = await fetchBy(growing({ size: 1000, step: 10007 })); arrived(r, "growing"); assert.equal(r.done.read, PLAN.pieces.reduce((n, w) => n + w.n, 0)); });
+await served("when the download gets its final name, the finished file goes on from there", async () => {
+	const state = { size: PLAN.pieces[2].at }; setTimeout(() => { state.gone = true; }, 300); assert.match((await fetchBy(growing(state))).error, /choose the finished file/); assert(!kept().has("image.json")); assert(kept().get("system_a.img").data.subarray(0, 65536).equals(A.subarray(0, 65536)));
+	let parts = 0; const f = new File([real], "recovery.zip"), slice = f.slice.bind(f); f.slice = (...a) => { parts++; return slice(...a); }; arrived(await fetchBy({ file: f }), "file"); assert(parts < PLAN.pieces.length);
+});
+await served("a finished download that is damaged is not waited for", async () => { const b = PLAN.pieces[0].at; assert.match((await fetchBy(growing({ size: real.length, holes: [[b, b + 3000]], time: Date.now() - 1000 }))).error, /damaged/); });
+await served("a larger file is another file", async () => { const s = growing({ size: real.length }), g = s.growing.getFile; s.growing.getFile = async () => { const f = await g(); return new Proxy(f, { get: (o, k) => (k === "size" ? o.size + 1 : Reflect.get(o, k)) }); }; assert.match((await fetchBy(s)).error, /not the file this page knows/); });
+await served("a damaged file says so at once", async () => { const b = Buffer.from(real); b.fill(0, PLAN.pieces[1].at + 1000, PLAN.pieces[1].at + 9000); assert.match((await fetchBy({ file: new File([b], "r.zip") })).error, /damaged/); assert(!kept().has("image.json")); });
+ranges.close(); ranges.closeAllConnections();
+
 // --- 3. saving
-const page = async (name, edit = (s) => s) => { const f = path.join(T, `${name}.mjs`); writeFileSync(f, edit(stripTypeScriptTypes(readFileSync(path.join(WEB, `page/${name}.ts`), "utf8")))); return import(f); };
-const { TEXT, firstStart, language, remembered, resting, settled } = await page("first-start");
+const page = async (name, edit = (s) => s, as = name) => { const f = path.join(T, `${as}.mjs`); writeFileSync(f, edit(stripTypeScriptTypes(readFileSync(path.join(WEB, `page/${name}.ts`), "utf8")))); return import(f); };
+const { TEXT, WINDOWS, complete, desktop, firstStart, importing, language, remembered, resting, settled } = await page("first-start"); const words = [/^import .*first-start.*$/m, 'import { importing } from "./first-start.mjs";'];
 await test("the first start has the same texts in all four languages, each with its gap", () => {
 	assert.deepEqual(Object.keys(TEXT).sort(), ["en", "ja", "zh-CN", "zh-TW"]);
-	for (const [l, w] of Object.entries(TEXT)) { assert.deepEqual(Object.keys(w), Object.keys(TEXT.en), l); for (const v of Object.values(w)) assert(v.trim(), l); assert(w.failed.includes("{why}"), l); for (const k of ["before", "without"]) assert(w[k].includes("8 GB"), l); assert(w.before.includes("11 GB") && w.before.includes("0.3") && !w.without.includes("11 GB"), l); }
+	for (const [l, w] of Object.entries(TEXT)) { assert.deepEqual(Object.keys(w), Object.keys(TEXT.en), l); for (const v of Object.values(w)) assert(v.trim(), l); assert(w.failed.includes("{why}"), l); for (const k of ["before", "without"]) assert(w[k].includes("4 GB"), l); assert(w.before.includes("7 GB") && w.before.includes("0.3") && !w.without.includes("7 GB"), l); for (const k of ["nofile", "noget"]) assert(w[k].includes("{why}"), l); for (const k of ["getting", "reading"]) assert(w[k].includes("{n} %"), l); }
 	for (const k of Object.keys(TEXT.en)) assert.equal(new Set(Object.values(TEXT).map((w) => w[k])).size, 4, `${k} is not translated`);
+});
+await test("what the import says stands under the file chooser in the visitor's language, and a full disk is a full disk in every way a browser says it", () => {
+	const en = importing(["en"]), tw = importing(["zh-TW"]), of = (m, name) => Object.assign(new Error(m), name ? { name } : {}); assert.equal(en.progress(0.124, false), "Reading your image: 12 %"); assert.equal(tw.progress(1, true), "正在從 Google 下載映像檔：100 %");
+	for (const e of [of("this browser has no more room for the image"), of("x", "QuotaExceededError")]) for (const got of [true, false]) assert.equal(en.failed(e, got), TEXT.en.full); assert.equal(tw.failed(of("the recovery file is damaged"), false), "這個檔案不能用：檔案已損壞或不完整。請再選一次復原檔。");
+	for (const m of ["this is neither a zip file nor a disk image", 'the disk image has no "super" partition: not an Android disk', "this image has no odm_a (it has x)"]) assert(en.failed(of(m), false).includes(TEXT.en.strange), m); for (const m of ["the server answered 503", "the server stopped sending", "the connection to the server failed"]) assert(en.failed(of(m), true).includes(TEXT.en.offline), m); assert.equal(en.failed(of("odd"), false), "That file did not work: odd. Choose the recovery file again.");
 });
 await test("it takes the first of the visitor's languages that it has", () => {
 	for (const [want, got] of [[["zh-TW"], "zh-TW"], [["zh-Hant-HK"], "zh-TW"], [["zh-HK", "en"], "zh-TW"], [["zh-CN"], "zh-CN"], [["zh"], "zh-CN"], [["zh-Hans-SG"], "zh-CN"], [["ja-JP", "en"], "ja"], [["de-DE", "ja"], "ja"], [["en-GB", "ja"], "en"], [["fr"], "en"], [[], "en"]]) assert.equal(language(want), got, want.join());
@@ -208,13 +309,29 @@ await test("a deleted desktop stays deleted: the next visits boot, until the vis
 	l.more.click(); assert.deepEqual(l.did, ["restart"]); assert.equal(remembered(s).stop, null); l.all.click(); assert.deepEqual(l.did, ["restart", "drop"]);
 	const l2 = line(remembered(s), async () => { throw new Error("locked"); }); l2.say("saved"); l2.one.click(); await new Promise((r) => setTimeout(r)); assert.equal(l2.text.textContent, "locked"); assert.equal(l2.box.dataset.state, "saved"); assert.equal(remembered(s).stop, null, "it says deleted, and it is not");
 });
-/** What settled() answers for a picture that changes as `plan` says: [ms, picture (a number)]..., in made-up time. */
-async function settles(plan, hiddenUntil = 0) {
+/** What settled() answers for a picture that changes as `plan` says: [ms, picture (a number)]..., in made-up time, when the guest says at `there` ms that its desktop is whole. */
+async function settles(plan, hiddenUntil = 0, there = 0, seen = {}, pace = 1) {
 	const real = { performance: globalThis.performance, setTimeout: globalThis.setTimeout, document: globalThis.document }; let clock = 0; const shown = () => { let q = 0; for (const [ms, v] of plan) if (ms <= clock) q = v; return q; };
 	const x = { drawImage() {}, getImageData: (_x, _y, w, h) => ({ data: Uint8Array.from({ length: 4 * w * h }, (_, i) => (i < 4 * 40 ? clock & 255 : 32 * shown())) }) }; // the first 40 of 5184 points never rest: a spinner
 	Object.defineProperty(globalThis, "performance", { value: { now: () => clock }, configurable: true, writable: true }); globalThis.setTimeout = (f, ms) => { clock += ms; queueMicrotask(f); }; globalThis.document = { createElement: () => ({ getContext: () => x }), get hidden() { return clock < hiddenUntil; } };
-	try { return [await settled({}), clock]; } finally { Object.assign(globalThis, real); }
+	try { return [await settled({}, desktop(async () => { seen.asked = (seen.asked ?? 0) + 1; return clock >= there; }, 300000), pace).catch((e) => { seen.at = clock; return e.name; }), clock]; } finally { Object.assign(globalThis, real); }
 }
+await test("a loading ring is not a desktop: no rest counts before the guest has drawn all of it", async () => {
+	const seen = {}; assert.deepEqual(await settles([[0, 1]], 0, Infinity, seen), ["NoDesktopError", seen.at], "a ring that turns for ever was called a desktop"); assert(seen.at >= 300000 && seen.at < 303000, `gave up after ${seen.at} ms`); assert(seen.asked <= 151, `asked the guest ${seen.asked} times`);
+	const [at, clock] = await settles([[0, 1], [140000, 2], [141000, 3], [150000, 4], [150600, 3]], 0, 140500); assert.deepEqual([at, clock], [150600, 153600], "a slow start: ring for 140 s, the desktop, the redraw");
+	const [a2, c2] = await settles([[0, 1], [40000, 2]], 0, 39000); assert(a2 >= 40000 && c2 >= 52000, "the rest of the ring was counted for the desktop"); const [a3, c3] = await settles([[0, 1]], 0, 30000); assert(a3 >= 30000 && c3 >= 42000, "the rest before it was whole was counted");
+	const l = line(remembered(store())); for (const lang of Object.keys(TEXT)) assert(TEXT[lang].bare.length > 8, lang); l.say("failed", Object.assign(new Error("Android did not finish its desktop"), { name: "NoDesktopError" })); assert.match(l.text.textContent, /could not be saved: Googlebook OS did not finish drawing its desktop\. The next/); assert.equal(l.box.dataset.state, "failed");
+});
+await test("a computer that is slower rests longer between two steps, and is given that time", async () => {
+	const slow = [[0, 1], [3000, 2], [13000, 3], [14000, 2], [26000, 4], [27000, 2]]; assert.deepEqual(await settles(slow), [14000, 17000]); assert.deepEqual(await settles(slow, 0, 0, {}, 5), [27000, 42000], "a step of 12 s was taken for the end"); assert.deepEqual(await settles([[0, 1]], 0, 0, {}, 5), [200, 60200]);
+});
+await test("the desktop is whole when the guest has drawn its taskbar, its launcher and its wallpaper, and nothing is under way", () => {
+	const list = (...w) => walled("1920x1920", ...w), walled = (size, ...w) => w.map(([n, d], i) => `  Window #${i} Window{${(0x4dddc3d + i).toString(16)} u10 ${n}}:\n${d === "NO_SURFACE" ? "" : "      Surface: shown=true "}mDrawState=${d}       mLastHidden=false`).join("\n") + (size && `\n        bitmap dimensions=${size}`), home = "com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity", wall = "com.android.systemui.wallpapers.ImageWallpaper", D = "HAS_DRAWN", N = "NO_SURFACE", P = "DRAW_PENDING";
+	const all = [["ScreenDecorOverlay", N], ["Taskbar", D], ["StatusBar", D], ["Taskbar Overlay", N], [home, D], [wall, D]]; assert.equal(complete(list(...all)), true); // as seen in real starts:
+	assert.equal(complete(list(["StatusBar", D], [home, D], [home, D], [wall, D])), false, "the launcher shows only its ring"); assert.equal(complete(list(["Taskbar", D], ["StatusBar", P], ["Taskbar Overlay", N], [home, P], [home, P], [wall, D])), false, "the launcher is making everything anew"); assert.equal(complete(list(["Taskbar", N], ["StatusBar", D], [home, D], [wall, D])), false);
+	assert.equal(complete(list(...all.slice(0, 5))), false, "no wallpaper yet"); assert.equal(complete(list(...all, ["StatusBar", P])), false, "a window is under way"); assert.equal(complete(list(["Taskbar Overlay", D], [home, D], [wall, D])), false, "that is not the taskbar"); assert.equal(complete(""), false, "no answer"); assert.match(WINDOWS, /dumpsys window windows/);
+	assert.equal(complete(walled("-1x-1", ...all)), false, "the wallpaper's window has drawn, but only black"); assert.equal(complete(walled("", ...all)), false, "the wallpaper did not answer"); assert.equal(complete(`${walled("1920x1920", ...all)}\n        bitmap dimensions=-1x-1`), false, "one of two wallpapers"); assert.match(WINDOWS, /ImageWallpaper \| grep 'bitmap dimensions='/);
+});
 await test("the desktop is finished when it was drawn once more and rests, not before", async () => {
 	const built = [[0, 1], [2400, 2], [4800, 3]]; // rests of 2.4 s while it is being built
 	assert.deepEqual(await settles([...built, [7000, 4], [16200, 5], [16600, 4]]), [16600, 19600], "9.2 s of rest before the redraw");
@@ -223,23 +340,40 @@ await test("the desktop is finished when it was drawn once more and rests, not b
 	const [at, clock] = await settles(Array.from({ length: 200 }, (_, i) => [i * 800, i % 7])); assert.equal(at, null, "it never rests"); assert(clock > 90000 && clock < 91000);
 });
 /** What resting() answers, and when, for a machine whose share of busy time changes as `plan` says: [ms, share]..., in made-up time. */
-async function rests(plan, { hidden = () => false, over = () => false, most } = {}) {
+async function rests(plan, { hidden = () => false, over = () => false, most, read = (_ms, t) => t } = {}) {
 	const real = { performance: globalThis.performance, setTimeout: globalThis.setTimeout, document: globalThis.document }; let clock = 0, busy = 0, all = 0; const share = (ms) => plan.reduce((v, [at, s]) => (at <= ms ? s : v), 0);
 	Object.defineProperty(globalThis, "performance", { value: { now: () => clock }, configurable: true, writable: true }); globalThis.setTimeout = (f, ms) => { for (let i = 0; i < ms; i += 100) { busy += 100 * share(clock); all += 100; clock += 100; } queueMicrotask(f); }; globalThis.document = { get hidden() { return hidden(clock); } };
-	try { return [await resting(async () => [busy, all], () => over(clock), 20000, 0.1, most), clock]; } finally { Object.assign(globalThis, real); }
+	try { return [await resting(async () => read(clock, [busy, all]), () => over(clock), 20000, 0.1, most), clock]; } finally { Object.assign(globalThis, real); }
 }
 await test("the second save waits for a machine that has nothing left to do, and never comes after a touch", async () => {
 	assert.deepEqual(await rests([[0, 0.5], [60000, 0.01]]), [true, 80000]); assert.deepEqual(await rests([[0, 0.5], [30000, 0.01], [45000, 0.3], [50000, 0.02]]), [true, 70000], "work in between starts the rest again");
 	assert.deepEqual(await rests([[0, 0.5], [60000, 0.01]], { over: (ms) => ms >= 71000 }), [false, 75000], "touched"); assert.deepEqual(await rests([[0, 0.5]], { most: 100000 }), [true, 105000], "it never rests");
 	const [ok, at] = await rests([[0, 0.01]], { hidden: (ms) => ms < 50000 }); assert.equal(ok, true); assert(at >= 70000, "rest in a hidden tab was counted"); assert.deepEqual(await rests([[0, 0.5]], { most: 100000, hidden: (ms) => ms >= 90000, over: (ms) => ms >= 200000 }), [false, 200000], "saved in a hidden tab");
+	for (const [none, at] of [[[NaN, 0], 70000], [[7, 7], 65000]]) assert.deepEqual(await rests([[0, 0.01]], { read: (ms, t) => (ms < 50000 ? none : t) }), [true, at], "an answer without numbers, or always the same, was taken for rest");
 });
 await test("the page knows an image that the browser threw away from one that was deleted here", async () => {
-	const image = await page("image", (s) => s.replace(/^import .*$/m, "const freed = (f) => f();")), s = store(), asked = []; root = new Dir(); Object.defineProperty(globalThis, "localStorage", { value: { ...s, removeItem: (k) => void s.m.delete(k) }, configurable: true }); globalThis.document = { getElementById: () => ({}) };
+	const image = await page("image", (s) => s.replace(...words).replace(/^import .*snap.*$/m, "const freed = (f) => f();").replace(/^import .*recovery-plan.*$/m, "const PLAN = { size: 7 };")), s = store(), asked = []; root = new Dir(); Object.defineProperty(globalThis, "localStorage", { value: { ...s, removeItem: (k) => void s.m.delete(k) }, configurable: true }); globalThis.document = { getElementById: () => ({}) };
 	const visit = async () => { let have = null; void image.ownImage(() => {}, (lost) => asked.push(lost)).then((m) => { have = m; }); await new Promise((r) => setTimeout(r, 20)); return have; }, put = async () => { root.kids.set("gbos-img", new Dir()); root.kids.get("gbos-img").getFileHandle = async () => ({ getFile: async () => ({ text: async () => '{"v":1}' }) }); };
 	await visit(); assert.deepEqual(asked, [false], "a first visit"); await put(); assert.deepEqual(await visit(), { v: 1 }); assert.equal(asked.length, 1); root.kids.clear(); await visit(); assert.deepEqual(asked, [false, true], "the browser threw it away"); await put(); await image.dropImage(); assert.equal(root.kids.size, 0); await visit(); assert.deepEqual(asked, [false, true, false], "deleted here");
 });
+await test("the button gets the image from the server the page names; after a failure it can be pressed again, or a file chosen", async () => {
+	const jobs = [], was = globalThis.Worker, at = globalThis.location; let answer = { error: "the connection to the server failed" }; globalThis.Worker = class { postMessage(m) { jobs.push(m); queueMicrotask(() => this.onmessage({ data: answer })); } terminate() {} }; globalThis.location = { href: "http://x/?a" };
+	const image = await page("image", (s) => s.replace(...words).replace(/^import .*snap.*$/m, "").replace(/^import .*recovery-plan.*$/m, "const PLAN = { size: 7 };"), "image-button"), el = () => { const all = {}; globalThis.document = { getElementById: (k) => (all[k] ??= { hidden: true }) }; return all; }, tick = () => new Promise((r) => setTimeout(r, 5)); root = new Dir();
+	try {
+		let all = el(), done = null; void image.ownImage(() => {}, () => {}, "/recovery").then((m) => { done = m; }); await tick(); assert.equal(all.fetch.hidden, false); assert.equal(all.get.disabled, false); all.get.onclick(); await tick(); assert.equal(all.note.textContent, "That did not work: the connection to Google failed. What has arrived stays here, so try again."); assert.equal(all.get.disabled, false); assert.equal(done, null);
+		answer = { done: { ms: 1000 } }; all.get.onclick(); await tick(); assert.deepEqual(done, { ms: 1000, fresh: true }); assert.deepEqual(jobs.map((j) => [j.url, !!j.plan]), [["http://x/recovery", true], ["http://x/recovery", true]]);
+		all = el(); void image.ownImage(() => {}); await tick(); assert.equal(all.fetch, undefined, "a button without a server"); all.file.files = [{ size: 9 }]; all.file.onchange(); await tick(); assert.equal(jobs.length, 3); assert.equal(jobs[2].file.size, 9);
+	} finally { globalThis.Worker = was; globalThis.location = at; }
+});
 const snap = await page("snap", (s) => s.replace(/^import .*snapshot-pieces.*$/m, "const encodeHead = () => new Uint8Array(1), decodeHead = null;"));
 globalThis.location = { href: "http://x/" }; globalThis.Worker = class { postMessage() { queueMicrotask(() => this.onmessage({ data: { error: "the browser has no more room for the saved machine" } })); } terminate() {} };
+await test("the official file is read by the plan, any other is read through; the plan has the partitions the page boots, each chunk once", async () => {
+	const jobs = [], was = globalThis.Worker; globalThis.Worker = class { postMessage(m) { jobs.push(m); queueMicrotask(() => this.onmessage({ data: { done: {} } })); } terminate() {} };
+	const { PLAN: plan } = await page("recovery-plan"), image = await page("image", (s) => s.replace(...words).replace(/^import .*snap.*$/m, "").replace(/^import .*recovery-plan.*$/m, 'import { PLAN } from "./recovery-plan.mjs";'), "image-plan");
+	try { await image.bring({ size: plan.size }); await image.bring({ size: plan.size - 1 }); await image.bringFrom({ url: "u" }); } finally { globalThis.Worker = was; }
+	assert.deepEqual(jobs.map((j) => [!!j.plan, !!j.file, j.url]), [[true, true, undefined], [false, true, undefined], [true, false, "u"]]); assert.deepEqual(plan.parts.map((p) => p.name), [...jobs[1].want, ...jobs[1].also]); const seen = new Set();
+	for (const w of plan.pieces) { const n = Buffer.from(w.sums, "base64").length / 32; assert(Number.isInteger(n) && n && w.n > 0 && w.at + w.n <= plan.size && w.bit < 8 && w.end < 8 && w.drop >= 0); for (let i = w.first; i < w.first + n; i++) { const k = `${w.part} ${i}`; assert(!seen.has(k) && i * 4 * MiB < plan.parts[w.part].size, k); seen.add(k); } }
+});
 await test("a save that finds no room leaves nothing behind", async () => {
 	root = new Dir(); const vm = { snapshot: (o) => o.commit({ memory: new Uint8Array(4096) }, new AbortController().signal) }; await assert.rejects(snap.save(vm, "k"), /no more room/); assert.deepEqual([...root.kids.get("gbos-snap").kids.keys()], [], "part of a machine was left");
 });

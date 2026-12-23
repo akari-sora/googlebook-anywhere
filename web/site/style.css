@@ -1,0 +1,154 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-FileCopyrightText: 2026 ImL1s */
+/* style.css: the page is the machine. One screen stays where it is: first a recording, then the desktop itself. fonts.sh makes the fonts. */
+@font-face{font-family:Anybody;src:url(fonts/anybody.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:Instrument;src:url(fonts/instrument.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
+:root{--ink:#0b1420;--deck:#101d2e;--line:#2b405a;--ice:#d3f5ee;--mint:#8fe3dc;--azure:#6fa8ff;--quiet:#a3b5c9;--paper:#f4fbfa;--stop:#ffb4a2;--care:#f2c46d;color-scheme:dark;
+--text:Instrument,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--big:Anybody,Instrument,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+:root:lang(zh-CN){--text:Instrument,"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;--big:Anybody,Instrument,"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+:root:lang(ja){--text:Instrument,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;--big:Anybody,Instrument,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--ink)}
+body{margin:0;min-height:100vh;background:var(--ink);color:var(--paper);font:400 17px/1.6 var(--text);font-variant-numeric:tabular-nums;overflow-x:hidden}
+[hidden]{display:none!important}
+a{color:var(--mint);text-underline-offset:.2em;text-decoration-thickness:1px}a:hover{color:var(--ice)}
+:focus-visible{outline:3px solid var(--azure);outline-offset:3px;border-radius:6px}
+button,input{font:inherit;color:inherit}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}
+p,li{text-wrap:pretty}q{quotes:"“" "”"}
+
+/* top */
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:18px clamp(16px,4vw,56px)}
+.name{font:650 18px/1 var(--big);font-stretch:115%;color:var(--ice);text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav button{background:none;border:0;border-radius:6px;padding:8px 10px;font-size:15px;line-height:1.2;color:var(--quiet);cursor:pointer}
+nav button:hover{color:var(--paper)}nav button[aria-pressed=true]{color:var(--ice);box-shadow:inset 0 -2px var(--mint);border-radius:0}
+
+/* the first view: what to do on the left, the machine on the right */
+main{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:start;padding:clamp(12px,3.4vh,40px) clamp(16px,4vw,56px) 0}
+h1{font:780 clamp(35px,3.6vw,46px)/1.1 var(--big);font-stretch:118%;letter-spacing:-.01em;color:var(--paper);text-wrap:balance;white-space:pre-line}
+:root:lang(zh) h1,:root:lang(ja) h1{font-size:clamp(34px,3.4vw,46px);line-height:1.22;letter-spacing:0}
+:root:lang(ja) h1{font-size:clamp(29px,2.9vw,38px)}
+.lead{margin-top:18px;font-size:19px;line-height:1.55;color:var(--ice);max-width:34em}
+#fit{margin-top:18px;font-size:15px;line-height:1.5;color:var(--quiet);display:grid;gap:4px}
+#fit:empty{display:none}
+#fit p:first-child{color:var(--ice)}#fit[data-tone=stop] p:first-child{color:inherit}
+#fit[data-tone=care]{padding-left:14px;border-left:3px solid var(--care)}
+#fit[data-tone=stop]{padding:16px 18px;border-left:4px solid var(--stop);background:#2a1a1f;color:var(--paper);font-size:17px}
+
+/* the three steps: one is open, the others wait as a title */
+#steps{list-style:none;counter-reset:s;margin-top:26px;display:grid}
+#steps>li{counter-increment:s;position:relative;padding:0 0 22px 46px}
+#steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 var(--big);border:1.5px solid var(--line);color:var(--quiet);background:var(--ink)}
+#steps>li:not(:last-child)::after{content:"";position:absolute;left:14.25px;top:34px;bottom:4px;width:1.5px;background:var(--line)}
+#steps h2{font:600 18px/30px var(--text);font-variant-numeric:tabular-nums;color:var(--quiet)}
+#steps>li>:not(h2){display:none}
+#steps>li.now>:not(h2){display:block}
+#steps>li.now>.act{display:flex}
+#steps>li.now h2{color:var(--paper)}
+#steps>li.now::before{background:var(--mint);border-color:var(--mint);color:var(--ink)}
+#steps>li.done::before{content:"✓";border-color:var(--mint);color:var(--mint)}
+#steps>li p{margin-top:6px;color:var(--quiet);font-size:16px}
+.terms{border-left:2px solid var(--line);padding-left:14px;font-size:14px!important;line-height:1.55}
+.terms q{color:var(--ice)}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:16px!important}
+.main{display:inline-block;padding:15px 24px;border-radius:12px;background:var(--mint);color:var(--ink);font:680 18px/1.2 var(--text);font-variant-numeric:tabular-nums;text-decoration:none;border:0;cursor:pointer}
+.main:hover{background:var(--ice);color:var(--ink)}
+.plain{background:none;border:0;padding:8px 0;color:var(--mint);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;cursor:pointer;font-size:16px}
+.plain:hover{color:var(--ice)}
+
+/* choosing the file */
+#bring label[for=file]{display:block;margin-top:6px;color:var(--quiet);font-size:16px}
+#file{display:block;width:100%;margin-top:14px;padding:22px 18px;border:2px dashed var(--line);border-radius:12px;background:var(--deck);color:var(--quiet);cursor:pointer}
+#file:hover,#file.over{border-color:var(--mint)}
+#file::file-selector-button{font:680 16px/1.2 var(--text);margin-right:16px;padding:12px 18px;border:0;border-radius:9px;background:var(--mint);color:var(--ink);cursor:pointer}
+#note{margin-top:12px;color:var(--ice);font-size:16px}#note:empty{display:none}
+#keep{margin-top:16px;font-size:15px}
+#keep label{display:flex;gap:10px;align-items:baseline;color:var(--paper)}#keep input{accent-color:var(--mint);width:17px;height:17px;flex:none;transform:translateY(3px)}
+#keep p{margin:8px 0 0 27px;font-size:14px!important;line-height:1.55}
+progress{display:block;width:100%;height:8px;margin-top:14px;border:0;border-radius:4px;overflow:hidden;background:var(--line);accent-color:var(--mint)}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--mint)}
+
+/* the machine: a browser window that is drawn, and in it the recording, or the desktop itself */
+#screen{min-width:0}
+[data-view=start] #window{max-width:max(420px,calc((100vh - 300px)*16/9))}
+#window{position:relative;border-radius:12px;background:#dbe2ea;overflow:hidden;box-shadow:0 0 0 1px #33475f,0 28px 70px -18px #000}
+.tabs{display:flex;align-items:flex-end;height:42px;padding:0 14px}
+.tabs>i{width:12px;height:12px;border-radius:50%;margin:0 8px 15px 0;background:#ff5f57}.tabs>i+i{background:#febc2e}.tabs>i+i+i{background:#28c840;margin-right:18px}
+.tab{display:flex;align-items:center;gap:8px;width:176px;height:34px;padding:0 14px;border-radius:10px 10px 0 0;font:500 14px/1 var(--text);color:#4a5766;white-space:nowrap;overflow:hidden;transition:background .1s}
+.tab svg{flex:none}.tab span{overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+[data-scene=open] .os,#window:not([data-scene=open]) .new{background:#fff;color:#0b1420}
+.tools{display:flex;align-items:center;gap:14px;height:44px;padding:0 14px;background:#fff}
+.tools svg{flex:none}
+.address{flex:1;min-width:0;height:30px;padding:0 16px;border-radius:15px;background:#eaeff4;font:400 14.5px/30px var(--text);color:#5a6675;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.address b{font-weight:500;color:#0b1420}
+#window:not([data-scene=open]) .address span{opacity:0}
+.glass{position:relative;overflow:hidden;background:#000}
+#film,#s{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+#s{touch-action:none;outline:none}
+.blank{position:absolute;inset:0;background:#fff;display:none}
+.blank i{position:absolute;left:27%;right:27%;top:38%;height:9%;border-radius:99px;background:#eaeff4}
+[data-view=start] #window:not([data-scene=open]) .blank{display:block}
+.hand{position:absolute;left:62%;top:62%;opacity:0;transition:left .8s cubic-bezier(.5,.05,.2,1),top .8s cubic-bezier(.5,.05,.2,1),opacity .25s,scale .1s;filter:drop-shadow(0 2px 3px #0006);transform-origin:0 0}
+[data-scene=before] .hand,[data-scene=reach] .hand,[data-scene=press] .hand{opacity:1}
+[data-scene=reach] .hand,[data-scene=press] .hand,[data-scene=open] .hand{left:372px;top:23px}
+[data-scene=press] .hand{scale:.84}
+.under{position:relative;display:grid;gap:8px;margin-top:18px}
+#clock b{font:760 34px/1 var(--big);font-stretch:112%;font-variant-numeric:tabular-nums;color:var(--mint);margin-right:.25em}
+#clock{color:var(--ice);font-size:17px}
+#caption{font-size:15px;color:var(--quiet);max-width:52em}
+[data-view=start] #s,[data-view=desktop] #film,[data-view=start] #bar,[data-view=start] #more,[data-view=desktop] #tell,[data-view=desktop] .under,[data-view=desktop] .tabs,[data-view=desktop] .tools,[data-view=desktop] .hand,[data-view=desktop] .blank,[data-view=desktop] .rest,[data-view=desktop] #langs{display:none}
+
+#s:fullscreen{width:100%;height:100%;max-height:none!important;aspect-ratio:auto}
+#parts{padding:12px clamp(16px,2vw,28px);color:var(--ice);font-size:15px}
+#bring:not([hidden])~#notyet,#notyet:has(~#bring:not([hidden])){display:none!important}
+
+/* after the first start: nothing but the desktop */
+[data-view=desktop] main{display:block;padding:0}
+[data-view=desktop] header{padding-block:8px}
+[data-view=desktop] #window{border-radius:0;box-shadow:none;background:none}
+[data-view=desktop] #s{max-height:calc(100vh - 118px);object-fit:contain;object-position:center;background:#000}
+#bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:12px clamp(16px,2vw,28px);background:var(--deck);font-size:15px}
+#first{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0;flex:1 1 420px}#first span{flex:1 1 320px;color:var(--ice)}
+#bar button{padding:9px 14px;border:1.5px solid var(--line);border-radius:9px;background:none;cursor:pointer;color:var(--paper)}#bar button:hover{border-color:var(--mint)}
+#more{padding:8px clamp(16px,2vw,28px) 24px;font-size:14px;color:var(--quiet)}#more summary{cursor:pointer;padding:6px 0}
+#st,#log{white-space:pre;overflow:hidden;font:12.5px/1.5 ui-monospace,Menlo,monospace}#log{height:7.5em}
+
+/* below: the two waits at true scale, then what works */
+.rest{padding:clamp(56px,9vh,104px) clamp(16px,4vw,56px) 0;max-width:1240px}
+.rest h2{font:720 clamp(26px,2.5vw,36px)/1.2 var(--big);font-stretch:112%;text-wrap:balance}
+.rest>p{margin-top:12px;color:var(--quiet);max-width:44em}
+.scale{margin-top:28px;display:grid;gap:22px}
+.scale div{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.scale b{font-weight:600;font-size:17px}.scale b span{color:var(--quiet);font-weight:400}
+.scale i{display:block;height:26px;border-radius:3px;background:linear-gradient(90deg,#3f6fd1,var(--azure))}
+.scale .later i{width:.413%;min-width:3px;background:var(--mint)}
+.ticks{display:flex;justify-content:space-between;border-top:1.5px solid var(--line);padding-top:6px;font-size:14px;color:var(--quiet);font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px clamp(28px,6vw,96px);margin-top:28px}
+.pair h3{font:600 17px/1.4 var(--text);color:var(--mint)}.pair section:last-child h3{color:var(--quiet)}
+.pair ul{list-style:none;margin-top:8px}.pair li{padding:11px 0;border-top:1px solid var(--line)}.pair b{font-weight:400}.pair li span{color:var(--quiet);margin-left:.5em}
+footer{margin-top:clamp(56px,9vh,104px);padding:28px clamp(16px,4vw,56px) 44px;border-top:1px solid var(--line);color:var(--quiet);font-size:15px;display:grid;gap:10px}
+footer p{max-width:60em}footer .links{display:flex;flex-wrap:wrap;gap:6px 24px}
+[data-view=desktop] footer{margin-top:0}
+[data-words=wait] body{visibility:hidden}
+
+/* a phone cannot run it: the film and the project, not a dead end */
+[data-fit=no] #steps{display:none}
+
+/* licences.html */
+main.text{display:block;max-width:820px;margin-inline:auto}.text h1{font-size:clamp(29px,3vw,38px)}.text h2{margin:36px 0 8px;font:600 20px/1.4 var(--text)}.text p{margin-top:12px}.text code{overflow-wrap:anywhere;font-size:.9em}
+.text table{border-collapse:collapse;width:100%;font-size:15px}.text td:first-child{min-width:7.5em}.text td code{overflow-wrap:normal}.text td,.text th{text-align:start;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}
+
+@media(max-width:1149px){
+main{grid-template-columns:minmax(0,1fr)}
+[data-view=desktop] main{padding:0}
+[data-fit=no] #screen{order:-1} /* who can run it sees first what to do, who cannot sees first what it is */
+}
+@media(max-width:640px){
+body{font-size:16px}header{padding-block:12px}nav button{padding:8px 6px;font-size:14px}nav{margin-left:-6px}
+.pair{grid-template-columns:minmax(0,1fr);gap:32px}.main{width:100%;text-align:center}
+.tabs{height:34px;padding:0 10px}.tabs>i{width:9px;height:9px;margin:0 5px 12px 0}.tabs>i+i+i{margin-right:10px}.tab{height:27px;width:104px;padding:0 9px;font-size:12px;gap:5px}.tab.os{width:138px}.tools{height:34px;padding:0 10px;gap:8px}.tools svg{width:46px}.address{height:24px;line-height:24px;font-size:12px;padding:0 11px}
+[data-scene=reach] .hand,[data-scene=press] .hand,[data-scene=open] .hand{left:236px;top:17px}.hand{width:17px;height:22px}#clock b{font-size:29px}
+}
+@media(prefers-reduced-motion:no-preference){main{transition:none}#steps>li.now>*{animation:open .24s ease-out}@keyframes open{from{opacity:0}}}
+@media(max-width:380px){:root:lang(ja) h1{font-size:26px}.name{font-size:16px}}

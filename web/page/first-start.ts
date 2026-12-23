@@ -3,17 +3,22 @@
 // first-start.ts: the choice beside the file chooser, what the page says around the first start (?snap=auto), and what this browser
 // remembers of both. The import ends with a started desktop, saved in this browser before anyone has touched it; every later visit
 // goes on from that one. It is saved once more when it has nothing left to do, so that apps open quickly. Unticked, or after it failed twice in a row, every visit boots. gbos.ts does the work.
-type Words = Record<"file" | "keep" | "before" | "without" | "starting" | "saved" | "restored" | "leave" | "failed" | "room" | "slow" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "lost" | "busy", string>;
+type Words = Record<"fetch" | "terms" | "decide" | "getting" | "reading" | "nofile" | "noget" | "full" | "damaged" | "strange" | "offline" | "file" | "keep" | "before" | "without" | "starting" | "saved" | "restored" | "leave" | "failed" | "room" | "slow" | "bare" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "lost" | "busy", string>;
 export const TEXT: Record<string, Words> = {
 	en: {
+		fetch: "Get the image from Google now (about 3 GB)", terms: "Google's terms for it:",
+		decide: "This project has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.",
+		getting: "Getting your image from Google: {n} %", reading: "Reading your image: {n} %",
+		nofile: "That file did not work: {why} Choose the recovery file again.", noget: "That did not work: {why} What has arrived stays here, so try again.",
+		full: "This disk does not have enough free space: the image needs about 3.5 GB. Free some space and try again.", damaged: "it is damaged or incomplete.", strange: "it is not a Googlebook OS recovery file.", offline: "the connection to Google failed.",
 		file: "Choose your Googlebook OS recovery file (the .zip you downloaded from Google). It stays in this browser.",
 		keep: "Keep the started desktop for quick visits. It is saved before you touch anything, and it is not encrypted.",
-		before: "The first start happens once: about 75 seconds on an Apple M6. After that the desktop is there in 0.3 seconds. This needs up to 11 GB of free space on this disk: up to 8 GB for your image and up to 3 GB for the started desktop. All of it stays in this browser and can be deleted here. What you change on the desktop is not kept.",
-		without: "Every visit then starts from the beginning, which takes about a minute. This needs up to 8 GB of free space on this disk for your image. It stays in this browser and can be deleted here. What you change on the desktop is not kept.",
+		before: "The first start happens once: about 75 seconds on an Apple M6. After that the desktop is there in 0.3 seconds. This needs up to 7 GB of free space on this disk: up to 4 GB for your image and up to 3 GB for the started desktop. All of it stays in this browser and can be deleted here. What you change on the desktop is not kept.",
+		without: "Every visit then starts from the beginning, which takes about a minute. This needs up to 4 GB of free space on this disk for your image. It stays in this browser and can be deleted here. What you change on the desktop is not kept.",
 		starting: "First start. It happens once and takes about a minute. Clicks count only when it is done. Saving it needs up to 3 GB of free space.",
 		saved: "Ready. This desktop is now saved in this browser, unencrypted, on this computer only. Every visit starts from it, so what you change is not kept.",
 		restored: "This is your saved desktop. What you change is not kept.", leave: " Leave it alone for about two more minutes, just once, and apps will open faster on every later visit.",
-		failed: "Your image is ready, but the started desktop could not be saved: {why} The next visit starts from the beginning.", room: "the browser has no more room on this disk.", slow: "this disk took longer than two minutes.",
+		failed: "Your image is ready, but the started desktop could not be saved: {why} The next visit starts from the beginning.", room: "the browser has no more room on this disk.", slow: "this disk took longer than two minutes.", bare: "Googlebook OS did not finish drawing its desktop.",
 		off: "The started desktop is not kept: every visit starts from the beginning. Keeping it needs up to 3 GB of free space and is not encrypted. What you change is never kept.", again: "Start again and keep the started desktop",
 		broken: "Quick start does not work in this browser, so every visit starts from the beginning. What you change is not kept.", retry: "Try again",
 		slowdisk: "This disk was too slow to save the started desktop, so every visit starts from the beginning. What you change is not kept.",
@@ -21,14 +26,19 @@ export const TEXT: Record<string, Words> = {
 		drop: "Delete the image and the saved desktop", dropped: "The image and the saved desktop are deleted.", lost: "Your image is no longer in this browser. A browser deletes such files by itself when the disk gets full. Please choose the recovery file again.", busy: "Another tab still uses them. Close it and try again.",
 	},
 	"zh-TW": {
+		fetch: "現在就從 Google 下載映像檔（約 3 GB）", terms: "Google 對映像檔的條款：",
+		decide: "我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。本專案沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像檔。",
+		getting: "正在從 Google 下載映像檔：{n} %", reading: "正在讀取你的映像檔：{n} %",
+		nofile: "這個檔案不能用：{why}請再選一次復原檔。", noget: "沒有成功：{why}已經下載的部分會保留，請再試一次。",
+		full: "這個磁碟的空間不夠：映像檔大約需要 3.5 GB。請先騰出空間，再試一次。", damaged: "檔案已損壞或不完整。", strange: "它不是 Googlebook OS 的復原檔。", offline: "無法連線到 Google。",
 		file: "選擇你的 Googlebook OS 復原檔（從 Google 下載的 .zip）。它只會留在這個瀏覽器裡。",
 		keep: "保留啟動好的桌面，下次很快就能打開。它在你操作之前就存好，沒有加密。",
-		before: "第一次啟動只需要一次：在 Apple M6 上大約 75 秒，之後 0.3 秒就能看到桌面。這個磁碟最多需要 11 GB 的空間：你的映像檔最多 8 GB，啟動好的桌面最多 3 GB。全部只存在這個瀏覽器裡，也可以在這裡刪除。你在桌面上做的變更不會保留。",
-		without: "這樣每次都會從頭啟動，大約一分鐘。這個磁碟最多需要 8 GB 的空間存放你的映像檔。它只存在這個瀏覽器裡，也可以在這裡刪除。你在桌面上做的變更不會保留。",
+		before: "第一次啟動只需要一次：在 Apple M6 上大約 75 秒，之後 0.3 秒就能看到桌面。這個磁碟最多需要 7 GB 的空間：你的映像檔最多 4 GB，啟動好的桌面最多 3 GB。全部只存在這個瀏覽器裡，也可以在這裡刪除。你在桌面上做的變更不會保留。",
+		without: "這樣每次都會從頭啟動，大約一分鐘。這個磁碟最多需要 4 GB 的空間存放你的映像檔。它只存在這個瀏覽器裡，也可以在這裡刪除。你在桌面上做的變更不會保留。",
 		starting: "第一次啟動，只需要一次，大約一分鐘。完成之前，點擊不會有作用。存下來最多需要 3 GB 的空間。",
 		saved: "準備好了。這個桌面已存在這個瀏覽器裡，沒有加密，只在這台電腦上。每次開啟都從這裡開始，所以你做的變更不會保留。",
 		restored: "這是你存好的桌面。你做的變更不會保留。", leave: "再放著大約兩分鐘不要操作，之後每次造訪，應用程式都會開得更快；只需要這樣做一次。",
-		failed: "你的映像檔已經可以用，但啟動好的桌面沒有存成：{why}下次會從頭啟動。", room: "這個磁碟已經沒有空間給瀏覽器用了。", slow: "這個磁碟太慢，兩分鐘內寫不完。",
+		failed: "你的映像檔已經可以用，但啟動好的桌面沒有存成：{why}下次會從頭啟動。", room: "這個磁碟已經沒有空間給瀏覽器用了。", slow: "這個磁碟太慢，兩分鐘內寫不完。", bare: "Googlebook OS 沒有把桌面畫完。",
 		off: "沒有保留啟動好的桌面，每次都會從頭啟動。保留它最多需要 3 GB 的空間，而且沒有加密。你做的變更都不會保留。", again: "重新啟動並保留桌面",
 		broken: "快速啟動在這個瀏覽器裡無法使用，所以每次都會從頭啟動。你做的變更不會保留。", retry: "再試一次",
 		slowdisk: "這個磁碟太慢，存不下啟動好的桌面，所以每次都會從頭啟動。你做的變更不會保留。",
@@ -36,14 +46,19 @@ export const TEXT: Record<string, Words> = {
 		drop: "刪除映像檔和存好的桌面", dropped: "映像檔和存好的桌面都已刪除。", lost: "你的映像檔已經不在這個瀏覽器裡。磁碟空間不足時，瀏覽器會自己刪除這類檔案。請再選一次復原檔。", busy: "另一個分頁還在使用。請先關閉它，再試一次。",
 	},
 	"zh-CN": {
+		fetch: "现在就从 Google 下载镜像文件（约 3 GB）", terms: "Google 对镜像文件的条款：",
+		decide: "我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。本项目没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像文件。",
+		getting: "正在从 Google 下载镜像文件：{n} %", reading: "正在读取你的镜像文件：{n} %",
+		nofile: "这个文件不能用：{why}请再选一次恢复文件。", noget: "没有成功：{why}已经下载的部分会保留，请再试一次。",
+		full: "这个磁盘的空间不够：镜像文件大约需要 3.5 GB。请先腾出空间，再试一次。", damaged: "文件已损坏或不完整。", strange: "它不是 Googlebook OS 的恢复文件。", offline: "无法连接到 Google。",
 		file: "选择你的 Googlebook OS 恢复文件（从 Google 下载的 .zip）。它只会留在这个浏览器里。",
 		keep: "保留启动好的桌面，下次很快就能打开。它在你操作之前就保存好，没有加密。",
-		before: "第一次启动只需要一次：在 Apple M6 上大约 75 秒，之后 0.3 秒就能看到桌面。这个磁盘最多需要 11 GB 的空间：你的镜像文件最多 8 GB，启动好的桌面最多 3 GB。全部只保存在这个浏览器里，也可以在这里删除。你在桌面上做的更改不会保留。",
-		without: "这样每次都会从头启动，大约一分钟。这个磁盘最多需要 8 GB 的空间存放你的镜像文件。它只保存在这个浏览器里，也可以在这里删除。你在桌面上做的更改不会保留。",
+		before: "第一次启动只需要一次：在 Apple M6 上大约 75 秒，之后 0.3 秒就能看到桌面。这个磁盘最多需要 7 GB 的空间：你的镜像文件最多 4 GB，启动好的桌面最多 3 GB。全部只保存在这个浏览器里，也可以在这里删除。你在桌面上做的更改不会保留。",
+		without: "这样每次都会从头启动，大约一分钟。这个磁盘最多需要 4 GB 的空间存放你的镜像文件。它只保存在这个浏览器里，也可以在这里删除。你在桌面上做的更改不会保留。",
 		starting: "第一次启动，只需要一次，大约一分钟。完成之前，点击不会起作用。保存最多需要 3 GB 的空间。",
 		saved: "准备好了。这个桌面已保存在这个浏览器里，没有加密，只在这台电脑上。每次打开都从这里开始，所以你做的更改不会保留。",
 		restored: "这是你保存的桌面。你做的更改不会保留。", leave: "再放着大约两分钟不要操作，以后每次访问，应用都会打开得更快；只需要这样做一次。",
-		failed: "你的镜像文件已经可以用，但启动好的桌面没有保存成功：{why}下次会从头启动。", room: "这个磁盘已经没有空间给浏览器用了。", slow: "这个磁盘太慢，两分钟内写不完。",
+		failed: "你的镜像文件已经可以用，但启动好的桌面没有保存成功：{why}下次会从头启动。", room: "这个磁盘已经没有空间给浏览器用了。", slow: "这个磁盘太慢，两分钟内写不完。", bare: "Googlebook OS 没有把桌面画完。",
 		off: "没有保留启动好的桌面，每次都会从头启动。保留它最多需要 3 GB 的空间，而且没有加密。你做的更改都不会保留。", again: "重新启动并保留桌面",
 		broken: "快速启动在这个浏览器里无法使用，所以每次都会从头启动。你做的更改不会保留。", retry: "再试一次",
 		slowdisk: "这个磁盘太慢，保存不了启动好的桌面，所以每次都会从头启动。你做的更改不会保留。",
@@ -51,14 +66,19 @@ export const TEXT: Record<string, Words> = {
 		drop: "删除镜像文件和保存的桌面", dropped: "镜像文件和保存的桌面都已删除。", lost: "你的镜像文件已经不在这个浏览器里。磁盘空间不足时，浏览器会自己删除这类文件。请再选一次恢复文件。", busy: "另一个标签页还在使用。请先关闭它，再试一次。",
 	},
 	ja: {
+		fetch: "イメージを今すぐ Google から取得する（約 3 GB）", terms: "イメージについての Google の規約：",
+		decide: "このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。このプロジェクトは Google の許可を得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。",
+		getting: "Google からイメージを取得しています：{n} %", reading: "イメージを読み込んでいます：{n} %",
+		nofile: "このファイルは使えませんでした。{why}リカバリーファイルをもう一度選んでください。", noget: "取得できませんでした。{why}届いた部分は残っているので、もう一度試してください。",
+		full: "このディスクの空きが足りません。イメージには約 3.5 GB が必要です。空きを増やしてから、もう一度試してください。", damaged: "ファイルが壊れているか、不完全です。", strange: "Googlebook OS のリカバリーファイルではありません。", offline: "Google に接続できませんでした。",
 		file: "Googlebook OS のリカバリーファイル（Google からダウンロードした .zip）を選んでください。このブラウザーの中だけに保存されます。",
 		keep: "起動したデスクトップを残して、次回からすばやく開きます。操作する前の状態で保存され、暗号化はされません。",
-		before: "初回の起動は一度だけです。Apple M6 で約75秒かかり、次回からは0.3秒でデスクトップが表示されます。このディスクに最大 11 GB の空きが必要です。イメージに最大 8 GB、起動したデスクトップに最大 3 GB です。すべてこのブラウザーの中だけに保存され、ここで削除できます。デスクトップで変更した内容は残りません。",
-		without: "毎回最初から起動し、1分ほどかかります。イメージのために、このディスクに最大 8 GB の空きが必要です。このブラウザーの中だけに保存され、ここで削除できます。デスクトップで変更した内容は残りません。",
+		before: "初回の起動は一度だけです。Apple M6 で約75秒かかり、次回からは0.3秒でデスクトップが表示されます。このディスクに最大 7 GB の空きが必要です。イメージに最大 4 GB、起動したデスクトップに最大 3 GB です。すべてこのブラウザーの中だけに保存され、ここで削除できます。デスクトップで変更した内容は残りません。",
+		without: "毎回最初から起動し、1分ほどかかります。イメージのために、このディスクに最大 4 GB の空きが必要です。このブラウザーの中だけに保存され、ここで削除できます。デスクトップで変更した内容は残りません。",
 		starting: "初回の起動です。一度だけで、1分ほどかかります。終わるまでクリックは反映されません。保存には最大 3 GB の空きが必要です。",
 		saved: "準備ができました。このデスクトップは、このブラウザーの中に暗号化せずに、このコンピューターにだけ保存されました。毎回ここから始まるため、変更した内容は残りません。",
 		restored: "保存したデスクトップです。変更した内容は残りません。", leave: "一度だけ、このままあと約2分間操作しないでおくと、次回からアプリが速く開きます。",
-		failed: "イメージは使えますが、起動したデスクトップを保存できませんでした。{why}次回は最初から起動します。", room: "このディスクには、ブラウザーが使える空きがもうありません。", slow: "このディスクでは2分以内に書き込めませんでした。",
+		failed: "イメージは使えますが、起動したデスクトップを保存できませんでした。{why}次回は最初から起動します。", room: "このディスクには、ブラウザーが使える空きがもうありません。", slow: "このディスクでは2分以内に書き込めませんでした。", bare: "Googlebook OS のデスクトップの表示が終わりませんでした。",
 		off: "起動したデスクトップは残していないため、毎回最初から起動します。残すには最大 3 GB の空きが必要で、暗号化はされません。変更した内容はどちらの場合も残りません。", again: "もう一度起動してデスクトップを残す",
 		broken: "このブラウザーではクイック起動を使えないため、毎回最初から起動します。変更した内容は残りません。", retry: "もう一度試す",
 		slowdisk: "このディスクは遅く、起動したデスクトップを保存できなかったため、毎回最初から起動します。変更した内容は残りません。",
@@ -84,6 +104,15 @@ export function remembered(store: Pick<Storage, "getItem" | "setItem"> = localSt
 	};
 }
 
+/** The button that fetches the image, and Google's terms for it, which stand there in Google's own words. */
+export function offer(box: HTMLElement, wanted: readonly string[] = navigator.languages) { const w = TEXT[box.lang = language(wanted)], [terms, decide] = box.querySelectorAll("span"); box.querySelector("button")!.textContent = w.fetch; terms.textContent = w.terms; decide.textContent = w.decide; }
+
+/** What stands under the file chooser while the image comes in (`got`: from Google, not from the visitor's file), and when it did not. */
+export function importing(wanted: readonly string[] = navigator.languages) {
+	const w = TEXT[language(wanted)], why = (m: string) => (/damaged|ends early/.test(m) ? w.damaged : /neither a zip|zip file is empty|no partition table|"super"|this image has no|not the (file|one) this page/.test(m) ? w.strange : /connection|server/.test(m) ? w.offline : `${m}.`);
+	return { progress: (part: number, got: boolean) => (got ? w.getting : w.reading).replace("{n}", String(Math.round(part * 100))), failed: (e: any, got: boolean) => { const m = String(e?.message ?? e); return e?.name === "QuotaExceededError" || /no more room/.test(m) ? w.full : (got ? w.noget : w.nofile).replace("{why}", () => why(m)); } };
+}
+
 /**
  * What asks for the file (`ask`), the choice beside it (`choice`), the line under the picture (`box`) and its buttons, which delete the saved desktop
  * (`forget`), delete the image with it (`drop`), or start again and keep the desktop (`restart`). `say(state)`: one of the words above; `leave`: with the wish to leave the desktop alone.
@@ -94,28 +123,57 @@ export function firstStart(box: HTMLElement, ask: HTMLElement, choice: HTMLEleme
 	tick.addEventListener("change", () => { mind.choose(tick.checked); needs(); });
 	const say = (state: "starting" | "saved" | "restored" | "failed" | "off" | "broken" | "slowdisk" | "forgotten" | "dropped" | "lost" | "busy", e?: any, leave = false) => {
 		box.hidden = false; box.dataset.state = state; one.hidden = state !== "saved" && state !== "restored"; all.hidden = state === "starting" || state === "dropped" || state === "lost"; more.hidden = !["off", "broken", "slowdisk", "forgotten"].includes(state); more.textContent = state === "broken" || state === "slowdisk" ? w.retry : w.again;
-		line.textContent = w[state].replace("{why}", () => (e?.name === "QuotaExceededError" || /no more room|no space available/i.test(e?.message) ? w.room : e?.name === "SaveTooSlowError" ? w.slow : `${String(e?.message ?? e)}.`)) + (leave ? w.leave : "");
+		line.textContent = w[state].replace("{why}", () => (e?.name === "QuotaExceededError" || /no more room|no space available/i.test(e?.message) ? w.room : e?.name === "SaveTooSlowError" ? w.slow : e?.name === "NoDesktopError" ? w.bare : `${String(e?.message ?? e)}.`)) + (leave ? w.leave : "");
 	};
 	// Deleted is deleted: without this the next visit would write the gigabytes again.
 	one.addEventListener("click", () => void forget().then(() => { mind.choose(false); say("forgotten"); }, (e) => { line.textContent = String(e?.message ?? e); })); all.addEventListener("click", drop); more.addEventListener("click", () => { mind.again(); restart(); });
 	return say;
 }
 
+/** What complete() reads: the guest's windows, each with how far its picture is, and the size of the picture that the wallpaper has loaded. */
+export const WINDOWS = "dumpsys window windows | grep -E 'Window #|mDrawState='; dumpsys activity service com.android.systemui/.wallpapers.ImageWallpaper | grep 'bitmap dimensions='";
 /**
- * Waits until the desktop is finished, by its picture alone: the guest says nothing about it. "The same" leaves out a spot of up to
- * 1 % (this desktop has a small moving one). While it is being built it rests for up to 2.4 s at a time. Then it looks finished, and
+ * Is the desktop whole? Its three windows (taskbar, launcher, wallpaper) have drawn, and no window is waiting for its first picture.
+ * Each of these is needed: the launcher's window has already drawn when it shows nothing but a loading ring, and the taskbar is there
+ * for a moment before the launcher makes all of it anew. The wallpaper's window says "drawn" before there is a picture in it: a slow
+ * computer was black there for more than a minute. So the wallpaper itself is asked too (-1x-1 until its picture is loaded).
+ */
+export function complete(windows: string) {
+	const drawn = new Set<string>(); let name = "";
+	for (const l of windows.split("\n")) { const w = /Window #\d+ Window\{(.*)\}/.exec(l), d = /mDrawState=(\w+)/.exec(l)?.[1]; if (w) name = w[1].split(/[ ./]/).at(-1)!; if (d === "HAS_DRAWN") drawn.add(name); else if (d && d !== "NO_SURFACE") return false; }
+	const wall = [...windows.matchAll(/bitmap dimensions=(\S+)/g)].map((m) => m[1]);
+	return ["Taskbar", "NexusLauncherActivity", "ImageWallpaper"].every((n) => drawn.has(n)) && wall.length > 0 && wall.every((s) => /^[1-9]\d*x[1-9]\d*$/.test(s));
+}
+
+/**
+ * Waits until `whole` says so. The next question comes `every` ms after the last answer, so a slow machine is asked less often. Rejects
+ * at `until` (performance.now()): a start without a desktop is not a finished one.
+ */
+export async function desktop(whole: () => Promise<boolean>, until: number, every = 2000) {
+	for (; performance.now() < until; await new Promise((r) => setTimeout(r, every))) if (await whole()) return;
+	throw Object.assign(new Error("Android did not finish its desktop"), { name: "NoDesktopError" });
+}
+
+/**
+ * Waits until the desktop is finished: by its picture, once `there` says that all of it is drawn. Rest before that does not count: on a
+ * slow start the launcher's loading ring turned on a black screen for longer than any rest asked for here, and a saved ring is what
+ * every later visit would open with. "The same" leaves out a spot of up to 1 % (this desktop has a small moving one, and that ring is
+ * one too). While it is being built it rests for up to 2.4 s at a time. Then it looks finished, and
  * 2 to 9 s later the launcher draws all of it once more (10 starts looked at, every one): saved before that, the icons would go away
  * and come back on every later visit. So: a picture that rested, went and came back has to rest for `ms`; one that never went, for
- * `alone`. Time in a background tab does not count. Returns when that rest began (performance.now()), or null after `most` ms.
+ * `alone`. These times are from a computer that needs 40 s to the unlocked user; a slower one (`pace` times that) rests longer in
+ * between, so all of them are multiplied. Time in a background tab does not count. Returns when that rest began (performance.now()),
+ * or null `most` ms after `there`. Rejects when `there` does.
  */
-export async function settled(canvas: HTMLCanvasElement, ms = 3000, alone = 12000, most = 90000) {
-	const c = document.createElement("canvas"), W = 54, H = 96; c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }), begun = performance.now(), rested: number[][] = []; let ref: number[] | null = null, since = begun, away = 0;
+export async function settled(canvas: HTMLCanvasElement, there: Promise<void>, pace = 1, ms = 3000 * pace, alone = 12000 * pace, most = 90000 * pace) {
+	const c = document.createElement("canvas"), W = 54, H = 96; c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }), rested: number[][] = []; let ref: number[] | null = null, since = 0, away = 0, from = Infinity, none: any = null; there.then(() => { from = performance.now(); }, (e) => { none = e; });
 	const same = (a: number[], b: number[]) => a.reduce((n, v, i) => n + +(v !== b[i]), 0) <= 0.01 * a.length;
 	for (;;) {
-		if (document.hidden) { const at = performance.now(); await new Promise((r) => setTimeout(r, 200)); away += performance.now() - at; ref = null; continue; } // a tab in the background is not painted: its picture says nothing
+		if (none) throw none;
+		if (document.hidden) { const at = performance.now(); await new Promise((r) => setTimeout(r, 200)); if (from < Infinity) away += performance.now() - at; ref = null; continue; } // a tab in the background is not painted: its picture says nothing
 		x.drawImage(canvas, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, p = Array.from({ length: W * H }, (_, i) => (d[4 * i] >> 5) * 4 + (d[4 * i + 1] >> 6)), t = performance.now();
-		if (!ref || !same(p, ref)) { if (ref && t - since >= 1000) rested.push(ref); ref = p; since = t; } else if (t - since >= ms && (t - since >= alone || rested.some((r) => same(r, p)))) return Math.round(since);
-		if (t - begun - away > most) return null; await new Promise((r) => setTimeout(r, 200));
+		if (!ref || !same(p, ref)) { if (ref && t - since >= 1000 * pace) rested.push(ref); ref = p; since = t; } else { const at = Math.max(since, from); if (t - at >= ms && (t - at >= alone || rested.some((r) => same(r, p)))) return Math.round(at); }
+		if (t - from - away > most) return null; await new Promise((r) => setTimeout(r, 200));
 	}
 }
 
@@ -128,7 +186,7 @@ export async function resting(ticks: () => Promise<[number, number]>, over: () =
 	const begun = performance.now(); let was: [number, number] | null = null, since = 0;
 	for (;;) {
 		const now = document.hidden ? null : await ticks(), t = performance.now(); if (over()) return false;
-		if (!now || !was || (now[0] - was[0]) > share * (now[1] - was[1])) since = t; // looked at from here on
+		if (!now || !was || !(now[0] - was[0] < share * (now[1] - was[1]))) since = t; // looked at from here on; an answer without numbers is no rest
 		else if (t - since >= rest) return true;
 		if (now && t - begun > most) return true; was = now; await new Promise((r) => setTimeout(r, every));
 	}

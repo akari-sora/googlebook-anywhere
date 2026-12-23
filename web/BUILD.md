@@ -60,11 +60,12 @@ What the page does from there: [how it works](README.md#how-it-works).
 |---|---|
 | `run.sh`, `build.sh`, `inputs.tsv` | Start, build from source, and the list of inputs with their SHA-256 |
 | `page/` | The page and its local server |
+| `site/` | The same page as plain files for a web address, without a server of its own: `build.sh vendor`, then `build.sh site` |
 | `kernel/` | Patches for unkernel and Linux, and the build script |
 | `guest/` | Our boot image: the first program and the start-up files |
 | `source/` | List of the source code behind the files we build, and the script that packs it into one archive |
 | `bench/` | The benchmark, the result of every run, and the tests of saving |
-| `tools/` | Puts the vendor partition into the right order |
+| `tools/` | Puts the vendor partition into the right order, makes the smaller one for a web address, and finds the needed parts of the recovery file |
 
 The tests need no network, Docker or browser. The last one takes checks out of a copy, one at a time, and fails if no test notices:
 
@@ -72,6 +73,7 @@ The tests need no network, Docker or browser. The last one takes checks out of a
 bash tests/web/run-sh-test.sh
 bash tests/web/source-test.sh      # Linux only
 node --no-warnings tests/web/page-test.mjs
+node --no-warnings tests/web/site-test.mjs
 node --no-warnings web/bench/snap-limit-test.mjs
 node --no-warnings web/bench/snap-sum-test.mjs
 python3 -I tests/web/mutate.py

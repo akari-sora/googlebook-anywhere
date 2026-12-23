@@ -127,6 +127,7 @@ for sh in "${BASHES[@]}"; do
 	check "[$sh] the page, the SDK without types, the parts and the vendor disk are served" \
 'gives / "recovery file" && gives /sdk/js/core/instance.ts "one         = 1" && gives /kernel.wasm "^200 part android.wasm" && gives /virgl/virgl.mjs "part virgl.mjs" && gives /disk/4 "^200 AAAA" && gives /disk/0 "gbos-boot"'
 	check "[$sh] there is no disk 1 to 3: those come from the user's file, in the browser" 'gives /disk/1 ^404 && gives /disk/3 ^404'
+	check "[$sh] without a file, the page can get the image from Google, through this server" 'gives /config.json "\"recovery\":\"/recovery\"" && grep -q "Press the button in the page" <<< "$out"'
 	refuses "a port that is in use" "port $port is in use" --port "$port"
 	kill "$server"; wait "$server" 2>/dev/null; server=''
 done

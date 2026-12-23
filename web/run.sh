@@ -3,7 +3,8 @@
 # SPDX-FileCopyrightText: 2026 ImL1s
 # Googlebook OS in a browser tab, from your own copy of Google's official recovery file. macOS and Linux, as a normal user.
 # It checks the tools, puts every input into a cache directory (each checked by SHA-256, see inputs.tsv), and serves the
-# page on 127.0.0.1 only. The recovery file is read by your browser and stays in it; nothing is uploaded.
+# page on 127.0.0.1 only. The recovery file is read by your browser and stays in it; nothing is uploaded. Without a file of
+# yours, the page has a button that gets the parts it needs from Google (about 3 of the 7.7 GB).
 #
 # usage: web/run.sh [--build] [--recovery FILE | --download-recovery] [--port N] [--check]
 #   (default)            our kernel, renderer and boot image come prebuilt
@@ -143,14 +144,17 @@ if [ "$CHECK" = 1 ]; then log "everything is there"; exit 0; fi
 # --- the page
 if (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; then die "port $PORT is in use: choose another with --port"; fi
 cpus=4; [ "$(getconf _NPROCESSORS_ONLN)" -lt 8 ] || cpus=8
+offer=(--recovery-url "$(row recovery.zip 4)") how="Press the button in the page: it gets what it needs from Google, about 3 GB. Or choose the recovery file there: $(row recovery.zip 4)"
+[ -z "$RECOVERY" ] || offer=() how="Choose the recovery file in the page: $RECOVERY"
 cat <<TEXT
 
 Open this in Chrome, on this computer:
 
   http://127.0.0.1:$PORT/?image=own&cpus=$cpus&add=gbos.setup%3Dskip&snap=auto
 
-Choose the recovery file in the page: ${RECOVERY:-$(row recovery.zip 4)}
-The browser keeps the parts it needs (3.4 GB) for the next visits; while it reads the file it needs 8 GB of free disk.
+$how
+The browser keeps the parts it needs (3.4 GB) for the next visits. A recovery file other than the one this was tested with
+needs 8 GB of free disk while it is read.
 Ctrl-C here ends the server.
 
 The first start happens once. With the box beside the file chooser ticked, the browser then keeps the started desktop too
@@ -159,4 +163,4 @@ desktop is not kept. The buttons under the picture delete the desktop, or the de
 
 TEXT
 exec node "$here/page/serve.mjs" --port "$PORT" --sdk "$sdk" --kernel "$parts/android.wasm" --virgl "$parts" \
-	--disks "$parts/gbos-boot.erofs,,,,$CACHE/vendor.erofs"
+	--disks "$parts/gbos-boot.erofs,,,,$CACHE/vendor.erofs" ${offer[@]+"${offer[@]}"}

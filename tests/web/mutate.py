@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 WEB = HERE.parent.parent / "web"
 RUN, PAGE = ["bash", str(HERE / "run-sh-test.sh")], ["node", "--no-warnings", str(HERE / "page-test.mjs")]
 LIMIT = ["node", "--no-warnings", str(WEB / "bench/snap-limit-test.mjs")]
+SITE = ["node", "--no-warnings", str(HERE / "site-test.mjs")]
 SOURCE = ["bash", str(HERE / "source-test.sh")]     # Linux only
 
 # (id, file, original text, mutated text, test)
@@ -45,6 +46,27 @@ MUTATIONS = [
     ("source-files-hash", "source/source.sh", 'is "$sum" "$t/x.tar" ||', "true ||", SOURCE),
     ("archive-same-bytes", "source/source.sh", "--mtime=@0 ", "", SOURCE),
     ("files-as-committed", "source/source.sh", """echo '* -text -ident -filter -working-tree-encoding' > "$t/.git/info/attributes\"""", ': > "$t/.git/info/attributes"', SOURCE),
+    ("site-input-hash", "site/make.mjs", "if (b.length !== r.bytes || sha(b) !== r.sha256) die(", "if (false) die(", SITE),
+    ("site-sdk-hash", "site/make.mjs", '!== rows.get("sdk")?.sha256) die(', '=== "") die(', SITE),
+    ("site-root-address", "site/make.mjs", "if (bad) die(", "if (false) die(", SITE),
+    ("site-empty-folder", "site/make.mjs", "if (existsSync(out) && readdirSync(out).length) die(", "if (false) die(", SITE),
+    ("site-source-needed", "site/make.mjs", 'sourceSha = need("source-sha256")', 'sourceSha = A.get("source-sha256") ?? "0".repeat(64)', SITE),
+    ("all-processors", "site/site.ts", "gbos.setup=skip kw.smp=boot", "gbos.setup=skip", SITE),
+    ("saved-desktop-outlives-a-word", "site/make.mjs", "filter(([p]) => !AROUND.test(p))", "filter(() => true)", SITE),
+    ("saved-desktop-belongs-to-its-machine", "site/make.mjs", "|parts)\\.js$", "|parts|snap)\\.js$", SITE),
+    ("sw-file-hash", "site/sw.js", ", integrity: `sha256-${FILES[path]}`", "", SITE),
+    ("sw-embedder-policy", "site/sw.js", '"Cross-Origin-Embedder-Policy": "require-corp", ', "", SITE),
+    ("sw-opener-policy", "site/sw.js", '"Cross-Origin-Opener-Policy": "same-origin", ', "", SITE),
+    ("sw-content-policy", "site/sw.js", "connect-src 'self'", "connect-src *", SITE),
+    ("sw-own-files-only", "site/sw.js", "if (!Object.hasOwn(FILES, path))", "if (!(path in FILES))", SITE),
+    ("sw-later-version-waits", "site/sw.js", "if (!self.registration.active) self.skipWaiting()", "self.skipWaiting()", SITE),
+    ("sw-other-tab", "site/sw.js", "if (tabs.length < 2) for", "for", SITE),
+    ("sw-other-caches", "site/sw.js", 'if (k.startsWith("gbos-site-") && k !== CACHE)', "if (k !== CACHE)", SITE),
+    ("part-piece-hash", "page/parts.ts", "if (hex(await crypto.subtle.digest(\"SHA-256\", b)) !== x.sha256)", "if (false)", SITE),
+    ("part-goes-on", "page/parts.ts", "if ((await sizeOf(d, x.sha256)) === x.bytes) add(x.bytes); else todo.push(x);", "todo.push(x);", SITE),
+    ("part-one-download", "page/parts.ts", "running ??= ", "running = ", SITE),
+    ("check-phone-first", "site/checks.ts", 's.phone ? "phone" : !s.secure', '!s.webgl2 ? "webgl2" : s.phone ? "phone" : !s.secure', SITE),
+    ("check-memory64", "site/checks.ts", "!s.memory64 || !s.threads", "!s.threads", SITE),
     ("listen-address", "page/serve.mjs", '.listen(port, "127.0.0.1", ', ".listen(port, ", PAGE),
     ("host-header", "page/serve.mjs", "if (q.headers.host !== `127.0.0.1:${port}`) return end(403);", "", PAGE),
     ("served-directories", "page/serve.mjs", 'const p = path.resolve(root, "." + path.posix.normalize("/" + rel)); return p.startsWith(root + path.sep) ? p : null;',
@@ -66,10 +88,20 @@ MUTATIONS = [
     ("a-slow-disk-is-remembered", "page/first-start.ts", "put({ slow: true });", "", PAGE),
     ("the-choice-is-remembered", "page/first-start.ts", "mind.choose(tick.checked); needs();", "needs();", PAGE),
     ("deleted-stays-deleted", "page/first-start.ts", "mind.choose(false); say", "say", PAGE),
-    ("the-redraw-is-waited-for", "page/first-start.ts", "(t - since >= alone || rested.some((r) => same(r, p)))", "true", PAGE),
-    ("a-rest-without-redraw-ends", "page/first-start.ts", "t - since >= alone || ", "", PAGE),
+    ("the-redraw-is-waited-for", "page/first-start.ts", "(t - at >= alone || rested.some((r) => same(r, p)))", "true", PAGE),
+    ("a-rest-without-redraw-ends", "page/first-start.ts", "t - at >= alone || ", "", PAGE),
+    ("no-rest-before-the-desktop", "page/first-start.ts", "Math.max(since, from)", "since", PAGE),
+    ("no-desktop-is-not-ready", "page/first-start.ts", "if (none) throw none;", "if (none) return 0;", PAGE),
+    ("the-guest-is-asked", "page/first-start.ts", "if (await whole()) return;", "return;", PAGE),
+    ("the-wait-for-the-desktop-ends-badly", "page/first-start.ts", "\tthrow Object.assign(new Error(\"Android did not", "\treturn; throw Object.assign(new Error(\"Android did not", PAGE),
+    ("a-window-under-way", "page/first-start.ts", 'else if (d && d !== "NO_SURFACE") return false;', "", PAGE),
+    ("all-three-windows", "page/first-start.ts", '["Taskbar", "NexusLauncherActivity", "ImageWallpaper"].every(', '["Taskbar", "NexusLauncherActivity", "ImageWallpaper"].some(', PAGE),
+    ("the-wallpaper-has-its-picture", "page/first-start.ts", " && wall.length > 0 && wall.every((s) => /^[1-9]\\d*x[1-9]\\d*$/.test(s))", "", PAGE),
+    ("the-wallpaper-answers", "page/first-start.ts", " && wall.length > 0", "", PAGE),
+    ("the-wallpaper-too", "page/first-start.ts", '"NexusLauncherActivity", "ImageWallpaper"]', '"NexusLauncherActivity"]', PAGE),
+    ("a-slow-computer-gets-time", "page/first-start.ts", "ms = 3000 * pace", "ms = 3000", PAGE),
     ("a-touch-ends-the-wait", "page/first-start.ts", "if (over()) return false;", "", PAGE),
-    ("work-starts-the-rest-again", "page/first-start.ts", "(now[0] - was[0]) > share * (now[1] - was[1])", "false", PAGE),
+    ("work-starts-the-rest-again", "page/first-start.ts", " || !(now[0] - was[0] < share * (now[1] - was[1]))) since = t;", ") since = t;", PAGE),
     ("no-rest-in-a-hidden-tab", "page/first-start.ts", "document.hidden ? null : await ticks()", "await ticks()", PAGE),
     ("a-failed-second-save-is-remembered", "page/first-start.ts", "noLater(late: boolean) { put({ late }); }", "noLater(late: boolean) { }", PAGE),
     ("the-second-save-needs-a-first", "page/snap.ts", "if (settled && (was?.key !== key || was.settled)) return null;", "if (settled && was?.settled) return null;", LIMIT),
@@ -84,6 +116,37 @@ MUTATIONS = [
     ("saved-map-is-compared", "page/snap-worker.ts", 'if (want && sum.take() !== want.split("-")[0]) throw wrong();', "sum.take();", PAGE),
     ("only-a-still-picture", "page/snap.ts", "if (n1 !== n || s1 !== seq) {", "if (false) {", PAGE),
     ("earlier-image-goes-first", "page/import-worker.ts", "try { await root.removeEntry(DIR, { recursive: true }); }", "try { }", PAGE),
+    ("no-reading-is-no-rest", "page/first-start.ts", "!(now[0] - was[0] < share * (now[1] - was[1]))", "now[0] - was[0] > share * (now[1] - was[1])", PAGE),
+    ("recovery-only-pieces", "page/serve.mjs", ' || !/^bytes=\\d+-\\d+$/.test(q.headers.range ?? "")', "", PAGE),
+    ("recovery-for-this-page", "page/serve.mjs", '(q.headers["sec-fetch-site"] ?? "same-origin") !== "same-origin"', "false", PAGE),
+    ("recovery-from-one-address", "page/serve.mjs", 'redirect: "error", ', "", PAGE),
+    ("recovery-is-a-piece", "page/serve.mjs", "if (a.status !== 206) {", "if (false) {", PAGE),
+    ("start-with-the-button", "run.sh", '--disks "$parts/gbos-boot.erofs,,,,$CACHE/vendor.erofs" ${offer[@]+"${offer[@]}"}', '--disks "$parts/gbos-boot.erofs,,,,$CACHE/vendor.erofs"', RUN),
+    ("piece-hash", "page/import-worker.ts", "if (hex(await sha(b)) !== w.sums[i]) die(", "if (false) die(", PAGE),
+    ("no-thread-is-said", "page/import-worker.ts", "e.preventDefault?.(); end(dead = {", "e.preventDefault?.(); void (dead = {", PAGE),
+    ("no-thread-is-remembered", "page/import-worker.ts", "if (dead) return end(dead);", "", PAGE),
+    ("a-chunk-that-does-not-fit-on-the-disk", "page/import-worker.ts", "take = () => {}; end({ error: e.message, final: true });", "", PAGE),
+    ("piece-goes-on-after-a-break", "page/import-worker.ts", "from.open(w.at + have, w.n - have, stop.signal)", "(have = 0, from.open(w.at, w.n, stop.signal))", PAGE),
+    ("damaged-piece-starts-again", "page/import-worker.ts", "if (!bytes) { tell(-w.n); have = 0; bytes = new Uint8Array(w.n); }", "bytes ??= new Uint8Array(w.n);", PAGE),
+    ("a-few-bytes-are-no-progress", "page/import-worker.ts", "n = have - before > CHUNK >> 2 ? 1 : n + 1;", "n = have > before ? 1 : n + 1;", PAGE),
+    ("piece-not-the-whole-file", "page/import-worker.ts", "if (r.status !== 206 || (all", "if ((all", PAGE),
+    ("piece-of-the-same-file", "page/import-worker.ts", " || (all && +all !== size)", "", PAGE),
+    ("no-use-in-asking-again", "page/import-worker.ts", "if (e.final || stop.signal.aborted) throw e; n =", "n =", PAGE),
+    ("not-asked-for-ever", "page/import-worker.ts", "(n > TRIES ? null : WAIT * 2 ** n)", "WAIT", PAGE),
+    ("silent-server", "page/import-worker.ts", 'mute.abort(new Error("the server stopped sending"))', "{}", PAGE),
+    ("left-chunks-are-checked", "page/import-worker.ts", "else if (hex(await sha(b)) === w.sums[i - w.first])", "else", PAGE),
+    ("left-chunks-are-kept", "page/import-worker.ts", "w.left.delete(i - w.first);", ";", PAGE),
+    ("zeros-are-zeros", "page/import-worker.ts", "if (!w) p.h.write(b.fill(0), { at: i * CHUNK }); else", "if (w)", PAGE),
+    ("no-image-while-it-is-made", "page/import-worker.ts", 'try { await dir.removeEntry("image.json"); }', "try { }", PAGE),
+    ("room-for-a-piece", "page/import-worker.ts", 'return n === false ? give("this browser has no more room for the image") : n;', "return n;", PAGE),
+    ("a-full-disk-says-so", "page/import-worker.ts", 'if (e?.name !== "QuotaExceededError") throw e; n = false;', "throw e;", PAGE),
+    ("window-of-zeros", "page/import-worker.ts", "start: (c) => c.enqueue(l.out), ", "", PAGE),
+    ("bits-of-the-block-before", "page/import-worker.ts", "if (first) b[0] = (b[0] & (0xff << bit)) | l.end;", "", PAGE),
+    ("a-piece-ends-whole", "page/import-worker.ts", "last = (at += b.length) === n;", "last = (at += b.length) < 0;", PAGE),
+    ("growing-is-waited-for", "page/import-worker.ts", "if (f.size < to) continue;", "", PAGE),
+    ("growing-is-another-file", "page/import-worker.ts", "if (f.size > size) give(", "if (false) give(", PAGE),
+    ("growing-ends", "page/import-worker.ts", "f.size === size && Date.now() - f.lastModified > SETTLED ? null : 5 * LOOK", "5 * LOOK", PAGE),
+    ("growing-has-holes", "page/import-worker.ts", "f.size === size && Date.now() - f.lastModified > SETTLED ? null : 5 * LOOK", "null", PAGE),
 ]
 
 
@@ -112,7 +175,7 @@ def main():
         sys.exit(f"unknown: {', '.join(sorted(unknown))}")
     if sys.platform != "linux":
         print("SKIP the mutations of source/source.sh: Linux only")
-    for test in (RUN, PAGE, LIMIT, SOURCE): # a test that is red already proves nothing
+    for test in (RUN, PAGE, LIMIT, SITE, SOURCE): # a test that is red already proves nothing
         if subprocess.run(test, env={**os.environ, "GBOS_WEB_DIR": str(WEB)}, capture_output=True).returncode:
             sys.exit(f"{Path(test[-1]).name} fails without a mutation: run it first")
     todo = [m for m in MUTATIONS if (not args or m[0] in args) and (m[4] is not SOURCE or sys.platform == "linux")]

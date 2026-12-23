@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 ImL1s
+// sw.js: the service worker of the page on a web address. It does two things:
+//   1. It adds the headers a static host does not send. Shared memory, which a machine with several processors needs, exists
+//      only in a page with COOP and COEP ("cross-origin isolated"), and the content policy lets the page talk to nobody else.
+//   2. It keeps the page's own files, each checked by SHA-256, so a later visit needs no network and never mixes two versions.
+// make.mjs fills in FILES (path: SHA-256 in base64) and BUILD. It reads and sends nothing of yours.
+const BUILD = "", FILES = {};
+const CACHE = `gbos-site-${BUILD}`, SCOPE = new URL("./", location.href).href;
+const TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json", wasm: "application/wasm", svg: "image/svg+xml", webp: "image/webp", jpg: "image/jpeg", png: "image/png", woff2: "font/woff2", mp4: "video/mp4", webm: "video/webm" };
+const POLICY = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self'; media-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const headers = (path) => ({
+	"Content-Type": TYPES[path.split(".").pop()] ?? "application/octet-stream", ETag: `"${FILES[path]}"`, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
+	"Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin", "Content-Security-Policy": POLICY,
+});
+/** One of the page's own files: the kept one, else from the server, checked, then kept. */
+async function own(path) {
+	const cache = await caches.open(CACHE), key = SCOPE + path, kept = await cache.match(key); if (kept) return kept;
+	const r = await fetch(key, { cache: "no-cache", credentials: "omit", integrity: `sha256-${FILES[path]}` }); if (!r.ok) return new Response(`${path}: the server answered ${r.status}`, { status: 503, headers: { "Content-Type": "text/plain" } });
+	const made = new Response(await r.arrayBuffer(), { headers: headers(path) }); await cache.put(key, made.clone()).catch(() => {}); return made; // no room to keep it: it still works
+}
+self.addEventListener("install", (e) => {
+	// The first version starts at once. A later one waits until no tab uses the one before, or until the page asks (site.ts), which it does only before a machine runs.
+	if (!self.registration.active) self.skipWaiting(); e.waitUntil(own("index.html"));
+});
+self.addEventListener("activate", (e) => e.waitUntil((async () => {
+	const tabs = await self.clients.matchAll({ type: "window", includeUncontrolled: true }); if (tabs.length < 2) for (const k of await caches.keys()) if (k.startsWith("gbos-site-") && k !== CACHE) await caches.delete(k); // a second tab may still run the old version
+	await self.clients.claim();
+})()));
+self.addEventListener("message", (e) => { if (e.data === "now") self.skipWaiting(); });
+self.addEventListener("fetch", (e) => {
+	const { method, url } = e.request, u = new URL(url); if (!url.startsWith(SCOPE) || (method !== "GET" && method !== "HEAD")) return;
+	const path = decodeURIComponent(u.pathname.slice(new URL(SCOPE).pathname.length)) || "index.html";
+	if (!Object.hasOwn(FILES, path)) { if (path.startsWith("v/")) e.respondWith(caches.match(u.origin + u.pathname).then((r) => r ?? fetch(e.request))); return; } // the version of an older tab; anything else is the browser's own business
+	e.respondWith(own(path).then((r) => (method === "HEAD" ? new Response(null, { status: r.status, headers: r.headers }) : r), (x) => new Response(`${path}: ${x?.message ?? x}`, { status: 503, headers: { "Content-Type": "text/plain" } })));
+});
