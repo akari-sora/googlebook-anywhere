@@ -114,10 +114,10 @@ Each of them needs a different file from Google, 7.7 to 7.9 GB. What you need fi
 |---|---|---|
 | Browser: the saved desktop is back (M6 Mac) | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system |
 | Browser: the first start (otherwise idle M6 Mac) | **about 70 s** | wasmdroid is clearly faster here |
-| Tablet: the first start of Chrome after Googlebook OS boots (Galaxy Tab S9) | **8.05 s** | 42.3 s with our speed settings switched off |
+| Tablet: the first start of Chrome after Googlebook OS boots (Galaxy Tab S9) | **8.05 s**; **11.5 s** until Chrome's message has gone | 42.3 s with our speed settings switched off |
 | Mac: from off to the login screen (M6 Mac, virtual machine with 4 GB, 1920x1080) | **2.75 s** | 18.06 s with all five changes switched off |
 
-These are medians. Conditions, ranges and every single run: [docs/BENCHMARKS.md](docs/BENCHMARKS.md). On the tablet, with the speed settings on, 24 background packages of Googlebook OS do not run. A large part of the gain comes from that, but the other settings alone also make the start much faster.
+These are medians. Conditions, ranges and every single run: [docs/BENCHMARKS.md](docs/BENCHMARKS.md). On the tablet, with the speed settings on, 24 background packages of Googlebook OS do not run. A large part of the gain comes from that, but the other settings alone also make the start much faster. When the page is finished, a message from Chrome that our app's setting causes still covers its lowest visible lines in all 12 starts with the settings on. We do not count the message. If you wait until it has gone, it is 11.5 s and 3.6 times as fast (rounded down).
 
 ## How it works
 

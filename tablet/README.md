@@ -34,15 +34,18 @@ Tested by us on one Galaxy Tab S9. Not tested: any other tablet.
 
 ## How fast
 
-[![The first start of Chrome after Googlebook OS boots on the tablet, with our speed settings off and on, side by side in real time: 42.37 s and 8.07 s](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
+[![The first start of Chrome after Googlebook OS boots on the tablet, with our speed settings off and on, side by side in real time: 42.37 s and 8.07 s until the page is finished, on the right 11.51 s until Chrome's message has gone](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
 
-Left: our speed settings are switched off. Right: they are on. Both run in real time (23 December); the pink picture at 0 seconds is our test tool's mark for the launch command. Shown are the starts nearest to the median of each side; of two equally near ones, the earlier: start 4 with the settings off (AA4), 42.37 s, and start 4 with them on (AB4), 8.07 s. Chrome's message in the picture, “Chrome is loading flags from a command-line file …”, comes from the renderer setting that our app makes; it appears on both sides. [Video](../showcase/tablet-chrome.mp4)
+Left: our speed settings are switched off. Right: they are on. Both run in real time (23 December); the pink picture at 0 seconds is our test tool's mark for the launch command. Shown are the starts nearest to the median of each side; of two equally near ones, the earlier: start 4 with the settings off (AA4), 42.37 s, and start 4 with them on (AB4), 8.07 s. Chrome's message in the picture, “Chrome is loading flags from a command-line file …”, comes from the renderer setting that our app makes; it appears on both sides. At 8.07 s it still covers the lowest visible lines on the right; in this start it has gone at 11.51 s. [Video](../showcase/tablet-chrome.mp4)
 
 The first start of Chrome after Googlebook OS boots, from the launch command to the finished example.com page: medians of 12 starts each, on one Galaxy Tab S9. Both columns are the same test build of our app.
 
-| | Speed settings off | Speed settings on |
+| 23 December | Speed settings off | Speed settings on |
 |---|---|---|
-| 23 December | 42.3 s | **8.05 s**, 5.2 times as fast (95% interval 4.9 to 6.6) |
+| Page finished | 42.3 s | **8.05 s**, 5.2 times as fast (95% interval 4.9 to 6.6) |
+| Page finished, message gone | 42.3 s | **11.5 s**, 3.6 times as fast (95% interval 3.5 to 4.0) |
+
+The message comes from Chrome; our app's setting causes it. When the page is finished, it still covers the lowest visible lines in all 12 starts with the settings on. Both multiples are rounded down. On 20 December, with an older build, the message did not appear in any start: 41.5 s with the settings off and 8.6 s with them on. That was only 3 starts each, recorded in another way, and a step of our own may have made the 41.5 s longer ([details](../docs/BENCHMARKS.md#tablet)).
 
 With the settings on, the 24 background packages in the list above do not run. A large part of the gain comes from that, but the other settings alone also make the start much faster. This session does not show how large each part is; what earlier sessions showed: [details](../docs/BENCHMARKS.md#tablet).
 

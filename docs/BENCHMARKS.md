@@ -15,10 +15,10 @@ How fast the browser, tablet and Mac modules are: every time on the other pages 
 | Browser, return visit since the update of 24 December, files read from the disk: until the running system's first picture | **0.36 s** | 0.55 s, the page before the update | 6 each |
 | Browser, return visit to the page before its update: until the desktop with its taskbar | **0.27 s** | not compared | 14 |
 | Browser, first start: from choosing the image file until the desktop is there and saved | **about 70 s** | not compared | 6 |
-| Tablet, first start of Chrome after Googlebook OS boots: from the launch command to the finished page | **8.05 s** | 42.3 s, the same build with our speed settings switched off | 12 each |
+| Tablet, first start of Chrome after Googlebook OS boots: from the launch command to the finished page | **8.05 s**; **11.5 s** until Chrome's message has gone | 42.3 s, the same build with our speed settings switched off | 12 each |
 | Tablet, first start of Chrome, three earlier sessions | **8.6 to 9.25 s** | 32.0 to 41.5 s, the same builds with our speed settings switched off | 3 each per session |
 | Tablet, first start of Chrome, 6 settings of 23 December | **8.6 to 11.6 s** | not measured with the speed settings off | 11 or 12 each |
-| Tablet, first start of Chrome, our newer settings of 23 December | **6.95 s** | 12.4 s, our own earlier settings | 20 pairs |
+| Tablet, first start of Chrome, our newer settings of 23 December | **6.95 s**; about 11.6 s (estimate) until Chrome's message has gone | 12.4 s, our own earlier settings; about 13.2 s (estimate) | 20 pairs |
 | Mac, from opening the app to the login screen, the machine being off | **2.75 s** | 18.06 s, with all five changes switched off | 5 each |
 | Mac, from opening the app again to the lock screen, the machine being paused | **0.20 s** | 0.20 s: the changes are about the start only | 5 each |
 
@@ -96,14 +96,15 @@ The first start of Chrome after Googlebook OS boots, from the launch command to 
 | 23 December | Finished page, median | First text, median | Finished page, every start, in seconds |
 |---|---|---|---|
 | Speed settings off | 42.3 | 42.3 | 42.08, 41.98, 46.92, 42.37, 42.15, 43.90, 45.75, 46.12, 48.04, 42.25, 37.29, 37.44 |
-| Speed settings on | **8.05**, 5.2 times as fast | 7.54 | 5.78, 8.96, 8.90, 8.07, 6.91, 6.18, 8.31, 8.11, 8.03, 5.58, 6.52, 8.95 |
+| Speed settings on, page finished | **8.05**, 5.2 times as fast (4.9 to 6.6) | 7.54 | 5.78, 8.96, 8.90, 8.07, 6.91, 6.18, 8.31, 8.11, 8.03, 5.58, 6.52, 8.95 |
+| Speed settings on, page finished, message gone | **11.5**, 3.6 times as fast (3.5 to 4.0) | 7.54 | 11.27, 11.91, 11.40, 11.51, 11.78, 12.15, 11.61, 10.96, 11.96, 11.09, 11.51, 11.34 |
 
 **Much of the gain comes from programs that do not run.** With the speed settings on, 24 background packages of Googlebook OS are switched off, among them those for speech recognition and reading aloud and for certificates that apps ask for. This session does not show how much of the gain that is. In earlier sessions we measured this setting alone: it brought 46.0 s down to 24.6 s, and 45.8 s down to 20.8 s (table under “Earlier sessions”). Our other settings save a lot of time on their own too, and the two effects overlap; how much they bring with this build without this setting is not measured yet.
 
-The multiple is calculated from the unrounded medians and then rounded down. Its 95% interval, calculated over the 12 pairs of starts, is 4.9 to 6.6; both ends are rounded down too. The time until the first text is not used for it.
+Both multiples are calculated from the unrounded medians and then rounded down; before that they are 5.26 and 3.68. The 95% intervals, calculated over the 12 pairs of starts, are 4.9 to 6.6 and 3.5 to 4.0; their ends are rounded down too. The time until the first text is not used for them.
 
 - **Start:** a test tool gives the launch command about 37 s after Googlebook OS has reported that it is up. The time begins with a mark in the same recording, shown just before the command. In 2 of the 12 starts with the settings on (one of them is the start in the clip), the mark came onto the screen late, by 0.10 and 0.05 s, so these two times are that much too short. With this delay added, the median is 8.07 s instead of 8.05 s; the multiple is still 5.2.
-- **End:** the first picture that shows the whole page, with its icon and every paragraph. A program finds it by comparing the recording with fixed pictures of the finished page.
+- **End:** the first picture in which the page is finished, as far as it fits in the window: its icon and the paragraphs that can be seen. A program finds it by comparing the recording with fixed pictures of the finished page. One thing is left out, as fixed before the first start: at the bottom of the window Chrome shows the message “Chrome is loading flags from a command-line file …” for about 7.5 s. In all 12 starts with the settings on, it still covered the lowest visible lines at that moment; the visible page around it was finished. With the settings off, it had gone at least 4 s before. If you wait until it has gone (the first picture without any trace of it), the median with the settings on is 11.5 s, and the multiple 3.6 (95% interval 3.5 to 4.0). We made this second count on 24 December, after the session.
 - **The rules were written down before the first of these starts.** 12 starts on each side, the sides taking turns, each one the first start of Chrome after a new start of Googlebook OS. Every start that got as far as the launch command counts, unless the check afterwards showed the wrong build or a wrong setting; such a start is repeated and listed here. That never happened. A few more starts, before and after these, only tested the setup; they are not in the list, and their times were not used.
 - **A start counts as 80 s** if no finished page appears within 80 s, if the page was not complete when the recording ended, or if the recording was lost. That never happened.
 - **"Off" covers every setting that is there for speed.** Two exceptions, to our own disadvantage: a step of our own start script that compiled Chrome and six other apps again after every boot, and a wait of 5 s during the boot that comes from our own start order, are switched off on both sides. Leaving them in could have made "off" slower. Settings that only make something work are the same on both sides. One of them brings the effect of one speed setting with it, so the "off" side has that too. Android's limit on background processes was on for both sides, as Android has it by default, and it ended none of our processes in these starts. When we read it out after each start, Android counted at most 6 of our processes; the limit is 32. With settings that start more processes, Android ended 4 of them in a check before these starts, but none in the same check afterwards. So we do not know whether the limit was still enforced at the end.
@@ -117,6 +118,8 @@ The multiple is calculated from the unrounded medians and then rounded down. Its
 ### Earlier sessions
 
 These were recorded in other ways than the session above: Chrome's time ended with the last change of the picture, and Chrome ran with other settings. Compare only times from the same session.
+
+Chrome's message is not counted in these sessions either. On 22 December and in the night after it, it still covered the lowest visible lines at the end in all 3 starts of each session with the settings on. We have no second time for them, so 3.5 and 4.2 hold only without the message. On 20 December it did not appear in any of the 6 starts, so 41.5 s against 8.6 s is a comparison without any message. In the other tables of 19 and 20 December we have not checked it.
 
 | | Speed settings off | Speed settings on |
 |---|---|---|
@@ -157,7 +160,7 @@ Our own compile step ran in all starts of the table except those with the others
 
 Counted in the same way, the medians of the first session above were 46.0 s with all off, 24.6 s with only this one on and 8.6 s with all on. In the older session, our own compile step ran only with all settings off.
 
-On 23 December we measured two larger sessions with newer builds: 72 starts in 6 settings. They had no starts with the speed settings off, so there is no multiple for them.
+On 23 December we measured two larger sessions with newer builds: 72 starts in 6 settings. They had no starts with the speed settings off, so there is no multiple for them. We have not checked in how many of them Chrome's message was still there at the end.
 
 | Session and setting | Limit on background processes | Median | Every start, in seconds |
 |---|---|---|---|
@@ -168,7 +171,7 @@ On 23 December we measured two larger sessions with newer builds: 72 starts in 6
 | B, that day's build | on, Android's default | 11.6 | 13.72, 10.34, 11.20, 12.54, 11.33, 11.15, 13.40, 14.23, 10.22, 11.85, 10.77, 12.28 |
 | B, with a reserve of processes prepared in advance; not adopted, because the login became slower | on | 10.4 | 9.54, 10.60, 8.17, 7.37, 10.49, 10.40, 11.73, 9.59, 10.91, 9.41, 11.24, 11.36 |
 
-Later on 23 December we compared our newer settings with our own earlier ones, taking turns, with Android's limit on background processes on. First Chrome start after boot, from launch command to the finished example.com page: median 12.4 s → 6.95 s against our own earlier settings, 20 pairs of runs. First text on screen: 11.8 s → 6.9 s, faster in 19 of 20.
+Later on 23 December we compared our newer settings with our own earlier ones, taking turns, with Android's limit on background processes on. First Chrome start after boot, from launch command to the finished example.com page: median 12.4 s → 6.95 s against our own earlier settings, 20 pairs of runs. First text on screen: 11.8 s → 6.9 s, faster in 19 of 20. Chrome's message is not counted here either. At the end it was still there in 13 of the 20 starts with our earlier settings and in all 20 with the newer ones. If you wait until it has gone, most of the gain disappears: about 13.2 s → 11.6 s. That is an estimate, because most of the recordings with the newer settings end before it goes.
 
 | Finished page | Median | Every start, in seconds |
 |---|---|---|

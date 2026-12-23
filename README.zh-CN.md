@@ -114,10 +114,10 @@ install/install.sh --work ~/gbos-work
 |---|---|---|
 | 浏览器：恢复保存的桌面（M6 Mac） | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 的手机系统 |
 | 浏览器：第一次启动（没有其他任务的 M6 Mac） | **约 70 秒** | 这一项 wasmdroid 明显更快 |
-| 平板：Googlebook OS 开机后第一次启动 Chrome（Galaxy Tab S9） | **8.05 秒** | 关闭我们的加速设置是 42.3 秒 |
+| 平板：Googlebook OS 开机后第一次启动 Chrome（Galaxy Tab S9） | **8.05 秒**；等 Chrome 的消息消失是 **11.5 秒** | 关闭我们的加速设置是 42.3 秒 |
 | Mac：从关机到登录画面（M6 Mac，虚拟机 4 GB、1920x1080） | **2.75 秒** | 五项修改全部关闭是 18.06 秒 |
 
-数字都是中位数。测量条件、范围和每一次的结果：[docs/BENCHMARKS.zh-CN.md](docs/BENCHMARKS.zh-CN.md)。平板打开加速设置时，Googlebook OS 有 24 个后台软件包不会运行。省下的时间有很大一部分来自这里，但不靠这一项，其他设置也能让启动快很多。
+数字都是中位数。测量条件、范围和每一次的结果：[docs/BENCHMARKS.zh-CN.md](docs/BENCHMARKS.zh-CN.md)。平板打开加速设置时，Googlebook OS 有 24 个后台软件包不会运行。省下的时间有很大一部分来自这里，但不靠这一项，其他设置也能让启动快很多。网页完成时，Chrome 有一条因为我们 App 的设置而出现的消息，在打开设置的 12 次启动里都还盖住看得到的最后几行。我们不计算这条消息；如果等到它消失，就是 11.5 秒、3.6 倍速（只舍不入）。
 
 ## 工作原理
 

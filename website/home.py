@@ -36,7 +36,7 @@ def races(words, numbers):
                 text = text.replace("#", time, 1)
             seconds, till = float(lane[0]), float(lane[-1]) if len(lane) > 1 else None
             more = f'<i class="till" style="width:{till / longest * 100:.2f}%"></i>' if till else ""
-            lanes += (f'<div class="lane{"" if i else " ours"}" data-s="{seconds}"' + (f' data-till="{till}"' if till else "") + f"><p><span>{name}</span><b>{text}</b></p>"
+            lanes += (f'<div class="lane{" ours" if i < len(times) - 1 else ""}" data-s="{seconds}"' + (f' data-till="{till}"' if till else "") + f"><p><span>{name}</span><b>{text}</b></p>"
                       f'<div class="track">{more}<i class="run" style="width:{seconds / longest * 100:.2f}%"></i></div></div>')
         button = race["do"].replace("#", str(round(longest)))
         out.append(f'<div class="race" data-unit="{words["unit"]}"><div><h3>{race["h"]}</h3><p class="where">{where}</p>'
