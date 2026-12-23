@@ -3,7 +3,8 @@
 
 1. Every relative link of every tracked *.md file points at a file that exists, and a #fragment that points into a
    Markdown file names a heading of that file (GitLab/GitHub slug rules; also <a name="..."> / <a id="...">).
-   Links inside fenced code blocks and inline code spans are examples, not links, and are skipped.
+   The same goes for the pictures of <source> and <img>. Links inside fenced code blocks and inline code spans are
+   examples, not links, and are skipped.
 2. Each translated pair (docs/X.md with docs/X.en.md) keeps the same structure:
    the same sequence of heading levels, the same number of fenced code blocks, and in each code block the same
    command lines. Comments (from " #" or a leading "#") and <placeholders> may be translated; nothing else may differ.
@@ -30,6 +31,7 @@ LINKED_PICTURE = re.compile(r'\[(!\[[^\]]*\]\([^)]*\))\](?=\()')
 FENCE = re.compile(r'^\s{0,3}(```|~~~)')
 HEADING = re.compile(r'^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$')
 CODE_SPAN = re.compile(r'(`+)(?:(?!\1).)+?\1')
+SOURCE = re.compile(r'<(?:source|img)\b[^>]*?\ssrc(?:set)?="([^"]+)"')
 CARD = re.compile(r'<(?:table|tr|th|td)\b[^>]*>')
 PLACEHOLDER = re.compile(r'<[^<>\n]*>')
 LANGUAGES = (("", "English"), (".zh-TW", "繁體中文"), (".zh-CN", "简体中文"), (".ja", "日本語"))
@@ -77,6 +79,7 @@ def shape(path):
         plain = unnest(CODE_SPAN.sub(lambda m: m.group(1) * 2, line))
         for match in LINK.finditer(plain):
             (pictures if match.group(0).startswith('!') else others).append(neutral(match.group(1)))
+        pictures.extend(SOURCE.findall(plain))
         tables.extend(CARD.findall(plain))
         if plain.startswith('|'):
             tables.append(plain.count('|'))
@@ -109,8 +112,8 @@ def scan(path):
             anchors.add(anchor if count == 0 else f"{anchor}-{count}")
         for match in re.finditer(r'<a\s+(?:name|id)="([^"]+)"', line):
             anchors.add(match.group(1))
-        for match in LINK.finditer(unnest(CODE_SPAN.sub(lambda m: m.group(1) * 2, line))):
-            links.append((number, match.group(1)))
+        plain = CODE_SPAN.sub(lambda m: m.group(1) * 2, line)
+        links.extend((number, match.group(1)) for pattern in (LINK, SOURCE) for match in pattern.finditer(unnest(plain)))
     if block is not None:
         blocks.append(block)
     return anchors, links, levels, blocks
