@@ -8,7 +8,7 @@
 
 [![瀏覽器分頁裡的 Googlebook OS，實際速度：頁面打開約 0.3 秒後，存好的桌面就回到畫面上，接著開啟「設定」和「檔案」](showcase/browser-return.webp)](showcase/browser-return.mp4)
 
-在瀏覽器分頁裡再次造訪，實際速度。第一次啟動大約要 75 秒。[影片（1080p）](showcase/browser-return.mp4)
+再次造訪，實際速度：大約 0.3 秒，桌面就回到畫面上。第一次啟動時，選好 Google 的檔案後大約要 75 秒。[影片（1080p）](showcase/browser-return.mp4)
 
 > 這不是 Google 的官方專案。repo 裡沒有任何 Google 的檔案：系統從 Google 的伺服器直接下載到你的電腦。
 
@@ -19,7 +19,7 @@
 | ![Acer Chromebook Spin 714 實機的歡迎畫面](showcase/module-pc.webp) | ![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](showcase/module-browser.webp) | ![在 Android 平板上用 Chrome 開啟網頁](showcase/module-tablet.webp) |
 | **已發布，v0.3.6** | **新增** | **開發中** |
 | 從隨身碟或內建硬碟開機 | 在一個 Chrome 分頁裡執行，不用隨身碟 | 以 App 執行，和平板原本的 Android 並存 |
-| 在一台 Acer Chromebook Spin 714 上實測 | 在 Apple 晶片的 Mac 上用 Chrome 實測 | 在一台 Galaxy Tab S9 上實測 |
+| 在一台 Acer Chromebook Spin 714（工程樣機）上實測 | 在 Apple 晶片的 Mac 上用 Chrome 實測 | 在一台 Galaxy Tab S9 上實測 |
 | [安裝](docs/PC.md#快速開始) | [開始使用](web/README.zh-TW.md#快速開始) | [目前進度](tablet/README.zh-TW.md) |
 
 Mac 版 App 也在開發中。平板和 Mac 目前都還沒有東西可以下載。
@@ -38,12 +38,12 @@ install/install.sh --work ~/gbos-work     # 電腦：建置隨身碟要用的映
 
 ## 速度
 
-| | 本專案 | 比較對象 | 測試環境 |
-|---|---|---|---|
-| 瀏覽器：叫回存好的桌面 | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 的手機系統 | M6 Mac |
-| 瀏覽器：第一次啟動 | **約 75 秒** | 這一項 wasmdroid 明顯較快 | M6 Mac |
-| 平板：第一次用 Chrome 打開網頁 | **8.6 到 11.6 秒** | 我們修改前是 32.0 與 41.5 秒 | Galaxy Tab S9，四組測試 |
-| Mac：從關機到登入畫面 | **2.38 秒** | 不用我們的修改是 17.76 秒 | M6 Mac |
+| | 本專案 | 比較對象 |
+|---|---|---|
+| 瀏覽器：叫回存好的桌面<br><sub>M6 Mac</sub> | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 的手機系統 |
+| 瀏覽器：第一次啟動<br><sub>M6 Mac</sub> | **約 75 秒** | 這一項 wasmdroid 明顯較快 |
+| 平板：第一次用 Chrome 打開網頁<br><sub>Galaxy Tab S9，四組測試</sub> | **8.6 到 11.6 秒** | 我們修改前是 32.0 與 41.5 秒 |
+| Mac：從關機到登入畫面<br><sub>M6 Mac</sub> | **2.38 秒** | 不用我們的修改是 17.76 秒 |
 
 數字都是中位數。測量條件、範圍和每一次的結果：[docs/BENCHMARKS.zh-TW.md](docs/BENCHMARKS.zh-TW.md)。
 

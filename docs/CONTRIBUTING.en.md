@@ -102,4 +102,4 @@ From the Android side, nothing may write to the AP SPI flash, the EC, Cr50, touc
 
 ## License
 
-This project is licensed under GPL-3.0-or-later; see [LICENSE](../LICENSE). Notices for third-party components are in `builder/noota/THIRD-PARTY-NOTICES.txt`, `tools/mesa/NOTICES.txt` and `tools/minigbm/NOTICES.txt`.
+This project is licensed under GPL-3.0-or-later; see [LICENSE](../LICENSE). Notices for third-party components are in `builder/noota/THIRD-PARTY-NOTICES.txt`, `tools/mesa/NOTICES.txt` and `tools/minigbm/NOTICES.txt`. The letters in the pictures under `showcase/` are drawn from fonts under the SIL Open Font License.

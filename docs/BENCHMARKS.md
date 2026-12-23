@@ -68,7 +68,7 @@ On 23 December we measured two larger sessions with newer builds: 72 starts in 6
 - **Android's limit on background processes** was in force only in the two settings marked "on". On 20 December it was not being enforced; on 22 December and in the other settings of 23 December it was switched off. With the limit on, 12 starts were about as fast as without it (medians 11.6 and 11.1 s), and the limit ended none of our processes. In one test with everything open and then 21 minutes in the background, the limit again ended none of them, the desktop was back in 0.7 s, and page, touch, keys and files worked. Android had ended some programs inside for lack of memory, among them the Terminal with its open shell. While the app is in the background, Android pauses it, so programs inside do not keep working there.
 - **In 2 of the 72 starts no page appeared.** In one of them, the system process of Googlebook OS had crashed.
 - **Chrome was already compiled on that tablet.** On a new installation, that is so from about one minute after the setup.
-- The clip on the [tablet page](../tablet/README.md) shows the two runs of 20 December that are the medians.
+- The clip on the [tablet page](../tablet/README.md) shows the two runs of 20 December that are the medians. After 28 seconds the old version still shows an empty window; the new one has shown the page since 8.6 seconds.
 
 ## Mac
 

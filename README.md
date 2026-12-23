@@ -8,7 +8,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 [![Googlebook OS in a browser tab, in real time: the saved desktop appears about 0.3 seconds after the page opens, then Settings and Files open](showcase/browser-return.webp)](showcase/browser-return.mp4)
 
-A later visit in a browser tab, in real time. The first start takes about 75 seconds. [Video, 1080p](showcase/browser-return.mp4)
+A later visit, in real time: the desktop is back after about 0.3 s. The first start takes about 75 s after you have picked Google's file. [Video, 1080p](showcase/browser-return.mp4)
 
 > This is not an official Google project. The repo contains no Google files: the system goes from Google's server straight to your computer.
 
@@ -17,9 +17,9 @@ A later visit in a browser tab, in real time. The first start takes about 75 sec
 | PC | Browser | Tablet |
 |---|---|---|
 | ![Welcome screen in Chinese on an Acer Chromebook Spin 714](showcase/module-pc.webp) | ![Desktop in a browser tab with two open windows, Settings and Files](showcase/module-browser.webp) | ![Chrome showing a web page, on an Android tablet](showcase/module-tablet.webp) |
-| **Released, v0.3.6** | **New** | **In development** |
+| **Released, v0.3.6** | **New** | **In develop&shy;ment** |
 | Starts from a USB stick or the internal disk | Runs in one Chrome tab, needs no USB stick | Runs as an app beside the tablet's own Android |
-| Tested on one Acer Chromebook Spin 714 | Tested in Chrome on Macs with Apple silicon | Tested on one Galaxy Tab S9 |
+| Tested on one Acer Chromebook Spin 714, an engineering sample | Tested in Chrome on Macs with Apple silicon | Tested on one Galaxy Tab S9 |
 | [Install it](docs/PC.en.md#quick-start) | [Start it](web/README.md#quick-start) | [What works so far](tablet/README.md) |
 
 A Mac app is in development too. For the tablet and the Mac, there is nothing to download yet.
@@ -38,12 +38,12 @@ Each one downloads 7.7 GB from Google. What you need first: [browser](web/README
 
 ## How fast
 
-| | This project | Compared with | Measured on |
-|---|---|---|---|
-| Browser: the saved desktop is back | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system | M6 Mac |
-| Browser: the first start | **about 75 s** | wasmdroid is clearly faster here | M6 Mac |
-| Tablet: Chrome shows its first page | **8.6 to 11.6 s** | 32.0 and 41.5 s before our changes | Galaxy Tab S9, four sessions |
-| Mac: from off to the login screen | **2.38 s** | 17.76 s without our changes | M6 Mac |
+| | This project | Compared with |
+|---|---|---|
+| Browser: the saved desktop is back<br><sub>M6 Mac</sub> | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system |
+| Browser: the first start<br><sub>M6 Mac</sub> | **about 75 s** | wasmdroid is clearly faster here |
+| Tablet: Chrome shows its first page<br><sub>Galaxy Tab S9, four sessions</sub> | **8.6 to 11.6 s** | 32.0 and 41.5 s before our changes |
+| Mac: from off to the login screen<br><sub>M6 Mac</sub> | **2.38 s** | 17.76 s without our changes |
 
 These are medians. Conditions, ranges and every single run: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 

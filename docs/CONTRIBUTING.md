@@ -100,4 +100,4 @@ python3 -I tests/stick/docs-links-test.py
 
 ## 授權
 
-這個專案以 GPL-3.0-or-later 授權，見 [LICENSE](../LICENSE)。第三方元件的聲明在 `builder/noota/THIRD-PARTY-NOTICES.txt`、`tools/mesa/NOTICES.txt` 和 `tools/minigbm/NOTICES.txt`。
+這個專案以 GPL-3.0-or-later 授權，見 [LICENSE](../LICENSE)。第三方元件的聲明在 `builder/noota/THIRD-PARTY-NOTICES.txt`、`tools/mesa/NOTICES.txt` 和 `tools/minigbm/NOTICES.txt`。`showcase/` 圖片裡的文字以 SIL Open Font License 授權的字型繪製。
