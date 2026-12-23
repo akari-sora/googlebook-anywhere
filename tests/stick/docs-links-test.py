@@ -11,8 +11,8 @@
 3. The front page, the pages of the browser and tablet modules and the benchmarks exist in all four languages of LANGUAGES. A missing
    one is an error.
    Each keeps the structure of the English one as in 2, and also the same pictures in the same order, the same tables
-   (rows and columns) and the same links (each language may link to its own version of a page), and it carries the
-   switch line that links the other three.
+   (rows and columns; for the cards of the front page also their width and height) and the same links (each language
+   may link to its own version of a page), and it carries the switch line that links the other three.
 
 usage: python3 -I tests/stick/docs-links-test.py        (prints "docs-links: clean" and exits 0, or lists every problem)
 Outside a git checkout (the release package has only part of the tree) the script reports that and exits 0.
@@ -30,6 +30,7 @@ LINKED_PICTURE = re.compile(r'\[(!\[[^\]]*\]\([^)]*\))\](?=\()')
 FENCE = re.compile(r'^\s{0,3}(```|~~~)')
 HEADING = re.compile(r'^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$')
 CODE_SPAN = re.compile(r'(`+)(?:(?!\1).)+?\1')
+CARD = re.compile(r'<(?:table|tr|th|td)\b[^>]*>')
 PLACEHOLDER = re.compile(r'<[^<>\n]*>')
 LANGUAGES = (("", "English"), (".zh-TW", "繁體中文"), (".zh-CN", "简体中文"), (".ja", "日本語"))
 PAGES = ("README", "web/README", "web/BUILD", "tablet/README", "docs/BENCHMARKS")
@@ -66,7 +67,7 @@ def neutral(target):
 
 
 def shape(path):
-    """Return (pictures in order, sorted other links, columns of each table row) of one Markdown file."""
+    """Return (pictures in order, sorted other links, columns of each table row and the tags of cards) of one Markdown file."""
     pictures, others, tables, fenced = [], [], [], False
     for line in path.read_text(encoding="utf-8").split("\n"):
         if FENCE.match(line):
@@ -76,6 +77,7 @@ def shape(path):
         plain = unnest(CODE_SPAN.sub(lambda m: m.group(1) * 2, line))
         for match in LINK.finditer(plain):
             (pictures if match.group(0).startswith('!') else others).append(neutral(match.group(1)))
+        tables.extend(CARD.findall(plain))
         if plain.startswith('|'):
             tables.append(plain.count('|'))
         elif tables and tables[-1]:

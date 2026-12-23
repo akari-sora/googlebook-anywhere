@@ -8,13 +8,55 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 ## 三つの始め方
 
-| ウェブページを開く | アプリを入れる | PC にインストール |
-|---|---|---|
-| ![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](showcase/way-web.ja.webp) | ![Android タブレットの Chrome で開いたウェブページ](showcase/way-app.ja.webp) | ![Acer Chromebook Spin 714 実機のようこそ画面（中国語表示）](showcase/way-pc.ja.webp) |
-| **必要なもの**：パソコンの Chrome、約 4.4 GB の空きメモリー、ディスクの空き（ダウンロード用に 7.7 GB、ブラウザー用に最大 11 GB） | **必要なもの**：Android タブレット | **必要なもの**：x86-64 の PC と USB メモリー |
-| **お使いの機器**：ブラウザーの外は何も変わりません | **お使いの機器**：アプリが一つ増えます。root は不要です | **お使いの機器**：USB メモリーの中身は消えます。内蔵ディスクに入れるときは、ディスクも同じです。Spin 714 ではファームウェアの入れ替えも必要です |
-| **新規追加**。Apple M6 の Mac で確認 | **開発中**。まだダウンロードできません。Galaxy Tab S9 1 台で確認 | **公開済み v0.3.6**。Acer Chromebook Spin 714（試作機）1 台で確認 |
-| [開き方](web/README.ja.md#クイックスタート) | [現在の状況](tablet/README.ja.md) | [インストール方法（英語）](docs/PC.en.md#quick-start) |
+<table align="left"><tr><th width="278">ウェブページを開く</th></tr><tr><td width="278" height="460" valign="top">
+
+![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](showcase/way-web.ja.webp)
+
+**新規追加**。Apple M6 の Mac で確認
+
+**必要なもの**：パソコンの Chrome、約 4.4 GB の空きメモリー、ディスクの空き（ダウンロード用に 7.7 GB、ブラウザー用に最大 11 GB）
+
+**お使いの機器**：ブラウザーの外は何も変わりません
+
+</td></tr><tr><td>
+
+[開き方](web/README.ja.md#クイックスタート)
+
+</td></tr></table>
+
+<table align="left"><tr><th width="278">アプリを入れる</th></tr><tr><td width="278" height="460" valign="top">
+
+![Android タブレットの Chrome で開いたウェブページ](showcase/way-app.ja.webp)
+
+**開発中**。まだダウンロードできません。Galaxy Tab S9 1 台で確認
+
+**必要なもの**：Android タブレット
+
+**お使いの機器**：アプリが一つ増えます。root は不要です
+
+</td></tr><tr><td>
+
+[現在の状況](tablet/README.ja.md)
+
+</td></tr></table>
+
+<table align="left"><tr><th width="278">PC にインストール</th></tr><tr><td width="278" height="460" valign="top">
+
+![Acer Chromebook Spin 714 実機のようこそ画面（中国語表示）](showcase/way-pc.ja.webp)
+
+**公開済み v0.3.6**。Acer Chromebook Spin 714（試作機）1 台で確認
+
+**必要なもの**：x86-64 の PC と USB メモリー
+
+**お使いの機器**：USB メモリーと、インストール先の内蔵ディスクの中身は消えます。Spin 714 はファームウェアの入れ替えも必要です
+
+</td></tr><tr><td>
+
+[入れ方（英語）](docs/PC.en.md#quick-start)
+
+</td></tr></table>
+
+<br clear="all">
 
 Mac 用のアプリも開発中で、こちらもまだダウンロードできません。
 

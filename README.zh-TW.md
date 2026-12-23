@@ -8,13 +8,55 @@
 
 ## 三種開始方式
 
-| 打開網頁 | 安裝 App | 安裝到電腦 |
-|---|---|---|
-| ![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](showcase/way-web.zh-TW.webp) | ![在 Android 平板上用 Chrome 開啟網頁](showcase/way-app.zh-TW.webp) | ![Acer Chromebook Spin 714 實機的歡迎畫面](showcase/way-pc.zh-TW.webp) |
-| **需要**：電腦上的 Chrome、大約 4.4 GB 可用記憶體，以及磁碟空間：下載檔 7.7 GB，瀏覽器裡最多 11 GB | **需要**：一台 Android 平板 | **需要**：x86-64 電腦和隨身碟 |
-| **對你的裝置**：瀏覽器以外都不會改變 | **對你的裝置**：多一個 App，不用 root | **對你的裝置**：隨身碟會被清空，裝進內建硬碟時硬碟也會。Spin 714 還要更換韌體 |
-| **新增**。在 Apple M6 的 Mac 上實測 | **開發中**，還不能下載。在一台 Galaxy Tab S9 上實測 | **已發布 v0.3.6**。在一台 Acer Chromebook Spin 714（工程樣機）上實測 |
-| [怎麼打開](web/README.zh-TW.md#快速開始) | [目前進度](tablet/README.zh-TW.md) | [怎麼安裝](docs/PC.md#快速開始) |
+<table align="left"><tr><th width="278">打開網頁</th></tr><tr><td width="278" height="460" valign="top">
+
+![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](showcase/way-web.zh-TW.webp)
+
+**新增**。在 Apple M6 的 Mac 上實測
+
+**需要**：電腦上的 Chrome、大約 4.4 GB 可用記憶體，以及磁碟空間：下載檔 7.7 GB，瀏覽器裡最多 11 GB
+
+**對你的裝置**：瀏覽器以外都不會改變
+
+</td></tr><tr><td>
+
+[怎麼打開](web/README.zh-TW.md#快速開始)
+
+</td></tr></table>
+
+<table align="left"><tr><th width="278">安裝 App</th></tr><tr><td width="278" height="460" valign="top">
+
+![在 Android 平板上用 Chrome 開啟網頁](showcase/way-app.zh-TW.webp)
+
+**開發中**，還不能下載。在一台 Galaxy Tab S9 上實測
+
+**需要**：一台 Android 平板
+
+**對你的裝置**：多一個 App，不用 root
+
+</td></tr><tr><td>
+
+[目前進度](tablet/README.zh-TW.md)
+
+</td></tr></table>
+
+<table align="left"><tr><th width="278">安裝到電腦</th></tr><tr><td width="278" height="460" valign="top">
+
+![Acer Chromebook Spin 714 實機的歡迎畫面](showcase/way-pc.zh-TW.webp)
+
+**已發布 v0.3.6**。在一台 Acer Chromebook Spin 714（工程樣機）上實測
+
+**需要**：x86-64 電腦和隨身碟
+
+**對你的裝置**：隨身碟會被清空，裝進內建硬碟時硬碟也會。Spin 714 還要更換韌體
+
+</td></tr><tr><td>
+
+[怎麼安裝](docs/PC.md#快速開始)
+
+</td></tr></table>
+
+<br clear="all">
 
 Mac 版 App 也在開發中，同樣還不能下載。
 

@@ -8,13 +8,55 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 ## Three ways in
 
-| Open a web page | Install an app | Install on a computer |
-|---|---|---|
-| ![Desktop in a browser tab with two open windows, Settings and Files](showcase/way-web.webp) | ![Chrome showing a web page, on an Android tablet](showcase/way-app.webp) | ![Welcome screen in Chinese on an Acer Chromebook Spin 714](showcase/way-pc.webp) |
-| **You need** Chrome on a computer, about 4.4 GB of free memory, and disk space: 7.7 GB for the download, up to 11 GB in the browser | **You need** an Android tablet | **You need** an x86-64 PC and a USB stick |
-| **On your machine:** nothing changes outside the browser | **On your machine:** one more app, no root | **On your machine:** the stick is erased, and so is a disk you install to. A Spin 714 needs other firmware |
-| **New.** Tested on Macs with an Apple M6 | **In develop&shy;ment,** no download yet. Tested on one Galaxy Tab S9 | **Released, v0.3.6.** Tested on one Acer Chromebook Spin 714 (engineering sample) |
-| [How to open it](web/README.md#quick-start) | [What works so far](tablet/README.md) | [How to install it](docs/PC.en.md#quick-start) |
+<table align="left"><tr><th width="278">Open a web page</th></tr><tr><td width="278" height="460" valign="top">
+
+![Desktop in a browser tab with two open windows, Settings and Files](showcase/way-web.webp)
+
+**New.** Tested on Macs with an Apple M6
+
+**You need** Chrome on a computer, about 4.4 GB of free memory, and disk space: 7.7 GB for the download, up to 11 GB in the browser
+
+**On your machine:** nothing changes outside the browser
+
+</td></tr><tr><td>
+
+[How to open it](web/README.md#quick-start)
+
+</td></tr></table>
+
+<table align="left"><tr><th width="278">Install an app</th></tr><tr><td width="278" height="460" valign="top">
+
+![Chrome showing a web page, on an Android tablet](showcase/way-app.webp)
+
+**In development,** no download yet. Tested on one Galaxy Tab S9
+
+**You need** an Android tablet
+
+**On your machine:** one more app, no root
+
+</td></tr><tr><td>
+
+[What works so far](tablet/README.md)
+
+</td></tr></table>
+
+<table align="left"><tr><th width="278">Install on a computer</th></tr><tr><td width="278" height="460" valign="top">
+
+![Welcome screen in Chinese on an Acer Chromebook Spin 714](showcase/way-pc.webp)
+
+**Released, v0.3.6.** Tested on one Acer Chromebook Spin 714 (engineering sample)
+
+**You need** an x86-64 PC and a USB stick
+
+**On your machine:** the stick is erased, and so is a disk you install to. A Spin 714 needs other firmware
+
+</td></tr><tr><td>
+
+[How to install it](docs/PC.en.md#quick-start)
+
+</td></tr></table>
+
+<br clear="all">
 
 A Mac app is in development too, also without a download yet.
 
