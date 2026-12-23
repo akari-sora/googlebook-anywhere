@@ -12,7 +12,7 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 > Google の公式プロジェクトではありません。このリポジトリに Google のファイルは含まれていません。システムは Google のサーバーから直接自分の PC に届きます。
 >
-> **イメージについての Google の規約。** Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）このプロジェクトは Google のファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。
+> **イメージについての Google の規約。** Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）同じページには、ソフトウェアのダウンロードと使用には [Google 利用規約](https://policies.google.com/terms)と [Google プライバシー ポリシー](https://policies.google.com/privacy)が適用されるとも書かれています。このプロジェクトは Google のリカバリーイメージのファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。
 
 ## 動かす機器を選ぶ
 
@@ -34,7 +34,7 @@ web/run.sh --build --download-recovery    # ブラウザー
 install/install.sh --work ~/gbos-work     # PC：USB メモリー用のイメージを作成
 ```
 
-どちらも Google から 7.7 GB をダウンロードします。先に必要なもの：[ブラウザー](web/README.ja.md#クイックスタート)、[PC](docs/PC.en.md#quick-start)。
+どちらも Google から 7.7 GB をダウンロードします。先に必要なもの：[ブラウザー](web/BUILD.ja.md#ビルドと起動)、[PC](docs/PC.en.md#quick-start)。
 
 PC：[マニュアル（英語）](docs/PC.en.md) · [ダウンロード](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [リリースノート](docs/RELEASE-NOTES.md) · [以前のバージョン](docs/RELEASE-HISTORY.md)
 

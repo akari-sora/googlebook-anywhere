@@ -12,7 +12,7 @@
 
 > 這不是 Google 的官方專案。repo 裡沒有任何 Google 的檔案：系統從 Google 的伺服器直接下載到你的電腦。
 >
-> **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）本專案不含任何 Google 的檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
+> **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
 ## 選一種裝置
 
@@ -34,7 +34,7 @@ web/run.sh --build --download-recovery    # 瀏覽器
 install/install.sh --work ~/gbos-work     # 電腦：建置隨身碟要用的映像
 ```
 
-兩者都會向 Google 下載 7.7 GB。事先要準備什麼：[瀏覽器](web/README.zh-TW.md#快速開始)、[電腦](docs/PC.md#快速開始)。
+兩者都會向 Google 下載 7.7 GB。事先要準備什麼：[瀏覽器](web/BUILD.zh-TW.md#建置並啟動)、[電腦](docs/PC.md#快速開始)。
 
 <a id="一眼看懂"></a><a id="畫面"></a><a id="現況kano-實機"></a><a id="安裝步驟"></a><a id="1-換成-uefi-韌體一次"></a><a id="2-建置映像在你的電腦上約-1030-分鐘不含-77-gb-下載"></a><a id="3-寫入隨身碟並開機"></a><a id="4-裝到-kano-的內建碟安裝碟"></a><a id="其他-x86-64-電腦實驗性v02"></a><a id="回報你的機器"></a><a id="文件"></a><a id="開發者"></a>電腦：[手冊](docs/PC.md) · [下載](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [版本說明](docs/RELEASE-NOTES.md) · [先前版本](docs/RELEASE-HISTORY.md)
 

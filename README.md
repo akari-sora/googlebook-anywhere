@@ -12,7 +12,7 @@ A later visit, in real time: the desktop is back after about 0.3 s. The first st
 
 > This is not an official Google project. The repo contains no Google files: the system goes from Google's server straight to your computer.
 >
-> **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." This project contains no Google file and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.
+> **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." The page also says that downloading and using the software is subject to the [Google Terms of Service](https://policies.google.com/terms) and the [Google Privacy Policy](https://policies.google.com/privacy). This project contains no file from Google's recovery image and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.
 
 ## Pick your machine
 
@@ -34,7 +34,7 @@ web/run.sh --build --download-recovery    # browser
 install/install.sh --work ~/gbos-work     # PC: builds the image for your USB stick
 ```
 
-Each one downloads 7.7 GB from Google. What you need first: [browser](web/README.md#quick-start), [PC](docs/PC.en.md#quick-start).
+Each one downloads 7.7 GB from Google. What you need first: [browser](web/BUILD.md#build-and-start), [PC](docs/PC.en.md#quick-start).
 
 <a id="at-a-glance"></a><a id="screenshots"></a><a id="status-kano-hardware"></a><a id="installation"></a><a id="1-switch-to-uefi-firmware-once"></a><a id="2-build-the-image-on-your-computer-about-1030-minutes-not-counting-the-77-gb-download"></a><a id="3-write-the-usb-stick-and-boot"></a><a id="4-install-to-the-kano-internal-disk-installer-stick"></a><a id="other-x86-64-computers-experimental-v02"></a><a id="report-your-machine"></a><a id="documentation"></a><a id="developers"></a>PC: [manual](docs/PC.en.md) · [downloads](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [release notes](docs/RELEASE-NOTES.md) · [earlier versions](docs/RELEASE-HISTORY.md)
 

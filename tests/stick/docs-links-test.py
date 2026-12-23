@@ -32,7 +32,7 @@ HEADING = re.compile(r'^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$')
 CODE_SPAN = re.compile(r'(`+)(?:(?!\1).)+?\1')
 PLACEHOLDER = re.compile(r'<[^<>\n]*>')
 LANGUAGES = (("", "English"), (".zh-TW", "繁體中文"), (".zh-CN", "简体中文"), (".ja", "日本語"))
-PAGES = ("README", "web/README", "tablet/README", "docs/BENCHMARKS")
+PAGES = ("README", "web/README", "web/BUILD", "tablet/README", "docs/BENCHMARKS")
 
 
 def tracked_markdown():

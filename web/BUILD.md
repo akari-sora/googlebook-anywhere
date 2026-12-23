@@ -1,0 +1,84 @@
+# Build and run the browser module yourself
+
+**English** · [繁體中文](BUILD.zh-TW.md) · [简体中文](BUILD.zh-CN.md) · [日本語](BUILD.ja.md)
+
+This builds the parts of the [browser module](README.md) from source and serves its page on your own computer. If you only want to try it, use the button on [its page](README.md): that needs no build.
+
+## Build and start
+
+You need macOS or Linux, Chrome, git, curl, Node.js 24 or later, and Docker. Free disk space: 15 GB for the build, 9 GB for the downloads and 11 GB for the browser. The first build took us 26 to 40 minutes.
+
+`--download-recovery` downloads Google's recovery file from Google. Read [Google's terms for it](README.md#google-terms) first.
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+web/run.sh --build --download-recovery
+```
+
+1. Open the address it prints in Chrome, on the same computer. This address skips the setup wizard.
+2. Choose the recovery file in the page, and go on as in the [quick start](README.md#quick-start).
+3. Ctrl-C in the terminal ends the server.
+
+If you already have the recovery file, use it instead of the download:
+
+```sh
+web/run.sh --build --recovery <recovery.zip>
+```
+
+- **Tested by us:** the build on a Linux computer (arm64).
+- **Not tested:** the build on macOS or x86-64.
+
+## Options
+
+| Option | What it does |
+|---|---|
+| `--build` | Builds the kernel, the renderer and the boot image from source in a Docker container. A second run uses what is already built. |
+| `--recovery FILE` | Checks that the file is the one this was tested with. |
+| `--download-recovery` | Downloads that file from Google first (7.7 GB). Run it again to continue after an interruption. |
+| `--port N` | Another port than 8498. |
+| `--check` | Gets and checks everything, but does not start the server. |
+
+The cache is `~/.cache/googlebook-web`; `GBOS_WEB_CACHE` moves it.
+
+## Disk space
+
+- **Build:** about 15 GB. Docker builds our three parts from source, because no release holds them yet.
+- **Downloads:** about 9 GB, 7.7 GB of it Google's recovery file. A file given with `--recovery` is checked, and never copied.
+
+What the browser needs is on the [page of the module](README.md#later-visits).
+
+## How it works
+
+`run.sh` fetches or builds the open parts, checks each one by SHA-256 against [`inputs.tsv`](inputs.tsv), and serves the page on 127.0.0.1. The server answers no other address.
+
+What the page does from there: [how it works](README.md#how-it-works).
+
+## Files and tests
+
+| Path | Contents |
+|---|---|
+| `run.sh`, `build.sh`, `inputs.tsv` | Start, build from source, and the list of inputs with their SHA-256 |
+| `page/` | The page and its local server |
+| `kernel/` | Patches for unkernel and Linux, and the build script |
+| `guest/` | Our boot image: the first program and the start-up files |
+| `source/` | List of the source code behind the files we build, and the script that packs it into one archive |
+| `bench/` | The benchmark, the result of every run, and the tests of saving |
+| `tools/` | Puts the vendor partition into the right order |
+
+The tests need no network, Docker or browser. The last one takes checks out of a copy, one at a time, and fails if no test notices:
+
+```sh
+bash tests/web/run-sh-test.sh
+bash tests/web/source-test.sh      # Linux only
+node --no-warnings tests/web/page-test.mjs
+node --no-warnings web/bench/snap-limit-test.mjs
+node --no-warnings web/bench/snap-sum-test.mjs
+python3 -I tests/web/mutate.py
+```
+
+## Source code of the built files
+
+`web/build.sh source OUT` packs the complete source of the built files into one archive of about 370 MB in the folder `OUT`; it needs Docker and a git checkout without uncommitted changes in `web/`.
+
+The licenses of all files are in [LICENSES.md](LICENSES.md), the notices for the built files in [NOTICES.txt](NOTICES.txt).

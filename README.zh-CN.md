@@ -12,7 +12,7 @@
 
 > 这不是 Google 的官方项目。仓库里没有任何 Google 的文件：系统从 Google 的服务器直接下载到你的电脑。
 >
-> **Google 对镜像的条款。** Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）本项目不含任何 Google 的文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
+> **Google 对镜像的条款。** Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
 
 ## 选一种设备
 
@@ -34,7 +34,7 @@ web/run.sh --build --download-recovery    # 浏览器
 install/install.sh --work ~/gbos-work     # 电脑：构建 U 盘要用的镜像
 ```
 
-两者都会从 Google 下载 7.7 GB。事先要准备什么：[浏览器](web/README.zh-CN.md#快速开始)、[电脑](docs/PC.md#快速開始)。
+两者都会从 Google 下载 7.7 GB。事先要准备什么：[浏览器](web/BUILD.zh-CN.md#构建并启动)、[电脑](docs/PC.md#快速開始)。
 
 电脑：[手册（繁体中文）](docs/PC.md) · [下载](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [版本说明](docs/RELEASE-NOTES.md) · [以前的版本](docs/RELEASE-HISTORY.md)
 

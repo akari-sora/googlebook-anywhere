@@ -1,0 +1,84 @@
+# ブラウザーモジュールを自分でビルドして動かす
+
+[English](BUILD.md) · [繁體中文](BUILD.zh-TW.md) · [简体中文](BUILD.zh-CN.md) · **日本語**
+
+[ブラウザーモジュール](README.ja.md)の部品をソースからビルドし、自分の PC でページを配信します。試すだけなら、[モジュールのページ](README.ja.md)のボタンから開けます。ビルドは要りません。
+
+## ビルドと起動
+
+macOS または Linux、Chrome、git、curl、Node.js 24 以降、そして Docker が必要です。ディスクの空きは、ビルドに 15 GB、ダウンロードに 9 GB、ブラウザー用に 11 GB です。最初のビルドには、私たちの環境で 26〜40 分かかりました。
+
+`--download-recovery` は、Google のリカバリーファイルを Google からダウンロードします。先に [Google の規約](README.ja.md#google-terms)をお読みください。
+
+```sh
+git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+web/run.sh --build --download-recovery
+```
+
+1. 表示されたアドレスを、同じ PC の Chrome で開きます。このアドレスでは初期設定が省略されます。
+2. ページ上でリカバリーファイルを選び、あとは[クイックスタート](README.ja.md#クイックスタート)のとおりに進めます。
+3. ターミナルで Ctrl-C を押すとサーバーが終了します。
+
+リカバリーファイルをすでに持っている場合は、ダウンロードの代わりにそれを使います：
+
+```sh
+web/run.sh --build --recovery <recovery.zip>
+```
+
+- **確認済み**：Linux（arm64）の PC でのビルド。
+- **未確認**：macOS や x86-64 でのビルド。
+
+## オプション
+
+| オプション | 内容 |
+|---|---|
+| `--build` | カーネル、描画部品、起動イメージを Docker コンテナー内でソースからビルドします。2 回目はビルド済みのものを使います。 |
+| `--recovery FILE` | テストに使ったものと同じファイルかどうかを確認します。 |
+| `--download-recovery` | そのファイルを先に Google からダウンロードします（7.7 GB）。中断したら、もう一度実行すると続きから始まります。 |
+| `--port N` | 8498 以外のポートを使います。 |
+| `--check` | すべてを用意して確認しますが、サーバーは起動しません。 |
+
+キャッシュは `~/.cache/googlebook-web` にあります。場所は `GBOS_WEB_CACHE` で変えられます。
+
+## ディスクの空き
+
+- **ビルド**：約 15 GB。このプロジェクト独自の三つの部品はまだどのリリースにも含まれていないため、Docker を使ってソースからビルドします。
+- **ダウンロード**：約 9 GB。そのうち 7.7 GB は Google のリカバリーファイルです。`--recovery` で指定したファイルは確認するだけで、コピーはしません。
+
+ブラウザー用に必要な空きは、[モジュールのページ](README.ja.md#2-回目以降)にあります。
+
+## 仕組み
+
+`run.sh` がオープンソースの部分をダウンロードまたはビルドし、[`inputs.tsv`](inputs.tsv) の SHA-256 と一つずつ照合してから、127.0.0.1 でページを公開します。サーバーはほかのアドレスには応答しません。
+
+そのあとページがすること：[仕組み](README.ja.md#仕組み)。
+
+## ファイルとテスト
+
+| パス | 内容 |
+|---|---|
+| `run.sh`、`build.sh`、`inputs.tsv` | 起動、ソースからのビルド、すべての入力とその SHA-256 |
+| `page/` | ページとローカルサーバー |
+| `kernel/` | unkernel と Linux へのパッチ、ビルドスクリプト |
+| `guest/` | 起動イメージ：最初のプログラムと起動用のファイル |
+| `source/` | ビルドしたファイルのソースコードの一覧と、一つのアーカイブにまとめるスクリプト |
+| `bench/` | 測定に使ったプログラム、すべての結果、保存機能のテスト |
+| `tools/` | vendor パーティションを正しい順序に並べ替える道具 |
+
+テストにはネットワークも Docker もブラウザーも要りません。最後のテストは、コピーからチェックを一つずつ外し、どのテストも気づかなければ失敗します：
+
+```sh
+bash tests/web/run-sh-test.sh
+bash tests/web/source-test.sh      # Linux only
+node --no-warnings tests/web/page-test.mjs
+node --no-warnings web/bench/snap-limit-test.mjs
+node --no-warnings web/bench/snap-sum-test.mjs
+python3 -I tests/web/mutate.py
+```
+
+## ビルドしたファイルのソースコード
+
+`web/build.sh source OUT` は、これらのファイルの完全なソースコードを約 370 MB の一つのアーカイブにまとめ、フォルダー `OUT` に置きます。Docker と、`web/` に未コミットの変更がない git checkout が必要です。
+
+すべてのファイルのライセンスは [LICENSES.md](LICENSES.md) に、ビルドしたファイルに添える表示は [NOTICES.txt](NOTICES.txt) にあります。
