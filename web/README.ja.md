@@ -143,6 +143,6 @@ python3 -I tests/web/mutate.py
 
 ## ライセンスと謝辞
 
-このディレクトリには複数のライセンスがあり、対応表は [LICENSES.md](LICENSES.md) にあります。独自のページ、ビルド用スクリプト、起動イメージ内のプログラムは GPL-2.0-or-later、`run.sh` とベンチマークはリポジトリ全体と同じ GPL-3.0-or-later です。unkernel、wasmdroid、Linux、virglrenderer をもとにした部分は、それぞれのライセンスを引き継ぎます。作成したファイルに添える表示は [NOTICES.txt](NOTICES.txt) にあります。`web/build.sh source OUT` は、これらのファイルの完全なソースコードを約 370 MB の一つのアーカイブにまとめ、フォルダー `OUT` に置きます。Docker と、`web/` に未コミットの変更がない git checkout が必要です。
+このディレクトリには複数のライセンスがあり、対応表は [LICENSES.md](LICENSES.md) にあります。自分たちで書いたコードは、リポジトリ全体と同じ GPL-3.0-or-later です。ページ、`run.sh`、`build.sh`、測定用プログラム、起動イメージに入れた自作のプログラムがこれにあたります。カーネルと描画部品の作成を制御する二つのスクリプトは GPL-2.0-or-later です。それぞれの GPL-2.0 の成果物のソースに含まれるためです。unkernel、wasmdroid、Linux、virglrenderer をもとにした部分は、元のプロジェクトのライセンスを引き継ぎます。作成したカーネルは、全体として GPL-2.0-only です。作成したファイルに添える表示は [NOTICES.txt](NOTICES.txt) にあります。`web/build.sh source OUT` は、これらのファイルの完全なソースコードを約 370 MB の一つのアーカイブにまとめ、フォルダー `OUT` に置きます。Docker と、`web/` に未コミットの変更がない git checkout が必要です。
 
 このモジュールは、Pooya Parsa の [unkernel](https://github.com/pithings/unkernel) と Aditya Salunkhe の [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) を土台にしています。二人の仕事がなければ、このモジュールはありませんでした。

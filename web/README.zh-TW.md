@@ -143,6 +143,6 @@ python3 -I tests/web/mutate.py
 
 ## 授權與致謝
 
-這個目錄有不只一種授權，對照表在 [LICENSES.md](LICENSES.md)。我們的頁面、建置腳本和開機映像裡的程式是 GPL-2.0-or-later；`run.sh` 和測速工具與整個 repo 相同，是 GPL-3.0-or-later；衍生自 unkernel、wasmdroid、Linux 和 virglrenderer 的部分沿用原專案的授權。建置出的檔案要附上的聲明在 [NOTICES.txt](NOTICES.txt)。`web/build.sh source OUT` 會把這些檔案的完整原始碼打包成一個約 370 MB 的封存檔，放進資料夾 `OUT`；需要 Docker，以及 `web/` 裡沒有未提交變更的 git checkout。
+這個目錄有不只一種授權，對照表在 [LICENSES.md](LICENSES.md)。我們自己寫的程式與整個 repo 相同，是 GPL-3.0-or-later：頁面、`run.sh`、`build.sh`、測速工具，以及開機映像裡我們自己的程式。控制核心與繪圖元件建置過程的兩支腳本是 GPL-2.0-or-later，因為它們屬於那兩個 GPL-2.0 作品的原始碼。衍生自 unkernel、wasmdroid、Linux 和 virglrenderer 的部分沿用原專案的授權。建置出的核心整體是 GPL-2.0-only。建置出的檔案要附上的聲明在 [NOTICES.txt](NOTICES.txt)。`web/build.sh source OUT` 會把這些檔案的完整原始碼打包成一個約 370 MB 的封存檔，放進資料夾 `OUT`；需要 Docker，以及 `web/` 裡沒有未提交變更的 git checkout。
 
 這個模組以 Pooya Parsa 的 [unkernel](https://github.com/pithings/unkernel) 和 Aditya Salunkhe 的 [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 為基礎。沒有他們的成果，就沒有這個模組。

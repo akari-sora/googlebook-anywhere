@@ -143,6 +143,6 @@ python3 -I tests/web/mutate.py
 
 ## 许可证与致谢
 
-这个目录有不止一种许可证，对照表在 [LICENSES.md](LICENSES.md)。我们的页面、构建脚本和启动镜像里的程序是 GPL-2.0-or-later；`run.sh` 和测速工具与整个仓库相同，是 GPL-3.0-or-later；衍生自 unkernel、wasmdroid、Linux 和 virglrenderer 的部分沿用原项目的许可证。构建出的文件需要附带的声明在 [NOTICES.txt](NOTICES.txt)。`web/build.sh source OUT` 会把这些文件的完整源代码打包成一个约 370 MB 的归档文件，放进文件夹 `OUT`；需要 Docker，以及 `web/` 里没有未提交更改的 git checkout。
+这个目录有不止一种许可证，对照表在 [LICENSES.md](LICENSES.md)。我们自己写的程序与整个仓库相同，是 GPL-3.0-or-later：页面、`run.sh`、`build.sh`、测速工具，以及启动镜像里我们自己的程序。控制内核与图形组件构建过程的两个脚本是 GPL-2.0-or-later，因为它们属于那两个 GPL-2.0 作品的源代码。衍生自 unkernel、wasmdroid、Linux 和 virglrenderer 的部分沿用原项目的许可证。构建出的内核整体是 GPL-2.0-only。构建出的文件需要附带的声明在 [NOTICES.txt](NOTICES.txt)。`web/build.sh source OUT` 会把这些文件的完整源代码打包成一个约 370 MB 的归档文件，放进文件夹 `OUT`；需要 Docker，以及 `web/` 里没有未提交更改的 git checkout。
 
 这个模块基于 Pooya Parsa 的 [unkernel](https://github.com/pithings/unkernel) 和 Aditya Salunkhe 的 [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid)。没有他们的成果，就没有这个模块。
