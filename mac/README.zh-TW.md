@@ -4,7 +4,7 @@
 
 用你下載的 recovery 檔案，在 Apple 晶片 Mac 的虛擬機裡執行 Google 官方的 Googlebook OS（arm64 版）。這是 [Googlebook Anywhere](../README.zh-TW.md) 的一部分。
 
-![虛擬機裡的 Googlebook OS 桌面，沒有登入任何帳號](../showcase/module-mac.webp)
+![虛擬機裡的 Googlebook OS 桌面，開著「設定」和「檔案」，沒有登入任何帳號](../showcase/module-mac.webp)
 
 > 這不是 Google 的官方專案。系統映像不在這個 repo 裡：你自己向 Google 下載，或由腳本在你的電腦上下載；所有東西都在你這邊建置和保存。
 >
@@ -68,7 +68,7 @@ mac/setup.sh --recovery <recovery.zip>
 | 繪圖 | OpenGL ES 和 Vulkan，由 Mac 的繪圖晶片處理。最高每秒 60 張。少數 WebGL 頁面可能選錯顏色（flat shading） |
 | 聲音、網路、鍵盤、滑鼠 | 可用。沒有測試麥克風 |
 | 藍牙 | 只有虛擬的無線電，而且要裝了 Android 模擬器才有。不能配對真實的裝置 |
-| 金鑰儲存 | 以軟體處理。沒有安全晶片，所以 Android 裡的任何東西都不能依賴硬體安全 |
+| 金鑰儲存 | 以軟體處理。沒有安全晶片，所以 Android 裡的任何東西都不能依賴硬體安全，雖然 Android 自己把這種儲存方式稱為「可信執行環境」（trusted environment） |
 | 全螢幕 | 可用。虛擬機的螢幕形狀和 Mac 不同時，兩側或上下會有黑邊 |
 | 設定 > 電池 | 顯示「Charging to 90%」，因為虛擬機回報自己接著底座供電。它沒有電池 |
 | 相機、指紋、感應器 | 沒有 |

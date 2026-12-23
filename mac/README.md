@@ -4,7 +4,7 @@
 
 Runs Google's official Googlebook OS (arm64 edition) in a virtual machine on a Mac with Apple silicon, from the recovery file you download. Part of [Googlebook Anywhere](../README.md).
 
-![The desktop of Googlebook OS in the virtual machine, without an account](../showcase/module-mac.webp)
+![The desktop of Googlebook OS in the virtual machine, with Settings and Files open, without an account](../showcase/module-mac.webp)
 
 > This is not an official Google project. The system image is not in this repo: you download it from Google yourself, or a script does it on your computer, and everything is built and kept on your side.
 >
@@ -68,7 +68,7 @@ Run it again after an interruption: it goes on where it stopped. Your own disk i
 | Graphics | OpenGL ES and Vulkan, drawn by the Mac's graphics chip. 60 pictures a second at most. A few WebGL pages can pick a wrong colour (flat shading) |
 | Sound, internet, keyboard, mouse | Works. The microphone was not tested |
 | Bluetooth | Only a virtual radio, and only if the Android emulator is installed. Nothing real can be paired |
-| Key storage | In software. There is no security chip, so nothing in Android can rely on hardware security |
+| Key storage | In software. There is no security chip, so nothing in Android can rely on hardware security, although Android itself calls this storage a "trusted environment" |
 | Full screen | Works. If the guest's screen has another shape than the Mac's, there are bars |
 | Settings > Battery | Says "Charging to 90%", because the VM reports a dock on mains power. It has no battery |
 | Camera, fingerprint, sensors | Not there |

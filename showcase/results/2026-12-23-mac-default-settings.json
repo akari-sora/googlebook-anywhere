@@ -531,6 +531,20 @@
   "min_s": 2.364,
   "max_s": 2.429
  },
+ "key_storage": {
+  "how": "the same disk started twice with the stand-in for the security chip and twice without, nothing else different; in each start two new keys were made, used and deleted",
+  "the_same_in_all_four": {
+   "new_ec_and_aes_key_security_level_as_android_reports_it": "1, trusted environment (it is software)",
+   "key_service_version": 500,
+   "strongbox": false
+  },
+  "different": {
+   "error_text_of_the_chip_s_tool": {
+    "with": "Could not open TPM: Is a directory",
+    "without": "Could not open TPM: No such file or directory"
+   }
+  }
+ },
  "listening_tcp_ports_of_the_app_and_its_programs": {
   "starts": 3,
   "found": 0
