@@ -108,7 +108,7 @@ optional／alternatives 規則只套用必要模組；若規則點名了屬於 r
 - **`ro.cp_system_other_odex=0`**：首次開機複製 odex 太久（safe8）。
 - **選項 `GBOS_EMPTY_SLOT_B=1`**（預設關閉，實驗性）：上面這個複製關掉之後，`system_b` 的 4.4 GB 沒有人讀，卻照樣寫進每一支隨身碟和
   每一顆硬碟。開啟後它在 super 裡的位置和大小都不變，內容全部是零，所以更新時的空間一樣，裝過舊版的碟上也不會留下還有效的
-  `system_b`。整段開機的磁碟讀取裡沒有一次落在這個分割區。第一次更新前只有 slot a 能開；硬選 slot b 會停在 AVB 檢查
+  `system_b`。在模擬器裡完整跑過一次首次開機，16,353 次磁碟讀取沒有一次落在這個分割區（還沒在實機上測過）。第一次更新前只有 slot a 能開；硬選 slot b 會停在 AVB 檢查
   （`vbmeta_b` 是 Google 的原檔），不會反覆重開，關機再開就回到 slot a。選單沒有任何項目會開 slot b；沒開這個選項的完整
   映像也是一樣的行為。
 - **`persist.vold.dont_commit_checkpoint=1`**（`kano_bootfix` 服務）：vold 的 checkpoint commit 會呼叫 boot HAL 的

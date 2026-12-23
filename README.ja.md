@@ -106,7 +106,7 @@ install/install.sh --work ~/gbos-work
 
 それぞれ別の Google のファイル（7.7〜7.9 GB）が必要です。先に必要なもの：[ブラウザー](web/README.ja.md#クイックスタート)、[Mac](mac/README.ja.md#クイックスタート)、[PC](docs/PC.en.md#quick-start)。
 
-PC：[マニュアル（英語）](docs/PC.en.md) · [ダウンロード](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [リリースノート](docs/RELEASE-NOTES.md) · [以前のバージョン](docs/RELEASE-HISTORY.md)
+PC：[マニュアル（英語）](docs/PC.en.md) · [ダウンロード](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [リリースノート](docs/RELEASE-HISTORY.md) · [次のバージョンの下書き](docs/RELEASE-NOTES.md)
 
 ## 速さ
 

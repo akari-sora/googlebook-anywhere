@@ -9,7 +9,7 @@
 
 [![做一支開機隨身碟，插上電腦，從它開機：繪製的 Acer Chromebook Spin 714，螢幕上是兩張設定過程的實機截圖](../showcase/way-pc.zh-TW.webp)](../showcase/way-pc.zh-TW.mp4)
 
-- 下載與版本說明：[GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases)（目前版本見 [docs/RELEASE-NOTES.md](RELEASE-NOTES.md)，較早版本見 [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md)，皆為中英雙語）
+- 下載與版本說明：[GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases)（已發布的版本見 [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md)，下一版的草稿見 [docs/RELEASE-NOTES.md](RELEASE-NOTES.md)，皆為中英雙語）
 - 實機證據：KANO 0023 已通過內建 SSD 保留資料更新及原生相機驗收。[內建 SSD 結果](STATUS-KANO.md) · [先前的 USB 相機與 s2idle 驗收](VERIFICATION-v0.3.3.md) · [v0.3.0 驗收](VERIFICATION-v0.3.0.md) · [v0.3.1](VERIFICATION-v0.3.1.md) · [v0.2.3](VERIFICATION-v0.2.3.md)
 - 原始碼與 issue：[gitlab.com/aa22396584/googlebook-anywhere](https://gitlab.com/aa22396584/googlebook-anywhere)（正本）。GitHub 上的 [akari-sora/googlebook-anywhere](https://github.com/akari-sora/googlebook-anywhere) 是唯讀鏡像，issue 與下載請到 GitLab。
 
@@ -272,8 +272,8 @@ install/gbos-report.sh --probe gbos-probe --out gbos-report
 
 | 文件 | 內容 |
 |---|---|
-| [docs/RELEASE-NOTES.md](RELEASE-NOTES.md) | 目前這一版的變更與已知問題（中英雙語） |
-| [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md) | 較早版本的發行說明（完整版本紀錄，中英雙語） |
+| [docs/RELEASE-NOTES.md](RELEASE-NOTES.md) | 下一版的草稿：變更與已知問題（中英雙語） |
+| [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md) | 所有已發布版本的發行說明，最新的在最前面（中英雙語） |
 | [docs/COMPATIBILITY.md](COMPATIBILITY.md)（[English](COMPATIBILITY.en.md)） | 哪些機器可以裝、CPU 最低需求 |
 | [docs/STATUS-KANO.md](STATUS-KANO.md) | KANO 各子型號與每項功能的驗證狀態 |
 | [docs/FIRMWARE.md](FIRMWARE.md)（[English](FIRMWARE.en.md)） | 換成 UEFI 韌體的步驟與風險 |

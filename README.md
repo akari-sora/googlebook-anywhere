@@ -106,7 +106,7 @@ install/install.sh --work ~/gbos-work
 
 Each of them needs a different file from Google, 7.7 to 7.9 GB. What you need first: [browser](web/README.md#quick-start), [Mac](mac/README.md#quick-start), [PC](docs/PC.en.md#quick-start).
 
-<a id="at-a-glance"></a><a id="screenshots"></a><a id="status-kano-hardware"></a><a id="installation"></a><a id="1-switch-to-uefi-firmware-once"></a><a id="2-build-the-image-on-your-computer-about-1030-minutes-not-counting-the-77-gb-download"></a><a id="3-write-the-usb-stick-and-boot"></a><a id="4-install-to-the-kano-internal-disk-installer-stick"></a><a id="other-x86-64-computers-experimental-v02"></a><a id="report-your-machine"></a><a id="documentation"></a><a id="developers"></a>PC: [manual](docs/PC.en.md) · [downloads](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [release notes](docs/RELEASE-NOTES.md) · [earlier versions](docs/RELEASE-HISTORY.md)
+<a id="at-a-glance"></a><a id="screenshots"></a><a id="status-kano-hardware"></a><a id="installation"></a><a id="1-switch-to-uefi-firmware-once"></a><a id="2-build-the-image-on-your-computer-about-1030-minutes-not-counting-the-77-gb-download"></a><a id="3-write-the-usb-stick-and-boot"></a><a id="4-install-to-the-kano-internal-disk-installer-stick"></a><a id="other-x86-64-computers-experimental-v02"></a><a id="report-your-machine"></a><a id="documentation"></a><a id="developers"></a>PC: [manual](docs/PC.en.md) · [downloads](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [release notes](docs/RELEASE-HISTORY.md) · [draft for the next version](docs/RELEASE-NOTES.md)
 
 ## How fast
 

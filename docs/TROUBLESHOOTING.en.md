@@ -102,7 +102,7 @@ The candidate used Google build `16658739` and was built with both `GBOS_SETUP_P
   fstab entry for `mmc_host`, so Android treats the disk as a memory card.
 - **What to do**: **Do not** format it and **do not** choose "use as internal
   storage", or you may overwrite its contents. Rebuild the image with
-  v0.3.7 or later: its vendor fstab has no `voldmanaged=` entry, so Android does not
+  v0.3.7 or later (not released yet; the `main` branch already has this): its vendor fstab has no `voldmanaged=` entry, so Android does not
   mount an eMMC, a memory card, a USB stick or a second NVMe disk, and does not
   offer to format one (not verified on hardware yet).
 

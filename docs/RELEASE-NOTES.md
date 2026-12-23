@@ -19,7 +19,7 @@
 - 開機分割區只放得下一個版本時，更新中途有一段時間，這顆碟自己的選單哪個版本都開不起來。這時斷電，把同一個更新再跑一次就會寫完，`/data` 不受影響。
 - 開機分割區放得下兩個版本時，極少數情況下斷電後這顆碟自己的選單也會哪個版本都開不起來（模擬的 29,354 次斷電裡有 160 次，都發生在寫入「(previous version)」選單項目時）。內建碟：在安裝碟上再選一次「Update Googlebook on the internal disk」；USB 碟：在寫它的那台電腦上把同一個更新再跑一次。跑完就能開機，`/data` 不受影響。
 - 更新只修理它自己會寫的檔案。開機分割區的其他檔案壞了，或分割區大小的紀錄前後不一致時，更新會拒絕，並說明原因：要在另一台 Linux 上用 `fsck.fat` 檢查，或重新安裝（資料會不見）。
-- 更新停在「只有安裝碟的選單能啟動新版本」的時候，如果開機分割區接著又損壞，而且剛好讓 `/gbos`、`/gbos/b`（或 `/gbos/a`）資料夾或其中的 `release.txt` 看起來像被刪掉或改了名字，較舊的 Google 組建就不會被拒絕。測試的 196 個損壞位置裡有 5 個是這樣。所以更新中途停下時，先把同一個更新跑完。
+- 更新停在「只有安裝碟的選單能啟動新版本」的時候，如果開機分割區接著又損壞，而且剛好讓 `/gbos`、`/gbos/b`（或 `/gbos/a`）資料夾或其中的 `release.txt` 看起來像被刪掉或改了名字，較舊的 Google 組建就不會被拒絕。測試的 182 種損壞裡有 5 種是這樣。所以更新中途停下時，先把同一個更新跑完。
 
 ### Android 裡不能用 USB 隨身碟、SD 卡與第二顆 NVMe
 
@@ -48,7 +48,7 @@ This version is a draft. It is meant to deal with six known limits of updates in
 - When the boot partition holds only one version, the disk's own menu starts neither version for a while during the update. After a power cut at that time, running the same update again finishes it, and `/data` is not affected.
 - In rare cases the disk's own menu starts neither version after a power cut although the boot partition has room for both (160 of 29,354 simulated power cuts, all while the "(previous version)" entries are written). For an internal disk, choose "Update Googlebook on the internal disk" on the installer stick again; for a USB stick, run the same update again on the computer that wrote it. After that the disk starts again, and `/data` is not affected.
 - An update repairs only the files that it writes itself. When another file on the boot partition is damaged, or the partition's records of its own size contradict each other, the update refuses and says why: check the partition with `fsck.fat` from another Linux system, or install again (the data is lost).
-- When an update stopped while only the installer stick's menu could start the new version, and the boot partition is then damaged in such a way that the folder `/gbos` or `/gbos/b` (or `/gbos/a`), or the `release.txt` in it, looks deleted or renamed, an older Google build is not refused. That was so at 5 of the 196 damaged places that were tested. So finish an update that stopped before you do anything else.
+- When an update stopped while only the installer stick's menu could start the new version, and the boot partition is then damaged in such a way that the folder `/gbos` or `/gbos/b` (or `/gbos/a`), or the `release.txt` in it, looks deleted or renamed, an older Google build is not refused. That was so with 5 of the 182 kinds of damage that were tested. So finish an update that stopped before you do anything else.
 
 ### No USB sticks, SD cards or second NVMe disk inside Android
 

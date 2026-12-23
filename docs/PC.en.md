@@ -9,7 +9,7 @@ Installs Google's official **Googlebook OS** (lapis, the desktop edition of Andr
 
 [![Build a USB stick, plug it in, start from it: a drawn Acer Chromebook Spin 714 with two real screenshots of the setup, in Chinese](../showcase/way-pc.webp)](../showcase/way-pc.mp4)
 
-- Downloads and release notes: [GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) (current version: [docs/RELEASE-NOTES.md](RELEASE-NOTES.md), earlier versions: [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md); both in Traditional Chinese and English)
+- Downloads and release notes: [GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) (released versions: [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md); draft for the next version: [docs/RELEASE-NOTES.md](RELEASE-NOTES.md); both in Traditional Chinese and English)
 - Hardware evidence: KANO 0023 has passed an internal-SSD keep-data update and native camera tests. [Internal SSD results](STATUS-KANO.md) · [Earlier USB camera and s2idle tests](VERIFICATION-v0.3.3.md) · [v0.3.0 verification](VERIFICATION-v0.3.0.md) · [v0.3.1](VERIFICATION-v0.3.1.md) · [v0.2.3](VERIFICATION-v0.2.3.md)
 - Source code and issues: [gitlab.com/aa22396584/googlebook-anywhere](https://gitlab.com/aa22396584/googlebook-anywhere) (the primary repo). [akari-sora/googlebook-anywhere](https://github.com/akari-sora/googlebook-anywhere) on GitHub is a read-only mirror; use GitLab for issues and downloads.
 
@@ -274,8 +274,8 @@ Paste `summary.md` into it or attach it.
 
 | Document | Contents |
 |---|---|
-| [docs/RELEASE-NOTES.md](RELEASE-NOTES.md) (Traditional Chinese and English) | Changes and known issues of the current release |
-| [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md) (Traditional Chinese and English) | Release notes of earlier versions (full release history) |
+| [docs/RELEASE-NOTES.md](RELEASE-NOTES.md) (Traditional Chinese and English) | Draft for the next version: changes and known issues |
+| [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md) (Traditional Chinese and English) | Release notes of all released versions, the newest first |
 | [docs/COMPATIBILITY.en.md](COMPATIBILITY.en.md) ([中文](COMPATIBILITY.md)) | Which machines it can be installed on, minimum CPU |
 | [docs/STATUS-KANO.md](STATUS-KANO.md) (Chinese) | Verification status of each KANO sub-model and each feature |
 | [docs/FIRMWARE.en.md](FIRMWARE.en.md) ([中文](FIRMWARE.md)) | Steps and risks of switching to UEFI firmware |
