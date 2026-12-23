@@ -1,0 +1,50 @@
+Changes to gbos-vm for the Mac module. Licence: MIT, like gbos-vm itself. (c) 2026 ImL1s
+
+diff --git a/build-guest.sh b/build-guest.sh
+index 095c1c4..07a935d 100755
+--- a/build-guest.sh
++++ b/build-guest.sh
+@@ -52,7 +52,7 @@ endian = 'little'
+ needs_exe_wrapper = true
+ pkg_config_libdir = '$WORK/android-pkgconfig'
+ CROSS
+-COMMON=(--cross-file "$WORK/android-aarch64.cross" --buildtype=release -Dforce_fallback_for=libdrm,expat
++COMMON=(--wrap-mode=nodownload --cross-file "$WORK/android-aarch64.cross" --buildtype=release -Dforce_fallback_for=libdrm,expat
+   -Dallow-fallback-for=libdrm -Dplatforms=android -Dplatform-sdk-version=35 -Dandroid-stub=true
+   -Dandroid-libbacktrace=disabled -Dllvm=disabled -Dglx=disabled -Dgbm=disabled -Dvideo-codecs=
+   -Dgallium-va=disabled -Dzstd=disabled)
+@@ -79,7 +79,7 @@ if [ "$(cat "$VENUS_SRC/.gbos-patch" 2>/dev/null)" != "$PATCH_ID" ]; then
+   echo "$PATCH_ID" > "$VENUS_SRC/.gbos-patch"
+ fi
+ [ -f "$WORK/build/mesa-venus/build.ninja" ] || meson setup "$WORK/build/mesa-venus" "$VENUS_SRC" "${COMMON[@]}" \
+-  --wrap-mode=nodownload -Dgallium-drivers= -Dvulkan-drivers=virtio -Degl=disabled -Dgles1=disabled \
++  -Dgallium-drivers= -Dvulkan-drivers=virtio -Degl=disabled -Dgles1=disabled \
+   -Dgles2=disabled -Dopengl=false >"$WORK/build/mesa-venus.configure.log" 2>&1
+ ninja -j "$JOBS" -C "$WORK/build/mesa-venus" src/virtio/vulkan/libvulkan_virtio.so >"$WORK/build/mesa-venus.build.log" 2>&1 \
+   || { tail -20 "$WORK/build/mesa-venus.build.log"; die "Mesa Venus build failed"; }
+diff --git a/build-host.sh b/build-host.sh
+index 6ee7d31..dfa13fd 100755
+--- a/build-host.sh
++++ b/build-host.sh
+@@ -66,15 +66,18 @@ otool -arch arm64 -L "$WORK/host/qemu-aarch64-softmmu" | grep -q "@loader_path/l
+   || die "could not repoint QEMU at the patched renderer"
+ codesign --force --sign - "$WORK/host/qemu-aarch64-softmmu" 2>/dev/null
+ 
+-say "QEMU launcher with the hypervisor entitlement"
+-clang -O2 "$ROOT/host/qemu-launcher.c" -o "$WORK/host/qemu-interop"
++say "Runner, and QEMU launcher with the hypervisor entitlement"
++clang -O2 "$ROOT/host/gbos-run.c" -o "$WORK/host/gbos-run"
++codesign --force --sign - "$WORK/host/gbos-run" 2>/dev/null
++clang -O2 "$ROOT/host/qemu-launcher.c" -framework Hypervisor -framework Metal -lobjc -o "$WORK/host/qemu-interop"
+ codesign --force --sign - --entitlements "$ROOT/host/hypervisor.entitlements.plist" "$WORK/host/qemu-interop" 2>/dev/null
+ 
+ say "Googlebook VM app"
+ checkout "$COCOASPICE_REPO" "$COCOASPICE_COMMIT" "$WORK/src/CocoaSpice"
+ apply_patch "$WORK/src/CocoaSpice" "$ROOT/patches/cocoaspice-viewer.patch"
+ rm -rf "$WORK/host/Googlebook Viewer.app"
+-python3 "$ROOT/host/build_viewer.py" "$WORK/src/CocoaSpice" "$FW" "$ROOT/host/viewer.m" "$WORK/host" "$ROOT/run" "$WORK" >/dev/null
++# A caller that still has a CocoaSpice patch to add (the frame log, which viewer.m uses) builds the app itself.
++[ -n "${GBOS_VIEWER_LATER:-}" ] || python3 "$ROOT/host/build_viewer.py" "$WORK/src/CocoaSpice" "$FW" "$ROOT/host/viewer.m" "$WORK/host" "$WORK" >/dev/null
+ 
+ say "Host build complete: $WORK/host"
+ ls -l "$WORK/host"
