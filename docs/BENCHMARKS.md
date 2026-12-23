@@ -87,7 +87,7 @@ The multiple is calculated from the unrounded medians and then rounded down. Its
 - **Chrome's profile stays the same** from start to start, on both sides alike. So a part of the example.com page may come from Chrome's own cache.
 - **Chrome ran** with the renderer setting that our app makes (`--javaless-renderers=disabled`), and without logs, startup trace and developer access. Both sides ran a test build of our app that can be debugged, so that our tool could read the settings back from the running system. A normal build may give other times.
 - **The clip on the [tablet page](../tablet/README.md)** shows start 4 with the settings off (AA4) and start 4 with them on (AB4): the ones nearest to the median of each side, and of two equally near ones the earlier. This rule, too, was written down before the first start.
-- **The tablet lowers its own CPU clocks when it gets warm.** In our logs that begins at about 35 to 37 °C at its surface. We did not change this. During these starts the fast core ran at 2254 MHz with the settings off and 2244 MHz with them on (medians; its top speed is 3360 MHz). Before Googlebook OS was started, the tablet's surface was at 38.5 °C and 39.5 °C.
+- **The tablet lowers its own CPU clocks when it gets warm.** In our logs that begins at about 35 to 37 °C at its surface. We did not change this. During these starts the fast core ran at 2254 MHz with the settings off and 2244 MHz with them on (medians; its top speed is 3360 MHz). Android's last reading of the tablet's surface before Googlebook OS was started was 38.5 °C and 39.5 °C; it can be some seconds old.
 
 ### Earlier sessions
 
