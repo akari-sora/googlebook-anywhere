@@ -34,7 +34,7 @@
   }
  ],
  "other_work_on_that_mac": {
-  "how_checked": "Whoever read the disk told us afterwards. Then we compared all starts with the list of times from whoever read the disk, and with that Mac's own record of remote logins, which has the reading at the same time. Nothing on that list touches another start. A comparison of the running programs before and after each start had not shown it, because it began and ended in between",
+  "how_checked": "Whoever read the disk told us afterwards. Then we compared all starts with the list of times from whoever read the disk, and with that Mac's own record of remote logins, which has the reading at the same time. Nothing on that list touches another start. A comparison of the running programs before and after each start had not shown it, because it began and ended in between. A local program that began and ended inside one of the starts 2 to 7 would not have been seen",
   "starts_3_to_7_and_the_repeat": "no login from outside",
   "start_2": "two short logins, both from the regular check of that Mac, which runs about every five minutes and lasts about a second (list of programs, power), from 0.9 to 2.1 s after the open command, before the login screen. We count it as a part of that Mac's normal state, not as somebody's work, so the start stays in. It could not have been repeated: when we found the check, the app and its disk on that Mac had been deleted. Without it the median of the other six is 2.678 s, and start 5 would still be the one shown"
  },
@@ -162,7 +162,7 @@
    2.676,
    2.466
   ],
-  "how": "the same Mac and settings, without the recorder, one after the other on the same disk, not on fresh copies. In these two minutes another program copied files for about 20 s; whether that touched one of the three starts is not known. After them the disk was the one described above",
+  "how": "the same Mac and settings, without the recorder, one after the other on the same disk, not on fresh copies. Between the second and the third, another program copied files for about 4 s. It ended about 6 s before the third start was opened; what was still being written to the disk after that is not known. After them the disk was the one described above",
   "trials_s": {
    "straight from the setup, on fresh copies; the recorder ran in the second and third, while another program copied files": [
     3.946,
