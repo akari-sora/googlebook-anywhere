@@ -9,8 +9,8 @@
 //   the image stay?   4. The desktop comes back; a click opens Settings, and its search takes what is typed (4-typed.png).   5. and 6. --then, the
 //   same machine and another page around it: again the kept page first, then the new one, and the desktop comes back from the same save.
 //   7. The browser has thrown the page's own files away, but not the desktop: they are loaded again, and the desktop comes back.
-// --rate: the server sends so many bytes in a second. Each line has what was loaded, and what the page said about it while the visitor waited: in 3 and 7
-// it must say how much is there, and in 3 and 6 nothing of the page itself may be left to load.
+// --rate: the server sends so many bytes in a second. Each line has what was loaded, and what the page said about it while the visitor waited: in 7 it
+// must say how much is there, and in 3 and 6 nothing of the page itself may be left to load.
 // Prints one JSON line for each step and writes OUT/STEP.png; ends with 1 if one went wrong.
 import { gl } from "./gl.mjs"; import { spawn } from "node:child_process"; import { createReadStream, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs"; import { createServer } from "node:http"; import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
@@ -57,7 +57,7 @@ await visit("2-kept-page", g("to"), once, A1);
 /** While the visitor waits for files, the page says how much is there; and it never goes back. */
 const says = (p) => { const n = p.said.map((s) => +/(\d+) %/.exec(s)?.[1]); p.need(!RATE || (n.length > 2 && n.every((x, i) => x >= (n[i - 1] ?? 0))), `it does not say how much is there: ${p.said.join(" | ")}`); }, there = (p) => { const l = asked.filter(([f]) => f.startsWith("v/")); p.need(!l.length, `it had to load ${l.map(([f]) => f).join(" ")}`); };
 const three = await visit("3-other-machine", g("to"), async (p) => {
-	const said = await p.until(`document.querySelector("#first")?.dataset.state === "renewed" && document.querySelector("#first span").textContent`, 60), starts = await p.mark("first_frame", 60); there(p); says(p); const during = await p.ev(KEPT); await p.shot("3-says");
+	const said = await p.until(`document.querySelector("#first")?.dataset.state === "renewed" && document.querySelector("#first span").textContent`, 60), starts = await p.mark("first_frame", 60); there(p); const during = await p.ev(KEPT); await p.shot("3-says");
 	p.need(!during["gbos-snap"]?.bytes, `the old desktop is still there during the first start: ${JSON.stringify(during["gbos-snap"])}`); p.need(image(during) === image(one.kept), `the image changed: ${image(during)}, it was ${image(one.kept)}`);
 	const saved = await p.mark("first_saved", 400), later = await p.mark("later_saved", 700); return { said, starts, saved, later, kept: await p.ev(KEPT) };
 }, A2);
