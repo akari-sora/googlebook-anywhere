@@ -8,13 +8,15 @@
 
 ## 三种开始方式
 
-<table align="left"><tr><th width="262">打开网页</th></tr><tr><td width="262" height="480" valign="top">
+<table align="left"><tr><th width="262">打开网页</th></tr><tr><td width="262" height="520" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-web-still.webp">![Mac，Chrome 标签页里是 Googlebook OS 的桌面，开着“设置”窗口](showcase/card-web.webp)</picture>
 
 **新增**。在 Apple M6 的 Mac 上实测
 
-**需要**：电脑上的 Chrome、大约 4.4 GB 可用内存，以及磁盘空间：下载文件 7.7 GB，浏览器里最多 7 GB（在 Windows 上 11 GB）
+**需要**：电脑上的 Chrome、大约 4.4 GB 可用内存，以及磁盘空间：下载文件 7.7 GB，浏览器里最多 7 GB（在 Windows 上估计 11 GB）
+
+**还不能用**：联网、声音、打字
 
 **对你的设备**：浏览器以外都不会改变
 
@@ -24,7 +26,7 @@
 
 </td></tr></table>
 
-<table align="left"><tr><th width="262">安装 App</th></tr><tr><td width="262" height="480" valign="top">
+<table align="left"><tr><th width="262">安装 App</th></tr><tr><td width="262" height="520" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![Galaxy Tab S9，App 里是 Googlebook 桌面，Chrome 开着网页](showcase/card-app.webp)</picture>
 
@@ -40,7 +42,7 @@
 
 </td></tr></table>
 
-<table align="left"><tr><th width="262">安装到电脑</th></tr><tr><td width="262" height="480" valign="top">
+<table align="left"><tr><th width="262">安装到电脑</th></tr><tr><td width="262" height="520" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-pc-still.webp">![Acer Chromebook Spin 714，从 U 盘启动，屏幕上是设置界面（繁体中文）](showcase/card-pc.webp)</picture>
 
@@ -58,7 +60,7 @@
 
 <br clear="all">
 
-设备、浏览器窗口和平板自己的主屏幕是绘制的。上面的 Googlebook OS 画面都是真的：真机录像和截图（电脑上显示的是繁体中文）。等待的时间已剪掉。
+设备、浏览器窗口和平板自己的主屏幕是绘制的。上面的 Googlebook OS 画面都是真的：真机录屏和截图（电脑上显示的是繁体中文）。等待的时间已剪掉。
 
 Mac 版 App 也在开发中，同样还不能下载。
 
@@ -68,7 +70,7 @@ Mac 版 App 也在开发中，同样还不能下载。
 
 > 这不是 Google 的官方项目。仓库里没有 Google 恢复镜像里的任何东西：系统从 Google 的服务器直接下载到你的电脑。
 >
-> **Google 对镜像的条款**。Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
+> **Google 对镜像的条款**。Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：恢复镜像文件（recovery image）仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
 
 ## 开始使用
 

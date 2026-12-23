@@ -5,6 +5,7 @@
 .first{position:relative;display:grid;grid-template-columns:var(--gut) minmax(0,1fr) minmax(0,.58fr) minmax(0,.48fr) var(--gut);column-gap:0;grid-template-rows:auto auto auto auto;overflow:hidden}
 .wall{grid-area:1/1/3/-1;position:relative;background:radial-gradient(90% 80% at 34% 100%,#1b2a55 0,#101b36 42%,var(--ink) 100%);overflow:hidden}
 .wall img{position:absolute;left:50%;top:186px;width:max(1900px,132vw);max-width:none;translate:-50% 0;opacity:.8}
+.wall::after{content:"";position:absolute;inset:0 0 auto;height:62%;background:linear-gradient(var(--ink) 60%,#0b142000)}
 .desk{grid-area:3/1/5/-1;background:linear-gradient(var(--edge) 10px,var(--desk) 10px)}
 .say{grid-area:1/2/2/5;position:relative;display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:24px 64px;align-items:end;padding:clamp(28px,5vh,60px) 0 clamp(30px,5vh,56px);color:var(--paper)}
 h1{font-size:clamp(36px,4.6vw,66px);line-height:1.08;white-space:pre-line}
@@ -12,7 +13,7 @@ h1{font-size:clamp(36px,4.6vw,66px);line-height:1.08;white-space:pre-line}
 :root:lang(ja) h1{font-size:clamp(34px,3.5vw,52px);line-height:1.3}
 .next{display:grid;gap:18px}
 .lead{font-size:clamp(18px,1.4vw,20px);line-height:1.6;color:var(--ice)}
-.not{font-size:15px;line-height:1.55;color:var(--quiet)}
+.not{font-size:15px;line-height:1.55;color:#c6d4e2}
 .say .more,.not a{color:var(--mint)}
 .way{grid-row:2/4;display:grid;grid-template-rows:subgrid;position:relative;padding-right:clamp(28px,4vw,60px)}
 .way:nth-of-type(1){grid-column:2}.way:nth-of-type(2){grid-column:3}.way:nth-of-type(3){grid-column:4;padding-right:0}
@@ -30,14 +31,14 @@ h1{font-size:clamp(36px,4.6vw,66px);line-height:1.08;white-space:pre-line}
 .tell dl{margin-top:16px;display:grid;gap:12px;color:var(--slate);font-size:16px;line-height:1.6}
 .tell dt{font-weight:650;color:var(--ink)}
 .tell .acts{margin-top:20px}
-.way:first-of-type dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.way:first-of-type dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}.way:first-of-type dl div:first-child{grid-row:1/3}
 .desk~.way .go{background:var(--ink);color:var(--paper)}.desk~.way .go:hover{background:var(--blue)}
 .way .go.second{background:none;box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}.way .go.second:hover{background:var(--ink);color:var(--paper)}
 .drawn{grid-area:4/2/5/5;position:relative;margin:36px 0 clamp(56px,8vh,92px);padding-top:16px;border-top:1px solid var(--rule);font-size:15px;line-height:1.6;color:var(--slate)}
 .drawn button{padding:6px 0;margin-left:.5em;border:0;background:none;color:var(--blue);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;cursor:pointer}
 .two img+img{opacity:0;animation:turn 9s infinite}
 @keyframes turn{0%,46%{opacity:0}52%,94%{opacity:1}100%{opacity:0}}
-.resting .two img+img{animation-play-state:paused}
+.resting .two img+img{animation:none}
 
 /* sections */
 section>.in>h2,.words h2,.start h2,.know h2{font-size:clamp(28px,3.1vw,46px);line-height:1.2}
@@ -84,7 +85,7 @@ section>.in>h2,.words h2,.start h2,.know h2{font-size:clamp(28px,3.1vw,46px);lin
 .layers p{padding:20px;font-size:16px;line-height:1.6}
 .layers .google{background:#cfe0ff}.layers .here{background:var(--ink);color:var(--paper)}.layers .others{background:#cdeeea}.layers .there{background:#fff;box-shadow:inset 0 0 0 1px var(--rule);border-radius:0 0 10px 10px}
 .layers .google{border-radius:10px 10px 0 0}
-.layers p b{display:none}
+.layers p{position:relative}.layers p b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Google's terms, then the commands */
 .start{background:var(--deck);color:var(--paper)}
@@ -125,13 +126,13 @@ section>.in>h2,.words h2,.start h2,.know h2{font-size:clamp(28px,3.1vw,46px);lin
 @media(max-width:1020px) and (min-width:561px){.way .machine svg{overflow:visible}}
 @media(max-width:760px){
 .layers,.layers>div{display:block}.layers>.labels{display:none}
-.layers p b{display:block;font-weight:650}
+.layers p b{position:static;display:block;width:auto;height:auto;clip-path:none;white-space:normal;font-weight:650}
 .layers h3{padding-top:28px}
 }
 @media(max-width:560px){
 h1,:root:lang(zh) h1{font-size:clamp(27px,8.1vw,36px)}:root:lang(ja) h1{font-size:clamp(24px,7.2vw,34px)}
 .play{left:12px;bottom:52px;padding:11px 16px}
-.way:first-of-type dl{grid-template-columns:minmax(0,1fr);gap:12px}
+.way:first-of-type dl{grid-template-columns:minmax(0,1fr);gap:12px}.way:first-of-type dl div:first-child{grid-row:auto}
 .start .in,.know .in{gap:44px}.code pre{font-size:13.5px;padding:0 16px 16px}
 .go{padding:13px 18px}.terms blockquote{padding:18px}
 }

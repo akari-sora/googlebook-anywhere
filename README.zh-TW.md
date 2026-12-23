@@ -8,13 +8,15 @@
 
 ## 三種開始方式
 
-<table align="left"><tr><th width="262">打開網頁</th></tr><tr><td width="262" height="480" valign="top">
+<table align="left"><tr><th width="262">打開網頁</th></tr><tr><td width="262" height="520" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-web-still.webp">![Mac，Chrome 分頁裡是 Googlebook OS 的桌面，開著「設定」視窗](showcase/card-web.webp)</picture>
 
 **新增**。在 Apple M6 的 Mac 上實測
 
-**需要**：電腦上的 Chrome、大約 4.4 GB 可用記憶體，以及磁碟空間：下載檔 7.7 GB，瀏覽器裡最多 7 GB（在 Windows 上 11 GB）
+**需要**：電腦上的 Chrome、大約 4.4 GB 可用記憶體，以及磁碟空間：下載檔 7.7 GB，瀏覽器裡最多 7 GB（在 Windows 上估計 11 GB）
+
+**還不能用**：網路、聲音、打字
 
 **對你的裝置**：瀏覽器以外都不會改變
 
@@ -24,7 +26,7 @@
 
 </td></tr></table>
 
-<table align="left"><tr><th width="262">安裝 App</th></tr><tr><td width="262" height="480" valign="top">
+<table align="left"><tr><th width="262">安裝 App</th></tr><tr><td width="262" height="520" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![Galaxy Tab S9，App 裡是 Googlebook 桌面，Chrome 開著網頁](showcase/card-app.webp)</picture>
 
@@ -40,7 +42,7 @@
 
 </td></tr></table>
 
-<table align="left"><tr><th width="262">安裝到電腦</th></tr><tr><td width="262" height="480" valign="top">
+<table align="left"><tr><th width="262">安裝到電腦</th></tr><tr><td width="262" height="520" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-pc-still.webp">![Acer Chromebook Spin 714，從隨身碟開機，螢幕上是設定畫面](showcase/card-pc.webp)</picture>
 
@@ -68,7 +70,7 @@ Mac 版 App 也在開發中，同樣還不能下載。
 
 > 這不是 Google 的官方專案。repo 裡沒有 Google 復原映像裡的任何東西：系統從 Google 的伺服器直接下載到你的電腦。
 >
-> **Google 對映像的條款**。Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
+> **Google 對映像的條款**。Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：復原映像檔（recovery image）僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
 ## 開始使用
 

@@ -8,13 +8,15 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 ## 三つの始め方
 
-<table align="left"><tr><th width="262">ウェブページを開く</th></tr><tr><td width="262" height="480" valign="top">
+<table align="left"><tr><th width="262">ウェブページを開く</th></tr><tr><td width="262" height="520" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-web-still.webp">![Mac。Chrome のタブに Googlebook OS のデスクトップと「設定」のウィンドウ](showcase/card-web.webp)</picture>
 
 **新規追加**。Apple M6 の Mac で確認
 
-**必要なもの**：パソコンの Chrome、約 4.4 GB の空きメモリー、ディスクの空き（ダウンロード用に 7.7 GB、ブラウザー用に最大 7 GB。Windows では 11 GB）
+**必要なもの**：パソコンの Chrome、空きメモリー約 4.4 GB、空きディスク（ダウンロード 7.7 GB、ブラウザー最大 7 GB。Windows では推定 11 GB）
+
+**まだ使えないもの**：インターネット、音、文字入力
 
 **お使いの機器**：ブラウザーの外は何も変わりません
 
@@ -24,11 +26,11 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 </td></tr></table>
 
-<table align="left"><tr><th width="262">アプリを入れる</th></tr><tr><td width="262" height="480" valign="top">
+<table align="left"><tr><th width="262">アプリを入れる</th></tr><tr><td width="262" height="520" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![Galaxy Tab S9。アプリの中の Googlebook のデスクトップで、Chrome がウェブページを表示](showcase/card-app.webp)</picture>
 
-**開発中**。まだダウンロードできません。Galaxy Tab S9 1 台で確認
+**開発中**。まだダウンロードできません。Galaxy Tab S9（1 台）で確認
 
 **必要なもの**：Android タブレット
 
@@ -40,11 +42,11 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 </td></tr></table>
 
-<table align="left"><tr><th width="262">PC にインストール</th></tr><tr><td width="262" height="480" valign="top">
+<table align="left"><tr><th width="262">PC にインストール</th></tr><tr><td width="262" height="520" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-pc-still.webp">![Acer Chromebook Spin 714。USB メモリーから起動し、設定画面を表示（中国語）](showcase/card-pc.webp)</picture>
 
-**公開済み v0.3.6**。Acer Chromebook Spin 714（試作機）1 台で確認
+**公開済み v0.3.6**。Acer Chromebook Spin 714（試作機 1 台）で確認
 
 **必要なもの**：x86-64 の PC と USB メモリー
 

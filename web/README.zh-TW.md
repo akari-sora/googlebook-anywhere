@@ -4,13 +4,13 @@
 
 [![在瀏覽器裡打開](../showcase/button-browser.zh-TW.svg)](https://hosted-page.invalid/)
 
-用你從 Google 下載的復原檔（recovery），在一個 Chrome 分頁裡啟動 Google 官方的 Googlebook OS（arm64 版）。不用安裝，也不用建置。這是 [Googlebook Anywhere](../README.zh-TW.md) 的一部分。
+用你從 Google 下載的復原檔（recovery），在一個 Chrome 分頁裡啟動 Google 官方的 Googlebook OS（arm64 版）。不用安裝，也不用建置。這是 [Googlebook Anywhere](../README.zh-TW.md) 的一部分。目前還不能上網、沒有聲音，也不能打字。
 
 ![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](../showcase/way-web.webp)
 
 ## 快速開始
 
-需要一台電腦和 Chrome、大約 4.4 GB 的可用記憶體，以及可用磁碟空間：檔案 7.7 GB，瀏覽器在 Mac 或 Linux 上最多 7 GB，在 Windows 上最多 11 GB。
+需要一台電腦和 Chrome、大約 4.4 GB 的可用記憶體，以及可用磁碟空間：檔案 7.7 GB，瀏覽器在 Mac 或 Linux 上最多 7 GB，在 Windows 上估計最多 11 GB。
 
 1. **向 Google 下載系統檔案**。一個檔案，[recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip)，7.7 GB，直接從 Google 下載。Google 的伺服器不讓其他網頁讀取它，我們也不散布它，所以要由你自己下載一次。請先讀過 [Google 的條款](https://developers.google.com/googlebook)。
 2. **在頁面上選擇檔案**。頁面只讀取一次。
@@ -18,7 +18,7 @@
 
 > 這不是 Google 的官方專案。repo 和頁面裡都沒有 Google 復原映像裡的檔案：映像由你向 Google 下載，並且只留在你的電腦上。
 >
-> <a id="google-terms"></a>**Google 對映像的條款**。Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
+> <a id="google-terms"></a>**Google 對映像的條款**。Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：復原映像檔（recovery image）僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
 ## 哪些能用，哪些還不能
 

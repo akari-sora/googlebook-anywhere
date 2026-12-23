@@ -94,7 +94,7 @@ From the Android side, nothing may write to the AP SPI flash, the EC, Cr50, touc
 - Some documents under `docs/` come as a pair, `X.md` (Chinese) and `X.en.md` (English); change both. The Chinese one is the reference. `tests/stick/docs-links-test.py` checks that the heading levels and code blocks of a pair match, and that every relative link and heading anchor resolves.
 - The [website](https://akari-sora.github.io/googlebook-anywhere/) is made from these pages: `python3 -I website/build.py OUT` writes it into the folder `OUT`, and `tests/stick/website-test.py` checks the result. Markdown that `website/markdown.py` does not know stops the build and names the file and the line.
 - Some sentences are pinned by tests (`tests/stick/docs-story-test.py` and others). When a test says a sentence is missing, that sentence usually has to stay; change the test only when the behaviour really changed.
-- The notes of the current release are in [`docs/RELEASE-NOTES.md`](RELEASE-NOTES.md), and their format is strict; see "Maintainers: release rules" in the [PC manual](PC.en.md#developers).
+- The notes of the current release are in [`docs/RELEASE-NOTES.md`](RELEASE-NOTES.md), and their format is strict; see [the release rules](MAINTAINING.en.md).
 
 ## What must not go into the repo
 

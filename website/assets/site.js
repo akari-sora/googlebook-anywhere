@@ -17,7 +17,7 @@ for (const box of all(".code")) {
 
 // the language menu closes like any menu
 const lang = document.querySelector(".lang");
-if (lang) { addEventListener("click", (e) => { if (!lang.contains(e.target)) lang.open = false; }); lang.onkeydown = (e) => { if (e.key === "Escape") { lang.open = false; lang.firstElementChild.focus(); } }; }
+if (lang) { addEventListener("click", (e) => { if (!lang.contains(e.target)) lang.open = false; }); lang.onkeydown = (e) => { if (e.key === "Escape") { lang.open = false; lang.firstElementChild.focus(); } }; lang.addEventListener("focusout", (e) => { if (e.relatedTarget && !lang.contains(e.relatedTarget)) lang.open = false; }); }
 
 // the screens: they play while one can see them, and stand still when the visitor wants that
 const films = all(".glass video"), still = document.querySelector("#still"), seen = new Set();
@@ -32,6 +32,7 @@ if (still) {
 		eye.observe(v);
 	}
 	still.onclick = () => { rest = !rest; act(); };
+	still.hidden = false;
 	act();
 }
 

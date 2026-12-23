@@ -26,6 +26,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from urllib.parse import quote, unquote
 
@@ -217,8 +218,10 @@ class Page:
             if not self.site.draft:
                 raise Unknown(f"{self.file}: {target} is only a placeholder")
             return OPEN
-        if re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:", target) or target.startswith("#"):
+        if target.startswith(("https://", "#")):
             return target
+        if re.match(r"[\w+.-]*:|//", target):
+            raise Unknown(f"{self.file}: {target} is no https address")
         path, _, fragment = target.partition("#")
         file = os.path.normpath(Path(self.file).parent / unquote(path))
         after = f"#{fragment}" if fragment else ""
@@ -322,8 +325,19 @@ def text_page(site, name, code, file):
 
 
 def build(out, draft):
-    """Write the whole site into OUT."""
-    out.mkdir(parents=True, exist_ok=True)
+    """Write the whole site into OUT, or nothing at all."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=f".{out.name}-", dir=out.parent) as folder:
+        site = write(Path(folder) / "site", draft)
+        if out.exists():
+            out.rmdir()    # it is empty, main() has looked
+        site.out.rename(out)
+        site.out = out
+    return site
+
+
+def write(out, draft):
+    out.mkdir()
     site = Site(out, draft)
     for name, files in site.pages.items():
         for code, file in files.items():

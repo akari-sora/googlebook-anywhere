@@ -103,8 +103,8 @@ class Renderer:
             elif HTML_LINE.match(line):
                 j = i
                 while j < len(lines) and lines[j][1].strip():
-                    self.tags(*lines[j])
                     j += 1
+                self.tags(number, '\n'.join(t for _, t in lines[i:j]))
                 out.append('\n'.join(t for _, t in lines[i:j]))
                 i = j
             elif line.startswith('    '):
@@ -224,9 +224,10 @@ class Renderer:
     # --- inside a line
 
     def tags(self, number, text):
-        for tag in re.findall(r'<[^>]*>', text):
-            if not ALLOWED.fullmatch(tag):
-                self.stop(number, f"HTML that is not known here: {tag}")
+        """Stop at every < that does not begin one of the few known tags; text may have several lines."""
+        for place in re.finditer('<', text):
+            if not ALLOWED.match(text, place.start()):
+                self.stop(number + text.count('\n', 0, place.start()), f"HTML that is not known here: {text[place.start():place.start() + 40]!r}")
 
     def inline(self, number, text):
         out, runs, i = [], [], 0
@@ -259,15 +260,16 @@ class Renderer:
                 i = end.end()
             elif ch == '<':
                 address = re.match(r'<(https?://[^\s<>]+)>', text[i:])
-                tag = re.match(r'</?[a-zA-Z][^>]*>|<!--', text[i:])
+                tag = ALLOWED.match(text, i)
                 if address:
                     shown = html.escape(address[1])
                     out.append(f'<a href="{html.escape(self.page.link(address[1]))}">{shown}</a>')
                     i += len(address[0])
                 elif tag:
-                    self.tags(number, tag[0])
                     out.append(tag[0])
                     i += len(tag[0])
+                elif re.match(r'[a-zA-Z/!?]', text[i + 1:i + 2]):    # the beginning of a tag or a comment, complete or not
+                    self.tags(number, text[i:])
                 else:
                     out.append('&lt;')
                     i += 1

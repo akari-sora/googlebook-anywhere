@@ -4,13 +4,13 @@
 
 [![在浏览器里打开](../showcase/button-browser.zh-CN.svg)](https://hosted-page.invalid/)
 
-用你从 Google 下载的恢复文件（recovery），在一个 Chrome 标签页里启动 Google 官方的 Googlebook OS（arm64 版）。不用安装，也不用构建。这是 [Googlebook Anywhere](../README.zh-CN.md) 的一部分。
+用你从 Google 下载的恢复文件（recovery），在一个 Chrome 标签页里启动 Google 官方的 Googlebook OS（arm64 版）。不用安装，也不用构建。这是 [Googlebook Anywhere](../README.zh-CN.md) 的一部分。目前还不能联网、没有声音，也不能打字。
 
 ![浏览器标签页里的桌面，开着“设置”和“文件”两个窗口](../showcase/way-web.webp)
 
 ## 快速开始
 
-需要一台电脑和 Chrome、大约 4.4 GB 可用内存，以及可用磁盘空间：文件 7.7 GB，浏览器在 Mac 或 Linux 上最多 7 GB，在 Windows 上最多 11 GB。
+需要一台电脑和 Chrome、大约 4.4 GB 可用内存，以及可用磁盘空间：文件 7.7 GB，浏览器在 Mac 或 Linux 上最多 7 GB，在 Windows 上估计最多 11 GB。
 
 1. **从 Google 下载系统文件**。一个文件，[recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip)，7.7 GB，直接从 Google 下载。Google 的服务器不让其他网页读取它，我们也不分发它，所以要由你自己下载一次。请先读过 [Google 的条款](https://developers.google.com/googlebook)。
 2. **在页面上选择文件**。页面只读取一次。
@@ -18,7 +18,7 @@
 
 > 这不是 Google 的官方项目。仓库和页面里都没有 Google 恢复镜像里的文件：镜像由你从 Google 下载，并且只留在你的电脑上。
 >
-> <a id="google-terms"></a>**Google 对镜像的条款**。Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
+> <a id="google-terms"></a>**Google 对镜像的条款**。Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：恢复镜像文件（recovery image）仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
 
 ## 哪些可用，哪些还不行
 

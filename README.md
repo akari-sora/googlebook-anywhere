@@ -8,13 +8,15 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 ## Three ways in
 
-<table align="left"><tr><th width="262">Open a web page</th></tr><tr><td width="262" height="480" valign="top">
+<table align="left"><tr><th width="262">Open a web page</th></tr><tr><td width="262" height="520" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-web-still.webp">![Mac with Googlebook OS in a Chrome tab: the desktop with the Settings window open](showcase/card-web.webp)</picture>
 
 **New.** Tested on Macs with an Apple M6
 
-**You need** Chrome on a computer, about 4.4 GB of free memory, and disk space: 7.7 GB for the download, up to 7 GB in the browser (11 GB on Windows)
+**You need** Chrome on a computer, about 4.4 GB of free memory, and disk space: 7.7 GB for the download, up to 7 GB in the browser (an estimated 11 GB on Windows)
+
+**Not yet:** internet, sound, typing
 
 **On your machine:** nothing changes outside the browser
 
@@ -24,7 +26,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 </td></tr></table>
 
-<table align="left"><tr><th width="262">Install an app</th></tr><tr><td width="262" height="480" valign="top">
+<table align="left"><tr><th width="262">Install an app</th></tr><tr><td width="262" height="520" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![Galaxy Tab S9 with the app open: Chrome on the Googlebook desktop shows a web page](showcase/card-app.webp)</picture>
 
@@ -40,7 +42,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 </td></tr></table>
 
-<table align="left"><tr><th width="262">Install on a computer</th></tr><tr><td width="262" height="480" valign="top">
+<table align="left"><tr><th width="262">Install on a computer</th></tr><tr><td width="262" height="520" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-pc-still.webp">![Acer Chromebook Spin 714, started from a USB stick: a setup screen, in Chinese](showcase/card-pc.webp)</picture>
 

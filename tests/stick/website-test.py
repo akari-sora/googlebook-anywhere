@@ -70,6 +70,11 @@ class Reader(HTMLParser):
             problem(self.name, f"id {a['id']} is there twice")
         if "id" in a:
             self.ids.add(a["id"])
+        if tag == "script" and not (re.fullmatch(r"(?:\.\./)?assets/site\.js", a.get("src") or "") and "defer" in a):
+            problem(self.name, "a script that is not assets/site.js")
+        for key in a:
+            if key.startswith("on") or key in ("srcdoc", "formaction", "http-equiv") or tag in ("iframe", "object", "embed", "base", "form"):
+                problem(self.name, f"<{tag} {key}> has no place on this site")
         for key in ADDRESSES & set(a):
             for one in (a[key].split(",") if key == "srcset" else [a[key]]):
                 self.addresses.append((tag, key, one.strip().split(" ")[0] if key == "srcset" else one, a))
@@ -132,9 +137,9 @@ def look(out):
         if address.startswith(build.SITE):    # the full address of a page or picture of this site
             name, address, loads = "index.html", address[len(build.SITE):] or "index.html", False
         if re.match(r"[a-zA-Z][\w+.-]*:|//", address):
-            if loads and not address.startswith("data:"):
+            if loads:
                 problem(name, f"loads {address[:80]} from elsewhere")
-            elif not address.startswith(("https://", "data:")):
+            elif not address.startswith("https://"):
                 problem(name, f"{address[:80]} is no https address")
             return None
         path, _, fragment = address.partition("#")
@@ -250,7 +255,9 @@ SAMPLES = (
     ("tpm_tis* x < 3 \\* _", "<p>tpm_tis* x &lt; 3 * _</p>"),
 )
 UNKNOWN = ("*a*", "_a_ b", "~~a~~", "a\n===", "    code", "[a][b]", "see https://a.org", "<script>x</script>", "a <img src=x>", "```\nx", "a ** b",
-           "**a", "`a", "| a | b |\n|---|---|\n| 1 |", "| a |", "> a\nb", "a[^1]", "<div>\na\n</div>")
+           "**a", "`a", "| a | b |\n|---|---|\n| 1 |", "| a |", "> a\nb", "a[^1]", "<div>\na\n</div>",
+           "<details>\n<script\n>document.title=1</script>\n</details>", "<details>\n<summary onclick=x>a</summary>", "<details><!-- a\n-->", "a <script\n>b", "a <b\nc",
+           "<!-- a -->", "a <!-- b", "<?a?>", "</div", "<details>\na <b")
 
 
 class Plain:
@@ -301,12 +308,13 @@ def stops(folder):
             build.build(folder / f"out-{index}", True)
             problem("website/build.py", f"{what} does not stop the build")
         except build.Unknown:
-            pass
+            if (folder / f"out-{index}").exists() or list(folder.glob(f".out-{index}*")):
+                problem("website/build.py", f"{what}: a stopped build leaves files")
         finally:
             build.HERE = start
     site = build.Site(folder / "none", True)
     page = build.Page(site, "browser", "en", "web/README.md")
-    for target in ("nothing.md", "../docs/nothing/", "../../outside.md"):
+    for target in ("nothing.md", "../docs/nothing/", "../../outside.md", "javascript:alert(1)", "JavaScript:x", "data:text/html,x", "file:///etc/hosts", "http://a.org", "//a.org/x"):
         try:
             problem("website/build.py", f"the dead link {target} became {page.link(target)}")
         except build.Unknown:

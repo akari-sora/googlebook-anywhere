@@ -4,13 +4,13 @@
 
 [![Open in your browser](../showcase/button-browser.svg)](https://hosted-page.invalid/)
 
-Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the recovery file you download from Google. Nothing to install, nothing to build. Part of [Googlebook Anywhere](../README.md).
+Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the recovery file you download from Google. Nothing to install, nothing to build. Part of [Googlebook Anywhere](../README.md). It has no internet, no sound and no typing yet.
 
 ![Desktop in a browser tab with two open windows, Settings and Files](../showcase/way-web.webp)
 
 ## Quick start
 
-You need Chrome on a computer, about 4.4 GB of free memory, and free disk space: 7.7 GB for the file and up to 7 GB for the browser on a Mac or Linux, up to 11 GB on Windows.
+You need Chrome on a computer, about 4.4 GB of free memory, and free disk space: 7.7 GB for the file and up to 7 GB for the browser on a Mac or Linux, up to 11 GB on Windows (an estimate).
 
 1. **Download the system from Google.** One file, [recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip), 7.7 GB, straight from Google. Google's server lets no other web page read it, and we do not pass it on, so you download it yourself, once. Read [Google's terms](https://developers.google.com/googlebook) first.
 2. **Choose the file on the page.** The page reads it once.

@@ -4,13 +4,13 @@
 
 [![ブラウザーで開く](../showcase/button-browser.ja.svg)](https://hosted-page.invalid/)
 
-Google からダウンロードしたリカバリーファイルを使って、Google 公式の Googlebook OS（arm64 版）を Chrome のタブ一つで起動します。インストールもビルドも要りません。[Googlebook Anywhere](../README.ja.md) の一部です。
+Google からダウンロードしたリカバリーファイルを使って、Google 公式の Googlebook OS（arm64 版）を Chrome のタブ一つで起動します。インストールもビルドも要りません。[Googlebook Anywhere](../README.ja.md) の一部です。インターネット、音、文字入力はまだ使えません。
 
 ![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](../showcase/way-web.webp)
 
 ## クイックスタート
 
-必要なものは、パソコンの Chrome、約 4.4 GB の空きメモリー、そしてディスクの空き（ファイル用に 7.7 GB、ブラウザー用に Mac と Linux では最大 7 GB、Windows では最大 11 GB）です。
+必要なものは、パソコンの Chrome、約 4.4 GB の空きメモリー、そしてディスクの空き（ファイル用に 7.7 GB、ブラウザー用に Mac と Linux では最大 7 GB、Windows では推定で最大 11 GB）です。
 
 1. **Google からシステムをダウンロードします**。ファイルは一つ（[recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip)）、7.7 GB です。Google のサーバーはほかのウェブページに読み取りを許しておらず、このプロジェクトも再配布しないため、一度だけご自身でダウンロードします。先に [Google の規約](https://developers.google.com/googlebook)をお読みください。
 2. **ページでファイルを選びます**。読み込みは一度だけです。
