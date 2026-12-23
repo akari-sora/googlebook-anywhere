@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 // page-update.mjs: somebody who was here before, and the page has changed since.
-//   node page-update.mjs --chrome BIN --file recovery.zip --out DIR --from DIR --to DIR [--then DIR] [--rate BYTES]
+//   node page-update.mjs --chrome BIN --file recovery.zip --out DIR --from DIR --to DIR [--then DIR] [--rate BYTES] [--room BYTES]
 // Each DIR is a page that build.sh site made; all are served at the same address, one after the other, by a server that sends no headers of
 // its own. In headless Chrome with a new profile, as a visitor gets the page (no ?dev=1, so there is no root console).
 //   1. --from: the file is chosen, the first start saves the desktop.   2. --to, with another machine: the kept page runs once more, from its
@@ -11,6 +11,7 @@
 //   7. The browser has thrown the page's own files away, but not the desktop: they are loaded again, and the desktop comes back.
 // --rate: the server sends so many bytes in a second. Each line has what was loaded, and what the page said about it while the visitor waited: in 7 it
 // must say how much is there, and in 3 and 6 nothing may be left to load, neither of the page itself nor of its disks.
+// --room: in 3 the browser has room for so many bytes more, until the new machine runs. Less than one of the new disks needs: then the old desktop has to go first, and the page has to say so.
 // Prints one JSON line for each step and writes OUT/STEP.png; ends with 1 if one went wrong.
 import { gl } from "./gl.mjs"; import { spawn } from "node:child_process"; import { createReadStream, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs"; import { createServer } from "node:http"; import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
@@ -29,7 +30,7 @@ const FIELD = `(() => { const k = Object.assign(document.createElement("canvas")
 /** All answers together get RATE bytes in a second. */
 async function slowly(from, r) { for await (const b of from) { const at = Math.max(free, performance.now()); free = at + (b.length / RATE) * 1000; await sleep(at - performance.now()); if (r.destroyed) return; r.write(b); } r.end(); }
 /** One visit to the page in `dir`, in a browser of its own; `f` gets what it can do there. What it returns is printed; `need` says what was wrong. */
-async function visit(step, dir, f, wants) {
+async function visit(step, dir, f, wants, before = async (_send) => {}) {
 	root = path.resolve(dir); asked = []; const port = 21000 + Math.floor(Math.random() * 9000), gone = new Promise((r) => { ch = spawn(g("chrome"), ["--headless=new", ...gl(g("gl")), "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--mute-audio", "--window-size=1440,900", `--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1", `--user-data-dir=${path.join(OUT, "profile")}`, "about:blank"], { stdio: "ignore" }); ch.once("exit", r); });
 	let tg; for (let k = 0; k < 200 && !tg; k++) { await sleep(100); try { tg = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch {} } if (!tg) throw new Error("the browser did not start");
 	const ws = new WebSocket(tg.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; }); let id = 0; const pend = new Map(), row = { step }, wrong = [], said = []; const worker = []; ws.onmessage = (m) => {
@@ -44,7 +45,7 @@ async function visit(step, dir, f, wants) {
 		/** Settings is on the desktop; the time from a click on it until a fifth of the picture's middle is another one. */
 		async opens() { const was = await ev(SEES), t = performance.now(); await p.click(0.92, 0.555); for (; performance.now() - t < 40000; await sleep(200)) { const is = await ev(SEES); let n = 0; for (let i = 0; i < is.length; i += 4) if (Math.abs(is[i] - was[i]) + Math.abs(is[i + 1] - was[i + 1]) + Math.abs(is[i + 2] - was[i + 2]) > 48) n++; if (n > is.length / 20) return Math.round(performance.now() - t); } wrong.push("the click changed nothing"); return null; } };
 	const reads = setInterval(async () => { const s = await ev("(() => { const p = document.getElementById('parts'); return p?.checkVisibility() && p.textContent; })()"); if (s && s !== said.at(-1)) said.push(s); }, 150); p.said = said;
-	try { await send("Page.enable"); await send("DOM.enable"); await send("ServiceWorker.enable"); opened = performance.now(); await send("Page.navigate", { url: home }); Object.assign(row, await f(p)); const now = await ev(NOW); p.need(now && (!wants || wants === one.version || !now.console), "this machine has the root console"); row.version = await ev("[...document.querySelectorAll('script[type=module]')].pop().src.match(/v\\/(\\w+)/)[1]"); Object.assign(row, { now }); p.need(!wants || row.version === wants, `the page is ${row.version}, not ${wants}`); } catch (e) { wrong.push(String(e?.stack ?? e)); }
+	try { await send("Page.enable"); await send("DOM.enable"); await send("ServiceWorker.enable"); await before(send); opened = performance.now(); await send("Page.navigate", { url: home }); Object.assign(row, await f(p)); const now = await ev(NOW); p.need(now && (!wants || wants === one.version || !now.console), "this machine has the root console"); row.version = await ev("[...document.querySelectorAll('script[type=module]')].pop().src.match(/v\\/(\\w+)/)[1]"); Object.assign(row, { now }); p.need(!wants || row.version === wants, `the page is ${row.version}, not ${wants}`); } catch (e) { wrong.push(String(e?.stack ?? e)); }
 	clearInterval(reads); row.loaded = Object.fromEntries([["page", (f) => !f.startsWith("parts/")], ["disks", (f) => f.startsWith("parts/")]].map(([k, is]) => { const l = asked.filter(([f]) => is(f)); return [k, { files: l.length, bytes: l.reduce((n, [, b]) => n + b, 0) }]; })); const k = asked.find(([f]) => f.endsWith("/kernel.wasm")); if (k) row.kernel = k[2]; row.worker = worker; if (said.length) row.waiting = [said[0], said.at(-1), said.length];
 	await p.shot(step).catch(() => {}); void send("Browser.close"); await Promise.race([gone, sleep(8000)]); ch.kill("SIGKILL"); await gone; if (wrong.length) { bad++; row.wrong = wrong; } console.log(`${wrong.length ? "FAIL" : "PASS"} ${JSON.stringify(row)}`); return row;
 }
@@ -64,11 +65,12 @@ const once = async (p) => { const checked = await p.mark("checked", 60), n = awa
 await visit("2-kept-page", g("to"), once, A1);
 /** While the visitor waits for files, the page says how much is there; and it never goes back. */
 const says = (p) => { const n = p.said.map((s) => +/(\d+) %/.exec(s)?.[1]); p.need(!RATE || (n.length > 2 && n.every((x, i) => x >= (n[i - 1] ?? 0))), `it does not say how much is there: ${p.said.join(" | ")}`); }, there = (p) => { const l = asked.filter(([f]) => /^(v|parts)\//.test(f)); p.need(!l.length, `it had to load ${l.map(([f]) => f).join(" ")}`); };
+const ROOM = g("room"), origin = new URL(home).origin, narrow = async (send) => { if (!ROOM) return; const { usage } = (await send("Storage.getUsageAndQuota", { origin })).result; await send("Storage.overrideQuotaForOrigin", { origin, quotaSize: usage + +ROOM }); };
 const three = await visit("3-other-machine", g("to"), async (p) => {
 	const said = await p.until(`document.querySelector("#first")?.dataset.state === "renewed" && document.querySelector("#first span").textContent`, 60), starts = await p.mark("first_frame", 60); there(p); const during = await p.ev(KEPT); await p.shot("3-says");
-	p.need(during["gbos-snap"]?.names === names(one), `the old desktop is gone before there is a new one: ${JSON.stringify(during["gbos-snap"])}`); p.need(image(during) === image(one.kept), `the image changed: ${image(during)}, it was ${image(one.kept)}`);
+	if (ROOM) { p.need(!during["gbos-snap"]?.names, "the old desktop is still there"); p.need(await p.ev("window.android.facts.old === true && window.android.lines.some((l) => l.startsWith('[page] no room for the new version'))"), "the page did not make room"); await p.send("Storage.overrideQuotaForOrigin", { origin }); } else p.need(during["gbos-snap"]?.names === names(one), `the old desktop is gone before there is a new one: ${JSON.stringify(during["gbos-snap"])}`); p.need(image(during) === image(one.kept), `the image changed: ${image(during)}, it was ${image(one.kept)}`);
 	const saved = await p.mark("first_saved", 400), later = await p.mark("later_saved", 700); const kept = await p.ev(KEPT); p.need(!kept["gbos-snap"].names.split(" ").some((n) => n !== "meta.json" && names(one).includes(n)), "files of the old desktop are left"); return { said, starts, saved, later, kept };
-}, A2);
+}, A2, narrow);
 const back = async (p) => { const checked = await p.mark("checked", 60), woken = await p.mark("woken", 60), n = await p.ev(NOW); p.need(n.restored === true && n.settled === true && n.state === "restored", `restored ${n.restored}, settled ${n.settled}, it says ${n.state}`); await sleep(1500); return { checked, woken, settingsMs: await p.opens(), kept: await p.ev(KEPT) }; };
 await visit("4-back", g("to"), async (p) => { const r = await back(p); await sleep(12000); await p.click(0.258, 0.176); await sleep(4000); const was = await p.ev(FIELD); await p.type("light"); await sleep(6000); const is = await p.ev(FIELD); r.typing = is.filter((v, i) => Math.abs(v - was[i]) > 48).length; p.need(r.typing > 150, "typing changed nothing"); await p.shot("4-typed"); return r; }, A2);
 if (A3) { await visit("5-kept-page", g("then"), once, A2); const six = await visit("6-other-page", g("then"), async (p) => { const r = await back(p); there(p); await p.ev("caches.keys().then((l) => Promise.all(l.map((k) => caches.delete(k))))"); await p.send("Network.clearBrowserCache"); return r; }, A3), seven = await visit("7-files-gone", g("then"), async (p) => {
