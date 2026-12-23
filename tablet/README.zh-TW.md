@@ -23,7 +23,7 @@
 | Chrome 會顯示的一行字 | "Chrome is loading flags from a command-line file. Stability and security may be affected."（Chrome 正從命令列檔案載入旗標，穩定性和安全性可能受影響。）原因是我們的 App 設定了一個 Chrome 選項（`--javaless-renderers=disabled`） |
 | Android 的背景行程數量限制 | 可以維持開啟：測過啟動 12 次，以及一次在背景放 21 分鐘 |
 | 放在背景 | Android 會暫停這個 App，也可能結束裡面的程式，例如開著的「終端機」 |
-| 我們為了加快啟動而停用的部分 | Googlebook OS 的 24 個背景套件。所以少了這些功能：語音辨識和朗讀、App 要求選擇的憑證（金鑰鏈）、健康資料同步、Android Switch、跨裝置服務、AI 桌布，以及部分系統清單的更新。我們沒有逐一試過。先前幾組測試裡，凡是開啟加速設定的，列印也是停用的；現在不再停用，但我們還沒有試過列印。[完整名單](../docs/BENCHMARKS.zh-TW.md#平板) |
+| 我們為了加快啟動而停用的部分 | Googlebook OS 的 24 個背景套件。所以少了這些功能：語音辨識和朗讀、App 要求選擇的憑證（金鑰鏈）、健康資料同步、Android Switch、跨裝置服務、AI 桌布，以及部分系統清單的更新。我們沒有逐一試過。先前幾組測試裡，凡是開啟加速設定的，列印也是停用的；現在不再停用。12 月 24 日我們用較新的測試版本第一次試著列印，沒有成功：列印視窗裡看得到網頁，但存成 PDF 時出現錯誤。我們正在找原因。[完整名單](../docs/BENCHMARKS.zh-TW.md#平板) |
 | 聲音 | 還沒有 |
 | Google 的錄音程式「Recorder」 | 啟動後大約兩秒內就自己關閉。Googlebook OS 開機後也會自己啟動它；12 月 23 日的 24 次開機裡，有 14 次看到它關閉。可能是它會檢查執行環境，這部分我們不更動 |
 | 安裝和更新 App | 在 Googlebook OS 裡安裝或更新的 App，如果是為 Android 14 或更新版本製作的，目前還無法啟動。內建 App 的更新也一樣：Chrome 更新之後就打不開。連上網路一段時間後，就算沒有人登入，Play 商店也會更新自己和 Google Play 服務，之後兩者都不能用。映像檔裡原本的 App 不受影響。這是在 Android 模擬器上看到的，在平板上沒有看到；正在處理 |
