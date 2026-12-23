@@ -15,6 +15,7 @@
 #   address  the shortest address (?image=own): a first start, the visit after it; then with the setup wizard, which is never saved
 #   early    a click on Settings in the saved picture, before the machine is there: OUT/early/shot-14.png must show Settings
 #   lost     the browser threw everything away; the tab closed before and during the first save
+#   ended    Android ends at once (a kernel line without an init): two more starts by the page itself, then the message; not with ?snap=0
 #   later    the second save: the tab closed before it and during it, a touch while the page waits for it, and the save itself
 set -u; cd "$(dirname "$0")/.." || exit 1; C=${CHROME:?}; F=${FILE:-}; O=${OUT:-run/save}; P=${PROFILE:-run/prof-save}; mkdir -p "$O"; T=${1:?a case, see the first lines}
 URL="${BASE:-http://127.0.0.1:8498}/?cpus=8&image=own&snap=auto&dev=${DEV:-0}&add=gbos.setup%3Dskip${ADD:+%20$ADD}" # DEV=1: with the root console, which the cases that save by hand or look into the guest need (still, rng, kill, limit); a visitor gets the page without (said as dev=0, because page-run.mjs adds dev=1 to an address that does not say). ADD=gbos.enforce%3Dstatus: SELinux only logs
@@ -55,6 +56,11 @@ damage) # the saved GPU state is damaged: the visit must boot instead, by itself
  perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/dm3 --secs 4 > $O/dm3.out 2>&1; short $O/dm3.out ;;
 stuck) # nothing new for a second counts as stopped here: one restart by itself, then the plain message
  gone; perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL&stuck=1000&w=1920" --out $O/sk --until first_failed --secs 40 --eval '[location.search, document.getElementById("first").innerText, performance.getEntriesByType("navigation")[0].type]' > $O/sk.out 2>&1; grep "^eval" $O/sk.out | cut -c1-600; short $O/sk.out ;;
+ended) # as a first start, as a visit that keeps no desktop, and as a measured boot
+ X="$URL%20rdinit%3D/none"; WHERE="${LOOK/restored:/address: location.search, last: Object.keys(m.marks).at(-1), ended: !!m.state.ended, restored:}"
+ keep() { perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "${URL%%\?*}config.json" --out $O/en0 --secs 1 --eval "(() => { localStorage['gbos-first'] = JSON.stringify({ keep: $1 }); return 'keep: $1'; })()" --after 8 > $O/en0.out 2>&1; grep ^eval $O/en0.out; } # 8 s: Chrome writes localStorage a few seconds late, and this browser is ended, not closed
+ one() { perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$2" --out $O/$1 --secs 15 --eval "$WHERE" > $O/$1.out 2>&1; grep ^eval $O/$1.out; }
+ gone; keep true; one en1 "$X"; keep false; one en2 "$X"; one en3 "${X/snap=auto/snap=0}"; keep true ;;
 hide) # the visitor looks at another tab for 75 s of the first start
  gone
  perl -e 'alarm 200; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/hide --until first_saved --secs 170 --hide 75 > $O/hide.out 2>&1; short $O/hide.out; grep -oE '"user_unlocked":[0-9]+' $O/hide.out
@@ -82,8 +88,10 @@ lost) # the browser has thrown everything away: the page says so and asks for th
 untick) # the box beside the file chooser is not ticked: nothing is saved, and the next visit boots too, says why, and offers it
  [ ! -e "$P-untick" ] || { echo "$P-untick is there already: move it away"; exit 2; }; perl -e 'alarm 280; exec @ARGV' node bench/page-import.mjs --chrome "$C" --url "$URL" --file "$F" --profile "$P-untick" --until user_unlocked --secs 240 --untick 1 --shots $O/untick.png 2>&1 | tail -1 | cut -c1-2600
  perl -e 'alarm 200; exec @ARGV' $R "$C" --profile "$P-untick" --url "$URL" --out $O/untick2 --until user_unlocked --secs 150 --eval "$LOOK" > $O/untick2.out 2>&1; grep ^eval $O/untick2.out; short $O/untick2.out ;;
-early) # the picture is there first; the click on it waits for the machine
- perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL&rest=3600000" --out $O/early --secs 15 --shots 14 --clicks look:0.92,0.555 > $O/early.out 2>&1; grep ^click $O/early.out; short $O/early.out ;;
+early) # the picture is there first; the click on it waits for the machine. Then the saved picture is made white: the click on it is not carried out, and the ring asks for another one
+ perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL&rest=3600000" --out $O/early --secs 15 --shots 14 --clicks look:0.92,0.555 > $O/early.out 2>&1; grep ^click $O/early.out; short $O/early.out
+ perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL&rest=3600000" --out $O/early1 --secs 4 --eval '(async () => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-snap"), meta = JSON.parse(await (await (await d.getFileHandle("meta.json")).getFile()).text()), c = new OffscreenCanvas(1920, 1080), x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 1920, 1080); const w = await (await d.getFileHandle(meta.look)).createWritable(); await w.write(await c.convertToBlob({ type: "image/webp" })); await w.close(); return "the saved picture is white now"; })()' > $O/early1.out 2>&1; grep ^eval $O/early1.out
+ perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL&rest=3600000&dev=1" --out $O/early2 --secs 2 --clicks look:0.92,0.555 --eval '[...document.querySelectorAll("[role=alert]")].map((e) => [e.textContent, e.lang]).concat([["button events in the guest", window.reached?.length ?? 0]])' --exec 'sleep 5; dumpsys window | grep mCurrentFocus' > $O/early2.out 2>&1; grep -E "^click|^eval|Focus" $O/early2.out; short $O/early2.out ;;
 address) # nothing else in the address, as a visitor has it. The wizard waits for the visitor: no save, no second start, and what is saved stays
  gone; A="${URL%%\?*}?image=own&dev=0"; WHERE="${LOOK/restored:/address: location.search, last: Object.keys(m.marks).at(-1), restored:}"
  perl -e 'alarm 260; exec @ARGV' $R "$C" --profile "$P" --url "$A" --out $O/ad1 --until first_saved --secs 240 --eval "$WHERE" > $O/ad1.out 2>&1; grep ^eval $O/ad1.out; short $O/ad1.out

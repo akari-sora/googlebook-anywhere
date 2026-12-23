@@ -29,7 +29,7 @@ You need Chrome on a computer, about 4.4 GB of free memory, and free disk space:
 | Desktop, windows, taskbar | Works |
 | Mouse | Works |
 | Touch | Implemented, not tested |
-| Settings and Files | Show their content about 5 s after a click once the [second save](#second-save) is done, about 19 s before it |
+| Settings and Files | Show their content about 5 s after a click once the [second save](#second-save) is done, about 20 s before it |
 | Keyboard | Works, always with the US layout. No Chinese or Japanese input yet |
 | Internet, sound | Not there yet |
 | Setup wizard | Skipped |

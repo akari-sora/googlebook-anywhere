@@ -83,7 +83,7 @@ async function main() {
 	const given = new URLSearchParams(location.search), q = new URLSearchParams(given.get("dev") === "1" ? given : undefined), set = (k: string, v: string) => { if (!q.has(k)) q.set(k, v); };
 	// kw.smp=boot: else the kernel starts its other processors when the first one rests. With every disk in this browser it never waits for
 	// one, so it never rests: the whole first start ran on one processor and took 4.5 times as long.
-	q.delete("go"); set("image", "own"); set("cpus", navigator.hardwareConcurrency >= 8 ? "8" : "4"); set("add", "gbos.setup=skip kw.smp=boot"); set("snap", "auto"); if (given.has("why")) q.set("why", given.get("why")!); history.replaceState(null, "", `?${q}`);
+	q.delete("go"); set("image", "own"); set("cpus", navigator.hardwareConcurrency >= 8 ? "8" : "4"); set("add", "gbos.setup=skip kw.smp=boot"); set("snap", "auto"); for (const k of ["why", "times"]) if (given.has(k)) q.set(k, given.get(k)!); history.replaceState(null, "", `?${q}`);
 	new MutationObserver(view).observe(bring, { attributes: true, attributeFilter: ["hidden"] }); started = true; if (root.dataset.view === "start") void play();
 	by("google").addEventListener("click", () => { ahead(); setTimeout(step, 400, "choose"); }); by("have").addEventListener("click", () => { ahead(); step("choose"); pick.focus(); }); by("need").addEventListener("click", () => { step("get"); by("google").focus(); });
 	pick.addEventListener("change", () => { ahead(); step("choose"); });
