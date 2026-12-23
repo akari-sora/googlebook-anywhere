@@ -12,13 +12,13 @@
 
 需要一台電腦和 Chrome、大約 4.4 GB 的可用記憶體，以及可用磁碟空間：檔案 7.7 GB，瀏覽器最多 11 GB。
 
-1. **向 Google 下載系統檔案。** 一個檔案，[recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip)，7.7 GB，直接從 Google 下載。Google 的伺服器不讓其他網頁讀取它，我們也不散布它，所以要由你自己下載一次。請先讀過 [Google 的條款](https://developers.google.com/googlebook)。
-2. **在頁面上選擇檔案。** 頁面只讀取一次。
-3. **等大約 75 秒，只有第一次。** 這是在 Apple M6 上第一次啟動的時間。畫面下方出現**準備好了**之後，點擊才會有作用。[再次造訪](#再次造訪)時，0.3 秒就能看到桌面。
+1. **向 Google 下載系統檔案**。一個檔案，[recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip)，7.7 GB，直接從 Google 下載。Google 的伺服器不讓其他網頁讀取它，我們也不散布它，所以要由你自己下載一次。請先讀過 [Google 的條款](https://developers.google.com/googlebook)。
+2. **在頁面上選擇檔案**。頁面只讀取一次。
+3. **等大約 75 秒，只有第一次**。這是在沒有其他工作的 M6 Mac 上第一次啟動的時間；電腦較慢或正在忙時，會更久。畫面下方出現**準備好了**之後，點擊才會有作用。[再次造訪](#再次造訪)時，0.3 秒就能看到桌面。
 
 > 這不是 Google 的官方專案。repo 和頁面裡都沒有 Google 復原映像裡的檔案：映像由你向 Google 下載，並且只留在你的電腦上。
 >
-> <a id="google-terms"></a>**Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
+> <a id="google-terms"></a>**Google 對映像的條款**。Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
 ## 哪些能用，哪些還不能
 
@@ -54,9 +54,9 @@
 
 ![再次造訪時的頁面：存好的桌面下方有一行字說明變更不會保留，旁邊是兩個刪除用的按鈕](../showcase/browser-saved.zh-TW.webp)
 
-**第二次儲存。** 第一次啟動之後，Android 還有工作要完成。等它做完，頁面會再存一次，之後應用程式就會開得更快。畫面下方那行字會請你等一下，在 Apple M6 上大約兩分鐘。這段時間請讓分頁留在最前面，也不要點桌面；點了就會停止等待，下次造訪再試一次。
+**第二次儲存**。第一次啟動之後，Android 還有工作要完成。等它做完，頁面會再存一次，之後應用程式就會開得更快。畫面下方那行字會請你等一下，在 Apple M6 上大約兩分鐘。這段時間請讓分頁留在最前面，也不要點桌面；點了就會停止等待，下次造訪再試一次。
 
-- **在桌面上做的變更不會保留。** 下次造訪，還是從同一個存好的桌面開始。
+- **在桌面上做的變更不會保留**。下次造訪，還是從同一個存好的桌面開始。
 - 存好的桌面沒有加密，只留在這台電腦的這個瀏覽器裡。
 - 不想保留的話，取消勾選檔案選擇欄旁邊的方塊；這樣每次造訪都要花大約一分鐘啟動。
 - 畫面下方的按鈕可以刪除存好的桌面，或把你的映像檔一起刪除。

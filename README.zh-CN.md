@@ -11,20 +11,20 @@
 | 打开网页 | 安装 App | 安装到电脑 |
 |---|---|---|
 | ![浏览器标签页里的桌面，开着“设置”和“文件”两个窗口](showcase/way-web.zh-CN.webp) | ![在 Android 平板上用 Chrome 打开网页](showcase/way-app.zh-CN.webp) | ![Acer Chromebook Spin 714 真机的欢迎界面（繁体中文）](showcase/way-pc.zh-CN.webp) |
-| **需要**：电脑上的 Chrome | **需要**：一台 Android 平板 | **需要**：x86-64 电脑和 U 盘 |
+| **需要**：电脑上的 Chrome、大约 4.4 GB 可用内存，以及磁盘空间：下载文件 7.7 GB，浏览器里最多 11 GB | **需要**：一台 Android 平板 | **需要**：x86-64 电脑和 U 盘 |
 | **对你的设备**：浏览器以外都不会改变 | **对你的设备**：多一个 App，不用 root | **对你的设备**：U 盘会被清空，装进内置硬盘时硬盘也会。Spin 714 还要更换固件 |
-| **新增。** 在 Apple M6 的 Mac 上实测 | **开发中，** 还不能下载。在一台 Galaxy Tab S9 上实测 | **已发布，v0.3.6。** 在一台 Acer Chromebook Spin 714（工程样机）上实测 |
+| **新增**。在 Apple M6 的 Mac 上实测 | **开发中**，还不能下载。在一台 Galaxy Tab S9 上实测 | **已发布 v0.3.6**。在一台 Acer Chromebook Spin 714（工程样机）上实测 |
 | [怎么打开](web/README.zh-CN.md#快速开始) | [当前进展](tablet/README.zh-CN.md) | [怎么安装（繁体中文）](docs/PC.md#快速開始) |
 
 Mac 版 App 也在开发中，同样还不能下载。
 
 [![浏览器标签页里的 Googlebook OS，实际速度：打开页面约 0.3 秒后，保存的桌面就回到画面上，接着打开“设置”和“文件”](showcase/browser-return.webp)](showcase/browser-return.mp4)
 
-再次访问，实际速度：大约 0.3 秒，桌面就回到画面上。第一次启动时，选好 Google 的文件后大约需要 75 秒。[视频（1080p）](showcase/browser-return.mp4)
+再次访问，实际速度：大约 0.3 秒，桌面就回到画面上。第一次启动，在没有其他任务的 M6 Mac 上大约需要 75 秒；电脑较慢或正忙时，会更久。[视频（1080p）](showcase/browser-return.mp4)
 
-> 这不是 Google 的官方项目。仓库里没有任何 Google 的文件：系统从 Google 的服务器直接下载到你的电脑。
+> 这不是 Google 的官方项目。仓库里没有 Google 恢复镜像里的任何东西：系统从 Google 的服务器直接下载到你的电脑。
 >
-> **Google 对镜像的条款。** Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
+> **Google 对镜像的条款**。Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
 
 ## 开始使用
 
@@ -42,10 +42,10 @@ install/install.sh --work ~/gbos-work     # 电脑：构建 U 盘要用的镜像
 
 | | 本项目 | 比较对象 |
 |---|---|---|
-| 浏览器：恢复保存的桌面<br><sub>M6 Mac</sub> | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 的手机系统 |
-| 浏览器：第一次启动<br><sub>M6 Mac</sub> | **约 75 秒** | 这一项 wasmdroid 明显更快 |
-| 平板：第一次用 Chrome 打开网页<br><sub>Galaxy Tab S9，四组测试</sub> | **8.6 到 11.6 秒** | 我们修改前是 32.0 与 41.5 秒 |
-| Mac：从关机到登录画面<br><sub>M6 Mac</sub> | **2.38 秒** | 不用我们的修改是 17.76 秒 |
+| 浏览器：恢复保存的桌面（M6 Mac） | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 的手机系统 |
+| 浏览器：第一次启动（没有其他任务的 M6 Mac） | **约 75 秒** | 这一项 wasmdroid 明显更快 |
+| 平板：第一次用 Chrome 打开网页（Galaxy Tab S9，四组测试） | **8.6 到 11.6 秒** | 我们修改前是 32.0 与 41.5 秒 |
+| Mac：从关机到登录画面（M6 Mac） | **2.38 秒** | 不用我们的修改是 17.76 秒 |
 
 数字都是中位数。测量条件、范围和每一次的结果：[docs/BENCHMARKS.zh-CN.md](docs/BENCHMARKS.zh-CN.md)。
 

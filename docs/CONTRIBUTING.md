@@ -13,10 +13,10 @@
 
 下面五件事都還沒有人做。想做哪一件，請先開一個 issue 說明。
 
-1. **在 Linux 的 Chrome 上試用瀏覽器模組。** 照它的[快速開始](../web/README.zh-TW.md#快速開始)做，再回報作業系統、Chrome 版本、顯示卡，以及桌面有沒有出現。
-2. **在 macOS 或 x86-64 電腦上建置瀏覽器模組。** `web/run.sh --build --check` 會建置並核對所有檔案，不需要 Google 的檔案。請回報有沒有正常結束，以及花了多少時間。
-3. **測試瀏覽器模組的觸控。** 功能已經實作，但還沒有人測過。需要一台有觸控螢幕、裝了 Chrome 的電腦。
-4. **把 issue 範本改成中英雙語。** [`.gitlab/issue_templates/`](../.gitlab/issue_templates/) 裡的兩個檔案目前只有中文。
+1. **在 Linux 的 Chrome 上試用瀏覽器模組**。照它的[快速開始](../web/README.zh-TW.md#快速開始)做，再回報作業系統、Chrome 版本、顯示卡，以及桌面有沒有出現。
+2. **在 macOS 或 x86-64 電腦上建置瀏覽器模組**。`web/run.sh --build --check` 會建置並核對所有檔案，不需要 Google 的檔案。請回報有沒有正常結束，以及花了多少時間。
+3. **測試瀏覽器模組的觸控**。功能已經實作，但還沒有人測過。需要一台有觸控螢幕、裝了 Chrome 的電腦。
+4. **把 issue 範本改成中英雙語**。[`.gitlab/issue_templates/`](../.gitlab/issue_templates/) 裡的兩個檔案目前只有中文。
 5. **把 [HOW-IT-WORKS.md](HOW-IT-WORKS.md) 翻譯成英文**，存成 `docs/HOW-IT-WORKS.en.md`。`tests/stick/docs-links-test.py` 會檢查兩份對不對得上。
 
 ## 目錄屬於哪個模組

@@ -14,7 +14,7 @@ You need Chrome on a computer, about 4.4 GB of free memory, and free disk space:
 
 1. **Download the system from Google.** One file, [recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip), 7.7 GB, straight from Google. Google's server lets no other web page read it, and we do not pass it on, so you download it yourself, once. Read [Google's terms](https://developers.google.com/googlebook) first.
 2. **Choose the file on the page.** The page reads it once.
-3. **Wait about 75 seconds, once.** That is the first start on an Apple M6. Clicks count only after the line under the picture says **Ready**. On [later visits](#later-visits), the desktop is there in 0.3 seconds.
+3. **Wait about 75 seconds, once.** That is the first start on an otherwise idle M6 Mac; a slower or busy computer takes longer. Clicks count only after the line under the picture says **Ready**. On [later visits](#later-visits), the desktop is there in 0.3 seconds.
 
 > This is not an official Google project. Neither the repo nor the page contains a file from Google's recovery image: you download the image from Google, and it stays on your computer.
 >

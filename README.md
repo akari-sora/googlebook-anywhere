@@ -11,7 +11,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 | Open a web page | Install an app | Install on a computer |
 |---|---|---|
 | ![Desktop in a browser tab with two open windows, Settings and Files](showcase/way-web.webp) | ![Chrome showing a web page, on an Android tablet](showcase/way-app.webp) | ![Welcome screen in Chinese on an Acer Chromebook Spin 714](showcase/way-pc.webp) |
-| **You need** Chrome on a computer | **You need** an Android tablet | **You need** an x86-64 PC and a USB stick |
+| **You need** Chrome on a computer, about 4.4 GB of free memory, and disk space: 7.7 GB for the download, up to 11 GB in the browser | **You need** an Android tablet | **You need** an x86-64 PC and a USB stick |
 | **On your machine:** nothing changes outside the browser | **On your machine:** one more app, no root | **On your machine:** the stick is erased, and so is a disk you install to. A Spin 714 needs other firmware |
 | **New.** Tested on Macs with an Apple M6 | **In develop&shy;ment,** no download yet. Tested on one Galaxy Tab S9 | **Released, v0.3.6.** Tested on one Acer Chromebook Spin 714 (engineering sample) |
 | [How to open it](web/README.md#quick-start) | [What works so far](tablet/README.md) | [How to install it](docs/PC.en.md#quick-start) |
@@ -20,9 +20,9 @@ A Mac app is in development too, also without a download yet.
 
 [![Googlebook OS in a browser tab, in real time: the saved desktop appears about 0.3 seconds after the page opens, then Settings and Files open](showcase/browser-return.webp)](showcase/browser-return.mp4)
 
-A later visit, in real time: the desktop is back after about 0.3 s. The first start takes about 75 s after you have picked Google's file. [Video, 1080p](showcase/browser-return.mp4)
+A later visit, in real time: the desktop is back after about 0.3 s. The first start takes about 75 s on an otherwise idle M6 Mac, longer on a slower or busy computer. [Video, 1080p](showcase/browser-return.mp4)
 
-> This is not an official Google project. The repo contains no Google files: the system goes from Google's server straight to your computer.
+> This is not an official Google project. The repo contains nothing from Google's recovery image: the system goes from Google's server straight to your computer.
 >
 > **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." The page also says that downloading and using the software is subject to the [Google Terms of Service](https://policies.google.com/terms) and the [Google Privacy Policy](https://policies.google.com/privacy). This project contains no file from Google's recovery image and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.
 
@@ -42,10 +42,10 @@ Each one downloads 7.7 GB from Google. What you need first: [browser](web/BUILD.
 
 | | This project | Compared with |
 |---|---|---|
-| Browser: the saved desktop is back<br><sub>M6 Mac</sub> | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system |
-| Browser: the first start<br><sub>M6 Mac</sub> | **about 75 s** | wasmdroid is clearly faster here |
-| Tablet: Chrome shows its first page<br><sub>Galaxy Tab S9, four sessions</sub> | **8.6 to 11.6 s** | 32.0 and 41.5 s before our changes |
-| Mac: from off to the login screen<br><sub>M6 Mac</sub> | **2.38 s** | 17.76 s without our changes |
+| Browser: the saved desktop is back (M6 Mac) | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system |
+| Browser: the first start (otherwise idle M6 Mac) | **about 75 s** | wasmdroid is clearly faster here |
+| Tablet: Chrome shows its first page (Galaxy Tab S9, four sessions) | **8.6 to 11.6 s** | 32.0 and 41.5 s before our changes |
+| Mac: from off to the login screen (M6 Mac) | **2.38 s** | 17.76 s without our changes |
 
 These are medians. Conditions, ranges and every single run: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 

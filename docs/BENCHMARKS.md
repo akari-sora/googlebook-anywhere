@@ -31,7 +31,7 @@ Real time, two separate runs on the same computer, for each project the one near
 
 ### First visit
 
-- The first start takes about 75 s on an Apple M6: 72, 77 and 82 s in three runs. The second save followed 116 to 126 s later. [Every run](../web/bench/results/2026-12-23-app-times.json)
+- The first start takes about 75 s on an otherwise idle M6 Mac, longer on a slower or busy computer: 72, 77 and 82 s in three runs. The second save followed 116 to 126 s later. [Every run](../web/bench/results/2026-12-23-app-times.json)
 - **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
 
 ### Opening apps

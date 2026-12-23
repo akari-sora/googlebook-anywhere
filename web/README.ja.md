@@ -12,13 +12,13 @@ Google からダウンロードしたリカバリーファイルを使って、G
 
 必要なものは、パソコンの Chrome、約 4.4 GB の空きメモリー、そしてディスクの空き（ファイル用に 7.7 GB、ブラウザー用に最大 11 GB）です。
 
-1. **Google からシステムをダウンロードします。** ファイルは一つ（[recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip)）、7.7 GB です。Google のサーバーはほかのウェブページに読み取りを許しておらず、このプロジェクトも再配布しないため、一度だけご自身でダウンロードします。先に [Google の規約](https://developers.google.com/googlebook)をお読みください。
-2. **ページでファイルを選びます。** 読み込みは一度だけです。
-3. **約 75 秒待ちます（初回だけ）。** Apple M6 での初回起動の時間です。画面の下に**準備ができました**と表示されるまで、クリックは反映されません。[2 回目以降](#2-回目以降)は、0.3 秒でデスクトップが表示されます。
+1. **Google からシステムをダウンロードします**。ファイルは一つ（[recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip)）、7.7 GB です。Google のサーバーはほかのウェブページに読み取りを許しておらず、このプロジェクトも再配布しないため、一度だけご自身でダウンロードします。先に [Google の規約](https://developers.google.com/googlebook)をお読みください。
+2. **ページでファイルを選びます**。読み込みは一度だけです。
+3. **約 75 秒待ちます（初回だけ）**。ほかの作業をしていない M6 Mac での初回起動の時間です。遅い PC や作業中の PC では、もっとかかります。画面の下に**準備ができました**と表示されるまで、クリックは反映されません。[2 回目以降](#2-回目以降)は、0.3 秒でデスクトップが表示されます。
 
 > Google の公式プロジェクトではありません。リポジトリにもページにも、Google のリカバリーイメージのファイルは含まれていません。イメージは自分で Google からダウンロードし、自分の PC の外には出ません。
 >
-> <a id="google-terms"></a>**イメージについての Google の規約。** Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）同じページには、ソフトウェアのダウンロードと使用には [Google 利用規約](https://policies.google.com/terms)と [Google プライバシー ポリシー](https://policies.google.com/privacy)が適用されるとも書かれています。このプロジェクトは Google のリカバリーイメージのファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。
+> <a id="google-terms"></a>**イメージについての Google の規約**。Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）同じページには、ソフトウェアのダウンロードと使用には [Google 利用規約](https://policies.google.com/terms)と [Google プライバシー ポリシー](https://policies.google.com/privacy)が適用されるとも書かれています。このプロジェクトは Google のリカバリーイメージのファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。
 
 ## 動くもの、まだ動かないもの
 
@@ -54,9 +54,9 @@ Google からダウンロードしたリカバリーファイルを使って、G
 
 ![2 回目以降のページ：保存済みのデスクトップの下に、変更した内容が残らないことを示す行と、削除用のボタンが二つ表示されている](../showcase/browser-saved.ja.webp)
 
-**2 回目の保存。** 初回の起動のあとも、Android にはまだ作業が残っています。それが終わるとページがもう一度保存し、以後はアプリが速く開きます。画面の下の行に、待つようにという案内が出ます。Apple M6 で約 2 分です。その間はタブを前面に出したまま、デスクトップをクリックしないでください。クリックすると待つのをやめ、次回にもう一度試します。
+**2 回目の保存**。初回の起動のあとも、Android にはまだ作業が残っています。それが終わるとページがもう一度保存し、以後はアプリが速く開きます。画面の下の行に、待つようにという案内が出ます。Apple M6 で約 2 分です。その間はタブを前面に出したまま、デスクトップをクリックしないでください。クリックすると待つのをやめ、次回にもう一度試します。
 
-- **デスクトップで変更した内容は残りません。** 次回も、同じ保存済みのデスクトップから始まります。
+- **デスクトップで変更した内容は残りません**。次回も、同じ保存済みのデスクトップから始まります。
 - 保存したデスクトップは暗号化されません。この PC のこのブラウザーの中だけに残ります。
 - 残したくない場合は、ファイル選択欄の横のチェックを外します。その場合は毎回、起動に約 1 分かかります。
 - 画面の下のボタンで、保存したデスクトップだけを、またはイメージも一緒に削除できます。

@@ -12,13 +12,13 @@
 
 需要一台电脑和 Chrome、大约 4.4 GB 可用内存，以及可用磁盘空间：文件 7.7 GB，浏览器最多 11 GB。
 
-1. **从 Google 下载系统文件。** 一个文件，[recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip)，7.7 GB，直接从 Google 下载。Google 的服务器不让其他网页读取它，我们也不分发它，所以要由你自己下载一次。请先读过 [Google 的条款](https://developers.google.com/googlebook)。
-2. **在页面上选择文件。** 页面只读取一次。
-3. **等大约 75 秒，只有第一次。** 这是在 Apple M6 上第一次启动的时间。画面下方出现**准备好了**之后，点击才会起作用。[再次访问](#再次访问)时，0.3 秒就能看到桌面。
+1. **从 Google 下载系统文件**。一个文件，[recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip)，7.7 GB，直接从 Google 下载。Google 的服务器不让其他网页读取它，我们也不分发它，所以要由你自己下载一次。请先读过 [Google 的条款](https://developers.google.com/googlebook)。
+2. **在页面上选择文件**。页面只读取一次。
+3. **等大约 75 秒，只有第一次**。这是在没有其他任务的 M6 Mac 上第一次启动的时间；电脑较慢或正忙时，会更久。画面下方出现**准备好了**之后，点击才会起作用。[再次访问](#再次访问)时，0.3 秒就能看到桌面。
 
 > 这不是 Google 的官方项目。仓库和页面里都没有 Google 恢复镜像里的文件：镜像由你从 Google 下载，并且只留在你的电脑上。
 >
-> <a id="google-terms"></a>**Google 对镜像的条款。** Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
+> <a id="google-terms"></a>**Google 对镜像的条款**。Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
 
 ## 哪些可用，哪些还不行
 
@@ -54,9 +54,9 @@
 
 ![再次访问时的页面：保存的桌面下方有一行字说明更改不会保留，旁边是两个用来删除的按钮](../showcase/browser-saved.zh-CN.webp)
 
-**第二次保存。** 第一次启动之后，Android 还有工作要完成。等它做完，页面会再保存一次，之后应用就会打开得更快。画面下方那行字会请你等一下，在 Apple M6 上大约两分钟。这段时间请让标签页留在最前面，也不要点击桌面；点击后就会停止等待，下次访问再试一次。
+**第二次保存**。第一次启动之后，Android 还有工作要完成。等它做完，页面会再保存一次，之后应用就会打开得更快。画面下方那行字会请你等一下，在 Apple M6 上大约两分钟。这段时间请让标签页留在最前面，也不要点击桌面；点击后就会停止等待，下次访问再试一次。
 
-- **在桌面上做的更改不会保留。** 下次访问，还是从同一个保存好的桌面开始。
+- **在桌面上做的更改不会保留**。下次访问，还是从同一个保存好的桌面开始。
 - 保存的桌面没有加密，只留在这台电脑的这个浏览器里。
 - 不想保留的话，取消勾选文件选择框旁边的方框；这样每次访问都要花大约一分钟启动。
 - 画面下方的按钮可以删除保存的桌面，或把你的镜像文件一起删除。

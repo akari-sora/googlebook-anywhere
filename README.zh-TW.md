@@ -11,20 +11,20 @@
 | 打開網頁 | 安裝 App | 安裝到電腦 |
 |---|---|---|
 | ![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](showcase/way-web.zh-TW.webp) | ![在 Android 平板上用 Chrome 開啟網頁](showcase/way-app.zh-TW.webp) | ![Acer Chromebook Spin 714 實機的歡迎畫面](showcase/way-pc.zh-TW.webp) |
-| **需要**：電腦上的 Chrome | **需要**：一台 Android 平板 | **需要**：x86-64 電腦和隨身碟 |
+| **需要**：電腦上的 Chrome、大約 4.4 GB 可用記憶體，以及磁碟空間：下載檔 7.7 GB，瀏覽器裡最多 11 GB | **需要**：一台 Android 平板 | **需要**：x86-64 電腦和隨身碟 |
 | **對你的裝置**：瀏覽器以外都不會改變 | **對你的裝置**：多一個 App，不用 root | **對你的裝置**：隨身碟會被清空，裝進內建硬碟時硬碟也會。Spin 714 還要更換韌體 |
-| **新增。** 在 Apple M6 的 Mac 上實測 | **開發中，** 還不能下載。在一台 Galaxy Tab S9 上實測 | **已發布，v0.3.6。** 在一台 Acer Chromebook Spin 714（工程樣機）上實測 |
+| **新增**。在 Apple M6 的 Mac 上實測 | **開發中**，還不能下載。在一台 Galaxy Tab S9 上實測 | **已發布 v0.3.6**。在一台 Acer Chromebook Spin 714（工程樣機）上實測 |
 | [怎麼打開](web/README.zh-TW.md#快速開始) | [目前進度](tablet/README.zh-TW.md) | [怎麼安裝](docs/PC.md#快速開始) |
 
 Mac 版 App 也在開發中，同樣還不能下載。
 
 [![瀏覽器分頁裡的 Googlebook OS，實際速度：頁面打開約 0.3 秒後，存好的桌面就回到畫面上，接著開啟「設定」和「檔案」](showcase/browser-return.webp)](showcase/browser-return.mp4)
 
-再次造訪，實際速度：大約 0.3 秒，桌面就回到畫面上。第一次啟動時，選好 Google 的檔案後大約要 75 秒。[影片（1080p）](showcase/browser-return.mp4)
+再次造訪，實際速度：大約 0.3 秒，桌面就回到畫面上。第一次啟動，在沒有其他工作的 M6 Mac 上大約要 75 秒；電腦較慢或正在忙時，會更久。[影片（1080p）](showcase/browser-return.mp4)
 
-> 這不是 Google 的官方專案。repo 裡沒有任何 Google 的檔案：系統從 Google 的伺服器直接下載到你的電腦。
+> 這不是 Google 的官方專案。repo 裡沒有 Google 復原映像裡的任何東西：系統從 Google 的伺服器直接下載到你的電腦。
 >
-> **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
+> **Google 對映像的條款**。Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
 ## 開始使用
 
@@ -42,10 +42,10 @@ install/install.sh --work ~/gbos-work     # 電腦：建置隨身碟要用的映
 
 | | 本專案 | 比較對象 |
 |---|---|---|
-| 瀏覽器：叫回存好的桌面<br><sub>M6 Mac</sub> | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 的手機系統 |
-| 瀏覽器：第一次啟動<br><sub>M6 Mac</sub> | **約 75 秒** | 這一項 wasmdroid 明顯較快 |
-| 平板：第一次用 Chrome 打開網頁<br><sub>Galaxy Tab S9，四組測試</sub> | **8.6 到 11.6 秒** | 我們修改前是 32.0 與 41.5 秒 |
-| Mac：從關機到登入畫面<br><sub>M6 Mac</sub> | **2.38 秒** | 不用我們的修改是 17.76 秒 |
+| 瀏覽器：叫回存好的桌面（M6 Mac） | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 的手機系統 |
+| 瀏覽器：第一次啟動（沒有其他工作的 M6 Mac） | **約 75 秒** | 這一項 wasmdroid 明顯較快 |
+| 平板：第一次用 Chrome 打開網頁（Galaxy Tab S9，四組測試） | **8.6 到 11.6 秒** | 我們修改前是 32.0 與 41.5 秒 |
+| Mac：從關機到登入畫面（M6 Mac） | **2.38 秒** | 不用我們的修改是 17.76 秒 |
 
 數字都是中位數。測量條件、範圍和每一次的結果：[docs/BENCHMARKS.zh-TW.md](docs/BENCHMARKS.zh-TW.md)。
 

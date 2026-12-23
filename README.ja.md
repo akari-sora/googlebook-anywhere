@@ -11,20 +11,20 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 | ウェブページを開く | アプリを入れる | PC にインストール |
 |---|---|---|
 | ![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](showcase/way-web.ja.webp) | ![Android タブレットの Chrome で開いたウェブページ](showcase/way-app.ja.webp) | ![Acer Chromebook Spin 714 実機のようこそ画面（中国語表示）](showcase/way-pc.ja.webp) |
-| **必要なもの**：パソコンの Chrome | **必要なもの**：Android タブレット | **必要なもの**：x86-64 の PC と USB メモリー |
+| **必要なもの**：パソコンの Chrome、約 4.4 GB の空きメモリー、ディスクの空き（ダウンロード用に 7.7 GB、ブラウザー用に最大 11 GB） | **必要なもの**：Android タブレット | **必要なもの**：x86-64 の PC と USB メモリー |
 | **お使いの機器**：ブラウザーの外は何も変わりません | **お使いの機器**：アプリが一つ増えます。root は不要です | **お使いの機器**：USB メモリーの中身は消えます。内蔵ディスクに入れるときは、ディスクも同じです。Spin 714 ではファームウェアの入れ替えも必要です |
-| **新規追加。** Apple M6 の Mac で確認 | **開発中。** まだダウンロードできません。Galaxy Tab S9 1 台で確認 | **公開済み、v0.3.6。** Acer Chromebook Spin 714（試作機）1 台で確認 |
+| **新規追加**。Apple M6 の Mac で確認 | **開発中**。まだダウンロードできません。Galaxy Tab S9 1 台で確認 | **公開済み v0.3.6**。Acer Chromebook Spin 714（試作機）1 台で確認 |
 | [開き方](web/README.ja.md#クイックスタート) | [現在の状況](tablet/README.ja.md) | [インストール方法（英語）](docs/PC.en.md#quick-start) |
 
 Mac 用のアプリも開発中で、こちらもまだダウンロードできません。
 
 [![ブラウザーのタブで動く Googlebook OS（実際の速度）：ページを開いて約 0.3 秒で保存済みのデスクトップが戻り、続けて「設定」と「ファイル」を開く](showcase/browser-return.webp)](showcase/browser-return.mp4)
 
-2 回目以降の表示（実際の速度）：約 0.3 秒でデスクトップが戻ります。初回の起動は、Google のファイルを選んでから約 75 秒かかります。[動画（1080p）](showcase/browser-return.mp4)
+2 回目以降の表示（実際の速度）：約 0.3 秒でデスクトップが戻ります。初回の起動は、ほかの作業をしていない M6 Mac で約 75 秒です。遅い PC や作業中の PC では、もっとかかります。[動画（1080p）](showcase/browser-return.mp4)
 
-> Google の公式プロジェクトではありません。このリポジトリに Google のファイルは含まれていません。システムは Google のサーバーから直接自分の PC に届きます。
+> Google の公式プロジェクトではありません。このリポジトリに、Google のリカバリーイメージの中身は一切含まれていません。システムは Google のサーバーから直接自分の PC に届きます。
 >
-> **イメージについての Google の規約。** Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）同じページには、ソフトウェアのダウンロードと使用には [Google 利用規約](https://policies.google.com/terms)と [Google プライバシー ポリシー](https://policies.google.com/privacy)が適用されるとも書かれています。このプロジェクトは Google のリカバリーイメージのファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。
+> **イメージについての Google の規約**。Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）同じページには、ソフトウェアのダウンロードと使用には [Google 利用規約](https://policies.google.com/terms)と [Google プライバシー ポリシー](https://policies.google.com/privacy)が適用されるとも書かれています。このプロジェクトは Google のリカバリーイメージのファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。
 
 ## 使い始める
 
@@ -42,10 +42,10 @@ PC：[マニュアル（英語）](docs/PC.en.md) · [ダウンロード](https:
 
 | | 本プロジェクト | 比較対象 |
 |---|---|---|
-| ブラウザー：保存したデスクトップが戻るまで<br><sub>M6 Mac</sub> | **0.31 秒** | 1.06 秒、[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) のスマートフォン用システム |
-| ブラウザー：初回の起動<br><sub>M6 Mac</sub> | **約 75 秒** | ここでは wasmdroid のほうが明らかに速い |
-| タブレット：Chrome で最初のページが出るまで<br><sub>Galaxy Tab S9、4 組</sub> | **8.6〜11.6 秒** | 変更前は 32.0 秒と 41.5 秒 |
-| Mac：電源オフからログイン画面まで<br><sub>M6 Mac</sub> | **2.38 秒** | 変更なしでは 17.76 秒 |
+| ブラウザー：保存したデスクトップが戻るまで（M6 Mac） | **0.31 秒** | 1.06 秒、[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) のスマートフォン用システム |
+| ブラウザー：初回の起動（ほかの作業をしていない M6 Mac） | **約 75 秒** | ここでは wasmdroid のほうが明らかに速い |
+| タブレット：Chrome で最初のページが出るまで（Galaxy Tab S9、4 組） | **8.6〜11.6 秒** | 変更前は 32.0 秒と 41.5 秒 |
+| Mac：電源オフからログイン画面まで（M6 Mac） | **2.38 秒** | 変更なしでは 17.76 秒 |
 
 数字は中央値です。測定条件、範囲、すべての結果：[docs/BENCHMARKS.ja.md](docs/BENCHMARKS.ja.md)。
 
