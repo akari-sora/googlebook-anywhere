@@ -85,4 +85,6 @@ python3 -I tests/web/mutate.py
 
 `web/build.sh source OUT` は、これらのファイルの完全なソースコードを約 370 MB の一つのアーカイブにまとめ、フォルダー `OUT` に置きます。Docker と、`web/` に未コミットの変更がない git checkout が必要です。
 
+2026 年 12 月 23 日に公開したページに付いているアーカイブ（SHA-256 `00b1ef2da6eded820acb5a71261ebbc534e5f8820a03668de38074b0d7bd8564`）を確認しました。コンパイラーを入れたあとはネットワークを切り、このアーカイブだけからビルドしたところ、四つのファイル（`gbos-boot.erofs`、`virgl.mjs`、`virgl.wasm`、`android.wasm`）はすべて、公開したものとバイト単位で一致しました。環境は arm64 の Linux の PC と、2026 年 12 月 23 日時点の Debian のコンパイラーのパッケージです。新しい Debian では結果が変わることがあります。x86-64 では試していません。
+
 すべてのファイルのライセンスは [LICENSES.md](LICENSES.md) に、ビルドしたファイルに添える表示は [NOTICES.txt](NOTICES.txt) にあります。

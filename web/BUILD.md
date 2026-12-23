@@ -85,4 +85,6 @@ python3 -I tests/web/mutate.py
 
 `web/build.sh source OUT` packs the complete source of the built files into one archive of about 370 MB in the folder `OUT`; it needs Docker and a git checkout without uncommitted changes in `web/`.
 
+We tested the archive that belongs to the page published on 23 December 2026 (SHA-256 `00b1ef2da6eded820acb5a71261ebbc534e5f8820a03668de38074b0d7bd8564`). Built from it alone, without a network connection once the compilers were there, all four files came out byte for byte as published: `gbos-boot.erofs`, `virgl.mjs`, `virgl.wasm` and `android.wasm`. That was on an arm64 Linux computer, with Debian's compiler packages of 23 December 2026; a later Debian version may give other bytes. We have not tried it on x86-64.
+
 The licenses of all files are in [LICENSES.md](LICENSES.md), the notices for the built files in [NOTICES.txt](NOTICES.txt).
