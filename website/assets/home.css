@@ -70,6 +70,7 @@ section>.in>h2,.words h2,.start h2,.know h2{font-size:clamp(28px,3.1vw,46px);lin
 /* the film */
 .film{background:var(--ink);color:var(--paper)}
 .film .in{padding-block:clamp(64px,10vh,112px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:28px 56px;align-items:center}
+:root:lang(zh) .film h2,:root:lang(ja) .film h2{word-break:keep-all;overflow-wrap:anywhere}
 .film p{margin-top:14px;color:var(--quiet)}
 .film .screen{position:relative}
 .play{position:absolute;inset:0;width:100%;border:0;border-radius:10px;background:none;cursor:pointer}.play:hover{box-shadow:inset 0 0 0 2px var(--mint)}
