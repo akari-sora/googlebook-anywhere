@@ -8,7 +8,7 @@
 
 > 這不是 Google 的官方專案。系統映像不在這個 repo 裡：你自己向 Google 下載，或由腳本在你的電腦上下載；所有東西都在你這邊建置和保存。
 >
-> **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）本專案不含任何 Google 的檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
+> **Google 對映像的條款。** Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：recovery 映像檔僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）本專案沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
 **這個模組建立在 Skylar Taylor-Barrick 的 [gbos-vm](https://github.com/skylartaylor/gbos-vm) 之上**。那是一個獨立的專案，在這個模組出現之前就已經能在 Mac 上執行 Googlebook OS。這裡用了它的映像建置工具、繪圖路徑和 App 的基礎。我們做的是：更快的啟動、關閉視窗後讓虛擬機待命、支援目前的 recovery 版本，以及不需要 Homebrew、每個下載都會核對的建置流程。
 
@@ -85,7 +85,7 @@ mac/setup.sh --recovery <recovery.zip>
 | 同上，暫停 45 秒之後，以及 10 分鐘之後 | 0.19 秒與 0.18 秒 | 未測量 | 5 次與 1 次 |
 | 接著從輸入 PIN 到桌面 | 0.72 秒（0.52 到 0.73） | 未測量 | 5 次 |
 
-- **條件**：2026 年 12 月 23 日，一台 Mac mini M6（24 GB 記憶體、macOS 27.0）。App 就是 `setup.sh` 建出來的那一個，用它自己的預設值：4 GB 記憶體、6 個處理器、Mac 的解析度（1920x1080）。由 macOS 打開 App，和連按兩下相同。數字是中位數，括號裡是範圍。這裡的啟動是真正從關機開始，沒有使用存好的狀態。磁碟事先設定過（跑完設定、設好 PIN），檔案已經在 Mac 的快取裡。兩種版本輪流執行：同一個 App，差別只在下面五個開關。如果某一次執行期間 macOS 壓縮或解壓縮超過 100 MiB 記憶體，那一次就不計入；這次一次都沒有發生。
+- **條件**：2026 年 12 月 23 日，一台 Mac mini M6（24 GB 記憶體、macOS 27.0）。App 就是 `setup.sh` 建出來的那一個，用它自己的預設值：4 GB 記憶體、6 個處理器、Mac 的解析度（1920x1080）。App 在一台 M5 Ultra 上建置，再複製到 M6；它的磁碟是在 M6 上製作的，系統檔案的雜湊值相同。由 macOS 打開 App，和連按兩下相同。數字是中位數，括號裡是範圍。這裡的啟動是真正從關機開始，沒有使用存好的狀態。磁碟事先設定過（跑完設定、設好 PIN），檔案已經在 Mac 的快取裡。兩種版本輪流執行：同一個 App，差別只在下面五個開關。如果某一次執行期間 macOS 壓縮或解壓縮超過 100 MiB 記憶體，那一次就不計入；這次一次都沒有發生。
 - **較早版本的 App** 測得的有：最後兩列（由測試工具啟動，虛擬機有 6 GB 記憶體、1280x800 的螢幕）、上面提到的第一次啟動，以及下面兩點裡的時間。之後我們移除了一個剪貼簿連接埠、一個節省記憶體的選項和軟體安全晶片，也改了視窗，以及失敗後的第二次啟動。用同樣的工具和設定，現在的版本從關機啟動也是 2.38 秒（n=3，另有兩次依上面的標準不計入）；當時是 2.38 秒對 17.76 秒（n=4 與 5）。
 - **「登入畫面」**是指畫面從那一張開始就不再改變，依據是 App 自己對每一張畫面的紀錄（[`bench/visible.py`](bench/visible.py)）。對 Mac 螢幕連續拍照的結果，都在那之後 0.2 秒以內出現。
 - **再次開啟後**，最先看到的是關閉視窗當時的鎖定畫面。Android 自己畫的下一張（時間已更新）在開啟後 1.17 秒出現（0.20 至 1.19，n=6）。
@@ -118,9 +118,9 @@ mac/setup.sh --recovery <recovery.zip>
 
 - **虛擬磁碟是一般的檔案。** Android 會加密自己的資料，但保管金鑰的是同一台虛擬機裡的程式，不是晶片。拿到這個檔案的人有可能猜出短的 PIN。請開啟 FileVault：Mac 遺失時，真正保護虛擬機的是它。
 - **暫停中的虛擬機會保留它的記憶體**，包括儲存空間的金鑰，即使畫面已經鎖定。macOS 會加密換出到磁碟的內容。
-- 每次安裝都會產生自己的偵錯金鑰（adb），並把公開的那一半放進自己的映像。沒有任何連接埠通往虛擬機裡面，除非你用 `--adb-port` 啟動 `gbos-run`，而那也只在 127.0.0.1 上接聽。有一個例外：如果裝了 Android 模擬器，它的虛擬藍牙程式會跟著虛擬機一起執行，也會接聽，同樣只在 127.0.0.1。
+- 每次安裝都會產生自己的偵錯金鑰（adb），並把公開的那一半放進自己的映像。沒有任何連接埠通往虛擬機裡面，除非你用 `--adb-port` 啟動 `gbos-run`，而那也只在 127.0.0.1 上接聽。
 - **往外的路是開著的。** 能上網的 Android App 都可以透過位址 10.0.2.2，連到在你的 Mac 自己的 127.0.0.1 上接聽的程式；macOS 不會為此詢問。家裡的網路則要等你允許之後才連得到（見上面的「區域網路」）。
-- 如果裝了 Android 模擬器，虛擬藍牙會在 127.0.0.1 上接聽，沒有密碼，Mac 上的其他程式可以加入。不想要的話，請在 App 的設定裡關掉藍牙。
+- 如果裝了 Android 模擬器，虛擬藍牙只會在 Mac 自己的本機位址（loopback）上接聽（用它的 1.0.29 版看到的），沒有密碼；Mac 上的其他程式，或 Android 裡的 App，都有可能加入。不想要的話，請在 App 的設定裡關掉藍牙。
 - 重新建置的分割區沒有 Google 的簽章，所以虛擬機啟動時沒有 Android 的開機驗證（verified boot）。
 - Google 的檔案、由它做出的映像和 App 都留在你的 Mac 上。請不要轉給別人。
 

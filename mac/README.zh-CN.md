@@ -8,7 +8,7 @@
 
 > 这不是 Google 的官方项目。系统镜像不在这个仓库里：你自己向 Google 下载，或由脚本在你的电脑上下载；所有内容都在你这边构建和保存。
 >
-> **Google 对镜像的条款。** Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）本项目不含任何 Google 的文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
+> **Google 对镜像的条款。** Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）本项目没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
 
 **这个模块建立在 Skylar Taylor-Barrick 的 [gbos-vm](https://github.com/skylartaylor/gbos-vm) 之上**。那是一个独立的项目，在这个模块出现之前就已经能在 Mac 上运行 Googlebook OS。这里用了它的镜像构建工具、图形路径和 App 的基础。我们做的是：更快的启动、关闭窗口后让虚拟机待命、支持当前的 recovery 版本，以及不需要 Homebrew、每个下载都会校验的构建流程。
 
@@ -85,7 +85,7 @@ mac/setup.sh --recovery <recovery.zip>
 | 同上，暂停 45 秒之后，以及 10 分钟之后 | 0.19 秒与 0.18 秒 | 未测量 | 5 次与 1 次 |
 | 接着从输入 PIN 到桌面 | 0.72 秒（0.52 到 0.73） | 未测量 | 5 次 |
 
-- **条件**：2026 年 12 月 23 日，一台 Mac mini M6（24 GB 内存、macOS 27.0）。App 就是 `setup.sh` 构建出来的那一个，用它自己的默认值：4 GB 内存、6 个处理器、Mac 的分辨率（1920x1080）。由 macOS 打开 App，和双击相同。数字是中位数，括号里是范围。这里的启动是真正从关机开始，没有使用保存的状态。磁盘事先设置过（完成设置、设好 PIN），文件已经在 Mac 的缓存里。两种版本交替运行：同一个 App，差别只在下面五个开关。如果某一次运行期间 macOS 压缩或解压超过 100 MiB 内存，那一次就不计入；这次一次都没有发生。
+- **条件**：2026 年 12 月 23 日，一台 Mac mini M6（24 GB 内存、macOS 27.0）。App 就是 `setup.sh` 构建出来的那一个，用它自己的默认值：4 GB 内存、6 个处理器、Mac 的分辨率（1920x1080）。App 在一台 M5 Ultra 上构建，再复制到 M6；它的磁盘是在 M6 上制作的，系统文件的哈希值相同。由 macOS 打开 App，和双击相同。数字是中位数，括号里是范围。这里的启动是真正从关机开始，没有使用保存的状态。磁盘事先设置过（完成设置、设好 PIN），文件已经在 Mac 的缓存里。两种版本交替运行：同一个 App，差别只在下面五个开关。如果某一次运行期间 macOS 压缩或解压超过 100 MiB 内存，那一次就不计入；这次一次都没有发生。
 - **较早版本的 App** 测得的有：最后两行（由测试工具启动，虚拟机有 6 GB 内存、1280x800 的屏幕）、上面提到的第一次启动，以及下面两点里的时间。之后我们移除了一个剪贴板端口、一个节省内存的选项和软件安全芯片，也改了窗口，以及失败后的第二次启动。用同样的工具和设置，现在的版本从关机启动也是 2.38 秒（n=3，另有两次按上面的标准不计入）；当时是 2.38 秒对 17.76 秒（n=4 与 5）。
 - **“登录画面”**是指画面从那一帧开始就不再改变，依据是 App 自己对每一帧的记录（[`bench/visible.py`](bench/visible.py)）。对 Mac 屏幕连续拍照的结果，都在那之后 0.2 秒以内出现。
 - **再次打开后**，最先看到的是关闭窗口当时的锁定画面。Android 自己画的下一帧（时间已更新）在打开后 1.17 秒出现（0.20 至 1.19，n=6）。
@@ -118,9 +118,9 @@ mac/setup.sh --recovery <recovery.zip>
 
 - **虚拟磁盘是普通的文件。** Android 会加密自己的数据，但保管密钥的是同一台虚拟机里的程序，不是芯片。拿到这个文件的人有可能猜出短的 PIN。请开启 FileVault：Mac 丢失时，真正保护虚拟机的是它。
 - **暂停中的虚拟机会保留它的内存**，包括存储空间的密钥，即使屏幕已经锁定。macOS 会加密换出到磁盘的内容。
-- 每次安装都会生成自己的调试密钥（adb），并把公开的那一半放进自己的镜像。没有任何端口通往虚拟机里面，除非你用 `--adb-port` 启动 `gbos-run`，而那也只在 127.0.0.1 上监听。有一个例外：如果装了 Android 模拟器，它的虚拟蓝牙程序会跟着虚拟机一起运行，也会监听，同样只在 127.0.0.1。
+- 每次安装都会生成自己的调试密钥（adb），并把公开的那一半放进自己的镜像。没有任何端口通往虚拟机里面，除非你用 `--adb-port` 启动 `gbos-run`，而那也只在 127.0.0.1 上监听。
 - **往外的路是开着的。** 能上网的 Android 应用都可以通过地址 10.0.2.2，连到在你的 Mac 自己的 127.0.0.1 上监听的程序；macOS 不会为此询问。家里的网络则要等你允许之后才连得到（见上面的“本地网络”）。
-- 如果装了 Android 模拟器，虚拟蓝牙会在 127.0.0.1 上监听，没有密码，Mac 上的其他程序可以加入。不想要的话，请在 App 的设置里关掉蓝牙。
+- 如果装了 Android 模拟器，虚拟蓝牙只会在 Mac 自己的本机地址（loopback）上监听（用它的 1.0.29 版看到的），没有密码；Mac 上的其他程序，或 Android 里的应用，都有可能加入。不想要的话，请在 App 的设置里关掉蓝牙。
 - 重新构建的分区没有 Google 的签名，所以虚拟机启动时没有 Android 的启动验证（verified boot）。
 - Google 的文件、由它做出的镜像和 App 都留在你的 Mac 上。请不要转给别人。
 

@@ -14,6 +14,7 @@
   "screen": "the Mac's own resolution (the app's default)",
   "disk": "set up before: setup wizard done, PIN set, started three times with these settings"
  },
+ "where_the_parts_came_from": "the app and its programs: built by setup.sh on an M5 Ultra and copied to the M6. UTM.app and the disk: from an installation made on the M6 from the same sources; kernel, ramdisk and command line have the same SHA-256, the hardware partition the same hash without the installation's own debugging key",
  "order": "in rounds; every second round runs backwards",
  "rule": "a cycle in which macOS packed or unpacked more than 100 MiB of memory is marked and left out of the medians; fixed before the first run",
  "summary": {
@@ -547,7 +548,16 @@
  },
  "listening_tcp_ports_of_the_app_and_its_programs": {
   "starts": 3,
-  "found": 0
+  "found": 0,
+  "bluetooth": "off: the Android emulator is not installed on that Mac",
+  "the_emulator_s_radio_program_alone_on_another_mac": {
+   "version": "1.0.29",
+   "started": "as the runner starts it",
+   "listens_on": [
+    "127.0.0.1, three ports",
+    "::1, one port"
+   ]
+  }
  },
  "build_of_this_app": {
   "how": "setup.sh --download-recovery from an empty folder, downloads included",

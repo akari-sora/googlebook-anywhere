@@ -5,8 +5,8 @@ licence texts named here and, for the GPL and LGPL parts, the complete source ha
 which file comes from where. What is made from Google's recovery file (kernel.Image, initrd.img, googlebook.raw) is under
 Google's terms: do not pass it on. There is no warranty, to the extent the law permits.
 
-1. The app, the runner, the launcher, guest-vulkan-probe, vm-input.jar (MIT, with CocoaSpice, Apache-2.0)
-----------------------------------------------------------------------------------------------------------
+1. The app, the runner, the launcher, guest-vulkan-probe (MIT, with CocoaSpice, Apache-2.0)
+--------------------------------------------------------------------------------------------
 gbos-vm: Copyright (c) 2026 Skylar Taylor-Barrick. Our changes: Copyright (c) 2026 ImL1s. Text: LICENSES/MIT-gbos-vm.txt
 CocoaSpice (in the app): Copyright (c) 2022 osy, changed by gbos-vm and by us. Its glue for GLib and GStreamer comes from
 those projects and from Red Hat, Inc.; the notices are in its source files. Text: LICENSES/Apache-2.0.txt

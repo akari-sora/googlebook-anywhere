@@ -6,7 +6,7 @@ programs and scripts say so in their first lines (SPDX); for the patches, the te
 ## Whose work this stands on
 
 **[gbos-vm](https://github.com/skylartaylor/gbos-vm)** by Skylar Taylor-Barrick, MIT: Googlebook OS in a virtual machine on a Mac.
-`setup.sh` fetches it at commit 3b08ed2 and uses its image builder, its build of Mesa and virglrenderer, its helpers in the guest and
+`setup.sh` fetches it at commit 3b08ed2 and uses its image builder, its build of Mesa and virglrenderer, its test program for the guest and
 its app. Our `host/` files began as its files or do their work, and `disk/` runs its image builder with our changes.
 
 ## Files in this directory
