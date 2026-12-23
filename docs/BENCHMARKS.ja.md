@@ -77,7 +77,7 @@ Googlebook OS の起動後、最初に Chrome を起動したときの、起動�
 
 倍率は、丸める前の中央値から計算し、小数第 1 位までに切り捨てました。12 組の結果から計算した 95% 信頼区間は 4.9〜6.6 倍で、両端も切り捨てです。最初の文字までの時間は計算に使っていません。
 
-- **始まり**：Googlebook OS が起動の完了を知らせてから約 37 秒後に、テスト用のツールが起動コマンドを送ります。同じ録画の中で、コマンドの直前に出る目印から時間を数えます。設定オンの 12 回のうち 2 回では、目印が画面に出るのが 0.10 秒と 0.05 秒遅れたため、この 2 回の時間はその分だけ短くなっています。タブレット自身の時計で数えると、中央値は 8.05 秒ではなく 8.07 秒で、倍率は 5.2 のままです。
+- **始まり**：Googlebook OS が起動の完了を知らせてから約 37 秒後に、テスト用のツールが起動コマンドを送ります。同じ録画の中で、コマンドの直前に出る目印から時間を数えます。設定オンの 12 回のうち 2 回（うち 1 回は動画の回です）では、目印が画面に出るのが 0.10 秒と 0.05 秒遅れたため、この 2 回の時間はその分だけ短くなっています。タブレット自身の時計で数えると、中央値は 8.05 秒ではなく 8.07 秒で、倍率は 5.2 のままです。
 - **終わり**：アイコンとすべての段落を含むページ全体が、初めて見えた画面です。録画を、完成したページの決まった画像とプログラムで比べて見つけます。
 - **ルールは最初の起動より前に書きました**。オフとオンを交互に 12 回ずつ。毎回、Googlebook OS を起動し直したあとの、最初の Chrome の起動です。起動コマンドまで進んだ回はすべて数えます。ただし、あとの確認でビルドか設定が違っていた回は測り直し、ここに書きます。そうなった回はありませんでした。この前後にも数回起動しましたが、準備の確認だけで、一覧に入れず、時間も使っていません。
 - **80 秒として数える回**：80 秒以内にページが完成しなかったとき、録画の終わりでページがまだ完成していなかったとき、録画が残らなかったときです。そうなった回はありませんでした。
@@ -86,6 +86,7 @@ Googlebook OS の起動後、最初に Chrome を起動したときの、起動�
 - **そのタブレットの Chrome は以前からコンパイル済みでした**。
 - **Chrome のプロファイルは毎回そのまま使いました**。どちらの側も同じです。そのため、example.com のページの一部は Chrome 自身のキャッシュから来ている可能性があります。
 - **Chrome** は、このアプリが入れるレンダラーの設定（`--javaless-renderers=disabled`）を使い、ログ、起動のトレース、開発者向けのアクセスなしで動かしました。どちらの側も、デバッグできるテスト用ビルドのアプリです。動いているシステムからツールが設定を読み返せるようにしてあります。通常のビルドでは、時間が違う可能性があります。
+- **[タブレットのページ](../tablet/README.ja.md)の動画**は、設定オフの 4 回目（AA4）と設定オンの 4 回目（AB4）です。それぞれの側で中央値にいちばん近い回で、同じ近さなら早いほうを選びました。この決まりも、最初の起動より前に書いたものです。
 - **タブレットは熱くなると、自分で CPU のクロックを下げます**。私たちの記録では、表面がおよそ 35〜37 °C になると始まります。ここには手を加えていません。これらの起動の間、いちばん速いコアは、設定オフで 2254 MHz、オンで 2244 MHz でした（中央値。最高は 3360 MHz）。Googlebook OS を起動する前のタブレットの表面は、それぞれ 38.5 °C と 39.5 °C でした。
 
 ### 以前の測定
@@ -158,7 +159,6 @@ Googlebook OS の起動後、最初に Chrome を起動したときの、起動�
 - **この設定が無効にする 25 個のパッケージ**：`com.google.android.tts`、`com.android.keychain`、`com.google.android.healthconnect.controller`、`com.google.android.apps.restore`、`com.google.ambient.streaming`、`com.google.android.apps.aiwallpapers`、`com.google.android.configupdater`、`com.android.printspooler`、`com.google.android.as`、`com.google.android.as.oss`、`com.google.android.desktop.alai`、`com.google.android.adservices.api`、`com.google.android.ondevicepersonalization.services`、`com.google.android.federatedcompute`、`com.google.android.partnersetup`、`com.google.android.apps.setupwizard.searchselector`、`com.android.providers.partnerbookmarks`、`com.android.localtransport`、`com.android.devicelockcontroller`、`com.android.devicediagnostics`、`com.android.dynsystem`、`com.android.traceur`、`com.google.android.desktop.repairmode`、`com.qti.diagservices`、`com.qualcomm.qti.services.systemhelper`。同じ設定は、ログインの前に Play ストアと「設定」も止めます。どちらも、何かが開いたときに起動します。最新の組（12 月 23 日）では、印刷（`com.android.printspooler`）を無効にしなかったため、無効にしたのは 24 個です。
 - **測定中、Chrome は記録も書いていました**。12 月 22 日、その夜、そして新しいほうの設定の比較では、Chrome がネットワークのログと起動のトレースも書き、Chrome 自身の計時を読むために開発者向けのアクセスをオンにしていました。新しいほうの設定の比較（12.4 秒と 6.95 秒）では、このアプリが入れるレンダラーの設定（`--javaless-renderers=disabled`）も使っています。12 月 20 日の起動では、ログとトレースはなく、開発者向けのアクセスだけがオンでした。いずれも、比べた両側で同じです。
 - **12 月 23 日の回数の多い 2 組**でも、ネットワークのログ、起動のトレース、開発者向けのアクセスがオンでした。B でページが表示されなかった 1 回については、その記録がありません。レンダラーの設定は、B ではすべてオンでした。A でオンだったのは「常に独自のプールから出すもの」の行だけで、この行の違いはそこにあります。この設定がないときは Chrome が自分で決め、A のほかの 2 行では、それぞれ 12 回のうち 9 回で独自のプールを使いました。
-- [タブレットのページ](../tablet/README.ja.md)の動画は 12 月 20 日のもので、どちらも中央値になった回です。28 秒の時点で、高速化の設定オフの側のウィンドウはまだ空白です。もう一方は 8.6 秒でページが出ています。
 
 ## Mac
 

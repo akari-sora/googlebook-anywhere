@@ -77,7 +77,7 @@ Googlebook OS 開機後第一次啟動 Chrome，從送出啟動指令到 example
 
 倍數由沒有取整的中位數計算，再捨去到小數點後一位。95% 信賴區間由這 12 組成對的結果算出，是 4.9 到 6.6 倍，兩端同樣只捨不入。計算時沒有使用第一段文字的時間。
 
-- **起點**：Googlebook OS 回報開機完成後約 37 秒，由測試工具送出啟動指令。同一段錄影裡，在送出指令前一刻會出現一個記號，時間從那裡開始算。開啟設定的 12 次啟動裡，有 2 次的記號比較晚出現在畫面上，分別晚了 0.10 秒和 0.05 秒，所以這兩次的時間各少算了這麼多。按平板自己的時鐘計算，中位數是 8.07 秒，不是 8.05 秒；倍數仍然是 5.2。
+- **起點**：Googlebook OS 回報開機完成後約 37 秒，由測試工具送出啟動指令。同一段錄影裡，在送出指令前一刻會出現一個記號，時間從那裡開始算。開啟設定的 12 次啟動裡，有 2 次（其中一次就是影片裡的那次）的記號比較晚出現在畫面上，分別晚了 0.10 秒和 0.05 秒，所以這兩次的時間各少算了這麼多。按平板自己的時鐘計算，中位數是 8.07 秒，不是 8.05 秒；倍數仍然是 5.2。
 - **終點**：第一個能看到整個網頁（圖示和每一段文字）的畫面。由程式拿錄影和固定的完成畫面比對找出來。
 - **規則在第一次啟動之前就寫好了**。兩邊各 12 次，輪流進行，每一次都是 Googlebook OS 重新開機後第一次啟動 Chrome。只要送出了啟動指令就算數；除非事後檢查發現版本或設定不對，才會重做，並列在這裡。這種情況一次也沒有發生。在這之前和之後另有幾次啟動只是試跑，沒有列入，時間也沒有採用。
 - **以 80 秒計的情況**：80 秒內沒有出現完整的網頁、錄影結束時網頁還不完整，或是錄影遺失。這種情況一次也沒有發生。
@@ -86,6 +86,7 @@ Googlebook OS 開機後第一次啟動 Chrome，從送出啟動指令到 example
 - **那台平板上的 Chrome 先前已經編譯好**。
 - **Chrome 的使用者資料每次都沿用**，兩邊都一樣，所以 example.com 網頁的一部分可能來自 Chrome 自己的快取。
 - **Chrome** 使用我們 App 設定的 renderer 選項（`--javaless-renderers=disabled`），沒有寫記錄和啟動追蹤，也沒有開啟開發者存取。兩邊用的都是我們 App 可以除錯的測試版本，讓工具能從執行中的系統讀回這些設定。一般版本的時間可能不同。
+- **[平板頁面](../tablet/README.zh-TW.md)上的影片**是關閉設定時的第 4 次（AA4）和開啟設定時的第 4 次（AB4）：每一邊最接近中位數的那一次，兩次同樣接近時取較早的。這條規則也是在第一次啟動之前寫好的。
 - **平板變熱時，會自己降低 CPU 時脈**。在我們的記錄裡，表面大約 35 到 37 °C 時開始。這一點我們沒有更動。在這些啟動期間，最快的核心在關閉設定時是 2254 MHz，開啟時是 2244 MHz（中位數；最高 3360 MHz）。Googlebook OS 啟動之前，平板表面分別是 38.5 °C 和 39.5 °C。
 
 ### 先前的測試
@@ -158,7 +159,6 @@ Googlebook OS 開機後第一次啟動 Chrome，從送出啟動指令到 example
 - **這項設定停用的 25 個套件**：`com.google.android.tts`、`com.android.keychain`、`com.google.android.healthconnect.controller`、`com.google.android.apps.restore`、`com.google.ambient.streaming`、`com.google.android.apps.aiwallpapers`、`com.google.android.configupdater`、`com.android.printspooler`、`com.google.android.as`、`com.google.android.as.oss`、`com.google.android.desktop.alai`、`com.google.android.adservices.api`、`com.google.android.ondevicepersonalization.services`、`com.google.android.federatedcompute`、`com.google.android.partnersetup`、`com.google.android.apps.setupwizard.searchselector`、`com.android.providers.partnerbookmarks`、`com.android.localtransport`、`com.android.devicelockcontroller`、`com.android.devicediagnostics`、`com.android.dynsystem`、`com.android.traceur`、`com.google.android.desktop.repairmode`、`com.qti.diagservices`、`com.qualcomm.qti.services.systemhelper`。同一項設定也會在登入前停止 Play 商店和「設定」，之後有東西開啟它們時才會啟動。最新的一組（12 月 23 日）沒有停用列印（`com.android.printspooler`），所以停用的是 24 個。
 - **測量時 Chrome 同時在寫記錄**。12 月 22 日、那天深夜，以及較新設定的比較，Chrome 都另外寫下網路記錄和啟動追蹤，並開啟開發者存取，讓我們讀取它自己的計時。在較新設定的比較裡（12.4 秒到 6.95 秒），Chrome 還用了我們 App 設定的 renderer 選項（`--javaless-renderers=disabled`）。12 月 20 日那幾次沒有寫這兩種記錄，但開啟了開發者存取。這些在比較的兩邊都相同。
 - **12 月 23 日次數較多的那兩組**，也都開著網路記錄、啟動追蹤和開發者存取。B 組裡網頁沒有出現的那一次，沒有留下這方面的紀錄。renderer 選項在 B 組全部開啟；在 A 組只有「網頁行程固定用我們自己的行程池」那一列開啟，那一列的差別就在這裡。沒有這個選項時由 Chrome 自己決定，在 A 組的另外兩列，12 次啟動裡各有 9 次用了我們的行程池。
-- [平板頁面](../tablet/README.zh-TW.md)上的影片是 12 月 20 日的測試，兩邊都是中位數的那一次。到第 28 秒時，關閉加速設定的那一邊，視窗還是空白；另一邊在 8.6 秒就已經顯示網頁。
 
 ## Mac
 

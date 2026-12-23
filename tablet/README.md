@@ -34,9 +34,9 @@ Tested by us on one Galaxy Tab S9. Not tested: any other tablet.
 
 ## How fast
 
-[![Opening a page in Chrome on the tablet with our speed settings off and on, side by side at 4 times the speed: 41.5 s and 8.6 s](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
+[![The first start of Chrome after Googlebook OS boots on the tablet, with our speed settings off and on, side by side in real time: 42.37 s and 8.07 s](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
 
-Left: our speed settings are switched off. Right: they are on. The clip runs at 4 times the speed (20 December 2026). [Video](../showcase/tablet-chrome.mp4)
+Left: our speed settings are switched off. Right: they are on. Both run in real time (23 December); the pink picture at 0 seconds is our test tool's mark for the launch command. Shown are the starts nearest to the median of each side; of two equally near ones, the earlier: start 4 with the settings off (AA4), 42.37 s, and start 4 with them on (AB4), 8.07 s. Chrome's message in the picture, “Chrome is loading flags from a command-line file …”, comes from the renderer setting that our app makes; it appears on both sides. [Video](../showcase/tablet-chrome.mp4)
 
 The first start of Chrome after Googlebook OS boots, from the launch command to the finished example.com page: medians of 12 starts each, on one Galaxy Tab S9. Both columns are the same test build of our app.
 
@@ -46,7 +46,7 @@ The first start of Chrome after Googlebook OS boots, from the launch command to 
 
 With the settings on, the 24 background packages in the list above do not run. A large part of the gain comes from that, but the other settings alone also make the start much faster. This session does not show how large each part is; what earlier sessions showed: [details](../docs/BENCHMARKS.md#tablet).
 
-A test tool gave the launch command, and Chrome had been compiled before. The clip above is from an earlier session, so its times are different ones. There, with the settings off, our own start script also compiled seven apps again after every boot, which may have made that side slower. Every start, all conditions and the earlier sessions: [docs/BENCHMARKS.md](../docs/BENCHMARKS.md#tablet).
+A test tool gave the launch command, and Chrome had been compiled before. The clip shows one start of each side; the table shows the medians. Every start, all conditions and the earlier sessions: [docs/BENCHMARKS.md](../docs/BENCHMARKS.md#tablet).
 
 ## How it works
 

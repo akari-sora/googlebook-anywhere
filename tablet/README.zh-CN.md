@@ -34,9 +34,9 @@
 
 ## 速度
 
-[![在平板上用 Chrome 打开网页，关闭和打开我们的加速设置并排，4 倍速播放：41.5 秒与 8.6 秒](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
+[![平板上 Googlebook OS 开机后第一次启动 Chrome，关闭和打开我们的加速设置并排，以实际速度播放：42.37 秒与 8.07 秒](../showcase/tablet-chrome.webp)](../showcase/tablet-chrome.mp4)
 
-左边关闭我们的加速设置，右边打开，4 倍速播放（2026 年 12 月 20 日）。[视频](../showcase/tablet-chrome.mp4)
+左边关闭我们的加速设置，右边打开，两边都以实际速度播放（12 月 23 日）；0 秒时的粉红色画面，是测试工具发出启动命令的记号。视频选的是每一边最接近中位数的那一次，两次同样接近时取较早的：关闭时的第 4 次（AA4），42.37 秒；打开时的第 4 次（AB4），8.07 秒。画面里 Chrome 的消息“Chrome is loading flags from a command-line file …”来自我们 App 的 renderer 设置，两边都有。[视频](../showcase/tablet-chrome.mp4)
 
 Googlebook OS 开机后第一次启动 Chrome，从发出启动命令到 example.com 网页完整显示：各启动 12 次的中位数，在一台 Galaxy Tab S9 上测得。两列都是我们 App 的同一个测试版本。
 
@@ -46,7 +46,7 @@ Googlebook OS 开机后第一次启动 Chrome，从发出启动命令到 example
 
 打开设置时，上面列出的 24 个后台软件包不会运行。省下的时间有很大一部分来自这里，但不靠这一项，其他设置也能让启动快很多。这一组测试看不出两者各占多少；先前的测试结果：[详细说明](../docs/BENCHMARKS.zh-CN.md#平板)。
 
-启动命令由测试工具发出，Chrome 先前已经编译好。上面的视频是先前的测试，所以时间不同。那一组关闭设置时，我们自己的启动脚本在每次开机后，还会重新编译七个 App，那一边可能因此比较慢。每一次启动的时间、所有条件和先前的测试：[docs/BENCHMARKS.zh-CN.md](../docs/BENCHMARKS.zh-CN.md#平板)。
+启动命令由测试工具发出，Chrome 先前已经编译好。视频里是两边各一次的启动，表格里是中位数。每一次启动的时间、所有条件和先前的测试：[docs/BENCHMARKS.zh-CN.md](../docs/BENCHMARKS.zh-CN.md#平板)。
 
 ## 工作原理
 
