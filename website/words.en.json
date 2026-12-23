@@ -14,7 +14,7 @@
 "speed_h":"See how long you wait","speed_p":"Press a button and the bars run once in real time. The numbers are medians; conditions and every single run are in the <a href=\"{{to.benchmarks}}\">benchmarks</a>.",
 "unit":"# s","stop":"Stop",
 "races":[
-{"h":"Browser: back to the saved desktop","where":"M6 Mac","do":"Run it (# s)","lanes":[["This project","# s"],["wasmdroid with its phone system","# s"]]},
+{"h":"Browser: back to the saved desktop","where":"M6 Mac, page served from the same computer","do":"Run it (# s)","lanes":[["This project","# s"],["wasmdroid with its phone system","# s"]]},
 {"h":"Mac: from off to the login screen","where":"M6 Mac, the Mac app in development","do":"Run it (# s)","lanes":[["This project","# s"],["Without our changes","# s"]]},
 {"h":"Tablet: Chrome shows its first page","where":"Galaxy Tab S9, four sessions after our changes, two before","do":"Run it (# s)","lanes":[["This project","# to # s"],["Before our changes","# and # s"]]}],
 "speed_fair":"The first start takes longer: in the browser about {{first_start}} s on an otherwise idle M6 Mac, more on a slower or busy computer. <a href=\"https://github.com/Aditya1404Sal/wasmdroid\">wasmdroid</a> is clearly faster there.",

@@ -7,7 +7,7 @@
 把 Google 官方的 **Googlebook OS**（lapis，Android 17 桌面版）裝到原本不支援它的 x86-64 電腦上。第一個目標機型是
 **Acer Chromebook Spin 714（KANO 主機板）**。
 
-![Acer Chromebook Spin 714 實機的歡迎畫面](../showcase/way-pc.webp)
+[![做一支開機隨身碟，插上電腦，從它開機：繪製的 Acer Chromebook Spin 714，螢幕上是兩張設定過程的實機截圖](../showcase/way-pc.zh-TW.webp)](../showcase/way-pc.zh-TW.mp4)
 
 - 下載與版本說明：[GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases)（目前版本見 [docs/RELEASE-NOTES.md](RELEASE-NOTES.md)，較早版本見 [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md)，皆為中英雙語）
 - 實機證據：KANO 0023 已通過內建 SSD 保留資料更新及原生相機驗收。[內建 SSD 結果](STATUS-KANO.md) · [先前的 USB 相機與 s2idle 驗收](VERIFICATION-v0.3.3.md) · [v0.3.0 驗收](VERIFICATION-v0.3.0.md) · [v0.3.1](VERIFICATION-v0.3.1.md) · [v0.2.3](VERIFICATION-v0.2.3.md)

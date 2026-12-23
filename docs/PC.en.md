@@ -7,7 +7,7 @@ This is the full manual of the PC module. The [front page](../README.md) introdu
 Installs Google's official **Googlebook OS** (lapis, the desktop edition of Android 17) on x86-64 computers that do not normally support it. The first target model is
 **Acer Chromebook Spin 714 (KANO mainboard)**.
 
-![Welcome screen in Chinese on an Acer Chromebook Spin 714](../showcase/way-pc.webp)
+[![Build a USB stick, plug it in, start from it: a drawn Acer Chromebook Spin 714 with two real screenshots of the setup, in Chinese](../showcase/way-pc.webp)](../showcase/way-pc.mp4)
 
 - Downloads and release notes: [GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) (current version: [docs/RELEASE-NOTES.md](RELEASE-NOTES.md), earlier versions: [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md); both in Traditional Chinese and English)
 - Hardware evidence: KANO 0023 has passed an internal-SSD keep-data update and native camera tests. [Internal SSD results](STATUS-KANO.md) · [Earlier USB camera and s2idle tests](VERIFICATION-v0.3.3.md) · [v0.3.0 verification](VERIFICATION-v0.3.0.md) · [v0.3.1](VERIFICATION-v0.3.1.md) · [v0.2.3](VERIFICATION-v0.2.3.md)
