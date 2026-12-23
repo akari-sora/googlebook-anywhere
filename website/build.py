@@ -127,6 +127,9 @@ class Site:
             other = set(words["en"]) ^ set(words[code])
             if other:
                 raise Unknown(f"website/words: not in both English and {LANGUAGES[code]}: {', '.join(sorted(other))}")
+        lost = {name for name in around if name.startswith("describe_")} - {f"describe_{name}" for _, name, _ in PAGES}
+        if lost:
+            raise Unknown(f"website/words.json: describes a page that is not there: {', '.join(sorted(lost))}")
         return words
 
     def address(self, name, code):

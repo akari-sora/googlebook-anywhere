@@ -303,6 +303,7 @@ def stops(folder):
         ("a slot that does not exist", "page.html", lambda t: t.replace("{{body}}", "{{body}}{{nobody}}")),
         ("a picture that does not exist", "page.html", lambda t: t.replace("{{body}}", '{{body}}<img src="{{up}}assets/nothing.webp" alt="">')),
         ("a word that one language does not have", "words.ja.json", lambda t: json.dumps({k: v for k, v in json.loads(t).items() if k != "lead"})),
+        ("a description of a page that does not exist", "words.json", lambda t: t.replace('"describe_tablet"', '"describe_tablett"')),
     )
     for index, (what, name, change) in enumerate(cases):
         copy = folder / f"website-{index}"
