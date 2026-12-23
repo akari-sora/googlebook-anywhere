@@ -46,7 +46,7 @@ const base = "console=hvc0 rdinit=/init printk.devkmsg=on kwinput.touch=1 kw.uts
 // The policy for this system over this vendor: made when the image is brought (or with ?prepare=1), used when it is there (?prep=0: init compiles it).
 const policyOf = JSON.stringify(await Promise.all(disks.slice(1, 5).map((d) => d.stamp ?? etag(d.url))));
 if (Q.get("prepare") === "1" || own?.fresh) {
-	state.stage = "preparing your image"; show();
+	state.stage = "preparing your image"; show(); if (auto) say("starting"); // else the page says nothing for about five seconds
 	await preparePolicy(() => createKernelOn(webPlatform(kernelUrl), { worker: true, cpus: 2, kernel: kernelUrl, memoryMiB: 1024, vsock: true, cmdline: `${base}gbos.prepare=1`, disks, onOutput: (b) => lines.push(...dec.decode(b).split("\n").filter(Boolean).map((l) => `[prepare] ${l.trimEnd()}`)), log: (m) => lines.push(`[prepare sdk] ${m}`) }), policyOf)
 		.then((r) => { facts.prepared = r; }, (e) => { facts.prepared = String(e?.message ?? e); lines.push(`[page] prepare: ${e?.stack ?? e}`); }); mark("prepared");
 }
