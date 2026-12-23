@@ -29,13 +29,13 @@ mac/setup.sh --check
 mac/setup.sh --download-recovery
 ```
 
-The last line builds everything from source and took us 8 and 10 minutes on an M5 Ultra with `GBOS_JOBS=16`; expect more on a smaller Mac and with a slower connection. It ends with the line that opens the app:
+The last line builds everything from source and took us 8 to 11 minutes on an M5 Ultra, downloads included; expect more on a smaller Mac and with a slower connection. It ends with the line that opens the app:
 
 ```sh
 open "$HOME/googlebook-mac/gbos-vm/work/host/Googlebook VM.app"
 ```
 
-The very first start took 14 seconds until Android's setup appeared (M6, n=3), because the disk and the programs are new to the Mac. Later starts are faster, see the measured results below. If you already have Google's file, build 17068098, use it instead of the download. It is only read:
+The very first start took 14 seconds until Android's setup appeared (M6, n=3, an earlier version of the app), because the disk and the programs are new to the Mac. Later starts are faster, see the measured results below. If you already have Google's file, build 17068098, use it instead of the download. It is only read:
 
 ```sh
 mac/setup.sh --recovery <recovery.zip>
@@ -80,30 +80,28 @@ Not tested or measured: any Mac other than the M6 with macOS 27.0, the first sta
 
 | What was measured | This project | With our changes switched off | Runs |
 |---|---|---|---|
-| Cold start: from the start command to the login screen | **2.38 s** (2.37 to 2.40) | 17.76 s (17.69 to 17.81) | 4 and 5 |
-| Cold start of the app: from opening it to the login screen | **2.78 s** (2.68 to 2.84) | not measured | 6 |
-| Opening the app on a paused machine: to the lock screen | **0.20 s** (0.18 to 0.21) | not possible | 6 |
-| The same after a pause of 45 seconds, and of 10 minutes | 0.19 s and 0.18 s | not possible | 5 and 1 |
-| From there: PIN to desktop | 0.72 s (0.52 to 0.73) | the same | 5 |
+| Cold start: from opening the app to the login screen | **2.75 s** (2.73 to 2.84) | 18.06 s (17.91 to 18.30) | 5 and 5 |
+| Opening the app on a paused machine: to the lock screen | **0.20 s** (0.18 to 0.21) | 0.20 s: the changes are about the start only | 5 and 5 |
+| The same after a pause of 45 seconds, and of 10 minutes | 0.19 s and 0.18 s | not measured | 5 and 1 |
+| From there: PIN to desktop | 0.72 s (0.52 to 0.73) | not measured | 5 |
 
-- **Conditions:** 23 December 2026, one Mac mini M6 with 24 GB of memory and macOS 27.0; the guest with 6 GB, 6 processors and a screen of 1280x800; medians, with the range in brackets. A cold start is a real one, from off and without a saved state. The disk was set up before (setup done, PIN set), and its files were in the Mac's cache. In the second and third row macOS opened the app, as after a double-click; in the others the test tool started it.
-- **2.38 s, n=4, one run left out because the Mac ran short of memory; 2.39 s with it, n=5.** The limit for leaving a run out, 100 MiB packed or unpacked by macOS during it, was set before.
+- **Conditions:** 23 December 2026, one Mac mini M6 with 24 GB of memory and macOS 27.0. The app as `setup.sh` builds it, with its own settings: 4 GB, 6 processors, the Mac's resolution (1920x1080). macOS opened the app, as after a double-click. Medians, with the range in brackets. A cold start is a real one, from off and without a saved state. The disk was set up before (setup done, PIN set), and its files were in the Mac's cache. Both versions took turns: the same app, with and without the five switches below. A run would have been left out if macOS had packed or unpacked more than 100 MiB of memory during it; none was.
+- **An earlier version of the app** gave the last two rows (started by a test tool, with 6 GB and 1280x800), the first start above and the two times in the next two points. Since then we removed a clipboard port, a memory-saving option and a software security chip, and changed the window and the second start after a failure. With that tool and those settings a cold start takes 2.38 s with the present version too (n=3, two more left out by the rule above); before it was 2.38 s against 17.76 s (n=4 and 5).
 - **"Login screen"** is the first picture after which the screen stays as it is, from the app's own record of every frame ([`bench/visible.py`](bench/visible.py)). Pictures of the Mac's display showed it within 0.2 s of that.
 - **After opening it again** you first see the lock screen as it was when the window was closed. Android's own next picture, with the current time, came 1.17 s after opening (0.20 to 1.19, n=6).
-- The 17.76 s are the same build with the five switches below set back, the two taking turns. The guest's image is the one that this version builds. The app has changed since: the shape of the window, its picture in full screen, and the second start after a failure. The app built from this repo, opened on the M6: 2.80 and 2.84 s, and 12.6 s for its very first start after the build; opened again 0.20 to 0.22 s, n=3.
-- Every run: [cold starts](../showcase/results/2026-12-23-mac-start.json) and [the app, pauses and checks](../showcase/results/2026-12-23-mac-app.json).
+- Every run: [with the app's own settings, and each change alone](../showcase/results/2026-12-23-mac-default-settings.json); from the earlier version, [cold starts](../showcase/results/2026-12-23-mac-start.json) and [pauses and checks](../showcase/results/2026-12-23-mac-app.json).
 
 ## Why it starts faster
 
-Most of the 17.76 seconds were waits for things a virtual machine does not have. Each change has a switch to go back:
+Most of the 18.06 seconds were waits for things a virtual machine does not have. Each change has a switch to go back, and the cost is what the start takes longer with only that one switched off (n=3 each). Some waits run at the same time: the costs add up to 17.4 s, but all five changes together save 15.3 s.
 
 | Cause | Costs | Switch back |
 |---|---|---|
-| Android waits for a security chip that is not there | 9.7 to 10.0 s | `GB_HVF_TPM0_PLACEHOLDER=0` |
-| The boot animation plays to its end after the system is ready | 2.9 to 3.2 s | `GB_HVF_NO_BOOTANIM=0` |
-| Android waits for each USB sound card that was there before it | 2.1 to 2.4 s | `GB_HVF_SOUND_BUS=0` |
-| Mains power was reported late, and Android celebrated a charger being plugged in | 1.4 s | `GB_HVF_EARLY_POWER=0` |
-| Android waits for 111 kernel modules, six disk settings and the keyboard | 0.2 to 0.3 s | `GB_HVF_FAST_INIT=0` |
+| Android waits for a security chip that is not there | 9.9 s | `GB_HVF_TPM0_PLACEHOLDER=0` |
+| The boot animation plays to its end after the system is ready | 3.8 s | `GB_HVF_NO_BOOTANIM=0` |
+| Android waits for each USB sound card that was there before it | 2.2 s | `GB_HVF_SOUND_BUS=0` |
+| Mains power was reported late, and Android celebrated a charger being plugged in | 1.3 s | `GB_HVF_EARLY_POWER=0` |
+| Android waits for 111 kernel modules, six disk settings and the keyboard | 0.2 s | `GB_HVF_FAST_INIT=0` |
 
 The stand-in is an empty folder where the chip would be. It only ends the wait. A program that tries to use it still gets an error, with a different text. Key storage is in software either way. The modules now load beside the rest, and Android opens your data only after they are there. If they do not load in 10 seconds, the machine stops before it touches your data.
 
