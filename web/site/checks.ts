@@ -34,6 +34,8 @@ export function look(): Seen {
 		webgl2: !!document.createElement("canvas").getContext("webgl2"), storage: typeof n.storage?.getDirectory === "function" && typeof (globalThis as any).FileSystemFileHandle?.prototype?.createWritable === "function", helper: !!n.serviceWorker && !!n.locks, memory: n.deviceMemory ?? null,
 	};
 }
+/** What the page says when its start has failed with `e`. A full disk has words of its own: the browser's are English, and loading the page again does not help. */
+export const fault = (e: any) => (e?.name === "QuotaExceededError" || /no more room|no space available/i.test(e?.message) ? "noRoom" : /^parts\//.test(e?.message) ? "partsFailed" : "broken");
 /**
  * The page's service worker, which lives beside index.html (`at`: the page's address). When it is there already, the page only asks for it:
  * register() waits while the browser looks for a newer version, which it does after each load. That takes 1.5 s, and after a reload beside a

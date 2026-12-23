@@ -9,7 +9,7 @@ import { named } from "/machine.ts";
 import { FORMAT, forget, load, save } from "/snap.ts";
 import { alike, answers, complete, desktop, firstStart, glance, offer, remembered, resting, ring, settled, windows } from "/first-start.ts";
 import { atWork, onTime, patience } from "/timers.ts";
-import { oldPolicy, policyDisk, preparePolicy } from "/prepare.ts";
+import { policyDisk, policyDue, preparePolicy } from "/prepare.ts";
 import { keyboard } from "/keyboard.ts";
 onTime(new Worker(new URL("/timer-worker.ts", location.href), { type: "module", name: "gbos-timer" }));
 const Q = new URLSearchParams(location.search), num = (k, d) => Number(Q.get(k) ?? d);
@@ -49,7 +49,7 @@ const base = "console=hvc0 rdinit=/init printk.devkmsg=on kwinput.touch=1 kw.uts
 // again when one of these has changed (or with ?prepare=1), used when it is there (?prep=0: init compiles it).
 const hadDesktop = async () => { try { await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-snap").then((d) => d.getFileHandle("meta.json")); return true; } catch { return false; } }; // snap.ts keeps it there
 const policyOf = JSON.stringify(await Promise.all(disks.slice(0, 5).map((d) => d.stamp ?? etag(d.url))));
-if (Q.get("prepare") === "1" || own?.fresh || (own && (await oldPolicy(policyOf)))) {
+if (Q.get("prepare") === "1" || (own && (await policyDue(policyOf, own.fresh)))) {
 	state.stage = "preparing your image"; show(); say?.(stop ?? (!own?.fresh && (await hadDesktop()) ? "renewed" : "starting")); // else the page says nothing for about five seconds
 	await preparePolicy(() => createKernelOn(webPlatform(kernelUrl), { worker: true, cpus: 2, kernel: kernelUrl, memoryMiB: 1024, vsock: true, cmdline: `${base}gbos.prepare=1`, disks, onOutput: (b) => lines.push(...dec.decode(b).split("\n").filter(Boolean).map((l) => `[prepare] ${l.trimEnd()}`)), log: (m) => lines.push(`[prepare sdk] ${m}`) }), policyOf)
 		.then((r) => { facts.prepared = r; }, (e) => { facts.prepared = String(e?.message ?? e); lines.push(`[page] prepare: ${e?.stack ?? e}`); }); mark("prepared");

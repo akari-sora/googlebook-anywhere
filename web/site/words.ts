@@ -6,7 +6,7 @@ export type Key = "pageTitle" | "title" | "lead" | "getTitle" | "getText" | "ter
 	"chooseTitle" | "waitTitle" | "waitText" | "notyet" | "caption" | "filmLabel" | "full" | "details" | "scaleTitle" | "scaleText" | "scaleFirst" | "scaleFirstTime" |
 	"scaleLater" | "scaleLaterTime" | "seconds" | "worksTitle" | "works" | "not" | "w1" | "w2" | "w3" | "w3b" | "n1" | "n2" | "n2b" | "n3" | "n4" | "n4b" | "notGoogle" |
 	"licences" | "project" | "build" | "newTab" | "unit" | "clockText" | "drop" | "termsQuote" | "language" | "checking" | "fine" | "needs" | "helper" | "broken" |
-	"parts" | "partsFailed" | Finding;
+	"parts" | "partsFailed" | "noRoom" | Finding;
 const QUOTE = "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.";
 export const WORDS: Record<string, Record<Key, string>> = {
 	en: {
@@ -36,6 +36,7 @@ export const WORDS: Record<string, Record<Key, string>> = {
 		helper: "The page could not switch on shared memory in this browser. Reload it once. If this message stays, try again in ten minutes, because the page may just have been updated. If it still stays, an extension or a setting is blocking the page's service worker.",
 		broken: "The page could not start: {why} Reload it to try again.", parts: "Fetching the open-source part of the machine: {p} %",
 		partsFailed: "The open-source part of the machine could not be fetched: {why} Reload the page to go on from there.",
+		noRoom: "The page could not start: there is no room left in this browser's storage. It needs up to 6 GB there, counting what it already keeps. Free some space on the disk, then open this page again.",
 	},
 	"zh-TW": {
 		pageTitle: "Googlebook OS，就在這個分頁裡", title: "Googlebook\u00a0OS，\n就在這個分頁裡", lead: "Google 真正的桌面系統，直接在 Chrome 裡啟動。不用安裝，也不會上傳任何東西。", getTitle: "向 Google 下載系統檔案",
@@ -52,6 +53,7 @@ export const WORDS: Record<string, Record<Key, string>> = {
 		webgl2: "Chrome 無法使用顯示晶片（WebGL 2 已關閉）。請到 Chrome 設定的「系統」開啟圖形加速，再重新啟動 Chrome。", storage: "這個瀏覽器視窗沒有足夠的空間存放網頁的檔案。請用一般視窗打開這個網址，不要用無痕視窗。如果這已經是一般視窗，表示磁碟太滿或太小。", memory: "這台電腦回報的記憶體不到 8 GB。光是桌面就要大約 5 GB，所以可能會很慢或中途停止。",
 		untested: "我們只在 Chrome 上測試過。這個瀏覽器有同樣的功能，但還沒有人試過。", helper: "網頁無法在這個瀏覽器裡啟用共享記憶體。請重新載入一次。如果還是看到這則訊息，網頁可能剛更新，請過十分鐘再試。之後仍然出現的話，表示有擴充功能或設定擋住了這個網頁的 service worker。", broken: "網頁無法啟動：{why}請重新載入再試一次。",
 		parts: "正在取得這台機器的開放原始碼部分：{p} %", partsFailed: "無法取得這台機器的開放原始碼部分：{why}重新載入網頁後會從中斷的地方繼續。",
+		noRoom: "這個網頁沒有啟動：瀏覽器的儲存空間已經滿了。它最多需要 6 GB，已經存在裡面的也算在內。請先在磁碟上騰出空間，再重新打開這個網頁。",
 	},
 	"zh-CN": {
 		pageTitle: "Googlebook OS，就在这个标签页里", title: "Googlebook\u00a0OS，\n就在这个标签页里", lead: "Google 真正的桌面系统，直接在 Chrome 里启动。不用安装，也不会上传任何东西。", getTitle: "从 Google 下载系统文件",
@@ -68,6 +70,7 @@ export const WORDS: Record<string, Record<Key, string>> = {
 		webgl2: "Chrome 无法使用显卡（WebGL 2 已关闭）。请在 Chrome 设置的“系统”里打开图形加速，再重新启动 Chrome。", storage: "这个浏览器窗口没有足够的空间存放网页的文件。请用普通窗口打开这个网址，不要用无痕窗口。如果这已经是普通窗口，说明磁盘太满或太小。", memory: "这台电脑报告的内存不到 8 GB。光是桌面就要大约 5 GB，所以可能会很慢或中途停止。",
 		untested: "我们只在 Chrome 上测试过。这个浏览器有同样的功能，但还没有人试过。", helper: "网页无法在这个浏览器里启用共享内存。请重新加载一次。如果还是看到这条消息，网页可能刚更新，请过十分钟再试。之后仍然出现的话，说明有扩展程序或设置挡住了这个网页的 service worker。", broken: "网页无法启动：{why}请重新加载再试一次。", parts: "正在获取这台机器的开源部分：{p} %",
 		partsFailed: "无法获取这台机器的开源部分：{why}重新加载网页后会从中断的地方继续。",
+		noRoom: "这个网页没有启动：浏览器的存储空间已经满了。它最多需要 6 GB，已经保存在里面的也算在内。请先在磁盘上腾出空间，再重新打开这个网页。",
 	},
 	ja: {
 		pageTitle: "Googlebook OS を、このタブの中で", title: "Googlebook\u00a0OS を、\nこのタブの中で", lead: "Google の本物のデスクトップが、Chrome の中で起動します。インストールは不要で、何もアップロードしません。", getTitle: "Google からシステムをダウンロード",
@@ -86,5 +89,6 @@ export const WORDS: Record<string, Record<Key, string>> = {
 		storage: "このウィンドウには、ページのファイルを保存する容量がありません。シークレットウィンドウではなく、通常のウィンドウで開いてください。通常のウィンドウでこの表示が出る場合は、ディスクの空きか容量が足りません。", memory: "このコンピューターのメモリーは 8 GB 未満と報告されています。デスクトップだけで約 5 GB を使うため、遅くなったり止まったりすることがあります。",
 		untested: "動作を確認したのは Chrome だけです。このブラウザーにも同じ機能がありますが、まだ試した人はいません。", helper: "このブラウザーで共有メモリーを有効にできませんでした。一度再読み込みしてください。このメッセージが消えない場合は、ページが更新された直後かもしれないので、10分後にもう一度試してください。それでも消えない場合は、拡張機能か設定がこのページの Service Worker を止めています。",
 		broken: "ページを起動できませんでした。{why}再読み込みして、もう一度試してください。", parts: "オープンソースの部分を取得しています：{p} %", partsFailed: "オープンソースの部分を取得できませんでした。{why}再読み込みすると、続きから取得します。",
+		noRoom: "ページを起動できませんでした。このブラウザーの保存領域に空きがありません。すでに保存してあるものも含めて、最大 6 GB が必要です。ディスクの空きを増やしてから、もう一度このページを開いてください。",
 	},
 };

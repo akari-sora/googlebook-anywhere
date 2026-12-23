@@ -64,6 +64,6 @@ self.addEventListener("message", (e) => { if (e.data === "now") self.skipWaiting
 self.addEventListener("fetch", (e) => {
 	const { method, url } = e.request, u = new URL(url); if (!url.startsWith(SCOPE) || (method !== "GET" && method !== "HEAD")) return;
 	const path = decodeURIComponent(u.pathname.slice(new URL(SCOPE).pathname.length)) || "index.html";
-	if (!Object.hasOwn(FILES, path)) { if (path.startsWith("v/")) e.respondWith(caches.match(u.origin + u.pathname).then((r) => r ?? fetch(e.request).then((x) => (x.ok ? new Response(x.body, { headers: headers(path) }) : x)))); return; } // the version of an older tab, whose workers need the headers too; anything else is the browser's own business
+	if (!Object.hasOwn(FILES, path)) { if (path.startsWith("v/")) e.respondWith(caches.match(u.origin + u.pathname).then((r) => r ?? fetch(e.request).then((x) => (x.status === 200 ? new Response(x.body, { headers: headers(path) }) : x)))); return; } // the version of an older tab, whose workers need the headers too (a part of the film stays as it comes); anything else is the browser's own business
 	e.respondWith((method === "GET" && path.endsWith("/kernel.wasm") ? kernel(path) : own(path)).then((r) => (method === "HEAD" ? new Response(null, { status: r.status, headers: r.headers }) : r), (x) => new Response(`${path}: ${x?.message ?? x}`, { status: 503, headers: { "Content-Type": "text/plain" } })));
 });

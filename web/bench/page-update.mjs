@@ -55,12 +55,12 @@ const one = { version: A1 }; Object.assign(one, await visit("1-first", g("from")
 }, A1));
 const image = (k) => Object.entries(k).filter(([d]) => !["gbos-snap", "gbos-parts", "gbos-prep"].includes(d)).map(([d, v]) => `${d}: ${v.names} ${v.bytes}`).join("; "), names = (v) => v.kept?.["gbos-snap"]?.names;
 /**
- * The page that this browser keeps, in the visit in which it fetches the next one. Chrome 159 begins with that only when the worker in use has had nothing
- * to do for 30 s and has stopped: the update began 33 to 49 s after the opening in 15 visits, also in the three in which the page had called update()
- * after 7 s. Whenever the page uses the worker again, the 30 s begin again. The files were there 3.6 s after that, with a machine running, at 4 MB/s. `worker` in the
- * output says when each step was; an update that fails says why there.
+ * The page that this browser keeps, in the visit in which it fetches the next one. Chrome 159 itself chooses when it looks for that. With a machine running it
+ * did so 17 to 61 s after the opening where the kept page was one of the first two public versions, and after 4 and 5 s where it was this one; a call of
+ * update() by the page, or a browser that had been open for a while with another tab, made little or no difference. The files were there 3.6 s after that,
+ * at 4 MB/s. `worker` in the output says when each step was; an update that fails says why there.
  */
-const once = async (p) => { const checked = await p.mark("checked", 60), n = await p.ev(NOW); p.need(n.restored === true, "it did not come back"); const t = performance.now(); await p.until("navigator.serviceWorker.getRegistration().then((r) => !!r.waiting)", 150); const nextIsThereMs = Math.round(performance.now() - t); return { checked, nextIsThereMs, kept: await p.ev(KEPT) }; };
+const once = async (p) => { const checked = await p.mark("checked", 60), n = await p.ev(NOW); p.need(n.restored === true, "it did not come back"); const t = performance.now(); await p.until("navigator.serviceWorker.getRegistration().then((r) => !!r.waiting)", 200); const nextIsThereMs = Math.round(performance.now() - t); return { checked, nextIsThereMs, kept: await p.ev(KEPT) }; };
 await visit("2-kept-page", g("to"), once, A1);
 /** While the visitor waits for files, the page says how much is there; and it never goes back. */
 const says = (p) => { const n = p.said.map((s) => +/(\d+) %/.exec(s)?.[1]); p.need(!RATE || (n.length > 2 && n.every((x, i) => x >= (n[i - 1] ?? 0))), `it does not say how much is there: ${p.said.join(" | ")}`); }, there = (p) => { const l = asked.filter(([f]) => f.startsWith("v/")); p.need(!l.length, `it had to load ${l.map(([f]) => f).join(" ")}`); };

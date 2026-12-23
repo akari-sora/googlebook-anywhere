@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 ImL1s
 // site.ts: the page around the machine when it comes from a web address. It says what is needed, asks the browser before anyone
 // downloads 7.7 GB, gets the page "cross-origin isolated" through sw.js (one reload, on the first visit only), and then starts gbos.ts.
-import { helper, type Finding, look, roomy, verdict, within } from "/checks.ts";
+import { fault, helper, type Finding, look, roomy, verdict, within } from "/checks.ts";
 import { end, play } from "/recording.ts";
 import { language } from "/first-start.ts";
 import { have, hear } from "/parts.ts";
@@ -98,4 +98,4 @@ async function main() {
 }
 by("host").textContent = location.host; by("path").textContent = location.pathname.replace(/\/(index\.html)?$/, ""); // in the drawn window
 by("full").addEventListener("click", () => by("typing").hidden && void by("s").requestFullscreen({ navigationUI: "hide" }).then(() => by("s").focus(), () => {})); // later the button is keyboard.ts's
-main().catch((e) => { root.dataset.view = "start"; tell("stop", [/^parts\//.test(e?.message) ? "partsFailed" : "broken", { why: why(e) }]); });
+main().catch((e) => { root.dataset.view = "start"; tell("stop", [fault(e), { why: why(e) }]); });
