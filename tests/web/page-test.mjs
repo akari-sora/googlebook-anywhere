@@ -7,11 +7,12 @@
 //     cut, foreign or malicious file is refused and leaves no image behind.
 //  3. first-start.ts and snap.ts: the choice, the line under the picture and its buttons in every language, when no desktop is
 //     kept any more, and what a save that fails leaves behind.
+//  4. gbos.ts up to the start of the machine, and machine.ts: which changes of the page cost a visitor the saved desktop.
 //   node tests/web/page-test.mjs        GBOS_WEB_DIR: another web/ to test (tests/web/mutate.py)
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { stripTypeScriptTypes } from "node:module";
 import net from "node:net";
@@ -74,11 +75,15 @@ try {
 			there.close(); there.closeAllConnections(); assert.equal((await get({ headers: { Range: "bytes=2-4" } })).status, 502, "it is gone");
 		} finally { s.server.kill(); there.close(); there.closeAllConnections(); }
 	});
-	await test("the hash of the page's own code changes with the page and with the SDK, and with nothing else", async () => {
+	await test("the hash of the machine's code changes with the SDK, the code of the save and any file nobody thought of, not with the page around the machine", async () => {
 		const page = path.join(T, "page"), js = path.join(T, "sdk/js/a.ts"), was = readFileSync(js); cpSync(path.join(WEB, "page"), page, { recursive: true });
+		const changed = async (f, edit) => { const p = path.join(page, f), old = readFileSync(p, "utf8"); writeFileSync(p, edit?.(old) ?? `${old}\n`); try { return await build(); } finally { writeFileSync(p, old); } };
 		const build = async () => { const { port, server } = await serve(page); try { return (await (await fetch(`http://127.0.0.1:${port}/config.json`)).json()).build; } finally { server.kill(); } }; // a new server each time: it reads its code once
 		const first = await build(); assert.match(first, /^[0-9a-f]{64}$/); assert.equal(await build(), first); writeFileSync(path.join(page, "a.txt"), "x"); assert.equal(await build(), first);
-		writeFileSync(js, "export const a: number = 2;"); const second = await build(); assert.notEqual(second, first, "another SDK"); writeFileSync(js, was); appendFileSync(path.join(page, "gbos.ts"), "\n"); assert(![first, second].includes(await build()), "another page");
+		writeFileSync(js, "export const a: number = 2;"); assert.notEqual(await build(), first, "another SDK"); writeFileSync(js, was); assert.equal(await build(), first);
+		for (const f of ["gbos.ts", "first-start.ts", "image.ts", "import-worker.ts", "recovery-plan.ts", "prepare.ts", "parts.ts", "machine.ts", "serve.mjs", "index.html"]) assert.equal(await changed(f), first, f);
+		for (const f of ["snap.ts", "snap-worker.ts", "kernel-worker.ts"]) assert.notEqual(await changed(f), first, f);
+		const later = path.join(page, "later.ts"); writeFileSync(later, "export {};"); assert.notEqual(await build(), first, "a new file"); assert.equal(await changed("machine.ts", (s) => s.replace("^(gbos|", "^(gbos|later|")), first, "a new file that the list names");
 	});
 } finally { server.kill(); }
 
@@ -252,11 +257,12 @@ await served("a damaged file says so at once", async () => { const b = Buffer.fr
 ranges.close(); ranges.closeAllConnections();
 
 // --- 3. saving
-const page = async (name, edit = (s) => s, as = name) => { const f = path.join(T, `${as}.mjs`); writeFileSync(f, edit(stripTypeScriptTypes(readFileSync(path.join(WEB, `page/${name}.ts`), "utf8")))); return import(f); };
+const page = async (name, edit = (s) => s, as = name) => { const f = path.join(T, `${as}.mjs`); writeFileSync(f, edit(stripTypeScriptTypes(readFileSync(path.join(WEB, `page/${name}.ts`), "utf8"))).replace('"/timers.ts"', '"./timers.mjs"')); return import(f); };
+globalThis.document = { hidden: false, title: "the page", addEventListener(k, f) { this[k] = f; } }; const { atWork, onTime, patience } = await page("timers");
 const { TEXT, WINDOWS, complete, desktop, firstStart, importing, language, remembered, resting, settled } = await page("first-start"); const words = [/^import .*first-start.*$/m, 'import { importing } from "./first-start.mjs";'];
 await test("the first start has the same texts in all four languages, each with its gap", () => {
 	assert.deepEqual(Object.keys(TEXT).sort(), ["en", "ja", "zh-CN", "zh-TW"]);
-	for (const [l, w] of Object.entries(TEXT)) { assert.deepEqual(Object.keys(w), Object.keys(TEXT.en), l); for (const v of Object.values(w)) assert(v.trim(), l); assert(w.failed.includes("{why}"), l); for (const k of ["before", "without"]) assert(w[k].includes("4 GB"), l); assert(w.before.includes("7 GB") && w.before.includes("0.3") && !w.without.includes("7 GB"), l); for (const k of ["nofile", "noget"]) assert(w[k].includes("{why}"), l); for (const k of ["getting", "reading"]) assert(w[k].includes("{n} %"), l); }
+	for (const [l, w] of Object.entries(TEXT)) { assert.deepEqual(Object.keys(w), Object.keys(TEXT.en), l); for (const v of Object.values(w)) assert(v.trim(), l); assert(w.failed.includes("{why}"), l); for (const k of ["before", "without"]) for (const x of ["4 GB", "8 GB", "Windows"]) assert(w[k].includes(x), l); assert(["7 GB", "11 GB", "0.3"].every((x) => w.before.includes(x)) && !/7 GB|11 GB/.test(w.without), l); for (const k of ["nofile", "noget"]) assert(w[k].includes("{why}"), l); for (const k of ["getting", "reading"]) assert(w[k].includes("{n} %"), l); }
 	for (const k of Object.keys(TEXT.en)) assert.equal(new Set(Object.values(TEXT).map((w) => w[k])).size, 4, `${k} is not translated`);
 });
 await test("what the import says stands under the file chooser in the visitor's language, and a full disk is a full disk in every way a browser says it", () => {
@@ -310,20 +316,20 @@ await test("a deleted desktop stays deleted: the next visits boot, until the vis
 	const l2 = line(remembered(s), async () => { throw new Error("locked"); }); l2.say("saved"); l2.one.click(); await new Promise((r) => setTimeout(r)); assert.equal(l2.text.textContent, "locked"); assert.equal(l2.box.dataset.state, "saved"); assert.equal(remembered(s).stop, null, "it says deleted, and it is not");
 });
 /** What settled() answers for a picture that changes as `plan` says: [ms, picture (a number)]..., in made-up time, when the guest says at `there` ms that its desktop is whole. */
-async function settles(plan, hiddenUntil = 0, there = 0, seen = {}, pace = 1) {
+async function settles(plan, hidden = () => false, there = 0, seen = {}, pace = 1) {
 	const real = { performance: globalThis.performance, setTimeout: globalThis.setTimeout, document: globalThis.document }; let clock = 0; const shown = () => { let q = 0; for (const [ms, v] of plan) if (ms <= clock) q = v; return q; };
 	const x = { drawImage() {}, getImageData: (_x, _y, w, h) => ({ data: Uint8Array.from({ length: 4 * w * h }, (_, i) => (i < 4 * 40 ? clock & 255 : 32 * shown())) }) }; // the first 40 of 5184 points never rest: a spinner
-	Object.defineProperty(globalThis, "performance", { value: { now: () => clock }, configurable: true, writable: true }); globalThis.setTimeout = (f, ms) => { clock += ms; queueMicrotask(f); }; globalThis.document = { createElement: () => ({ getContext: () => x }), get hidden() { return clock < hiddenUntil; } };
-	try { return [await settled({}, desktop(async () => { seen.asked = (seen.asked ?? 0) + 1; return clock >= there; }, 300000), pace).catch((e) => { seen.at = clock; return e.name; }), clock]; } finally { Object.assign(globalThis, real); }
+	Object.defineProperty(globalThis, "performance", { value: { now: () => clock }, configurable: true, writable: true }); globalThis.setTimeout = (f, ms) => { clock += ms; if (clock > 1e7) throw new Error("it waits for ever"); queueMicrotask(f); }; globalThis.document = { createElement: () => ({ getContext: () => x }), get hidden() { return hidden(clock); } };
+	try { return [await settled({}, desktop(async () => { seen.asked = (seen.asked ?? 0) + 1; return clock >= there; }, patience(300000)), pace).catch((e) => { seen.at = clock; return e.name; }), clock]; } finally { Object.assign(globalThis, real); }
 }
 await test("a loading ring is not a desktop: no rest counts before the guest has drawn all of it", async () => {
-	const seen = {}; assert.deepEqual(await settles([[0, 1]], 0, Infinity, seen), ["NoDesktopError", seen.at], "a ring that turns for ever was called a desktop"); assert(seen.at >= 300000 && seen.at < 303000, `gave up after ${seen.at} ms`); assert(seen.asked <= 151, `asked the guest ${seen.asked} times`);
-	const [at, clock] = await settles([[0, 1], [140000, 2], [141000, 3], [150000, 4], [150600, 3]], 0, 140500); assert.deepEqual([at, clock], [150600, 153600], "a slow start: ring for 140 s, the desktop, the redraw");
-	const [a2, c2] = await settles([[0, 1], [40000, 2]], 0, 39000); assert(a2 >= 40000 && c2 >= 52000, "the rest of the ring was counted for the desktop"); const [a3, c3] = await settles([[0, 1]], 0, 30000); assert(a3 >= 30000 && c3 >= 42000, "the rest before it was whole was counted");
+	const seen = {}; assert.deepEqual(await settles([[0, 1]], undefined, Infinity, seen), ["NoDesktopError", seen.at], "a ring that turns for ever was called a desktop"); assert(seen.at >= 300000 && seen.at < 303000, `gave up after ${seen.at} ms`); assert(seen.asked <= 151, `asked the guest ${seen.asked} times`);
+	const [at, clock] = await settles([[0, 1], [140000, 2], [141000, 3], [150000, 4], [150600, 3]], undefined, 140500); assert.deepEqual([at, clock], [150600, 153600], "a slow start: ring for 140 s, the desktop, the redraw");
+	const [a2, c2] = await settles([[0, 1], [40000, 2]], undefined, 39000); assert(a2 >= 40000 && c2 >= 52000, "the rest of the ring was counted for the desktop"); const [a3, c3] = await settles([[0, 1]], undefined, 30000); assert(a3 >= 30000 && c3 >= 42000, "the rest before it was whole was counted");
 	const l = line(remembered(store())); for (const lang of Object.keys(TEXT)) assert(TEXT[lang].bare.length > 8, lang); l.say("failed", Object.assign(new Error("Android did not finish its desktop"), { name: "NoDesktopError" })); assert.match(l.text.textContent, /could not be saved: Googlebook OS did not finish drawing its desktop\. The next/); assert.equal(l.box.dataset.state, "failed");
 });
 await test("a computer that is slower rests longer between two steps, and is given that time", async () => {
-	const slow = [[0, 1], [3000, 2], [13000, 3], [14000, 2], [26000, 4], [27000, 2]]; assert.deepEqual(await settles(slow), [14000, 17000]); assert.deepEqual(await settles(slow, 0, 0, {}, 5), [27000, 42000], "a step of 12 s was taken for the end"); assert.deepEqual(await settles([[0, 1]], 0, 0, {}, 5), [200, 60200]);
+	const slow = [[0, 1], [3000, 2], [13000, 3], [14000, 2], [26000, 4], [27000, 2]]; assert.deepEqual(await settles(slow), [14000, 17000]); assert.deepEqual(await settles(slow, undefined, 0, {}, 5), [27000, 42000], "a step of 12 s was taken for the end"); assert.deepEqual(await settles([[0, 1]], undefined, 0, {}, 5), [200, 60200]);
 });
 await test("the desktop is whole when the guest has drawn its taskbar, its launcher and its wallpaper, and nothing is under way", () => {
 	const list = (...w) => walled("1920x1920", ...w), walled = (size, ...w) => w.map(([n, d], i) => `  Window #${i} Window{${(0x4dddc3d + i).toString(16)} u10 ${n}}:\n${d === "NO_SURFACE" ? "" : "      Surface: shown=true "}mDrawState=${d}       mLastHidden=false`).join("\n") + (size && `\n        bitmap dimensions=${size}`), home = "com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity", wall = "com.android.systemui.wallpapers.ImageWallpaper", D = "HAS_DRAWN", N = "NO_SURFACE", P = "DRAW_PENDING";
@@ -336,19 +342,48 @@ await test("the desktop is finished when it was drawn once more and rests, not b
 	const built = [[0, 1], [2400, 2], [4800, 3]]; // rests of 2.4 s while it is being built
 	assert.deepEqual(await settles([...built, [7000, 4], [16200, 5], [16600, 4]]), [16600, 19600], "9.2 s of rest before the redraw");
 	assert.deepEqual(await settles([...built, [7000, 4], [9000, 5], [9400, 4], [11800, 6], [13400, 4]]), [13400, 16400], "it moved again after the redraw");
-	assert.deepEqual(await settles([...built, [7000, 4]]), [7000, 19000], "no redraw: 12 s of rest"); assert.deepEqual(await settles([[0, 4]], 75000), [75000, 87000], "a hidden tab says nothing");
+	assert.deepEqual(await settles([...built, [7000, 4]]), [7000, 19000], "no redraw: 12 s of rest");
 	const [at, clock] = await settles(Array.from({ length: 200 }, (_, i) => [i * 800, i % 7])); assert.equal(at, null, "it never rests"); assert(clock > 90000 && clock < 91000);
+});
+await test("a start goes on behind another tab: its picture counts, and no limit runs there", async () => {
+	const until = (ms) => (t) => t < ms; assert.deepEqual(await settles([[0, 4]], until(75000)), [200, 12200], "a desktop that was finished in a hidden page was not saved there");
+	const [at] = await settles([[0, 1], [400000, 2]], until(420000), 400500); assert(at >= 400000 && at < 403000, `it answered ${at}`); // seen: a computer that gives a hidden page little of its time
+	const seen = {}; assert.deepEqual(await settles([[0, 1]], until(400000), Infinity, seen), ["NoDesktopError", seen.at]); assert(seen.at >= 700000 && seen.at < 703000, `gave up after ${seen.at} ms`);
+	const [none, clock] = await settles(Array.from({ length: 500 }, (_, i) => [i * 800, i % 7]), until(100000)); assert.equal(none, null); assert(clock >= 190000 && clock < 191000, `gave up after ${clock} ms`);
+});
+await test("the timers of a hidden page are on time, those from before it was hidden too, and each runs once", async () => {
+	const real = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, document: globalThis.document }, on = {}, asked = [], did = [], native = new Map(), doc = globalThis.document = { hidden: false, addEventListener: (k, f) => { on[k] = f; } }, worker = { postMessage: ([id, ms]) => asked.push([id, Math.round(ms / 100) * 100]) };
+	globalThis.setTimeout = (f, ms) => { native.set(native.size + 1, [f, ms]); return native.size; }; globalThis.clearTimeout = (id) => native.delete(id); // a browser that never runs one
+	try {
+		onTime(worker); const first = setTimeout((x) => did.push(x), 5000, "first"), gone = setTimeout(() => did.push("gone"), 3000); assert.deepEqual(asked, [], "nothing to do while the page is in sight"); assert.deepEqual([...native.values()].map(([, ms]) => ms), [5000, 3000]);
+		clearTimeout(gone); doc.hidden = true; on.visibilitychange(); const second = setTimeout(() => did.push("second"), 200); assert.deepEqual(asked, [[first, 5000], [second, 200]]); const late = native.get(first)[0];
+		worker.onmessage({ data: second }); worker.onmessage({ data: first }); worker.onmessage({ data: gone }); late(); worker.onmessage({ data: second }); assert.deepEqual(did, ["second", "first"]); assert.equal(native.has(second), false, "the browser's own timer would run it once more");
+		doc.hidden = false; on.visibilitychange(); setTimeout(() => did.push("third"), 1); assert.equal(asked.length, 2); [...native.values()].at(-1)[0](); assert.deepEqual(did, ["second", "first", "third"]);
+	} finally { Object.assign(globalThis, real); }
+});
+await test("while the visitor waits, silence is played behind another tab, and only there and then", () => {
+	const real = globalThis.document, on = {}, did = [], doc = globalThis.document = { hidden: false, addEventListener: (k, f) => { on[k] = f; }, removeEventListener: (k, f) => { if (on[k] === f) delete on[k]; } }; let loud = null;
+	globalThis.AudioContext = class { constructor() { did.push("plays"); this.destination = {}; } createOscillator() { return { connect: (x) => x, start() {} }; } createGain() { return { gain: loud = { value: 1 }, connect() {} }; } async resume() { throw new Error("not allowed"); } async close() { did.push("ends"); } };
+	try {
+		const end = atWork(); assert.deepEqual(did, [], "the visitor is looking at the page"); doc.hidden = true; on.visibilitychange(); on.visibilitychange(); assert.deepEqual(did, ["plays"]); assert.equal(loud.value, 0); doc.hidden = false; on.visibilitychange(); assert.deepEqual(did, ["plays", "ends"]);
+		doc.hidden = true; on.visibilitychange(); end(); assert.deepEqual(did, ["plays", "ends", "plays", "ends"]); assert.deepEqual(on, {}, "it would begin again"); end(); atWork()(); assert.equal(did.length, 6, "begun in a hidden page");
+	} finally { globalThis.document = real; delete globalThis.AudioContext; }
+});
+await test("the title says to a visitor in another tab that the desktop is ready, until they come back", () => {
+	const real = globalThis.document, on = {}, doc = globalThis.document = { hidden: true, title: "the page", addEventListener: (k, f) => { on[k] = f; } }; try {
+		const l = line(remembered(store())); l.say("starting"); assert.equal(doc.title, "the page"); l.say("saved", undefined, true); l.say("saved"); assert.equal(doc.title, `${TEXT.en.ready}the page`); on.visibilitychange(); assert.equal(doc.title, "the page"); doc.hidden = false; l.say("saved"); assert.equal(doc.title, "the page");
+	} finally { globalThis.document = real; }
 });
 /** What resting() answers, and when, for a machine whose share of busy time changes as `plan` says: [ms, share]..., in made-up time. */
 async function rests(plan, { hidden = () => false, over = () => false, most, read = (_ms, t) => t } = {}) {
 	const real = { performance: globalThis.performance, setTimeout: globalThis.setTimeout, document: globalThis.document }; let clock = 0, busy = 0, all = 0; const share = (ms) => plan.reduce((v, [at, s]) => (at <= ms ? s : v), 0);
-	Object.defineProperty(globalThis, "performance", { value: { now: () => clock }, configurable: true, writable: true }); globalThis.setTimeout = (f, ms) => { for (let i = 0; i < ms; i += 100) { busy += 100 * share(clock); all += 100; clock += 100; } queueMicrotask(f); }; globalThis.document = { get hidden() { return hidden(clock); } };
+	Object.defineProperty(globalThis, "performance", { value: { now: () => clock }, configurable: true, writable: true }); globalThis.setTimeout = (f, ms) => { for (let i = 0; i < ms; i += 100) { busy += 100 * share(clock); all += 100; clock += 100; } if (clock > 1e7) throw new Error("it waits for ever"); queueMicrotask(f); }; globalThis.document = { get hidden() { return hidden(clock); } };
 	try { return [await resting(async () => read(clock, [busy, all]), () => over(clock), 20000, 0.1, most), clock]; } finally { Object.assign(globalThis, real); }
 }
 await test("the second save waits for a machine that has nothing left to do, and never comes after a touch", async () => {
 	assert.deepEqual(await rests([[0, 0.5], [60000, 0.01]]), [true, 80000]); assert.deepEqual(await rests([[0, 0.5], [30000, 0.01], [45000, 0.3], [50000, 0.02]]), [true, 70000], "work in between starts the rest again");
-	assert.deepEqual(await rests([[0, 0.5], [60000, 0.01]], { over: (ms) => ms >= 71000 }), [false, 75000], "touched"); assert.deepEqual(await rests([[0, 0.5]], { most: 100000 }), [true, 105000], "it never rests");
-	const [ok, at] = await rests([[0, 0.01]], { hidden: (ms) => ms < 50000 }); assert.equal(ok, true); assert(at >= 70000, "rest in a hidden tab was counted"); assert.deepEqual(await rests([[0, 0.5]], { most: 100000, hidden: (ms) => ms >= 90000, over: (ms) => ms >= 200000 }), [false, 200000], "saved in a hidden tab");
+	assert.deepEqual(await rests([[0, 0.5], [60000, 0.01]], { over: (ms) => ms >= 71000 }), [false, 75000], "touched"); assert.deepEqual(await rests([[0, 0.5]], { most: 100000 }), [true, 100000], "it never rests");
+	assert.deepEqual(await rests([[0, 0.5], [60000, 0.01]], { hidden: () => true }), [true, 80000], "behind another tab"); assert.deepEqual(await rests([[0, 0.5]], { most: 100000, hidden: (ms) => ms < 200000 }), [true, 300000], "the limit ran in a hidden page");
 	for (const [none, at] of [[[NaN, 0], 70000], [[7, 7], 65000]]) assert.deepEqual(await rests([[0, 0.01]], { read: (ms, t) => (ms < 50000 ? none : t) }), [true, at], "an answer without numbers, or always the same, was taken for rest");
 });
 await test("the page knows an image that the browser threw away from one that was deleted here", async () => {
@@ -389,5 +424,44 @@ await test("the saved memory comes back page for page, and one changed bit of it
 	for (const at of [100, 2 * MiB + 5, s.bytes + 4]) { f.data[at] ^= 1; assert.equal(await back(), "m does not hold what was saved", `a bit at ${at}`); f.data[at] ^= 1; } assert.equal(await back(), "whole");
 	f.data = f.data.subarray(0, -8); assert.match(await back(), /^m has \d+ bytes, not the \d+ it was saved with$/);
 });
+
+// --- 4. the key of the save: gbos.ts runs until it starts the machine, on stand-ins for the browser and for the modules beside it
+const { named } = await page("machine"), nothing = () => {}; let visits = 0;
+/** One visit: the key it looks for a saved machine under, and what createKernelOn is given. `edit`: of gbos.ts; `saved`: there is a saved machine; `without`: a file that has no stamp. */
+async function visit({ query = "", edit = (s) => s, at = "http://127.0.0.1:8498/", etags = {}, saved = false, without = "", ...cfg } = {}) {
+	const loc = new URL(`?snap=auto${query}`, at), el = () => ({ style: {}, addEventListener: nothing, getContext: () => ({}) }), store = { getItem: () => null, setItem: nothing, removeItem: nothing }, asked = []; let go, name; const given = new Promise((r) => (go = r));
+	const mind = { stop: null, late: false, failed: nothing, worked: nothing, noLater: nothing, tooSlow: nothing, fresh: nothing };
+	const stubs = { "/sdk/js/core/instance.ts": { createKernelOn: async (_platform, o) => { go(o); return new Promise(nothing); } }, "/sdk/js/web/platform.ts": { webPlatform: () => ({ spawnWorker: () => ({ listen: nothing, post: nothing, terminate: nothing }) }) }, "/sdk/js/core/gl.ts": { preloadGl: async () => ({}) },
+		"/machine.ts": { named: (...a) => (name = named(...a)) }, "/snap.ts": { FORMAT: snap.FORMAT, forget: async () => {}, save: nothing, load: async (key) => { asked.push(key); return saved ? { restore: { memory: 1 }, filled: Promise.resolve(), settled: true } : null; } }, "/first-start.ts": { remembered: () => mind, firstStart: () => nothing }, "/prepare.ts": { policyDisk: async () => ({ kind: "opfs-file", path: "gbos-prep/p.bin", stamp: "policy", readOnly: true }) } };
+	const config = { build: "code", disks: [0, 1, 2, 3, 4].map((i) => `/disk/${i}`), ...cfg }, fetch = async (u) => { u = String(u); if (u.endsWith("/config.json")) return { json: async () => config }; const p = new URL(u, loc).pathname; return { headers: { get: () => (p === without ? null : etags[p] ?? `"${p}"`) } }; };
+	const world = { location: loc, document: { getElementById: el, querySelector: el, createElement: el, addEventListener: nothing }, navigator: { userAgent: "a browser 1", ...cfg.navigator }, localStorage: store, sessionStorage: store, history: { replaceState: nothing }, window: {}, fetch, Worker: class { postMessage() { setTimeout(() => this.onmessage?.({ data: { module: "the kernel" } })); } terminate() {} }, ImageData: class {}, requestAnimationFrame: nothing };
+	const f = path.join(T, `visit-${visits++}.mjs`), source = edit(stripTypeScriptTypes(readFileSync(path.join(WEB, "page/gbos.ts"), "utf8"))).replace(/^import (\{.*?\}) from "(.*?)";$/gm, (_, names, from) => `const ${names} = stubs[${JSON.stringify(from)}] ?? new Proxy({}, { get: () => () => {} });`);
+	writeFileSync(f, `export default async function (stubs, { ${Object.keys(world)} }) {\n${source}\n}\n`); const ended = (await import(f)).default(stubs, world).then(() => { throw new Error("the page ended before it started a machine"); });
+	let timer; const late = new Promise((_, no) => (timer = setTimeout(() => no(new Error("the page started no machine")), 10000))); return { options: await Promise.race([given, ended, late]).finally(() => clearTimeout(timer)), key: asked[0] ?? null, name };
+}
+const first = await visit().catch((e) => ({ key: String(e) })), other = (what, o) => visit(o).then((v) => { assert(v.key, what); assert.notEqual(v.key, first.key, what); }), same = (what, o) => visit(o).then((v) => assert.equal(v.key, first.key, what));
+const put = (a, b) => (s) => { assert.equal(s.split(a).length, 2, a); return s.replace(a, () => b); };
+await test("a saved desktop outlives a change of the page's own code, another address, and how a visit gets and starts the machine", async () => {
+	assert.equal(typeof first.key, "string"); await same("another word in gbos.ts", { edit: (s) => `${s}\nconst another = "word";` });
+	await same("the options in another order", { edit: put("worker: true, cpus: num(\"cpus\", 4),", "cpus: num(\"cpus\", 4), worker: true,") });
+	await same("another address", { at: "https://example.org/some/path/v/abcdef012345/" }); assert(!/127\.0\.0\.1|https?:/.test(first.key), first.key);
+	await same("disks in the browser, with the same stamps", { disks: [0, 1, 2, 3, 4].map((i) => ({ kind: "opfs-file", path: `gbos-parts/${i}.erofs`, stamp: `"/disk/${i}"`, readOnly: true })) });
+	for (const query of ["&early=0", "&check=now", "&profile=1000000", "&dev=1", "&sum=0"]) await same(query, { query }); await same("a saved machine is there", { saved: true });
+	const again = await visit({ query: "&why=it+stopped" }); assert.equal(again.key, null, "a start after a failed one looks for no saved machine"); assert.equal(again.name, JSON.parse(first.key).at(-1), "and saves the same");
+});
+await test("it does not outlive another machine: processors, memory, screen, kernel words, a device, a disk, the order of the disks, the renderer, the kernel, the code of the machine, the browser", async () => {
+	for (const query of ["&cpus=5", "&mem=4096", "&w=1600", "&h=900", "&dpi=120", "&add=one.more=word", "&session=0", "&prep=0"]) await other(query, { query });
+	await other("one more device", { edit: put("gpu: true,", "gpu: true, sound: true,") }); await other("a setting of a disk", { edit: put("if (policy) disks.push(policy);", "if (policy) disks.push({ ...policy, readOnly: false });") });
+	for (const p of ["/disk/0", "/disk/3", "/kernel.wasm", "/virgl/virgl.mjs", "/virgl/virgl.wasm"]) await other(p, { etags: { [p]: '"later"' } });
+	await other("two disks in the other order", { etags: { "/disk/1": '"/disk/2"', "/disk/2": '"/disk/1"' } }); await other("one more disk", { disks: [0, 1, 2, 3, 4, 5].map((i) => `/disk/${i}`) });
+	await other("other code", { build: "code 2" }); await other("another browser", { navigator: { userAgent: "a browser 2" } });
+	assert.equal(JSON.parse(first.key)[0], snap.FORMAT, "the format of the save");
+});
+await test("the key names what the machine is really given, on a first start and from a saved one, and nothing can be left out of it in silence", async () => {
+	for (const o of [{}, { saved: true }, { query: "&session=0" }, { query: "&profile=1000000" }]) { const { options, key } = await visit(o), stamps = options.disks.map((d) => d.stamp ?? `"${new URL(d.url).pathname}"`); assert.equal(JSON.parse(key).at(-1), named(options, stamps), JSON.stringify(o)); assert.equal(!!options.restore, !!o.saved); }
+	const o = { gl: {}, disks: [] }; assert.equal(named({ b: 1, a: [true, null, "x"], ...o }, []), '{"a":[true,null,"x"],"b":1,"disks":[],"gl":{}}');
+	for (const [k, v] of [["onSound", nothing], ["address", new URL("http://a/")], ["nothing", undefined], ["bytes", new Uint8Array(1)]]) assert.throws(() => named({ [k]: v, ...o }, []), new RegExp(`options\\.${k}: a machine cannot be named by this`));
+});
+await test("without a stamp of any one file no saved machine is looked for", async () => { for (const without of ["/kernel.wasm", "/virgl/virgl.wasm", "/disk/2"]) assert.equal((await visit({ without })).key, null, without); });
 rmSync(T, { recursive: true, force: true });
 console.log(`web/page tests: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

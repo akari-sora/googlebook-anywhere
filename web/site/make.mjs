@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import path from "node:path";
+import { AROUND } from "../page/machine.ts";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
 const die = (m) => { console.error(`make.mjs: ${m}`); process.exit(2); }, need = (k) => A.get(k) ?? die(`--${k} is missing`);
 const site = import.meta.dirname, web = path.dirname(site), out = path.resolve(need("out")), sdk = path.resolve(need("sdk")), parts = path.resolve(need("parts")), vendor = path.resolve(need("vendor")), source = need("source"), commit = need("commit"), sourceSha = need("source-sha256");
@@ -24,7 +25,7 @@ if (sha(listed.map((f) => `${sha(readFileSync(path.join(sdk, "js", f)))}  ${f}\n
 
 // --- the code: every module that the page and its workers reach, as JavaScript, with addresses that say where they are from the file they stand in
 const LEFT_OUT = new Set(["sdk/js/core/tailscale/client.js"]); // a virtual network of the SDK, loaded only by who asks for it; this page never does
-const code = new Map(), left = new Set(), START = ["site.ts", "gbos.ts", "import-worker.ts", "snap-worker.ts", "kernel-worker.ts"];
+const code = new Map(), left = new Set(), START = ["site.ts", "gbos.ts", "import-worker.ts", "snap-worker.ts", "kernel-worker.ts", "timer-worker.ts"];
 const fileOf = (p) => { if (p.startsWith("sdk/js/")) return path.join(sdk, "js", p.slice(7)); const f = [path.join(web, "page", p), path.join(site, p)].filter((x) => existsSync(x)); return f.length === 1 ? f[0] : die(`${p}: found ${f.length} times`); };
 const rel = (from, to) => { const r = path.posix.relative(path.posix.dirname(from), to); return r.startsWith(".") ? r : `./${r}`; };
 const KERNEL = 'new URL(Q.get("kernel") ? `/kernel/${Q.get("kernel")}.wasm` : "/kernel.wasm", location.href)';
@@ -52,11 +53,10 @@ const stored = [["gbos-boot", input("gbos-boot.erofs", path.join(parts, "gbos-bo
 const [boot, drivers] = stored.map((p) => ({ kind: "opfs-file", path: `gbos-parts/${p.file}`, stamp: p.sha256, readOnly: true }));
 const config = { disks: [boot, null, null, null, drivers], parts: stored }; // the three empty places: the visitor's own partitions
 
-// --- the version: one hash over all of it. And one without what only surrounds the machine: a visitor's saved desktop belongs to that one
-// (gbos.ts: cfg.build), so that another word or colour on the page does not cost everybody a first start. A file nobody thought of counts as the machine's.
-const AROUND = /^(site|words|checks|recording|early|parts)\.js$|^style\.css$|^icon\.svg$|^fonts\/|^(film|poster)\.\w+$/;
-const hashOf = (list) => { const h = createHash("sha256"); for (const [p, b] of [...list].sort(([a], [b]) => (a < b ? -1 : 1))) h.update(p).update("\0").update(sha(b)); return h.update(JSON.stringify(config)).digest("hex"); };
-const build = hashOf(ver), V = `v/${build.slice(0, 12)}`, machine = hashOf([...ver].filter(([p]) => !AROUND.test(p)));
+// --- the version: one hash over all of it. And one over the files that make the machine alone: a visitor's saved desktop belongs to that one
+// (page/machine.ts), so that a change of the page around the machine does not cost everybody a first start. The disks have stamps of their own.
+const hashOf = (list, more = "") => { const h = createHash("sha256"); for (const [p, b] of [...list].sort(([a], [b]) => (a < b ? -1 : 1))) h.update(p).update("\0").update(sha(b)); return h.update(more).digest("hex"); };
+const build = hashOf(ver, JSON.stringify(config)), V = `v/${build.slice(0, 12)}`, machine = hashOf([...ver].filter(([p]) => !AROUND.test(p)));
 ver.set("config.json", Buffer.from(JSON.stringify({ build: machine, ...config }))); for (const [p, b] of ver) files.set(`${V}/${p}`, b);
 const fill = { V, REPO: repo, RECOVERY: rows.get("recovery.zip").from, FILM: `${V}/${filmName}`, POSTER: `${V}/${posterName}`, SOURCE: source, SOURCE_SHA256: sourceSha, COMMIT: commit };
 const page = (f) => Buffer.from(readFileSync(path.join(site, f), "utf8").replace(/@([A-Z0-9_]+)@/g, (_, k) => fill[k] ?? die(`${f}: @${k}@`)));

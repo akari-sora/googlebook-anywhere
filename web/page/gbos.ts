@@ -5,9 +5,12 @@ import { createKernelOn } from "/sdk/js/core/instance.ts";
 import { webPlatform } from "/sdk/js/web/platform.ts";
 import { preloadGl } from "/sdk/js/core/gl.ts";
 import { dropImage, ownDisks, ownImage } from "/image.ts";
-import { forget, load, save } from "/snap.ts";
+import { named } from "/machine.ts";
+import { FORMAT, forget, load, save } from "/snap.ts";
 import { complete, desktop, firstStart, offer, remembered, resting, settled, WINDOWS } from "/first-start.ts";
+import { atWork, onTime, patience } from "/timers.ts";
 import { policyDisk, preparePolicy } from "/prepare.ts";
+onTime(new Worker(new URL("/timer-worker.ts", location.href), { type: "module", name: "gbos-timer" }));
 const Q = new URLSearchParams(location.search), num = (k, d) => Number(Q.get(k) ?? d);
 const W = num("w", 1920), H = num("h", 1080), DPI = num("dpi", 160), t = () => performance.now();
 const canvas = document.getElementById("s"), st = document.getElementById("st"), logEl = document.getElementById("log"); canvas.width = W; canvas.height = H;
@@ -32,7 +35,8 @@ const wanted = Q.get("snap") === "auto", mind = remembered(), afresh = () => { c
 const say = wanted ? firstStart(document.getElementById("first"), document.querySelector("#bring label"), choice, mind, forget, () => { sessionStorage.setItem("gbos-drop", "1"); location.reload(); }, afresh) : null;
 if (wanted && sessionStorage.getItem("gbos-drop")) { sessionStorage.removeItem("gbos-drop"); try { await forget(); await dropImage(); mind.fresh(); say("dropped"); } catch (e) { lines.push(`[page] delete: ${e?.stack ?? e}`); say("busy"); await new Promise(() => {}); } }
 if (cfg.recovery) offer(document.getElementById("fetch"));
-const own = Q.get("image") === "own" ? await ownImage((k, v) => { state[k] = v; show(); }, (lost) => { if (lost) say?.("lost"); }, cfg.recovery) : null; if (own) { facts.image = own; mark("image_ready"); }
+let busy: (() => void) | null = null; const idle = () => { busy?.(); busy = null; }; // the visitor waits for the import and for the first start
+const own = Q.get("image") === "own" ? await ownImage((k, v) => { state[k] = v; show(); if (v.endsWith("%")) busy ??= atWork(); else idle(); }, (lost) => { if (lost) say?.("lost"); }, cfg.recovery) : null; if (own) { facts.image = own; mark("image_ready"); }
 if (cfg.parts) { const { have, hear } = await import("/parts.ts"); hear((p) => { state.parts = `${Math.round(p * 100)} %`; show(); }); await have(cfg.parts, document.baseURI); mark("parts_ready"); } // from a web address: site/make.mjs
 let stop = wanted ? mind.stop : null, auto = wanted && !stop; if (stop) { facts.stop = stop; void forget().catch((e) => lines.push(`[page] delete: ${e?.stack ?? e}`)); } // no desktop is kept: an old one only takes room
 // The last disk, if there is one: the image's system_b, its apps' precompiled code (?other=0: without it).
@@ -49,11 +53,13 @@ if (Q.get("prepare") === "1" || own?.fresh) {
 const policy = Q.get("prep") === "0" ? null : await policyDisk(policyOf); if (policy) disks.push(policy);
 const cmdline = base + (policy ? `gbos.prep=wd${"abcdefgh"[disks.length - 1]} ` : "") + (Q.get("add") ?? "") +
 	` -- androidboot.hardware=virtio androidboot.selinux=permissive androidboot.verifiedbootstate=orange androidboot.lcd_density=${DPI} androidboot.hwui_renderer=skiagl androidboot.nobootanim=1`;
-// A saved machine starts only on the very files, settings, page code and browser version it was made with; anything of these unknown: none is saved or used.
+// The machine, as createKernelOn gets it below. What a saved one belongs to is named after this, so whatever is added here counts (machine.ts).
+const machine = { worker: true, cpus: num("cpus", 4), memoryMiB: num("mem", 3072), vsock: true, cmdline, disks, gpu: true, gl: { module: gl, forwarder: false, ...(Q.get("session") === "0" ? {} : { snapshots: true }) }, display: { width: W, height: H, dpi: DPI } };
+// A saved machine starts only on the very files, options and browser version it was made with; anything of these unknown: none is saved or used.
 const again = Q.has("why"), browser = async () => (await navigator.userAgentData?.getHighEntropyValues?.(["fullVersionList"]))?.fullVersionList?.map((b) => `${b.brand} ${b.version}`).sort().join() || navigator.userAgent;
-const made = auto ? [cfg.build, await browser(), ...(await Promise.all([...[kernelUrl.href, gl.href, new URL("/virgl/virgl.wasm", location.href).href].map(etag), ...disks.map((d) => d.stamp ?? etag(d.url))]))] : [], nameless = made.some((s) => !s);
+const made = auto ? [cfg.build, await browser(), ...(await Promise.all([kernelUrl.href, gl.href, new URL("/virgl/virgl.wasm", location.href).href].map(etag)))] : [], stamps = auto ? await Promise.all(disks.map((d) => d.stamp ?? etag(d.url))) : [], nameless = [...made, ...stamps].some((s) => !s);
 if (nameless) { facts.nosave = "a file of this machine has no version stamp (ETag), so a saved machine could not be matched to it"; lines.push(`[page] ${facts.nosave}`); }
-const key = made.length && !nameless ? JSON.stringify([cmdline, num("cpus", 4), num("mem", 3072), W, H, DPI, made]) : null;
+const key = auto && !nameless ? JSON.stringify([FORMAT, ...made, named(machine, stamps)]) : null;
 if (key) { if (Q.get("dev") === "1") window.android.save = (o) => save(vm, key, o); mark("r_begin"); } // the page saves once, before any input, and offers no other save
 // While the saved memory is read, the rest gets ready: the kernel module and the kernel's worker off this thread, the renderer on it (?early=0: one after the other).
 const early = !!key && !again && Q.get("early") !== "0", sdkLog = (m: string) => lines.push(`[sdk] ${m}`), platform = webPlatform(kernelUrl, { module: gl });
@@ -77,9 +83,7 @@ async function bootInstead(why: string) { if (restore) await badOneGoes(); const
 // The GPU's contents are compared with the saved ones while Android runs already (?check=now: before it starts).
 const restoreChecked = Q.get("check") === "now" ? undefined : (why?: string) => { if (why) return void bootInstead(why); facts.checked = true; mark("checked"); mind.worked(); };
 const vm = await createKernelOn(platform, {
-	worker: true, ...(restore ? { restore, transferRestore: true } : {}), cpus: num("cpus", 4), kernel: await kernel, memoryMiB: num("mem", 3072), vsock: true, cmdline,
-	disks,
-	gpu: true, gl: Q.get("session") === "0" ? { module: gl, forwarder: false } : { module: gl, forwarder: false, snapshots: true, restoreChecked, preloaded }, display: { width: W, height: H, dpi: DPI },
+	...machine, gl: Q.get("session") === "0" ? machine.gl : { ...machine.gl, restoreChecked, preloaded }, kernel: await kernel, ...(restore ? { restore, transferRestore: true } : {}),
 	...(Q.get("profile") ? { profile: { hz: 0, insns: num("profile", 1000000) } } : {}),
 	onOutput, log: sdkLog, onProgress: (p) => { state.stage = p.stage; mark(`p_${p.stage}`); },
 	onDisplay: (d) => { state.display = d ? `${d.width}x${d.height}` : "closed"; show(); }, onInput: (i) => { if (i.tablet) mark("touch_open"); },
@@ -91,21 +95,21 @@ const sh = (c, ms = 60000) => vm.exec("/system/bin/sh", ["-c", c], { timeout: ms
 // ?snap=auto and nothing to go on from: this start is the first. Clicks wait until it is saved, so the save holds nothing of the visitor's.
 const STUCK = num("stuck", 90000); let open = !auto || !!restore, touched = false, held: (() => void)[] | null = null; if (stop) say(stop); else if (restore) { if (saved.settled) say("restored"); else void later("restored"); } else if (auto) void first();
 async function first() {
-	say("starting");
+	say("starting"); busy ??= atWork(); setTimeout(idle, 1200000);
 	try {
 		if (!key) throw new Error(facts.nosave);
 		// A start can stop for good (seen once in about 50, in the package manager): no new step for STUCK ms, and the page starts it once more.
-		for (let n = 0, at = t(); marks.home_screen_line === undefined || marks.user_unlocked === undefined; await new Promise((r) => setTimeout(r, 200))) {
-			const m = Object.keys(marks).length; if (m !== n) { n = m; at = t(); } if (!state.ended && t() - at < STUCK) continue;
+		for (let n = 0, late = patience(STUCK); marks.home_screen_line === undefined || marks.user_unlocked === undefined; await new Promise((r) => setTimeout(r, 200))) {
+			const m = Object.keys(marks).length; if (m !== n) { n = m; late = patience(STUCK); } if (!state.ended && !late()) continue;
 			if (!again) { void bootInstead(`the first start stopped after ${Object.keys(marks).at(-1)}`); await new Promise(() => {}); } throw new Error("the desktop did not start");
 		}
 		// Asked again right before the save: the launcher may have begun its redraw just then.
-		const whole = async () => complete((await sh(WINDOWS, 20000).catch(() => null))?.stdout ?? ""), last = t() + num("whole", 300000), pace = Math.min(6, Math.max(1, (marks.user_unlocked - marks.kernel_up) / 40000));
+		const whole = async () => complete((await sh(WINDOWS, 20000).catch(() => null))?.stdout ?? ""), last = patience(num("whole", 300000)), pace = Math.min(6, Math.max(1, (marks.user_unlocked - marks.kernel_up) / 40000));
 		do marks.desktop_drawn = await settled(canvas, desktop(whole, last), pace) ?? undefined; while (!(await whole())); // the calendar on it may still be loading: waiting for that took over 45 s more in 2 of 3 starts, and on a later visit it takes 5 to 30 s
 		// A texture in a format that cannot be read back exactly (RGB565 seen) makes a save refuse; such a surface is often gone soon.
 		for (let left = 5; ; left--) try { facts.saved = await save(vm, key, { replace: true, idle: 0, limit: num("limit", 120000) }); break; } catch (e) { if (!left || !/not saved approximately/.test(e?.message)) throw e; facts.saveAgain = 6 - left; await new Promise((r) => setTimeout(r, 3000)); }
-		mark("first_saved"); mind.noLater(false); void later("saved");
-	} catch (e) { facts.unsaved = String(e?.message ?? e); mark("first_failed"); lines.push(`[page] first start: ${e?.stack ?? e}`); if (e?.name === "SaveTooSlowError") mind.tooSlow(); say("failed", e); }
+		mark("first_saved"); mind.noLater(false); void later("saved").finally(idle);
+	} catch (e) { facts.unsaved = String(e?.message ?? e); mark("first_failed"); idle(); lines.push(`[page] first start: ${e?.stack ?? e}`); if (e?.name === "SaveTooSlowError") mind.tooSlow(); say("failed", e); }
 	open = true; const u = new URL(location.href); if (u.searchParams.has("why")) { u.searchParams.delete("why"); history.replaceState(null, "", u); }
 }
 /**
@@ -129,15 +133,17 @@ if (restore) void sh("service call SurfaceFlinger 1004", 10000).then(() => mark(
 void vm.exited.then((r) => { state.ended = JSON.stringify(r); show(); });
 const ctx = canvas.getContext("2d"); let force = true, shown = -1, image = new ImageData(W, H); facts.pictures = 0;
 const small = document.createElement("canvas");
-(function step() {
+function draw() {
 	const drew = vm.gl?.gpu?.drawFrame(ctx, force) ?? null;
 	if (drew) { force = false; facts.pictures++; mark("first_frame"); mark("first_scanout"); if (vm.evdev?.tabletOpen) mark("touchable"); }
 	else if (drew === null && vm.frameSeq !== shown) {
 		const f = vm.frame(image.data); if (f) { if (f.width !== image.width || f.height !== image.height) image = new ImageData(new Uint8ClampedArray(f.data), f.width, f.height);
 			small.width = f.width; small.height = f.height; small.getContext("2d").putImageData(image, 0, 0); ctx.drawImage(small, 0, 0, W, H); shown = vm.frameSeq; mark("first_frame"); }
 	}
-	requestAnimationFrame(step);
-})();
+}
+(function step() { draw(); requestAnimationFrame(step); })();
+// A hidden page gets no such call; the first start looks at the picture all the same.
+const unseen = () => { if (document.hidden) { draw(); setTimeout(unseen, 250); } }; document.addEventListener("visibilitychange", unseen); unseen();
 if (Q.get("dev") === "1") window.android.profile = async () => { const p = await vm.profile(); return p && { totals: p.totals, where: p.where, comms: p.comms.slice(0, 60), files: p.files.slice(0, 60), pages: p.pages.slice(0, 40), rows: p.rows.length }; };
 // A check: press at (x, y) of the screen (0 to 1) and time the first changed picture and the first one changed in `share` of its area.
 if (Q.get("dev") === "1") window.android.respond = async (x, y, share = 0.2, most = 60000) => {
