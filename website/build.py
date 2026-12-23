@@ -315,7 +315,7 @@ class Page:
 
 
 def summary(blocks, file):
-    """One or two sentences for search engines: the first real paragraph of the page."""
+    """One or two sentences for search engines: the first real paragraph of the page. A describe_NAME in words.json goes before it."""
     own = Path(file).name.replace(".en.md", ".md")
     for block in blocks:
         text = "" if isinstance(block, str) else re.sub(r"\s+", " ", plain(block[1]))
@@ -344,7 +344,7 @@ def text_page(site, name, code, file):
     where = f'{file} · {"draft" if site.draft else site.commit[:7]}'
     source = f'<a href="{SOURCE}/-/blob/{site.commit}/{quote(file)}">{html.escape(where)}</a>'
     site.write(site.address(name, code), site.fill("page.html", page, {
-        "title": html.escape(plain(title), quote=True), "description": html.escape(summary(blocks, file), quote=True),
+        "title": html.escape(plain(title), quote=True), "description": html.escape(site.words[code].get(f"describe_{name}") or summary(blocks, file), quote=True),
         "headings": f"<ul>{contents}</ul>" if contents else "", "body": join(blocks), "source": source, "device": home.device(name, page.root)}))
 
 
