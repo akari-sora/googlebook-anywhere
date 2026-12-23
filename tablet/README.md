@@ -26,6 +26,7 @@ Cut out of this recording: the login, waiting time, and about 9 seconds in which
 | Switched off by us to start faster | 25 background packages of Googlebook OS. So these are missing: speech recognition and reading aloud, certificates that apps ask for (Key Chain), Health Connect, Android Switch, Cross-Device Services, AI wallpaper, and updates of some system lists. We did not try them one by one. Printing was off too in all starts with the speed settings on; our newest build leaves it on, but we have not tried to print. [All names](../docs/BENCHMARKS.md#tablet) |
 | Sound | Not there yet |
 | Google's Recorder app | Closes itself about a second after its start (seen once). It probably checks its surroundings; we do not change that |
+| Installing and updating apps | Apps installed or updated inside Googlebook OS do not start yet if they were made for Android 14 or newer. This includes updates of its own apps: once Chrome is updated, it no longer opens. The apps in the image as they come are not affected. Seen on an Android emulator, not tried on the tablet; we are working on it |
 | Download | None yet |
 
 Tested by us on one Galaxy Tab S9. Not tested: any other tablet.
