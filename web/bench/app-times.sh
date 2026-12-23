@@ -5,8 +5,9 @@
 #   CHROME=<browser binary> FIRST=<profile closed right after the first save> SECOND=<profile with the second save> [BASE=http://127.0.0.1:8498] [OUT=run/apps] [APPS="settings files photos"] web/bench/app-times.sh [ROUNDS]
 # One click 1.5 s after the first picture, nothing recorded, every visit a new browser. OUT/results.json has every run, in ms after the click:
 #   open  more than 20 % of the window's area changed (the app's start picture)
-#   done  from then on that area stays within 2 % of what it is 30 s after the click
-# One first save is one sample: from three of them Settings took 13.5, 13.8 and 17.4 s (medians). Run this for several, each from a start of its own.
+#   done  from then on that area stays within 2 % of what it is 30 s after the click: small text may still be missing
+#   last  its last change at all: the window is complete
+# A few visits from one first save say little: Settings took 11 to 20 s in 22 visits from three of them. Run this for several, each from a start of its own.
 # Look at the pictures before you believe a number: Photos ends at its wish to sign in, and the taskbar's icons move when an app is open.
 # The area is x 28 to 163, y 12 to 87 of the picture at 192x108: where these apps open. The pictures in OUT/*/eval.txt show it.
 set -u; cd "$(dirname "$0")/.." || exit 1; C=${CHROME:?}; : "${FIRST:?}" "${SECOND:?}"; O=${OUT:-run/apps} APPS=${APPS:-settings files photos}; mkdir -p "$O"
@@ -22,8 +23,8 @@ look() { cat <<J
 		if (pics.length < 6 && t > when[pics.length]) { const q = document.createElement("canvas"); q.width = 640; q.height = 360; q.getContext("2d").drawImage(s, 0, 0, 640, 360); pics.push(q.toDataURL("image/jpeg", 0.7)); }
 		await sleep(50);
 	}
-	const end = at.at(-1)[1]; let done = 0; for (const [t, p] of at) if (far(p, end) > 0.02) done = t;
-	return { restored: a.facts.restored, settled: a.facts.settled, first_picture: a.marks.first_frame, open: at.find(([, p]) => far(p, base) > 0.2)?.[0] ?? null, done, changed: +far(base, end).toFixed(2), pics };
+	const end = at.at(-1)[1]; let done = 0, last = 0; for (const [t, p] of at) { const f = far(p, end); if (f > 0.02) done = t; if (f > 0) last = t; }
+	return { restored: a.facts.restored, settled: a.facts.settled, first_picture: a.marks.first_frame, open: at.find(([, p]) => far(p, base) > 0.2)?.[0] ?? null, done, last, changed: +far(base, end).toFixed(2), pics };
 })()
 J
 }
@@ -40,5 +41,5 @@ for i in $(seq "${1:-5}"); do
 	done
 done
 node -e 'const fs = require("fs"), o = process.argv[1], runs = fs.readFileSync(o + "/runs.jsonl", "utf8").trim().split("\n").map((l) => JSON.parse(l)), med = (a) => { a.sort((x, y) => x - y); return a.length ? (a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2 : null; }, sum = {};
-for (const app of new Set(runs.map((x) => x.app))) for (const save of ["first", "second"]) { const r = runs.filter((x) => x.app === app && x.save === save), ok = r.filter((x) => x.restored && x.settled === (save === "second") && x.changed > 0.2); sum[`${app}, ${save} save`] = Object.fromEntries([["n", ok.length], ["left_out", r.length - ok.length], ...["first_picture", "open", "done"].map((k) => { const v = ok.map((x) => x[k]); return [k, v.length ? `${med(v)} [${Math.min(...v)}..${Math.max(...v)}]` : "-"]; })]); }
+for (const app of new Set(runs.map((x) => x.app))) for (const save of ["first", "second"]) { const r = runs.filter((x) => x.app === app && x.save === save), ok = r.filter((x) => x.restored && x.settled === (save === "second") && x.changed > 0.2); sum[`${app}, ${save} save`] = Object.fromEntries([["n", ok.length], ["left_out", r.length - ok.length], ...["first_picture", "open", "done", "last"].map((k) => { const v = ok.map((x) => x[k]); return [k, v.length ? `${med(v)} [${Math.min(...v)}..${Math.max(...v)}]` : "-"]; })]); }
 fs.writeFileSync(o + "/results.json", JSON.stringify({ sum, runs }, null, "\t") + "\n"); console.log(JSON.stringify(sum, null, 1));' "$O"
