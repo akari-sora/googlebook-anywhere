@@ -52,7 +52,9 @@ function stop(no: Finding | "helper") { tell("stop", no); root.dataset.view = "s
 
 /** True when the page may use shared memory. Else the service worker is made ready, which sends the headers for it, and the page loads once more. */
 async function isolated() {
-	const reg = await navigator.serviceWorker.register("sw.js"); // it lives beside index.html: the page's address, not this file's
+	// It lives beside index.html: the page's address, not this file's. An isolated page has it already, and only asks for it: register() waits
+	// while the browser looks for a newer version, which it does after each load (1.5 s for a visitor who reloads at once, more on a slow line).
+	const reg = (globalThis.crossOriginIsolated && await navigator.serviceWorker.getRegistration()) || await navigator.serviceWorker.register("sw.js");
 	if (reg.waiting && navigator.serviceWorker.controller) { // a newer version of the page, fetched on an earlier visit: taken now, before a machine runs
 		const taken = new Promise((r) => { navigator.serviceWorker.addEventListener("controllerchange", r, { once: true }); setTimeout(r, 5000); }); reg.waiting.postMessage("now"); await taken; if (once("gbos-newer")) return again();
 	} else kept("gbos-newer", null, sessionStorage);
@@ -60,10 +62,11 @@ async function isolated() {
 	await navigator.serviceWorker.ready; return once("gbos-again") ? again() : false; // ready: it is active, and the next load goes through it
 }
 /**
- * Loads the page once more; false when that did not happen. It asks up to three times, because this document can come back: Chrome 159
- * keeps it in its back/forward cache and shows it again, still waiting here, when the visitor later reloads without cache.
+ * Loads the page once more; false when that did not happen. Under another address, in place of this one in the tab's history, and not with
+ * location.reload(): Chrome 159 would keep this document, which is not isolated, in its back/forward cache under the same history entry, and
+ * bring it back when the visitor reloads. On the third time the page stayed like that, and beside a running machine a reload did nothing.
  */
-async function again() { for (let left = 3; left; left--) { location.reload(); await new Promise((r) => setTimeout(r, 3000)); } return false; }
+async function again() { const u = new URL(location.href); if (u.searchParams.has("go")) u.searchParams.delete("go"); else u.searchParams.set("go", "1"); location.replace(u); await new Promise((r) => setTimeout(r, 10000)); return false; }
 /** Once in this tab, so that a browser in which it does not help is not reloaded for ever; without a memory of it, never. */
 const once = (k: string) => { if (kept(k, undefined, sessionStorage)) return false; kept(k, "1", sessionStorage); return kept(k, undefined, sessionStorage) !== null; };
 
@@ -71,11 +74,11 @@ async function main() {
 	write(); const { no, care } = verdict(look()); if (no) return stop(no);
 	if (!(await isolated().catch(() => false))) return stop("helper");
 	tell(care.length ? "care" : "good", care.length ? care[0] : "fine", ...care.slice(1), "needs"); root.dataset.fit = "yes";
-	// What the machine is started with; a test (dev=1) may say otherwise.
+	// What the machine is started with; a test (dev=1) may say otherwise. `go` was only for again().
 	const given = new URLSearchParams(location.search), q = new URLSearchParams(given.get("dev") === "1" ? given : undefined), set = (k: string, v: string) => { if (!q.has(k)) q.set(k, v); };
 	// kw.smp=boot: else the kernel starts its other processors when the first one rests. With every disk in this browser it never waits for
 	// one, so it never rests: the whole first start ran on one processor and took 4.5 times as long.
-	set("image", "own"); set("cpus", navigator.hardwareConcurrency >= 8 ? "8" : "4"); set("add", "gbos.setup=skip kw.smp=boot"); set("snap", "auto"); if (given.has("why")) q.set("why", given.get("why")!); history.replaceState(null, "", `?${q}`);
+	q.delete("go"); set("image", "own"); set("cpus", navigator.hardwareConcurrency >= 8 ? "8" : "4"); set("add", "gbos.setup=skip kw.smp=boot"); set("snap", "auto"); if (given.has("why")) q.set("why", given.get("why")!); history.replaceState(null, "", `?${q}`);
 	new MutationObserver(view).observe(bring, { attributes: true, attributeFilter: ["hidden"] }); started = true; if (root.dataset.view === "start") void play();
 	by("google").addEventListener("click", () => { ahead(); setTimeout(step, 400, "choose"); }); by("have").addEventListener("click", () => { ahead(); step("choose"); pick.focus(); }); by("need").addEventListener("click", () => { step("get"); by("google").focus(); });
 	pick.addEventListener("change", () => { ahead(); step("choose"); });
