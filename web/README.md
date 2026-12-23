@@ -63,6 +63,7 @@ First visit at 10 times the speed. [Video](../showcase/browser-first.mp4)
 - The saved desktop is not encrypted. It stays in this browser, on this computer.
 - To do without it, clear the box beside the file chooser. Every visit then takes about a minute to start.
 - The buttons under the picture delete the saved desktop, or your image together with it.
+- When a start ends or stands still, the page starts it again by itself: twice when it ended, once after three minutes without a new step. If that does not help, it says so.
 - When a saved desktop does not start twice in a row, or the disk is too slow to save it, the page says so and stops saving. **Try again** turns saving on again.
 - An update of Chrome does not cost you the saved desktop: it came back in Chrome 160 after a save in 159, and the other way round. If it ever does not start, the page starts from the beginning once and saves a new one.
 - The browser needs up to 6 GB of disk space for a moment and 4.7 GB afterwards: 3.4 GB for your image and up to 1.3 GB for the started desktop, which is packed. If there is no room for the second save, the first one stays.
