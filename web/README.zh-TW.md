@@ -4,7 +4,7 @@
 
 **頁面還沒有上線**。在那之前，可以先[自己建置，在自己的電腦上打開](BUILD.zh-TW.md#建置並啟動)。
 
-用你從 Google 下載的復原檔（recovery），在一個 Chrome 分頁裡啟動 Google 官方的 Googlebook OS（arm64 版）。這是 [Googlebook Anywhere](../README.zh-TW.md) 的一部分。目前還不能上網、沒有聲音，也不能打字。
+用你從 Google 下載的復原映像檔（recovery），在一個 Chrome 分頁裡啟動 Google 官方的 Googlebook OS（arm64 版）。這是 [Googlebook Anywhere](../README.zh-TW.md) 的一部分。目前還不能上網、沒有聲音，也不能打字。
 
 ![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](../showcase/way-web.webp)
 
@@ -48,7 +48,7 @@
 
 第一次啟動只需要一次；Chrome 或這個頁面更新之後，會再做一次。桌面啟動好之後、你還沒操作之前，頁面就會把它存進瀏覽器，之後每次造訪都從那裡開始。
 
-[![第一次造訪，以 10 倍速播放：頁面讀取復原檔、Android 啟動、桌面出現](../showcase/browser-first.webp)](../showcase/browser-first.mp4)
+[![第一次造訪，以 10 倍速播放：頁面讀取復原映像檔、Android 啟動、桌面出現](../showcase/browser-first.webp)](../showcase/browser-first.mp4)
 
 第一次造訪，以 10 倍速播放。[影片](../showcase/browser-first.mp4)
 

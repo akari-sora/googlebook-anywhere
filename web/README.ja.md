@@ -4,7 +4,7 @@
 
 **ページはまだ公開していません**。それまでは、[自分でビルドして、手元のコンピューターで開く](BUILD.ja.md#ビルドと起動)ことができます。
 
-Google からダウンロードしたリカバリーファイルを使って、Google 公式の Googlebook OS（arm64 版）を Chrome のタブ一つで起動します。[Googlebook Anywhere](../README.ja.md) の一部です。インターネット、音、文字入力はまだ使えません。
+Google からダウンロードしたリカバリーイメージを使って、Google 公式の Googlebook OS（arm64 版）を Chrome のタブ一つで起動します。[Googlebook Anywhere](../README.ja.md) の一部です。インターネット、音、文字入力はまだ使えません。
 
 ![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](../showcase/way-web.webp)
 
@@ -48,7 +48,7 @@ Google からダウンロードしたリカバリーファイルを使って、G
 
 初回の起動は一度だけです。Chrome またはこのページが更新されたあとは、もう一度行います。デスクトップが起動すると、操作を始める前に、ページがそれをブラウザーに保存します。次回からは毎回そこから始まります。
 
-[![初回の表示を 10 倍速で再生：ページがリカバリーファイルを読み、Android が起動し、デスクトップが表示される](../showcase/browser-first.webp)](../showcase/browser-first.mp4)
+[![初回の表示を 10 倍速で再生：ページがリカバリーイメージを読み、Android が起動し、デスクトップが表示される](../showcase/browser-first.webp)](../showcase/browser-first.mp4)
 
 初回の表示を 10 倍速で再生しています。[動画](../showcase/browser-first.mp4)
 

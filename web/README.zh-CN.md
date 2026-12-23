@@ -4,7 +4,7 @@
 
 **页面还没有上线**。在那之前，可以先[自己构建，在自己的电脑上打开](BUILD.zh-CN.md#构建并启动)。
 
-用你从 Google 下载的恢复文件（recovery），在一个 Chrome 标签页里启动 Google 官方的 Googlebook OS（arm64 版）。这是 [Googlebook Anywhere](../README.zh-CN.md) 的一部分。目前还不能联网、没有声音，也不能打字。
+用你从 Google 下载的恢复镜像文件（recovery），在一个 Chrome 标签页里启动 Google 官方的 Googlebook OS（arm64 版）。这是 [Googlebook Anywhere](../README.zh-CN.md) 的一部分。目前还不能联网、没有声音，也不能打字。
 
 ![浏览器标签页里的桌面，开着“设置”和“文件”两个窗口](../showcase/way-web.webp)
 
@@ -48,7 +48,7 @@
 
 第一次启动只需要一次；Chrome 或这个页面更新之后，会再做一次。桌面启动好之后、你还没有操作之前，页面就会把它保存到浏览器里，之后每次访问都从那里开始。
 
-[![首次访问，10 倍速播放：页面读取恢复文件、Android 启动、桌面出现](../showcase/browser-first.webp)](../showcase/browser-first.mp4)
+[![首次访问，10 倍速播放：页面读取恢复镜像文件、Android 启动、桌面出现](../showcase/browser-first.webp)](../showcase/browser-first.mp4)
 
 首次访问，10 倍速播放。[视频](../showcase/browser-first.mp4)
 
