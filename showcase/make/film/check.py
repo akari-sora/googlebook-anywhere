@@ -4,8 +4,8 @@
 """Do the film's words and numbers still agree with the front pages? No packages needed; film.sh runs it first.
 
 - every number in numbers.json that comes from a README stands on the front page, the benchmarks page or the page of the browser module, in all four languages, and in the raw results it names
-- every number that comes from the start page of the version on the web stands there, if its words are in this repository
-- the time of that page before its update, which the film shows, stands in the section about it on the benchmarks page
+- every number that comes from the start page of the version on the web stands there in each language, if its words are in this repository
+- the time of the recording in the first scene is, rounded, the one that the film names for the page on the web
 - the licence on the end card is the one in the licence section of each front page
 - the texts of all languages have the same entries, and no digits of their own except in product names
 """
@@ -17,21 +17,20 @@ T = {lang: json.loads((here / f"text.{lang}.json").read_text()) for lang in ("en
 at = lambda name, lang: root / (f"{name}.md" if lang == "en" else f"{name}.{lang}.md")
 pages = {lang: "\n".join(at(n, lang).read_text() for n in ("README", "docs/BENCHMARKS", "web/README") if at(n, lang).exists()) for lang in T}
 unit = {"en": " s", "zh-TW": " 秒", "zh-CN": " 秒", "ja": " 秒"}
+stands = lambda number, page: re.search(rf"(?<![\d.]){re.escape(number)}(?!\.?\d)", page)  # not as a part of a longer number: 15 seconds are not 5, and 100 rounds are not 10
 compared = {k: v for k, v in V.items() if "README.md" in v["from"] or "the same row" in v["from"]}
 for k, v in compared.items():
     for lang, page in pages.items():
         want = f"{v['value']}{unit[lang]}" if v.get("unit") == "s" else str(v["value"])
-        if want not in page: bad.append(f"{k}: '{want}' is on none of the {lang} pages")
+        if not stands(want, page): bad.append(f"{k}: '{want}' is on none of the {lang} pages")
+if round(V["clock"]["value"], 1) != V["hosted"]["value"]: bad.append(f"clock: the recording has {V['clock']['value']} s, but the film says about {V['hosted']['value']} s")
 words = root / "web/site/words.ts"; hosted = {k: v for k, v in V.items() if "web/site/words.ts" in v["from"]} if words.exists() else {}
-for k, v in hosted.items():
-    page = words.read_text()
-    for want in (f"{v['value']} seconds", f"{v['value']} 秒", f"{v['value']}秒"):
-        if want not in page: bad.append(f"{k}: '{want}' is not on the start page of the version on the web")
-before = {k: v for k, v in V.items() if "#published-page" in v["from"]} if words.exists() else {} # the anchor is the same in all languages, and it stays when the title changes
-for k, v in before.items():
-    for lang in T:
-        page = at("docs/BENCHMARKS", lang); section = re.search(r'^<a id="published-page"></a>\n#+ .*\n((?:(?!#|<a id=).*\n?)*)', page.read_text(), re.M)
-        if not section or not re.search(rf"(?<![\d.]){re.escape(str(v['value']))}{unit[lang]}", section[1]): bad.append(f"{k}: '{v['value']}{unit[lang]}' is not in the section published-page of {page.name}")
+unit_there = {"en": " seconds", "zh-TW": " 秒", "zh-CN": " 秒", "ja": "秒"}
+for lang in T if hosted else ():
+    page = re.search(rf'^\t"?{lang}"?: \{{\n(.*?)^\t\}}', words.read_text(), re.M | re.S)
+    for k, v in hosted.items():
+        want = f"{v['value']}{unit_there[lang]}"
+        if not page or not stands(want, page[1]): bad.append(f"{k}: '{want}' is not on the {lang} start page of the version on the web")
 raw = json.loads((root / "web/bench/results/2026-12-23-return-visit.json").read_text())["statistics"]
 for who, first, answer in (("this ", "first", "answer"), ("wasmdroid ", "first_other", "answer_other")):
     line = next(s for s in raw if s.startswith(who)); ms = re.search(r"first ([\d.]+) .*?n=(\d+) answer ([\d.]+) .*?n=(\d+)", line)
@@ -58,4 +57,4 @@ for lang, t in T.items():
             if re.search(r"\d", re.sub(NAMES, "", s)): bad.append(f"{lang}{w}: a number that is not in numbers.json: {s}")
             for ref in re.findall(r"\{(\w+)\}", s):
                 if ref not in V and ref not in LATER: bad.append(f"{lang}{w}: numbers.json has no {ref}")
-print("\n".join(bad) if bad else f"film texts: {len(T)} languages, {len(compared) + len(hosted) + len(before)} numbers, all as on the pages"); sys.exit(bool(bad))
+print("\n".join(bad) if bad else f"film texts: {len(T)} languages, {len(compared) + len(hosted)} numbers, all as on the pages"); sys.exit(bool(bad))

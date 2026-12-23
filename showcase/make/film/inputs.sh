@@ -7,9 +7,9 @@
 #                      is not kept in Git: that picture is shown only where "Not an official Google project" stands beside it, never as a file of its own.
 # Not made here: mac-open.mp4, recorded inside Android in the virtual machine of the Mac app: the lock screen, and after the PIN, which is cut out,
 # the desktop with Chrome open. And start-page.LANG.webp, pictures of the browser version's start page at its second step, with the browser in the same language, 1060 to
-# 1130 pixels wide and 16:9, at twice the pixels. "zone" in text.LANG.json says where on them the field for the file lies.
+# 1136 pixels wide and 16:9, at twice the pixels. "zone" in text.LANG.json says where on them the field for the file lies.
 # Real time everywhere: a speed-up happens in film.js, and the film says so.
-#   RETURN_RUN      a run of record.mjs on the page for a web address: a later visit, then a click on Settings; the one nearest to the median
+#   RETURN_RUN      a run of record.mjs on the page for a web address: a later visit, then a click on Settings; the one of 7 whose marks.first_frame is nearest to the median
 #   TABLET_START    a screen recording of the tablet, 2560x1600: the app from its start to the desktop
 #   TABLET_CHROME   another one: a tap on Chrome, an address, the page
 # Needs Python 3, Node 22 or newer and ffmpeg. Env: CHROME (a Chromium headless binary), SHOWCASE_FONTS (fonts.sh fills it), FFMPEG

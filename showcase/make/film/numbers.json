@@ -8,9 +8,10 @@
     "first_other": { "value": 1.06, "unit": "s", "from": "the same row, wasmdroid (median 1064.5 ms)" },
     "answer": { "value": 0.54, "unit": "s", "from": "README.md, Measured results, row 2; the same file (median 544.5 ms)" },
     "answer_other": { "value": 1.45, "unit": "s", "from": "the same row, wasmdroid (median 1454 ms)" },
-    "hosted": { "value": 0.27, "unit": "s", "from": "docs/BENCHMARKS.md#published-page, the page on the web as it was when the film was made, before its update: from the opening of the page until the desktop is there, median of 14 visits (0.26 to 0.29 s), 2026-12-23" },
-    "content": { "value": 5, "unit": "s", "from": "web/site/words.ts: from a click on Settings or Files until the window shows its content, median of 3 (4.1 to 4.9 s), after the desktop has been saved a second time, 2026-12-23" },
-    "first_start": { "value": 70, "unit": "s", "from": "web/site/words.ts: the first start in the browser, median of 3 (67 to 84 s), 2026-12-23; always shown with its condition, an otherwise idle M6 Mac" },
+    "hosted": { "value": 0.3, "unit": "s", "from": "web/site/words.ts: a later visit, from the opening of the page until the desktop is there, with the files still in the computer's memory; rounded, the median of 6 is 0.29 s (0.28 to 0.30 s), 2026-12-24, docs/BENCHMARKS.md#page-update. Always shown as about 0.3 s and with that condition" },
+    "clock": { "value": 0.33, "unit": "s", "from": "the recording that the clock of the first scene runs beside: from the opening of the page until the first picture of the running system is in it; the stored picture before it does not stop the clock. A later visit on the page at web_address, recorded on 2026-12-24, the nearest to the median of 7. Recording costs a little: without it the median is 0.29 s, docs/BENCHMARKS.md#page-update. It has to round to hosted" },
+    "content": { "value": 5, "unit": "s", "from": "web/site/words.ts: from a click on Settings or Files until the window shows its content, after the desktop has been saved a second time; the page rounds it up, the median of 3 is 4.3 s (3.6 to 4.3 s), 2026-12-24, docs/BENCHMARKS.md#page-update" },
+    "first_start": { "value": 70, "unit": "s", "from": "web/site/words.ts: the first start in the browser, 3 runs (62, 63 and 74 s), 2026-12-24, docs/BENCHMARKS.md#page-update; always shown with its condition, an otherwise idle M6 Mac" },
     "download": { "value": 7.7, "unit": "GB", "from": "README.md, Start: the recovery image from Google" },
     "runs": { "value": 10, "from": "README.md, Measured results, row 1" },
     "speed": { "value": 4, "from": "film.js, ways.js: how much faster than real the recordings are shown, except in the first scene of the film, which is in real time" }

@@ -29,7 +29,13 @@ try {
 		if (d.method === "Runtime.exceptionThrown") errors.push(JSON.stringify(d.params.exceptionDetails).slice(0, 300));
 	};
 	const ev = async (e) => (await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true })).result?.result?.value;
-	await send("Runtime.enable"); await send("Page.enable"); await send("DOM.enable"); await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: +g("dpr", 1), mobile: false });
+	await send("Runtime.enable"); await send("Page.enable"); await send("DOM.enable");
+	for (let k = 0, still = 0; still < 10; k++) { // the window itself gets the size of the recording inside, and rests: else the first pictures come in the size it had before
+		const [w, h] = JSON.parse(await ev("JSON.stringify([innerWidth, innerHeight])")); if (k > 100) throw new Error(`the window stays at ${w}x${h}`);
+		if (w === W && h === H) still++; else { still = 0; if (k % 5 === 0) { const { windowId, bounds: b } = (await send("Browser.getWindowForTarget")).result; await send("Browser.setWindowBounds", { windowId, bounds: { width: b.width + W - w, height: b.height + H - h } }); } }
+		await sleep(100);
+	}
+	await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: +g("dpr", 1), mobile: false });
 	if (g("language")) await send("Page.addScriptToEvaluateOnNewDocument", { source: `Object.defineProperty(Navigator.prototype, "languages", { get: () => [${JSON.stringify(g("language"))}] })` }); // only this: a changed browser version would make the page drop its saved desktop
 	await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: g("scheme", "light") }] });
 	if (g("session")) { const [k, ...v] = g("session").split("="); await send("Page.addScriptToEvaluateOnNewDocument", { source: `try { if (!performance.__s) { performance.__s = 1; sessionStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(v.join("="))}); } } catch {}` }); }

@@ -23,7 +23,7 @@ const CUTS = {
 	square: [["mark", 0.5], ["hook", 4.1], ["what", 3.4], ["web", 3.2], ["app", 3.5], ["pc", 3.0], ["end", 3.2]],
 };
 let at0 = 0; const SCENES = (CUTS[C.cut] ?? []).map(([name, d]) => { const s = { name, a: at0, d }; at0 += d; return s; }), TOTAL = WAY ? { web: 10, app: 11.8, pc: 10 }[WAY] : CARD ? { web: 10.6, mac: 7.8, app: 12.0, pc: 7.2 }[CARD] : at0; window.TOTAL = TOTAL; window.END = SCENES.at(-1)?.a; // the end card can be made again alone
-const MORPH = 0.95, CLICK = 1.1, BACK = (N.values.hosted ?? N.values.first).value; // BACK: until the desktop is back; the page on the web has its own number, the chart keeps that of the version in the repository
+const MORPH = 0.95, CLICK = 1.1, BACK = (N.values.clock ?? N.values.first).value; // BACK: until the running system is there in the recording of the page on the web, where the clock stops, not at the stored picture before it; the chart keeps the number of the version in the repository
 
 // places of the three screens, per cut. hero(): the arrangement of the banner (showcase/make/hero.py) at the scale u
 const U = SQ ? 0.8 : 1.4, OX = SQ ? 28 : 64;

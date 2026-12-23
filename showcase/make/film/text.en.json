@@ -3,8 +3,8 @@
   "newTab": "New tab",
   "hook": {
     "head": "From the click to the desktop",
-    "note": ["Real recording, real time. A later visit, from a saved desktop.", "First visit takes longer."],
-    "square": ["Real time: a later visit, from a saved desktop.", "First visit takes longer."]
+    "note": ["Real recording, real time. A later visit, files still in memory.", "First a stored picture, then the running system. A first visit takes longer."],
+    "square": ["Real time: a later visit, files still in memory.", "First visit takes longer."]
   },
   "what": {
     "lines": ["Google’s official Googlebook OS,", "on machines it was not made for."],
@@ -26,7 +26,7 @@
     "first": "Until the first picture",
     "answer": "Until the restored system answers a command",
     "us": "this project",
-    "noteHosted": ["This is the version in the repository. The web page at the start of this film needs {hosted} s."],
+    "noteHosted": ["This is the repository version. The web page at the start of this film also needs about {hosted} s, files still in memory."],
     "note": ["Medians of {runs} runs each on one Mac with an M6 chip, headless Chromium. The bars grow in real time.", "The systems differ: ours is the official desktop image, wasmdroid runs a phone system."]
   },
   "end": {
@@ -50,7 +50,8 @@
       "file": ["recovery.zip", "{download} GB,", "from Google"],
       "wait": "about {first_start} s",
       "cond": ["on an otherwise idle M6 Mac,", "longer on a slower or busy computer"],
-      "shortened": "Only this first time. The wait is shortened here.",
+      "shortened": "The first start. The wait is shortened here.",
+      "about": "about",
       "later": ["until the desktop is back,", "on a later visit"],
       "laterIf": ["with the files still in memory"],
       "last": ["Nothing to install.", "You need Chrome on a computer."],
