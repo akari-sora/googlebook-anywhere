@@ -28,7 +28,7 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 <table align="left"><tr><th width="262">アプリを入れる</th></tr><tr><td width="262" height="520" valign="top">
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![Galaxy Tab S9。アプリの中の Googlebook のデスクトップで、Chrome がウェブページを表示](showcase/card-app.webp)</picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![Galaxy Tab S9 の絵に、実機の Googlebook デスクトップの画面。Chrome が iana.org を表示](showcase/card-app.webp)</picture>
 
 **開発中**。まだダウンロードできません。Galaxy Tab S9（1 台）で確認
 

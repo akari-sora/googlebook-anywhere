@@ -28,7 +28,7 @@
 
 <table align="left"><tr><th width="262">安装 App</th></tr><tr><td width="262" height="520" valign="top">
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![Galaxy Tab S9，App 里是 Googlebook 桌面，Chrome 开着网页](showcase/card-app.webp)</picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![绘制的 Galaxy Tab S9，屏幕上是 Googlebook 桌面的真机画面，Chrome 开着 iana.org](showcase/card-app.webp)</picture>
 
 **开发中**，还不能下载。在一台 Galaxy Tab S9 上实测
 

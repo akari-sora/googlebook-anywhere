@@ -28,7 +28,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 <table align="left"><tr><th width="262">Install an app</th></tr><tr><td width="262" height="520" valign="top">
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![Galaxy Tab S9 with the app open: Chrome on the Googlebook desktop shows a web page](showcase/card-app.webp)</picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![A drawn Galaxy Tab S9 with a real picture of the Googlebook desktop: Chrome shows iana.org](showcase/card-app.webp)</picture>
 
 **In development,** no download yet. Tested on one Galaxy Tab S9
 

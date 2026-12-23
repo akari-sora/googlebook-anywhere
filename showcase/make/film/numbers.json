@@ -1,0 +1,16 @@
+{
+  "note": "Every number and address the film shows. Texts name them by {id}. show: how it is written, if not as the value itself (per language, if it differs). check.py looks for them in the front pages.",
+  "web_address": "akari-sora.github.io/gbos-web",
+  "repository": "github.com/akari-sora/googlebook-anywhere",
+  "values": {
+    "version": { "value": "v0.3.6", "from": "README.md, Three ways to run it" },
+    "first": { "value": 0.31, "unit": "s", "from": "README.md, Measured results, row 1; web/bench/results/2026-12-23-return-visit.json (median 314.5 ms)" },
+    "first_other": { "value": 1.06, "unit": "s", "from": "the same row, wasmdroid (median 1064.5 ms)" },
+    "answer": { "value": 0.54, "unit": "s", "from": "README.md, Measured results, row 2; the same file (median 544.5 ms)" },
+    "answer_other": { "value": 1.45, "unit": "s", "from": "the same row, wasmdroid (median 1454 ms)" },
+    "first_start": { "value": 75, "unit": "s", "from": "README.md, the first start in the browser; always shown with its condition, an otherwise idle M6 Mac" },
+    "download": { "value": 7.7, "unit": "GB", "from": "README.md, Start: the recovery image from Google" },
+    "runs": { "value": 10, "from": "README.md, Measured results, row 1" },
+    "speed": { "value": 4, "from": "film.js, ways.js: how much faster than real the recordings are shown, except in the first scene of the film, which is in real time" }
+  }
+}

@@ -6,7 +6,7 @@ Google 公式の Googlebook OS（arm64 版）をアプリとして、タブレ�
 
 **開発中です**。ダウンロードできるものはまだなく、時期も決まっていません。コードはまだこのリポジトリにありません。
 
-![Android タブレットの Chrome で開いたウェブページ](../showcase/way-app.webp)
+[![アプリを入れる：Galaxy Tab S9 の絵に、実機の Googlebook デスクトップのスクリーンショット。Chrome が iana.org を表示](../showcase/way-app.ja.webp)](../showcase/way-app.ja.mp4)
 
 > Google の公式プロジェクトではありません。
 >

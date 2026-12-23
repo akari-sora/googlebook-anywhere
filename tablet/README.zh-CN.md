@@ -6,7 +6,7 @@
 
 **开发中**。目前没有可以下载的内容，也还没有日期。代码还不在这个仓库里。
 
-![在 Android 平板上用 Chrome 打开网页](../showcase/way-app.webp)
+[![安装 App：绘制的 Galaxy Tab S9，屏幕上是 Googlebook 桌面的真机截图，Chrome 开着 iana.org](../showcase/way-app.zh-CN.webp)](../showcase/way-app.zh-CN.mp4)
 
 > 这不是 Google 的官方项目。
 >

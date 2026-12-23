@@ -6,7 +6,7 @@ Google's official Googlebook OS (arm64 edition) as an app, beside the tablet's o
 
 **In development.** There is nothing to download yet, and there is no date. The code is not in this repo yet.
 
-![Chrome showing a web page, on an Android tablet](../showcase/way-app.webp)
+[![Install an app: a drawn Galaxy Tab S9 with a real screenshot of the Googlebook desktop, where Chrome shows iana.org](../showcase/way-app.webp)](../showcase/way-app.mp4)
 
 > This is not an official Google project.
 >
