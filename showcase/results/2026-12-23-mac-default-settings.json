@@ -664,7 +664,66 @@
     ],
     "short_of_memory": false
    }
-  ]
+  ],
+  "started_by_the_test_tool": {
+   "what": "the same source files in our test pack, set up in an empty folder, a new disk with the setup done, 6 GB and 1280x800",
+   "runs": [
+    {
+     "start_command_to_login_screen_s": 2.403,
+     "short_of_memory": false
+    },
+    {
+     "start_command_to_login_screen_s": 2.389,
+     "short_of_memory": false
+    },
+    {
+     "start_command_to_login_screen_s": 2.391,
+     "short_of_memory": false
+    },
+    {
+     "start_command_to_login_screen_s": 2.34,
+     "short_of_memory": false
+    },
+    {
+     "start_command_to_login_screen_s": 2.345,
+     "short_of_memory": true
+    }
+   ],
+   "n": 4,
+   "median_s": 2.39,
+   "min_s": 2.34,
+   "max_s": 2.403
+  },
+  "build_and_update": {
+   "chip": "Apple M5 Ultra",
+   "memory_gb": 256,
+   "macos": "27.2.1",
+   "jobs": 8,
+   "from_an_empty_folder_s": [
+    565,
+    696
+   ],
+   "only_the_app_s_window_program_changed": {
+    "stages_run": [
+     "host"
+    ],
+    "s": 21
+   },
+   "nothing_changed_s": 0,
+   "one_line_added_to_the_tool_chain_s_script": {
+    "stages_run": [
+     "toolchain",
+     "tools",
+     "cuttlefish",
+     "host",
+     "guest",
+     "vendor",
+     "disk"
+    ],
+    "s": 329,
+    "result": "every program, the kernel files and the hardware partition have the same hash as before; the user's disk and the partitions from Google's file were not touched"
+   }
+  }
  },
  "android_and_the_network_while_macos_waits_for_an_answer": {
   "how": "the app opened by macOS, the question about the local network open and unanswered, commands sent from inside Android; the Mac itself uses a DNS server on the internet",
