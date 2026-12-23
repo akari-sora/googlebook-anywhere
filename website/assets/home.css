@@ -25,7 +25,7 @@ h1{font-size:clamp(36px,4.6vw,66px);line-height:1.08;white-space:pre-line}
 .glass video,.glass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tell{padding:34px 0 0}
 .tell h2{font-size:clamp(24px,2.1vw,31px);line-height:1.25}
-.way:first-of-type .tell h2{font-size:clamp(26px,2.7vw,40px)}
+.way:first-of-type .tell h2{font-size:clamp(26px,2.5vw,34px)}
 .state{margin-top:6px;font-weight:600;line-height:1.5;color:var(--slate)}
 .state.new,.state.out{color:var(--blue)}
 .tell dl{margin-top:16px;display:grid;gap:12px;color:var(--slate);font-size:16px;line-height:1.6}
