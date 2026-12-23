@@ -29,11 +29,12 @@ const clicks = (g("clicks", "") || "").split(";").filter(Boolean).map((c) => { c
 async function click(s) {
 	while (clicks.length && (Number.isNaN(+clicks[0].at) ? (await ev(`window.android?.marks?.${clicks[0].at}`)) !== undefined : s >= +clicks[0].at)) {
 		const { at, xy } = clicks.shift(), [x, y] = JSON.parse(await ev(`(() => { const e = window.vm?.evdev; if (e && !window.reached) { window.reached = []; const f = e.tabletButton.bind(e); e.tabletButton = (...a) => { window.reached.push(a[1]); return f(...a); }; } const c = document.getElementById("s"), r = c.getBoundingClientRect(), k = Math.min(r.width / c.width, r.height / c.height), w = c.width * k, h = c.height * k; return JSON.stringify([r.left + (r.width - w) / 2 + ${xy[0]} * w, r.top + (r.height - h) / 2 + ${xy[1]} * h]); })()`));
-		for (const type of ["mousePressed", "mouseReleased"]) { await send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mousePressed" ? 1 : 0, clickCount: 1 }); await sleep(80); }
-		console.log(`click at ${at} (${s.toFixed(1)} s):`, await ev("window.vm ? `${window.reached?.length} button events in the guest, saved ${window.android.marks.first_saved !== undefined}` : 'no machine yet'"));
+		const was = await ev("Object.keys(window.android?.marks ?? {}).at(-1)"); for (const type of ["mousePressed", "mouseReleased"]) { await send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mousePressed" ? 1 : 0, clickCount: 1 }); await sleep(80); }
+		console.log(`click at ${at} (${s.toFixed(1)} s, after ${was}):`, await ev("window.vm ? `${window.reached?.length} button events in the guest, saved ${window.android.marks.first_saved !== undefined}` : `the page is at ${Object.keys(window.android.marks).at(-1)}`"));
 	}
 }
 let why = "time";
+for (let k = 0; k < 2000 && Number.isNaN(+(clicks[0]?.at ?? 0)) && clicks[0].at === "look"; k++) { await click(0); await sleep(2); } // the saved picture: the machine is there 0.2 s later
 while (performance.now() - t0 < SECS * 1000) {
 	await sleep(500); await pull(); const s = (performance.now() - t0) / 1000;
 	while (shots.length && s >= shots[0]) { const n = shots.shift(), u = await ev(`document.getElementById("s")?.toDataURL("image/png") ?? ""`); if (u?.startsWith("data:")) writeFileSync(path.join(OUT, `shot-${n}.png`), Buffer.from(u.split(",")[1], "base64")); }

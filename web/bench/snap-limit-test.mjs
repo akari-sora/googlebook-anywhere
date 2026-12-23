@@ -25,17 +25,17 @@ const { save } = await import(out), json = (x) => new TextEncoder().encode(JSON.
 /** One save over an old one: the disk needs `ms`, the kernel waits 200, its signal is heard `late` ms after the guest ran on, and the head takes `head` ms. */
 async function one(name, ms, late, want, head = 0) {
 	disk = ms; slow = head; root = new D(); const old = new D(), memory = new Uint8Array(8192).fill(1); root.kids.set("gbos-snap", old);
-	for (const [n, d] of [["head-old.bin", new Uint8Array(1)], ["mem-old-0.bin", new Uint8Array(8192).fill(9)], ["meta.json", json({ v: 4, key: "k", head: "head-old.bin", parts: [{ file: "mem-old-0.bin", bytes: 8192, runs: 1 }] })]]) { const f = new F(); f.data = d; old.kids.set(n, f); }
+	for (const [n, d] of [["head-old.bin", new Uint8Array(1)], ["look-old.webp", new Uint8Array(1)], ["mem-old-0.bin", new Uint8Array(8192).fill(9)], ["meta.json", json({ v: 4, key: "k", head: "head-old.bin", look: "look-old.webp", parts: [{ file: "mem-old-0.bin", bytes: 8192, runs: 1 }] })]]) { const f = new F(); f.data = d; old.kids.set(n, f); }
 	const vm = { snapshot: (o) => new Promise((res, rej) => { const ac = new AbortController(); let over = false, t = setTimeout(() => { over = true; memory.fill(2); setTimeout(() => { const e = Object.assign(new Error("snapshot: not committed"), { name: "SnapshotCommitError", timedOut: true }); ac.abort(e); rej(e); }, late); }, 200);
 		o.commit({ memory }, ac.signal).then(() => { clearTimeout(t); if (!over) res({}); }, (e) => { clearTimeout(t); if (!over) rej(e); }); }) };
-	const said = await save(vm, "k", { limit: 200 }).then(() => "saved", (e) => `not saved (${e.message})`); await sleep(500);
-	const d = root.kids.get("gbos-snap"), meta = JSON.parse(new TextDecoder().decode(d.kids.get("meta.json").data)), mem = d.kids.get(meta.parts[0].file)?.data, whole = !!mem && new Set(mem).size === 1, got = `${said.split(" (")[0]}, next visit: ${meta.head === "head-old.bin" ? "the old save" : "the new save"}, ${whole ? "whole" : "TORN"}, ${d.kids.size} files`;
+	const said = await save(vm, "k", { limit: 200, look: new Uint8Array(7) }).then(() => "saved", (e) => `not saved (${e.message})`); await sleep(500);
+	const d = root.kids.get("gbos-snap"), meta = JSON.parse(new TextDecoder().decode(d.kids.get("meta.json").data)), mem = d.kids.get(meta.parts[0].file)?.data, whole = !!mem && new Set(mem).size === 1, got = `${said.split(" (")[0]}, next visit: ${meta.head === "head-old.bin" ? "the old save" : "the new save"}, ${whole ? "whole" : "TORN"}, ${d.kids.has(meta.look) ? "with its picture" : "NO PICTURE"}, ${d.kids.size} files`;
 	const ok = got === want; if (!ok) bad++; console.log(ok ? "PASS" : "FAIL", name, "|", got, ok ? "" : `| wanted: ${want}`);
 }
-await one("in time", 50, 0, "saved, next visit: the new save, whole, 3 files");
-await one("too slow", 500, 0, "not saved, next visit: the old save, whole, 3 files");
-await one("too slow, and the signal is heard after the last read", 250, 120, "not saved, next visit: the old save, whole, 3 files");
-await one("the memory in time, the head too slow", 50, 0, "not saved, next visit: the old save, whole, 3 files", 250);
+await one("in time", 50, 0, "saved, next visit: the new save, whole, with its picture, 4 files");
+await one("too slow", 500, 0, "not saved, next visit: the old save, whole, with its picture, 4 files");
+await one("too slow, and the signal is heard after the last read", 250, 120, "not saved, next visit: the old save, whole, with its picture, 4 files");
+await one("the memory in time, the head too slow", 50, 0, "not saved, next visit: the old save, whole, with its picture, 4 files", 250);
 /** The second save over what is there: `was` is the record of the save before it (null: deleted), `extra` a file that a closed tab left. */
 async function second(name, was, want) {
 	disk = 5; slow = 0; root = new D(); const d = new D(); if (was !== undefined) { root.kids.set("gbos-snap", d); const f = new F(); f.data = json(was); d.kids.set("meta.json", f); for (const n of ["head-old.bin", "mem-old-0.bin", "mem-cut-0.bin"]) d.kids.set(n, new F()); }

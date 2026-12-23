@@ -13,6 +13,7 @@
 #   broken   two failed restores in a row, "Try again"       slow     a disk that was too slow once, "Try again"
 #   forget   "Delete the saved desktop", then keep it again  drop     "Delete the image and the saved desktop"
 #   address  the shortest address (?image=own): a first start, the visit after it; then with the setup wizard, which is never saved
+#   early    a click on Settings in the saved picture, before the machine is there: OUT/early/shot-14.png must show Settings
 #   lost     the browser threw everything away; the tab closed before and during the first save
 #   later    the second save: the tab closed before it and during it, a touch while the page waits for it, and the save itself
 set -u; cd "$(dirname "$0")/.." || exit 1; C=${CHROME:?}; F=${FILE:-}; O=${OUT:-run/save}; P=${PROFILE:-run/prof-save}; mkdir -p "$O"; T=${1:?a case, see the first lines}
@@ -81,6 +82,8 @@ lost) # the browser has thrown everything away: the page says so and asks for th
 untick) # the box beside the file chooser is not ticked: nothing is saved, and the next visit boots too, says why, and offers it
  [ ! -e "$P-untick" ] || { echo "$P-untick is there already: move it away"; exit 2; }; perl -e 'alarm 280; exec @ARGV' node bench/page-import.mjs --chrome "$C" --url "$URL" --file "$F" --profile "$P-untick" --until user_unlocked --secs 240 --untick 1 --shots $O/untick.png 2>&1 | tail -1 | cut -c1-2600
  perl -e 'alarm 200; exec @ARGV' $R "$C" --profile "$P-untick" --url "$URL" --out $O/untick2 --until user_unlocked --secs 150 --eval "$LOOK" > $O/untick2.out 2>&1; grep ^eval $O/untick2.out; short $O/untick2.out ;;
+early) # the picture is there first; the click on it waits for the machine
+ perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL&rest=3600000" --out $O/early --secs 15 --shots 14 --clicks look:0.92,0.555 > $O/early.out 2>&1; grep ^click $O/early.out; short $O/early.out ;;
 address) # nothing else in the address, as a visitor has it. The wizard waits for the visitor: no save, no second start, and what is saved stays
  gone; A="${URL%%\?*}?image=own&dev=0"; WHERE="${LOOK/restored:/address: location.search, last: Object.keys(m.marks).at(-1), restored:}"
  perl -e 'alarm 260; exec @ARGV' $R "$C" --profile "$P" --url "$A" --out $O/ad1 --until first_saved --secs 240 --eval "$WHERE" > $O/ad1.out 2>&1; grep ^eval $O/ad1.out; short $O/ad1.out
