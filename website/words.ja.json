@@ -1,6 +1,6 @@
 {
 "lang_name":"日本語","title":"Googlebook Anywhere：ブラウザー、Mac、PC、タブレットで動く Googlebook OS",
-"description":"Google が Googlebook ノート PC 用に作った Android 17 のデスクトップを、ブラウザーのタブ、Mac、PC で動かします。Android タブレット版は開発中で、まだダウンロードできません。オープンソース、非公式。",
+"description":"Google が Googlebook ノート PC 用に作った Android 17 のデスクトップ OS を、ブラウザーのタブ、Mac、PC で動かします。Android タブレット 1 機種向けの版は開発中で、まだダウンロードできません。オープンソース、非公式。",
 "skip":"始め方へ移動","nav":"メインメニュー","nav_web":"ブラウザー","nav_mac":"Mac","nav_pc":"PC","nav_tab":"タブレット","nav_speed":"速さ","nav_code":"ソース",
 "h1":"Googlebook OS を、\nGooglebook の外へ",
 "lead":"Google が Googlebook ノート PC 用に作った、Android 17 のデスクトップです。このオープンソースのプロジェクトは、それをブラウザーのタブ、Mac、PC、Android タブレットで動かします。",
