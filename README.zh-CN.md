@@ -8,9 +8,9 @@
 
 ## 三种开始方式
 
-<table align="left"><tr><th width="278">打开网页</th></tr><tr><td width="278" height="460" valign="top">
+<table align="left"><tr><th width="262">打开网页</th></tr><tr><td width="262" height="480" valign="top">
 
-![浏览器标签页里的桌面，开着“设置”和“文件”两个窗口](showcase/way-web.zh-CN.webp)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-web-still.webp">![Mac，Chrome 标签页里是 Googlebook OS 的桌面，开着“设置”窗口](showcase/card-web.webp)</picture>
 
 **新增**。在 Apple M6 的 Mac 上实测
 
@@ -24,9 +24,9 @@
 
 </td></tr></table>
 
-<table align="left"><tr><th width="278">安装 App</th></tr><tr><td width="278" height="460" valign="top">
+<table align="left"><tr><th width="262">安装 App</th></tr><tr><td width="262" height="480" valign="top">
 
-![在 Android 平板上用 Chrome 打开网页](showcase/way-app.zh-CN.webp)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![Galaxy Tab S9，App 里是 Googlebook 桌面，Chrome 开着网页](showcase/card-app.webp)</picture>
 
 **开发中**，还不能下载。在一台 Galaxy Tab S9 上实测
 
@@ -40,9 +40,9 @@
 
 </td></tr></table>
 
-<table align="left"><tr><th width="278">安装到电脑</th></tr><tr><td width="278" height="460" valign="top">
+<table align="left"><tr><th width="262">安装到电脑</th></tr><tr><td width="262" height="480" valign="top">
 
-![Acer Chromebook Spin 714 真机的欢迎界面（繁体中文）](showcase/way-pc.zh-CN.webp)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-pc-still.webp">![Acer Chromebook Spin 714，从 U 盘启动，屏幕上是设置界面（繁体中文）](showcase/card-pc.webp)</picture>
 
 **已发布 v0.3.6**。在一台 Acer Chromebook Spin 714（工程样机）上实测
 
@@ -57,6 +57,8 @@
 </td></tr></table>
 
 <br clear="all">
+
+设备、浏览器窗口和平板自己的主屏幕是绘制的。上面的 Googlebook OS 画面都是真的：真机录像和截图（电脑上显示的是繁体中文）。等待的时间已剪掉。
 
 Mac 版 App 也在开发中，同样还不能下载。
 

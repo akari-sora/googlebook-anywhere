@@ -79,7 +79,7 @@ def shape(path):
         plain = unnest(CODE_SPAN.sub(lambda m: m.group(1) * 2, line))
         for match in LINK.finditer(plain):
             (pictures if match.group(0).startswith('!') else others).append(neutral(match.group(1)))
-        pictures.extend(SOURCE.findall(plain))
+        pictures.extend(neutral(target) for target in SOURCE.findall(plain))
         tables.extend(CARD.findall(plain))
         if plain.startswith('|'):
             tables.append(plain.count('|'))

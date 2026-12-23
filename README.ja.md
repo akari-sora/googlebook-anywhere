@@ -8,9 +8,9 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 ## 三つの始め方
 
-<table align="left"><tr><th width="278">ウェブページを開く</th></tr><tr><td width="278" height="460" valign="top">
+<table align="left"><tr><th width="262">ウェブページを開く</th></tr><tr><td width="262" height="480" valign="top">
 
-![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](showcase/way-web.ja.webp)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-web-still.webp">![Mac。Chrome のタブに Googlebook OS のデスクトップと「設定」のウィンドウ](showcase/card-web.webp)</picture>
 
 **新規追加**。Apple M6 の Mac で確認
 
@@ -24,9 +24,9 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 </td></tr></table>
 
-<table align="left"><tr><th width="278">アプリを入れる</th></tr><tr><td width="278" height="460" valign="top">
+<table align="left"><tr><th width="262">アプリを入れる</th></tr><tr><td width="262" height="480" valign="top">
 
-![Android タブレットの Chrome で開いたウェブページ](showcase/way-app.ja.webp)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![Galaxy Tab S9。アプリの中の Googlebook のデスクトップで、Chrome がウェブページを表示](showcase/card-app.webp)</picture>
 
 **開発中**。まだダウンロードできません。Galaxy Tab S9 1 台で確認
 
@@ -40,9 +40,9 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 </td></tr></table>
 
-<table align="left"><tr><th width="278">PC にインストール</th></tr><tr><td width="278" height="460" valign="top">
+<table align="left"><tr><th width="262">PC にインストール</th></tr><tr><td width="262" height="480" valign="top">
 
-![Acer Chromebook Spin 714 実機のようこそ画面（中国語表示）](showcase/way-pc.ja.webp)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-pc-still.webp">![Acer Chromebook Spin 714。USB メモリーから起動し、設定画面を表示（中国語）](showcase/card-pc.webp)</picture>
 
 **公開済み v0.3.6**。Acer Chromebook Spin 714（試作機）1 台で確認
 
@@ -57,6 +57,8 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 </td></tr></table>
 
 <br clear="all">
+
+デバイス、ブラウザーのウィンドウ、タブレット自体のホーム画面は絵です。その中の Googlebook OS の画面は本物で、録画とスクリーンショットです（PC の画面は中国語）。待ち時間は省いています。
 
 Mac 用のアプリも開発中で、こちらもまだダウンロードできません。
 

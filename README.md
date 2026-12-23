@@ -8,9 +8,9 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 ## Three ways in
 
-<table align="left"><tr><th width="278">Open a web page</th></tr><tr><td width="278" height="460" valign="top">
+<table align="left"><tr><th width="262">Open a web page</th></tr><tr><td width="262" height="480" valign="top">
 
-![Desktop in a browser tab with two open windows, Settings and Files](showcase/way-web.webp)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-web-still.webp">![Mac with Googlebook OS in a Chrome tab: the desktop with the Settings window open](showcase/card-web.webp)</picture>
 
 **New.** Tested on Macs with an Apple M6
 
@@ -24,9 +24,9 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 </td></tr></table>
 
-<table align="left"><tr><th width="278">Install an app</th></tr><tr><td width="278" height="460" valign="top">
+<table align="left"><tr><th width="262">Install an app</th></tr><tr><td width="262" height="480" valign="top">
 
-![Chrome showing a web page, on an Android tablet](showcase/way-app.webp)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![Galaxy Tab S9 with the app open: Chrome on the Googlebook desktop shows a web page](showcase/card-app.webp)</picture>
 
 **In development,** no download yet. Tested on one Galaxy Tab S9
 
@@ -40,9 +40,9 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 </td></tr></table>
 
-<table align="left"><tr><th width="278">Install on a computer</th></tr><tr><td width="278" height="460" valign="top">
+<table align="left"><tr><th width="262">Install on a computer</th></tr><tr><td width="262" height="480" valign="top">
 
-![Welcome screen in Chinese on an Acer Chromebook Spin 714](showcase/way-pc.webp)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-pc-still.webp">![Acer Chromebook Spin 714, started from a USB stick: a setup screen, in Chinese](showcase/card-pc.webp)</picture>
 
 **Released, v0.3.6.** Tested on one Acer Chromebook Spin 714 (engineering sample)
 
@@ -57,6 +57,8 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 </td></tr></table>
 
 <br clear="all">
+
+The devices, the browser window and the tablet's own home screen are drawn. What Googlebook OS shows on them is real: recordings and screenshots (the PC is set to Chinese). The waits are cut out.
 
 A Mac app is in development too, also without a download yet.
 

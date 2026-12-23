@@ -8,9 +8,9 @@
 
 ## 三種開始方式
 
-<table align="left"><tr><th width="278">打開網頁</th></tr><tr><td width="278" height="460" valign="top">
+<table align="left"><tr><th width="262">打開網頁</th></tr><tr><td width="262" height="480" valign="top">
 
-![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](showcase/way-web.zh-TW.webp)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-web-still.webp">![Mac，Chrome 分頁裡是 Googlebook OS 的桌面，開著「設定」視窗](showcase/card-web.webp)</picture>
 
 **新增**。在 Apple M6 的 Mac 上實測
 
@@ -24,9 +24,9 @@
 
 </td></tr></table>
 
-<table align="left"><tr><th width="278">安裝 App</th></tr><tr><td width="278" height="460" valign="top">
+<table align="left"><tr><th width="262">安裝 App</th></tr><tr><td width="262" height="480" valign="top">
 
-![在 Android 平板上用 Chrome 開啟網頁](showcase/way-app.zh-TW.webp)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![Galaxy Tab S9，App 裡是 Googlebook 桌面，Chrome 開著網頁](showcase/card-app.webp)</picture>
 
 **開發中**，還不能下載。在一台 Galaxy Tab S9 上實測
 
@@ -40,9 +40,9 @@
 
 </td></tr></table>
 
-<table align="left"><tr><th width="278">安裝到電腦</th></tr><tr><td width="278" height="460" valign="top">
+<table align="left"><tr><th width="262">安裝到電腦</th></tr><tr><td width="262" height="480" valign="top">
 
-![Acer Chromebook Spin 714 實機的歡迎畫面](showcase/way-pc.zh-TW.webp)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-pc-still.webp">![Acer Chromebook Spin 714，從隨身碟開機，螢幕上是設定畫面](showcase/card-pc.webp)</picture>
 
 **已發布 v0.3.6**。在一台 Acer Chromebook Spin 714（工程樣機）上實測
 
@@ -57,6 +57,8 @@
 </td></tr></table>
 
 <br clear="all">
+
+裝置、瀏覽器視窗和平板自己的主畫面是繪製的。上面的 Googlebook OS 畫面都是真的：實機錄影和截圖。等待的時間已剪掉。
 
 Mac 版 App 也在開發中，同樣還不能下載。
 
