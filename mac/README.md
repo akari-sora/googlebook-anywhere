@@ -118,7 +118,7 @@ At the end, `setup.sh` compares the image with the one we tested, by hash.
 
 - **The virtual disk is a plain file.** Android encrypts its data, but the keys are guarded by a program inside the same machine, not by a chip. A short PIN could be guessed by someone who has the file. Turn on FileVault: it is what protects the guest on a lost Mac.
 - **A paused machine keeps its memory**, storage keys included, even while its screen is locked. macOS encrypts what it swaps out.
-- Every installation makes its own debugging key (adb) and puts its public half into its own image. No port leads into the guest unless you start `gbos-run` with `--adb-port`, which listens on 127.0.0.1.
+- Every installation makes its own debugging key (adb) and puts its public half into its own image. No port leads into the guest unless you start `gbos-run` with `--adb-port`, which listens on 127.0.0.1. One exception: if the Android emulator is installed, its radio program for the virtual Bluetooth runs beside the machine and listens there too, on 127.0.0.1 only.
 - **The way out is open.** Every Android app with internet access can also reach programs that listen on your Mac's own 127.0.0.1, at the address 10.0.2.2; macOS does not ask about that. It reaches your home network once you allow it (see Local network above).
 - With the Android emulator installed, the virtual Bluetooth radio listens on 127.0.0.1 without a password. Another program on your Mac could join it. Switch Bluetooth off in the app's Settings if you do not want that.
 - The rebuilt partition is not covered by Google's signature, so the machine starts without Android's verified boot.
