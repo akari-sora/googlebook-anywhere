@@ -12,11 +12,11 @@ Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the 
 
 ## Quick start
 
-You need Chrome on a computer, about 4.8 GB of free memory, and free disk space: 7.7 GB for the file, and for the browser up to 6 GB for a moment and 4.7 GB afterwards.
+You need Chrome on a computer, about 5 GB of free memory, and free disk space: 7.7 GB for the file, and for the browser up to 6 GB for a moment and 4.7 GB afterwards.
 
 1. **Download the system from Google.** One file, [recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip), 7.7 GB, straight from Google. Google's server lets no other web page read it, and we do not pass it on, so you download it yourself, once. Read [Google's terms](https://developers.google.com/googlebook) first.
 2. **Choose the file on the page.** The page reads it once. Use a normal window, not an incognito one.
-3. **Wait one to three minutes, once.** Only some updates of this page need it again. The first start takes about 70 seconds on an otherwise idle M6 Mac, and longer on a slower or busy computer. You can look at other tabs meanwhile: the title of this one says when it is ready. Clicks count only after the line under the picture says **Ready**. On [later visits](#later-visits), the desktop is there in 0.3 seconds while its files are still in the computer's memory, and in about 0.4 seconds when they have to come from the disk, as after a restart of the computer.
+3. **Wait one to three minutes, once.** Only some updates of this page need it again. The first start takes about 70 seconds on an otherwise idle M6 Mac, and longer on a slower or busy computer. You can look at other tabs meanwhile: the title of this one says when it is ready. Clicks count only after the line under the picture says **Ready**. On [later visits](#later-visits), the desktop is there in 0.3 seconds while its files are still in the computer's memory. When they have to be read from the disk, it takes longer.
 
 > This is not an official Google project. Neither the repo nor the page contains a file from Google's recovery image: you download the image from Google, and it stays on your computer.
 >
@@ -45,7 +45,11 @@ You need Chrome on a computer, about 4.8 GB of free memory, and free disk space:
 
 A later visit, in real time. [Video, 1080p](../showcase/browser-return.mp4)
 
-On a later visit, the saved desktop is on screen after **0.31 s** and answers a command after **0.54 s**. That is from the second save, on an Apple M6, with the page served from the same computer and its files still in memory. For [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system we measured 1.06 s and 1.45 s. Our first visit is clearly slower than wasmdroid's. The page on its web address, measured by itself on the same chip: right after the visit before, the desktop is there after 0.29 s and takes clicks after 0.37 s. When its files have to come from the disk, that is 0.35 s and 0.46 s (measured with the files put out of the computer's memory, not with a real restart). A picture of the saved desktop shows even sooner, after about 0.1 s. All conditions and every run: [docs/BENCHMARKS.md](../docs/BENCHMARKS.md#browser).
+On a later visit, the saved desktop is on screen after **0.31 s** and answers a command after **0.54 s**. That is from the second save, on an Apple M6, with the page served from the same computer and its files still in memory. For [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system we measured 1.06 s and 1.45 s. Our first visit is clearly slower than wasmdroid's.
+
+The page on its web address, by itself, on the same chip: right after the visit before, the running desktop is there after 0.29 s and takes clicks after 0.38 s. With the page before this update, that was 0.26 s and 0.45 s. When the files have to be read from the disk, it is there after 0.36 s and takes clicks after 0.46 s; before this update, 0.53 s and 0.75 s. For that, the files were put out of the computer's memory; a restart was not measured. A stored picture of the desktop shows sooner, after 0.1 s.
+
+All conditions and every run: [docs/BENCHMARKS.md](../docs/BENCHMARKS.md#browser).
 
 ## Later visits
 
