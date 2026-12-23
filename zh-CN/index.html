@@ -45,7 +45,7 @@
 <div class="tell">
 <h2>在浏览器里</h2>
 <p class="state new">新增，在 Apple M6 的 Mac 上实测</p>
-<dl><div><dt>需要</dt><dd>电脑上的 Chrome、大约 4.4 GB 可用内存。磁盘空间：下载文件 7.7 GB，浏览器里最多 7 GB（在 Windows 上估计 11 GB）。</dd></div><div><dt>还不能用</dt><dd>联网、声音和打字。鼠标可以用。</dd></div><div><dt>对你的设备</dt><dd>浏览器以外都不会改变。</dd></div></dl>
+<dl><div><dt>需要</dt><dd>电脑上的 Chrome、大约 5 GB 可用内存。磁盘空间：下载文件 7.7 GB；浏览器里短时间内最多 6 GB，之后 4.7 GB。</dd></div><div><dt>还不能用</dt><dd>联网和声音。鼠标和键盘可以用（美式键盘）。</dd></div><div><dt>对你的设备</dt><dd>浏览器以外都不会改变。</dd></div></dl>
 <p class="acts"><a class="go second" href="browser.html">怎么打开</a></p>
 </div>
 </article>
@@ -86,7 +86,7 @@
 <div class="races">
 <div class="race" data-unit="# 秒"><div><h3>浏览器：回到上次的桌面</h3><p class="where">M6 Mac，网页由同一台电脑提供，文件还在内存里</p><button type="button" data-stop="停止" hidden>跑一次（1 秒）</button></div><div class="lanes"><div class="lane ours" data-s="0.31"><p><span>本项目</span><b>0.31 秒</b></p><div class="track"><i class="run" style="width:29.25%"></i></div></div><div class="lane" data-s="1.06"><p><span>wasmdroid 的手机系统</span><b>1.06 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
 <div class="race" data-unit="# 秒"><div><h3>Mac：从关机到登录画面</h3><p class="where">M6 Mac，macOS 27.0；App 的默认值，虚拟机 4 GB 内存、画面 1920x1080；各启动 5 次</p><button type="button" data-stop="停止" hidden>跑一次（18 秒）</button></div><div class="lanes"><div class="lane ours" data-s="2.75"><p><span>本项目</span><b>2.75 秒</b></p><div class="track"><i class="run" style="width:15.23%"></i></div></div><div class="lane" data-s="18.06"><p><span>五项修改全部关闭</span><b>18.06 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
-<div class="race" data-unit="# 秒"><div><h3>平板：第一次启动 Chrome</h3><p class="where">Galaxy Tab S9；Googlebook OS 开机后第一次启动 Chrome，到 example.com 网页完整显示；各启动 12 次，都是我们 App 的同一个版本。打开设置时，系统有 24 个后台软件包不会运行。省下的时间有很大一部分来自这里，但不靠这一项，其他设置也能让启动快很多。</p><button type="button" data-stop="停止" hidden>跑一次（42 秒）</button></div><div class="lanes"><div class="lane ours" data-s="8.05"><p><span>打开加速设置</span><b>8.05 秒</b></p><div class="track"><i class="run" style="width:19.03%"></i></div></div><div class="lane" data-s="42.3"><p><span>关闭加速设置</span><b>42.3 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
+<div class="race" data-unit="# 秒"><div><h3>平板：第一次启动 Chrome</h3><p class="where">Galaxy Tab S9；Googlebook OS 开机后第一次启动 Chrome，到 example.com 网页完整显示；各启动 12 次，都是我们 App 的同一个版本。打开设置时，系统有 24 个后台软件包不会运行。省下的时间有很大一部分来自这里，但不靠这一项，其他设置也能让启动快很多。网页完成时，Chrome 有一条因为我们 App 的设置而出现的消息，在打开设置的 12 次启动里都还盖住看得到的最后几行；第二条算到它消失为止。</p><button type="button" data-stop="停止" hidden>跑一次（42 秒）</button></div><div class="lanes"><div class="lane ours" data-s="8.05"><p><span>打开加速设置：网页完成</span><b>8.05 秒</b></p><div class="track"><i class="run" style="width:19.03%"></i></div></div><div class="lane ours" data-s="11.5"><p><span>打开加速设置：Chrome 的消息也消失</span><b>11.5 秒</b></p><div class="track"><i class="run" style="width:27.19%"></i></div></div><div class="lane" data-s="42.3"><p><span>关闭加速设置</span><b>42.3 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
 </div>
 <p class="fair">第一次启动要等得更久：浏览器版在没有其他任务的 M6 Mac 上大约 70 秒，电脑较慢或正忙时会更久。这一项 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 明显更快。</p>
 </div>
@@ -142,7 +142,7 @@ install/install.sh --work ~/gbos-work</code></pre></div>
 
 <section class="know">
 <div class="in">
-<div><h2>动手之前要知道的事</h2><ul><li><b>电脑：</b>写入 U 盘会清空它；更换固件有可能让 Chromebook 变砖。<a href="../zh-TW/safety.html">安全说明（繁体中文）</a></li><li><b>浏览器：</b>不会上传任何东西，做过的更改也不会保留。</li><li><b>浏览器：</b>Android 的 SELinux 在这里只记录、不拦截，请不要输入重要的数据。</li><li><b>Mac：</b>虚拟磁盘是普通的文件，密钥由软件保管；Mac 丢失时，保护它的是 FileVault。</li><li><b>平板：</b>不用 root，也不用解锁 bootloader。</li></ul></div>
+<div><h2>动手之前要知道的事</h2><ul><li><b>电脑：</b>写入 U 盘会清空它；更换固件有可能让 Chromebook 变砖。<a href="../zh-TW/safety.html">安全说明（繁体中文）</a></li><li><b>浏览器：</b>不会上传任何东西，做过的更改也不会保留。</li><li><b>浏览器：</b>Android 的 SELinux 保护在这里已启用，但启动时的验证不起作用，请不要输入重要的数据。</li><li><b>Mac：</b>虚拟磁盘是普通的文件，密钥由软件保管；Mac 丢失时，保护它的是 FileVault。</li><li><b>平板：</b>不用 root，也不用解锁 bootloader。</li></ul></div>
 <div><h2>在你的机器上试试看</h2><p>最需要的是其他机器的测试反馈。可以从<a href="../zh-TW/contributing.html">参与贡献（繁体中文）</a>这一页和里面<a href="../zh-TW/contributing.html#適合入門的工作">适合入门的工作</a>开始。</p><p>Issue 和 merge request 请提交到 <a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a>；<a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a> 是只读镜像。</p></div>
 </div>
 </section>

@@ -31,14 +31,14 @@
 <details class="headings" open><summary>このページの内容</summary><nav aria-label="このページの内容"><ul><li class="h2"><a href="#クイックスタート">クイックスタート</a></li><li class="h2"><a href="#動くものまだ動かないもの">動くもの、まだ動かないもの</a></li><li class="h2"><a href="#速さ">速さ</a></li><li class="h2"><a href="#2-回目以降">2 回目以降</a></li><li class="h2"><a href="#仕組み">仕組み</a></li><li class="h2"><a href="#安全とプライバシー">安全とプライバシー</a></li><li class="h2"><a href="#自分でビルドして動かす">自分でビルドして動かす</a></li><li class="h2"><a href="#ライセンスと謝辞">ライセンスと謝辞</a></li></ul></nav></details><main id="text">
 <p><a class="button" href="https://akari-sora.github.io/gbos-web/">ブラウザーで開く</a></p>
 <p>これまで Apple M6 の Mac でしか試していません。</p>
-<p>Google からダウンロードしたリカバリーイメージを使って、Google 公式の Googlebook OS（arm64 版）を Chrome のタブ一つで起動します。インストールもビルドも要りません。<a href="index.html">Googlebook Anywhere</a> の一部です。インターネット、音、文字入力はまだ使えません。</p>
-<video src="../assets/way-web.ja.mp4" poster="../assets/way-web.ja.still.webp" aria-label="ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている" width="960" height="540" controls loop muted playsinline preload="metadata"></video>
+<p>Google からダウンロードしたリカバリーイメージを使って、Google 公式の Googlebook OS（arm64 版）を Chrome のタブ一つで起動します。インストールもビルドも要りません。<a href="index.html">Googlebook Anywhere</a> の一部です。インターネットと音はまだ使えません。</p>
+<video src="../assets/way-web.ja.mp4" poster="../assets/way-web.ja.still.webp" aria-label="ブラウザーのタブに表示されたデスクトップ。「設定」のウィンドウが開いている" width="960" height="540" controls loop muted playsinline preload="metadata"></video>
 <h2 id="クイックスタート">クイックスタート</h2>
-<p>必要なものは、パソコンの Chrome、約 4.4 GB の空きメモリー、そしてディスクの空き（ファイル用に 7.7 GB、ブラウザー用に Mac と Linux では最大 7 GB、Windows では推定で最大 11 GB）です。</p>
+<p>必要なものは、パソコンの Chrome、約 5 GB の空きメモリー、そしてディスクの空き（ファイル用に 7.7 GB、ブラウザー用に一時的に最大 6 GB、その後は 4.7 GB）です。</p>
 <ol>
 <li><strong>Google からシステムをダウンロードします</strong>。ファイルは一つ（<a href="https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip">recovery.zip</a>）、7.7 GB です。Google のサーバーはほかのウェブページに読み取りを許しておらず、このプロジェクトも再配布しないため、一度だけご自身でダウンロードします。先に <a href="https://developers.google.com/googlebook">Google の規約</a>をお読みください。</li>
 <li><strong>ページでファイルを選びます</strong>。読み込みは一度だけです。シークレット ウィンドウではなく、通常のウィンドウで開いてください。</li>
-<li><strong>1〜3 分待ちます（初回だけ）</strong>。Chrome またはこのページが更新されたあとは、もう一度行います。初回の起動は、ほかの作業をしていない M6 Mac で約 70 秒です。遅い PC や作業中の PC では、もっとかかります。その間はほかのタブを見ていてもかまいません。準備ができると、このタブのタイトルに表示されます。画面の下に<strong>準備ができました</strong>と表示されるまで、クリックは反映されません。<a href="#2-回目以降">2 回目以降</a>は、0.3 秒でデスクトップが表示されます。PC を再起動したあとは、ファイルがメモリーに残っていないので、もう少しかかります（未測定）。</li>
+<li><strong>1〜3 分待ちます（初回だけ）</strong>。もう一度必要になるのは、このページの一部の更新のあとだけです。初回の起動は、ほかの作業をしていない M6 Mac で約 70 秒です。遅い PC や作業中の PC では、もっとかかります。その間はほかのタブを見ていてもかまいません。準備ができると、このタブのタイトルに表示されます。画面の下に<strong>準備ができました</strong>と表示されるまで、クリックは反映されません。<a href="#2-回目以降">2 回目以降</a>は、ファイルが PC のメモリーに残っている間は 0.3 秒でデスクトップが表示されます。ディスクから読むときは、もう少しかかります。</li>
 </ol>
 <blockquote>
 <p>Google の公式プロジェクトではありません。リポジトリにもページにも、Google のリカバリーイメージのファイルは含まれていません。イメージは自分で Google からダウンロードし、自分の PC の外には出ません。</p>
@@ -51,8 +51,9 @@
 <tr><td>デスクトップ、ウィンドウ、タスクバー</td><td>動きます</td></tr>
 <tr><td>マウス</td><td>動きます</td></tr>
 <tr><td>タッチ</td><td>実装済みですが、未確認です</td></tr>
-<tr><td>「設定」と「ファイル」</td><td><a href="#second-save">2 回目の保存</a>のあとは、クリックから約 5 秒で中身が表示されます。その前は約 20 秒かかります</td></tr>
-<tr><td>インターネット、音、キーボード</td><td>まだありません</td></tr>
+<tr><td>「設定」と「ファイル」</td><td><a href="#second-save">2 回目の保存</a>のあとは、クリックから約 5 秒で中身が表示されます。その前は 14.0 秒かかります（中央値、13.3〜15.1 秒）</td></tr>
+<tr><td>キーボード</td><td>使えます。常に US 配列で、日本語と中国語の入力はまだできません</td></tr>
+<tr><td>インターネット、音</td><td>まだありません</td></tr>
 <tr><td>初期設定</td><td>省略されます</td></tr>
 <tr><td>タブを閉じたあとのファイルと設定</td><td>残りません</td></tr>
 </tbody>
@@ -60,14 +61,18 @@
 <ul>
 <li><strong>確認済み</strong>：Apple M6 の Mac の Chrome 159 でページを開くこと。ページは同じ PC から配信し、リカバリーは build 16560795 です。</li>
 <li><strong>未確認</strong>：Linux、Windows、ほかのブラウザー、ほかのプロセッサーでページを開くこと。</li>
-<li><strong>既知の問題</strong>：最初から起動するとき、Android のグラフィックサービスが一度止まり、自動で復帰することがあります。原因はまだわかっていません。</li>
+<li><strong>Android のログイン画面が出たとき</strong>（「User」「Use as guest」）は、グラフィックサービスが止まって自動で復帰しています。<strong>User</strong> をクリックすると、デスクトップに戻ります。</li>
+<li><strong>Android の起動中に、まれに起きる二つの問題</strong>：どちらも原因はまだ分かっていません。Android が止まったまま進まなくなるか、システムサービスの一つ（apexd）が止まって起動が途中で終わります。どちらの場合も、ページが自動で Android を起動し直します。前者は 3 分間進まなかったあと、後者はすぐです。その間、画面に出るのは初回の起動の説明のままで、起動し直していることは表示されません。</li>
+<li><strong>ページが新しい版に替わるときに、空きがない場合</strong>：そのときブラウザーの保存領域が完全にいっぱいだと、ページが止まり、空きがないと表示することがあります。前の版で保存したデスクトップは、新しい版では使えないときも、まだ場所を取っています。ディスクの空きを増やしてから、もう一度このページを開いてください。これは、ブラウザーの保存領域を制限したテストで確認したものです。ディスクが本当にいっぱいの状態では、まだ試していません。</li>
 </ul>
 <h2 id="速さ">速さ</h2>
 <video src="../assets/browser-return.mp4" poster="../assets/browser-return.still.webp" aria-label="実際の速度：保存したデスクトップを呼び戻し、「設定」と「ファイル」を開く" width="1280" height="720" controls loop muted playsinline preload="metadata"></video>
 <p>2 回目以降の表示で、実際の速度です。<a href="../assets/browser-return.mp4">動画（1080p）</a></p>
-<p>2 回目以降は、保存したデスクトップが <strong>0.31 秒</strong>で画面に戻り、<strong>0.54 秒</strong>でコマンドに応答します。2 回目に保存したデスクトップから始めて、ページを同じ PC から配信し、ファイルがメモリーに残っている状態で、Apple M6 で測りました。スマートフォン用システムを動かす <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> は、私たちの測定で 1.06 秒と 1.45 秒でした。初回は wasmdroid より明らかに遅いです。公開しているページだけを後で測ったときは 0.27 秒でした。すべての条件と結果：<a href="benchmarks.html#ブラウザー">docs/BENCHMARKS.ja.md</a>。</p>
+<p>2 回目以降は、保存したデスクトップが <strong>0.31 秒</strong>で画面に戻り、<strong>0.54 秒</strong>でコマンドに応答します。2 回目に保存したデスクトップから始めて、ページを同じ PC から配信し、ファイルがメモリーに残っている状態で、Apple M6 で測りました。スマートフォン用システムを動かす <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> は、私たちの測定で 1.06 秒と 1.45 秒でした。初回は wasmdroid より明らかに遅いです。</p>
+<p>公開アドレスのページだけを、同じチップで測りました。前回のすぐ後では、動作中のデスクトップが 0.29 秒で表示され、0.39 秒でクリックできるようになります。この更新の前は 0.26 秒と 0.43 秒でした。ファイルをディスクから読むときは 0.36 秒で表示され、0.48 秒でクリックできるようになります。更新の前は 0.55 秒と 0.77 秒でした。これはファイルをメモリーから追い出して測ったもので、実際の再起動では測っていません。保存したデスクトップの画像は、それより早く 0.1 秒で表示されます。</p>
+<p>すべての条件と結果：<a href="benchmarks.html#ブラウザー">docs/BENCHMARKS.ja.md</a>。</p>
 <h2 id="2-回目以降">2 回目以降</h2>
-<p>初回の起動は一度だけです。Chrome またはこのページが更新されたあとは、もう一度行います。デスクトップが起動すると、操作を始める前に、ページがそれをブラウザーに保存します。次回からは毎回そこから始まります。</p>
+<p>初回の起動は一度だけです。もう一度必要になるのは、このページの一部の更新のあとだけで、そのときはページがそう知らせ、イメージはそのまま残ります。デスクトップが起動すると、操作を始める前に、ページがそれをブラウザーに保存します。次回からは毎回そこから始まります。</p>
 <video src="../assets/browser-first.mp4" poster="../assets/browser-first.still.webp" aria-label="初回の表示を 10 倍速で再生：ページがリカバリーイメージを読み、Android が起動し、デスクトップが表示される" width="1280" height="796" controls loop muted playsinline preload="metadata"></video>
 <p>初回の表示を 10 倍速で再生しています。<a href="../assets/browser-first.mp4">動画</a></p>
 <p><img src="../assets/browser-saved.ja.webp" alt="2 回目以降のページ：保存済みのデスクトップの下に、変更した内容が残らないことを示す行と、削除用のボタンが二つ表示されている" width="1360" height="826" loading="lazy" decoding="async"></p>
@@ -77,12 +82,15 @@
 <li>保存したデスクトップは暗号化されません。この PC のこのブラウザーの中だけに残ります。</li>
 <li>残したくない場合は、ファイル選択欄の横のチェックを外します。その場合は毎回、起動に約 1 分かかります。</li>
 <li>画面の下のボタンで、保存したデスクトップだけを、またはイメージも一緒に削除できます。</li>
+<li>起動が途中で終わったり止まったりすると、ページが自動で起動し直します。途中で終わったときは 2 回まで、3 分間進まなかったときは 1 回です。それでも起動しないときは、ページがそれを知らせます。</li>
 <li>保存したデスクトップが 2 回続けて起動しなかったときや、ディスクが遅くて保存できなかったときは、ページがそれを知らせ、保存をやめます。<strong>もう一度試す</strong>を押すと、また保存するようになります。</li>
-<li>ブラウザーに必要なディスクの空きは、Mac と Linux では最大 7 GB、Windows では最大 11 GB です。Windows の値は見積もりで、まだ誰も試していません。Mac での実測では、最大 6.3 GB でした。2 回目の保存に必要な空きがなければ、最初に保存したものがそのまま残ります。</li>
+<li>Chrome が更新されても、保存したデスクトップはそのまま使えます。Chrome 159 で保存したものは 160 でも、160 で保存したものは 159 でも表示されました。もし起動しなければ、ページが一度だけ最初から起動し、新しく保存します。</li>
+<li><strong>このページの更新</strong>は、いまの版を使っている間に読み込まれ、次に開いたときに新しい版になります。読み込みをいつ始めるかは Chrome が決めます。私たちのテストでは、早いときはページを開いてから4秒後、遅いときは約1分後でした。分かっている制限が二つあります。読み込みの途中でタブを閉じると、いちばん大きいカーネルのファイル（14 MB）は、次に最初から読み込み直します。オープンソースのディスクが変わったときは、新しい版を初めて開いたときに読み込みます。そのときは、どこまで進んだかをページに表示します。</li>
+<li>ブラウザーに必要なディスクの空きは、一時的に最大 6 GB、その後は 4.7 GB です。内訳は、イメージが 3.4 GB、圧縮して保存する起動済みのデスクトップが最大 1.3 GB です。2 回目の保存に必要な空きがなければ、最初に保存したものがそのまま残ります。</li>
 </ul>
 <h2 id="仕組み">仕組み</h2>
 <ol>
-<li>オープンソースの部分（55 MB）は、ページに含まれています。カーネル、描画部品、このプロジェクトの起動イメージ、ドライバーです。どれも Google のリカバリーイメージから取ったものではありません。</li>
+<li>オープンソースの部分（54 MB）は、ページに含まれています。カーネル、描画部品、このプロジェクトの起動イメージ、ドライバーです。どれも Google のリカバリーイメージから取ったものではありません。</li>
 <li>ページは Google のファイルのうち必要な 2.95 GB だけを読み（全体は 7.7 GB）、三つのパーティション（system、system_ext、product）を取り出して、ブラウザーの専用領域に置きます。内容は変更せず、読み取るだけです。四つ目の system_b からは、アプリのコンパイル済みコードだけを残し、大きな AI モデルのファイルは残しません。</li>
 <li><a href="https://github.com/pithings/unkernel">unkernel</a> が Linux と arm64 プロセッサーを WebAssembly として動かします。このプロジェクトの小さな起動イメージが、公式パーティションにある Android 自身の最初のプログラムを起動します。初回には、イメージ付属のツールで SELinux ポリシーもコンパイルし、結果をブラウザーに残します。</li>
 <li>ハードウェアに関わる部分には、wasmdroid のリリースに含まれる、仮想マシン用の LineageOS イメージを使います。</li>
@@ -93,14 +101,14 @@
 <ul>
 <li>ページが通信する相手は、ページの配信元のアドレスだけです。アップロードはされません。</li>
 <li>Google のパーティションと保存したデスクトップは、このブラウザーの専用領域に残ります。保存したデスクトップは暗号化されません。画面の下のボタンで削除できます。</li>
-<li>このモジュールでは、Android の SELinux は記録するだけで、止めはしません。大切な情報は入力しないでください。</li>
+<li>Android の SELinux による保護は有効です（ルールの一部はこのプロジェクトで追加しました）。Android の確認付きブートは働いていません。大切な情報は入力しないでください。</li>
 </ul>
 <h2 id="自分でビルドして動かす">自分でビルドして動かす</h2>
 <p>Docker を使ってすべてをソースからビルドし、自分の PC でページを配信することもできます。コマンド、オプション、ファイル、テスト：<a href="build.html">BUILD.ja.md</a>。</p>
 <h2 id="ライセンスと謝辞">ライセンスと謝辞</h2>
-<p>このディレクトリには複数のライセンスがあり、対応表は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/web/LICENSES.md">LICENSES.md</a> にあります。自分たちで書いたコードは、リポジトリ全体と同じ GPL-3.0-or-later です。ページ、<code>run.sh</code>、<code>build.sh</code>、測定用プログラム、起動イメージに入れた自作のプログラムがこれにあたります。カーネルと描画部品のビルドを制御する二つのスクリプトは GPL-2.0-or-later です。それぞれの GPL-2.0 の成果物のソースに含まれるためです。unkernel、wasmdroid、Linux、virglrenderer をもとにした部分は、元のプロジェクトのライセンスを引き継ぎます。ビルドしたカーネルは、全体として GPL-2.0-only です。ビルドしたファイルに添える表示は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/web/NOTICES.txt">NOTICES.txt</a> にあります。</p>
+<p>このディレクトリには複数のライセンスがあり、対応表は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/web/LICENSES.md">LICENSES.md</a> にあります。自分たちで書いたコードは、リポジトリ全体と同じ GPL-3.0-or-later です。ページ、<code>run.sh</code>、<code>build.sh</code>、測定用プログラム、起動イメージに入れた自作のプログラムがこれにあたります。カーネルと描画部品のビルドを制御する二つのスクリプトは GPL-2.0-or-later です。それぞれの GPL-2.0 の成果物のソースに含まれるためです。unkernel、wasmdroid、Linux、virglrenderer をもとにした部分は、元のプロジェクトのライセンスを引き継ぎます。ビルドしたカーネルは、全体として GPL-2.0-only です。ビルドしたファイルに添える表示は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/web/NOTICES.txt">NOTICES.txt</a> にあります。</p>
 <p>このモジュールは、Pooya Parsa の <a href="https://github.com/pithings/unkernel">unkernel</a> と Aditya Salunkhe の <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> を土台にしています。二人の仕事がなければ、このモジュールはありませんでした。</p>
-<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/web/README.ja.md">web/README.ja.md · eebcc9f</a></p>
+<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/web/README.ja.md">web/README.ja.md · 87ca3d6</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

@@ -46,7 +46,7 @@
 <tr><td>Chrome 會顯示的一行字</td><td>"Chrome is loading flags from a command-line file. Stability and security may be affected."（Chrome 正從命令列檔案載入旗標，穩定性和安全性可能受影響。）原因是我們的 App 設定了一個 Chrome 選項（<code>--javaless-renderers=disabled</code>）</td></tr>
 <tr><td>Android 的背景行程數量限制</td><td>可以維持開啟：測過啟動 12 次，以及一次在背景放 21 分鐘</td></tr>
 <tr><td>放在背景</td><td>Android 會暫停這個 App，也可能結束裡面的程式，例如開著的「終端機」</td></tr>
-<tr><td>我們為了加快啟動而停用的部分</td><td>Googlebook OS 的 24 個背景套件。所以少了這些功能：語音辨識和朗讀、App 要求選擇的憑證（金鑰鏈）、健康資料同步、Android Switch、跨裝置服務、AI 桌布，以及部分系統清單的更新。我們沒有逐一試過。先前幾組測試裡，凡是開啟加速設定的，列印也是停用的；現在不再停用，但我們還沒有試過列印。<a href="benchmarks.html#平板">完整名單</a></td></tr>
+<tr><td>我們為了加快啟動而停用的部分</td><td>Googlebook OS 的 24 個背景套件。所以少了這些功能：語音辨識和朗讀、App 要求選擇的憑證（金鑰鏈）、健康資料同步、Android Switch、跨裝置服務、AI 桌布，以及部分系統清單的更新。我們沒有逐一試過。先前幾組測試裡，凡是開啟加速設定的，列印也是停用的；現在不再停用。12 月 24 日我們用較新的測試版本第一次試著列印，沒有成功：列印視窗裡看得到網頁，但存成 PDF 時出現錯誤。我們正在找原因。<a href="benchmarks.html#平板">完整名單</a></td></tr>
 <tr><td>聲音</td><td>還沒有</td></tr>
 <tr><td>Google 的錄音程式「Recorder」</td><td>啟動後大約兩秒內就自己關閉。Googlebook OS 開機後也會自己啟動它；12 月 23 日的 24 次開機裡，有 14 次看到它關閉。可能是它會檢查執行環境，這部分我們不更動</td></tr>
 <tr><td>安裝和更新 App</td><td>在 Googlebook OS 裡安裝或更新的 App，如果是為 Android 14 或更新版本製作的，目前還無法啟動。內建 App 的更新也一樣：Chrome 更新之後就打不開。連上網路一段時間後，就算沒有人登入，Play 商店也會更新自己和 Google Play 服務，之後兩者都不能用。映像檔裡原本的 App 不受影響。這是在 Android 模擬器上看到的，在平板上沒有看到；正在處理</td></tr>
@@ -56,15 +56,17 @@
 </table></div>
 <p>我們在一台 Galaxy Tab S9 上實測過。其他平板都還沒有測試過。</p>
 <h2 id="速度">速度</h2>
-<video src="../assets/tablet-chrome.mp4" poster="../assets/tablet-chrome.still.webp" aria-label="平板上 Googlebook OS 開機後第一次啟動 Chrome，關閉和開啟我們的加速設定並排，以實際速度播放：42.37 秒與 8.07 秒" width="960" height="406" controls loop muted playsinline preload="metadata"></video>
-<p>左邊關閉我們的加速設定，右邊開啟，兩邊都以實際速度播放（12 月 23 日）；0 秒時的粉紅色畫面，是測試工具送出啟動指令的記號。影片選的是每一邊最接近中位數的那一次，兩次同樣接近時取較早的：關閉時的第 4 次（AA4），42.37 秒；開啟時的第 4 次（AB4），8.07 秒。畫面裡 Chrome 的訊息「Chrome is loading flags from a command-line file …」來自我們 App 的 renderer 設定，兩邊都有。<a href="../assets/tablet-chrome.mp4">影片</a></p>
+<video src="../assets/tablet-chrome.mp4" poster="../assets/tablet-chrome.still.webp" aria-label="平板上 Googlebook OS 開機後第一次啟動 Chrome，關閉和開啟我們的加速設定並排，以實際速度播放。關閉時，計時停在 42.37 秒；開啟時，網頁在 8.07 秒完成，計時到 Chrome 的訊息消失才停，是 11.51 秒" width="960" height="458" controls loop muted playsinline preload="metadata"></video>
+<p>左邊關閉我們的加速設定，右邊開啟，兩邊都以實際速度播放（12 月 23 日）；0 秒時的粉紅色畫面，是測試工具送出啟動指令的記號。影片選的是每一邊最接近中位數的那一次，兩次同樣接近時取較早的：關閉時的第 4 次（AA4），42.37 秒；開啟時的第 4 次（AB4），8.07 秒。畫面裡 Chrome 的訊息「Chrome is loading flags from a command-line file …」來自我們 App 的 renderer 設定，兩邊都有。到 8.07 秒，右邊的網頁已經完成，但訊息還蓋住看得到的最後幾行；計時繼續，到訊息消失才停，這一次是 11.51 秒。<a href="../assets/tablet-chrome.mp4">影片</a></p>
 <p>Googlebook OS 開機後第一次啟動 Chrome，從送出啟動指令到 example.com 網頁完整顯示：各啟動 12 次的中位數，在一台 Galaxy Tab S9 上測得。兩欄都是我們 App 的同一個測試版本。</p>
 <div class="table"><table>
-<thead><tr><th scope="col"></th><th scope="col">關閉加速設定</th><th scope="col">開啟加速設定</th></tr></thead>
+<thead><tr><th scope="col">12 月 23 日</th><th scope="col">關閉加速設定</th><th scope="col">開啟加速設定</th></tr></thead>
 <tbody>
-<tr><td>12 月 23 日</td><td>42.3 秒</td><td><strong>8.05 秒</strong>，5.2 倍速（95% 信賴區間 4.9 到 6.6 倍）</td></tr>
+<tr><td>網頁完成</td><td>42.3 秒</td><td><strong>8.05 秒</strong>，5.2 倍速（95% 信賴區間 4.9 到 6.6 倍）</td></tr>
+<tr><td>網頁完成，訊息也消失</td><td>42.3 秒</td><td><strong>11.5 秒</strong>，3.6 倍速（95% 信賴區間 3.5 到 4.0 倍）</td></tr>
 </tbody>
 </table></div>
+<p>這則訊息由 Chrome 顯示，是我們 App 的設定引起的。開啟設定的 12 次啟動，網頁完成時它都還蓋住看得到的最後幾行。兩個倍數都只捨不入。12 月 20 日用較舊的版本測試時，每一次啟動都沒有出現這則訊息：關閉設定是 41.5 秒，開啟設定是 8.6 秒。但兩邊各只有 3 次，錄影方式也不同，而且我們自己加的一個步驟可能讓 41.5 秒變長（<a href="benchmarks.html#平板">詳細說明</a>）。</p>
 <p>開啟設定時，上面列出的 24 個背景套件不會執行。省下的時間有很大一部分來自這裡，但不靠這一項，其他設定也能讓啟動快很多。這一組測試看不出兩者各占多少；先前的測試結果：<a href="benchmarks.html#平板">詳細說明</a>。</p>
 <p>啟動指令由測試工具送出，Chrome 先前已經編譯好。影片裡是兩邊各一次的啟動，表格裡是中位數。每一次啟動的時間、所有條件和先前的測試：<a href="benchmarks.html#平板">docs/BENCHMARKS.zh-TW.md</a>。</p>
 <h2 id="運作方式">運作方式</h2>
@@ -73,7 +75,7 @@
 <li>它們的畫面顯示在 App 自己的視窗裡，繪圖經由 Mesa 專案的 Turnip，也就是這台平板繪圖晶片的驅動程式。</li>
 <li>平板原本的 Android 維持原樣，一直在底下執行。App 不用 root，也不用解鎖 bootloader。</li>
 </ol>
-<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/tablet/README.zh-TW.md">tablet/README.zh-TW.md · eebcc9f</a></p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/tablet/README.zh-TW.md">tablet/README.zh-TW.md · 87ca3d6</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

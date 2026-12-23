@@ -46,7 +46,7 @@
 <tr><td>A line that Chrome shows</td><td>"Chrome is loading flags from a command-line file. Stability and security may be affected." The cause is one Chrome setting that our app sets (<code>--javaless-renderers=disabled</code>)</td></tr>
 <tr><td>Android's limit on background processes</td><td>Can stay on: 12 starts and one 21-minute stay in the background</td></tr>
 <tr><td>In the background</td><td>Android pauses the app, and may end programs inside, for example an open Terminal</td></tr>
-<tr><td>Switched off by us to start faster</td><td>24 background packages of Googlebook OS. So these are missing: speech recognition and reading aloud, certificates that apps ask for (Key Chain), Health Connect, Android Switch, Cross-Device Services, AI wallpaper, and updates of some system lists. We did not try them one by one. Printing was off too in our earlier sessions with the speed settings on; now it stays on, but we have not tried to print. <a href="benchmarks.html#tablet">All names</a></td></tr>
+<tr><td>Switched off by us to start faster</td><td>24 background packages of Googlebook OS. So these are missing: speech recognition and reading aloud, certificates that apps ask for (Key Chain), Health Connect, Android Switch, Cross-Device Services, AI wallpaper, and updates of some system lists. We did not try them one by one. Printing was off too in our earlier sessions with the speed settings on; now it stays on. Our first try, on 24 December with a newer test build, failed: the print window showed the page, but saving it as a PDF ended with an error. We are looking for the cause. <a href="benchmarks.html#tablet">All names</a></td></tr>
 <tr><td>Sound</td><td>Not there yet</td></tr>
 <tr><td>Google's Recorder app</td><td>Closes itself within about two seconds after its start. Googlebook OS also starts it by itself after booting; we saw it close after 14 of 24 boots of Googlebook OS on 23 December. It probably checks its surroundings; we do not change that</td></tr>
 <tr><td>Installing and updating apps</td><td>Apps installed or updated inside Googlebook OS do not start yet if they were made for Android 14 or newer. This includes updates of its own apps: once Chrome is updated, it no longer opens. After some time online, the Play Store updates itself and Google Play services, even if nobody has signed in; both then no longer work. The apps in the image as they come are not affected. Seen on an Android emulator, not on the tablet; we are working on it</td></tr>
@@ -56,15 +56,17 @@
 </table></div>
 <p>Tested by us on one Galaxy Tab S9. Not tested: any other tablet.</p>
 <h2 id="how-fast">How fast</h2>
-<video src="assets/tablet-chrome.mp4" poster="assets/tablet-chrome.still.webp" aria-label="The first start of Chrome after Googlebook OS boots on the tablet, with our speed settings off and on, side by side in real time: 42.37 s and 8.07 s" width="960" height="406" controls loop muted playsinline preload="metadata"></video>
-<p>Left: our speed settings are switched off. Right: they are on. Both run in real time (23 December); the pink picture at 0 seconds is our test tool's mark for the launch command. Shown are the starts nearest to the median of each side; of two equally near ones, the earlier: start 4 with the settings off (AA4), 42.37 s, and start 4 with them on (AB4), 8.07 s. Chrome's message in the picture, “Chrome is loading flags from a command-line file …”, comes from the renderer setting that our app makes; it appears on both sides. <a href="assets/tablet-chrome.mp4">Video</a></p>
+<video src="assets/tablet-chrome.mp4" poster="assets/tablet-chrome.still.webp" aria-label="The first start of Chrome after Googlebook OS boots on the tablet, with our speed settings off and on, side by side in real time. Off: the clock stops at 42.37 s. On: the page is finished at 8.07 s, and the clock stops at 11.51 s, when Chrome&#x27;s message has gone" width="960" height="458" controls loop muted playsinline preload="metadata"></video>
+<p>Left: our speed settings are switched off. Right: they are on. Both run in real time (23 December); the pink picture at 0 seconds is our test tool's mark for the launch command. Shown are the starts nearest to the median of each side; of two equally near ones, the earlier: start 4 with the settings off (AA4), 42.37 s, and start 4 with them on (AB4), 8.07 s. Chrome's message in the picture, “Chrome is loading flags from a command-line file …”, comes from the renderer setting that our app makes; it appears on both sides. At 8.07 s the page on the right is finished, but the message still covers its lowest visible lines; the clock runs on until the message has gone, in this start at 11.51 s. <a href="assets/tablet-chrome.mp4">Video</a></p>
 <p>The first start of Chrome after Googlebook OS boots, from the launch command to the finished example.com page: medians of 12 starts each, on one Galaxy Tab S9. Both columns are the same test build of our app.</p>
 <div class="table"><table>
-<thead><tr><th scope="col"></th><th scope="col">Speed settings off</th><th scope="col">Speed settings on</th></tr></thead>
+<thead><tr><th scope="col">23 December</th><th scope="col">Speed settings off</th><th scope="col">Speed settings on</th></tr></thead>
 <tbody>
-<tr><td>23 December</td><td>42.3 s</td><td><strong>8.05 s</strong>, 5.2 times as fast (95% interval 4.9 to 6.6)</td></tr>
+<tr><td>Page finished</td><td>42.3 s</td><td><strong>8.05 s</strong>, 5.2 times as fast (95% interval 4.9 to 6.6)</td></tr>
+<tr><td>Page finished, message gone</td><td>42.3 s</td><td><strong>11.5 s</strong>, 3.6 times as fast (95% interval 3.5 to 4.0)</td></tr>
 </tbody>
 </table></div>
+<p>The message comes from Chrome; our app's setting causes it. When the page is finished, it still covers the lowest visible lines in all 12 starts with the settings on. Both multiples are rounded down. On 20 December, with an older build, the message did not appear in any start: 41.5 s with the settings off and 8.6 s with them on. That was only 3 starts each, recorded in another way, and a step of our own may have made the 41.5 s longer (<a href="benchmarks.html#tablet">details</a>).</p>
 <p>With the settings on, the 24 background packages in the list above do not run. A large part of the gain comes from that, but the other settings alone also make the start much faster. This session does not show how large each part is; what earlier sessions showed: <a href="benchmarks.html#tablet">details</a>.</p>
 <p>A test tool gave the launch command, and Chrome had been compiled before. The clip shows one start of each side; the table shows the medians. Every start, all conditions and the earlier sessions: <a href="benchmarks.html#tablet">docs/BENCHMARKS.md</a>.</p>
 <h2 id="how-it-works">How it works</h2>
@@ -73,7 +75,7 @@
 <li>Their screen is drawn in the app's own window. The drawing goes through Turnip, the driver for the tablet's graphics chip from the Mesa project.</li>
 <li>The tablet's own Android stays as it is and keeps running underneath. The app needs no root and no unlocked bootloader.</li>
 </ol>
-<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/tablet/README.md">tablet/README.md · eebcc9f</a></p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/tablet/README.md">tablet/README.md · 87ca3d6</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

@@ -27,15 +27,15 @@
 <section><h2>電腦版說明</h2><ul><li><a href="compatibility.html" aria-current="page">支援的機型</a></li><li><a href="safety.html">安全說明</a></li><li><a href="firmware.html">更換韌體</a></li><li><a href="install-internal.html">裝進內建硬碟</a></li><li><a href="upgrade.html">更新</a></li><li><a href="troubleshooting.html">疑難排解</a></li><li><a href="new-device.html">加入新機型</a></li></ul></section>
 <section><h2>專案</h2><ul><li><a href="benchmarks.html">測量結果</a></li><li><a href="build.html">自己建置網頁版</a></li><li><a href="contributing.html">參與貢獻</a></li></ul></section></nav>
 <details class="headings" open><summary>本頁內容</summary><nav aria-label="本頁內容"><ul><li class="h2"><a href="#已驗證的機器">已驗證的機器</a></li><li class="h2"><a href="#kano-家族acer-chromebook-spin-714">KANO 家族：Acer Chromebook Spin 714</a></li><li class="h3"><a href="#為什麼-v020-只有一台能用">為什麼 v0.2.0 只有一台能用？</a></li><li class="h3"><a href="#v021-改了什麼">v0.2.1 改了什麼</a></li><li class="h3"><a href="#第-13-代cp714-2wn代號-zydron的音效">第 13 代（CP714-2WN，代號 Zydron）的音效</a></li><li class="h2"><a href="#其他-x86-64-電腦generic-x86實驗性">其他 x86-64 電腦（<code>generic-x86</code>，實驗性）</a></li><li class="h2"><a href="#cpu-最低需求預期-intel-第-12-代及更新amd-zen-5-及更新未實測">CPU 最低需求：預期 Intel 第 12 代及更新、AMD Zen 5 及更新（未實測）</a></li><li class="h2"><a href="#amd-hx370實驗性從未在實機上跑過"><code>amd-hx370</code>（實驗性，從未在實機上跑過）</a></li><li class="h2"><a href="#回報新機型">回報新機型</a></li></ul></nav></details><main id="text">
-<p>本文說明各機型的支援程度，以及<strong>還沒實機驗證</strong>的項目。v0.3.1 的軟體檢查、候選映像與未完成實機驗收見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/docs/VERIFICATION-v0.3.1.md">驗收紀錄</a>；以下保留較早映像的硬體證據，不代表新候選已通過實測。</p>
+<p>本文說明各機型的支援程度，以及<strong>還沒實機驗證</strong>的項目。v0.3.1 的軟體檢查、候選映像與未完成實機驗收見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/docs/VERIFICATION-v0.3.1.md">驗收紀錄</a>；以下保留較早映像的硬體證據，不代表新候選已通過實測。</p>
 <ul>
 <li>唯一在實機上驗證過的機器是 Acer Chromebook Spin 714（代號 KANO）的
 <strong>Alder Lake-P 工程樣機</strong>（iGPU <code>8086:46a6</code>）。</li>
 <li>其他 KANO SKU 與其他 x86-64 電腦<strong>尚未在實機上跑過</strong>，狀態一律標成「預期可運作，未實機測試」。</li>
 <li>本文只描述映像層面的相容性；換韌體、寫入隨身碟、安全取捨請看
-<a href="firmware.html"><code>FIRMWARE.md</code></a>、<a href="safety.html"><code>SAFETY.md</code></a>、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/docs/HOW-IT-WORKS.md"><code>HOW-IT-WORKS.md</code></a>。</li>
+<a href="firmware.html"><code>FIRMWARE.md</code></a>、<a href="safety.html"><code>SAFETY.md</code></a>、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/docs/HOW-IT-WORKS.md"><code>HOW-IT-WORKS.md</code></a>。</li>
 </ul>
-<p>v0.3.0 的 16658739 pins 與 Microdroid IFMA pins 不代表實機驗收；該版結果見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/docs/VERIFICATION-v0.3.0.md">v0.3.0 驗收紀錄</a>。以下實機結果屬較早映像。</p>
+<p>v0.3.0 的 16658739 pins 與 Microdroid IFMA pins 不代表實機驗收；該版結果見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/docs/VERIFICATION-v0.3.0.md">v0.3.0 驗收紀錄</a>。以下實機結果屬較早映像。</p>
 <h2 id="已驗證的機器">已驗證的機器</h2>
 <div class="table"><table>
 <thead><tr><th scope="col">項目</th><th scope="col">值</th></tr></thead>
@@ -132,7 +132,7 @@ AVX-VNNI；它在核心裡攔截非法指令、用軟體模擬才開得了機（
 <div class="code"><pre tabindex="0"><code>install/gbos-probe.sh --out gbos-probe
 </code></pre></div>
 <p>它只讀 <code>/sys</code> 與 <code>/proc</code>，結果在 <code>gbos-probe/report.txt</code>。把報告附上回報單（GitLab issue template）。新機型的完整適配流程見 <a href="new-device.html"><code>NEW-DEVICE.md</code></a>。</p>
-<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/docs/COMPATIBILITY.md">docs/COMPATIBILITY.md · eebcc9f</a></p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/docs/COMPATIBILITY.md">docs/COMPATIBILITY.md · 87ca3d6</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

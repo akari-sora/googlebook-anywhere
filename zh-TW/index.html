@@ -45,7 +45,7 @@
 <div class="tell">
 <h2>在瀏覽器裡</h2>
 <p class="state new">新增，在 Apple M6 的 Mac 上實測</p>
-<dl><div><dt>需要</dt><dd>電腦上的 Chrome、大約 4.4 GB 可用記憶體。磁碟空間：下載檔 7.7 GB，瀏覽器裡最多 7 GB（在 Windows 上估計 11 GB）。</dd></div><div><dt>還不能用</dt><dd>網路、聲音和打字。滑鼠可以用。</dd></div><div><dt>對你的裝置</dt><dd>瀏覽器以外都不會改變。</dd></div></dl>
+<dl><div><dt>需要</dt><dd>電腦上的 Chrome、大約 5 GB 可用記憶體。磁碟空間：下載檔 7.7 GB；瀏覽器裡短時間內最多 6 GB，之後 4.7 GB。</dd></div><div><dt>還不能用</dt><dd>網路和聲音。滑鼠和鍵盤可以用（美式鍵盤）。</dd></div><div><dt>對你的裝置</dt><dd>瀏覽器以外都不會改變。</dd></div></dl>
 <p class="acts"><a class="go second" href="browser.html">怎麼打開</a></p>
 </div>
 </article>
@@ -86,7 +86,7 @@
 <div class="races">
 <div class="race" data-unit="# 秒"><div><h3>瀏覽器：回到上次的桌面</h3><p class="where">M6 Mac，網頁由同一台電腦提供，檔案還在記憶體裡</p><button type="button" data-stop="停止" hidden>跑一次（1 秒）</button></div><div class="lanes"><div class="lane ours" data-s="0.31"><p><span>本專案</span><b>0.31 秒</b></p><div class="track"><i class="run" style="width:29.25%"></i></div></div><div class="lane" data-s="1.06"><p><span>wasmdroid 的手機系統</span><b>1.06 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
 <div class="race" data-unit="# 秒"><div><h3>Mac：從關機到登入畫面</h3><p class="where">M6 Mac，macOS 27.0；App 的預設值，虛擬機 4 GB 記憶體、畫面 1920x1080；各啟動 5 次</p><button type="button" data-stop="停止" hidden>跑一次（18 秒）</button></div><div class="lanes"><div class="lane ours" data-s="2.75"><p><span>本專案</span><b>2.75 秒</b></p><div class="track"><i class="run" style="width:15.23%"></i></div></div><div class="lane" data-s="18.06"><p><span>五項修改全部關閉</span><b>18.06 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
-<div class="race" data-unit="# 秒"><div><h3>平板：第一次啟動 Chrome</h3><p class="where">Galaxy Tab S9；Googlebook OS 開機後第一次啟動 Chrome，到 example.com 網頁完整顯示；各啟動 12 次，都是我們 App 的同一個版本。開啟設定時，系統有 24 個背景套件不會執行。省下的時間有很大一部分來自這裡，但不靠這一項，其他設定也能讓啟動快很多。</p><button type="button" data-stop="停止" hidden>跑一次（42 秒）</button></div><div class="lanes"><div class="lane ours" data-s="8.05"><p><span>開啟加速設定</span><b>8.05 秒</b></p><div class="track"><i class="run" style="width:19.03%"></i></div></div><div class="lane" data-s="42.3"><p><span>關閉加速設定</span><b>42.3 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
+<div class="race" data-unit="# 秒"><div><h3>平板：第一次啟動 Chrome</h3><p class="where">Galaxy Tab S9；Googlebook OS 開機後第一次啟動 Chrome，到 example.com 網頁完整顯示；各啟動 12 次，都是我們 App 的同一個版本。開啟設定時，系統有 24 個背景套件不會執行。省下的時間有很大一部分來自這裡，但不靠這一項，其他設定也能讓啟動快很多。網頁完成時，Chrome 有一則因為我們 App 的設定而出現的訊息，在開啟設定的 12 次啟動裡都還蓋住看得到的最後幾行；第二條算到它消失為止。</p><button type="button" data-stop="停止" hidden>跑一次（42 秒）</button></div><div class="lanes"><div class="lane ours" data-s="8.05"><p><span>開啟加速設定：網頁完成</span><b>8.05 秒</b></p><div class="track"><i class="run" style="width:19.03%"></i></div></div><div class="lane ours" data-s="11.5"><p><span>開啟加速設定：Chrome 的訊息也消失</span><b>11.5 秒</b></p><div class="track"><i class="run" style="width:27.19%"></i></div></div><div class="lane" data-s="42.3"><p><span>關閉加速設定</span><b>42.3 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
 </div>
 <p class="fair">第一次啟動要等比較久：瀏覽器版在沒有其他工作的 M6 Mac 上大約 70 秒，電腦較慢或正在忙時會更久。這一項 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 明顯較快。</p>
 </div>
@@ -142,7 +142,7 @@ install/install.sh --work ~/gbos-work</code></pre></div>
 
 <section class="know">
 <div class="in">
-<div><h2>動手之前要知道的事</h2><ul><li><b>電腦：</b>寫入隨身碟會清空它；更換韌體有可能讓 Chromebook 變磚。<a href="safety.html">安全說明</a></li><li><b>瀏覽器：</b>不會上傳任何東西，做過的變更也不會保留。</li><li><b>瀏覽器：</b>Android 的 SELinux 在這裡只記錄、不阻擋，請不要輸入重要的資料。</li><li><b>Mac：</b>虛擬磁碟是一般的檔案，金鑰由軟體保管；Mac 遺失時，保護它的是 FileVault。</li><li><b>平板：</b>不用 root，也不用解鎖 bootloader。</li></ul></div>
+<div><h2>動手之前要知道的事</h2><ul><li><b>電腦：</b>寫入隨身碟會清空它；更換韌體有可能讓 Chromebook 變磚。<a href="safety.html">安全說明</a></li><li><b>瀏覽器：</b>不會上傳任何東西，做過的變更也不會保留。</li><li><b>瀏覽器：</b>Android 的 SELinux 保護在這裡有開啟，但驗證開機沒有作用，請不要輸入重要的資料。</li><li><b>Mac：</b>虛擬磁碟是一般的檔案，金鑰由軟體保管；Mac 遺失時，保護它的是 FileVault。</li><li><b>平板：</b>不用 root，也不用解鎖 bootloader。</li></ul></div>
 <div><h2>在你的機器上試試看</h2><p>最需要的是其他機器的測試回報。可以從<a href="contributing.html">參與貢獻</a>這一頁和裡面<a href="contributing.html#適合入門的工作">適合入門的工作</a>開始。</p><p>Issue 和 merge request 請送到 <a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a>；<a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a> 是唯讀鏡像。</p></div>
 </div>
 </section>

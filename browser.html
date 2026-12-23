@@ -31,14 +31,14 @@
 <details class="headings" open><summary>On this page</summary><nav aria-label="On this page"><ul><li class="h2"><a href="#quick-start">Quick start</a></li><li class="h2"><a href="#what-works-and-what-does-not">What works, and what does not</a></li><li class="h2"><a href="#how-fast">How fast</a></li><li class="h2"><a href="#later-visits">Later visits</a></li><li class="h2"><a href="#how-it-works">How it works</a></li><li class="h2"><a href="#safety-and-privacy">Safety and privacy</a></li><li class="h2"><a href="#build-and-run-it-yourself">Build and run it yourself</a></li><li class="h2"><a href="#license-and-thanks">License and thanks</a></li></ul></nav></details><main id="text">
 <p><a class="button" href="https://akari-sora.github.io/gbos-web/">Open in your browser</a></p>
 <p>Tried so far only on Macs with an Apple M6.</p>
-<p>Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the recovery file you download from Google. Nothing to install, nothing to build. Part of <a href="index.html">Googlebook Anywhere</a>. It has no internet, no sound and no typing yet.</p>
-<video src="assets/way-web.mp4" poster="assets/way-web.still.webp" aria-label="Desktop in a browser tab with two open windows, Settings and Files" width="960" height="540" controls loop muted playsinline preload="metadata"></video>
+<p>Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the recovery file you download from Google. Nothing to install, nothing to build. Part of <a href="index.html">Googlebook Anywhere</a>. It has no internet and no sound yet.</p>
+<video src="assets/way-web.mp4" poster="assets/way-web.still.webp" aria-label="Desktop in a browser tab with the Settings window open" width="960" height="540" controls loop muted playsinline preload="metadata"></video>
 <h2 id="quick-start">Quick start</h2>
-<p>You need Chrome on a computer, about 4.4 GB of free memory, and free disk space: 7.7 GB for the file and up to 7 GB for the browser on a Mac or Linux, up to 11 GB on Windows (an estimate).</p>
+<p>You need Chrome on a computer, about 5 GB of free memory, and free disk space: 7.7 GB for the file, and for the browser up to 6 GB for a moment and 4.7 GB afterwards.</p>
 <ol>
 <li><strong>Download the system from Google.</strong> One file, <a href="https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip">recovery.zip</a>, 7.7 GB, straight from Google. Google's server lets no other web page read it, and we do not pass it on, so you download it yourself, once. Read <a href="https://developers.google.com/googlebook">Google's terms</a> first.</li>
 <li><strong>Choose the file on the page.</strong> The page reads it once. Use a normal window, not an incognito one.</li>
-<li><strong>Wait one to three minutes, once.</strong> After an update of Chrome or of this page, it happens once more. The first start takes about 70 seconds on an otherwise idle M6 Mac, and longer on a slower or busy computer. You can look at other tabs meanwhile: the title of this one says when it is ready. Clicks count only after the line under the picture says <strong>Ready</strong>. On <a href="#later-visits">later visits</a>, the desktop is there in 0.3 seconds while its files are still in the computer's memory; after a restart it takes longer (not measured).</li>
+<li><strong>Wait one to three minutes, once.</strong> Only some updates of this page need it again. The first start takes about 70 seconds on an otherwise idle M6 Mac, and longer on a slower or busy computer. You can look at other tabs meanwhile: the title of this one says when it is ready. Clicks count only after the line under the picture says <strong>Ready</strong>. On <a href="#later-visits">later visits</a>, the desktop is there in 0.3 seconds while its files are still in the computer's memory. When they have to be read from the disk, it takes longer.</li>
 </ol>
 <blockquote>
 <p>This is not an official Google project. Neither the repo nor the page contains a file from Google's recovery image: you download the image from Google, and it stays on your computer.</p>
@@ -51,8 +51,9 @@
 <tr><td>Desktop, windows, taskbar</td><td>Works</td></tr>
 <tr><td>Mouse</td><td>Works</td></tr>
 <tr><td>Touch</td><td>Implemented, not tested</td></tr>
-<tr><td>Settings and Files</td><td>Show their content about 5 s after a click once the <a href="#second-save">second save</a> is done, about 20 s before it</td></tr>
-<tr><td>Internet, sound, keyboard</td><td>Not there yet</td></tr>
+<tr><td>Settings and Files</td><td>Show their content about 5 s after a click once the <a href="#second-save">second save</a> is done; before it, after 14.0 s (median; 13.3 to 15.1 s)</td></tr>
+<tr><td>Keyboard</td><td>Works, always with the US layout. No Chinese or Japanese input yet</td></tr>
+<tr><td>Internet, sound</td><td>Not there yet</td></tr>
 <tr><td>Setup wizard</td><td>Skipped</td></tr>
 <tr><td>Files and settings after closing the tab</td><td>Not kept</td></tr>
 </tbody>
@@ -60,14 +61,18 @@
 <ul>
 <li><strong>Tested by us:</strong> the page in Chrome 159 on Macs with an Apple M6, served from the same computer, with recovery build 16560795.</li>
 <li><strong>Not tested:</strong> the page on Linux, on Windows, in other browsers or on other processors.</li>
-<li><strong>Known problem:</strong> at a start from the beginning, Android's graphics service can stop once and come back by itself. We do not know the cause yet.</li>
+<li><strong>If Android's sign-in picture appears</strong> ("User", "Use as guest"), its graphics service has stopped and come back by itself. Click <strong>User</strong>, and the desktop is there again.</li>
+<li><strong>Two rare faults while Android starts,</strong> causes not known yet: Android stands still, or one of its system services (apexd) stops and the start ends. The page then starts Android again by itself: after three minutes without a new step in the first case, at once in the second. Meanwhile it shows the words of a first start and does not say that it is starting again.</li>
+<li><strong>No room left when a new version of this page takes over:</strong> if this browser's storage is completely full then, the page can stop and say that there is no room left. A desktop saved with the old version still takes up space there, even when the new version cannot use it. Free some space on the disk, then open the page again. Seen in a test with the browser's storage limited; a disk that is really full was not tried.</li>
 </ul>
 <h2 id="how-fast">How fast</h2>
 <video src="assets/browser-return.mp4" poster="assets/browser-return.still.webp" aria-label="Real time: a saved desktop comes back, then Settings and Files open" width="1280" height="720" controls loop muted playsinline preload="metadata"></video>
 <p>A later visit, in real time. <a href="assets/browser-return.mp4">Video, 1080p</a></p>
-<p>On a later visit, the saved desktop is on screen after <strong>0.31 s</strong> and answers a command after <strong>0.54 s</strong>. That is from the second save, on an Apple M6, with the page served from the same computer and its files still in memory. For <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> with its phone system we measured 1.06 s and 1.45 s. Our first visit is clearly slower than wasmdroid's. The published page alone took 0.27 s, in a later count. All conditions and every run: <a href="benchmarks.html#browser">docs/BENCHMARKS.md</a>.</p>
+<p>On a later visit, the saved desktop is on screen after <strong>0.31 s</strong> and answers a command after <strong>0.54 s</strong>. That is from the second save, on an Apple M6, with the page served from the same computer and its files still in memory. For <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> with its phone system we measured 1.06 s and 1.45 s. Our first visit is clearly slower than wasmdroid's.</p>
+<p>The page on its web address, by itself, on the same chip: right after the visit before, the running desktop is there after 0.29 s and takes clicks after 0.39 s. With the page before this update, that was 0.26 s and 0.43 s. When the files have to be read from the disk, it is there after 0.36 s and takes clicks after 0.48 s; before this update, 0.55 s and 0.77 s. For that, the files were put out of the computer's memory; a restart was not measured. A stored picture of the desktop shows sooner, after 0.1 s.</p>
+<p>All conditions and every run: <a href="benchmarks.html#browser">docs/BENCHMARKS.md</a>.</p>
 <h2 id="later-visits">Later visits</h2>
-<p>The first start happens once, and again after an update of Chrome or of this page. The page then saves the started desktop in the browser, before you have touched anything, and every later visit begins there.</p>
+<p>The first start happens once, and again only after some updates of this page; the page then says so, and your image stays. The page saves the started desktop in the browser, before you have touched anything, and every later visit begins there.</p>
 <video src="assets/browser-first.mp4" poster="assets/browser-first.still.webp" aria-label="First visit at 10 times the speed: the page reads the recovery file, Android starts, and the desktop appears" width="1280" height="796" controls loop muted playsinline preload="metadata"></video>
 <p>First visit at 10 times the speed. <a href="assets/browser-first.mp4">Video</a></p>
 <p><img src="assets/browser-saved.webp" alt="The page on a later visit: the saved desktop, below it the line that says what you change is not kept, and the two buttons that delete it" width="1360" height="826" loading="lazy" decoding="async"></p>
@@ -77,12 +82,15 @@
 <li>The saved desktop is not encrypted. It stays in this browser, on this computer.</li>
 <li>To do without it, clear the box beside the file chooser. Every visit then takes about a minute to start.</li>
 <li>The buttons under the picture delete the saved desktop, or your image together with it.</li>
+<li>When a start ends or stands still, the page starts it again by itself: twice when it ended, once after three minutes without a new step. If that does not help, it says so.</li>
 <li>When a saved desktop does not start twice in a row, or the disk is too slow to save it, the page says so and stops saving. <strong>Try again</strong> turns saving on again.</li>
-<li>The browser needs up to 7 GB of disk space on a Mac or Linux, and up to 11 GB on Windows. The number for Windows is an estimate; nobody has tried the page there yet. On a Mac we measured 6.3 GB at most. If there is no room for the second save, the first one stays.</li>
+<li>An update of Chrome does not cost you the saved desktop: it came back in Chrome 160 after a save in 159, and the other way round. If it ever does not start, the page starts from the beginning once and saves a new one.</li>
+<li><strong>An update of this page</strong> is loaded while you still use the version you have, and the next visit shows the new one. Chrome itself chooses when it begins: in our tests that was between 4 seconds and about a minute after the page was opened. Known limits: if you close the tab while it is loading, the largest file, the kernel (14 MB), is loaded from the beginning on the next visit. And if the open-source disks have changed, they are loaded on the first visit with the new version; the page then shows how much is there.</li>
+<li>The browser needs up to 6 GB of disk space for a moment and 4.7 GB afterwards: 3.4 GB for your image and up to 1.3 GB for the started desktop, which is packed. If there is no room for the second save, the first one stays.</li>
 </ul>
 <h2 id="how-it-works">How it works</h2>
 <ol>
-<li>The page brings the open source parts, 55 MB: the kernel, the renderer, our boot image and the drivers. None of them comes from Google's recovery image.</li>
+<li>The page brings the open source parts, 54 MB: the kernel, the renderer, our boot image and the drivers. None of them comes from Google's recovery image.</li>
 <li>The page reads the 2.95 GB it needs from Google's file, not all 7.7 GB, and unpacks three partitions (system, system_ext and product) into the browser's private storage. They stay unchanged and are only read. From a fourth, system_b, it keeps the apps' precompiled code and leaves out the large AI model files.</li>
 <li><a href="https://github.com/pithings/unkernel">unkernel</a> runs Linux and an arm64 processor as WebAssembly. Our small boot image starts Android's own first program from the official partitions. On the first visit the image's own tools also compile the SELinux policy, and the browser keeps the result.</li>
 <li>The part of the system that belongs to the hardware comes from LineageOS's image for virtual machines, in wasmdroid's release.</li>
@@ -93,14 +101,14 @@
 <ul>
 <li>The page talks only to the address it came from. Nothing is uploaded.</li>
 <li>Google's partitions and the saved desktop stay in this browser's private storage. The saved desktop is not encrypted. The buttons under the picture delete them.</li>
-<li>Android's SELinux protection only logs in this module and does not block. Do not enter anything important in it.</li>
+<li>Android's SELinux protection is on, with our own additions to its rules. Android's verified boot is not. Do not enter anything important in it.</li>
 </ul>
 <h2 id="build-and-run-it-yourself">Build and run it yourself</h2>
 <p>You can also build everything from source with Docker and serve the page on your own computer. Commands, options, files and tests: <a href="build.html">BUILD.md</a>.</p>
 <h2 id="license-and-thanks">License and thanks</h2>
-<p>This directory has more than one license; the table is in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/web/LICENSES.md">LICENSES.md</a>. Our own code is GPL-3.0-or-later, like the rest of the repo: the page, <code>run.sh</code>, <code>build.sh</code>, the benchmark and our own programs in the boot image. The two scripts that control the builds of the kernel and the renderer are GPL-2.0-or-later, because they belong to the source of those GPL-2.0 works. What derives from unkernel, wasmdroid, Linux and virglrenderer keeps the licenses of those projects. The built kernel as a whole is GPL-2.0-only. The notices for the built files are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/web/NOTICES.txt">NOTICES.txt</a>.</p>
+<p>This directory has more than one license; the table is in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/web/LICENSES.md">LICENSES.md</a>. Our own code is GPL-3.0-or-later, like the rest of the repo: the page, <code>run.sh</code>, <code>build.sh</code>, the benchmark and our own programs in the boot image. The two scripts that control the builds of the kernel and the renderer are GPL-2.0-or-later, because they belong to the source of those GPL-2.0 works. What derives from unkernel, wasmdroid, Linux and virglrenderer keeps the licenses of those projects. The built kernel as a whole is GPL-2.0-only. The notices for the built files are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/web/NOTICES.txt">NOTICES.txt</a>.</p>
 <p>This module stands on <a href="https://github.com/pithings/unkernel">unkernel</a> by Pooya Parsa and <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> by Aditya Salunkhe. Without their work it would not exist.</p>
-<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/eebcc9f8310f2dd7c1a5f1ca2224dc2ad7873f0f/web/README.md">web/README.md · eebcc9f</a></p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/87ca3d6e5b9a8d1c59367a4cea259ff0b1ec3562/web/README.md">web/README.md · 87ca3d6</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
