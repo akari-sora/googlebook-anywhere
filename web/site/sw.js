@@ -32,9 +32,25 @@ async function own(path) {
  * keep the compiled code for the next visit, not beside one made here. It is never asked from the server; not there any more: the kept one.
  */
 const kernel = (path) => fetch(SCOPE + path, { cache: "only-if-cached", mode: "same-origin", credentials: "omit", integrity: `sha256-${FILES[path]}` }).then((r) => (r.ok && r.headers.get("content-type") === TYPES.wasm ? r : own(path)), () => own(path));
+/**
+ * An update is loaded whole before it can take over, while the visitor still uses the version before it: else the next visit would wait for it.
+ * A file that the version before kept is taken from there when its bytes still have the right hash; its ETag only says where to look. The kernel is
+ * always loaded: Chrome keeps compiled code only beside its own download. If one file is missing or cannot be kept, this throws: the version before
+ * goes on, and the next visit tries again with what is there already.
+ */
+async function whole() {
+	const cache = await caches.open(CACHE), had = new Map();
+	for (const k of await caches.keys()) if (k.startsWith("gbos-site-") && k !== CACHE) { const c = await caches.open(k); for (const q of await c.keys()) { const r = await c.match(q); if (r) had.set(r.headers.get("ETag"), r); } }
+	const all = await Promise.allSettled(Object.keys(FILES).map(async (path) => { // all of them, also after one has failed: the next visit then loads only that one
+		const key = SCOPE + path, right = async (r) => { const b = r && (await r.clone().arrayBuffer()); return b && (await sha256(b)) === FILES[path] ? b : null; }; if (await right(await cache.match(key))) return;
+		const b = path.endsWith("/kernel.wasm") ? null : await right(had.get(`"${FILES[path]}"`));
+		if (b) await cache.put(key, new Response(b, { headers: headers(path) })); else { await cache.delete(key); await own(path); }
+		if (!(await cache.match(key))) throw new Error(`${path}: not there`);
+	})), bad = all.find((r) => r.status === "rejected"); if (bad) throw bad.reason;
+}
 self.addEventListener("install", (e) => {
 	// The first version starts at once. A later one waits until no tab uses the one before, or until the page asks (site.ts), which it does only before a machine runs.
-	if (!self.registration.active) self.skipWaiting(); e.waitUntil(own("index.html"));
+	if (!self.registration.active) self.skipWaiting(); e.waitUntil(self.registration.active ? whole() : own("index.html"));
 });
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
 	const tabs = await self.clients.matchAll({ type: "window", includeUncontrolled: true }); if (tabs.length < 2) for (const k of await caches.keys()) if (k.startsWith("gbos-site-") && k !== CACHE) await caches.delete(k); // a second tab may still run the old version

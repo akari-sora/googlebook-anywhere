@@ -5,7 +5,7 @@
 // Each DIR is a page that build.sh site made; all are served at the same address, one after the other, by a server that sends no headers of
 // its own. In headless Chrome with a new profile, as a visitor gets the page (no ?dev=1, so there is no root console).
 //   1. --from: the file is chosen, the first start saves the desktop.   2. --to, with another machine: the kept page runs once more, from its
-//   save, while the browser fetches the new one.   3. The new page: does it say so, does the old desktop go before the new first start, does
+//   save, while the browser fetches the new one.   3. The new page: does it say so, does the old desktop stay until the new one is written, does
 //   the image stay?   4. The desktop comes back; a click opens Settings, and its search takes what is typed (4-typed.png).   5. and 6. --then, the
 //   same machine and another page around it: again the kept page first, then the new one, and the desktop comes back from the same save.
 //   7. The browser has thrown the page's own files away, but not the desktop: they are loaded again, and the desktop comes back.
@@ -58,8 +58,8 @@ await visit("2-kept-page", g("to"), once, A1);
 const says = (p) => { const n = p.said.map((s) => +/(\d+) %/.exec(s)?.[1]); p.need(!RATE || (n.length > 2 && n.every((x, i) => x >= (n[i - 1] ?? 0))), `it does not say how much is there: ${p.said.join(" | ")}`); }, there = (p) => { const l = asked.filter(([f]) => f.startsWith("v/")); p.need(!l.length, `it had to load ${l.map(([f]) => f).join(" ")}`); };
 const three = await visit("3-other-machine", g("to"), async (p) => {
 	const said = await p.until(`document.querySelector("#first")?.dataset.state === "renewed" && document.querySelector("#first span").textContent`, 60), starts = await p.mark("first_frame", 60); there(p); const during = await p.ev(KEPT); await p.shot("3-says");
-	p.need(!during["gbos-snap"]?.bytes, `the old desktop is still there during the first start: ${JSON.stringify(during["gbos-snap"])}`); p.need(image(during) === image(one.kept), `the image changed: ${image(during)}, it was ${image(one.kept)}`);
-	const saved = await p.mark("first_saved", 400), later = await p.mark("later_saved", 700); return { said, starts, saved, later, kept: await p.ev(KEPT) };
+	p.need(during["gbos-snap"]?.names === names(one), `the old desktop is gone before there is a new one: ${JSON.stringify(during["gbos-snap"])}`); p.need(image(during) === image(one.kept), `the image changed: ${image(during)}, it was ${image(one.kept)}`);
+	const saved = await p.mark("first_saved", 400), later = await p.mark("later_saved", 700); const kept = await p.ev(KEPT); p.need(!kept["gbos-snap"].names.split(" ").some((n) => n !== "meta.json" && names(one).includes(n)), "files of the old desktop are left"); return { said, starts, saved, later, kept };
 }, A2);
 const back = async (p) => { const checked = await p.mark("checked", 60), woken = await p.mark("woken", 60), n = await p.ev(NOW); p.need(n.restored === true && n.settled === true && n.state === "restored", `restored ${n.restored}, settled ${n.settled}, it says ${n.state}`); await sleep(1500); return { checked, woken, settingsMs: await p.opens(), kept: await p.ev(KEPT) }; };
 await visit("4-back", g("to"), async (p) => { const r = await back(p); await sleep(12000); await p.click(0.258, 0.176); await sleep(4000); const was = await p.ev(FIELD); await p.type("light"); await sleep(6000); const is = await p.ev(FIELD); r.typing = is.filter((v, i) => Math.abs(v - was[i]) > 48).length; p.need(r.typing > 150, "typing changed nothing"); await p.shot("4-typed"); return r; }, A2);

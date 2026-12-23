@@ -47,9 +47,10 @@ const kernelUrl = new URL(Q.get("kernel") ? `/kernel/${Q.get("kernel")}.wasm` : 
 const base = "console=hvc0 rdinit=/init printk.devkmsg=on kwinput.touch=1 kw.uts_release=6.6.117-unkernel gbos.disks=system:wdb,system_ext:wdc,product:wdd,vendor:wde/vendor,odm:wde/odm,vendor_dlkm:wde/vendor_dlkm,system_dlkm:wde/system_dlkm" + (other ? ",other:wdf " : " ");
 // The policy for this system over this vendor with our own rules (guest/add/usr/lib/gbos/gbos.cil, in the boot image): made when the image is brought,
 // again when one of these has changed (or with ?prepare=1), used when it is there (?prep=0: init compiles it).
+const hadDesktop = async () => { try { await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-snap"); return true; } catch { return false; } }; // snap.ts keeps it there
 const policyOf = JSON.stringify(await Promise.all(disks.slice(0, 5).map((d) => d.stamp ?? etag(d.url))));
 if (Q.get("prepare") === "1" || own?.fresh || (own && (await oldPolicy(policyOf)))) {
-	state.stage = "preparing your image"; show(); say?.(stop ?? "starting"); // else the page says nothing for about five seconds
+	state.stage = "preparing your image"; show(); say?.(stop ?? (!own?.fresh && (await hadDesktop()) ? "renewed" : "starting")); // else the page says nothing for about five seconds
 	await preparePolicy(() => createKernelOn(webPlatform(kernelUrl), { worker: true, cpus: 2, kernel: kernelUrl, memoryMiB: 1024, vsock: true, cmdline: `${base}gbos.prepare=1`, disks, onOutput: (b) => lines.push(...dec.decode(b).split("\n").filter(Boolean).map((l) => `[prepare] ${l.trimEnd()}`)), log: (m) => lines.push(`[prepare sdk] ${m}`) }), policyOf)
 		.then((r) => { facts.prepared = r; }, (e) => { facts.prepared = String(e?.message ?? e); lines.push(`[page] prepare: ${e?.stack ?? e}`); }); mark("prepared");
 }
@@ -98,8 +99,9 @@ let painted = () => {}; const visible = new Promise<void>((r) => { painted = r; 
 const look = async (file) => { const b = await createImageBitmap(file); if (marks.first_frame === undefined) { canvas.getContext("2d").drawImage(b, 0, 0, W, H); canvas.style.cursor = "progress"; requestAnimationFrame(() => { mark("look"); setTimeout(painted); }); setTimeout(() => { if (!open && facts.restored !== false) say?.("waking"); }, 800); } b.close(); }, pictured = () => new Promise<Blob | null>((r) => { canvas.toBlob(r, "image/webp", 0.9); setTimeout(r, 5000, null); });
 const reading = key && !again ? load(key, mark, Q.get("overlap") !== "0", Q.get("sum") !== "0", Q.get("look") === "0" ? undefined : look) : null, preloaded = early && Q.get("session") !== "0" ? visible.then(() => preloadGl(gl, undefined, sdkLog)) : undefined; void reading?.then(painted, painted); void preloaded?.then(() => mark("r_renderer"), () => {});
 const saved = reading ? await reading.catch(async (e) => { lines.push(`[page] saved machine: ${e?.stack ?? e}`); state.saved = `not used: ${e?.message ?? e}`; await badOneGoes(); if ((stop = mind.stop)) { facts.stop = stop; auto = false; } return null; }) : null; // the second in a row: this visit makes no new one either
-// A desktop of another machine: this page brings other files for it now. It can never start again, and the new one needs its room.
-if (saved?.old) { facts.old = true; await goes(); }
+// A desktop of another machine: this page brings other files for it now, so it is not used. It goes when the new one is written, which needs its room (snap.ts,
+// `replace`), and not before: should an update have to be taken back, the version before it finds its desktop again.
+if (saved?.old) facts.old = true;
 const restore = saved?.restore ?? null; facts.restored = !!restore; if (restore) facts.settled = saved.settled; else { keeps = false; still()?.ring(); } mark("create");
 // A saved machine that does not start, or whose pictures come back other than they were saved: this visit boots the image instead, and
 // the bad one goes at once, as the new one needs its room. After the second in a row no new one is made (first-start.ts, `stop`).
