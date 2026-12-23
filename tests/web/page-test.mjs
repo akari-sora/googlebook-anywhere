@@ -7,11 +7,12 @@
 //     cut, foreign or malicious file is refused and leaves no image behind.
 //  3. first-start.ts and snap.ts: the choice, the line under the picture and its buttons in every language, when no desktop is
 //     kept any more, and what a save that fails leaves behind.
+//  4. gbos.ts up to the start of the machine, and machine.ts: which changes of the page cost a visitor the saved desktop.
 //   node tests/web/page-test.mjs        GBOS_WEB_DIR: another web/ to test (tests/web/mutate.py)
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { stripTypeScriptTypes } from "node:module";
 import net from "node:net";
@@ -74,11 +75,15 @@ try {
 			there.close(); there.closeAllConnections(); assert.equal((await get({ headers: { Range: "bytes=2-4" } })).status, 502, "it is gone");
 		} finally { s.server.kill(); there.close(); there.closeAllConnections(); }
 	});
-	await test("the hash of the page's own code changes with the page and with the SDK, and with nothing else", async () => {
+	await test("the hash of the machine's code changes with the SDK, the code of the save and any file nobody thought of, not with the page around the machine", async () => {
 		const page = path.join(T, "page"), js = path.join(T, "sdk/js/a.ts"), was = readFileSync(js); cpSync(path.join(WEB, "page"), page, { recursive: true });
+		const changed = async (f, edit) => { const p = path.join(page, f), old = readFileSync(p, "utf8"); writeFileSync(p, edit?.(old) ?? `${old}\n`); try { return await build(); } finally { writeFileSync(p, old); } };
 		const build = async () => { const { port, server } = await serve(page); try { return (await (await fetch(`http://127.0.0.1:${port}/config.json`)).json()).build; } finally { server.kill(); } }; // a new server each time: it reads its code once
 		const first = await build(); assert.match(first, /^[0-9a-f]{64}$/); assert.equal(await build(), first); writeFileSync(path.join(page, "a.txt"), "x"); assert.equal(await build(), first);
-		writeFileSync(js, "export const a: number = 2;"); const second = await build(); assert.notEqual(second, first, "another SDK"); writeFileSync(js, was); appendFileSync(path.join(page, "gbos.ts"), "\n"); assert(![first, second].includes(await build()), "another page");
+		writeFileSync(js, "export const a: number = 2;"); assert.notEqual(await build(), first, "another SDK"); writeFileSync(js, was); assert.equal(await build(), first);
+		for (const f of ["gbos.ts", "first-start.ts", "image.ts", "import-worker.ts", "recovery-plan.ts", "prepare.ts", "parts.ts", "machine.ts", "serve.mjs", "index.html"]) assert.equal(await changed(f), first, f);
+		for (const f of ["snap.ts", "snap-worker.ts", "kernel-worker.ts"]) assert.notEqual(await changed(f), first, f);
+		const later = path.join(page, "later.ts"); writeFileSync(later, "export {};"); assert.notEqual(await build(), first, "a new file"); assert.equal(await changed("machine.ts", (s) => s.replace("^(gbos|", "^(gbos|later|")), first, "a new file that the list names");
 	});
 } finally { server.kill(); }
 
@@ -419,5 +424,44 @@ await test("the saved memory comes back page for page, and one changed bit of it
 	for (const at of [100, 2 * MiB + 5, s.bytes + 4]) { f.data[at] ^= 1; assert.equal(await back(), "m does not hold what was saved", `a bit at ${at}`); f.data[at] ^= 1; } assert.equal(await back(), "whole");
 	f.data = f.data.subarray(0, -8); assert.match(await back(), /^m has \d+ bytes, not the \d+ it was saved with$/);
 });
+
+// --- 4. the key of the save: gbos.ts runs until it starts the machine, on stand-ins for the browser and for the modules beside it
+const { named } = await page("machine"), nothing = () => {}; let visits = 0;
+/** One visit: the key it looks for a saved machine under, and what createKernelOn is given. `edit`: of gbos.ts; `saved`: there is a saved machine; `without`: a file that has no stamp. */
+async function visit({ query = "", edit = (s) => s, at = "http://127.0.0.1:8498/", etags = {}, saved = false, without = "", ...cfg } = {}) {
+	const loc = new URL(`?snap=auto${query}`, at), el = () => ({ style: {}, addEventListener: nothing, getContext: () => ({}) }), store = { getItem: () => null, setItem: nothing, removeItem: nothing }, asked = []; let go, name; const given = new Promise((r) => (go = r));
+	const mind = { stop: null, late: false, failed: nothing, worked: nothing, noLater: nothing, tooSlow: nothing, fresh: nothing };
+	const stubs = { "/sdk/js/core/instance.ts": { createKernelOn: async (_platform, o) => { go(o); return new Promise(nothing); } }, "/sdk/js/web/platform.ts": { webPlatform: () => ({ spawnWorker: () => ({ listen: nothing, post: nothing, terminate: nothing }) }) }, "/sdk/js/core/gl.ts": { preloadGl: async () => ({}) },
+		"/machine.ts": { named: (...a) => (name = named(...a)) }, "/snap.ts": { FORMAT: snap.FORMAT, forget: async () => {}, save: nothing, load: async (key) => { asked.push(key); return saved ? { restore: { memory: 1 }, filled: Promise.resolve(), settled: true } : null; } }, "/first-start.ts": { remembered: () => mind, firstStart: () => nothing }, "/prepare.ts": { policyDisk: async () => ({ kind: "opfs-file", path: "gbos-prep/p.bin", stamp: "policy", readOnly: true }) } };
+	const config = { build: "code", disks: [0, 1, 2, 3, 4].map((i) => `/disk/${i}`), ...cfg }, fetch = async (u) => { u = String(u); if (u.endsWith("/config.json")) return { json: async () => config }; const p = new URL(u, loc).pathname; return { headers: { get: () => (p === without ? null : etags[p] ?? `"${p}"`) } }; };
+	const world = { location: loc, document: { getElementById: el, querySelector: el, createElement: el, addEventListener: nothing }, navigator: { userAgent: "a browser 1", ...cfg.navigator }, localStorage: store, sessionStorage: store, history: { replaceState: nothing }, window: {}, fetch, Worker: class { postMessage() { setTimeout(() => this.onmessage?.({ data: { module: "the kernel" } })); } terminate() {} }, ImageData: class {}, requestAnimationFrame: nothing };
+	const f = path.join(T, `visit-${visits++}.mjs`), source = edit(stripTypeScriptTypes(readFileSync(path.join(WEB, "page/gbos.ts"), "utf8"))).replace(/^import (\{.*?\}) from "(.*?)";$/gm, (_, names, from) => `const ${names} = stubs[${JSON.stringify(from)}] ?? new Proxy({}, { get: () => () => {} });`);
+	writeFileSync(f, `export default async function (stubs, { ${Object.keys(world)} }) {\n${source}\n}\n`); const ended = (await import(f)).default(stubs, world).then(() => { throw new Error("the page ended before it started a machine"); });
+	let timer; const late = new Promise((_, no) => (timer = setTimeout(() => no(new Error("the page started no machine")), 10000))); return { options: await Promise.race([given, ended, late]).finally(() => clearTimeout(timer)), key: asked[0] ?? null, name };
+}
+const first = await visit().catch((e) => ({ key: String(e) })), other = (what, o) => visit(o).then((v) => { assert(v.key, what); assert.notEqual(v.key, first.key, what); }), same = (what, o) => visit(o).then((v) => assert.equal(v.key, first.key, what));
+const put = (a, b) => (s) => { assert.equal(s.split(a).length, 2, a); return s.replace(a, () => b); };
+await test("a saved desktop outlives a change of the page's own code, another address, and how a visit gets and starts the machine", async () => {
+	assert.equal(typeof first.key, "string"); await same("another word in gbos.ts", { edit: (s) => `${s}\nconst another = "word";` });
+	await same("the options in another order", { edit: put("worker: true, cpus: num(\"cpus\", 4),", "cpus: num(\"cpus\", 4), worker: true,") });
+	await same("another address", { at: "https://example.org/some/path/v/abcdef012345/" }); assert(!/127\.0\.0\.1|https?:/.test(first.key), first.key);
+	await same("disks in the browser, with the same stamps", { disks: [0, 1, 2, 3, 4].map((i) => ({ kind: "opfs-file", path: `gbos-parts/${i}.erofs`, stamp: `"/disk/${i}"`, readOnly: true })) });
+	for (const query of ["&early=0", "&check=now", "&profile=1000000", "&dev=1", "&sum=0"]) await same(query, { query }); await same("a saved machine is there", { saved: true });
+	const again = await visit({ query: "&why=it+stopped" }); assert.equal(again.key, null, "a start after a failed one looks for no saved machine"); assert.equal(again.name, JSON.parse(first.key).at(-1), "and saves the same");
+});
+await test("it does not outlive another machine: processors, memory, screen, kernel words, a device, a disk, the order of the disks, the renderer, the kernel, the code of the machine, the browser", async () => {
+	for (const query of ["&cpus=5", "&mem=4096", "&w=1600", "&h=900", "&dpi=120", "&add=one.more=word", "&session=0", "&prep=0"]) await other(query, { query });
+	await other("one more device", { edit: put("gpu: true,", "gpu: true, sound: true,") }); await other("a setting of a disk", { edit: put("if (policy) disks.push(policy);", "if (policy) disks.push({ ...policy, readOnly: false });") });
+	for (const p of ["/disk/0", "/disk/3", "/kernel.wasm", "/virgl/virgl.mjs", "/virgl/virgl.wasm"]) await other(p, { etags: { [p]: '"later"' } });
+	await other("two disks in the other order", { etags: { "/disk/1": '"/disk/2"', "/disk/2": '"/disk/1"' } }); await other("one more disk", { disks: [0, 1, 2, 3, 4, 5].map((i) => `/disk/${i}`) });
+	await other("other code", { build: "code 2" }); await other("another browser", { navigator: { userAgent: "a browser 2" } });
+	assert.equal(JSON.parse(first.key)[0], snap.FORMAT, "the format of the save");
+});
+await test("the key names what the machine is really given, on a first start and from a saved one, and nothing can be left out of it in silence", async () => {
+	for (const o of [{}, { saved: true }, { query: "&session=0" }, { query: "&profile=1000000" }]) { const { options, key } = await visit(o), stamps = options.disks.map((d) => d.stamp ?? `"${new URL(d.url).pathname}"`); assert.equal(JSON.parse(key).at(-1), named(options, stamps), JSON.stringify(o)); assert.equal(!!options.restore, !!o.saved); }
+	const o = { gl: {}, disks: [] }; assert.equal(named({ b: 1, a: [true, null, "x"], ...o }, []), '{"a":[true,null,"x"],"b":1,"disks":[],"gl":{}}');
+	for (const [k, v] of [["onSound", nothing], ["address", new URL("http://a/")], ["nothing", undefined], ["bytes", new Uint8Array(1)]]) assert.throws(() => named({ [k]: v, ...o }, []), new RegExp(`options\\.${k}: a machine cannot be named by this`));
+});
+await test("without a stamp of any one file no saved machine is looked for", async () => { for (const without of ["/kernel.wasm", "/virgl/virgl.wasm", "/disk/2"]) assert.equal((await visit({ without })).key, null, without); });
 rmSync(T, { recursive: true, force: true });
 console.log(`web/page tests: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

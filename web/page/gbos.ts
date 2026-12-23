@@ -5,7 +5,8 @@ import { createKernelOn } from "/sdk/js/core/instance.ts";
 import { webPlatform } from "/sdk/js/web/platform.ts";
 import { preloadGl } from "/sdk/js/core/gl.ts";
 import { dropImage, ownDisks, ownImage } from "/image.ts";
-import { forget, load, save } from "/snap.ts";
+import { named } from "/machine.ts";
+import { FORMAT, forget, load, save } from "/snap.ts";
 import { complete, desktop, firstStart, offer, remembered, resting, settled, WINDOWS } from "/first-start.ts";
 import { atWork, onTime, patience } from "/timers.ts";
 import { policyDisk, preparePolicy } from "/prepare.ts";
@@ -52,11 +53,13 @@ if (Q.get("prepare") === "1" || own?.fresh) {
 const policy = Q.get("prep") === "0" ? null : await policyDisk(policyOf); if (policy) disks.push(policy);
 const cmdline = base + (policy ? `gbos.prep=wd${"abcdefgh"[disks.length - 1]} ` : "") + (Q.get("add") ?? "") +
 	` -- androidboot.hardware=virtio androidboot.selinux=permissive androidboot.verifiedbootstate=orange androidboot.lcd_density=${DPI} androidboot.hwui_renderer=skiagl androidboot.nobootanim=1`;
-// A saved machine starts only on the very files, settings, page code and browser version it was made with; anything of these unknown: none is saved or used.
+// The machine, as createKernelOn gets it below. What a saved one belongs to is named after this, so whatever is added here counts (machine.ts).
+const machine = { worker: true, cpus: num("cpus", 4), memoryMiB: num("mem", 3072), vsock: true, cmdline, disks, gpu: true, gl: { module: gl, forwarder: false, ...(Q.get("session") === "0" ? {} : { snapshots: true }) }, display: { width: W, height: H, dpi: DPI } };
+// A saved machine starts only on the very files, options and browser version it was made with; anything of these unknown: none is saved or used.
 const again = Q.has("why"), browser = async () => (await navigator.userAgentData?.getHighEntropyValues?.(["fullVersionList"]))?.fullVersionList?.map((b) => `${b.brand} ${b.version}`).sort().join() || navigator.userAgent;
-const made = auto ? [cfg.build, await browser(), ...(await Promise.all([...[kernelUrl.href, gl.href, new URL("/virgl/virgl.wasm", location.href).href].map(etag), ...disks.map((d) => d.stamp ?? etag(d.url))]))] : [], nameless = made.some((s) => !s);
+const made = auto ? [cfg.build, await browser(), ...(await Promise.all([kernelUrl.href, gl.href, new URL("/virgl/virgl.wasm", location.href).href].map(etag)))] : [], stamps = auto ? await Promise.all(disks.map((d) => d.stamp ?? etag(d.url))) : [], nameless = [...made, ...stamps].some((s) => !s);
 if (nameless) { facts.nosave = "a file of this machine has no version stamp (ETag), so a saved machine could not be matched to it"; lines.push(`[page] ${facts.nosave}`); }
-const key = made.length && !nameless ? JSON.stringify([cmdline, num("cpus", 4), num("mem", 3072), W, H, DPI, made]) : null;
+const key = auto && !nameless ? JSON.stringify([FORMAT, ...made, named(machine, stamps)]) : null;
 if (key) { if (Q.get("dev") === "1") window.android.save = (o) => save(vm, key, o); mark("r_begin"); } // the page saves once, before any input, and offers no other save
 // While the saved memory is read, the rest gets ready: the kernel module and the kernel's worker off this thread, the renderer on it (?early=0: one after the other).
 const early = !!key && !again && Q.get("early") !== "0", sdkLog = (m: string) => lines.push(`[sdk] ${m}`), platform = webPlatform(kernelUrl, { module: gl });
@@ -80,9 +83,7 @@ async function bootInstead(why: string) { if (restore) await badOneGoes(); const
 // The GPU's contents are compared with the saved ones while Android runs already (?check=now: before it starts).
 const restoreChecked = Q.get("check") === "now" ? undefined : (why?: string) => { if (why) return void bootInstead(why); facts.checked = true; mark("checked"); mind.worked(); };
 const vm = await createKernelOn(platform, {
-	worker: true, ...(restore ? { restore, transferRestore: true } : {}), cpus: num("cpus", 4), kernel: await kernel, memoryMiB: num("mem", 3072), vsock: true, cmdline,
-	disks,
-	gpu: true, gl: Q.get("session") === "0" ? { module: gl, forwarder: false } : { module: gl, forwarder: false, snapshots: true, restoreChecked, preloaded }, display: { width: W, height: H, dpi: DPI },
+	...machine, gl: Q.get("session") === "0" ? machine.gl : { ...machine.gl, restoreChecked, preloaded }, kernel: await kernel, ...(restore ? { restore, transferRestore: true } : {}),
 	...(Q.get("profile") ? { profile: { hz: 0, insns: num("profile", 1000000) } } : {}),
 	onOutput, log: sdkLog, onProgress: (p) => { state.stage = p.stage; mark(`p_${p.stage}`); },
 	onDisplay: (d) => { state.display = d ? `${d.width}x${d.height}` : "closed"; show(); }, onInput: (i) => { if (i.tablet) mark("touch_open"); },

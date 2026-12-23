@@ -4,6 +4,8 @@
 // image; save() then writes the machine's memory, raw, on a pool of workers while the guest waits; a later visit reads it
 // back. Nothing leaves the browser: the saved memory holds the image's code and the user's data. Off unless asked for (?snap=1).
 import { decodeHead, encodeHead } from "/sdk/js/core/snapshot-pieces.ts";
+/** Raise it when the files of a save change their form, or when no save made until now may be used any more: every visitor has one first start again. */
+export const FORMAT = 4;
 const DIR = "gbos-snap", META = "meta.json", now = () => performance.now();
 const pool = () => Math.min(8, Math.max(1, Math.floor(0.8 * (navigator.hardwareConcurrency || 4))));
 const dir = async (create = false) => (await navigator.storage.getDirectory()).getDirectoryHandle(DIR, { create });
@@ -64,7 +66,7 @@ async function write1(vm, key, quietMs, { dropCaches = true, stop = false, repla
 				const parts = all.map((r) => r.value);
 				facts.memMs = Math.round(now() - t); facts.bytes = parts.reduce((a, p) => a + p.bytes, 0); facts.runs = parts.reduce((a, p) => a + p.runs, 0); facts.freeBytes = s.freeBytes ?? 0; facts.gpuBytes = s.gpu?.byteLength ?? 0;
 				const h = encodeHead(s, 1), front = h.length - (s.gpu?.byteLength ?? 0); await write(d, head, h); // the front, then the renderer's bytes, which have hashes of their own
-				const done = { v: 4, key, made: Date.now(), settled, head, front: { bytes: front, sha256: await sha256(h.subarray(0, front)) }, parts: parts.map((p, i) => ({ file: `mem-${id}-${i}.bin`, bytes: p.bytes, runs: p.runs, sum: p.sum })) };
+				const done = { v: FORMAT, key, made: Date.now(), settled, head, front: { bytes: front, sha256: await sha256(h.subarray(0, front)) }, parts: parts.map((p, i) => ({ file: `mem-${id}-${i}.bin`, bytes: p.bytes, runs: p.runs, sum: p.sum })) };
 				signal.throwIfAborted(); await write(d, META, JSON.stringify(done)); // the switch to the new save: META is replaced whole or not at all
 				facts.commitMs = Math.round(now() - t);
 			} catch (e) { failed = e; throw e; } finally { for (const w of ws) w.terminate(); }
@@ -89,7 +91,7 @@ export function load(key, mark = () => {}, overlap = true, check = true) {
 async function record() { try { return JSON.parse(new TextDecoder().decode(await bytesOf(await dir(), META))); } catch (e) { if (e?.name === "NotFoundError") return null; throw e; } }
 async function read1(key, mark, overlap, check) {
 	const meta = await record(), d = meta && (await dir());
-	if (!meta || meta.v !== 4 || meta.key !== key) return null;
+	if (!meta || meta.v !== FORMAT || meta.key !== key) return null;
 	mark("r_meta"); const ws = meta.parts.map(worker), h = await bytesOf(d, meta.head); if (check && (await sha256(h.subarray(0, meta.front.bytes))) !== meta.front.sha256) { for (const w of ws) w.terminate(); throw new Error(`${meta.head} does not hold what was saved`); }
 	const head = decodeHead(h), n = head.memoryBytes / 65536, wide = head.snapshot.memory64;
 	// The kernel runs in the very memory the pages are read into: no second copy (KernelSnapshot.adopt; meta.key names the kernel file).
