@@ -250,6 +250,34 @@ web:
     - runuser -u tester -- bash tests/web/source-test.sh   # packs and unpacks a made-up source archive
     - runuser -u tester -- python3 -I tests/web/mutate.py   # each listed guard taken out in a copy must turn its test red
 
+# The Mac app's parts that also run on Linux: reading a made-up recovery disk, the partition table, the guards around your own disk. The
+# other tests of tests/mac need a Mac (Apple's compiler, lsof, BSD tools); mac/README.md lists them.
+mac:
+  stage: test
+  <<: *deps
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "api"
+    - if: $CI_PIPELINE_SOURCE == "trigger"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: &mac_paths
+        - mac/**/*
+        - tests/mac/**/*
+        - .gitlab-ci.yml
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - if: $CI_COMMIT_BRANCH
+      changes:
+        paths: *mac_paths
+        compare_to: refs/heads/main
+  script:
+    - useradd -m tester && chown -R tester:tester "$CI_PROJECT_DIR"
+    - for f in $(git ls-files 'mac/*.sh' 'tests/mac/*.sh'); do bash -n "$f" || exit 1; done
+    - runuser -u tester -- python3 -I tests/mac/disk-test.py
+
 # The container build: the Dockerfile's packages, and nothing else, are what install.sh asks for. No download from Google.
 container-packages:
   stage: test
