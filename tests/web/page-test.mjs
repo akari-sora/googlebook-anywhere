@@ -157,7 +157,7 @@ await refused("a cut disk image in a zip", zip([["image.bin", good.subarray(0, 8
 
 // --- 3. saving
 const page = async (name, edit = (s) => s) => { const f = path.join(T, `${name}.mjs`); writeFileSync(f, edit(stripTypeScriptTypes(readFileSync(path.join(WEB, `page/${name}.ts`), "utf8")))); return import(f); };
-const { TEXT, firstStart, language, remembered, resting, settled } = await page("first-start");
+const { TEXT, WINDOWS, complete, desktop, firstStart, language, remembered, resting, settled } = await page("first-start");
 await test("the first start has the same texts in all four languages, each with its gap", () => {
 	assert.deepEqual(Object.keys(TEXT).sort(), ["en", "ja", "zh-CN", "zh-TW"]);
 	for (const [l, w] of Object.entries(TEXT)) { assert.deepEqual(Object.keys(w), Object.keys(TEXT.en), l); for (const v of Object.values(w)) assert(v.trim(), l); assert(w.failed.includes("{why}"), l); for (const k of ["before", "without"]) assert(w[k].includes("8 GB"), l); assert(w.before.includes("11 GB") && w.before.includes("0.3") && !w.without.includes("11 GB"), l); }
@@ -208,13 +208,29 @@ await test("a deleted desktop stays deleted: the next visits boot, until the vis
 	l.more.click(); assert.deepEqual(l.did, ["restart"]); assert.equal(remembered(s).stop, null); l.all.click(); assert.deepEqual(l.did, ["restart", "drop"]);
 	const l2 = line(remembered(s), async () => { throw new Error("locked"); }); l2.say("saved"); l2.one.click(); await new Promise((r) => setTimeout(r)); assert.equal(l2.text.textContent, "locked"); assert.equal(l2.box.dataset.state, "saved"); assert.equal(remembered(s).stop, null, "it says deleted, and it is not");
 });
-/** What settled() answers for a picture that changes as `plan` says: [ms, picture (a number)]..., in made-up time. */
-async function settles(plan, hiddenUntil = 0) {
+/** What settled() answers for a picture that changes as `plan` says: [ms, picture (a number)]..., in made-up time, when the guest says at `there` ms that its desktop is whole. */
+async function settles(plan, hiddenUntil = 0, there = 0, seen = {}, pace = 1) {
 	const real = { performance: globalThis.performance, setTimeout: globalThis.setTimeout, document: globalThis.document }; let clock = 0; const shown = () => { let q = 0; for (const [ms, v] of plan) if (ms <= clock) q = v; return q; };
 	const x = { drawImage() {}, getImageData: (_x, _y, w, h) => ({ data: Uint8Array.from({ length: 4 * w * h }, (_, i) => (i < 4 * 40 ? clock & 255 : 32 * shown())) }) }; // the first 40 of 5184 points never rest: a spinner
 	Object.defineProperty(globalThis, "performance", { value: { now: () => clock }, configurable: true, writable: true }); globalThis.setTimeout = (f, ms) => { clock += ms; queueMicrotask(f); }; globalThis.document = { createElement: () => ({ getContext: () => x }), get hidden() { return clock < hiddenUntil; } };
-	try { return [await settled({}), clock]; } finally { Object.assign(globalThis, real); }
+	try { return [await settled({}, desktop(async () => { seen.asked = (seen.asked ?? 0) + 1; return clock >= there; }, 300000), pace).catch((e) => { seen.at = clock; return e.name; }), clock]; } finally { Object.assign(globalThis, real); }
 }
+await test("a loading ring is not a desktop: no rest counts before the guest has drawn all of it", async () => {
+	const seen = {}; assert.deepEqual(await settles([[0, 1]], 0, Infinity, seen), ["NoDesktopError", seen.at], "a ring that turns for ever was called a desktop"); assert(seen.at >= 300000 && seen.at < 303000, `gave up after ${seen.at} ms`); assert(seen.asked <= 151, `asked the guest ${seen.asked} times`);
+	const [at, clock] = await settles([[0, 1], [140000, 2], [141000, 3], [150000, 4], [150600, 3]], 0, 140500); assert.deepEqual([at, clock], [150600, 153600], "a slow start: ring for 140 s, the desktop, the redraw");
+	const [a2, c2] = await settles([[0, 1], [40000, 2]], 0, 39000); assert(a2 >= 40000 && c2 >= 52000, "the rest of the ring was counted for the desktop"); const [a3, c3] = await settles([[0, 1]], 0, 30000); assert(a3 >= 30000 && c3 >= 42000, "the rest before it was whole was counted");
+	const l = line(remembered(store())); for (const lang of Object.keys(TEXT)) assert(TEXT[lang].bare.length > 8, lang); l.say("failed", Object.assign(new Error("Android did not finish its desktop"), { name: "NoDesktopError" })); assert.match(l.text.textContent, /could not be saved: Googlebook OS did not finish drawing its desktop\. The next/); assert.equal(l.box.dataset.state, "failed");
+});
+await test("a computer that is slower rests longer between two steps, and is given that time", async () => {
+	const slow = [[0, 1], [3000, 2], [13000, 3], [14000, 2], [26000, 4], [27000, 2]]; assert.deepEqual(await settles(slow), [14000, 17000]); assert.deepEqual(await settles(slow, 0, 0, {}, 5), [27000, 42000], "a step of 12 s was taken for the end"); assert.deepEqual(await settles([[0, 1]], 0, 0, {}, 5), [200, 60200]);
+});
+await test("the desktop is whole when the guest has drawn its taskbar, its launcher and its wallpaper, and nothing is under way", () => {
+	const list = (...w) => walled("1920x1920", ...w), walled = (size, ...w) => w.map(([n, d], i) => `  Window #${i} Window{${(0x4dddc3d + i).toString(16)} u10 ${n}}:\n${d === "NO_SURFACE" ? "" : "      Surface: shown=true "}mDrawState=${d}       mLastHidden=false`).join("\n") + (size && `\n        bitmap dimensions=${size}`), home = "com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity", wall = "com.android.systemui.wallpapers.ImageWallpaper", D = "HAS_DRAWN", N = "NO_SURFACE", P = "DRAW_PENDING";
+	const all = [["ScreenDecorOverlay", N], ["Taskbar", D], ["StatusBar", D], ["Taskbar Overlay", N], [home, D], [wall, D]]; assert.equal(complete(list(...all)), true); // as seen in real starts:
+	assert.equal(complete(list(["StatusBar", D], [home, D], [home, D], [wall, D])), false, "the launcher shows only its ring"); assert.equal(complete(list(["Taskbar", D], ["StatusBar", P], ["Taskbar Overlay", N], [home, P], [home, P], [wall, D])), false, "the launcher is making everything anew"); assert.equal(complete(list(["Taskbar", N], ["StatusBar", D], [home, D], [wall, D])), false);
+	assert.equal(complete(list(...all.slice(0, 5))), false, "no wallpaper yet"); assert.equal(complete(list(...all, ["StatusBar", P])), false, "a window is under way"); assert.equal(complete(list(["Taskbar Overlay", D], [home, D], [wall, D])), false, "that is not the taskbar"); assert.equal(complete(""), false, "no answer"); assert.match(WINDOWS, /dumpsys window windows/);
+	assert.equal(complete(walled("-1x-1", ...all)), false, "the wallpaper's window has drawn, but only black"); assert.equal(complete(walled("", ...all)), false, "the wallpaper did not answer"); assert.equal(complete(`${walled("1920x1920", ...all)}\n        bitmap dimensions=-1x-1`), false, "one of two wallpapers"); assert.match(WINDOWS, /ImageWallpaper \| grep 'bitmap dimensions='/);
+});
 await test("the desktop is finished when it was drawn once more and rests, not before", async () => {
 	const built = [[0, 1], [2400, 2], [4800, 3]]; // rests of 2.4 s while it is being built
 	assert.deepEqual(await settles([...built, [7000, 4], [16200, 5], [16600, 4]]), [16600, 19600], "9.2 s of rest before the redraw");

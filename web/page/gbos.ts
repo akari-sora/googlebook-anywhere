@@ -6,7 +6,7 @@ import { webPlatform } from "/sdk/js/web/platform.ts";
 import { preloadGl } from "/sdk/js/core/gl.ts";
 import { dropImage, ownDisks, ownImage } from "/image.ts";
 import { forget, load, save } from "/snap.ts";
-import { firstStart, remembered, resting, settled } from "/first-start.ts";
+import { complete, desktop, firstStart, remembered, resting, settled, WINDOWS } from "/first-start.ts";
 import { policyDisk, preparePolicy } from "/prepare.ts";
 const Q = new URLSearchParams(location.search), num = (k, d) => Number(Q.get(k) ?? d);
 const W = num("w", 1920), H = num("h", 1080), DPI = num("dpi", 160), t = () => performance.now();
@@ -98,7 +98,9 @@ async function first() {
 			const m = Object.keys(marks).length; if (m !== n) { n = m; at = t(); } if (!state.ended && t() - at < STUCK) continue;
 			if (!again) { void bootInstead(`the first start stopped after ${Object.keys(marks).at(-1)}`); await new Promise(() => {}); } throw new Error("the desktop did not start");
 		}
-		marks.desktop_drawn = await settled(canvas) ?? undefined; // the calendar on it may still be loading: waiting for that took over 45 s more in 2 of 3 starts, and on a later visit it takes 5 to 30 s
+		// Asked again right before the save: the launcher may have begun its redraw just then.
+		const whole = async () => complete((await sh(WINDOWS, 20000).catch(() => null))?.stdout ?? ""), last = t() + num("whole", 300000), pace = Math.min(6, Math.max(1, (marks.user_unlocked - marks.kernel_up) / 40000));
+		do marks.desktop_drawn = await settled(canvas, desktop(whole, last), pace) ?? undefined; while (!(await whole())); // the calendar on it may still be loading: waiting for that took over 45 s more in 2 of 3 starts, and on a later visit it takes 5 to 30 s
 		// A texture in a format that cannot be read back exactly (RGB565 seen) makes a save refuse; such a surface is often gone soon.
 		for (let left = 5; ; left--) try { facts.saved = await save(vm, key, { replace: true, idle: 0, limit: num("limit", 120000) }); break; } catch (e) { if (!left || !/not saved approximately/.test(e?.message)) throw e; facts.saveAgain = 6 - left; await new Promise((r) => setTimeout(r, 3000)); }
 		mark("first_saved"); mind.noLater(false); void later("saved");

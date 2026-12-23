@@ -3,7 +3,7 @@
 // first-start.ts: the choice beside the file chooser, what the page says around the first start (?snap=auto), and what this browser
 // remembers of both. The import ends with a started desktop, saved in this browser before anyone has touched it; every later visit
 // goes on from that one. It is saved once more when it has nothing left to do, so that apps open quickly. Unticked, or after it failed twice in a row, every visit boots. gbos.ts does the work.
-type Words = Record<"file" | "keep" | "before" | "without" | "starting" | "saved" | "restored" | "leave" | "failed" | "room" | "slow" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "lost" | "busy", string>;
+type Words = Record<"file" | "keep" | "before" | "without" | "starting" | "saved" | "restored" | "leave" | "failed" | "room" | "slow" | "bare" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "lost" | "busy", string>;
 export const TEXT: Record<string, Words> = {
 	en: {
 		file: "Choose your Googlebook OS recovery file (the .zip you downloaded from Google). It stays in this browser.",
@@ -13,7 +13,7 @@ export const TEXT: Record<string, Words> = {
 		starting: "First start. It happens once and takes about a minute. Clicks count only when it is done. Saving it needs up to 3 GB of free space.",
 		saved: "Ready. This desktop is now saved in this browser, unencrypted, on this computer only. Every visit starts from it, so what you change is not kept.",
 		restored: "This is your saved desktop. What you change is not kept.", leave: " Leave it alone for about two more minutes, just once, and apps will open faster on every later visit.",
-		failed: "Your image is ready, but the started desktop could not be saved: {why} The next visit starts from the beginning.", room: "the browser has no more room on this disk.", slow: "this disk took longer than two minutes.",
+		failed: "Your image is ready, but the started desktop could not be saved: {why} The next visit starts from the beginning.", room: "the browser has no more room on this disk.", slow: "this disk took longer than two minutes.", bare: "Googlebook OS did not finish drawing its desktop.",
 		off: "The started desktop is not kept: every visit starts from the beginning. Keeping it needs up to 3 GB of free space and is not encrypted. What you change is never kept.", again: "Start again and keep the started desktop",
 		broken: "Quick start does not work in this browser, so every visit starts from the beginning. What you change is not kept.", retry: "Try again",
 		slowdisk: "This disk was too slow to save the started desktop, so every visit starts from the beginning. What you change is not kept.",
@@ -28,7 +28,7 @@ export const TEXT: Record<string, Words> = {
 		starting: "第一次啟動，只需要一次，大約一分鐘。完成之前，點擊不會有作用。存下來最多需要 3 GB 的空間。",
 		saved: "準備好了。這個桌面已存在這個瀏覽器裡，沒有加密，只在這台電腦上。每次開啟都從這裡開始，所以你做的變更不會保留。",
 		restored: "這是你存好的桌面。你做的變更不會保留。", leave: "再放著大約兩分鐘不要操作，之後每次造訪，應用程式都會開得更快；只需要這樣做一次。",
-		failed: "你的映像檔已經可以用，但啟動好的桌面沒有存成：{why}下次會從頭啟動。", room: "這個磁碟已經沒有空間給瀏覽器用了。", slow: "這個磁碟太慢，兩分鐘內寫不完。",
+		failed: "你的映像檔已經可以用，但啟動好的桌面沒有存成：{why}下次會從頭啟動。", room: "這個磁碟已經沒有空間給瀏覽器用了。", slow: "這個磁碟太慢，兩分鐘內寫不完。", bare: "Googlebook OS 沒有把桌面畫完。",
 		off: "沒有保留啟動好的桌面，每次都會從頭啟動。保留它最多需要 3 GB 的空間，而且沒有加密。你做的變更都不會保留。", again: "重新啟動並保留桌面",
 		broken: "快速啟動在這個瀏覽器裡無法使用，所以每次都會從頭啟動。你做的變更不會保留。", retry: "再試一次",
 		slowdisk: "這個磁碟太慢，存不下啟動好的桌面，所以每次都會從頭啟動。你做的變更不會保留。",
@@ -43,7 +43,7 @@ export const TEXT: Record<string, Words> = {
 		starting: "第一次启动，只需要一次，大约一分钟。完成之前，点击不会起作用。保存最多需要 3 GB 的空间。",
 		saved: "准备好了。这个桌面已保存在这个浏览器里，没有加密，只在这台电脑上。每次打开都从这里开始，所以你做的更改不会保留。",
 		restored: "这是你保存的桌面。你做的更改不会保留。", leave: "再放着大约两分钟不要操作，以后每次访问，应用都会打开得更快；只需要这样做一次。",
-		failed: "你的镜像文件已经可以用，但启动好的桌面没有保存成功：{why}下次会从头启动。", room: "这个磁盘已经没有空间给浏览器用了。", slow: "这个磁盘太慢，两分钟内写不完。",
+		failed: "你的镜像文件已经可以用，但启动好的桌面没有保存成功：{why}下次会从头启动。", room: "这个磁盘已经没有空间给浏览器用了。", slow: "这个磁盘太慢，两分钟内写不完。", bare: "Googlebook OS 没有把桌面画完。",
 		off: "没有保留启动好的桌面，每次都会从头启动。保留它最多需要 3 GB 的空间，而且没有加密。你做的更改都不会保留。", again: "重新启动并保留桌面",
 		broken: "快速启动在这个浏览器里无法使用，所以每次都会从头启动。你做的更改不会保留。", retry: "再试一次",
 		slowdisk: "这个磁盘太慢，保存不了启动好的桌面，所以每次都会从头启动。你做的更改不会保留。",
@@ -58,7 +58,7 @@ export const TEXT: Record<string, Words> = {
 		starting: "初回の起動です。一度だけで、1分ほどかかります。終わるまでクリックは反映されません。保存には最大 3 GB の空きが必要です。",
 		saved: "準備ができました。このデスクトップは、このブラウザーの中に暗号化せずに、このコンピューターにだけ保存されました。毎回ここから始まるため、変更した内容は残りません。",
 		restored: "保存したデスクトップです。変更した内容は残りません。", leave: "一度だけ、このままあと約2分間操作しないでおくと、次回からアプリが速く開きます。",
-		failed: "イメージは使えますが、起動したデスクトップを保存できませんでした。{why}次回は最初から起動します。", room: "このディスクには、ブラウザーが使える空きがもうありません。", slow: "このディスクでは2分以内に書き込めませんでした。",
+		failed: "イメージは使えますが、起動したデスクトップを保存できませんでした。{why}次回は最初から起動します。", room: "このディスクには、ブラウザーが使える空きがもうありません。", slow: "このディスクでは2分以内に書き込めませんでした。", bare: "Googlebook OS のデスクトップの表示が終わりませんでした。",
 		off: "起動したデスクトップは残していないため、毎回最初から起動します。残すには最大 3 GB の空きが必要で、暗号化はされません。変更した内容はどちらの場合も残りません。", again: "もう一度起動してデスクトップを残す",
 		broken: "このブラウザーではクイック起動を使えないため、毎回最初から起動します。変更した内容は残りません。", retry: "もう一度試す",
 		slowdisk: "このディスクは遅く、起動したデスクトップを保存できなかったため、毎回最初から起動します。変更した内容は残りません。",
@@ -94,28 +94,57 @@ export function firstStart(box: HTMLElement, ask: HTMLElement, choice: HTMLEleme
 	tick.addEventListener("change", () => { mind.choose(tick.checked); needs(); });
 	const say = (state: "starting" | "saved" | "restored" | "failed" | "off" | "broken" | "slowdisk" | "forgotten" | "dropped" | "lost" | "busy", e?: any, leave = false) => {
 		box.hidden = false; box.dataset.state = state; one.hidden = state !== "saved" && state !== "restored"; all.hidden = state === "starting" || state === "dropped" || state === "lost"; more.hidden = !["off", "broken", "slowdisk", "forgotten"].includes(state); more.textContent = state === "broken" || state === "slowdisk" ? w.retry : w.again;
-		line.textContent = w[state].replace("{why}", () => (e?.name === "QuotaExceededError" || /no more room|no space available/i.test(e?.message) ? w.room : e?.name === "SaveTooSlowError" ? w.slow : `${String(e?.message ?? e)}.`)) + (leave ? w.leave : "");
+		line.textContent = w[state].replace("{why}", () => (e?.name === "QuotaExceededError" || /no more room|no space available/i.test(e?.message) ? w.room : e?.name === "SaveTooSlowError" ? w.slow : e?.name === "NoDesktopError" ? w.bare : `${String(e?.message ?? e)}.`)) + (leave ? w.leave : "");
 	};
 	// Deleted is deleted: without this the next visit would write the gigabytes again.
 	one.addEventListener("click", () => void forget().then(() => { mind.choose(false); say("forgotten"); }, (e) => { line.textContent = String(e?.message ?? e); })); all.addEventListener("click", drop); more.addEventListener("click", () => { mind.again(); restart(); });
 	return say;
 }
 
+/** What complete() reads: the guest's windows, each with how far its picture is, and the size of the picture that the wallpaper has loaded. */
+export const WINDOWS = "dumpsys window windows | grep -E 'Window #|mDrawState='; dumpsys activity service com.android.systemui/.wallpapers.ImageWallpaper | grep 'bitmap dimensions='";
 /**
- * Waits until the desktop is finished, by its picture alone: the guest says nothing about it. "The same" leaves out a spot of up to
- * 1 % (this desktop has a small moving one). While it is being built it rests for up to 2.4 s at a time. Then it looks finished, and
+ * Is the desktop whole? Its three windows (taskbar, launcher, wallpaper) have drawn, and no window is waiting for its first picture.
+ * Each of these is needed: the launcher's window has already drawn when it shows nothing but a loading ring, and the taskbar is there
+ * for a moment before the launcher makes all of it anew. The wallpaper's window says "drawn" before there is a picture in it: a slow
+ * computer was black there for more than a minute. So the wallpaper itself is asked too (-1x-1 until its picture is loaded).
+ */
+export function complete(windows: string) {
+	const drawn = new Set<string>(); let name = "";
+	for (const l of windows.split("\n")) { const w = /Window #\d+ Window\{(.*)\}/.exec(l), d = /mDrawState=(\w+)/.exec(l)?.[1]; if (w) name = w[1].split(/[ ./]/).at(-1)!; if (d === "HAS_DRAWN") drawn.add(name); else if (d && d !== "NO_SURFACE") return false; }
+	const wall = [...windows.matchAll(/bitmap dimensions=(\S+)/g)].map((m) => m[1]);
+	return ["Taskbar", "NexusLauncherActivity", "ImageWallpaper"].every((n) => drawn.has(n)) && wall.length > 0 && wall.every((s) => /^[1-9]\d*x[1-9]\d*$/.test(s));
+}
+
+/**
+ * Waits until `whole` says so. The next question comes `every` ms after the last answer, so a slow machine is asked less often. Rejects
+ * at `until` (performance.now()): a start without a desktop is not a finished one.
+ */
+export async function desktop(whole: () => Promise<boolean>, until: number, every = 2000) {
+	for (; performance.now() < until; await new Promise((r) => setTimeout(r, every))) if (await whole()) return;
+	throw Object.assign(new Error("Android did not finish its desktop"), { name: "NoDesktopError" });
+}
+
+/**
+ * Waits until the desktop is finished: by its picture, once `there` says that all of it is drawn. Rest before that does not count: on a
+ * slow start the launcher's loading ring turned on a black screen for longer than any rest asked for here, and a saved ring is what
+ * every later visit would open with. "The same" leaves out a spot of up to 1 % (this desktop has a small moving one, and that ring is
+ * one too). While it is being built it rests for up to 2.4 s at a time. Then it looks finished, and
  * 2 to 9 s later the launcher draws all of it once more (10 starts looked at, every one): saved before that, the icons would go away
  * and come back on every later visit. So: a picture that rested, went and came back has to rest for `ms`; one that never went, for
- * `alone`. Time in a background tab does not count. Returns when that rest began (performance.now()), or null after `most` ms.
+ * `alone`. These times are from a computer that needs 40 s to the unlocked user; a slower one (`pace` times that) rests longer in
+ * between, so all of them are multiplied. Time in a background tab does not count. Returns when that rest began (performance.now()),
+ * or null `most` ms after `there`. Rejects when `there` does.
  */
-export async function settled(canvas: HTMLCanvasElement, ms = 3000, alone = 12000, most = 90000) {
-	const c = document.createElement("canvas"), W = 54, H = 96; c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }), begun = performance.now(), rested: number[][] = []; let ref: number[] | null = null, since = begun, away = 0;
+export async function settled(canvas: HTMLCanvasElement, there: Promise<void>, pace = 1, ms = 3000 * pace, alone = 12000 * pace, most = 90000 * pace) {
+	const c = document.createElement("canvas"), W = 54, H = 96; c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }), rested: number[][] = []; let ref: number[] | null = null, since = 0, away = 0, from = Infinity, none: any = null; there.then(() => { from = performance.now(); }, (e) => { none = e; });
 	const same = (a: number[], b: number[]) => a.reduce((n, v, i) => n + +(v !== b[i]), 0) <= 0.01 * a.length;
 	for (;;) {
-		if (document.hidden) { const at = performance.now(); await new Promise((r) => setTimeout(r, 200)); away += performance.now() - at; ref = null; continue; } // a tab in the background is not painted: its picture says nothing
+		if (none) throw none;
+		if (document.hidden) { const at = performance.now(); await new Promise((r) => setTimeout(r, 200)); if (from < Infinity) away += performance.now() - at; ref = null; continue; } // a tab in the background is not painted: its picture says nothing
 		x.drawImage(canvas, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, p = Array.from({ length: W * H }, (_, i) => (d[4 * i] >> 5) * 4 + (d[4 * i + 1] >> 6)), t = performance.now();
-		if (!ref || !same(p, ref)) { if (ref && t - since >= 1000) rested.push(ref); ref = p; since = t; } else if (t - since >= ms && (t - since >= alone || rested.some((r) => same(r, p)))) return Math.round(since);
-		if (t - begun - away > most) return null; await new Promise((r) => setTimeout(r, 200));
+		if (!ref || !same(p, ref)) { if (ref && t - since >= 1000 * pace) rested.push(ref); ref = p; since = t; } else { const at = Math.max(since, from); if (t - at >= ms && (t - at >= alone || rested.some((r) => same(r, p)))) return Math.round(at); }
+		if (t - from - away > most) return null; await new Promise((r) => setTimeout(r, 200));
 	}
 }
 
