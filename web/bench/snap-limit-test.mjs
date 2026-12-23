@@ -20,7 +20,7 @@ Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 1
 globalThis.location = { href: "http://x/" };
 globalThis.Worker = class { terminate() { this.dead = true; if (this.f) setTimeout(() => { this.f.locked = false; }, 150); } // a real one lets go of its file a little later, too
 	async postMessage(m) { const f = (this.f = await (await root.getDirectoryHandle(m.dir)).getFileHandle(m.file, { create: true })); f.locked = true; const half = m.memory.length / 2, a = m.memory.slice(0, half); await sleep(disk); if (this.dead) return; f.data = new Uint8Array(Buffer.concat([a, m.memory.slice(half)])); f.locked = false; this.onmessage({ data: { bytes: f.data.length, runs: 1 } }); } };
-const out = path.join(mkdtempSync(path.join(os.tmpdir(), "snap-")), "snap.mjs"); writeFileSync(out, stripTypeScriptTypes(readFileSync(src, "utf8")).replace(/^import .*snapshot-pieces.*$/m, "const encodeHead = () => new Uint8Array(1), decodeHead = () => ({});"));
+const out = path.join(mkdtempSync(path.join(os.tmpdir(), "snap-")), "snap.mjs"); writeFileSync(path.join(path.dirname(out), "machine.mjs"), stripTypeScriptTypes(readFileSync(path.join(path.dirname(src), "machine.ts"), "utf8"))); writeFileSync(out, stripTypeScriptTypes(readFileSync(src, "utf8")).replace('"/machine.ts"', '"./machine.mjs"').replace(/^import .*snapshot-pieces.*$/m, "const encodeHead = () => new Uint8Array(1), decodeHead = () => ({});"));
 const { save } = await import(out), json = (x) => new TextEncoder().encode(JSON.stringify(x)); let bad = 0;
 /** One save over an old one: the disk needs `ms`, the kernel waits 200, its signal is heard `late` ms after the guest ran on, and the head takes `head` ms. */
 async function one(name, ms, late, want, head = 0) {

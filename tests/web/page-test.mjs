@@ -257,7 +257,7 @@ await served("a damaged file says so at once", async () => { const b = Buffer.fr
 ranges.close(); ranges.closeAllConnections();
 
 // --- 3. saving
-const page = async (name, edit = (s) => s, as = name) => { const f = path.join(T, `${as}.mjs`); writeFileSync(f, edit(stripTypeScriptTypes(readFileSync(path.join(WEB, `page/${name}.ts`), "utf8"))).replace('"/timers.ts"', '"./timers.mjs"')); return import(f); };
+const page = async (name, edit = (s) => s, as = name) => { const f = path.join(T, `${as}.mjs`); writeFileSync(f, edit(stripTypeScriptTypes(readFileSync(path.join(WEB, `page/${name}.ts`), "utf8"))).replace('"/timers.ts"', '"./timers.mjs"').replace('"/machine.ts"', '"./machine.mjs"')); return import(f); };
 globalThis.document = { hidden: false, title: "the page", addEventListener(k, f) { this[k] = f; } }; const { atWork, onTime, patience } = await page("timers");
 const { TEXT, WINDOWS, complete, desktop, firstStart, importing, language, remembered, resting, settled } = await page("first-start"); const words = [/^import .*first-start.*$/m, 'import { importing } from "./first-start.mjs";'];
 await test("the first start has the same texts in all four languages, each with its gap", () => {
@@ -400,7 +400,7 @@ await test("the button gets the image from the server the page names; after a fa
 		all = el(); void image.ownImage(() => {}); await tick(); assert.equal(all.fetch, undefined, "a button without a server"); all.file.files = [{ size: 9 }]; all.file.onchange(); await tick(); assert.equal(jobs.length, 3); assert.equal(jobs[2].file.size, 9);
 	} finally { globalThis.Worker = was; globalThis.location = at; }
 });
-const snap = await page("snap", (s) => s.replace(/^import .*snapshot-pieces.*$/m, "const encodeHead = () => new Uint8Array(1), decodeHead = null;"));
+const { fits, named } = await page("machine"), snap = await page("snap", (s) => s.replace(/^import .*snapshot-pieces.*$/m, "const encodeHead = () => new Uint8Array(1), decodeHead = null;"));
 globalThis.location = { href: "http://x/" }; globalThis.Worker = class { postMessage() { queueMicrotask(() => this.onmessage({ data: { error: "the browser has no more room for the saved machine" } })); } terminate() {} };
 await test("the official file is read by the plan, any other is read through; the plan has the partitions the page boots, each chunk once", async () => {
 	const jobs = [], was = globalThis.Worker; globalThis.Worker = class { postMessage(m) { jobs.push(m); queueMicrotask(() => this.onmessage({ data: { done: {} } })); } terminate() {} };
@@ -426,7 +426,7 @@ await test("the saved memory comes back page for page, and one changed bit of it
 });
 
 // --- 4. the key of the save: gbos.ts runs until it starts the machine, on stand-ins for the browser and for the modules beside it
-const { named } = await page("machine"), nothing = () => {}; let visits = 0;
+const nothing = () => {}; let visits = 0;
 /** One visit: the key it looks for a saved machine under, and what createKernelOn is given. `edit`: of gbos.ts; `saved`: there is a saved machine; `without`: a file that has no stamp. */
 async function visit({ query = "", edit = (s) => s, at = "http://127.0.0.1:8498/", etags = {}, saved = false, without = "", ...cfg } = {}) {
 	const loc = new URL(`?snap=auto${query}`, at), el = () => ({ style: {}, addEventListener: nothing, getContext: () => ({}) }), store = { getItem: () => null, setItem: nothing, removeItem: nothing }, asked = []; let go, name; const given = new Promise((r) => (go = r));
@@ -461,6 +461,11 @@ await test("the key names what the machine is really given, on a first start and
 	for (const o of [{}, { saved: true }, { query: "&session=0" }, { query: "&profile=1000000" }]) { const { options, key } = await visit(o), stamps = options.disks.map((d) => d.stamp ?? `"${new URL(d.url).pathname}"`); assert.equal(JSON.parse(key).at(-1), named(options, stamps), JSON.stringify(o)); assert.equal(!!options.restore, !!o.saved); }
 	const o = { gl: {}, disks: [] }; assert.equal(named({ b: 1, a: [true, null, "x"], ...o }, []), '{"a":[true,null,"x"],"b":1,"disks":[],"gl":{}}');
 	for (const [k, v] of [["onSound", nothing], ["address", new URL("http://a/")], ["nothing", undefined], ["bytes", new Uint8Array(1)]]) assert.throws(() => named({ [k]: v, ...o }, []), new RegExp(`options\\.${k}: a machine cannot be named by this`));
+});
+await test("a saved machine starts only under its own key, and machine.ts alone says which that is", async () => {
+	assert.equal(fits("a", "a"), true); for (const k of ["b", "", undefined]) assert.equal(fits(k, "a"), false, String(k)); assert(!/\bkey\b\s*[!=]==/.test(readFileSync(path.join(WEB, "page/snap.ts"), "utf8")), "snap.ts has a rule of its own");
+	const meta = new Blob([JSON.stringify({ v: snap.FORMAT, key: "a", head: "h", parts: [] })]), asked = []; root = { getDirectoryHandle: async () => ({ getFileHandle: async (n) => { asked.push(n); if (n !== "meta.json") throw notFound(); return { getFile: async () => meta }; } }) };
+	assert.equal(await snap.load("b"), null); assert.deepEqual(asked, ["meta.json"]); await assert.rejects(snap.load("a"), { name: "NotFoundError" }); assert.equal(asked.at(-1), "h", "its own save was not looked for");
 });
 await test("without a stamp of any one file no saved machine is looked for", async () => { for (const without of ["/kernel.wasm", "/virgl/virgl.wasm", "/disk/2"]) assert.equal((await visit({ without })).key, null, without); });
 rmSync(T, { recursive: true, force: true });

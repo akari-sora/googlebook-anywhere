@@ -4,6 +4,7 @@
 // image; save() then writes the machine's memory, raw, on a pool of workers while the guest waits; a later visit reads it
 // back. Nothing leaves the browser: the saved memory holds the image's code and the user's data. Off unless asked for (?snap=1).
 import { decodeHead, encodeHead } from "/sdk/js/core/snapshot-pieces.ts";
+import { fits } from "/machine.ts";
 /** Raise it when the files of a save change their form, or when no save made until now may be used any more: every visitor has one first start again. */
 export const FORMAT = 4;
 const DIR = "gbos-snap", META = "meta.json", now = () => performance.now();
@@ -46,8 +47,8 @@ export async function quiet(vm, idle = 500, most = 60000) {
 export async function save(vm, key, o = {}) { const quietMs = Math.round(await quiet(vm, o.idle, o.most)); return locked("exclusive", () => write1(vm, key, quietMs, o)); }
 async function write1(vm, key, quietMs, { dropCaches = true, stop = false, replace = false, settled = false, limit = 120000 } = {}) {
 	const facts = { quietMs }, was = await record().catch(() => null); let failed = null, storing = null;
-	if (settled && (was?.key !== key || was.settled)) return null;
-	if (replace && was?.key !== key) await gone();
+	if (settled && (!fits(was?.key, key) || was.settled)) return null;
+	if (replace && !fits(was?.key, key)) await gone();
 	const d = await dir(true); await tidy(d).catch(() => {}); // a tab closed in the middle of a save leaves gigabytes
 	const id = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, "0")).join(""), head = `head-${id}.bin`; // the save before this one stays whole until this one is
 	const t0 = now();
@@ -91,7 +92,7 @@ export function load(key, mark = () => {}, overlap = true, check = true) {
 async function record() { try { return JSON.parse(new TextDecoder().decode(await bytesOf(await dir(), META))); } catch (e) { if (e?.name === "NotFoundError") return null; throw e; } }
 async function read1(key, mark, overlap, check) {
 	const meta = await record(), d = meta && (await dir());
-	if (!meta || meta.v !== FORMAT || meta.key !== key) return null;
+	if (!meta || meta.v !== FORMAT || !fits(meta.key, key)) return null;
 	mark("r_meta"); const ws = meta.parts.map(worker), h = await bytesOf(d, meta.head); if (check && (await sha256(h.subarray(0, meta.front.bytes))) !== meta.front.sha256) { for (const w of ws) w.terminate(); throw new Error(`${meta.head} does not hold what was saved`); }
 	const head = decodeHead(h), n = head.memoryBytes / 65536, wide = head.snapshot.memory64;
 	// The kernel runs in the very memory the pages are read into: no second copy (KernelSnapshot.adopt; meta.key names the kernel file).

@@ -17,6 +17,8 @@ export const AROUND = /^(gbos|machine|first-start|image|import-worker|recovery-p
 export function named({ kernel, restore, transferRestore, profile, onOutput, log, onProgress, onDisplay, onInput, gl: { module, preloaded, restoreChecked, ...gl }, disks, ...rest }: any, stamps: string[]) {
 	return text({ ...rest, gl, disks: disks.map(({ kind, url, path, prefetch, httpCache, stamp, ...disk }, i) => ({ ...disk, stamp: stamps[i] })) }, "options");
 }
+/** Whether a machine saved under the key `saved` may start under the key `now`: only under the same. snap.ts asks here and compares no key itself: it counts as the machine's, so a change of the rule there would cost every visitor a first start. */
+export const fits = (saved: string | undefined, now: string) => saved === now;
 /** Keys in order. A value that JSON would leave out without a word throws. */
 function text(v: any, at: string): string {
 	if (v === null || ["string", "number", "boolean"].includes(typeof v)) return JSON.stringify(v);
