@@ -38,7 +38,7 @@
 
 左邊關閉我們的加速設定，右邊開啟，以 4 倍速播放（2026 年 12 月 20 日）。[影片](../showcase/tablet-chrome.mp4)
 
-Googlebook OS 開機後第一次啟動 Chrome，從送出啟動指令到 example.com 網頁完整顯示：各啟動 12 次的中位數，在一台 Galaxy Tab S9 上測得。兩欄都是我們 App 的同一個版本。
+Googlebook OS 開機後第一次啟動 Chrome，從送出啟動指令到 example.com 網頁完整顯示：各啟動 12 次的中位數，在一台 Galaxy Tab S9 上測得。兩欄都是我們 App 的同一個測試版本。
 
 | | 關閉加速設定 | 開啟加速設定 |
 |---|---|---|

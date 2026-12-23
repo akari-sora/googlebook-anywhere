@@ -38,7 +38,7 @@ Tested by us on one Galaxy Tab S9. Not tested: any other tablet.
 
 Left: our speed settings are switched off. Right: they are on. The clip runs at 4 times the speed (20 December 2026). [Video](../showcase/tablet-chrome.mp4)
 
-The first start of Chrome after Googlebook OS boots, from the launch command to the finished example.com page: medians of 12 starts each, on one Galaxy Tab S9. Both columns are the same build of our app.
+The first start of Chrome after Googlebook OS boots, from the launch command to the finished example.com page: medians of 12 starts each, on one Galaxy Tab S9. Both columns are the same test build of our app.
 
 | | Speed settings off | Speed settings on |
 |---|---|---|
