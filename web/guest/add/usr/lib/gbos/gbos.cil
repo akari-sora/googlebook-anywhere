@@ -31,14 +31,9 @@
 (dontaudit gbos tmpfs (file (ioctl)))
 (allow gbos vendor_configs_file (file (getattr open read map mounton relabelto)))
 (allow gbos vendor_configs_file (dir (getattr search)))
-(allow gbos self (capability (sys_admin sys_nice)))
+(allow gbos self (capability (sys_admin)))
 ; bpfmap runs as `bpfloader`, which makes such maps on every device: one empty map
 (allow bpfloader gbos_exec (file (getattr open read map execute entrypoint)))
-; pin: finds zygote64 and system_server by name, and says on which CPUs threads may run
-(allow gbos domain (dir (getattr open read search)))
-(allow gbos domain (file (getattr open read)))
-(allow gbos domain (lnk_file (getattr read)))
-(allow gbos domain (process (setsched)))
 ; provision and watch: `cmd` and `dumpsys` to four services of system_server, and the logs
 (allow gbos binder_device (chr_file (getattr open read write map ioctl)))
 (allow gbos servicemanager (binder (call transfer)))
