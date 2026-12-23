@@ -440,6 +440,11 @@ int main(int argc,char **argv){@autoreleasepool {
  NSMenu *viewMenu=add(@"View");
  NSMenuItem *fs=[viewMenu addItemWithTitle:@"Toggle Full Screen" action:@selector(toggleFull:) keyEquivalent:@"f"];fs.keyEquivalentModifierMask=NSEventModifierFlagControl|NSEventModifierFlagCommand;
  app.mainMenu=bar;
+ // While Command is down, AppKit hands the window no key-up, and C or V would stay pressed in Android.
+ [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyUp handler:^NSEvent *(NSEvent *e){
+  NSResponder *view=e.window.firstResponder;
+  if(!(e.modifierFlags&NSEventModifierFlagCommand)||![view isKindOfClass:VMView.class])return e;
+  [view keyUp:e];return nil;}];
  App *delegate=[App new];if(argc>=2&&argv[1][0]=='/')delegate.socketPath=[NSString stringWithUTF8String:argv[1]];
  delegate.link=-1;
  if(link>=0){
