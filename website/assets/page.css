@@ -43,7 +43,8 @@ main :not(pre)>code{padding:.12em .38em;border-radius:5px;background:#e6eef1;fon
 main hr{border:0;border-top:1px solid var(--rule);margin-block:2.2em}
 main img,main video{border-radius:10px}main video{width:100%;background:var(--ink)}
 main p>img{display:inline-block;vertical-align:middle}
-.table{overflow-x:auto;scrollbar-width:thin}
+/* A table that is wider than its box has a soft edge on the side where it goes on. The two white covers move with the table and hide the edge at its end. */
+.table{overflow-x:auto;scrollbar-width:thin;background:linear-gradient(90deg,#fff 45%,#fff0) 0 0/44px 100% no-repeat local,linear-gradient(270deg,#fff 45%,#fff0) 100% 0/44px 100% no-repeat local,linear-gradient(90deg,#43566a3d,#43566a00) 0 0/20px 100% no-repeat scroll,linear-gradient(270deg,#43566a3d,#43566a00) 100% 0/20px 100% no-repeat scroll;box-shadow:inset 1px 0 #fff,inset -1px 0 #fff}
 .table table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums}
 .table th{text-align:left;font-weight:650;vertical-align:bottom;padding:10px 18px 10px 0;border-bottom:2px solid var(--ink)}
 .table td{vertical-align:top;padding:12px 18px 12px 0;border-bottom:1px solid var(--rule);min-width:7.5em}
