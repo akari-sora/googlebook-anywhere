@@ -20,7 +20,7 @@ enc() { # CUT LANG FIRST COUNT OUT CRF: pictures to H.264, without the encoder's
 	"$ff" -v error -y -framerate 60 -start_number "$3" -i "$work/$1.$2/f%05d.png" -frames:v "$4" -map_metadata -1 -fflags +bitexact -flags:v +bitexact -vf scale=out_color_matrix=bt709:out_range=tv,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv -c:v libx264 -preset slower -crf "$6" -pix_fmt yuv420p -bsf:v filter_units=remove_types=6 "$5"; }
 last() { "$ff" -v error -y "$@" -map_metadata -1 -map_metadata:s:v -1 -c copy -fflags +bitexact -movflags +faststart "$out/$name.mp4"; wc -c "$out/$name.mp4"; }
 mp4() { # CUT LANG NAME CRF: the end card is a piece of its own, so that it can be changed without the rest
-	local n=$(ls "$work/$1.$2" | grep -c '^f.*png$') c=$(cat "$work/$1.$2/card") t=$work/$3 name=$3
+	local n c t=$work/$3 name=$3; n=$(find "$work/$1.$2" -name 'f*.png' | wc -l); n=$((n)); c=$(cat "$work/$1.$2/card")
 	if [ "${ONLY:-}" = end ]; then "$ff" -v error -y -i "$out/$3.mp4" -c copy -frames:v "$c" "$t.1.mp4"; n=$(cat "$work/$1.$2/all"); else enc "$1" "$2" 1 "$c" "$t.1.mp4" "$4"; fi
 	if [ "$n" = "$c" ]; then last -i "$t.1.mp4"; return; fi
 	enc "$1" "$2" $((c + 1)) $((n - c)) "$t.2.mp4" "$4"; printf "file '%s'\n" "$t.1.mp4" "$t.2.mp4" > "$t.txt"; last -f concat -safe 0 -i "$t.txt"; }

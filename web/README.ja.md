@@ -2,9 +2,9 @@
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · **日本語**
 
-[![ブラウザーで開く](../showcase/button-browser.ja.svg)](https://hosted-page.invalid/)
+**ページはまだ公開していません**。それまでは、[自分でビルドして、手元のコンピューターで開く](BUILD.ja.md#ビルドと起動)ことができます。
 
-Google からダウンロードしたリカバリーファイルを使って、Google 公式の Googlebook OS（arm64 版）を Chrome のタブ一つで起動します。インストールもビルドも要りません。[Googlebook Anywhere](../README.ja.md) の一部です。インターネット、音、文字入力はまだ使えません。
+Google からダウンロードしたリカバリーファイルを使って、Google 公式の Googlebook OS（arm64 版）を Chrome のタブ一つで起動します。[Googlebook Anywhere](../README.ja.md) の一部です。インターネット、音、文字入力はまだ使えません。
 
 ![ブラウザーのタブに表示されたデスクトップ。「設定」と「ファイル」のウィンドウが開いている](../showcase/way-web.webp)
 

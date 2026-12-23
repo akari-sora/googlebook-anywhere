@@ -2,9 +2,9 @@
 
 [English](README.md) · **繁體中文** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-[![在瀏覽器裡打開](../showcase/button-browser.zh-TW.svg)](https://hosted-page.invalid/)
+**頁面還沒有上線**。在那之前，可以先[自己建置，在自己的電腦上打開](BUILD.zh-TW.md#建置並啟動)。
 
-用你從 Google 下載的復原檔（recovery），在一個 Chrome 分頁裡啟動 Google 官方的 Googlebook OS（arm64 版）。不用安裝，也不用建置。這是 [Googlebook Anywhere](../README.zh-TW.md) 的一部分。目前還不能上網、沒有聲音，也不能打字。
+用你從 Google 下載的復原檔（recovery），在一個 Chrome 分頁裡啟動 Google 官方的 Googlebook OS（arm64 版）。這是 [Googlebook Anywhere](../README.zh-TW.md) 的一部分。目前還不能上網、沒有聲音，也不能打字。
 
 ![瀏覽器分頁裡的桌面，開著「設定」和「檔案」兩個視窗](../showcase/way-web.webp)
 

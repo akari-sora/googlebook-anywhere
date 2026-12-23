@@ -2,9 +2,9 @@
 
 **English** · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-[![Open in your browser](../showcase/button-browser.svg)](https://hosted-page.invalid/)
+**Not online yet.** Until the page is up, you can [build it and open it on your own computer](BUILD.md#build-and-start).
 
-Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the recovery file you download from Google. Nothing to install, nothing to build. Part of [Googlebook Anywhere](../README.md). It has no internet, no sound and no typing yet.
+Google's official Googlebook OS (arm64 edition) inside one Chrome tab, from the recovery file you download from Google. Part of [Googlebook Anywhere](../README.md). It has no internet, no sound and no typing yet.
 
 ![Desktop in a browser tab with two open windows, Settings and Files](../showcase/way-web.webp)
 
