@@ -39,8 +39,9 @@ def races(words, numbers):
             lanes += (f'<div class="lane{" ours" if i < len(times) - 1 else ""}" data-s="{seconds}"' + (f' data-till="{till}"' if till else "") + f"><p><span>{name}</span><b>{text}</b></p>"
                       f'<div class="track">{more}<i class="run" style="width:{seconds / longest * 100:.2f}%"></i></div></div>')
         button = race["do"].replace("#", str(round(longest)))
+        notes = "".join(f"<li>{note}</li>" for note in race.get("notes", ()))
         out.append(f'<div class="race" data-unit="{words["unit"]}"><div><h3>{race["h"]}</h3><p class="where">{where}</p>'
-                   f'<button type="button" data-stop="{words["stop"]}" hidden>{button}</button></div><div class="lanes">{lanes}</div></div>')
+                   f'<button type="button" data-stop="{words["stop"]}" hidden>{button}</button></div><div class="lanes">{lanes}' + (f'<ul class="notes">{notes}</ul>' if notes else "") + "</div></div>")
     return "\n".join(out)
 
 

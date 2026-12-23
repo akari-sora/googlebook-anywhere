@@ -60,6 +60,7 @@ section>.in>h2,.words h2,.start h2,.know h2{font-size:clamp(28px,3.1vw,46px);lin
 .lane p{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:16px;line-height:1.4;color:var(--slate)}
 .lane b{font:740 19px/1.2 var(--big);font-stretch:106%;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
 .lane.ours b{font-size:27px;color:var(--blue)}.lane.ours p{color:var(--ink);font-weight:600}
+.notes{display:grid;gap:10px;margin:10px 0 0;padding:0;list-style:none;max-width:44em;color:var(--slate);font-size:16px}.notes b{color:var(--ink);font-weight:600}
 .track{position:relative;height:18px;background:#eef3f5;border-radius:3px;overflow:hidden}
 .lane.ours .track{height:28px}
 .track i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:#9fb0bf;transform-origin:0 0}
