@@ -13,6 +13,7 @@
 #   broken   two failed restores in a row, "Try again"       slow     a disk that was too slow once, "Try again"
 #   forget   "Delete the saved desktop", then keep it again  drop     "Delete the image and the saved desktop"
 #   lost     the browser threw everything away; the tab closed before and during the first save
+#   ended    Android ends at once (a kernel line without an init): two more starts by the page itself, then the message; not with ?snap=0
 #   later    the second save: the tab closed before it and during it, a touch while the page waits for it, and the save itself
 set -u; cd "$(dirname "$0")/.." || exit 1; C=${CHROME:?}; F=${FILE:-}; O=${OUT:-run/save}; P=${PROFILE:-run/prof-save}; mkdir -p "$O"; T=${1:?a case, see the first lines}
 URL="${BASE:-http://127.0.0.1:8498}/?cpus=8&image=own&snap=auto&add=gbos.setup%3Dskip"
@@ -52,6 +53,11 @@ damage) # the saved GPU state is damaged: the visit must boot instead, by itself
  perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/dm3 --secs 4 > $O/dm3.out 2>&1; short $O/dm3.out ;;
 stuck) # nothing new for a second counts as stopped here: one restart by itself, then the plain message
  gone; perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$URL&stuck=1000&w=1920" --out $O/sk --until first_failed --secs 40 --eval '[location.search, document.getElementById("first").innerText, performance.getEntriesByType("navigation")[0].type]' > $O/sk.out 2>&1; grep "^eval" $O/sk.out | cut -c1-600; short $O/sk.out ;;
+ended) # as a first start, as a visit that keeps no desktop, and as a measured boot
+ X="$URL%20rdinit%3D/none"; WHERE="${LOOK/restored:/address: location.search, last: Object.keys(m.marks).at(-1), ended: !!m.state.ended, restored:}"
+ keep() { perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "${URL%%\?*}config.json" --out $O/en0 --secs 1 --eval "(() => { localStorage['gbos-first'] = JSON.stringify({ keep: $1 }); return 'keep: $1'; })()" --after 8 > $O/en0.out 2>&1; grep ^eval $O/en0.out; } # 8 s: Chrome writes localStorage a few seconds late, and this browser is ended, not closed
+ one() { perl -e 'alarm 60; exec @ARGV' $R "$C" --profile "$P" --url "$2" --out $O/$1 --secs 15 --eval "$WHERE" > $O/$1.out 2>&1; grep ^eval $O/$1.out; }
+ gone; keep true; one en1 "$X"; keep false; one en2 "$X"; one en3 "${X/snap=auto/snap=0}"; keep true ;;
 hide) # the visitor looks at another tab for 75 s of the first start
  gone
  perl -e 'alarm 200; exec @ARGV' $R "$C" --profile "$P" --url "$URL" --out $O/hide --until first_saved --secs 170 --hide 75 > $O/hide.out 2>&1; short $O/hide.out; grep -oE '"user_unlocked":[0-9]+' $O/hide.out

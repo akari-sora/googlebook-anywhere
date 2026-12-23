@@ -299,12 +299,15 @@ await test("the choice is ticked at first, says what it needs, and is remembered
 });
 await test("the line under the picture shows the buttons that fit", () => {
 	const l = line(remembered(store())), shown = () => [l.one, l.all, l.more].map((b) => (b.hidden ? "-" : b.textContent)).join(" | "), del = TEXT.en.forget, all = TEXT.en.drop;
-	for (const [state, want] of [["starting", "- | - | -"], ["saved", `${del} | ${all} | -`], ["restored", `${del} | ${all} | -`], ["failed", `- | ${all} | -`], ["off", `- | ${all} | ${TEXT.en.again}`], ["broken", `- | ${all} | ${TEXT.en.retry}`], ["slowdisk", `- | ${all} | ${TEXT.en.retry}`], ["forgotten", `- | ${all} | ${TEXT.en.again}`], ["dropped", "- | - | -"], ["lost", "- | - | -"], ["busy", `- | ${all} | -`]]) {
+	for (const [state, want] of [["starting", "- | - | -"], ["saved", `${del} | ${all} | -`], ["restored", `${del} | ${all} | -`], ["failed", `- | ${all} | -`], ["off", `- | ${all} | ${TEXT.en.again}`], ["broken", `- | ${all} | ${TEXT.en.retry}`], ["slowdisk", `- | ${all} | ${TEXT.en.retry}`], ["dead", `- | ${all} | ${TEXT.en.retry}`], ["forgotten", `- | ${all} | ${TEXT.en.again}`], ["dropped", "- | - | -"], ["lost", "- | - | -"], ["busy", `- | ${all} | -`]]) {
 		l.say(state, new Error("x")); assert.equal(l.box.hidden, false); assert.equal(l.box.dataset.state, state); assert.equal(shown(), want, state); assert(l.text.textContent.length > 20);
 	}
 });
 await test("the line says why the desktop was not saved", () => {
 	for (const [e, want] of [[Object.assign(new Error("x"), { name: "SaveTooSlowError" }), /took longer than two minutes/], [Object.assign(new Error("x"), { name: "QuotaExceededError" }), /no more room on this disk/], [new Error("the browser has no more room for the saved machine"), /no more room on this disk/], [new Error("$& else"), /could not be saved: \$& else\. The next/]]) { const l = line(remembered(store())); l.say("failed", e); assert.match(l.text.textContent, want); }
+});
+await test("the button after a start that did not work starts the page again and leaves the choice about the desktop alone", () => {
+	for (const keep of [true, false]) { const s = store(); remembered(s).choose(keep); const l = line(remembered(s)); l.say("dead"); assert.match(l.text.textContent, /did not start/); l.more.click(); assert.deepEqual([l.did, remembered(s).keep], [["restart"], keep]); }
 });
 await test("the wish to leave the desktop alone stands behind the line, and only when asked for", () => {
 	const l = line(remembered(store())); for (const k of ["saved", "restored"]) { l.say(k, undefined, true); assert.equal(l.text.textContent, TEXT.en[k] + TEXT.en.leave); l.say(k); assert.equal(l.text.textContent, TEXT.en[k]); }
@@ -430,17 +433,17 @@ await test("the saved memory comes back page for page, and one changed bit of it
 
 // --- 4. the key of the save: gbos.ts runs until it starts the machine, on stand-ins for the browser and for the modules beside it
 const { named } = await page("machine"), nothing = () => {}; let visits = 0;
-/** One visit: the key it looks for a saved machine under, and what createKernelOn is given. `edit`: of gbos.ts; `saved`: there is a saved machine; `without`: a file that has no stamp. */
-async function visit({ query = "", edit = (s) => s, at = "http://127.0.0.1:8498/", etags = {}, saved = false, without = "", ...cfg } = {}) {
-	const loc = new URL(`?snap=auto${query}`, at), el = () => ({ style: {}, addEventListener: nothing, getContext: () => ({}) }), store = { getItem: () => null, setItem: nothing, removeItem: nothing }, asked = []; let go, name; const given = new Promise((r) => (go = r));
-	const mind = { stop: null, late: false, failed: nothing, worked: nothing, noLater: nothing, tooSlow: nothing, fresh: nothing };
-	const stubs = { "/sdk/js/core/instance.ts": { createKernelOn: async (_platform, o) => { go(o); return new Promise(nothing); } }, "/sdk/js/web/platform.ts": { webPlatform: () => ({ spawnWorker: () => ({ listen: nothing, post: nothing, terminate: nothing }) }) }, "/sdk/js/core/gl.ts": { preloadGl: async () => ({}) },
-		"/machine.ts": { named: (...a) => (name = named(...a)) }, "/snap.ts": { FORMAT: snap.FORMAT, forget: async () => {}, save: nothing, load: async (key) => { asked.push(key); return saved ? { restore: { memory: 1 }, filled: Promise.resolve(), settled: true } : null; } }, "/first-start.ts": { remembered: () => mind, firstStart: () => nothing }, "/prepare.ts": { policyDisk: async () => ({ kind: "opfs-file", path: "gbos-prep/p.bin", stamp: "policy", readOnly: true }) } };
+/** One visit: the key it looks for a saved machine under, and what createKernelOn is given. `edit`: of gbos.ts; `saved`: there is a saved machine; `without`: a file that has no stamp; `machine`: what createKernelOn returns, with `stop` (why no desktop is kept), `said` (what the page says) and `went` (where it goes); `still`: no step comes for longer than a visitor waits. */
+async function visit({ query = "", edit = (s) => s, at = "http://127.0.0.1:8498/", etags = {}, saved = false, without = "", machine = null, stop = null, still = false, snap: how = "auto", said = [], went = [], ...cfg } = {}) {
+	const loc = new URL(`?snap=${how}${query}`, at), el = () => ({ style: {}, addEventListener: nothing, getContext: () => ({}) }), store = { getItem: () => null, setItem: nothing, removeItem: nothing }, asked = []; let go, name; const given = new Promise((r) => (go = r));
+	loc.replace = (u) => { went.push(new URL(u).searchParams); }; const mind = { stop, late: false, failed: nothing, worked: nothing, noLater: nothing, tooSlow: nothing, fresh: nothing };
+	const stubs = { "/sdk/js/core/instance.ts": { createKernelOn: async (_platform, o) => { go(o); return machine ?? new Promise(nothing); } }, "/sdk/js/web/platform.ts": { webPlatform: () => ({ spawnWorker: () => ({ listen: nothing, post: nothing, terminate: nothing }) }) }, "/sdk/js/core/gl.ts": { preloadGl: async () => ({}) },
+		"/machine.ts": { named: (...a) => (name = named(...a)) }, "/snap.ts": { FORMAT: snap.FORMAT, forget: async () => {}, save: nothing, load: async (key) => { asked.push(key); return saved ? { restore: { memory: 1 }, filled: Promise.resolve(), settled: true } : null; } }, "/first-start.ts": { remembered: () => mind, firstStart: () => (...a) => said.push(a) }, "/prepare.ts": { policyDisk: async () => ({ kind: "opfs-file", path: "gbos-prep/p.bin", stamp: "policy", readOnly: true }) }, "/timers.ts": { patience: (ms) => { let n = 0; went.waits = ms; return () => still && ++n > 2; }, atWork: () => nothing, onTime: nothing } };
 	const config = { build: "code", disks: [0, 1, 2, 3, 4].map((i) => `/disk/${i}`), ...cfg }, fetch = async (u) => { u = String(u); if (u.endsWith("/config.json")) return { json: async () => config }; const p = new URL(u, loc).pathname; return { headers: { get: () => (p === without ? null : etags[p] ?? `"${p}"`) } }; };
-	const world = { location: loc, document: { getElementById: el, querySelector: el, createElement: el, addEventListener: nothing }, navigator: { userAgent: "a browser 1", ...cfg.navigator }, localStorage: store, sessionStorage: store, history: { replaceState: nothing }, window: {}, fetch, Worker: class { postMessage() { setTimeout(() => this.onmessage?.({ data: { module: "the kernel" } })); } terminate() {} }, ImageData: class {}, requestAnimationFrame: nothing };
+	const world = { location: loc, document: { getElementById: el, querySelector: el, createElement: el, addEventListener: nothing }, navigator: { userAgent: "a browser 1", ...cfg.navigator }, localStorage: store, sessionStorage: store, history: { replaceState: (_s, _t, u) => { loc.search = new URL(u).search; } }, window: {}, fetch, Worker: class { postMessage() { setTimeout(() => this.onmessage?.({ data: { module: "the kernel" } })); } terminate() {} }, ImageData: class {}, requestAnimationFrame: nothing };
 	const f = path.join(T, `visit-${visits++}.mjs`), source = edit(stripTypeScriptTypes(readFileSync(path.join(WEB, "page/gbos.ts"), "utf8"))).replace(/^import (\{.*?\}) from "(.*?)";$/gm, (_, names, from) => `const ${names} = stubs[${JSON.stringify(from)}] ?? new Proxy({}, { get: () => () => {} });`);
 	writeFileSync(f, `export default async function (stubs, { ${Object.keys(world)} }) {\n${source}\n}\n`); const ended = (await import(f)).default(stubs, world).then(() => { throw new Error("the page ended before it started a machine"); });
-	let timer; const late = new Promise((_, no) => (timer = setTimeout(() => no(new Error("the page started no machine")), 10000))); return { options: await Promise.race([given, ended, late]).finally(() => clearTimeout(timer)), key: asked[0] ?? null, name };
+	let timer; const late = new Promise((_, no) => (timer = setTimeout(() => no(new Error("the page started no machine")), 10000))); return { options: await Promise.race([given, ended, late]).finally(() => clearTimeout(timer)), key: asked[0] ?? null, name, address: loc };
 }
 const first = await visit().catch((e) => ({ key: String(e) })), other = (what, o) => visit(o).then((v) => { assert(v.key, what); assert.notEqual(v.key, first.key, what); }), same = (what, o) => visit(o).then((v) => assert.equal(v.key, first.key, what));
 const put = (a, b) => (s) => { assert.equal(s.split(a).length, 2, a); return s.replace(a, () => b); };
@@ -466,5 +469,32 @@ await test("the key names what the machine is really given, on a first start and
 	for (const [k, v] of [["onSound", nothing], ["address", new URL("http://a/")], ["nothing", undefined], ["bytes", new Uint8Array(1)]]) assert.throws(() => named({ [k]: v, ...o }, []), new RegExp(`options\\.${k}: a machine cannot be named by this`));
 });
 await test("without a stamp of any one file no saved machine is looked for", async () => { for (const without of ["/kernel.wasm", "/virgl/virgl.wasm", "/disk/2"]) assert.equal((await visit({ without })).key, null, without); });
+/** One visit whose machine writes `lines` and then ends (`ends`), or stands still, and may write a line `later`: where the page goes, what it says at last, and its address. */
+async function starts({ lines = [], ends = true, later = null, ...o }) {
+	let end; const said = [], went = Object.assign([], { waits: 0 }), machine = { exited: new Promise((r) => (end = r)), exec: async () => ({ stdout: "" }) }, v = await visit({ machine, said, went, still: !ends, edit: (s) => s.replaceAll("setTimeout(r, 200)", "setTimeout(r, 1)"), ...o }); await new Promise((r) => setTimeout(r, 5));
+	v.options.onOutput(new TextEncoder().encode(lines.map((l) => `${l}\n`).join(""))); if (ends) end({ code: 0 }); await new Promise((r) => setTimeout(r, 60)); if (later) v.options.onOutput(new TextEncoder().encode(`${later}\n`)); return { times: went.map((p) => p.get("times")), why: went[0]?.get("why"), said: said.at(-1), waits: went.waits, left: v.address.searchParams.get("why") };
+}
+const HOME = "unkwatch: home screen", INIT = "Run /init as init process";
+await test("Android that ends while it starts is started again by the page itself, twice at most; then the page says so, whether a desktop is kept or not", async () => {
+	for (const stop of [null, "off", "broken", "slowdisk"]) {
+		const a = await starts({ stop, lines: [INIT] }); assert.deepEqual(a.times, ["1"], String(stop)); assert.match(a.why, /ended after \w+/); assert.notEqual(a.said?.[0], "dead");
+		assert.deepEqual((await starts({ stop, lines: [INIT], query: "&why=x&times=1" })).times, ["2"], String(stop));
+		const c = await starts({ stop, lines: [INIT], query: "&why=x&times=2" }); assert.deepEqual([c.times, c.said?.[0], c.left], [[], "dead", null], `${stop}: a third time`);
+	}
+});
+await test("a start that stands still is started again once, then the page says so; a visit that keeps no desktop is given twice the time", async () => {
+	for (const [stop, waits] of [[null, 90000], ["off", 180000], ["broken", 180000]]) {
+		const a = await starts({ stop, ends: false }); assert.deepEqual([a.times, a.waits], [["1"], waits], String(stop)); assert.match(a.why, /stopped after/); const b = await starts({ stop, ends: false, query: "&why=x&times=1" }); assert.deepEqual([b.times, b.said?.[0], b.left], [[], "dead", null], String(stop));
+	}
+	assert.equal((await starts({ stop: "off", ends: false, query: "&why=x&times=1", later: [HOME] })).said?.[0], "off", "it came after all");
+});
+await test("Android that starts its screen and its zygote a second time by itself is left alone", async () => {
+	const again = ["starting service 'surfaceflinger'", "starting service 'zygote'", "Service 'surfaceflinger' (pid 201) received signal 6", "Service 'zygote' (pid 202) received signal 9", "starting service 'surfaceflinger'", "starting service 'zygote'"].map((l) => `init: ${l}...`);
+	for (const stop of [null, "off"]) { const a = await starts({ stop, ends: false, still: false, lines: [INIT, ...again] }); assert.deepEqual([a.times, a.said?.[0] === "dead"], [[], false], String(stop)); }
+});
+await test("a machine that ends after its home screen, or in a measurement, is not started again; a start that came up leaves no count in the address", async () => {
+	for (const o of [{ stop: "off", lines: [INIT, HOME] }, { snap: "0", lines: [INIT] }]) { const a = await starts(o); assert.deepEqual([a.times, a.said?.[0] === "dead"], [[], false], JSON.stringify(o)); }
+	assert.equal((await starts({ stop: "off", lines: [INIT, HOME], ends: false, query: "&why=x&times=1" })).left, null);
+});
 rmSync(T, { recursive: true, force: true });
 console.log(`web/page tests: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
