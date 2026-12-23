@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 // serve.mjs: a dependency-free local server for the page, 127.0.0.1 only.
-//   node serve.mjs --sdk UNKERNEL_DIR --kernel FILE --virgl DIR --disks boot.erofs,system.img,... [--port 8498] [--kernels DIR]
+//   node serve.mjs --sdk UNKERNEL_DIR --kernel FILE --virgl DIR --disks boot.erofs,system.img,... [--port 8498] [--kernels DIR] [--recovery-url URL]
 // /sdk/**: unkernel's js/ (TypeScript, types stripped here, so no bundler); /kernel.wasm; /virgl/*; /disk/N with Range.
 // The disks are the user's own files on this computer. Nothing is served to any other machine.
+// /recovery: the pieces of the recovery file that the page asks for, from the one address --recovery-url names: a page cannot
+// read them from Google's server itself. They go to the browser as they come, nothing is kept here, and no other site can start it.
 import { createServer } from "node:http";
 import { createHash } from "node:crypto";
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
 const here = import.meta.dirname, sdk = path.resolve(A.get("sdk")), virgl = path.resolve(A.get("virgl")), disks = A.get("disks").split(","), port = +(A.get("port") ?? 8498);
@@ -19,6 +23,14 @@ const cache = new Map();
 const build = createHash("sha256"); for (const [root, names] of [[here, readdirSync(here)], [path.join(sdk, "js"), readdirSync(path.join(sdk, "js"), { recursive: true })]]) for (const n of names.filter((n) => /\.(ts|mjs|js|html)$/.test(n) && existsSync(path.join(root, n))).sort()) build.update(n).update("\0").update(readFileSync(path.join(root, n)));
 const BUILD = build.digest("hex");
 function inside(root, rel) { const p = path.resolve(root, "." + path.posix.normalize("/" + rel)); return p.startsWith(root + path.sep) ? p : null; }
+async function recovery(q, r, end) {
+	if ((q.headers["sec-fetch-site"] ?? "same-origin") !== "same-origin") return end(403);
+	if (q.method !== "GET" || !/^bytes=\d+-\d+$/.test(q.headers.range ?? "")) return end(416); const stop = new AbortController(); r.on("close", () => stop.abort());
+	try {
+		const a = await fetch(A.get("recovery-url"), { headers: { Range: q.headers.range }, redirect: "error", signal: stop.signal }); if (a.status !== 206) { await a.body?.cancel(); return end(a.status === 200 ? 502 : a.status); }
+		r.writeHead(206, { ...HEAD, "Content-Type": "application/octet-stream", "Content-Range": a.headers.get("content-range"), "Content-Length": a.headers.get("content-length") }); await pipeline(Readable.fromWeb(a.body), r);
+	} catch (e) { if (stop.signal.aborted) return; console.error("recovery:", e?.cause?.message ?? e?.message); if (!r.headersSent) end(502); else r.destroy(); }
+}
 createServer((q, r) => {
 	const u = decodeURIComponent(new URL(q.url, "http://x").pathname);
 	const end = (c, h = {}, b) => { r.writeHead(c, { ...HEAD, ...h }); r.end(b); };
@@ -26,7 +38,8 @@ createServer((q, r) => {
 		if (q.headers.host !== `127.0.0.1:${port}`) return end(403);
 		let f = null, m;
 		if (u === "/") f = path.join(here, "index.html");
-		else if (u === "/config.json") return end(200, { "Content-Type": "application/json" }, JSON.stringify({ build: BUILD, disks: disks.map((_, i) => `/disk/${i}`) }));
+		else if (u === "/config.json") return end(200, { "Content-Type": "application/json" }, JSON.stringify({ build: BUILD, disks: disks.map((_, i) => `/disk/${i}`), recovery: A.has("recovery-url") ? "/recovery" : undefined }));
+		else if (u === "/recovery" && A.has("recovery-url")) return void recovery(q, r, end);
 		else if (u === "/kernel.wasm") f = A.get("kernel");
 		else if (A.has("kernels") && (m = /^\/kernel\/([\w-]+\.wasm)$/.exec(u))) f = path.join(A.get("kernels"), m[1]); // ?kernel=NAME: another build, to compare
 		else if ((m = /^\/disk\/(\d+)$/.exec(u))) f = disks[+m[1]];

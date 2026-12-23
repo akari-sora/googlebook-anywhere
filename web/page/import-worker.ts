@@ -4,15 +4,19 @@
 // the page boots, in this browser's private storage (OPFS). The file is streamed: inflated, its GPT read, the "super"
 // partition's logical-partition metadata read and checked, and only the wanted partitions written; reading ends at the last
 // byte they need. Nothing leaves the browser. image.json is written last: without it there is no imported image.
-const DIR = "gbos-img", CHUNK = 4 << 20, die = (m) => { throw new Error(m); };
+// When it is the file that recovery-plan.ts knows, only the pieces named there are read (pieces, below): from the file, from one
+// that is still being downloaded, or from its server.
+const DIR = "gbos-img", CHUNK = 4 << 20, AT_ONCE = 4, TRIES = 6, WAIT = 500, QUIET = 30_000, LOOK = 1000, SETTLED = 10_000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), die = (m) => { throw new Error(m); }, give = (m) => { throw Object.assign(new Error(m), { final: true }); }; // give: no use in trying again
+const room = (f) => { let n; try { n = f(); } catch (e) { if (e?.name !== "QuotaExceededError") throw e; n = false; } return n === false ? give("this browser has no more room for the image") : n; }; // what a full disk says differs
+const size = (h, n) => room(() => h.truncate(n)), put = (h, b, at) => room(() => h.write(b, { at }) === b.length);
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""), sha = (b) => crypto.subtle.digest("SHA-256", b);
 const view = (b) => new DataView(b.buffer, b.byteOffset, b.byteLength), u64 = (d, o) => Number(d.getBigUint64(o, true));
 const bytes = async (file, from, to) => new Uint8Array(await file.slice(from, to).arrayBuffer());
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /** The disk image in `file` as a stream: the file itself (a GPT disk), or the largest member of a zip, inflated. */
-async function image(file) {
-	if (new TextDecoder().decode(await bytes(file, 512, 520)) === "EFI PART") return { name: file.name, size: file.size, stream: file.stream(), from: "disk" };
+export async function image(file) {
+	if (new TextDecoder().decode(await bytes(file, 512, 520)) === "EFI PART") return { name: file.name, size: file.size, stream: file.stream(), from: "disk", start: 0 };
 	const tail = await bytes(file, Math.max(0, file.size - 65557), file.size), t = view(tail); let e = tail.length - 22; while (e >= 0 && t.getUint32(e, true) !== 0x06054b50) e--;
 	if (e < 0) die("this is neither a zip file nor a disk image"); let at = t.getUint32(e + 16, true), len = t.getUint32(e + 12, true);
 	if (e >= 20 && t.getUint32(e - 20, true) === 0x07064b50) { const z = view(await bytes(file, u64(t, e - 12), u64(t, e - 12) + 56)); if (z.getUint32(0, true) !== 0x06064b50) die("damaged zip file"); len = u64(z, 40); at = u64(z, 48); }
@@ -26,11 +30,11 @@ async function image(file) {
 	if (!best) die("the zip file is empty"); if (best.method !== 8 && best.method !== 0) die(`zip method ${best.method} is not supported`);
 	const h = view(await bytes(file, best.head, best.head + 30)); if (h.getUint32(0, true) !== 0x04034b50) die("damaged zip file");
 	const start = best.head + 30 + h.getUint16(26, true) + h.getUint16(28, true), body = file.slice(start, start + best.packed).stream();
-	return { name: best.name, size: best.size, stream: best.method ? body.pipeThrough(new DecompressionStream("deflate-raw")) : body, from: "zip" };
+	return { name: best.name, size: best.size, stream: best.method ? body.pipeThrough(new DecompressionStream("deflate-raw")) : body, from: "zip", start };
 }
 
 /** Forward-only reads of a stream. */
-class Forward {
+export class Forward {
 	pos = 0; cur = new Uint8Array(0); constructor(s) { this.r = s.getReader(); }
 	/** The next bytes, at most `most`, or null at the end; `pos` moves past them. */
 	async next(most) { if (!this.cur.length) { const { done, value } = await this.r.read(); if (done) return null; this.cur = value; } const b = this.cur.subarray(0, most); this.cur = this.cur.subarray(b.length); this.pos += b.length; return b; }
@@ -39,7 +43,7 @@ class Forward {
 	close() { return this.r.cancel().catch(() => {}); }
 }
 
-async function superAt(f) {
+export async function superAt(f) {
 	const h = await f.take(512, 92); if (new TextDecoder().decode(h.subarray(0, 8)) !== "EFI PART") die("the disk image has no partition table");
 	const d = view(h), n = d.getUint32(80, true), size = d.getUint32(84, true), t = await f.take(u64(d, 72) * 512, n * size), v = view(t);
 	for (let i = 0; i < n; i++) { const o = i * size; if (new TextDecoder("utf-16le").decode(t.subarray(o + 56, o + 128)).replace(/\0.*$/, "") === "super") return [u64(v, o + 32) * 512, (u64(v, o + 40) + 1) * 512]; }
@@ -47,7 +51,7 @@ async function superAt(f) {
 }
 
 /** name -> [{ at, n, to }]: byte ranges of the disk, and where each goes in the partition. */
-async function logical(f, base, end) {
+export async function logical(f, base, end) {
 	const g = view(await f.take(base + 4096, 4096)); if (g.getUint32(0, true) !== 0x616c4467) die("no logical partitions in \"super\"");
 	const slot = await f.take(base + 12288, g.getUint32(40, true)), h = view(slot), hsize = h.getUint32(8, true); if (h.getUint32(0, true) !== 0x414c5030) die("no logical-partition metadata in \"super\"");
 	const zeroed = slot.slice(0, hsize); zeroed.fill(0, 12, 44); if (!same(new Uint8Array(await sha(zeroed)), slot.slice(12, 44))) die("the logical-partition header is damaged");
@@ -84,10 +88,12 @@ export function unused(read) {
 	for (const e of list(inode(s.getUint16(14, true)))) if (e.name === "preloads") walk(e.nid);
 	return out.sort((a, b) => a[0] - b[0]);
 }
-/** Copies `from` (`size` bytes) to `to` without the ranges `skip`, which read as zeros there; the bytes written. */
-export function copyBut(from, to, size, skip) {
-	let n = 0, at = 0; to.truncate(size);
-	for (const [a, b] of [...skip, [size, size]]) { for (; at < a; at += CHUNK) { const c = new Uint8Array(Math.min(CHUNK, a - at)); from.read(c, { at }); if (c.some((x) => x)) { if (to.write(c, { at }) !== c.length) die("this browser has no more room for the image"); n += c.length; } } at = b; }
+/** Clears what the ranges `skip` have of `b`, which lies at `at`. */
+export const clear = (b, at, skip = []) => { for (const [x, y] of skip) if (x < at + b.length && y > at) b.fill(0, Math.max(0, x - at), y - at); };
+/** Copies `from` (`total` bytes) to `to` without the ranges `skip`, which read as zeros there; the bytes written. */
+export function copyBut(from, to, total, skip) {
+	let n = 0, at = 0; size(to, total);
+	for (const [a, b] of [...skip, [total, total]]) { for (; at < a; at += CHUNK) { const c = new Uint8Array(Math.min(CHUNK, a - at)); from.read(c, { at }); if (c.some((x) => x)) { put(to, c, at); n += c.length; } } at = b; }
 	return n;
 }
 
@@ -99,12 +105,12 @@ async function run({ file, want, also = [] }) {
 		const [base, end] = await superAt(f), parts = await logical(f, base, end), jobs = [];
 		for (const name of [...want, ...also.filter((x) => parts.get(x)?.size)]) {
 			const p = parts.get(name) ?? die(`this image has no ${name} (it has ${[...parts.keys()].join(", ")})`), h = await (await dir.getFileHandle(`${name}.${want.includes(name) ? "img" : "part"}`, { create: true })).createSyncAccessHandle(); files.push(h);
-			h.truncate(p.size); const o = { name, size: p.size, h, open: new Map(), sums: new Array(Math.ceil(p.size / CHUNK)) }; for (const x of p.list) jobs.push({ ...x, o });
+			size(h, p.size); const o = { name, size: p.size, h, open: new Map(), sums: new Array(Math.ceil(p.size / CHUNK)) }; for (const x of p.list) jobs.push({ ...x, o });
 		}
 		jobs.sort((a, b) => a.at - b.at); const total = jobs.reduce((n, j) => n + j.n, 0), busy = new Set(); let got = 0, told = 0;
 		const outs = [...new Set(jobs.map((j) => j.o))];
 		const flush = async (o, i, b) => {
-			if (b.some((x) => x)) { if (o.h.write(b, { at: i * CHUNK }) !== b.length) die("this browser has no more room for the image"); } // zeros are there already
+			if (b.some((x) => x)) put(o.h, b, i * CHUNK); // zeros are there already
 			const p = sha(b).then((s) => { o.sums[i] = new Uint8Array(s); busy.delete(p); }); busy.add(p); if (busy.size >= 6) await Promise.race(busy);
 		};
 		for (const j of jobs) {
@@ -125,7 +131,107 @@ async function run({ file, want, also = [] }) {
 			done.find((d) => d.name === o.name).kept = copyBut(o.h, h, o.size, unused((at, n) => { const b = new Uint8Array(n); o.h.read(b, { at }); return b; })); h.flush(); o.h.close(); await dir.removeEntry(`${o.name}.part`);
 		}
 		const meta = { v: 1, parts: done, source: { name: img.name, size: img.size, from: img.from }, read: f.pos, ms: Math.round(performance.now() - t0) }, w = await (await dir.getFileHandle("image.json", { create: true })).createSyncAccessHandle();
-		w.write(new TextEncoder().encode(JSON.stringify(meta))); w.flush(); w.close(); return meta;
+		put(w, new TextEncoder().encode(JSON.stringify(meta)), 0); w.flush(); w.close(); return meta;
 	} finally { for (const h of files) h.close(); await f.close(); }
 }
-self.onmessage = async (e) => { try { self.postMessage({ done: await run(e.data) }); } catch (x) { self.postMessage({ error: String(x?.message ?? x) }); } };
+
+/**
+ * Brings an inflater to bit `bit` of a byte, as if it had read the stream from its start: a stored block of 32 KiB of zeros,
+ * the window it has not seen, and empty blocks until the bit is reached. (An empty block has 10 bits; for an odd bit, one with
+ * a literal of 9 bits.) `end`: the bits before `bit`, which take the place of the end of the block before. `raw`: bytes this makes.
+ */
+export function lead(bit) {
+	let s = bit & 1 ? "0101100100000000000" : ""; while (s.length % 8 !== bit) s += "0100000000"; const n = s.length >> 3, num = (t) => parseInt([...t].reverse().join("") || "0", 2);
+	const out = new Uint8Array(5 + 32768 + n); out.set([0, 0x00, 0x80, 0xff, 0x7f]); for (let i = 0; i < n; i++) out[5 + 32768 + i] = num(s.slice(i * 8, i * 8 + 8));
+	return { out, end: num(s.slice(n * 8)), raw: 32768 + (bit & 1) };
+}
+/**
+ * `n` bytes out of a deflate stream, from the head of one block (`bit` of the first byte) to the head of another (`end` of the last
+ * byte, 0: behind it), inflated behind lead's own bytes. An empty last block closes them: a stream that just stops is an error, and
+ * an error throws away what is inflated already and not read yet.
+ */
+export function inflated(body, { n, bit, end }) {
+	const l = lead(bit); let at = 0;
+	return body.pipeThrough(new TransformStream({ start: (c) => c.enqueue(l.out), transform(b, c) {
+		if (!b.length) return; const first = at === 0, last = (at += b.length) === n; if (!first && !last) return c.enqueue(b);
+		b = b.slice(); if (first) b[0] = (b[0] & (0xff << bit)) | l.end; if (!last) return c.enqueue(b); if (!end) { c.enqueue(b); return c.enqueue(Uint8Array.of(3, 0)); }
+		const k = b.length - 1, v = (b[k] & ((1 << end) - 1)) | (3 << end); b[k] = v; c.enqueue(b); c.enqueue(new Uint8Array(end === 7 ? [v >> 8, 0] : [v >> 8]));
+	} })).pipeThrough(new DecompressionStream("deflate-raw"));
+}
+
+/**
+ * Where the recovery file's bytes come from. `open`: its bytes [at, at + n) as a stream. `pause`: how long to wait after the n-th
+ * failure in a row, in ms; null when trying again is of no use.
+ */
+const sources = {
+	/** The whole file, on this computer. */
+	file: (file) => ({ open: (at, n) => file.slice(at, at + n).stream(), pause: () => null }),
+	/** The handle of a file that the browser is still downloading. What is not there yet is waited for, for as long as it takes. */
+	growing: (handle, size) => {
+		const now = async () => { const f = await handle.getFile().catch((e) => { if (e?.name === "NotFoundError") give("the download is finished or was cancelled: choose the finished file"); throw e; }); if (f.size > size) give("this is not the file this page knows"); return f; };
+		return {
+			open: (at, n, stop) => { const end = at + n; return new ReadableStream({ async pull(c) {
+				for (;; await sleep(LOOK)) { stop.throwIfAborted(); const f = await now(), to = Math.min(end, at + (1 << 20)); if (f.size < to) continue; let b; try { b = await bytes(f, at, to); } catch { continue; } /* it grew while it was read */ c.enqueue(b); at = to; if (at === end) c.close(); return; }
+			} }); },
+			pause: async () => { const f = await now(); return f.size === size && Date.now() - f.lastModified > SETTLED ? null : 5 * LOOK; }, // a hole that the download fills later
+		};
+	},
+	/** A server that answers ranges. */
+	url: (url, size) => ({
+		async open(at, n, stop) {
+			const mute = new AbortController(); let timer; const alive = () => { clearTimeout(timer); timer = setTimeout(() => mute.abort(new Error("the server stopped sending")), QUIET); }, signal = AbortSignal.any([stop, mute.signal]); signal.addEventListener("abort", () => clearTimeout(timer)); alive();
+			const r = await fetch(url, { headers: { Range: `bytes=${at}-${at + n - 1}` }, cache: "no-store", signal }), all = /\/(\d+)$/.exec(r.headers.get("content-range") ?? "")?.[1];
+			if (r.status !== 206 || (all && +all !== size)) { clearTimeout(timer); await r.body?.cancel(); if (r.status < 300) give("the file on the server is not the one this page knows"); (r.status < 500 && r.status !== 429 && r.status !== 408 ? give : die)(`the server answered ${r.status}`); }
+			return r.body.pipeThrough(new TransformStream({ transform: (b, c) => { alive(); c.enqueue(b); }, flush: () => clearTimeout(timer), cancel: () => clearTimeout(timer) }));
+		},
+		pause: (n) => (n > TRIES ? null : WAIT * 2 ** n),
+	}),
+};
+
+/**
+ * The partitions of recovery-plan.ts, out of the pieces it names. Every 4 MiB of a partition has its SHA-256 in the plan and is
+ * written only when it fits; what the plan has no piece for is zeros. Chunks that an earlier, interrupted import left are kept.
+ */
+async function pieces({ plan, ...job }) {
+	const [kind] = Object.keys(job), from = sources[kind](job[kind], plan.size);
+	const t0 = performance.now(), dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(DIR, { create: true }), files = [], stop = new AbortController(); let read = 0;
+	try { await dir.removeEntry("image.json"); } catch (e) { if (e?.name !== "NotFoundError") throw e; }
+	try {
+		const parts = []; let got = 0, total = 0;
+		for (const p of plan.parts) { const h = await (await dir.getFileHandle(`${p.name}.img`, { create: true })).createSyncAccessHandle(); files.push(h); const old = h.getSize() === p.size; if (!old) { h.truncate(0); size(h, p.size); } parts.push({ ...p, h, old }); }
+		const length = (p, i) => Math.min(CHUNK, p.size - i * CHUNK), todo = [];
+		for (const w of plan.pieces) {
+			const p = parts[w.part], raw = atob(w.sums), sums = Array.from({ length: raw.length / 32 }, (_, i) => hex(Uint8Array.from(raw.slice(i * 32, i * 32 + 32), (c) => c.charCodeAt(0)))), left = new Set(sums.keys());
+			todo.push({ ...w, p, sums, left }); for (const i of left) total += length(p, w.first + i);
+		}
+		const tell = (n) => { got += n; self.postMessage({ progress: got / total }); }, covered = parts.map(() => new Map()); for (const w of todo) w.sums.forEach((_, i) => covered[w.part].set(w.first + i, w));
+		for (const [k, p] of parts.entries()) for (let i = 0; p.old && i * CHUNK < p.size; i++) { // what is there already
+			const b = new Uint8Array(length(p, i)), w = covered[k].get(i); p.h.read(b, { at: i * CHUNK }); if (!new Uint32Array(b.buffer).some((x) => x)) continue;
+			if (!w) p.h.write(b.fill(0), { at: i * CHUNK }); else if (hex(await sha(b)) === w.sums[i - w.first]) { w.left.delete(i - w.first); tell(b.length); }
+		}
+		const piece = async (w) => {
+			const body = await from.open(w.at, w.n, stop.signal), f = new Forward(inflated(body.pipeThrough(new TransformStream({ transform: (b, c) => { read += b.length; c.enqueue(b); } })), w)), base = lead(w.bit).raw + w.drop;
+			try {
+				for (const i of [...w.left]) {
+					const at = (w.first + i) * CHUNK, b = await f.take(base + i * CHUNK, length(w.p, w.first + i)); clear(b, at, w.p.unused);
+					if (hex(await sha(b)) !== w.sums[i]) die("the recovery file is damaged");
+					put(w.p.h, b, at); w.left.delete(i); tell(b.length);
+				}
+			} finally { await f.close(); }
+		};
+		const worker = async () => {
+			for (let w; (w = todo.shift());) for (let n = 0; w.left.size;) {
+				const before = w.left.size; try { await piece(w); }
+				catch (e) {
+					if (e.final || stop.signal.aborted) throw e; n = w.left.size < before ? 1 : n + 1; const ms = await from.pause(n);
+					if (ms === null) throw e instanceof TypeError ? new Error(kind === "url" ? "the connection to the server failed" : "the recovery file is damaged") : e; await sleep(ms); if (stop.signal.aborted) throw e;
+				}
+			}
+		};
+		const all = Array.from({ length: AT_ONCE }, worker); try { await Promise.all(all); } catch (e) { stop.abort(); await Promise.allSettled(all); throw e; }
+		for (const p of parts) p.h.flush();
+		const meta = { v: 1, parts: parts.map(({ name, size, stamp, kept }) => ({ name, size, stamp, kept })), source: { name: plan.name, size: plan.raw, from: kind }, read, ms: Math.round(performance.now() - t0) }, w = await (await dir.getFileHandle("image.json", { create: true })).createSyncAccessHandle();
+		put(w, new TextEncoder().encode(JSON.stringify(meta)), 0); w.flush(); w.close(); return meta;
+	} finally { for (const h of files) h.close(); }
+}
+self.onmessage = async (e) => { try { self.postMessage({ done: await (e.data.plan ? pieces : run)(e.data) }); } catch (x) { self.postMessage({ error: String(x?.message ?? x) }); } };
