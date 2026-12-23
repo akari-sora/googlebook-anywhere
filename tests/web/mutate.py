@@ -17,6 +17,7 @@ WEB = HERE.parent.parent / "web"
 RUN, PAGE = ["bash", str(HERE / "run-sh-test.sh")], ["node", "--no-warnings", str(HERE / "page-test.mjs")]
 KEYS = ["node", "--no-warnings", str(HERE / "keyboard-test.mjs")]
 LIMIT = ["node", "--no-warnings", str(WEB / "bench/snap-limit-test.mjs")]
+PACK = ["node", "--no-warnings", str(WEB / "bench/snap-pack-test.mjs")]
 SITE = ["node", "--no-warnings", str(HERE / "site-test.mjs")]
 SOURCE = ["bash", str(HERE / "source-test.sh")]     # Linux only
 
@@ -90,7 +91,7 @@ MUTATIONS = [
     ("zeros-take-no-room", "page/import-worker.ts", "if (!b.some((x) => x)) return; put(this.h", "put(this.h", PAGE),
     ("packed-says-where", "page/import-worker.ts", "...(unused ? { file, map: pack.map } : {})", "", PAGE),
     ("packed-places-are-fixed", "page/import-worker.ts", "e - at, from + a - x); } }", "e - at, from); } }", PAGE),
-    ("earlier-names-go", "page/import-worker.ts", "if (!parts.some((p) => p.file === n)) await dir.removeEntry(n);", ";", PAGE),
+    ("earlier-names-go", "page/import-worker.ts", "if (!plan.parts.some((p) => fileOf(p) === n)) await dir.removeEntry(n);", ";", PAGE),
     ("only-models-are-dropped", "page/import-worker.ts", 'if (e.name === "preloads") walk(e.nid);', "walk(e.nid);", PAGE),
     ("page-code-hash", "page/serve.mjs", '.update("\\0").update(readFileSync(path.join(root, n)))', "", PAGE),
     ("page-code-around", "page/serve.mjs", ".filter((n) => !AROUND.test(n))", "", PAGE),
@@ -179,8 +180,11 @@ MUTATIONS = [
     ("a-late-save-is-not-switched-to", "page/snap.ts", "signal.throwIfAborted(); await write(d, META", "await write(d, META", LIMIT),
     ("a-late-read-is-not-saved", "page/snap.ts", "if (now() - t0 > limit) throw tooSlow(limit);", "", LIMIT),
     ("half-a-save-is-removed", "page/snap.ts", "await tidy(d).catch(() => {}); throw e?.timedOut", "throw e?.timedOut", LIMIT),
-    ("saved-pages-are-compared", "page/snap-worker.ts", 'if (want && sum.take() !== want.split("-")[1]) throw wrong(); return {};', "return {};", PAGE),
-    ("saved-map-is-compared", "page/snap-worker.ts", 'if (want && sum.take() !== want.split("-")[0]) throw wrong();', "sum.take();", PAGE),
+    ("saved-pages-are-compared", "page/snap-worker.ts", 'if (want && z.take() !== want.split("-")[1]) throw wrong(); return {};', "return {};", PAGE),
+    ("saved-map-is-compared", "page/snap-worker.ts", 'if (want && z.take() !== want.split("-")[0]) throw wrong();', "z.take();", PAGE),
+    ("a-packed-block-is-whole", "page/snap-worker.ts", "if (!z.unpack(here, sizes[b], have)) throw wrong();", "z.unpack(here, sizes[b], have);", PAGE),
+    ("noise-is-kept-as-it-is", "page/snap-worker.ts", "if (!k) packed.set(raw.subarray(0, (k = n)));", "if (!k) k = n;", PACK),
+    ("a-block-ends-in-zeros", "page/snap-worker.ts", "packed.fill(0, k, even(k)); return k;", "return k;", PACK),
     ("only-a-still-picture", "page/snap.ts", "if (n1 !== n || s1 !== seq) {", "if (false) {", PAGE),
     ("earlier-image-goes-first", "page/import-worker.ts", "try { await root.removeEntry(DIR, { recursive: true }); }", "try { }", PAGE),
     ("no-reading-is-no-rest", "page/first-start.ts", "!(now[0] - was[0] < share * (now[1] - was[1]))", "now[0] - was[0] > share * (now[1] - was[1])", PAGE),
@@ -204,7 +208,7 @@ MUTATIONS = [
     ("left-chunks-are-checked", "page/import-worker.ts", "else if (hex(await sha(b)) === w.sums[i - w.first])", "else", PAGE),
     ("left-chunks-are-kept", "page/import-worker.ts", "w.left.delete(i - w.first);", ";", PAGE),
     ("zeros-are-zeros", "page/import-worker.ts", "if (!w) p.pack.write(b.fill(0), i * CHUNK); else", "if (w)", PAGE),
-    ("no-image-while-it-is-made", "page/import-worker.ts", 'try { await dir.removeEntry("image.json"); }', "try { }", PAGE),
+    ("no-image-while-it-is-made", "page/import-worker.ts", "if (!plan.parts.some((p) => fileOf(p) === n))", 'if (n !== "image.json" && !plan.parts.some((p) => fileOf(p) === n))', PAGE),
     ("room-for-a-piece", "page/import-worker.ts", 'return n === false ? give("this browser has no more room for the image") : n;', "return n;", PAGE),
     ("a-full-disk-says-so", "page/import-worker.ts", 'if (e?.name !== "QuotaExceededError") throw e; n = false;', "throw e;", PAGE),
     ("window-of-zeros", "page/import-worker.ts", "start: (c) => c.enqueue(l.out), ", "", PAGE),
@@ -273,7 +277,7 @@ def main():
         sys.exit(f"unknown: {', '.join(sorted(unknown))}")
     if sys.platform != "linux":
         print("SKIP the mutations of source/source.sh: Linux only")
-    for test in (RUN, PAGE, KEYS, LIMIT, SITE, SOURCE): # a test that is red already proves nothing
+    for test in (RUN, PAGE, KEYS, LIMIT, PACK, SITE, SOURCE): # a test that is red already proves nothing
         if subprocess.run(test, env={**os.environ, "GBOS_WEB_DIR": str(WEB)}, capture_output=True).returncode:
             sys.exit(f"{Path(test[-1]).name} fails without a mutation: run it first")
     todo = [m for m in MUTATIONS if (not args or m[0] in args) and (m[4] is not SOURCE or sys.platform == "linux")]

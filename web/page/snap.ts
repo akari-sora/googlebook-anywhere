@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 ImL1s
 // snap.ts: a booted machine kept in this browser (OPFS) and started again from there. The first visit boots the user's own
-// image; save() then writes the machine's memory, raw, on a pool of workers while the guest waits; a later visit reads it
+// image; save() then writes the machine's memory, packed, on a pool of workers while the guest waits; a later visit reads it
 // back. Nothing leaves the browser: the saved memory holds the image's code and the user's data. ?snap=0: none of this.
 import { decodeHead, encodeHead } from "/sdk/js/core/snapshot-pieces.ts";
 import { fits } from "/machine.ts";
 /** Raise it when the files of a save change their form, or when no save made until now may be used any more: every visitor has one first start again. */
-export const FORMAT = 4;
+export const FORMAT = 5;
 const DIR = "gbos-snap", META = "meta.json", now = () => performance.now();
 const pool = () => Math.min(8, Math.max(1, Math.floor(0.8 * (navigator.hardwareConcurrency || 4))));
 const dir = async (create = false) => (await navigator.storage.getDirectory()).getDirectoryHandle(DIR, { create });
@@ -65,9 +65,9 @@ async function write1(vm, key, quietMs, { dropCaches = true, stop = false, repla
 				const bad = all.find((r) => r.status === "rejected"); if (bad) throw bad.reason;
 				if (now() - t0 > limit) throw tooSlow(limit); // the guest runs on a moment before its signal is heard here; its limit began after t0, so within it here means it still waited
 				const parts = all.map((r) => r.value);
-				facts.memMs = Math.round(now() - t); facts.bytes = parts.reduce((a, p) => a + p.bytes, 0); facts.runs = parts.reduce((a, p) => a + p.runs, 0); facts.freeBytes = s.freeBytes ?? 0; facts.gpuBytes = s.gpu?.byteLength ?? 0;
+				facts.memMs = Math.round(now() - t); facts.bytes = parts.reduce((a, p) => a + p.bytes, 0); facts.held = parts.reduce((a, p) => a + p.held, 0); facts.runs = parts.reduce((a, p) => a + p.runs, 0); facts.freeBytes = s.freeBytes ?? 0; facts.gpuBytes = s.gpu?.byteLength ?? 0;
 				const h = encodeHead(s, 1), front = h.length - (s.gpu?.byteLength ?? 0); await write(d, head, h); // the front, then the renderer's bytes, which have hashes of their own
-				const done = { v: FORMAT, key, made: Date.now(), settled, head, front: { bytes: front, sha256: await sha256(h.subarray(0, front)) }, parts: parts.map((p, i) => ({ file: `mem-${id}-${i}.bin`, bytes: p.bytes, runs: p.runs, sum: p.sum })) };
+				const done = { v: FORMAT, key, made: Date.now(), settled, head, front: { bytes: front, sha256: await sha256(h.subarray(0, front)) }, parts: parts.map((p, i) => ({ file: `mem-${id}-${i}.bin`, bytes: p.bytes, held: p.held, runs: p.runs, blocks: p.blocks, sum: p.sum })) };
 				signal.throwIfAborted(); await write(d, META, JSON.stringify(done)); // the switch to the new save: META is replaced whole or not at all
 				facts.commitMs = Math.round(now() - t);
 			} catch (e) { failed = e; throw e; } finally { for (const w of ws) w.terminate(); }

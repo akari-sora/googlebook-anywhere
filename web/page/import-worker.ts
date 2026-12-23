@@ -246,16 +246,15 @@ function thread() {
 async function pieces({ plan, ...job }) {
 	const [kind] = Object.keys(job), from = sources[kind](job[kind], plan.size);
 	const t0 = performance.now(), dir = await (await navigator.storage.getDirectory()).getDirectoryHandle(DIR, { create: true }), files = [], threads = [], stop = new AbortController(); let read = 0;
-	try { await dir.removeEntry("image.json"); } catch (e) { if (e?.name !== "NotFoundError") throw e; }
+	const fileOf = (p) => `${p.name}.${p.unused ? "pack" : "img"}`; for await (const n of dir.keys()) if (!plan.parts.some((p) => fileOf(p) === n)) await dir.removeEntry(n); // image.json before anything is changed: what is left does not look whole. And an unfinished import of an earlier page has other names
 	try {
 		const parts = [], length = (p, i) => Math.min(CHUNK, p.size - i * CHUNK), todo = [], full = new Uint8Array(CHUNK).fill(1); let got = 0, total = 0, told = 0;
 		// A partition with something `unused` in it gets a packed file, with a place for every chunk the plan has: known now, so that an interrupted import finds what it left.
 		for (const [k, p] of plan.parts.entries()) {
 			const pack = new Packed({ write: (b) => b.length }, p.unused); let n = p.size; if (!p.unused) pack.map = [[0, n, 0]];
 			else { for (const w of plan.pieces.filter((w) => w.part === k).sort((a, b) => a.first - b.first)) for (let i = 0; i < atob(w.sums).length / 32; i++) pack.add(full.subarray(0, length(p, w.first + i)), (w.first + i) * CHUNK); n = pack.n; }
-			const file = `${p.name}.${p.unused ? "pack" : "img"}`, h = pack.h = await (await dir.getFileHandle(file, { create: true })).createSyncAccessHandle(); files.push(h); const old = h.getSize() === n; if (!old) { h.truncate(0); size(h, n); } parts.push({ ...p, file, pack, h, old });
+			const file = fileOf(p), h = pack.h = await (await dir.getFileHandle(file, { create: true })).createSyncAccessHandle(); files.push(h); const old = h.getSize() === n; if (!old) { h.truncate(0); size(h, n); } parts.push({ ...p, file, pack, h, old });
 		}
-		for await (const n of dir.keys()) if (!parts.some((p) => p.file === n)) await dir.removeEntry(n); // an unfinished import of an earlier page has other names
 		for (const w of plan.pieces) {
 			const p = parts[w.part], { part, first, n, bit, end, drop } = w, raw = atob(w.sums), sums = Array.from({ length: raw.length / 32 }, (_, i) => hex(Uint8Array.from(raw.slice(i * 32, i * 32 + 32), (c) => c.charCodeAt(0)))), left = new Set(sums.keys());
 			todo.push({ part, first, at: w.at, n, p, left, sums, w: { first, n, bit, end, drop, sums } });
