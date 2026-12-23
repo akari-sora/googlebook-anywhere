@@ -39,7 +39,7 @@ You need Chrome on a computer, about 5 GB of free memory, and free disk space: 7
 - **Not tested:** the page on Linux, on Windows, in other browsers or on other processors.
 - **If Android's sign-in picture appears** ("User", "Use as guest"), its graphics service has stopped and come back by itself. Click **User**, and the desktop is there again.
 - **Two rare faults while Android starts,** causes not known yet: Android stands still, or one of its system services (apexd) stops and the start ends. The page then starts Android again by itself: after three minutes without a new step in the first case, at once in the second. Under the picture it then says that the last start did not work and that it starts from the beginning.
-- **No room left when a new version of this page takes over:** if this browser's storage is completely full then, the page deletes a saved desktop that the new version cannot use, says so, and prepares a new one by itself. If there is still no room, or if the new version can use the saved desktop, the page stops and says that there is no room left. Free some space on the disk, then open it again. Tested with the browser's storage limited; a disk that is really full was not tried.
+- **No room left when a new version of this page takes over:** if this browser's storage is completely full then, the page deletes a saved desktop that the new version cannot use, and prepares a new one by itself. It then says that the old one can no longer be used. If there is still no room, or if the new version can use the saved desktop, the page stops and says that there is no room left. Free some space on the disk, then open it again. Tested with the browser's storage limited; a disk that is really full was not tried.
 
 ## How fast
 
