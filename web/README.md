@@ -6,7 +6,7 @@ Boots Google's official Googlebook OS (arm64 edition) inside one Chrome tab, fro
 
 ![Real time: a saved desktop comes back, then Settings and Files open](../showcase/browser-return.webp)
 
-Real time: a later visit starts from the saved desktop, then Settings and Files open. [Full video, 1080p](../showcase/browser-return.mp4)
+Real time: a later visit starts from the saved desktop, which had been left alone once as described [below](#come-back-to-the-started-desktop); then Settings and Files open. [Full video, 1080p](../showcase/browser-return.mp4)
 
 > This is not an official Google project. The repo contains no Google files: you download the official image from Google, and it stays on your computer.
 
@@ -18,7 +18,7 @@ You need:
 - git, curl and Node.js 24 or later.
 - Docker, to build our three parts from source. No release holds them yet, so this step cannot be skipped today. The first build took us 26 to 40 minutes.
 - Free disk space: about 15 GB for the build and 9 GB for the downloads, 7.7 GB of it Google's recovery file.
-- For the browser: another 11 GB of free disk space, up to 8 GB for your image and up to 3 GB for the started desktop, and about 4.4 GB of free memory.
+- For the browser: another 11 GB of free disk space, up to 8 GB for your image and up to 3 GB for the started desktop, and about 4.4 GB of free memory. If there is no room for the second save, the first one stays.
 
 Tested so far: the build on a Linux computer (arm64), and the page in Chrome 159 on Macs with Apple silicon. Not tested: the build on macOS or x86-64, and the page on Linux, on Windows or in other browsers.
 
@@ -30,7 +30,8 @@ web/run.sh --build --download-recovery
 
 1. Open the address it prints in Chrome, on the same computer.
 2. Choose the recovery file in the page. The page reads it once, and keeps the parts it needs (3.4 GB) in the browser.
-3. Wait until the line under the picture says **Ready**. The first start takes about 75 seconds on an Apple M6, and clicks count only after it. Ctrl-C in the terminal ends the server.
+3. Wait until the line under the picture says **Ready**. The first start takes about 75 seconds on an Apple M6, and clicks count only after it.
+4. Leave the desktop alone for about two more minutes, just once. Apps then open faster on every later visit. Ctrl-C in the terminal ends the server.
 
 ![First visit at 10 times the speed: the page reads the recovery file, Android starts, and the desktop appears](../showcase/browser-first.webp)
 
@@ -45,6 +46,8 @@ web/run.sh --build --recovery <recovery.zip>
 ## Come back to the started desktop
 
 The first start happens once. When the desktop is ready, the page saves it in the browser, before you have touched anything. Every later visit starts from that saved desktop.
+
+**Leave it alone for about two more minutes, just once.** Android is still finishing the work of its first start then. When it is done, the page saves the desktop a second time, and apps open faster on every later visit. Until then, the line under the picture asks you to wait. Keep the tab in front, and do not click on the desktop: a click ends the wait, and the next visit tries again. The two minutes are from an Apple M6.
 
 ![The page on a later visit: the saved desktop, below it the line that says what you change is not kept, and the two buttons that delete it](../showcase/browser-saved.webp)
 
@@ -73,7 +76,7 @@ The cache is `~/.cache/googlebook-web`; `GBOS_WEB_CACHE` moves it.
 |---|---|
 | Desktop, windows, taskbar | Works |
 | Mouse and touch | Mouse tested by us; touch is implemented, not tested |
-| Opening apps | Settings and Files tested by us. Slow for now: each takes several seconds, on every visit |
+| Opening apps | Settings and Files tested by us. After the second save, the complete window is there 4.4 s (Settings) and 3.8 s (Files) after the click; before it, clearly later |
 | Setup wizard | Skipped by the address `run.sh` prints |
 | Internet, sound, keyboard | Not there yet |
 | Files and settings after closing the tab | Not kept: every visit starts from the same desktop |
@@ -84,17 +87,19 @@ Tested by us with recovery build 16560795 in Chrome 159 on Macs with an Apple M6
 
 | What was measured | This project | wasmdroid | Runs |
 |---|---|---|---|
-| Return visit: until the first picture | **0.32 s** | 1.06 s | 10 each |
-| Return visit: until the restored system answers a command | **1.11 s** | 1.46 s | the same 10 |
+| Return visit: until the first picture | **0.31 s** | 1.06 s | 10 each |
+| Return visit: until the restored system answers a command | **0.54 s** | 1.45 s | the same 10 |
 
-![Return visit side by side: this project shows its desktop after 0.32 s, wasmdroid its phone after 1.06 s](../showcase/browser-race.webp)
+![Return visit side by side: this project shows its desktop after 0.31 s, wasmdroid its phone after 1.06 s](../showcase/browser-race.webp)
 
-Real time, two separate runs on the same computer, for each project the one nearest to its median: 0.32 s and 1.06 s. [Full video](../showcase/browser-race.mp4)
+Real time, two separate runs on the same computer, for each project the one nearest to its median: 0.31 s and 1.06 s. [Full video](../showcase/browser-race.mp4)
 
 - **The systems differ.** Ours is the official desktop image at 1920x1080 with 8 virtual processors; [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) runs LineageOS on a phone screen with 4.
-- **The first picture is the whole desktop**, with the taskbar and the icons; only the calendar card is still loading. It appears 3.3 times as fast as wasmdroid's (medians: 319.5 and 1063.5 ms).
+- **The first picture is the whole desktop**, with the taskbar, the icons and the calendar card; only the clock still shows the time when it was saved. It appears 3.4 times as fast as wasmdroid's (medians: 314.5 and 1064.5 ms).
 - **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
-- **Conditions:** medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was saved by the page itself, as described above. Version: commit `c853f65`.
+- **Conditions:** medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was the page's own second save, as described above. Version: commit `6de22d8`.
+- **Memory:** at its peak, the whole browser took 4.4 GB with ours and 3.9 GB with wasmdroid (medians).
+- **Opening apps** was counted separately, for the table further up: 5 visits each, one click 1.5 s after the first picture, nothing recorded. The numbers there are medians; the ranges are 4.3 to 4.5 s (Settings) and 3.6 to 4.0 s (Files). The clip at the top is one visit that was recorded, and takes a little longer. [Every run](bench/results/2026-12-23-app-times.json)
 - Every run, the noise check (this project against itself) and the checksums of the files used are in [`bench/results/`](bench/results/2026-12-23-return-visit.json).
 - The rules, written before the counted runs, and the one change made to them later are at the top of [`bench/ab.mjs`](bench/ab.mjs).
 
@@ -105,7 +110,7 @@ Real time, two separate runs on the same computer, for each project the one near
 3. [unkernel](https://github.com/pithings/unkernel) runs Linux and an arm64 processor as WebAssembly. Our small boot image starts Android's own first program from the official partitions. On the first visit the image's own tools also compile the SELinux policy, and the browser keeps the result.
 4. The part of the system that belongs to the hardware comes from LineageOS's image for virtual machines, in wasmdroid's release.
 5. Android draws through virglrenderer and WebGL 2 on your graphics card.
-6. After the first start, the page writes the memory and the picture data of the running machine to the browser's storage. The next visit loads them instead of booting.
+6. After the first start, the page writes the memory and the picture data of the running machine to the browser's storage, and once more when Android has nothing left to do. The next visit loads them instead of booting.
 
 ## Safety and privacy
 

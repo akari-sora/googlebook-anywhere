@@ -6,7 +6,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 ![Googlebook OS in a browser tab, in real time: a saved desktop is on screen about 0.3 seconds after the page opens, then Settings and Files are opened](showcase/browser-return.webp)
 
-Real time, in a browser tab: a later visit, which starts from the saved desktop; then Settings and Files open. The first use takes clearly longer. [Full video, 1080p](showcase/browser-return.mp4) · No pictures? See the [project page](https://gitlab.com/aa22396584/googlebook-anywhere).
+Real time, in a browser tab: a later visit. It starts from the saved desktop, which had been left alone once for about two minutes; then Settings and Files open. The first use takes clearly longer. [Full video, 1080p](showcase/browser-return.mp4) · No pictures? See the [project page](https://gitlab.com/aa22396584/googlebook-anywhere).
 
 > This is not an official Google project. The repo contains no Google files: you download the official image from Google yourself, or a script does it on your computer, and everything is built and kept on your side.
 
@@ -55,7 +55,7 @@ cd googlebook-anywhere
 web/run.sh --build --download-recovery
 ```
 
-Open the address it prints in Chrome on the same computer, and choose the recovery file in the page. What the browser keeps for the next visit, all options and the limits: [web/README.md](web/README.md).
+Open the address it prints in Chrome on the same computer, and choose the recovery file in the page. When the desktop is ready, leave it alone for about two more minutes, just once: apps then open faster on every later visit. What the browser keeps for the next visit, all options and the limits: [web/README.md](web/README.md).
 
 ### Tablet
 
@@ -75,23 +75,23 @@ In development, and there is nothing to download yet. The official arm64 image r
 
 | What was measured | This project | Compared with | Runs |
 |---|---|---|---|
-| Browser, return visit: until the first picture | **0.32 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 each |
-| Browser, return visit: until the restored system answers a command | **1.11 s** | 1.46 s, wasmdroid | the same 10 |
+| Browser, return visit: until the first picture | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 each |
+| Browser, return visit: until the restored system answers a command | **0.54 s** | 1.45 s, wasmdroid | the same 10 |
 | Tablet, first opening of Chrome: until the page is there | **8.6 s** and **9.25 s** | 41.5 s and 32.0 s, before our changes | 3 each, on two days |
 | Mac, cold start of the virtual machine: until the login screen | **2.38 s** | 17.76 s, with our changes switched off | 4 and 5 |
 
-Conditions of the browser rows: one Mac with Apple silicon (M6), headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, different systems and screen sizes, the screen sampled every 50 ms. The numbers are medians, measured with commit `c853f65` of `web/`. [Every run](web/bench/results/2026-12-23-return-visit.json)
+Conditions of the browser rows: one Mac with Apple silicon (M6), headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, different systems and screen sizes, the screen sampled every 50 ms. The numbers are medians, measured with commit `6de22d8` of `web/`. [Every run](web/bench/results/2026-12-23-return-visit.json)
 
 Conditions of the tablet row: one Galaxy Tab S9, Chrome already compiled on it, Android's limit on background processes not in force. [Every run](tablet/README.md)
 
 Conditions of the Mac row: one Mac with an M6 chip, the virtual machine started from off without a saved state, its disk set up before (setup wizard done, PIN set), its files already in the Mac's cache. Both versions took turns, and the numbers are medians. A fifth run of ours is left out because the Mac was short of memory; with it, the median is 2.39 s. The 0.19 s are the median of 5 runs, each after 45 s in memory; a test tool started the app, not a double-click. [Every run](showcase/results/2026-12-23-mac-start.json)
 
-![Return visit side by side: this project shows its desktop after 0.32 s, wasmdroid its phone after 1.06 s](showcase/browser-race.webp)
+![Return visit side by side: this project shows its desktop after 0.31 s, wasmdroid its phone after 1.06 s](showcase/browser-race.webp)
 
-Real time, two separate runs on the same computer, for each project the one nearest to its median: 0.32 s and 1.06 s. [Full video](showcase/browser-race.mp4)
+Real time, two separate runs on the same computer, for each project the one nearest to its median: 0.31 s and 1.06 s. [Full video](showcase/browser-race.mp4)
 
 - **The two browser projects run different systems.** Ours is the official desktop image at 1920x1080 with 8 virtual processors. wasmdroid runs LineageOS on a phone screen with 4. The numbers compare how fast a saved machine comes back, nothing else.
-- **The first picture is the whole desktop**, with the taskbar and the icons; only the calendar card is still loading. It appears 3.3 times as fast as wasmdroid's (medians: 319.5 and 1063.5 ms).
+- **The first picture is the whole desktop**, with the taskbar, the icons and the calendar card; only the clock still shows the time when it was saved. It appears 3.4 times as fast as wasmdroid's (medians: 314.5 and 1064.5 ms).
 - **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
 - What works on PC hardware, and how each point was checked, is in the [status table of the PC manual](docs/PC.en.md#status-kano-hardware).
 
