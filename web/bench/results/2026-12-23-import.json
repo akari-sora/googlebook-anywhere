@@ -1,0 +1,58 @@
+{
+ "what": "The import of the recovery file on a first start: the whole file read through (before) against only the needed pieces, unpacked in several threads (after)",
+ "date": "2026-12-23",
+ "made_with": "web/bench/page-import.mjs --file recovery.zip --until desktop_drawn, with Chrome told to draw with SwiftShader instead of the graphics chip",
+ "import_ms": "from the start of the import until the four partitions are stored in the browser",
+ "other_times": "ms since the page was opened; the file is given to it about 0.3 s later. desktop_drawn: the picture has come to rest",
+ "read_bytes": "before: how far the unpacked disk image was read; after: bytes of the recovery file itself",
+ "computer": {
+  "chip": "Apple M5 Ultra",
+  "memory_gb": 256,
+  "browser": "Chrome for Testing 159, headless"
+ },
+ "conditions": [
+  "drawn by the CPU: with the graphics chip, the times after the import are others",
+  "the two versions by turns, a new browser profile for every run",
+  "the recovery file had been read before, so it came from memory and not from the disk",
+  "other claimed work ran on the computer at the same time (a virtual machine, CPU only)",
+  "8 processors in the guest, asked in a run of its own"
+ ],
+ "web_commit": {
+  "before": "4178a3cbc433ed6c2e518c3c25ffff2391a32a0d",
+  "after": "dcd1fe5957c81fa0b8d19fcfb4ebec33e034db19"
+ },
+ "median_ms": {
+  "import_ms": {
+   "before": 13629,
+   "after": 2505
+  },
+  "image_ready": {
+   "before": 13907,
+   "after": 2800
+  },
+  "first_scanout": {
+   "before": 36355,
+   "after": 26018
+  },
+  "boot_completed": {
+   "before": 49178,
+   "after": 39334
+  },
+  "desktop_drawn": {
+   "before": 77985,
+   "after": 63462
+  }
+ },
+ "runs": {
+  "before": [
+   {"import_ms": 13629, "read_bytes": 8256667648, "image_ready": 13907, "first_scanout": 36355, "boot_completed": 50061, "desktop_drawn": 77985},
+   {"import_ms": 13474, "read_bytes": 8256667648, "image_ready": 13771, "first_scanout": 35946, "boot_completed": 48542, "desktop_drawn": 78488},
+   {"import_ms": 13974, "read_bytes": 8256667648, "image_ready": 14495, "first_scanout": 36887, "boot_completed": 49178, "desktop_drawn": 72390}
+  ],
+  "after": [
+   {"import_ms": 2550, "read_bytes": 2946632408, "image_ready": 2870, "first_scanout": 26815, "boot_completed": 40897, "desktop_drawn": 63462},
+   {"import_ms": 2505, "read_bytes": 2946632408, "image_ready": 2800, "first_scanout": 25647, "boot_completed": 39024, "desktop_drawn": 71379},
+   {"import_ms": 2459, "read_bytes": 2946632408, "image_ready": 2736, "first_scanout": 26018, "boot_completed": 39334, "desktop_drawn": 61716}
+  ]
+ }
+}
