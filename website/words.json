@@ -1,0 +1,146 @@
+{
+ "tagline": {
+  "en": "Google's desktop system on machines it was not made for: as a web page, on a PC, and (in development) as an app on an Android tablet.",
+  "zh-TW": "讓 Google 的桌面系統在原本不支援的裝置上執行：打開網頁、安裝到電腦，或（開發中）當成 App 裝在 Android 平板上。",
+  "zh-CN": "让 Google 的桌面系统在原本不支持的设备上运行：打开网页、安装到电脑，或（开发中）作为 App 装在 Android 平板上。",
+  "ja": "Google のデスクトップを、本来は対応していないデバイスで。ウェブページとして、PC に、そして（開発中）Android タブレットのアプリとして。"
+ },
+ "language": {
+  "en": "Language",
+  "zh-TW": "語言",
+  "zh-CN": "语言",
+  "ja": "言語"
+ },
+ "all_pages": {
+  "en": "All pages",
+  "zh-TW": "所有頁面",
+  "zh-CN": "所有页面",
+  "ja": "すべてのページ"
+ },
+ "on_this_page": {
+  "en": "On this page",
+  "zh-TW": "本頁內容",
+  "zh-CN": "本页内容",
+  "ja": "このページの内容"
+ },
+ "copy": {
+  "en": "Copy",
+  "zh-TW": "複製",
+  "zh-CN": "复制",
+  "ja": "コピー"
+ },
+ "copied": {
+  "en": "Copied",
+  "zh-TW": "已複製",
+  "zh-CN": "已复制",
+  "ja": "コピーしました"
+ },
+ "not_official": {
+  "en": "Not an official Google project.",
+  "zh-TW": "這不是 Google 的官方專案。",
+  "zh-CN": "这不是 Google 的官方项目。",
+  "ja": "Google の公式プロジェクトではありません。"
+ },
+ "made_from": {
+  "en": "Made from",
+  "zh-TW": "本頁來源：",
+  "zh-CN": "本页来源：",
+  "ja": "このページの元："
+ },
+ "group_ways": {
+  "en": "Three ways in",
+  "zh-TW": "三種開始方式",
+  "zh-CN": "三种开始方式",
+  "ja": "三つの始め方"
+ },
+ "group_computer": {
+  "en": "On a computer",
+  "zh-TW": "安裝到電腦",
+  "zh-CN": "安装到电脑",
+  "ja": "PC で使う"
+ },
+ "group_project": {
+  "en": "The project",
+  "zh-TW": "專案",
+  "zh-CN": "项目",
+  "ja": "プロジェクト"
+ },
+ "page_browser": {
+  "en": "Open a web page",
+  "zh-TW": "打開網頁",
+  "zh-CN": "打开网页",
+  "ja": "ウェブページを開く"
+ },
+ "page_tablet": {
+  "en": "Install an app",
+  "zh-TW": "安裝 App",
+  "zh-CN": "安装 App",
+  "ja": "アプリを入れる"
+ },
+ "page_pc": {
+  "en": "Install on a computer",
+  "zh-TW": "安裝到電腦",
+  "zh-CN": "安装到电脑",
+  "ja": "PC にインストール"
+ },
+ "page_compatibility": {
+  "en": "Which models work",
+  "zh-TW": "支援的機型",
+  "zh-CN": "支持的机型",
+  "ja": "対応機種"
+ },
+ "page_safety": {
+  "en": "Safety",
+  "zh-TW": "安全說明",
+  "zh-CN": "安全说明",
+  "ja": "安全について"
+ },
+ "page_firmware": {
+  "en": "Change the firmware",
+  "zh-TW": "更換韌體",
+  "zh-CN": "更换固件",
+  "ja": "ファームウェアの入れ替え"
+ },
+ "page_install-internal": {
+  "en": "Install to the internal disk",
+  "zh-TW": "裝進內建硬碟",
+  "zh-CN": "装进内置硬盘",
+  "ja": "内蔵ディスクに入れる"
+ },
+ "page_upgrade": {
+  "en": "Update",
+  "zh-TW": "更新",
+  "zh-CN": "更新",
+  "ja": "アップデート"
+ },
+ "page_troubleshooting": {
+  "en": "When something fails",
+  "zh-TW": "疑難排解",
+  "zh-CN": "疑难排解",
+  "ja": "うまくいかないとき"
+ },
+ "page_new-device": {
+  "en": "Add a new model",
+  "zh-TW": "加入新機型",
+  "zh-CN": "添加新机型",
+  "ja": "新しい機種を加える"
+ },
+ "page_benchmarks": {
+  "en": "Benchmarks",
+  "zh-TW": "速度實測",
+  "zh-CN": "速度实测",
+  "ja": "速度の測定"
+ },
+ "page_build": {
+  "en": "Build the web page yourself",
+  "zh-TW": "自己建置網頁版",
+  "zh-CN": "自己构建网页版",
+  "ja": "ウェブ版を自分でビルド"
+ },
+ "page_contributing": {
+  "en": "Contributing",
+  "zh-TW": "參與貢獻",
+  "zh-CN": "参与贡献",
+  "ja": "貢献する"
+ }
+}

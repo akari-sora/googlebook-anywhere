@@ -71,6 +71,7 @@ tests/install/kano-check-test.sh
 python3 tests/probe/probe-test.py
 python3 -I tests/stick/run_make_maint_test.py
 python3 -I tests/stick/docs-links-test.py
+python3 -I tests/stick/website-test.py
 ```
 
 The tests need bash, python3 (with PyYAML), busybox, mtools, zstd, lz4, lzop, erofs-utils, shellcheck, gdisk and openssl. For the full list and what each test covers, see ["Tests" in the PC manual](PC.en.md#developers). `tests/harness/run.sh` refuses to run as root. The CI containers have no loop devices, so the fake-disk cases of `tests/install/run.sh` only really run on a Linux development machine.
@@ -91,6 +92,7 @@ From the Android side, nothing may write to the AP SPI flash, the EC, Cr50, touc
 
 - The front page (`README*.md`), the pages of the browser and tablet modules (`web/README*.md`, `web/BUILD*.md`, `tablet/README*.md`) and the benchmarks (`docs/BENCHMARKS*.md`) exist in English, Traditional Chinese, Simplified Chinese and Japanese. Change all four together; the English one is the reference. A measured number belongs on the benchmarks page, with its conditions; the other pages only quote it. `tests/stick/docs-links-test.py` fails when one is missing or when headings, commands, pictures, tables or links differ.
 - Some documents under `docs/` come as a pair, `X.md` (Chinese) and `X.en.md` (English); change both. The Chinese one is the reference. `tests/stick/docs-links-test.py` checks that the heading levels and code blocks of a pair match, and that every relative link and heading anchor resolves.
+- The [website](https://akari-sora.github.io/googlebook-anywhere/) is made from these pages: `python3 -I website/build.py OUT` writes it into the folder `OUT`, and `tests/stick/website-test.py` checks the result. Markdown that `website/markdown.py` does not know stops the build and names the file and the line.
 - Some sentences are pinned by tests (`tests/stick/docs-story-test.py` and others). When a test says a sentence is missing, that sentence usually has to stay; change the test only when the behaviour really changed.
 - The notes of the current release are in `docs/RELEASE-NOTES.md`, and their format is strict; see "Maintainers: release rules" in the [PC manual](PC.en.md#developers).
 

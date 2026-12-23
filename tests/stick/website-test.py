@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 ImL1s
+"""Offline checks on the project's website: builds it with website/build.py into a temporary folder and reads every page of the result.
+
+1. Every address in a page (links, pictures, clips, style sheets, scripts, and url() in the style sheets) is a file of the site, written
+   with the same capitals, and a #fragment is an id of the page it points into. Nothing leaves the folder of the site, which is not the
+   root of its host; an address elsewhere is https. Nothing is loaded from elsewhere.
+2. Every page: one h1, a title, a description, no id twice, tags that close in order, a text for every picture (alt="" is allowed only
+   where it is hidden from readers or stands beside a text), no {{slot}} left, and the language of its folder.
+3. The language switch of a page leads to the same page in every language that has it, and marks this one. Every page is in the side list
+   of every other one and in sitemap.xml; every file of the site is used somewhere.
+4. Every heading of a Markdown file is on its page, in order, and every code block word for word.
+5. The converter gives the HTML written here for small samples, and stops on what it does not know. The build stops on a slot or a word
+   that does not exist, on a dead link, and on a folder that is not empty.
+
+usage: python3 -I tests/stick/website-test.py [OUT]     (prints "website: clean" and exits 0, or lists every problem)
+       with OUT it reads a site that is already built there, without 4 and 5
+Outside a git checkout the script reports that and exits 0.
+"""
+import contextlib
+import html
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote
+
+REPO = Path(__file__).resolve().parents[2]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(REPO / "website"))
+import build  # noqa: E402
+import markdown  # noqa: E402
+
+VOID = {"meta", "link", "img", "br", "hr", "source", "input", "col", "wbr"}
+ADDRESSES = {"href", "src", "poster", "srcset", "data-src"}
+problems = []
+
+
+def problem(where, what):
+    problems.append(f"{where}: {what}")
+
+
+class Reader(HTMLParser):
+    def __init__(self, name, text):
+        super().__init__(convert_charrefs=True)
+        self.name, self.open, self.ids, self.addresses, self.headings, self.codes = name, [], set(), [], [], []
+        self.lang = self.title = self.description = None
+        self.languages, self.svg = {}, 0
+        self.current, self.text = None, ""
+        self.feed(text)
+        self.close()
+        if self.open:
+            problem(name, f"<{self.open[-1]}> does not close")
+
+    def handle_starttag(self, tag, attributes):
+        a = dict(attributes)
+        if len(a) != len(attributes):
+            problem(self.name, f"an attribute twice in <{tag}>")
+        if a.get("id") in self.ids:
+            problem(self.name, f"id {a['id']} is there twice")
+        if "id" in a:
+            self.ids.add(a["id"])
+        for key in ADDRESSES & set(a):
+            for one in (a[key].split(",") if key == "srcset" else [a[key]]):
+                self.addresses.append((tag, key, one.strip().split(" ")[0] if key == "srcset" else one, a))
+        if tag == "html":
+            self.lang = a.get("lang")
+        if tag == "meta" and a.get("name") == "description":
+            self.description = a.get("content")
+        if tag == "img" and "alt" not in a:
+            problem(self.name, f"no alt for {a.get('src')}")
+        if tag == "video" and not a.get("aria-label") and not any("aria-hidden" in x for x in a):
+            problem(self.name, f"no aria-label for the clip {a.get('src')}")
+        if tag == "a" and a.get("hreflang"):
+            self.languages[a["hreflang"]] = (a["href"], "aria-current" in a)
+        if tag in ("title", "h1", "h2", "h3", "h4", "h5", "h6", "pre") and "svg" not in self.open:
+            self.current, self.text = tag, ""
+        if tag not in VOID:
+            self.open.append(tag)
+
+    def handle_startendtag(self, tag, attributes):
+        self.handle_starttag(tag, attributes)
+        if tag not in VOID:
+            self.open.pop()
+
+    def handle_endtag(self, tag):
+        if not self.open or self.open[-1] != tag:
+            problem(self.name, f"</{tag}> where <{self.open[-1] if self.open else 'nothing'}> is open, line {self.getpos()[0]}")
+            if tag not in self.open:
+                return
+            while self.open[-1] != tag:
+                self.open.pop()
+        self.open.pop()
+        if tag == self.current:
+            if tag == "title":
+                self.title = self.text.strip()
+            elif tag == "pre":
+                self.codes.append(self.text)
+            else:
+                self.headings.append((int(tag[1]), self.text.strip()))
+            self.current = None
+
+    def handle_data(self, data):
+        if self.current:
+            self.text += data
+
+
+def look(out):
+    """Checks 1, 2 and 3; returns the pages."""
+    files = {str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()}
+    pages, used = {}, {"index.html", "sitemap.xml", ".nojekyll"}
+    for name in sorted(f for f in files if f.endswith(".html")):
+        text = (out / name).read_text(encoding="utf-8")
+        pages[name] = Reader(name, text)
+        for left in re.findall(r"\{\{[^{}]*\}\}|<!-- (?:if|end)\b", text):
+            problem(name, f"{left} is still there")
+
+    def find(name, address, loads):
+        """The file of the site behind an address, or None for one elsewhere."""
+        if re.match(r"[a-zA-Z][\w+.-]*:|//", address):
+            if loads and not address.startswith("data:"):
+                problem(name, f"loads {address[:80]} from elsewhere")
+            elif not address.startswith(("https://", "data:")):
+                problem(name, f"{address[:80]} is no https address")
+            return None
+        path, _, fragment = address.partition("#")
+        path = path.partition("?")[0]
+        if path.startswith("/"):
+            problem(name, f"{address} starts at the root of the host")
+            return None
+        target = os.path.normpath(os.path.join(os.path.dirname(name), unquote(path))) if path else name
+        if path.endswith("/") or target == ".":
+            target = os.path.normpath(os.path.join(target, "index.html"))
+        if target not in files:
+            problem(name, f"{address} leads to no file of the site")
+            return None
+        used.add(target)
+        if fragment and target in pages and unquote(fragment) not in pages[target].ids:
+            problem(name, f"{address}: no such place in {target}")
+        return target
+
+    for name, page in pages.items():
+        code, _, short = name.rpartition("/")
+        code = code or "en"
+        if page.lang != code:
+            problem(name, f"says it is in {page.lang}")
+        if sum(level == 1 for level, _ in page.headings) != 1:
+            problem(name, "needs exactly one h1")
+        for before, after in zip(page.headings, page.headings[1:]):
+            if after[0] > before[0] + 1:
+                problem(name, f"jumps from h{before[0]} to h{after[0]} at “{after[1]}”")
+        if not page.title or not page.description or not 20 <= len(page.description) <= 200:
+            problem(name, f"title or description is missing, too short or too long: {page.title!r}, {page.description!r}")
+        targets = set()
+        for tag, key, address, attributes in page.addresses:
+            loads = tag != "a" and not (tag == "link" and attributes.get("rel") in ("canonical", "alternate"))
+            targets.add(find(name, address, loads))
+            if tag == "a" and attributes.get("target"):
+                problem(name, f"{address} opens a new window")
+        want = {c for c in build.LANGUAGES if ("" if c == "en" else c + "/") + short in pages}
+        if set(page.languages) != want:
+            problem(name, f"the language switch has {sorted(page.languages)}, there are {sorted(want)}")
+        for other, (address, current) in page.languages.items():
+            if find(name, address, False) != ("" if other == "en" else other + "/") + short or current != (other == code):
+                problem(name, f"the language switch is wrong for {other}")
+        if short != "index.html":
+            for wanted in {n.rpartition("/")[2] for n in pages}:
+                if not any(t and t.rpartition("/")[2] == wanted for t in targets):
+                    problem(name, f"no way from here to {wanted}")
+    for name in sorted(f for f in files if f.endswith(".css")):
+        for address in re.findall(r"""url\(\s*["']?([^"')]+)""", (out / name).read_text(encoding="utf-8")):
+            find(name, address, True)
+    listed = set(re.findall(r"<loc>([^<]+)</loc>", (out / "sitemap.xml").read_text(encoding="utf-8")))
+    wanted = {build.SITE + re.sub(r"(^|/)index\.html$", r"\1", name) for name in pages}
+    for address in sorted(listed ^ wanted):
+        problem("sitemap.xml", f"{address} is {'no page' if address in listed else 'missing'}")
+    for name in sorted(files - used):
+        problem(name, "nothing on the site uses it")
+    return pages
+
+
+def compare(pages):
+    """Check 4: the headings and code blocks of a Markdown file against its page, read without the converter."""
+    for _, name, base in build.PAGES:
+        for code, file in build.versions(base).items():
+            page = pages.get(("" if code == "en" else code + "/") + name + ".html")
+            if not page:
+                problem(file, "has no page")
+                continue
+            headings, codes, fence = [], [], None
+            for line in (REPO / file).read_text(encoding="utf-8").split("\n"):
+                mark = re.match(r"\s*(`{3,}|~{3,})", line)
+                if fence and mark and mark[1][0] == fence[0] and len(mark[1]) >= len(fence):
+                    fence = None
+                elif fence:
+                    codes[-1].append(line)
+                elif mark:
+                    fence = mark[1]
+                    codes.append([])
+                elif re.match(r"#{1,6} ", line):
+                    title = re.sub(r"\[([^\]]*)\]\([^)]*\)|[`\\]|\*\*", lambda m: m[1] or "", line.lstrip("#").strip())
+                    headings.append((len(line) - len(line.lstrip("#")), title))
+            there = iter(page.headings)
+            for heading in headings:
+                if heading not in there:
+                    problem(file, f"the heading “{heading[1]}” is not on its page, or not in its place")
+                    break
+            squeeze = [re.sub(r"\s+", " ", "\n".join(c)).strip() for c in codes]
+            if squeeze != [re.sub(r"\s+", " ", c).strip() for c in page.codes]:
+                problem(file, "a code block is not the same on its page")
+
+
+SAMPLES = (
+    ("a **b** `c <d>`\ne", "<p>a <strong>b</strong> <code>c &lt;d&gt;</code>\ne</p>"),
+    ("使用**粗體**字", "<p>使用<strong>粗體</strong>字</p>"),
+    ("- a\n- b\n\n  c", "<ul>\n<li><p>a</p></li>\n<li><p>b</p>\n<p>c</p></li>\n</ul>"),
+    ("3. a\n4. b\n   - c", '<ol start="3">\n<li>a</li>\n<li>b\n<ul>\n<li>c</li>\n</ul></li>\n</ol>'),
+    ("| a | b |\n|---|--:|\n| `x \\| y` | 2 |", '<table>\n<thead><tr><th scope="col">a</th><th scope="col" style="text-align:right">b</th></tr></thead>\n'
+     '<tbody>\n<tr><td><code>x | y</code></td><td style="text-align:right">2</td></tr>\n</tbody>\n</table>'),
+    ("> a\n> b", "<blockquote>\n<p>a\nb</p>\n</blockquote>"),
+    ("## Eins, zwei\n\n## Eins, zwei", '<h2 id="eins-zwei">Eins, zwei</h2>\n<h2 id="eins-zwei-1">Eins, zwei</h2>'),
+    ("[a & b](c.md#d) <https://e.org/?f=1&g=2>", '<p><a href="c.md#d">a &amp; b</a> <a href="https://e.org/?f=1&amp;g=2">https://e.org/?f=1&amp;g=2</a></p>'),
+    ("```sh\na <b>\n```", "<pre>a &lt;b&gt;</pre>"),
+    ("<details><summary>a</summary>\n\nb\n\n</details>", "<details><summary>a</summary>\n<p>b</p>\n</details>"),
+    ("tpm_tis* x < 3 \\* _", "<p>tpm_tis* x &lt; 3 * _</p>"),
+)
+UNKNOWN = ("*a*", "_a_ b", "~~a~~", "a\n===", "    code", "[a][b]", "see https://a.org", "<script>x</script>", "a <img src=x>", "```\nx", "a ** b",
+           "**a", "`a", "| a | b |\n|---|---|\n| 1 |", "| a |", "> a\nb", "a[^1]", "<div>\na\n</div>")
+
+
+class Plain:
+    link = staticmethod(lambda target: target)
+    picture = staticmethod(lambda target, label: f'<img src="{target}" alt="{label}">')
+    anchor = staticmethod(lambda target, inner, title: f'<a href="{html.escape(target)}">{inner}</a>')
+    table = staticmethod(lambda text: text)
+    code = staticmethod(lambda text, language: f"<pre>{html.escape(text, quote=False)}</pre>")
+
+
+def convert(text):
+    renderer = markdown.Renderer("sample", Plain)
+    return renderer.join(renderer.blocks(list(enumerate(text.split("\n"), 1)))[0])
+
+
+def samples():
+    for text, want in SAMPLES:
+        try:
+            got = convert(text)
+        except markdown.Unknown as error:
+            got = str(error)
+        if got != want:
+            problem("website/markdown.py", f"{text!r} became {got!r}, not {want!r}")
+    for text in UNKNOWN:
+        try:
+            problem("website/markdown.py", f"{text!r} became {convert(text)!r}, it should stop")
+        except markdown.Unknown:
+            pass
+
+
+def stops(folder):
+    """What must stop the build, tried on copies of website/."""
+    start = build.HERE
+    first = next(iter(json.loads((start / "words.json").read_text(encoding="utf-8"))))
+    cases = (
+        ("a slot that does not exist", "page.html", lambda t: t.replace("{{body}}", "{{body}}{{nobody}}")),
+        ("a page that does not exist", "page.html", lambda t: t.replace("{{body}}", "{{body}}{{to.nowhere}}")),
+        ("a picture that does not exist", "page.html", lambda t: t.replace("{{body}}", "{{body}}{{media.nothing.webp}}")),
+        ("a word without one of its languages", "words.json", lambda t: json.dumps({**json.loads(t), first: {"en": "x"}})),
+    )
+    for index, (what, name, change) in enumerate(cases):
+        copy = folder / f"website-{index}"
+        shutil.copytree(start, copy)
+        text = (copy / name).read_text(encoding="utf-8")
+        if change(text) == text:
+            problem("website-test", f"the change for “{what}” changes nothing")
+        (copy / name).write_text(change(text), encoding="utf-8")
+        build.HERE = copy
+        try:
+            build.build(folder / f"out-{index}", True)
+            problem("website/build.py", f"{what} does not stop the build")
+        except build.Unknown:
+            pass
+        finally:
+            build.HERE = start
+    site = build.Site(folder / "none", True)
+    page = build.Page(site, "browser", "en", "web/README.md")
+    for target in ("nothing.md", "../docs/nothing/", "../../outside.md"):
+        try:
+            problem("website/build.py", f"the dead link {target} became {page.link(target)}")
+        except build.Unknown:
+            pass
+    with contextlib.redirect_stderr(io.StringIO()):
+        full = build.main(["--draft", str(folder)])
+    if full != 2:
+        problem("website/build.py", "it writes into a folder that is not empty")
+
+
+def main(argv):
+    if argv:
+        pages = look(Path(argv[0]).resolve())
+    else:
+        if subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, check=False).returncode:
+            print("website: not a git checkout, nothing to check")
+            return 0
+        with tempfile.TemporaryDirectory(prefix="website-test-") as folder:
+            out = Path(folder).resolve() / "site"
+            if build.main(["--draft", str(out)]):
+                return 1
+            pages = look(out)
+            compare(pages)
+            samples()
+            stops(Path(folder).resolve())
+    for line in problems:
+        print(line)
+    print(f"website: {len(problems)} problems" if problems else f"website: clean ({len(pages)} pages)")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

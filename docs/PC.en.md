@@ -348,6 +348,7 @@ tests/probe/probe-test.py        # install/gbos-probe.sh (read-only hardware pro
 tests/report/report-test.sh       # install/gbos-report.sh: clearing, allowlist refusals, fake captures (no real hardware)
 tests/harness/run.sh              # harness safeguards (fake ssh/serial port, does not touch real hardware) and mutation checks
 tests/stick/docs-links-test.py    # every relative link and heading anchor in the Markdown files resolves; each docs/X.en.md keeps the structure of docs/X.md
+tests/stick/website-test.py       # website/build.py makes the website from the Markdown files; every link, picture and heading of the result is checked
 tests/builder/e2e.sh <空目錄> [--zip 已下載的 zip]   # full new-user flow + QEMU self-test
 tests/update/qemu-update.py <空目錄> <舊映像> <新映像>  # full update flow: boot the old version, update, boot the new slot and the previous version (QEMU)
 tests/builder/repro.sh <參考映像> <空目錄> [允許的 ESP 差異] [之後刪掉的 ESP 檔案]   # rebuild with development settings and compare file by file with the image verified on hardware

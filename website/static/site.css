@@ -1,0 +1,5 @@
+/* A plain stand-in, so that the pages can be read before the design is there. */
+body{margin:0;font:16px/1.6 sans-serif;color:#14202c}header,footer{padding:1rem 2rem;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}header nav a{margin-left:1rem}
+.columns{display:grid;grid-template-columns:15rem minmax(0,1fr) 15rem;gap:2rem;padding:0 2rem}main{min-width:0;max-width:48rem}[aria-current]{font-weight:700}img,video{max-width:100%;height:auto}
+.table{overflow-x:auto}table{border-collapse:collapse}th,td{border:1px solid #ccd5de;padding:.4rem .8rem;text-align:left;vertical-align:top}.code{position:relative;background:#f2f5f8}.code pre{margin:0;padding:1rem;overflow-x:auto}.copy{position:absolute;right:.5rem;top:.5rem}
+@media(max-width:1100px){.columns{display:block}}

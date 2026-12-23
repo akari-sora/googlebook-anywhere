@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="{{lang}}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · Googlebook Anywhere</title>
+<meta name="description" content="{{description}}">
+{{alternates}}
+<link rel="stylesheet" href="{{root}}static/site.css">
+<script defer src="{{root}}static/site.js"></script>
+<body data-page="{{page}}">
+<header><a href="{{to.index}}">Googlebook Anywhere</a><nav aria-label="{{w.language}}">{{languages}}</nav></header>
+<div class="columns">
+<nav class="pages" aria-label="{{w.all_pages}}">{{pages}}</nav>
+<main><h1>{{title}}</h1>
+{{body}}
+</main>
+<nav class="headings" aria-label="{{w.on_this_page}}"><h2>{{w.on_this_page}}</h2>{{headings}}</nav>
+</div>
+<footer><p>{{w.not_official}}</p><p>{{w.made_from}} {{source}}</p></footer>
+</body>
+</html>

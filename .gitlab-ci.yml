@@ -170,6 +170,7 @@ stick:
     - runuser -u tester -- python3 -I tests/stick/run_make_maint_test.py
     - runuser -u tester -- python3 -I tests/stick/public-export-test.py
     - runuser -u tester -- python3 -I tests/stick/docs-links-test.py   # relative links, heading anchors and translated doc pairs; offline
+    - runuser -u tester -- python3 -I tests/stick/website-test.py   # builds the website from the Markdown files and reads every page of it; offline
     - python3 -I tests/stick/release-notes-gate.py   # tag gate: line 3 is release-status released, no unpublished wording anywhere in the file
 
 # Docker executor jobs run as root; some guards differ for normal users, and the harness tests refuse root on purpose
