@@ -7,7 +7,7 @@ import { preloadGl } from "/sdk/js/core/gl.ts";
 import { dropImage, ownDisks, ownImage } from "/image.ts";
 import { named } from "/machine.ts";
 import { FORMAT, forget, load, save } from "/snap.ts";
-import { answers, complete, desktop, firstStart, offer, remembered, resting, settled, windows } from "/first-start.ts";
+import { answers, complete, desktop, firstStart, offer, remembered, resting, ring, settled, windows } from "/first-start.ts";
 import { atWork, onTime, patience } from "/timers.ts";
 import { oldPolicy, policyDisk, preparePolicy } from "/prepare.ts";
 import { keyboard } from "/keyboard.ts";
@@ -79,19 +79,21 @@ function started(spawn) {
 const kernel = early ? compiled() : kernelUrl; if (early) platform.spawnWorker = started(platform.spawnWorker);
 // What the visitor does before the machine is there or while it is saved: `held` keeps it for then, null: it does not count. `touched`: the desktop is no longer as it was saved.
 let open = false, touched = false, held: (() => void)[] | null = key && !again ? [] : null;
+// `answering`: somebody is behind the picture. A click before that shows a ring where it was made, until it is so.
+let answering = false; const rings: (() => void)[] = [], still = () => { canvas.style.cursor = ""; for (const r of rings.splice(0)) r(); }, answered = () => { answering = true; still(); };
 const BTN_LEFT = 0x110, pos = (e) => { const r = canvas.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H), w = W * k, h = H * k; return [(e.clientX - r.left - (r.width - w) / 2) / w, (e.clientY - r.top - (r.height - h) / 2) / h].map((v) => Math.min(1, Math.max(0, v))); };
 const input = (f: () => void) => { if (open) f(); else held?.push(f); }; // before the first save nothing gets through
-canvas.addEventListener("pointerdown", (e) => { if (!open && !held) return; touched = true; canvas.setPointerCapture(e.pointerId); const p = pos(e); input(() => { vm.evdev?.moveTo(...p); vm.evdev?.tabletButton(BTN_LEFT, true); }); });
+canvas.addEventListener("pointerdown", (e) => { if (!open && !held) return; touched = true; if (!answering) rings.push(ring(e.clientX, e.clientY)); canvas.setPointerCapture(e.pointerId); const p = pos(e); input(() => { vm.evdev?.moveTo(...p); vm.evdev?.tabletButton(BTN_LEFT, true); }); });
 canvas.addEventListener("pointermove", (e) => { if (e.buttons) { const p = pos(e); input(() => vm.evdev?.moveTo(...p)); } });
 for (const k of ["pointerup", "pointercancel"]) canvas.addEventListener(k, () => input(() => vm.evdev?.tabletButton(BTN_LEFT, false)));
 let painted = () => {}; const visible = new Promise<void>((r) => { painted = r; }); // the renderer keeps this thread busy for a while: it starts when the picture is on the screen
 // The saved picture of the desktop is there at once, the machine behind it when its memory is read, which takes a slow disk seconds. A click until then waits for it (?look=0: no picture).
-const look = async (file) => { const b = await createImageBitmap(file); if (marks.first_frame === undefined) { canvas.getContext("2d").drawImage(b, 0, 0, W, H); canvas.style.cursor = "progress"; requestAnimationFrame(() => { mark("look"); setTimeout(painted); }); } b.close(); }, pictured = () => new Promise<Blob | null>((r) => { canvas.toBlob(r, "image/webp", 0.9); setTimeout(r, 5000, null); });
+const look = async (file) => { const b = await createImageBitmap(file); if (marks.first_frame === undefined) { canvas.getContext("2d").drawImage(b, 0, 0, W, H); canvas.style.cursor = "progress"; requestAnimationFrame(() => { mark("look"); setTimeout(painted); }); setTimeout(() => { if (!answering && facts.restored !== false) say?.("waking"); }, 800); } b.close(); }, pictured = () => new Promise<Blob | null>((r) => { canvas.toBlob(r, "image/webp", 0.9); setTimeout(r, 5000, null); });
 const reading = key && !again ? load(key, mark, Q.get("overlap") !== "0", Q.get("sum") !== "0", Q.get("look") === "0" ? undefined : look) : null, preloaded = early && Q.get("session") !== "0" ? visible.then(() => preloadGl(gl, undefined, sdkLog)) : undefined; void reading?.then(painted, painted); void preloaded?.then(() => mark("r_renderer"), () => {});
 const saved = reading ? await reading.catch(async (e) => { lines.push(`[page] saved machine: ${e?.stack ?? e}`); state.saved = `not used: ${e?.message ?? e}`; await badOneGoes(); if ((stop = mind.stop)) { facts.stop = stop; auto = false; } return null; }) : null; // the second in a row: this visit makes no new one either
 // A desktop of another machine: this page brings other files for it now. It can never start again, and the new one needs its room.
 if (saved?.old) { facts.old = true; await goes(); }
-const restore = saved?.restore ?? null; facts.restored = !!restore; if (restore) facts.settled = saved.settled; else { held = null; touched = false; } mark("create");
+const restore = saved?.restore ?? null; facts.restored = !!restore; if (restore) facts.settled = saved.settled; else { held = null; touched = false; still(); } mark("create");
 // A saved machine that does not start, or whose pictures come back other than they were saved: this visit boots the image instead, and
 // the bad one goes at once, as the new one needs its room. After the second in a row no new one is made (first-start.ts, `stop`).
 function goes() { return Promise.race([forget(), new Promise((r) => setTimeout(r, 5000))]).catch((e) => void lines.push(`[page] delete: ${e?.stack ?? e}`)); }
@@ -116,7 +118,7 @@ const sh = (c, ms = 60000) => vm.exec("/system/bin/sh", ["-c", c], { timeout: ms
 const ask = (word: "desk" | "wake" | "load", ms = 20000) => new Promise<string>((res, rej) => { const answer = word === "desk" ? "ask" : word, end = setTimeout(() => { waiting.delete(answer); rej(new Error(`the guest did not answer "${word}"`)); }, ms); waiting.set(answer, (a) => { clearTimeout(end); waiting.delete(answer); res(a); }); vm.write(`${word}\n`); });
 // Nothing to go on from: this start is the first. Clicks wait until it is saved, so the save holds nothing of the visitor's.
 const NOT_NOW = /not saved approximately|errno 16\b/; // a save that the machine refuses at this moment
-const STUCK = num("stuck", 90000); open = !auto || !!restore; for (const f of held?.splice(0) ?? []) f(); held = null; canvas.style.cursor = ""; if (stop) say(stop); else if (restore) { if (saved.settled) say("restored"); else void later("restored"); } const begun = auto && !restore && !stop ? first() : null;
+const STUCK = num("stuck", 90000); open = !auto || !!restore; for (const f of held?.splice(0) ?? []) f(); held = null; if (open && !restore) answered(); if (stop) say(stop); const begun = auto && !restore && !stop ? first() : null;
 async function first() {
 	say(saved?.old ? "renewed" : "starting"); busy ??= atWork(); setTimeout(idle, 1200000);
 	try {
@@ -135,7 +137,7 @@ async function first() {
 		for (let left = 5; ; left--) try { facts.saved = await save(vm, key, { replace: true, look: await pictured(), idle: 0, limit: num("limit", 120000) }); break; } catch (e) { if (!left || !NOT_NOW.test(e?.message)) throw e; facts.saveAgain = 6 - left; await new Promise((r) => setTimeout(r, 3000)); }
 		mark("first_saved"); mind.noLater(false); void later("saved").finally(idle);
 	} catch (e) { facts.unsaved = String(e?.message ?? e); mark("first_failed"); idle(); lines.push(`[page] first start: ${e?.stack ?? e}`); if (e?.name === "SaveTooSlowError") mind.tooSlow(); say("failed", e); }
-	open = true; const u = new URL(location.href); if (u.searchParams.has("why")) { u.searchParams.delete("why"); history.replaceState(null, "", u); }
+	open = true; answered(); const u = new URL(location.href); if (u.searchParams.has("why")) { u.searchParams.delete("why"); history.replaceState(null, "", u); }
 }
 /**
  * The first save catches Android in the middle of the work of its first start, and every visit from it does that work again: apps
@@ -147,16 +149,16 @@ async function later(state: "saved" | "restored") {
 	const ticks = async (): Promise<[number, number]> => { const n = (await ask("load")).trim().split(/\s+/).slice(1, 9).map(Number), all = n.reduce((a, b) => a + b, 0); return [all - n[3] - n[4], all]; };
 	try {
 		for (let left = 5; await resting(ticks, () => touched || !!state.ended || mind.stop !== null, num("rest", 20000)); left--) {
-			open = false; held = []; // a click in the second that the save takes waits for its end
+			open = answering = false; held = []; // a click in the second that the save takes waits for its end
 			try { facts.later = await save(vm, key, { settled: true, look: await pictured(), idle: 0, limit: num("limit", 120000) }); if (facts.later) mark("later_saved"); break; }
-			catch (e) { if (left && NOT_NOW.test(e?.message)) continue; mind.noLater(true); throw e; } finally { open = true; const all = held; held = null; for (const f of all) f(); }
+			catch (e) { if (left && NOT_NOW.test(e?.message)) continue; mind.noLater(true); throw e; } finally { open = true; const all = held; held = null; for (const f of all) f(); answered(); }
 		}
 	} catch (e) { facts.notLater = String(e?.message ?? e); lines.push(`[page] second save: ${e?.stack ?? e}`); }
 	if (mind.stop === null) say(state);
 }
 void vm.exited.then((r) => { state.ended = JSON.stringify(r); show(); });
 // A still screen draws nothing by itself: this makes it. And it shows whether anybody is behind the picture; if not, this visit boots the image.
-if (restore) void answers(() => ask("wake", 10000).then((a) => { if (!/^Result: Parcel\((?!Error)/.test(a)) throw new Error(a); }), () => !!state.ended, num("answer", 20000)).then((yes) => { if (!yes) return bootInstead("the saved desktop did not answer"); mark("woken"); good(); });
+if (restore) void answers(() => ask("wake", 10000).then((a) => { if (!/^Result: Parcel\((?!Error)/.test(a)) throw new Error(a); }), () => !!state.ended, num("answer", 20000)).then((yes) => { if (!yes) return bootInstead("the saved desktop did not answer"); mark("woken"); answered(); good(); if (saved.settled) say("restored"); else void later("restored"); });
 const ctx = canvas.getContext("2d"); let force = true, shown = -1, image = new ImageData(W, H); facts.pictures = 0;
 const small = document.createElement("canvas");
 function draw() {

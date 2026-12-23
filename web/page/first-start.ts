@@ -4,7 +4,7 @@
 // remembers of both. The import ends with a started desktop, saved in this browser before anyone has touched it; every later visit
 // goes on from that one. It is saved once more when it has nothing left to do, so that apps open quickly. Unticked, or after it failed twice in a row, every visit boots. gbos.ts does the work.
 import { patience } from "/timers.ts";
-type Words = Record<"fetch" | "terms" | "decide" | "getting" | "reading" | "nofile" | "noget" | "full" | "damaged" | "strange" | "offline" | "file" | "keep" | "before" | "without" | "starting" | "renewed" | "ready" | "saved" | "restored" | "leave" | "failed" | "room" | "slow" | "bare" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "lost" | "busy", string>;
+type Words = Record<"fetch" | "terms" | "decide" | "getting" | "reading" | "nofile" | "noget" | "full" | "damaged" | "strange" | "offline" | "file" | "keep" | "before" | "without" | "starting" | "renewed" | "ready" | "saved" | "waking" | "restored" | "leave" | "failed" | "room" | "slow" | "bare" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "lost" | "busy", string>;
 export const TEXT: Record<string, Words> = {
 	en: {
 		fetch: "Get the image from Google now (about 3 GB)", terms: "Google's terms for it:",
@@ -19,6 +19,7 @@ export const TEXT: Record<string, Words> = {
 		starting: "First start. It takes one to three minutes; later visits do not need it. You can use other tabs meanwhile. Clicks count only when it is done. Saving it needs up to 2.6 GB of free space.",
 		renewed: "This page was updated since your last visit, and the desktop saved then does not fit it any more: it is deleted, and there is one more first start. It takes one to three minutes, and you can use other tabs meanwhile. Your image stays. Clicks count only when it is done.",
 		ready: "Ready: ", saved: "Ready. This desktop is now saved in this browser, unencrypted, on this computer only. Every visit starts from it, so what you change is not kept.",
+		waking: "This is your saved desktop. The system behind it is still starting. You can click already: it reacts as soon as it runs.",
 		restored: "This is your saved desktop. What you change is not kept.", leave: " Leave it alone for about two more minutes, just once, and apps will open faster on every later visit.",
 		failed: "Your image is ready, but the started desktop could not be saved: {why} The next visit starts from the beginning.", room: "the browser has no more room on this disk.", slow: "this disk took longer than two minutes.", bare: "Googlebook OS did not finish drawing its desktop.",
 		off: "The started desktop is not kept: every visit starts from the beginning. Keeping it needs up to 2.6 GB of free space and is not encrypted. What you change is never kept.", again: "Start again and keep the started desktop",
@@ -40,6 +41,7 @@ export const TEXT: Record<string, Words> = {
 		starting: "第一次啟動，要 1 到 3 分鐘；之後打開不用再等這麼久。這段時間可以去看別的分頁。完成之前，點擊不會有作用。存下來最多需要 2.6 GB 的空間。",
 		renewed: "這個網頁在你上次來過之後更新了，當時存下的桌面已經不能用，所以會刪掉，並重新做一次第一次啟動，要 1 到 3 分鐘。這段時間可以去看別的分頁。你的映像檔會留著。完成之前，點擊不會有作用。",
 		ready: "準備好了：", saved: "準備好了。這個桌面已存在這個瀏覽器裡，沒有加密，只在這台電腦上。每次開啟都從這裡開始，所以你做的變更不會保留。",
+		waking: "這是你存好的桌面，背後的系統還在啟動。現在就可以點，系統一啟動好就會反應。",
 		restored: "這是你存好的桌面。你做的變更不會保留。", leave: "再放著大約兩分鐘不要操作，之後每次造訪，應用程式都會開得更快；只需要這樣做一次。",
 		failed: "你的映像檔已經可以用，但啟動好的桌面沒有存成：{why}下次會從頭啟動。", room: "這個磁碟已經沒有空間給瀏覽器用了。", slow: "這個磁碟太慢，兩分鐘內寫不完。", bare: "Googlebook OS 沒有把桌面畫完。",
 		off: "沒有保留啟動好的桌面，每次都會從頭啟動。保留它最多需要 2.6 GB 的空間，而且沒有加密。你做的變更都不會保留。", again: "重新啟動並保留桌面",
@@ -61,6 +63,7 @@ export const TEXT: Record<string, Words> = {
 		starting: "第一次启动，要 1 到 3 分钟；之后打开不用再等这么久。这段时间可以去看别的标签页。完成之前，点击不会起作用。保存最多需要 2.6 GB 的空间。",
 		renewed: "这个网页在你上次来过之后更新了，当时保存的桌面已经不能用，所以会删除，并重新做一次第一次启动，要 1 到 3 分钟。这段时间可以去看别的标签页。你的镜像文件会留着。完成之前，点击不会起作用。",
 		ready: "准备好了：", saved: "准备好了。这个桌面已保存在这个浏览器里，没有加密，只在这台电脑上。每次打开都从这里开始，所以你做的更改不会保留。",
+		waking: "这是你保存的桌面，背后的系统还在启动。现在就可以点击，系统一启动好就会响应。",
 		restored: "这是你保存的桌面。你做的更改不会保留。", leave: "再放着大约两分钟不要操作，以后每次访问，应用都会打开得更快；只需要这样做一次。",
 		failed: "你的镜像文件已经可以用，但启动好的桌面没有保存成功：{why}下次会从头启动。", room: "这个磁盘已经没有空间给浏览器用了。", slow: "这个磁盘太慢，两分钟内写不完。", bare: "Googlebook OS 没有把桌面画完。",
 		off: "没有保留启动好的桌面，每次都会从头启动。保留它最多需要 2.6 GB 的空间，而且没有加密。你做的更改都不会保留。", again: "重新启动并保留桌面",
@@ -82,6 +85,7 @@ export const TEXT: Record<string, Words> = {
 		starting: "初回の起動です。1〜3分かかりますが、次回からは必要ありません。待つ間はほかのタブを使えます。終わるまでクリックは反映されません。保存には最大 2.6 GB の空きが必要です。",
 		renewed: "前回の訪問のあとでこのページが更新され、そのとき保存したデスクトップは使えなくなりました。そのため削除して、初回の起動をもう一度だけ行います。1〜3分かかり、待つ間はほかのタブを使えます。イメージは残ります。終わるまでクリックは反映されません。",
 		ready: "準備完了：", saved: "準備ができました。このデスクトップは、このブラウザーの中に暗号化せずに、このコンピューターにだけ保存されました。毎回ここから始まるため、変更した内容は残りません。",
+		waking: "保存したデスクトップです。中のシステムはまだ起動中です。もうクリックできます。起動が終わると、すぐに反応します。",
 		restored: "保存したデスクトップです。変更した内容は残りません。", leave: "一度だけ、このままあと約2分間操作しないでおくと、次回からアプリが速く開きます。",
 		failed: "イメージは使えますが、起動したデスクトップを保存できませんでした。{why}次回は最初から起動します。", room: "このディスクには、ブラウザーが使える空きがもうありません。", slow: "このディスクでは2分以内に書き込めませんでした。", bare: "Googlebook OS のデスクトップの表示が終わりませんでした。",
 		off: "起動したデスクトップは残していないため、毎回最初から起動します。残すには最大 2.6 GB の空きが必要で、暗号化はされません。変更した内容はどちらの場合も残りません。", again: "もう一度起動してデスクトップを残す",
@@ -126,8 +130,8 @@ export function firstStart(box: HTMLElement, ask: HTMLElement, choice: HTMLEleme
 	const lang = language(wanted), w = TEXT[lang], line = box.querySelector("span")!, [one, all, more] = box.querySelectorAll("button"); box.lang = ask.lang = choice.lang = lang; ask.textContent = w.file; one.textContent = w.forget; all.textContent = w.drop;
 	const tick = choice.querySelector("input")!, room = choice.querySelector("p")!, needs = () => { room.textContent = tick.checked ? w.before : w.without; }; choice.querySelector("span")!.textContent = w.keep; tick.checked = mind.keep; needs();
 	tick.addEventListener("change", () => { mind.choose(tick.checked); needs(); });
-	const say = (state: "starting" | "renewed" | "saved" | "restored" | "failed" | "off" | "broken" | "slowdisk" | "forgotten" | "dropped" | "lost" | "busy", e?: any, leave = false) => {
-		box.hidden = false; box.dataset.state = state; one.hidden = state !== "saved" && state !== "restored"; all.hidden = state === "starting" || state === "renewed" || state === "dropped" || state === "lost"; more.hidden = !["off", "broken", "slowdisk", "forgotten"].includes(state); more.textContent = state === "broken" || state === "slowdisk" ? w.retry : w.again;
+	const say = (state: "starting" | "renewed" | "saved" | "waking" | "restored" | "failed" | "off" | "broken" | "slowdisk" | "forgotten" | "dropped" | "lost" | "busy", e?: any, leave = false) => {
+		box.hidden = false; box.dataset.state = state; one.hidden = state !== "saved" && state !== "restored"; all.hidden = state === "starting" || state === "renewed" || state === "waking" || state === "dropped" || state === "lost"; more.hidden = !["off", "broken", "slowdisk", "forgotten"].includes(state); more.textContent = state === "broken" || state === "slowdisk" ? w.retry : w.again;
 		line.textContent = w[state].replace("{why}", () => (e?.name === "QuotaExceededError" || /no more room|no space available/i.test(e?.message) ? w.room : e?.name === "SaveTooSlowError" ? w.slow : e?.name === "NoDesktopError" ? w.bare : `${String(e?.message ?? e)}.`)) + (leave ? w.leave : "");
 		if (state === "saved" && document.hidden && !document.title.startsWith(w.ready)) { const was = document.title; document.title = w.ready + was; document.addEventListener("visibilitychange", () => { document.title = was; }, { once: true }); } // seen from another tab
 	};
@@ -201,7 +205,15 @@ export async function resting(ticks: () => Promise<[number, number]>, over: () =
 
 /** A machine that came back may be dead behind a good picture. Asks it until it answers; false: it ended, or nothing came for `ms` in the visitor's sight. */
 export async function answers(ask: () => Promise<unknown>, ended: () => boolean, ms: number, every = 200) {
-	const late = patience(ms); let yes = false, asked = false;
-	for (; !yes && !ended() && !late(); await new Promise((r) => setTimeout(r, every))) if (!asked) { asked = true; void ask().then(() => { yes = true; }, () => { asked = false; }); }
+	const late = patience(ms); let yes = false, asked = false, heard = () => {}; const word = new Promise<void>((r) => { heard = r; });
+	for (; !yes && !ended() && !late(); await Promise.race([word, new Promise((r) => setTimeout(r, every))])) if (!asked) { asked = true; void ask().then(() => { yes = true; heard(); }, () => { asked = false; }); }
 	return yes;
+}
+
+/** A click that waits for the machine shows a ring where it was made, at (x, y) of the window. The function that comes back ends it. */
+export function ring(x: number, y: number) {
+	const r = document.createElement("div"); r.className = "waits"; r.setAttribute("aria-hidden", "true");
+	Object.assign(r.style, { position: "fixed", left: `${x - 18}px`, top: `${y - 18}px`, width: "36px", height: "36px", boxSizing: "border-box", border: "3px solid #fff", borderRadius: "50%", boxShadow: "0 0 0 1px #0009, inset 0 0 0 1px #0009", pointerEvents: "none", zIndex: "9" }); document.body.append(r);
+	const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; if (!calm) r.animate([{ transform: "scale(.45)" }, { transform: "scale(1)" }], { duration: 600, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
+	return () => { const gone = () => r.remove(); if (calm) return gone(); void r.animate([{ opacity: 1 }, { opacity: 0 }], 250).finished.then(gone, gone); };
 }
