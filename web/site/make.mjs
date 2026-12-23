@@ -24,7 +24,7 @@ if (sha(listed.map((f) => `${sha(readFileSync(path.join(sdk, "js", f)))}  ${f}\n
 
 // --- the code: every module that the page and its workers reach, as JavaScript, with addresses that say where they are from the file they stand in
 const LEFT_OUT = new Set(["sdk/js/core/tailscale/client.js"]); // a virtual network of the SDK, loaded only by who asks for it; this page never does
-const code = new Map(), left = new Set(), START = ["site.ts", "gbos.ts", "import-worker.ts", "snap-worker.ts", "kernel-worker.ts"];
+const code = new Map(), left = new Set(), START = ["site.ts", "gbos.ts", "import-worker.ts", "snap-worker.ts", "kernel-worker.ts", "timer-worker.ts"];
 const fileOf = (p) => { if (p.startsWith("sdk/js/")) return path.join(sdk, "js", p.slice(7)); const f = [path.join(web, "page", p), path.join(site, p)].filter((x) => existsSync(x)); return f.length === 1 ? f[0] : die(`${p}: found ${f.length} times`); };
 const rel = (from, to) => { const r = path.posix.relative(path.posix.dirname(from), to); return r.startsWith(".") ? r : `./${r}`; };
 const KERNEL = 'new URL(Q.get("kernel") ? `/kernel/${Q.get("kernel")}.wasm` : "/kernel.wasm", location.href)';

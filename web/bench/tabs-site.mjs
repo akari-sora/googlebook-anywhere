@@ -3,12 +3,15 @@
 // tabs-site.mjs: what a visitor does with the page that build.sh site makes: reload the start page, and after the first start reload it,
 // open it in a second tab, and have it open while a newer version of the site is put on the server. In headless Chromium with a profile of its own.
 //   node tabs-site.mjs --chrome BIN --site DIR --newer DIR --file recovery.zip --out DIR [--base /gbos-web/] [--gl software]
+//   node tabs-site.mjs --chrome BIN --site DIR --hide file|user_unlocked --away SECONDS [--until later_saved] --file recovery.zip --out DIR [...]
+// --hide: another test: the visitor goes to another tab when the file is chosen, or at that mark of the first start, and comes back after so long, or
+// when the desktop is saved (--until later_saved: for the second time), if that is sooner. The page has to end with a saved desktop, and to say so in its title while nobody looks at it.
 // --newer: another export, with another version of what surrounds the machine: the saved desktop has to outlive it. Each step says what it expects; prints one JSON line for each, and ends with exit code 1
 // when one is not as expected. OUT gets a picture of each.
 import { spawn } from "node:child_process"; import { createReadStream, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs"; import { createServer } from "node:http"; import path from "node:path";
 const A = new Map(); for (let i = 2; i < process.argv.length; i += 2) A.set(process.argv[i].replace(/^--/, ""), process.argv[i + 1]);
-const need = (k) => A.get(k) ?? (console.error(`tabs-site.mjs: --${k} is missing`), process.exit(2)), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), OUT = path.resolve(need("out")), BASE = A.get("base") ?? "/gbos-web/", OLD = path.resolve(need("site")), NEW = path.resolve(need("newer"));
-const build = (dir) => readdirSync(path.join(dir, "v"))[0]; if (build(OLD) === build(NEW)) { console.error("tabs-site.mjs: both exports are the same version"); process.exit(2); } mkdirSync(OUT, { recursive: true });
+const need = (k) => A.get(k) ?? (console.error(`tabs-site.mjs: --${k} is missing`), process.exit(2)), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), OUT = path.resolve(need("out")), BASE = A.get("base") ?? "/gbos-web/", OLD = path.resolve(need("site")), HIDE = A.get("hide"), NEW = path.resolve(HIDE ? "." : need("newer"));
+const build = (dir) => readdirSync(path.join(dir, "v"))[0]; if (!HIDE && build(OLD) === build(NEW)) { console.error("tabs-site.mjs: both exports are the same version"); process.exit(2); } mkdirSync(OUT, { recursive: true });
 let root = OLD, sent = 0, bad = 0; const TYPE = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".webp": "image/webp", ".mp4": "video/mp4", ".woff2": "font/woff2", ".txt": "text/plain" };
 const server = createServer((q, r) => {
 	const u = decodeURIComponent(new URL(q.url, "http://x").pathname), f = u.startsWith(BASE) ? path.resolve(root, u.slice(BASE.length) || "index.html") : ""; let st = null; try { if (f.startsWith(root + path.sep)) st = statSync(f); } catch {}
@@ -36,7 +39,17 @@ const FIT = "!window.old && crossOriginIsolated && !document.getElementById('bri
 const a = await tab(); await a.open(); await a.until(FIT, 30000);
 // A visitor who reloads the start page a few times: the document from before the isolation must not come back.
 for (let k = 1; k <= 4; k++) { await a.ev("window.old = 1"); await a.send("Page.reload"); const t0 = performance.now(), fit = await a.until(FIT, 10000), ms = Math.round(performance.now() - t0), kind = await a.ev("performance.getEntriesByType('navigation')[0].type"), ok = fit === "yes" && kind === "reload"; if (!ok) bad++; console.log(JSON.stringify({ step: `start page, reload ${k}`, ok, fit, ms, kind })); await sleep(1000); }
-const doc = await a.send("DOM.getDocument"), pick = await a.send("DOM.querySelector", { nodeId: doc.result.root.nodeId, selector: "#file" }); await a.send("DOM.setFileInputFiles", { files: [path.resolve(need("file"))], nodeId: pick.result.nodeId }); await a.until("window.android?.marks?.first_saved ?? window.android?.marks?.first_failed", 720000, 250);
+const doc = await a.send("DOM.getDocument"), pick = await a.send("DOM.querySelector", { nodeId: doc.result.root.nodeId, selector: "#file" }); await a.send("DOM.setFileInputFiles", { files: [path.resolve(need("file"))], nodeId: pick.result.nodeId });
+if (HIDE) {
+	const DONE = `window.android?.marks?.${A.get("until") ?? "first_saved"} ?? window.android?.marks?.first_failed ?? window.android?.facts?.notLater`, LOOK = `(async () => { const m = window.android?.marks ?? {}, up = window.android?.exec ? await Promise.race([window.android.exec("cat /proc/uptime", 5000).then((r) => +r.stdout.split(" ")[0], () => null), new Promise((r) => setTimeout(r, 6000, "no answer"))]) : null; return { hidden: document.hidden, last: Object.entries(m).at(-1), up, title: document.title, timer: window.gap }; })()`;
+	await a.ev("(() => { let was = performance.now(); window.gap = 0; const f = () => { const t = performance.now(); window.gap = Math.round(Math.max(window.gap, t - was)); was = t; setTimeout(f, 200); }; f(); })()"); // how late a timer of 200 ms comes
+	if (HIDE !== "file") await a.until(`window.android?.marks?.${HIDE}`, 600000); const t0 = performance.now(), at = () => Math.round((performance.now() - t0) / 1000), o = await tab(); let done = null; await o.show();
+	while (at() < +need("away") && !done) { await sleep(15000); done = await a.ev(DONE); console.log(JSON.stringify({ away: at(), ...(await a.ev(LOOK)) })); await a.ev("window.gap = 0"); }
+	const title = await a.ev("document.title"); await a.show(); await sleep(300); console.log(JSON.stringify({ step: "back", away: at(), savedWhileAway: !!done, title })); await a.shot("back"); await a.until(DONE, 600000, 250);
+	await step("first start in a tab that was not in front", a, { version: build(OLD), isolated: true, view: "desktop", saved: true, guest: /^alive [1-9]/ }, { marks: await a.ev("window.android?.marks"), why: await a.ev("window.android?.facts?.unsaved") }); if (done && title === (await a.ev("document.title"))) { bad++; console.log("the title did not say that the desktop is ready"); }
+	ws.close(); ch.kill(); server.close(); process.exit(bad ? 1 : 0);
+}
+await a.until("window.android?.marks?.first_saved ?? window.android?.marks?.first_failed", 720000, 250);
 const [o, n] = [build(OLD), build(NEW)], good = { version: o, isolated: true, view: "desktop", restored: true, guest: /^alive [1-9]/ }; await step("first start", a, { ...good, restored: false, saved: true });
 await step("reload", a, good, await reload(a)); await step("reload without cache", a, good, await reload(a, true));
 // A second tab beside the first: it says so or works, and the first one goes on.

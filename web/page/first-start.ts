@@ -3,7 +3,8 @@
 // first-start.ts: the choice beside the file chooser, what the page says around the first start (?snap=auto), and what this browser
 // remembers of both. The import ends with a started desktop, saved in this browser before anyone has touched it; every later visit
 // goes on from that one. It is saved once more when it has nothing left to do, so that apps open quickly. Unticked, or after it failed twice in a row, every visit boots. gbos.ts does the work.
-type Words = Record<"fetch" | "terms" | "decide" | "getting" | "reading" | "nofile" | "noget" | "full" | "damaged" | "strange" | "offline" | "file" | "keep" | "before" | "without" | "starting" | "saved" | "restored" | "leave" | "failed" | "room" | "slow" | "bare" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "lost" | "busy", string>;
+import { patience } from "/timers.ts";
+type Words = Record<"fetch" | "terms" | "decide" | "getting" | "reading" | "nofile" | "noget" | "full" | "damaged" | "strange" | "offline" | "file" | "keep" | "before" | "without" | "starting" | "ready" | "saved" | "restored" | "leave" | "failed" | "room" | "slow" | "bare" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "lost" | "busy", string>;
 export const TEXT: Record<string, Words> = {
 	en: {
 		fetch: "Get the image from Google now (about 3 GB)", terms: "Google's terms for it:",
@@ -16,7 +17,7 @@ export const TEXT: Record<string, Words> = {
 		before: "The first start happens once: about 75 seconds on an Apple M6. After that the desktop is there in 0.3 seconds. This needs up to 7 GB of free space on this disk: up to 4 GB for your image and up to 3 GB for the started desktop. All of it stays in this browser and can be deleted here. What you change on the desktop is not kept.",
 		without: "Every visit then starts from the beginning, which takes about a minute. This needs up to 4 GB of free space on this disk for your image. It stays in this browser and can be deleted here. What you change on the desktop is not kept.",
 		starting: "First start. It happens once and takes about a minute. Clicks count only when it is done. Saving it needs up to 3 GB of free space.",
-		saved: "Ready. This desktop is now saved in this browser, unencrypted, on this computer only. Every visit starts from it, so what you change is not kept.",
+		ready: "Ready: ", saved: "Ready. This desktop is now saved in this browser, unencrypted, on this computer only. Every visit starts from it, so what you change is not kept.",
 		restored: "This is your saved desktop. What you change is not kept.", leave: " Leave it alone for about two more minutes, just once, and apps will open faster on every later visit.",
 		failed: "Your image is ready, but the started desktop could not be saved: {why} The next visit starts from the beginning.", room: "the browser has no more room on this disk.", slow: "this disk took longer than two minutes.", bare: "Googlebook OS did not finish drawing its desktop.",
 		off: "The started desktop is not kept: every visit starts from the beginning. Keeping it needs up to 3 GB of free space and is not encrypted. What you change is never kept.", again: "Start again and keep the started desktop",
@@ -36,7 +37,7 @@ export const TEXT: Record<string, Words> = {
 		before: "第一次啟動只需要一次：在 Apple M6 上大約 75 秒，之後 0.3 秒就能看到桌面。這個磁碟最多需要 7 GB 的空間：你的映像檔最多 4 GB，啟動好的桌面最多 3 GB。全部只存在這個瀏覽器裡，也可以在這裡刪除。你在桌面上做的變更不會保留。",
 		without: "這樣每次都會從頭啟動，大約一分鐘。這個磁碟最多需要 4 GB 的空間存放你的映像檔。它只存在這個瀏覽器裡，也可以在這裡刪除。你在桌面上做的變更不會保留。",
 		starting: "第一次啟動，只需要一次，大約一分鐘。完成之前，點擊不會有作用。存下來最多需要 3 GB 的空間。",
-		saved: "準備好了。這個桌面已存在這個瀏覽器裡，沒有加密，只在這台電腦上。每次開啟都從這裡開始，所以你做的變更不會保留。",
+		ready: "準備好了：", saved: "準備好了。這個桌面已存在這個瀏覽器裡，沒有加密，只在這台電腦上。每次開啟都從這裡開始，所以你做的變更不會保留。",
 		restored: "這是你存好的桌面。你做的變更不會保留。", leave: "再放著大約兩分鐘不要操作，之後每次造訪，應用程式都會開得更快；只需要這樣做一次。",
 		failed: "你的映像檔已經可以用，但啟動好的桌面沒有存成：{why}下次會從頭啟動。", room: "這個磁碟已經沒有空間給瀏覽器用了。", slow: "這個磁碟太慢，兩分鐘內寫不完。", bare: "Googlebook OS 沒有把桌面畫完。",
 		off: "沒有保留啟動好的桌面，每次都會從頭啟動。保留它最多需要 3 GB 的空間，而且沒有加密。你做的變更都不會保留。", again: "重新啟動並保留桌面",
@@ -56,7 +57,7 @@ export const TEXT: Record<string, Words> = {
 		before: "第一次启动只需要一次：在 Apple M6 上大约 75 秒，之后 0.3 秒就能看到桌面。这个磁盘最多需要 7 GB 的空间：你的镜像文件最多 4 GB，启动好的桌面最多 3 GB。全部只保存在这个浏览器里，也可以在这里删除。你在桌面上做的更改不会保留。",
 		without: "这样每次都会从头启动，大约一分钟。这个磁盘最多需要 4 GB 的空间存放你的镜像文件。它只保存在这个浏览器里，也可以在这里删除。你在桌面上做的更改不会保留。",
 		starting: "第一次启动，只需要一次，大约一分钟。完成之前，点击不会起作用。保存最多需要 3 GB 的空间。",
-		saved: "准备好了。这个桌面已保存在这个浏览器里，没有加密，只在这台电脑上。每次打开都从这里开始，所以你做的更改不会保留。",
+		ready: "准备好了：", saved: "准备好了。这个桌面已保存在这个浏览器里，没有加密，只在这台电脑上。每次打开都从这里开始，所以你做的更改不会保留。",
 		restored: "这是你保存的桌面。你做的更改不会保留。", leave: "再放着大约两分钟不要操作，以后每次访问，应用都会打开得更快；只需要这样做一次。",
 		failed: "你的镜像文件已经可以用，但启动好的桌面没有保存成功：{why}下次会从头启动。", room: "这个磁盘已经没有空间给浏览器用了。", slow: "这个磁盘太慢，两分钟内写不完。", bare: "Googlebook OS 没有把桌面画完。",
 		off: "没有保留启动好的桌面，每次都会从头启动。保留它最多需要 3 GB 的空间，而且没有加密。你做的更改都不会保留。", again: "重新启动并保留桌面",
@@ -76,7 +77,7 @@ export const TEXT: Record<string, Words> = {
 		before: "初回の起動は一度だけです。Apple M6 で約75秒かかり、次回からは0.3秒でデスクトップが表示されます。このディスクに最大 7 GB の空きが必要です。イメージに最大 4 GB、起動したデスクトップに最大 3 GB です。すべてこのブラウザーの中だけに保存され、ここで削除できます。デスクトップで変更した内容は残りません。",
 		without: "毎回最初から起動し、1分ほどかかります。イメージのために、このディスクに最大 4 GB の空きが必要です。このブラウザーの中だけに保存され、ここで削除できます。デスクトップで変更した内容は残りません。",
 		starting: "初回の起動です。一度だけで、1分ほどかかります。終わるまでクリックは反映されません。保存には最大 3 GB の空きが必要です。",
-		saved: "準備ができました。このデスクトップは、このブラウザーの中に暗号化せずに、このコンピューターにだけ保存されました。毎回ここから始まるため、変更した内容は残りません。",
+		ready: "準備完了：", saved: "準備ができました。このデスクトップは、このブラウザーの中に暗号化せずに、このコンピューターにだけ保存されました。毎回ここから始まるため、変更した内容は残りません。",
 		restored: "保存したデスクトップです。変更した内容は残りません。", leave: "一度だけ、このままあと約2分間操作しないでおくと、次回からアプリが速く開きます。",
 		failed: "イメージは使えますが、起動したデスクトップを保存できませんでした。{why}次回は最初から起動します。", room: "このディスクには、ブラウザーが使える空きがもうありません。", slow: "このディスクでは2分以内に書き込めませんでした。", bare: "Googlebook OS のデスクトップの表示が終わりませんでした。",
 		off: "起動したデスクトップは残していないため、毎回最初から起動します。残すには最大 3 GB の空きが必要で、暗号化はされません。変更した内容はどちらの場合も残りません。", again: "もう一度起動してデスクトップを残す",
@@ -124,6 +125,7 @@ export function firstStart(box: HTMLElement, ask: HTMLElement, choice: HTMLEleme
 	const say = (state: "starting" | "saved" | "restored" | "failed" | "off" | "broken" | "slowdisk" | "forgotten" | "dropped" | "lost" | "busy", e?: any, leave = false) => {
 		box.hidden = false; box.dataset.state = state; one.hidden = state !== "saved" && state !== "restored"; all.hidden = state === "starting" || state === "dropped" || state === "lost"; more.hidden = !["off", "broken", "slowdisk", "forgotten"].includes(state); more.textContent = state === "broken" || state === "slowdisk" ? w.retry : w.again;
 		line.textContent = w[state].replace("{why}", () => (e?.name === "QuotaExceededError" || /no more room|no space available/i.test(e?.message) ? w.room : e?.name === "SaveTooSlowError" ? w.slow : e?.name === "NoDesktopError" ? w.bare : `${String(e?.message ?? e)}.`)) + (leave ? w.leave : "");
+		if (state === "saved" && document.hidden && !document.title.startsWith(w.ready)) { const was = document.title; document.title = w.ready + was; document.addEventListener("visibilitychange", () => { document.title = was; }, { once: true }); } // seen from another tab
 	};
 	// Deleted is deleted: without this the next visit would write the gigabytes again.
 	one.addEventListener("click", () => void forget().then(() => { mind.choose(false); say("forgotten"); }, (e) => { line.textContent = String(e?.message ?? e); })); all.addEventListener("click", drop); more.addEventListener("click", () => { mind.again(); restart(); });
@@ -147,10 +149,10 @@ export function complete(windows: string) {
 
 /**
  * Waits until `whole` says so. The next question comes `every` ms after the last answer, so a slow machine is asked less often. Rejects
- * at `until` (performance.now()): a start without a desktop is not a finished one.
+ * when `late` says so: a start without a desktop is not a finished one.
  */
-export async function desktop(whole: () => Promise<boolean>, until: number, every = 2000) {
-	for (; performance.now() < until; await new Promise((r) => setTimeout(r, every))) if (await whole()) return;
+export async function desktop(whole: () => Promise<boolean>, late: () => boolean, every = 2000) {
+	for (; !late(); await new Promise((r) => setTimeout(r, every))) if (await whole()) return;
 	throw Object.assign(new Error("Android did not finish its desktop"), { name: "NoDesktopError" });
 }
 
@@ -162,32 +164,30 @@ export async function desktop(whole: () => Promise<boolean>, until: number, ever
  * 2 to 9 s later the launcher draws all of it once more (10 starts looked at, every one): saved before that, the icons would go away
  * and come back on every later visit. So: a picture that rested, went and came back has to rest for `ms`; one that never went, for
  * `alone`. These times are from a computer that needs 40 s to the unlocked user; a slower one (`pace` times that) rests longer in
- * between, so all of them are multiplied. Time in a background tab does not count. Returns when that rest began (performance.now()),
- * or null `most` ms after `there`. Rejects when `there` does.
+ * between, so all of them are multiplied. Returns when that rest began (performance.now()), or null when the visitor has
+ * looked at the page for `most` ms after `there`. Rejects when `there` does.
  */
 export async function settled(canvas: HTMLCanvasElement, there: Promise<void>, pace = 1, ms = 3000 * pace, alone = 12000 * pace, most = 90000 * pace) {
-	const c = document.createElement("canvas"), W = 54, H = 96; c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }), rested: number[][] = []; let ref: number[] | null = null, since = 0, away = 0, from = Infinity, none: any = null; there.then(() => { from = performance.now(); }, (e) => { none = e; });
+	const c = document.createElement("canvas"), W = 54, H = 96; c.width = W; c.height = H; const x = c.getContext("2d", { willReadFrequently: true }), rested: number[][] = []; let ref: number[] | null = null, since = 0, from = Infinity, late = () => false, none: any = null; there.then(() => { from = performance.now(); late = patience(most); }, (e) => { none = e; });
 	const same = (a: number[], b: number[]) => a.reduce((n, v, i) => n + +(v !== b[i]), 0) <= 0.01 * a.length;
 	for (;;) {
 		if (none) throw none;
-		if (document.hidden) { const at = performance.now(); await new Promise((r) => setTimeout(r, 200)); if (from < Infinity) away += performance.now() - at; ref = null; continue; } // a tab in the background is not painted: its picture says nothing
 		x.drawImage(canvas, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, p = Array.from({ length: W * H }, (_, i) => (d[4 * i] >> 5) * 4 + (d[4 * i + 1] >> 6)), t = performance.now();
 		if (!ref || !same(p, ref)) { if (ref && t - since >= 1000 * pace) rested.push(ref); ref = p; since = t; } else { const at = Math.max(since, from); if (t - at >= ms && (t - at >= alone || rested.some((r) => same(r, p)))) return Math.round(at); }
-		if (t - from - away > most) return null; await new Promise((r) => setTimeout(r, 200));
+		if (late()) return null; await new Promise((r) => setTimeout(r, 200));
 	}
 }
 
 /**
  * Waits until the machine has nothing left to do, for the second save: for `rest` ms its CPUs were busy for no more than `share` of
- * their time. `ticks` says how long they were busy and how much time there was, both since its start. Time in a background tab does
- * not count. Seen on an Apple M6: busy for 95 to 99 % during the first 90 s, then for 1 to 5 %. After `most` ms it need not rest any more. False as soon as `over` says so: the desktop was touched, or it ended.
+ * their time. `ticks` says how long they were busy and how much time there was, both since its start. Seen on an Apple M6: busy for 95 to 99 % during the first 90 s, then for 1 to 5 %. After `most` ms in sight it need not rest any more. False as soon as `over` says so: the desktop was touched, or it ended.
  */
 export async function resting(ticks: () => Promise<[number, number]>, over: () => boolean, rest = 20000, share = 0.1, most = 600000, every = 5000) {
-	const begun = performance.now(); let was: [number, number] | null = null, since = 0;
+	const enough = patience(most); let was: [number, number] | null = null, since = 0;
 	for (;;) {
-		const now = document.hidden ? null : await ticks(), t = performance.now(); if (over()) return false;
-		if (!now || !was || !(now[0] - was[0] < share * (now[1] - was[1]))) since = t; // looked at from here on; an answer without numbers is no rest
+		const now = await ticks(), t = performance.now(); if (over()) return false;
+		if (!was || !(now[0] - was[0] < share * (now[1] - was[1]))) since = t; // looked at from here on; an answer without numbers is no rest
 		else if (t - since >= rest) return true;
-		if (now && t - begun > most) return true; was = now; await new Promise((r) => setTimeout(r, every));
+		if (enough()) return true; was = now; await new Promise((r) => setTimeout(r, every));
 	}
 }
