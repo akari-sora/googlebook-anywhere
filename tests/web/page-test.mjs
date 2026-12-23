@@ -17,6 +17,7 @@ import { stripTypeScriptTypes } from "node:module";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
+import { Worker as Thread } from "node:worker_threads";
 import { deflateRawSync } from "node:zlib";
 const WEB = process.env.GBOS_WEB_DIR ?? path.join(import.meta.dirname, "../../web"), T = mkdtempSync(path.join(os.tmpdir(), "gbos-page-test-"));
 let pass = 0, fail = 0;
@@ -173,12 +174,17 @@ await refused("a cut disk image in a zip", zip([["image.bin", good.subarray(0, 8
 // --- 2b. the same out of pieces: the plan's maker and the import, both with chunks of 64 KiB instead of 4 MiB, and short waits
 const small = path.join(T, "small"), swap = (f, ...edits) => { let s = readFileSync(path.join(WEB, f), "utf8"); for (const [a, b] of edits) { assert.equal(s.split(a).length, 2, `${f}: ${a}`); s = s.replace(a, b); } writeFileSync(path.join(small, f), s); };
 for (const d of ["page", "tools"]) mkdirSync(path.join(small, d), { recursive: true });
-swap("page/import-worker.ts", ["CHUNK = 4 << 20", "CHUNK = 64 << 10"], ["WAIT = 500", "WAIT = 1"], ["QUIET = 30_000", "QUIET = 300"], ["LOOK = 1000", "LOOK = 5"], ["SETTLED = 10_000", "SETTLED = 100"]); swap("tools/recovery-plan.mjs", ["CHUNK = 4 << 20", "CHUNK = 64 << 10"]);
+swap("page/import-worker.ts", ["CHUNK = 4 << 20", "CHUNK = 64 << 10"], ["WAIT = 500", "WAIT = 1"], ["QUIET = 30_000", "QUIET = 300"], ["LOOK = 1000", "LOOK = 5"], ["at + (1 << 20)", "at + (16 << 10)"], ["SETTLED = 10_000", "SETTLED = 100"]); swap("tools/recovery-plan.mjs", ["CHUNK = 4 << 20", "CHUNK = 64 << 10"]);
 const A = woven(1300 * 1024, 11), P = woven(1500 * 1024, 12), E = woven(200 * 1024, 13); A.fill(0, 600 * 1024, 800 * 1024);
 const official = { system_a: A, system_b: codeB, product_a: P, system_ext_a: E }, real = zip([["readme.txt", Buffer.from("hello")], ["image.bin", disk({ official })]]), zipFile = path.join(T, "official.zip"); writeFileSync(zipFile, real);
 const made = spawnSync(process.execPath, [path.join(small, "tools/recovery-plan.mjs"), zipFile, "http://example.invalid/recovery.zip"], { encoding: "utf8", maxBuffer: 1 << 26 }); if (made.status) console.log(made.stderr);
 const PLAN = made.status ? { parts: [], pieces: [], size: 0 } : (await import(`data:text/javascript,${encodeURIComponent(made.stdout)}`)).PLAN;
 const smallWorker = await import(`data:text/javascript,${encodeURIComponent(stripTypeScriptTypes(readFileSync(path.join(small, "page/import-worker.ts"), "utf8")))}`), byPieces = self.onmessage;
+/** A browser's Worker, as a thread of Node. */
+globalThis.Worker = class {
+	constructor(url) { this.t = new Thread('const { parentPort: p, workerData } = require("node:worker_threads"); Object.defineProperty(globalThis, "self", { value: { postMessage: (m, t) => p.postMessage(m, t) } }); import(workerData).then(() => p.on("message", (data) => self.onmessage({ data })));', { eval: true, workerData: url }); this.t.on("message", (data) => this.onmessage({ data })); this.t.on("error", (e) => this.onerror(e)); }
+	postMessage(m, t) { this.t.postMessage(m, t); } terminate() { void this.t.terminate(); }
+};
 const soon = (p, ms = 20000) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("it hangs")), ms); })]).finally(() => clearTimeout(t)); };
 const fetchBy = (job) => soon(new Promise((r) => { told = r; byPieces({ data: { plan: PLAN, ...job } }); }));
 const slimB = Buffer.from(codeB); slimB.fill(0, MODEL, MODEL + MiB); const stamp64 = (b) => { const l = []; for (let i = 0; i < b.length; i += 65536) l.push(sha(b.subarray(i, i + 65536))); return sha(Buffer.concat(l)).toString("hex"); };
@@ -189,7 +195,7 @@ function arrived(r, kind) {
 /** A server of `real` that answers ranges, and does to them what `act(number, from)` says. */
 let act = () => null, asked = []; const ranges = http.createServer((q, r) => {
 	const [, a, b] = /^bytes=(\d+)-(\d+)$/.exec(q.headers.range), body = Buffer.from(real.subarray(+a, +b + 1)), w = act(asked.length, +a) ?? {}; asked.push([+a, +b + 1]);
-	if (w.flip !== undefined) body[w.flip] ^= 0x10; const status = w.status ?? 206; r.on("error", () => {}); r.writeHead(status, { "Content-Length": status === 200 ? real.length : body.length, ...(status === 206 ? { "Content-Range": `bytes ${a}-${b}/${w.size ?? real.length}` } : {}) });
+	if (w.flip) body[body.length >> 1] ^= 0x10; if (w.cut === "half") w.cut = body.length >> 1; const status = w.status ?? 206; r.on("error", () => {}); r.writeHead(status, { "Content-Length": status === 200 ? real.length : body.length, ...(status === 206 ? { "Content-Range": `bytes ${a}-${b}/${w.size ?? real.length}` } : {}) });
 	if (status === 200) return r.end(real); if (w.cut) { r.write(body.subarray(0, w.cut)); return setTimeout(() => r.destroy(), 20); } if (w.hang) return void r.write(body.subarray(0, w.hang)); r.end(body);
 }); await new Promise((r) => ranges.listen(0, "127.0.0.1", r)); const url = `http://127.0.0.1:${ranges.address().port}/`;
 const served = (name, f) => test(name, async () => { await new Promise((r) => setTimeout(r, 50)); /* a question of the test before may still be under way */ root = new Dir(); act = () => null; asked = []; await f(); }), amount = () => asked.reduce((n, [a, b]) => n + b - a, 0);
@@ -200,14 +206,15 @@ await test("the plan's maker finds pieces that start in the middle of a byte, an
 await test("a piece is whole however slowly it is read, wherever in a byte it ends", async () => {
 	for (let end = 0; end < 8; end++) { const l = smallWorker.lead(end), bytes = end ? Buffer.concat([l.out, Buffer.of(l.end | (0xff << end))]) : Buffer.from(l.out); let n = 0; for await (const b of smallWorker.inflated(new Blob([bytes]).stream(), { n: bytes.length, bit: 0, end })) n += b.length; assert.equal(n, 32768 + l.raw, `it ends at bit ${end}`); }
 	for (const w of PLAN.pieces) { // all that a slow reader gets is what a fast one gets, and the stream ends without an error
-		const bytes = real.subarray(w.at, w.at + w.n), all = async (ms) => { const r = smallWorker.inflated(new Blob([bytes]).stream(), w).getReader(), out = []; for (;;) { if (ms) await new Promise((k) => setTimeout(k, ms)); const { done, value } = await r.read(); if (done) return Buffer.concat(out); out.push(Buffer.from(value)); } }, fast = await all(0), slow = await all(3);
-		assert(slow.equals(fast)); const k = Buffer.from(w.sums, "base64").length / 32, p = Object.values({ system_a: A, system_ext_a: E, product_a: P, system_b: codeB })[w.part], want = p.subarray(w.first * 65536, (w.first + k) * 65536), from = smallWorker.lead(w.bit).raw + w.drop; assert(slow.length >= from + want.length && slow.subarray(from, from + want.length).equals(want), `piece ${w.part} ${w.first}`);
+		const bytes = Buffer.from(real.subarray(w.at, w.at + w.n)), all = async (ms) => { const r = smallWorker.inflated(new Blob([bytes]).stream(), w).getReader(), out = []; for (;;) { if (ms) await new Promise((k) => setTimeout(k, ms)); const { done, value } = await r.read(); if (done) return Buffer.concat(out); out.push(Buffer.from(value)); } }, fast = await all(0), slow = await all(3);
+		assert(slow.equals(fast)); const k = Buffer.from(w.sums, "base64").length / 32, p = Object.values({ system_a: A, system_ext_a: E, product_a: P, system_b: codeB })[w.part], want = p.subarray(w.first * 65536, (w.first + k) * 65536), l = smallWorker.lead(w.bit), from = l.raw + w.drop; assert(slow.length >= from + want.length && slow.subarray(from, from + want.length).equals(want), `piece ${w.part} ${w.first}`);
+		bytes[0] ^= (bytes[0] ^ ~l.end) & ((1 << w.bit) - 1); assert((await all(0)).equals(fast), "what the block before left in the first byte is read"); // by chance it is often what lead() puts there
 	}
 });
 await served("pieces from the finished file give what the whole import gives", async () => arrived(await fetchBy({ file: new File([real], "recovery.zip") }), "file"));
 await served("and from a server, which is asked for the pieces only", async () => { arrived(await fetchBy({ url }), "url"); assert.equal(asked.length, PLAN.pieces.length); assert.equal(amount(), PLAN.pieces.reduce((n, w) => n + w.n, 0)); });
 await served("a damaged answer, a broken connection, a busy server and one that falls silent are asked again", async () => {
-	act = (n) => [{ flip: 5000 }, { cut: 100000 }, { status: 503 }, { hang: 1000 }, { status: 429 }][n]; arrived(await fetchBy({ url }), "url"); assert(asked.length >= PLAN.pieces.length + 5, `${asked.length} questions`);
+	act = (n) => [{ flip: true }, { cut: "half" }, { status: 503 }, { hang: 1000 }, { status: 429 }][n]; arrived(await fetchBy({ url }), "url"); assert.equal(asked.length, PLAN.pieces.length + 5); const starts = PLAN.pieces.map((w) => w.at); /* a set: a question for the rest may meet the next fault, and is put again */ assert.equal(new Set(asked.map(([a]) => a).filter((a) => !starts.includes(a))).size, 2, "what a broken connection had brought was fetched again");
 });
 await served("a server that keeps failing is not asked for ever, and no image is left behind that looks whole", async () => { await fetchBy({ url }); act = () => ({ cut: 10 }); kept().delete("product_a.img"); const r = await fetchBy({ url }); assert.match(r.error, /connection to the server failed/); assert(!kept().has("image.json")); });
 for (const [what, w, why] of [["does not know ranges", { status: 200 }, /not the one this page knows/], ["has another file", { size: 5 }, /not the one this page knows/], ["does not have the file", { status: 404 }, /answered 404/]]) await served(`refused at once: a server that ${what}`, async () => { act = () => w; const r = await fetchBy({ url }); assert.match(r.error, why); assert(asked.length <= 4, `${asked.length} questions`); });
@@ -222,11 +229,19 @@ await served("a disk without room says so, and is not tried again, however the b
 		root = new Dir(); asked = []; Dir.prototype.getFileHandle = async function (n, o) { const f = await real.call(this, n, o); return { createSyncAccessHandle: async () => ({ ...(await f.createSyncAccessHandle()), ...full }) }; }; assert.match((await fetchBy(job)).error, /no more room/); assert(asked.length <= 5);
 	} } finally { Dir.prototype.getFileHandle = real; }
 });
-/** A file that is being downloaded: `size` bytes are there, but none of the holes; reading may fail because it grew. */
-const growing = (state) => ({ growing: { getFile: async () => { if (state.gone) throw notFound(); const b = Buffer.from(real.subarray(0, state.size)); for (const [x, y] of state.holes ?? []) b.subarray(x, y).fill(0); const f = new File([b], "x", { lastModified: state.time ?? Date.now() }); if (state.torn-- > 0) f.slice = () => ({ arrayBuffer: async () => { throw new Error("it changed"); } }); return f; } } });
+await served("a browser that starts no thread says so", async () => {
+	const real = globalThis.Worker, no = (w) => w.onerror({ message: "blocked" }); // before it has work, and when it has
+	try { for (const W of [class { constructor() { queueMicrotask(() => no(this)); } postMessage() {} terminate() {} }, class { postMessage() { no(this); } terminate() {} }]) { globalThis.Worker = W; assert.match((await fetchBy({ url })).error, /did not start a thread: blocked/); } } finally { globalThis.Worker = real; }
+});
+/** A file that is being downloaded: `size` bytes are there (`step` more at every look), but none of the holes; reading may fail because it grew. */
+const growing = (state) => ({ growing: { getFile: async () => {
+	if (state.gone) throw notFound(); const size = state.size = Math.min(real.length, state.size + (state.step ?? 0)), torn = state.torn-- > 0, holes = [...(state.holes ?? [])];
+	return { size, lastModified: state.time ?? Date.now(), slice: (a, z) => ({ arrayBuffer: async () => { if (torn) throw new Error("it changed"); const b = Uint8Array.from(real.subarray(a, Math.min(z, size))); for (const [x, y] of holes) if (y > a) b.fill(0, Math.max(0, x - a), y - a); return b.buffer; } }) };
+} } });
 await served("a file that is still being downloaded is read as it grows, holes and all", async () => {
 	const state = { size: 1000, torn: 9, holes: [[real.length >> 2, real.length >> 1]] }, t = setInterval(() => { state.size = Math.min(real.length, state.size + 400000); if (state.size === real.length) state.holes = []; }, 5); try { arrived(await fetchBy(growing(state)), "growing"); } finally { clearInterval(t); }
 });
+await served("what is not there yet is waited for, and nothing is read twice", async () => { const r = await fetchBy(growing({ size: 1000, step: 10007 })); arrived(r, "growing"); assert.equal(r.done.read, PLAN.pieces.reduce((n, w) => n + w.n, 0)); });
 await served("when the download gets its final name, the finished file goes on from there", async () => {
 	const state = { size: PLAN.pieces[2].at }; setTimeout(() => { state.gone = true; }, 300); assert.match((await fetchBy(growing(state))).error, /choose the finished file/); assert(!kept().has("image.json")); assert(kept().get("system_a.img").data.subarray(0, 65536).equals(A.subarray(0, 65536)));
 	let parts = 0; const f = new File([real], "recovery.zip"), slice = f.slice.bind(f); f.slice = (...a) => { parts++; return slice(...a); }; arrived(await fetchBy({ file: f }), "file"); assert(parts < PLAN.pieces.length);
