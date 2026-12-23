@@ -11,8 +11,8 @@ How fast the browser, tablet and Mac modules are: every time on the other pages 
 | Browser, return visit: until the first picture | **0.31 s** | 1.06 s, [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) | 10 each |
 | Browser, return visit: until the restored system answers a command | **0.54 s** | 1.45 s, wasmdroid | the same 10 |
 | Browser, return visit: opening Settings, and opening Files | **3.7 s** and **3.6 s**, after the second save | 11 to 25 s, before the second save | 8 each |
-| Browser, return visit to the published page: until the desktop with its taskbar | **0.27 s** | not compared | 5 |
-| Browser, first start: from choosing the image file until the desktop is there and saved | **about 70 s** | not compared | 3 |
+| Browser, return visit to the published page: until the desktop with its taskbar | **0.27 s** | not compared | 14 |
+| Browser, first start: from choosing the image file until the desktop is there and saved | **about 70 s** | not compared | 6 |
 | Tablet, first start of Chrome after Googlebook OS boots: from the launch command to the finished page | **8.05 s** | 42.3 s, the same build with our speed settings switched off | 12 each |
 | Tablet, first start of Chrome, three earlier sessions | **8.6 to 9.25 s** | 32.0 to 41.5 s, the same builds with our speed settings switched off | 3 each per session |
 | Tablet, first start of Chrome, 6 settings of 23 December | **8.6 to 11.6 s** | not measured with the speed settings off | 11 or 12 each |
@@ -40,7 +40,7 @@ Real time, two separate runs on the same computer, for each project the one near
 
 ### First visit
 
-- The first start takes about 70 s on an otherwise idle M6 Mac, longer on a slower or busy computer: 67, 70 and 84 s in three runs of the [published page](#published-page). The version before it, on the same day, took 72, 77 and 82 s; that is too few runs to call it a difference. The second save followed 108 to 126 s later. Every run: [published page](../web/bench/results/2026-12-23-web-address.json), [version before](../web/bench/results/2026-12-23-app-times.json)
+- The first start takes about 70 s on an otherwise idle M6 Mac, longer on a slower or busy computer. In six runs of the [published page](#published-page) the median was 68.6 s, the shortest 66.3 s and the longest 83.9 s. The version before it, on the same day, took 72, 77 and 82 s; that is too few runs to call it a difference. The second save followed 108 to 126 s later. Every run: [published page](../web/bench/results/2026-12-23-web-address.json), [version before](../web/bench/results/2026-12-23-app-times.json)
 - **Reading Google's file: 2.5 s instead of 13.6 s**, because the page now reads only the 2.95 GB it needs, in several threads. From opening the page until the desktop is finished: 63.5 s instead of 78.0 s; the single runs took 61.7 to 71.4 s and 72.4 to 78.5 s. Medians of three runs each, taken in turn, on an Apple M5 Ultra, in Chrome for Testing 159 without a window, drawn by the CPU. The file came from memory, because it had been read before, and a virtual machine ran on the same computer. Do not compare this with the 70 s above: that was another chip, and its graphics chip did the drawing. [Every run](../web/bench/results/2026-12-23-import.json)
 - **Our first visit is clearly slower** than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.
 
@@ -51,10 +51,10 @@ Opening apps was counted separately, for the table at the top: one click 1.5 s a
 <a id="published-page"></a>
 ### The published page
 
-The files that the web address serves, counted on 23 December on an Apple M6 with nothing else running. They came from the same computer, so the way through the internet is not in these times. [Every run](../web/bench/results/2026-12-23-web-address.json)
+The files that the web address serves, counted on 23 December on an Apple M6 with nothing else running. They came from the same computer, so the way through the internet is not in these times. One more run opened the public address in a window: its three later visits are counted here, its first start (69.6 s) is not. [Every run](../web/bench/results/2026-12-23-web-address.json)
 
-- **Return visit:** the desktop with its taskbar was in the picture after 0.27 s (5 visits, 0.26 to 0.29 s). Each visit came right after the save or the visit before it, so the 2.7 GB it reads were still in the computer's memory. After a restart they come from the disk, which takes longer; nobody has measured that. Do not set this against wasmdroid's 1.06 s above: only the two times there were measured in turn, in the same way.
-- **Settings and Files:** they show their content 4.1, 4.6 and 4.9 s after the click, once the second save is done. Before it, that took 18.1 and 20.7 s. Here the time runs until nothing in the window changes any more; in the count above, a window that is within 2% of its last picture is done.
+- **Return visit:** the desktop with its taskbar was in the picture after 0.27 s (14 visits, 0.26 to 0.29 s). Each visit came right after the save or the visit before it, so the 2.7 GB it reads were still in the computer's memory. After a restart they come from the disk, which takes longer; nobody has measured that. Do not set this against wasmdroid's 1.06 s above: only the two times there were measured in turn, in the same way.
+- **Settings and Files:** once the second save is done, they show their content 4.1 to 4.9 s after the click (4 clicks, median 4.6 s). Before it, that took 13.5 to 22.3 s (9 clicks, median 18.8 s). Here the time runs until the window looks as it does 30 s after the click, within 2%; small text may still be missing then. The count above runs until the last change in the window, which came up to 0.9 s later.
 - **Download:** the first visit gets 55 MB from the web address. Google's file, 7.7 GB, comes on top.
 - **Disk space:** 6.3 GB at most on a Mac. All files together are 10.4 GB long; the Mac does not store their empty parts. The 11 GB for Windows are an estimate from that length, not a measurement.
 
