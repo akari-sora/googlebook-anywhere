@@ -11,7 +11,8 @@
 3. The language switch of a page leads to the same page in every language that has it, and marks this one. Every page is in the side list
    of every other one and in sitemap.xml; every file of the site is used somewhere.
 4. Every heading of a Markdown file is on its page, in order, and every code block word for word.
-5. Every time in website/numbers.json stands on the benchmarks page of every language.
+5. Every time in website/numbers.json stands on the benchmarks page of every language, and no other time is written in the words of the
+   start page.
 6. The converter gives the HTML written here for small samples, and stops on what it does not know. The build stops on a slot or a word
    that does not exist, on a dead link, and on a folder that is not empty; an empty folder is
    filled, also through a link.
@@ -238,6 +239,9 @@ def numbers():
         for time in [time for race in times["races"] for lane in race for time in lane] + [times["first_start"]]:
             if not re.search(rf"(?<![\d.]){re.escape(time)}(?![\d.]*\d)", text):
                 problem(file, f"the start page shows {time} s, this page does not")
+    for code in build.LANGUAGES:
+        for time in re.findall(r"(?<![\w.])\d[\d.]* ?(?:seconds|s\b|秒)", (build.HERE / f"words.{code}.json").read_text(encoding="utf-8")):
+            problem(f"website/words.{code}.json", f"the time “{time}” belongs into numbers.json")
 
 
 SAMPLES = (

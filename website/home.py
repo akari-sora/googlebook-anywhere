@@ -28,7 +28,9 @@ def races(words, numbers):
     out = []
     for race, times in zip(words["races"], numbers):
         longest = max(float(time) for lane in times for time in lane)
-        lanes = ""
+        lanes, where = "", race["where"]
+        for time in (time for lane in times for time in lane):
+            where = where.replace("#", time, 1)
         for i, ((name, text), lane) in enumerate(zip(race["lanes"], times)):
             for time in lane:
                 text = text.replace("#", time, 1)
@@ -37,7 +39,7 @@ def races(words, numbers):
             lanes += (f'<div class="lane{"" if i else " ours"}" data-s="{seconds}"' + (f' data-till="{till}"' if till else "") + f"><p><span>{name}</span><b>{text}</b></p>"
                       f'<div class="track">{more}<i class="run" style="width:{seconds / longest * 100:.2f}%"></i></div></div>')
         button = race["do"].replace("#", str(round(longest)))
-        out.append(f'<div class="race" data-unit="{words["unit"]}"><div><h3>{race["h"]}</h3><p class="where">{race["where"]}</p>'
+        out.append(f'<div class="race" data-unit="{words["unit"]}"><div><h3>{race["h"]}</h3><p class="where">{where}</p>'
                    f'<button type="button" data-stop="{words["stop"]}" hidden>{button}</button></div><div class="lanes">{lanes}</div></div>')
     return "\n".join(out)
 
