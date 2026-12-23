@@ -6,7 +6,7 @@ import { webPlatform } from "/sdk/js/web/platform.ts";
 import { preloadGl } from "/sdk/js/core/gl.ts";
 import { dropImage, ownDisks, ownImage } from "/image.ts";
 import { forget, load, save } from "/snap.ts";
-import { complete, desktop, firstStart, remembered, resting, settled, WINDOWS } from "/first-start.ts";
+import { complete, desktop, firstStart, offer, remembered, resting, settled, WINDOWS } from "/first-start.ts";
 import { policyDisk, preparePolicy } from "/prepare.ts";
 const Q = new URLSearchParams(location.search), num = (k, d) => Number(Q.get(k) ?? d);
 const W = num("w", 1920), H = num("h", 1080), DPI = num("dpi", 160), t = () => performance.now();
@@ -31,7 +31,8 @@ const web = (url) => (url?.kind ? url : { kind: "http", url: new URL(url, locati
 const wanted = Q.get("snap") === "auto", mind = remembered(), afresh = () => { const u = new URL(location.href); u.searchParams.delete("why"); location.replace(u); }, choice = document.getElementById("keep"); choice.hidden = !wanted;
 const say = wanted ? firstStart(document.getElementById("first"), document.querySelector("#bring label"), choice, mind, forget, () => { sessionStorage.setItem("gbos-drop", "1"); location.reload(); }, afresh) : null;
 if (wanted && sessionStorage.getItem("gbos-drop")) { sessionStorage.removeItem("gbos-drop"); try { await forget(); await dropImage(); mind.fresh(); say("dropped"); } catch (e) { lines.push(`[page] delete: ${e?.stack ?? e}`); say("busy"); await new Promise(() => {}); } }
-const own = Q.get("image") === "own" ? await ownImage((k, v) => { state[k] = v; show(); }, (lost) => { if (lost) say?.("lost"); }) : null; if (own) { facts.image = own; mark("image_ready"); }
+if (cfg.recovery) offer(document.getElementById("fetch"));
+const own = Q.get("image") === "own" ? await ownImage((k, v) => { state[k] = v; show(); }, (lost) => { if (lost) say?.("lost"); }, cfg.recovery) : null; if (own) { facts.image = own; mark("image_ready"); }
 if (cfg.parts) { const { have, hear } = await import("/parts.ts"); hear((p) => { state.parts = `${Math.round(p * 100)} %`; show(); }); await have(cfg.parts, document.baseURI); mark("parts_ready"); } // from a web address: site/make.mjs
 let stop = wanted ? mind.stop : null, auto = wanted && !stop; if (stop) { facts.stop = stop; void forget().catch((e) => lines.push(`[page] delete: ${e?.stack ?? e}`)); } // no desktop is kept: an old one only takes room
 // The last disk, if there is one: the image's system_b, its apps' precompiled code (?other=0: without it).
@@ -118,7 +119,7 @@ async function later(state: "saved" | "restored") {
 	try {
 		for (let left = 5; await resting(ticks, () => touched || !!state.ended || mind.stop !== null, num("rest", 20000)); left--) {
 			open = false; held = []; // a click in the second that the save takes waits for its end
-			try { facts.later = await save(vm, key, { settled: true, idle: 0, limit: num("limit", 120000) }); mark("later_saved"); break; }
+			try { facts.later = await save(vm, key, { settled: true, idle: 0, limit: num("limit", 120000) }); if (facts.later) mark("later_saved"); break; }
 			catch (e) { if (left && /not saved approximately/.test(e?.message)) continue; mind.noLater(true); throw e; } finally { open = true; const all = held; held = null; for (const f of all) f(); }
 		}
 	} catch (e) { facts.notLater = String(e?.message ?? e); lines.push(`[page] second save: ${e?.stack ?? e}`); }

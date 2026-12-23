@@ -8,11 +8,14 @@
 html,body{margin:0;height:100%;background:#16181d;color:#c9ced8;font:13px/1.5 ui-monospace,Menlo,monospace}
 #s{display:block;width:100%;max-height:calc(100vh - 12em);object-fit:contain;background:#000;touch-action:none;outline:none}
 #bring{padding:16px 10px;max-width:60ch}#bring:not([hidden])~#s{display:none}#bring input{font:inherit;color:inherit;margin:8px 0}
+#fetch p{margin:6px 0 16px;color:#8b93a3}#fetch a{color:inherit}
 #keep label{display:flex;gap:8px;align-items:baseline}#keep input{margin:0}#keep p{margin:6px 0 0}
-#first{padding:6px 10px;max-width:90ch}#first button{font:inherit;color:inherit;background:#262a33;border:1px solid #4a5160;border-radius:4px;padding:2px 10px;cursor:pointer}
+#first{padding:6px 10px;max-width:90ch}#first button,#fetch button{font:inherit;color:inherit;background:#262a33;border:1px solid #4a5160;border-radius:4px;padding:2px 10px;cursor:pointer}
 #st{padding:4px 10px;white-space:pre;overflow:hidden}#log{height:6.5em;overflow:hidden;padding:0 10px;color:#8b93a3;white-space:pre}
 </style>
-<div id="bring" hidden><label for="file">Choose your Googlebook OS recovery file (the .zip you downloaded from Google). It stays in this browser.</label><br>
+<div id="bring" hidden><div id="fetch" hidden><button type="button" id="get">Get the image from Google now (about 3 GB)</button>
+<p><span>Google's terms for it:</span> <q lang="en" cite="https://developers.google.com/googlebook">Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.</q> <span></span> <a href="https://developers.google.com/googlebook" target="_blank" rel="noreferrer">developers.google.com/googlebook</a></p></div>
+<label for="file">Choose your Googlebook OS recovery file (the .zip you downloaded from Google). It stays in this browser.</label><br>
 <input id="file" type="file" accept=".zip,.bin,.img"><div id="note" role="status"></div>
 <div id="keep" hidden><label><input type="checkbox"><span></span></label><p></p></div></div>
 <canvas id="s" tabindex="0"></canvas>
