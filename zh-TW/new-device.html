@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>支援新的機型 | Googlebook Anywhere</title>
+<meta name="description" content="目前實機驗證以 KANO 為主，相機與 S0ix 省電等項目仍未完成，最新結果見 KANO 狀態。同世代（Intel Alder Lake / Raptor Lake，brya 家族）的其他 Chromebook 仍須逐台確認；一般 Intel 筆電與 AMD 機器還需要額外的工作（見最後一節）。">
+<meta name="theme-color" content="#0b1420">
+<link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/new-device.html">
+<link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/new-device.html">
+<link rel="alternate" hreflang="zh-TW" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/new-device.html">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/page.css">
+</head>
+<body data-page="new-device">
+<a class="skip" href="#text">跳到內文</a>
+<header class="top"><div class="in">
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
+<nav aria-label="主選單"><a href="browser.html">瀏覽器</a><a href="pc.html">電腦</a><a href="tablet.html">平板</a><a href="index.html#speed">速度</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">原始碼</a></nav>
+<details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">語言: </span>繁體中文</summary><ul><li><a href="../new-device.html" lang="en" hreflang="en">English</a></li><li><a href="new-device.html" lang="zh-TW" hreflang="zh-TW" aria-current="true">繁體中文</a></li></ul></details>
+</div></header>
+<div class="head"><img class="lines" src="../assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>支援新的機型</h1></div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="所有頁面"><section><h2>三種開始方式</h2><ul><li><a href="browser.html">打開網頁</a></li><li><a href="tablet.html">平板 App（開發中）</a></li><li><a href="pc.html">安裝到電腦</a></li></ul></section>
+<section><h2>電腦版說明</h2><ul><li><a href="compatibility.html">支援的機型</a></li><li><a href="safety.html">安全說明</a></li><li><a href="firmware.html">更換韌體</a></li><li><a href="install-internal.html">裝進內建硬碟</a></li><li><a href="upgrade.html">更新</a></li><li><a href="troubleshooting.html">疑難排解</a></li><li><a href="new-device.html" aria-current="page">加入新機型</a></li></ul></section>
+<section><h2>專案</h2><ul><li><a href="benchmarks.html">測量結果</a></li><li><a href="build.html">自己建置網頁版</a></li><li><a href="contributing.html">參與貢獻</a></li></ul></section></nav>
+<details class="headings" open><summary>本頁內容</summary><nav aria-label="本頁內容"><ul><li class="h2"><a href="#前提">前提</a></li><li class="h2"><a href="#機型設定profiles型號">機型設定：<code>profiles/&lt;型號&gt;/</code></a></li><li class="h2"><a href="#第一步在目標機器上跑-probe">第一步：在目標機器上跑 probe</a></li><li class="h2"><a href="#每個型號要確認的值">每個型號要確認的值</a></li><li class="h2"><a href="#驗證順序照-kano-走過的順序最省時間">驗證順序（照 KANO 走過的順序最省時間）</a></li><li class="h2"><a href="#把結果寄回來">把結果寄回來</a></li><li class="h2"><a href="#amd-hx370-native-選項實機關卡">amd-hx370 native 選項：實機關卡</a></li><li class="h2"><a href="#還沒做的">還沒做的</a></li></ul></nav></details><main id="text">
+<p>目前實機驗證以 KANO 為主，相機與 S0ix 省電等項目仍未完成，最新結果見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/STATUS-KANO.md">KANO 狀態</a>。同世代（Intel Alder Lake / Raptor Lake，brya 家族）的其他 Chromebook 仍須逐台確認；一般 Intel 筆電與 AMD 機器還需要額外的工作（見最後一節）。每個型號都要逐項實機驗證。</p>
+<h2 id="前提">前提</h2>
+<ul>
+<li>機器已經換成 <strong>UEFI 韌體</strong>（原廠 ChromeOS 韌體只能開簽章過的 ChromeOS）。換韌體需要拆寫入保護、刷 flash，有變磚風險，這個專案不做這一步，也不提供工具。請參考 MrChromebox 官方文件，並先確認你的型號在支援清單上。</li>
+<li>目前的 lapis 核心只有 Intel 的 xe GPU 驅動；沒有 SATA（只看得到 NVMe、eMMC 與 USB 碟）。</li>
+</ul>
+<h2 id="機型設定profiles型號">機型設定：<code>profiles/&lt;型號&gt;/</code></h2>
+<p>builder 裡和機型有關的值都在機型設定目錄，換 <code>GBOS_PROFILE</code>（或 <code>install.sh</code> 前設定 <code>GBOS_PROFILE=profiles/&lt;型號&gt;</code>）就換機型；KANO 是 <code>profiles/kano/</code>，也是預設值。</p>
+<p>沒有 lapis GPU 驅動的機器（例如 AMD、QEMU；CPU 要 Intel 第 12 代或 AMD Zen 5 以後，見 COMPATIBILITY.md「CPU 最低需求」）用實驗中的 <code>profiles/generic-x86/</code>：<code>display.stack = "gop-swiftshader"</code>，畫面走韌體的 GOP framebuffer（<code>builder/kmod/gbos_efifb.c</code>，從 base 映像自己的核心標頭、用 GKI 自己的 Android clang r584948c 建置，第一次約下載 1 GB、解開 3.5 GB；輸出以 SHA-256 釘住，每台 Linux 主機建出來都一樣），繪圖用 Cuttlefish 的 SwiftShader
+（<code>builder/fetch-generic-inputs.sh</code> 下載並核對 SHA-256），沒有 GPU 加速、沒有機型韌體與音效設定。只在 QEMU 開到歡迎畫面過（<code>research/amd/PLAN.md</code> 第 8 節）。</p>
+<p>另有針對 <strong>AMD Ryzen AI 9 HX 370 / Radeon 890M</strong> 的 <code>profiles/amd-hx370/</code>（需搭配自建的 Track 2 GKI 核心 <code>GBOS_DEV_KERNEL_DIR</code>、<code>tools/mesa/build-radv.sh</code> 建出的 RADV，以及 <code>[gralloc]</code> 指向的 <code>tools/minigbm</code> 產物 <code>GBOS_MINIGBM</code>，目前只在 QEMU 驗證過 safe 選項）：建置時產生兩個固定開機選單項目，<strong>不做執行期顯示切換</strong>：</p>
+<ul>
+<li><strong>預設 <code>"Googlebook AMD HX370 safe"</code></strong>（<code>lapis-quiet.conf</code>）：<code>amdgpu</code> 列入 <code>module_blacklist</code> 且不載入、不帶 <code>amdgpu.*</code> 參數，走與 <code>generic-x86</code> 相同的已知可用路徑（GOP framebuffer + <code>gbos_efifb</code> + SwiftShader <code>pastel</code>），已在 QEMU 開到設定精靈驗證。</li>
+<li><strong>實驗 <code>"Googlebook AMD HX370 native amdgpu (experimental)"</code></strong>（<code>lapis-debug.conf</code>）：在 <code>early-boot</code> 載入一次 <code>amdgpu</code>、絕不啟動 <code>gbos_efifb</code>，設定 <code>ro.hardware.vulkan=radeon</code> 並依 sysfs <code>/sys/class/drm/card*/device/uevent</code> 的 <code>DRIVER=amdgpu</code> 自動選擇 HWC 的 DRM 裝置。映像依 <code>[gralloc]</code> 把 <code>/vendor/lib64/libminigbm_gralloc.so</code> 換成 <code>tools/minigbm</code> 的建置（<code>backend_amdgpu</code>，並保留 <code>backend_vkms</code> 給 safe 選項；<code>GBOS_MINIGBM</code> 的 SHA-256 必須與設定一致，否則 build 停止）。kano 與 generic-x86 沒有這張表，那顆檔維持原樣。<strong>誠實揭露</strong>：此選項尚未在實機測試。QEMU 沒有 amdgpu，self-test 只開 safe 選項（allocator 走 vkms）。若實機選此項出現黑畫面，請重開機選預設的 <code>"Googlebook AMD HX370 safe"</code>。</li>
+</ul>
+<p><strong>Windows / BitLocker 必做前置步驟（進 BIOS 改 Secure Boot 之前）</strong>：在任何裝有 Windows 的 PC 上，進 BIOS 動 Secure Boot 之前，先在管理員 PowerShell 執行 <code>manage-bde -status</code> 檢查所有磁碟區；只要有任何磁碟區啟用了 BitLocker，<strong>必須先把每個加密磁碟區的 48 位數 BitLocker 復原金鑰（Recovery Key）備份並存到另一台裝置</strong>（<a href="https://aka.ms/myrecoverykey">https://aka.ms/myrecoverykey</a> 或對 <code>manage-bde -status</code> 列出的每個加密磁碟區執行 <code>manage-bde -protectors -get &lt;磁碟區&gt;</code>，例如 <code>C:</code>、<code>D:</code>）。切換 Secure Boot 可能會改變開機量測與 BitLocker 所綁定的 TPM PCR（例如 PCR 7，或依平台設定綁定的 PCR 0、2、4、11），下次開回 Windows 時<strong>可能會要求輸入 48 位數復原金鑰</strong>。<code>Suspend-BitLocker -MountPoint "C:" -RebootCount 1</code> 只是備份好復原金鑰之後的選用便利指令（暫停期間會把明文金鑰留在磁碟上，有保護空窗，且重開機次數用完後仍會檢查 TPM PCR；回到 Windows 後請用 <code>manage-bde -status</code>／<code>Resume-BitLocker</code> 確認保護已恢復），<strong>絕對不能代替備份 48 位數復原金鑰</strong>。</p>
+<p><code>profiles/rog-ally/</code> 是 ROG Ally RC71L 的 <code>probe-only</code> 設定，採 GOP + SwiftShader，尚未完成實機功能驗收。它啟用 CPU 相容修補及 Microdroid guest 修補鏈；建置前必須設定 <code>GBOS_MICRODROID_TOOLS_DIR</code>，目錄包含 <code>sign_virt_apex.py</code> 與可執行的 <code>initrd_bootconfig</code>，內容須符合 <code>builder/ifma/microdroid-chain.json</code> 的工具 SHA。若主機的 <code>/usr/bin/lz4</code> 不符合該合約，可在同目錄放入符合既定 SHA 的可執行實體 <code>lz4</code> 檔；不可用 symlink，也不需替換主機的系統工具。缺少工具或 SHA 不符會停止建置。工具檢查通過不代表映像或實機驗收通過。</p>
+<div class="table"><table>
+<thead><tr><th scope="col">檔案</th><th scope="col">內容</th></tr></thead>
+<tbody>
+<tr><td><code>profile.toml</code></td><td>機型名稱與映像檔名、選單標題、開機參數（要拿掉的原廠參數、加上的參數、quiet 專用移除參數 <code>quiet_drop</code>、pci-stub ID、first stage 不載入的模組）、<code>module_blacklist</code>（含 quiet 專用追加 <code>quiet_add</code>）、韌體清單（來源與 SHA-256）、音效卡、Wi-Fi 要載入的模組、<code>[modules]</code>（early-boot modprobe；要先在 <code>profiles/_safety.toml</code> 的 <code>[modules]</code> 允許）、可選的 <code>[gralloc]</code>（<code>libminigbm_gralloc.so</code> 的 SHA-256；只有列出的機型才換這顆檔）、顯示設定、鍵盤背光 LED 路徑、電源鍵來源</td></tr>
+<tr><td><code>vendor.py</code></td><td>需要寫文字的 vendor 修改（<code>profile.toml</code> 的 <code>hooks.vendor</code>）：DRAS 音效設定檔、鍵盤背光的 idc／ueventd／SELinux、電源鍵、hwcomposer 設定。新機型從 KANO 的這份複製再改</td></tr>
+<tr><td><code>audio-src.list</code></td><td>音效設定的來源檔（ChromeOS board-overlays，建置時才下載，固定 SHA-256）</td></tr>
+</tbody>
+</table></div>
+<p><code>builder/lib/devprofile.py</code> 讀取並嚴格檢查設定：不認得的鍵、缺少的鍵、型別錯誤都會拒絕。全專案的安全規則在
+<code>profiles/_safety.toml</code>，機型只能「加」不能「減」：</p>
+<ul>
+<li>每個機型的 <code>module_blacklist</code> 都必須包含 <code>_safety.toml</code> 的 <code>blacklist.required</code>：v0.1 的整份硬封鎖清單（57 個模組：每種傳輸的 TPM 與 ChromeOS EC、EC 的 chardev 與周邊驅動、SPI flash、GSMI、NVRAM、chromeos_acpi、i2c-dev、AT24、Thunderbolt、觸控控制器的 QuickI2C／QuickSPI 等）。機器沒有的模組封鎖了也沒有代價。</li>
+<li>機型自己的參數不可以用 <code>module_blacklist=</code>、<code>initcall_blacklist=</code>、<code>efi=</code>、<code>efi_pstore.</code>、<code>spi-intel.</code>、<code>lockdown=</code>
+開頭（這些由 builder 統一加上，放在後面會蓋掉前面的）；也不可以拿掉安全參數（<code>efi=noruntime</code> 等）。</li>
+<li>每個開機選項最後都有 <code>initcall_blacklist=nvme_init,mei_me_driver_init efi=noruntime …</code>（USB 映像看不到內建 NVMe）。</li>
+<li>當使用自建核心（<code>GBOS_DEV_KERNEL_DIR</code>）時，<code>devprofile.py check-kconfig &lt;profile&gt; &lt;kdir&gt;</code> 會檢查 <code>.config</code>、<code>bzImage</code> 內嵌的 <code>IKCFG</code> 與 <code>System.map</code>，拒絕任何把受封鎖驅動編成 built-in（<code>=y</code>）或讓 <code>nvme_init</code>／<code>module_blacklist</code> 失效的核心設定（見 <a href="safety.html"><code>docs/SAFETY.md</code></a> 第 8 點）。</li>
+<li><code>[modules]</code>（可選）讓這個機型在 <code>early-boot</code> 同步 <code>exec</code> <code>modprobe</code>（命令沒有 <code>-b</code>）。先在 <code>profiles/_safety.toml</code> 的 <code>[modules]</code> 加一列 <code>"&lt;profile-id&gt; &lt;模組名&gt; &lt;vendor|dev&gt;"</code>，再在機型 <code>profile.toml</code> 的 <code>[modules]</code> 用同一個名字。<code>load</code> 是一般載入。<code>unblock</code> 只能點 stock <code>vendor_dlkm</code> <code>lib/modules/modules.blocklist</code> 上的模組；那份名單只有一處，<code>builder/lib/devprofile.py</code> 的 <code>STOCK_MODULES_BLOCKLIST</code>（目前是 <code>snd_hda_intel</code>，檔案內容是一行 <code>blocklist snd_hda_intel</code>，builder 不重寫 <code>vendor_dlkm</code>）。<code>load</code> 不能點這些名字。<code>vendor</code> 是 <code>/vendor/lib/modules</code>，<code>dev</code> 是 <code>/vendor/lib/dev-modules</code>；<code>dev</code> 的 <code>.ko</code> 不在 <code>GBOS_DEV_KERNEL_DIR/modules</code> 頂層時 build 中止。allowlist 的順序就是載入順序：較早的每一列，不論 <code>vendor</code> 或 <code>dev</code>，都要先被選到（<code>btusb</code> 在 <code>bluetooth</code> 後面）。同一張表內照 allowlist 順序；所有 <code>load</code> 行都在 <code>unblock</code> 行之前輸出（codec 先於 <code>snd_hda_intel</code>）。拒絕的名字：<code>blacklist.required</code>、profile 自己的黑名單、<code>_NEVER_SHIP_KO</code>，以及 kconfig 閘門已經對上的儲存／韌體更新類模組名（<code>nvme</code>、sdhci、<code>mtd</code>、SPI flash（控制器、SPI-NOR、spidev）、<code>thunderbolt</code>、TPM、<code>ccp</code> 等；不另設萬用字元）。核心命令列的 <code>module_blacklist=</code> 仍然會擋載入。kano 與 generic-x86 沒有這些列。見 <a href="safety.html"><code>docs/SAFETY.md</code></a> 第 9 點。</li>
+<li>每筆 <code>[[firmware]]</code> 釘選（<code>path</code>、<code>from</code>、<code>src</code>、<code>sha256</code>）都會在建置時接受 <code>builder/kmod/check-firmware.py</code> 的反向檢查（細節見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/HOW-IT-WORKS.md"><code>docs/HOW-IT-WORKS.md</code></a>）：載入閉包以「樹＋相對路徑」辨識模組，起點是 <code>vendor_dlkm</code>、<code>system_dlkm</code>、initrd 各自 <code>lib/modules/modules.load</code> 列的檔案，加上該 profile 的必要模組在它們實際載入的樹（<code>kmods</code> → <code>vendor:lib/kano</code>，<code>wifi.modprobe</code> → <code>vendor_dlkm</code>，<code>[modules]</code> 依 <code>_safety.toml</code> 的 <code>vendor|dev</code>，<code>pci_stub</code>（只在 <code>pci_stub_ids</code> 非空時），vendor 新增／替換的檔案，<code>kano-hw.rc</code> 的 <code>modprobe --dirname=…</code>），再沿各目錄自己的 <code>modules.dep</code> 展開；每個開機選項都封鎖的模組與 stock <code>modules.blocklist</code>（未 <code>unblock</code>）不算。每個 <code>path</code> 都應對上閉包內某個模組的 <code>.modinfo</code> <code>firmware=</code> 宣告；v0.3.0 的反向檢查仍只是 advisory：對不上時建置 log 印 <code>ADVISORY firmware pin: profile &lt;p&gt;: &lt;pin&gt;: &lt;理由&gt;</code> 並記入報告的 <code>advisories</code>，不讓建置失敗（<code>requested_by</code>／<code>loaded_by</code> 的格式驗證仍嚴格）。只在特定開機選項由腳本條件載入的模組，加 <code>loaded_by = "&lt;vendor|vendor_dlkm|system_dlkm|initrd&gt;:&lt;相對 .ko 路徑&gt;"</code>（例如 <code>amd-hx370</code> 的 <code>amdgpu/*</code> 是 <code>"vendor:lib/dev-modules/amdgpu.ko"</code>），該檔案必須在映像裡並宣告這個釘選，且不得已在閉包內、被核心封鎖、被同名模組遮蔽，並要有 builder 寫出的腳本或 rc 以真正的 <code>modprobe --dirname=… &lt;模組&gt;</code> 命令點名它（註解與引號內文字不算；不核對腳本條件）。驅動確實不靜態宣告、執行期才組出檔名的（例如 <code>btintel</code> 依 HCI 的 <code>cnvi_top</code>/<code>cnvr_top</code> 組出 <code>intel/ibt-*.sfi</code>/<code>.ddc</code>，或 SOF 依 PCI/DMI/ACPI 組出 <code>.ri</code>/<code>.tplg</code>），加 <code>requested_by = "runtime: &lt;單行理由&gt;"</code>；引用核心原始碼時寫明樹或 tag（例如 <code>Linux v6.18</code> 或 <code>android17-6.18</code>）與檔案及函式（行號只在已對該 tag 核實時才寫）。若任何出貨模組靜態宣告了這個名稱，<code>requested_by</code> 會記一筆 advisory 並提示改用 <code>loaded_by</code>；兩者互斥，都只接受一行可見文字。initrd 依 stage 2 改寫後的清單（<code>first_stage_drop</code> 不算）；核心封鎖的模組與需要它的模組都不算；stock <code>modules.blocklist</code> 只對 <code>vendor_dlkm</code> 的 <code>modules.load</code> 起點生效。<code>firmware-report.json</code> 的每個字串欄位也過 output guard。<code>PASS</code> 行列出 <code>pins: &lt;總數&gt;, declared: &lt;N&gt;, runtime: &lt;N&gt;, conditional: &lt;N&gt;, advisory: &lt;N&gt;</code>。反向檢查建構閉包時的輸入錯誤（同目錄同名模組的歧義、loader 檔案不是 regular file）仍讓建置失敗，因為那是映像本身不一致。<code>PASS</code> 只證明必要模組的正向檢查與 metadata、閉包輸入、D1 與 output guard 都過（report-only 模組的 metadata 錯誤只進 <code>warnings</code>），以及釘選 schema 有效；不證明每筆釘選都被實際載入的模組請求。已知模型缺口（first-stage initrd 自己的 blocklist、partial-load rollback、硬連結變目錄與較短的後寫資料、stage-2 改寫與解開順序、缺少 dep head、父目錄不存在的 newc 紀錄、閉包低估時 <code>loaded_by</code> 變寬鬆、loader 的 shell 解析子集等）見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/HOW-IT-WORKS.md"><code>docs/HOW-IT-WORKS.md</code></a>。新機型請讓 <code>advisory: 0</code>，非 0 時逐行看 <code>ADVISORY firmware pin:</code>。<code>firmware-report.json</code> 的 <code>pins</code> 記錄 <code>kind</code>、<code>declared_by</code>、命中的 <code>declarations</code> 與 <code>glob</code>。</li>
+</ul>
+<p><code>python3 builder/lib/devprofile.py check profiles/&lt;型號&gt;</code> 只做檢查。<code>tests/builder/profile-test.py</code> 對過 KANO 開機參數相對 v0.2.0 的差異：<code>xe.force_probe</code>、拿掉的三個 <code>console=</code>，以及兩個 RPL SOF 檔。<code>tests/builder/repro.sh</code> 對過的逐檔相同是 final26 那個較早的 builder，不是現在這張家族映像（命令列、兩個韌體檔，以及 vbmeta／initrd 的 hash 鏈都不同）。</p>
+<h2 id="第一步在目標機器上跑-probe">第一步：在目標機器上跑 probe</h2>
+<p>在目標機器上開任何 live Linux（USB），從這個 repo 執行：</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">install/gbos-probe.sh --out gbos-probe     # 不需要 root；只讀 /sys 與 /proc，不執行其他程式，只寫 --out 目錄
+</code></pre></div>
+<div class="table"><table>
+<thead><tr><th scope="col">輸出</th><th scope="col">內容</th></tr></thead>
+<tbody>
+<tr><td><code>report.txt</code></td><td>機型、韌體（UEFI、coreboot、Secure Boot）、CPU、GPU、內建碟、Wi-Fi、音效、輸入裝置，以及警告</td></tr>
+<tr><td><code>coverage.txt</code></td><td>每個 PCI／USB／ACPI 裝置在 lapis 上有沒有驅動：lapis 的模組（<code>install/probe/lapis-modules.tsv</code>）或編進核心的驅動</td></tr>
+<tr><td><code>profile.draft.toml</code></td><td><code>profiles/&lt;型號&gt;/profile.toml</code> 的起點（<code>status = "probe-only"</code>）。PCI 清單完整時可以通過 <code>devprofile.py</code> 檢查，但每個值都要確認。PCI 沒讀完時 <code>display.stack = "unknown"</code>，這份草稿故意不能通過，直到完整 probe，或人手改成 <code>native</code> 或 <code>gop-swiftshader</code></td></tr>
+<tr><td><code>probe.json</code></td><td>原始資料</td></tr>
+</tbody>
+</table></div>
+<p>它不讀序號、MAC 位址或碟上的資料。<code>lapis-modules.tsv</code> 只有 lapis（build 16452207）vendor_dlkm 與 system_dlkm 的模組名稱與它們宣告的裝置比對字串（核心的 <code>MODULE_DEVICE_TABLE</code>），由 <code>install/probe/gen-module-list.py</code> 從映像產生。Googlebook 開機之後的回報是 <code>install/gbos-report.sh</code>（可以帶這個目錄），issue 模板見文末「把結果寄回來」。</p>
+<p>常見的結論：</p>
+<ul>
+<li>GPU 是 Intel Gen12 但 xe 要 <code>xe.force_probe=&lt;ID&gt;</code>：probe 會放進草稿的 <code>cmdline.add</code>（KANO 的驗證機是 <code>46a6</code>；<code>profiles/kano</code> 收的是 SKU 表裡的 12 個 ADL-P/U 與 RPL-U ID，不是 <code>adl_p_desc</code> 全部 28 個）。</li>
+<li>GPU 沒有 lapis 驅動（例如 AMD、QEMU；CPU 要 Intel 第 12 代或 AMD Zen 5 及更新，見 COMPATIBILITY.md「CPU 最低需求」）：用 <code>profiles/generic-x86</code>（UEFI GOP framebuffer + SwiftShader，沒有 GPU 加速；只在 QEMU 驗證過，<code>display.stack = "gop-swiftshader"</code>）。</li>
+<li>內建碟只有 SATA：lapis 看不到，只能從 USB 跑。</li>
+<li>有 eMMC：USB 版映像要像 <code>nvme_init</code> 一樣把它藏起來，目前的安全規則還沒有這一項。</li>
+<li><code>ACPI0003</code>（AC 變壓器）：lapis 沒有這個驅動。KANO 用 <code>kmods = ["ac"]</code> 帶上釘選建置的 <code>ac.ko</code>（<code>builder/kmod/build-ac.sh</code>），顯示「充電中」；其他機型 probe 看到 ACPI0003 時可以同樣加上。</li>
+<li>電源鍵走 ACPI（<code>input.power_button = "acpi"</code>）的機型：GKI 的 ACPI 電源鍵驅動每次恢復都送 <code>KEY_WAKEUP</code>，暗中喚醒（RTC 鬧鐘、EC 事件）也會亮螢幕。加上 <code>kmods</code> 的 <code>gbos_wakefilter</code>（<code>builder/kmod/build-gbos_wakefilter.sh</code>）就只在電源鍵真的喚醒系統時才放行；<code>devprofile.py</code> 要求它和 <code>power_button = "acpi"</code> 一起用。</li>
+</ul>
+<h2 id="每個型號要確認的值">每個型號要確認的值</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">項目</th><th scope="col">怎麼查</th><th scope="col">KANO 的值（<code>profiles/kano/profile.toml</code>）</th></tr></thead>
+<tbody>
+<tr><td>LPSS UART／GSPI 的 PCI ID（給 pci-stub）</td><td>probe 的 <code>coverage.txt</code>，或 <code>lspci -nn</code> 找 <code>00:1e.x</code></td><td><code>cmdline.pci_stub_ids</code>：<code>8086:51a8 51a9 51aa 51ab</code></td></tr>
+<tr><td>序列埠（serial-debug 選項，僅開發用）</td><td>coreboot log／<code>/proc/iomem</code></td><td><code>cmdline.add</code>：<code>earlycon=uart8250,mmio32,0xfe03e000,…</code></td></tr>
+<tr><td>GPU 參數</td><td>probe 的 <code>report.txt</code>（<code>profile.draft.toml</code> 的 <code>display.stack</code>：xe 接得上是 <code>native</code>，沒有 lapis GPU 驅動是 <code>gop-swiftshader</code>，PCI 沒讀完是 <code>unknown</code>）</td><td><code>display.stack = "native"</code>；<code>cmdline.add</code>：<code>xe.force_probe=46a6,46a3,…</code>（7 個對到零售 KANO SKU；5 個 46a3、46b2、a721、a7ac、a7ad 是平台候選（ADL-P/RPL-U 巨集成員），KANO 對照未確認，見 docs/COMPATIBILITY.md）；<code>cmdline.tail</code>：<code>xe.enable_dpt=0</code> 等</td></tr>
+<tr><td>音效卡名稱與 UCM</td><td><code>cat /proc/asound/cards</code>；UCM 取自 chromiumos board-overlays 的 <code>files/&lt;型號&gt;/audio/ucm-config/</code></td><td><code>audio.card = "sof-nau8825"</code>，DRAS 檔在 <code>vendor.py</code> 的 <code>audio()</code></td></tr>
+<tr><td>SOF 韌體與 topology</td><td><code>dmesg | grep sof</code> 會印出要的檔名</td><td><code>[[firmware]]</code>：<code>sof-adl.ri</code>、<code>sof-rpl.ri</code>、<code>sof-{adl,rpl}-max98373-nau8825.tplg</code>（IPC3）。CX34（RTL5682）另釘 <code>sof-adl-max98360a-rt5682.tplg</code>、<code>sof-adl-max98357a-rt5682.tplg</code>，以及 <code>sof_tplg_table</code> 的 <code>sof-adl-max98360a-rt5682-2way.tplg</code> 與 <code>sof-adl-max98357a-rt5682-2way.tplg</code>（沒有 cmdline <code>tplg_filename</code>）；DRAS 要 <code>GBOS_CX34_AUDIO=1</code>。同一個旗標才在命令列加 <code>snd_sof_intel_hda_generic.dmic_num=4</code>（沒有 NHLT 時 SOF 看不到 DMIC 數量；#15 測試者回報，維護者未在 CX34 實機確認）。implemented, not verified on CX34 with the -2way file</td></tr>
+<tr><td>Wi-Fi／藍牙韌體與模組</td><td><code>dmesg | grep -E "iwlwifi|Bluetooth"</code></td><td><code>[[firmware]]</code> 的 AX211 檔、<code>wifi.modprobe = ["iwlmvm"]</code></td></tr>
+<tr><td>觸控裝置</td><td>probe 的 <code>report.txt</code>（<code>/proc/bus/input/devices</code>）</td><td><code>SYNA0000</code> 觸控板走 <code>vendor_dlkm</code> 的 <code>i2c_hid_acpi.ko</code>；二供 <code>ELAN0000</code> 觸控板走 <code>elan_i2c.ko</code>；ELAN 觸控螢幕走 <code>i2c_hid_acpi.ko</code></td></tr>
+<tr><td>鍵盤背光 LED 路徑</td><td>probe 的 <code>profile.draft.toml</code> 註解（<code>/sys/class/leds/</code>）</td><td><code>input.kbd_backlight_leds</code></td></tr>
+<tr><td>顯示密度（選用）</td><td>面板解析度與尺寸（<code>adb shell wm size</code>、規格頁），換算方式見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/DISPLAY-DENSITY.md"><code>docs/DISPLAY-DENSITY.md</code></a></td><td>不設定（<code>display.density</code> 預設 0 = 沿用原廠 <code>ro.sf.lcd_density</code>）；可設 120–480</td></tr>
+<tr><td>電源鍵來源</td><td>有沒有 <code>cros_ec_buttons</code>；沒有就放行 ACPI Power Button</td><td><code>input.power_button = "acpi"</code></td></tr>
+</tbody>
+</table></div>
+<h2 id="驗證順序照-kano-走過的順序最省時間">驗證順序（照 KANO 走過的順序最省時間）</h2>
+<ol start="0">
+<li>若目標機器裝有 Windows，進 BIOS 關閉 Secure Boot <strong>之前</strong>，<strong>必須先將每個加密磁碟區的 48 位數 BitLocker 復原金鑰備份到另一台裝置</strong>（見上方說明；<code>Suspend-BitLocker</code> 不能代替備份復原金鑰）。</li>
+<li><code>GBOS_PROFILE=profiles/&lt;型號&gt; builder/build.sh</code>：QEMU 自我測試會自動跑（設定檢查在最前面）。</li>
+<li>寫到 USB，用 serial-debug 選項開機（需要序列埠；沒有的話用 quiet，靠 <code>/data/kano-diag</code> 事後讀取）。</li>
+<li>顯示（AMD 機型切到 experimental native <code>amdgpu</code> 開機選項時，先跑 <code>dmesg | grep -E 'amdgpu|Direct firmware load'</code> 確認韌體與 IP block 初始化無 <code>-ENOENT</code>）→ OOBE → Wi-Fi → 觸控 → 音效 → 電源鍵／上蓋／休眠，對照 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/STATUS-KANO.md"><code>docs/STATUS-KANO.md</code></a> 的方法逐項驗證。</li>
+<li>任何需要放寬安全封鎖的功能，先讀 <a href="safety.html"><code>docs/SAFETY.md</code></a>。驗證通過後才把 <code>model.status</code> 改成 <code>verified</code>。</li>
+<li>用 <code>install/gbos-report.sh</code> 產生 <code>summary.md</code>，開 issue 套用 <code>.gitlab/issue_templates/new-machine.md</code>（壞掉的地方用 <code>bug.md</code>）。見下面。</li>
+</ol>
+<h2 id="把結果寄回來">把結果寄回來</h2>
+<p>在建置用的 Linux、WSL 或 macOS（bash 3.2 以上與 python3）上跑。live Linux 上的探測仍是上一節的 <code>gbos-probe.sh</code>。Googlebook 已開機、<code>adb devices</code> 看得到時：</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">install/gbos-report.sh --out gbos-report
+install/gbos-report.sh --adb --probe gbos-probe --out gbos-report   # 連同上面的 probe 目錄
+install/gbos-report.sh --probe gbos-probe --out gbos-report         # 只有 live Linux，不連 adb
+</code></pre></div>
+<p>無線除錯加 <code>--serial 位址:埠</code>。腳本只下唯讀指令，沒有 <code>adb root</code>，不安裝、不改設定、不推檔案。<code>summary.md</code> 沒有自由文字：廠商列舉、CPU 的 family／model／stepping、GPU PCI、已知驅動或 <code>other</code>（未知驅動另附 PCI 或 USB id；狀態讀不到時 id 仍留著）、建置編號、只有與映像釘選完全相同的核心版本才原樣印出。設 <code>GBOS_DEV_KERNEL_DIR=&lt;核心樹&gt;</code>，且執行中核心的 release 等於該樹的 <code>include/config/kernel.release</code> 時，寫 <code>dev-kernel</code>（開發核心不印 release）；該樹的 <code>.config</code> 是一般檔時，再依它是否等於釘選 GKI 設定（sha256）寫 <code>config pass</code>／<code>config fail</code>。其他讀得到的 release 寫 <code>other</code>、<code>wlan0</code>–<code>wlan9</code>／<code>eth0</code>–<code>eth9</code>／<code>hci0</code>–<code>hci99</code>、<code>card0</code>–<code>card99</code>／<code>renderD0</code>–<code>renderD999</code>（<code>card</code>、<code>hci</code>、<code>renderD</code> 都沒有前導零）、Wi-Fi／藍牙狀態、觸控的類型／匯流排／四碼 id、休眠次數。機型名稱、BIOS／EC 版本、CPU 型號名稱、音效卡名稱、這份清單以外的介面名稱都不寫。這些請在 issue 裡自己打。同一台機器才合併 probe：廠商列舉、CPU 三個數字，以及 PCI 匯流排上的全部裝置 id 都要一致；CPU 型號名稱不算。GPU 或 PCI 沒讀完、probe 沒有 <code>pci</code> 鍵或清單是 null、擷取檔不在（就算旁邊留著成功的 <code>.rc</code>）、或 CPU 數字不齊，就省略。DRM 清單沒擷取到是未知，不能合併，也不從 sysfs 或 uevent 建卡列。成功讀到的空清單，以及沒有 PCI id 的平台 shim，仍可合併。空的 DRM 清單是「未知」，不是「沒有原生 GPU 驅動」。只有成功擷取的清單點名的 card 才算；缺檔、ENOENT、拒絕讀取，或其他非零結束都不是成功擷取。沒被點名的卡的檔案略過，不能把顯示列改成已綁定或沒有原生 GPU 驅動。<code>ro.hardware.vulkan=pastel</code> 是這個專案的 SwiftShader（<code>vulkan.pastel.so</code>），報告寫 SwiftShader。不含 dumpsys／logcat 原文，也不提供附上原文的開關。缺值或檢查不過是「未知」。辨識到硬體不代表該功能已經驗證過。若需要原始 log，請直接向使用者索取。</p>
+<p>新機型開 GitLab issue，選 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/.gitlab/issue_templates/new-machine.md"><code>.gitlab/issue_templates/new-machine.md</code></a>（自己打機型、BIOS 版本、CPU／GPU、哪些能用、哪些不能，附上 <code>summary.md</code>）。某一項壞掉則用 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/.gitlab/issue_templates/bug.md"><code>.gitlab/issue_templates/bug.md</code></a>。報告不會替你填那些描述。</p>
+<h2 id="amd-hx370-native-選項實機關卡">amd-hx370 native 選項：實機關卡</h2>
+<p>QEMU 沒有 amdgpu，self-test 只開 safe。native 選項在實機上通過下面每一項之前，不算驗收。上面『驗證順序』第 3 步的韌體與畫面檢查仍要做。</p>
+<ol>
+<li>選 experimental native 開機。<code>dmesg</code> 裡 <code>amdgpu</code> 與 <code>Direct firmware load</code> 沒有 <code>-ENOENT</code>。畫面能起來；黑畫面就重開，改選 safe。</li>
+<li>配置、map、export、import、釋放都走完，safe 與 native 載入的是同一顆 <code>/vendor/lib64/libminigbm_gralloc.so</code>。</li>
+<li><strong>YV12 / GFX10+（硬體關卡）</strong>。<code>amdgpu_linear.c</code> 為了 Android 的 chroma stride，把 luma 對齊到兩倍的 256-byte alignment。640×480 TEXTURE 的三個平面 pitch 是 1024 / 512 / 512，不是上游在「stride 盡量小」時會得到的 768。Radeon 890M 是 GFX11.5，落在上游 <code>family &gt;= AMDGPU_FAMILY_NV</code> 的範圍。實機要配置 YV12 640×480、usage TEXTURE，用 <code>VkImageDrmFormatModifierExplicitCreateInfoEXT</code>（modifier LINEAR，pitch 1024/512/512）匯入 RADV 並取樣。RADV 拒絕這個 pitch 的話，改走上游分支：在 <code>BO_USE_GPU_HW</code> 且 <code>stride/256</code> 為奇數時不加倍，改用 <code>DRM_FORMAT_YVU420</code> 並記錄。這項不是 QEMU 檢查。</li>
+<li><code>SurfaceFlinger: trackPendingFrame: Invalid present fence</code> 不反覆出現。QEMU 上原廠庫也會出現同一對 log，所以那一行本身不是這顆重建庫的回歸；實機仍要確認它沒有一直刷。</li>
+</ol>
+<h2 id="還沒做的">還沒做的</h2>
+<ul>
+<li><code>base/</code> 仍是 KANO 那份基礎映像的逐位元組重建（<code>kano-real.img</code>），它 ESP 裡的開機選項（含 <code>xe.force_probe=46a6</code>）builder 已經不再使用：開機參數一律由 vendor_boot 的原廠參數、機型設定與安全規則產生。</li>
+<li>vendor 裡的服務與腳本名稱仍是 <code>kano-*</code>（功能通用；改名會讓 KANO 映像與已驗證的版本不同）。</li>
+<li>一般 PC 的通用顯示 fallback 已是 <code>profiles/generic-x86</code>（只在 QEMU 驗證過）；AMD HX 370 的 <code>profiles/amd-hx370</code> 預設走相同的 safe GOP + SwiftShader 路徑（已在 QEMU 開到設定精靈驗證）。safe 與 native 兩個選項載入同一顆 <code>/vendor/lib64/libminigbm_gralloc.so</code>（<code>[gralloc]</code>、<code>tools/minigbm</code>：<code>backend_amdgpu</code> 與 <code>backend_vkms</code> 都在這顆檔裡，差別是開機選項選哪個 backend）。QEMU 沒有 amdgpu，所以 native 選項不在 self-test 裡。實機仍未驗證，見 <code>research/amd/PLAN.md</code>。</li>
+</ul>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/NEW-DEVICE.md">docs/NEW-DEVICE.md · 3dd388d</a></p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="who">Googlebook Anywhere</p>
+<p>這不是 Google 的官方專案。Googlebook、Android 和 Chrome 是 Google 產品的名稱；本專案與 Google 沒有關係。</p>
+<p>GPL-3.0-or-later，Copyright 2026 ImL1s。瀏覽器版以 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 為基礎。</p>
+<ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">測量結果</a></li><li><a href="contributing.html">參與貢獻</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">最近的變更</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">授權全文</a></li></ul>
+</div></footer>
+<script src="../assets/site.js" data-copy="複製" data-copied="已複製" defer></script>
+</body>
+</html>

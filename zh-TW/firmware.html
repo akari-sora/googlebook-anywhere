@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第一步：把 KANO 換成 UEFI 韌體 | Googlebook Anywhere</title>
+<meta name="description" content="原廠 ChromeOS 韌體只開簽章過的 ChromeOS，所以 Googlebook 需要 MrChromebox 的 UEFI Full ROM。這一步會改寫主機板上的韌體晶片，有變磚風險。這個專案刻意不提供刷寫工具：">
+<meta name="theme-color" content="#0b1420">
+<link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/firmware.html">
+<link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/firmware.html">
+<link rel="alternate" hreflang="zh-TW" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/firmware.html">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/page.css">
+</head>
+<body data-page="firmware">
+<a class="skip" href="#text">跳到內文</a>
+<header class="top"><div class="in">
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
+<nav aria-label="主選單"><a href="browser.html">瀏覽器</a><a href="pc.html">電腦</a><a href="tablet.html">平板</a><a href="index.html#speed">速度</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">原始碼</a></nav>
+<details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">語言: </span>繁體中文</summary><ul><li><a href="../firmware.html" lang="en" hreflang="en">English</a></li><li><a href="firmware.html" lang="zh-TW" hreflang="zh-TW" aria-current="true">繁體中文</a></li></ul></details>
+</div></header>
+<div class="head"><img class="lines" src="../assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>第一步：把 KANO 換成 UEFI 韌體</h1></div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="所有頁面"><section><h2>三種開始方式</h2><ul><li><a href="browser.html">打開網頁</a></li><li><a href="tablet.html">平板 App（開發中）</a></li><li><a href="pc.html">安裝到電腦</a></li></ul></section>
+<section><h2>電腦版說明</h2><ul><li><a href="compatibility.html">支援的機型</a></li><li><a href="safety.html">安全說明</a></li><li><a href="firmware.html" aria-current="page">更換韌體</a></li><li><a href="install-internal.html">裝進內建硬碟</a></li><li><a href="upgrade.html">更新</a></li><li><a href="troubleshooting.html">疑難排解</a></li><li><a href="new-device.html">加入新機型</a></li></ul></section>
+<section><h2>專案</h2><ul><li><a href="benchmarks.html">測量結果</a></li><li><a href="build.html">自己建置網頁版</a></li><li><a href="contributing.html">參與貢獻</a></li></ul></section></nav>
+<details class="headings" open><summary>本頁內容</summary><nav aria-label="本頁內容"><ul><li class="h2"><a href="#你需要">你需要</a></li><li class="h2"><a href="#1-開發者模式">1. 開發者模式</a></li><li class="h2"><a href="#2-先跑唯讀檢查">2. 先跑唯讀檢查</a></li><li class="h2"><a href="#3-用-suzyq-解除寫入保護">3. 用 SuzyQ 解除寫入保護</a></li><li class="h2"><a href="#4-執行-mrchromebox-腳本">4. 執行 MrChromebox 腳本</a></li><li class="h2"><a href="#5-之後">5. 之後</a></li></ul></nav></details><main id="text">
+<p>原廠 ChromeOS 韌體只開簽章過的 ChromeOS，所以 Googlebook 需要 <strong>MrChromebox 的 UEFI Full ROM</strong>。這一步會改寫主機板上的韌體晶片，<strong>有變磚風險</strong>。這個專案刻意不提供刷寫工具：刷寫一律交給 MrChromebox 的官方腳本，這份文件只把 KANO 需要的步驟整理在一起，並附上官方說明的連結（2026-10-13 對照）。遇到問題或兩邊說法不同時，請以官方文件為準。</p>
+<ul>
+<li>官方支援表（KANO：RW_LEGACY 與 UEFI Full ROM 都支援，寫入保護的解除方式是 <code>CR50 (SuzyQ)</code>）：<a href="https://docs.mrchromebox.tech/docs/supported-devices.html">https://docs.mrchromebox.tech/docs/supported-devices.html</a></li>
+<li>解除寫入保護：<a href="https://docs.mrchromebox.tech/docs/firmware/wp/disabling.html">https://docs.mrchromebox.tech/docs/firmware/wp/disabling.html</a></li>
+<li>韌體工具腳本：<a href="https://docs.mrchromebox.tech/docs/fwscript.html">https://docs.mrchromebox.tech/docs/fwscript.html</a></li>
+</ul>
+<h2 id="你需要">你需要</h2>
+<ul>
+<li>Acer Chromebook Spin 714，型號 CP714-1WN 或 CP714-2WN（共用代號 KANO 主機板；13 代 CP714-2WN 亦稱 Zydron），量產版。</li>
+<li>一條 <strong>SuzyQ</strong>（CCD 除錯）線：KANO 的寫入保護在 Cr50 安全晶片上，官方支援表上 KANO 的方法就是 SuzyQ。官方的 CR50 說明另外提到拔電池等方法，但支援表的 KANO 列只寫 SuzyQ，這份文件不涵蓋其他方法。</li>
+<li>機器<strong>不能</strong>被學校或公司註冊／管理：官方文件說這種裝置的 CCD 被鎖住，<code>gsctool</code> 與 SuzyQ 的方法都不能用。</li>
+<li>一支隨身碟：備份原廠韌體用（日後要回到 ChromeOS 就靠它）。</li>
+<li>充電器全程插著，電量 50% 以上。</li>
+</ul>
+<h2 id="1-開發者模式">1. 開發者模式</h2>
+<p>依 Google 的說明進入開發者模式（<code>Esc</code> + <code>Refresh</code> + 電源 → <code>Ctrl+D</code>）。<strong>這會清除 ChromeOS 上的所有本機資料。</strong>後面的指令都在登入畫面按 <code>Ctrl+Alt+F2</code>（VT2），以 <code>chronos</code> 登入後執行。</p>
+<h2 id="2-先跑唯讀檢查">2. 先跑唯讀檢查</h2>
+<p>在 VT2 執行：</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">curl -LO https://gitlab.com/aa22396584/googlebook-anywhere/-/raw/main/install/kano-check.sh &amp;&amp; bash kano-check.sh
+</code></pre></div>
+<p><code>kano-check.sh</code> 只讀取資料，不寫任何東西。它會檢查：</p>
+<ul>
+<li>機型是不是 KANO；</li>
+<li>CPU 是不是量產 stepping；</li>
+<li>HWID 有沒有 <code>TEST</code>；</li>
+<li>目前的韌體、開發者模式、寫入保護、電量與充電器。</li>
+</ul>
+<p>結果是 <code>RESULT: STOP</code> 就不要繼續；有 WARN 的話，先弄清楚原因再繼續。<code>RESULT: UNKNOWN</code> 表示 CPU 的 stepping／型號或韌體認不出來（例如 13 代 CP714-2WN 的 Raptor Lake CPU <code>family 6 model 186</code>），這個檢查不能當作依據，請自己對照 MrChromebox 的官方文件。<code>RESULT: GO</code>（只有 12 代 Alder Lake-P stepping 3 或 4 才會出現）只表示這個檢查<strong>沒有找到已知的阻礙</strong>，不代表保證刷得成功：刷寫仍以 MrChromebox 的官方腳本與文件為準。</p>
+<p>最重要的一項是<strong>工程樣機</strong>（CPU stepping 小於 3，或 HWID 含 TEST）。這是這個專案在開發機上觀察到的結果，不是官方說法：開發這個專案的那台就是工程樣機，公開韌體沒有它的 microcode，刷下去會卡在記憶體初始化；它的韌體是另外手動補上 microcode 的。</p>
+<h2 id="3-用-suzyq-解除寫入保護">3. 用 SuzyQ 解除寫入保護</h2>
+<p>照官方「CR50」一節的步驟（這裡是摘要，指令與順序以官方頁面為準）：</p>
+<ol>
+<li><strong>打開 CCD</strong>：在 VT2 執行 <code>sudo gsctool -a -o</code>，依提示在最多約五分鐘內多次按電源鍵（實體確認）。成功時會顯示
+<code>PP Done!</code>，機器會重開進<strong>一般模式（開發者模式被關掉）</strong>，官方說明這是正常的。</li>
+<li><strong>重新進入開發者模式</strong>（同第 1 步，本機資料會再被清除一次），回到 VT2 以 <code>chronos</code> 登入。</li>
+<li>SuzyQ 的 USB-C 端接 KANO 左側（靠上）的 USB-C 孔（只有一個孔是 CCD 孔），USB-A 端接在 KANO 自己的 USB 孔上（官方預設的 loopback 接法）。<code>ls /dev/ttyUSB*</code> 應該看到 <code>ttyUSB0</code>、<code>ttyUSB1</code>、<code>ttyUSB2</code> 三個。沒有的話先把 USB-C 接頭翻面、換另一個孔；還是不行，官方的做法是把 USB-A 端接到另一台電腦，在那台電腦上送下面的指令。</li>
+<li>解除硬體寫入保護（含開機時的設定，Cr50 重開後也維持）：
+<div class="code"><pre tabindex="0"><code class="language-sh">echo "wp disable" &gt; /dev/ttyUSB0
+echo "wp disable atboot" &gt; /dev/ttyUSB0
+</code></pre></div></li>
+<li><strong>重設 CCD 權限</strong>（官方步驟）：
+<div class="code"><pre tabindex="0"><code class="language-sh">echo "ccd reset factory" &gt; /dev/ttyUSB0
+</code></pre></div>
+官方說明這會把 CCD 的權限（包括 <code>AllowUnverifiedRo</code>、<code>OverrideWP</code>、<code>FlashAP</code>、<code>OpenFromUSB</code>）設成 Always，<strong>日後才能用
+SuzyQ 救磚</strong>。代價是：之後任何人只要拿到這台機器和一條 SuzyQ 線，不需要實體確認就能解除寫入保護、重刷韌體。</li>
+<li>驗證（VT2）：<code>sudo gsctool -a -w</code> 應顯示 <code>Flash WP: forced disabled</code>，<code>at boot:</code> 也是 <code>forced disabled</code>；<code>sudo gsctool -a -I</code> 的 CCD 權限應為 <code>Y</code>／<code>Always</code>；<code>crossystem wpsw_cur</code> 應為 <code>0</code>。全部符合後重開機。</li>
+</ol>
+<h2 id="4-執行-mrchromebox-腳本">4. 執行 MrChromebox 腳本</h2>
+<p>官方要求以一般使用者執行：<strong>不要先 <code>sudo su</code></strong>，直接在 VT2 的 <code>chronos</code> 下執行：</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">cd; curl -LOf https://mrchromebox.tech/firmware-util.sh &amp;&amp; sudo bash firmware-util.sh
+</code></pre></div>
+<ol>
+<li>選 <strong>Install/Update UEFI (Full ROM) Firmware</strong>。</li>
+<li>腳本會先問要不要備份原廠韌體：<strong>一定要備份</strong>，存到隨身碟，再複製一份到別台電腦。</li>
+<li>完成後關機，再開機會看到 UEFI 韌體的畫面（官方說明：之後直接以 UEFI 模式開機，ChromeOS 不能再開）。</li>
+</ol>
+<h2 id="5-之後">5. 之後</h2>
+<ul>
+<li>繼續 <a href="pc.html#安裝步驟">PC 手冊</a>的第二步（建置映像）與第三步（寫入隨身碟、開機）。</li>
+<li>Googlebook 本身不會更新韌體：映像已移除韌體更新程式，也封鎖了相關驅動（見 SAFETY.md）。</li>
+<li>量產機要更新 UEFI 韌體時，只用 MrChromebox 的官方腳本，照官方文件做；這個專案沒有測試過韌體更新。</li>
+<li><strong>工程樣機（CPU stepping 小於 3 或 HWID 含 TEST）不要跑任何韌體更新，也不要跑 MrChromebox 的腳本</strong>：公開韌體沒有它的 microcode。</li>
+<li>要回到 ChromeOS：用 MrChromebox 腳本的「Restore Stock Firmware」選項，指定第 4 步存的備份。</li>
+</ul>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/FIRMWARE.md">docs/FIRMWARE.md · 3dd388d</a></p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="who">Googlebook Anywhere</p>
+<p>這不是 Google 的官方專案。Googlebook、Android 和 Chrome 是 Google 產品的名稱；本專案與 Google 沒有關係。</p>
+<p>GPL-3.0-or-later，Copyright 2026 ImL1s。瀏覽器版以 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 為基礎。</p>
+<ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">測量結果</a></li><li><a href="contributing.html">參與貢獻</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">最近的變更</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">授權全文</a></li></ul>
+</div></footer>
+<script src="../assets/site.js" data-copy="複製" data-copied="已複製" defer></script>
+</body>
+</html>

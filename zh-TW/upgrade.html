@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>升級（保留資料） | Googlebook Anywhere</title>
+<meta name="description" content="兩種都用同一套更新方式：預期保留 /data（App、檔案、Google 帳號），不碰任何韌體；實際保留結果需自行確認。中途失敗時，原本的版本通常仍能開機。唯一的例外是 ESP 連新舊兩份開機檔案都放不下、又加了 --without-fallback：見下面「ESP 放不下兩個版本」。">
+<meta name="theme-color" content="#0b1420">
+<link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/upgrade.html">
+<link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/upgrade.html">
+<link rel="alternate" hreflang="zh-TW" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/upgrade.html">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/page.css">
+</head>
+<body data-page="upgrade">
+<a class="skip" href="#text">跳到內文</a>
+<header class="top"><div class="in">
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
+<nav aria-label="主選單"><a href="browser.html">瀏覽器</a><a href="pc.html">電腦</a><a href="tablet.html">平板</a><a href="index.html#speed">速度</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">原始碼</a></nav>
+<details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">語言: </span>繁體中文</summary><ul><li><a href="../upgrade.html" lang="en" hreflang="en">English</a></li><li><a href="upgrade.html" lang="zh-TW" hreflang="zh-TW" aria-current="true">繁體中文</a></li></ul></details>
+</div></header>
+<div class="head"><img class="lines" src="../assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>升級（保留資料）</h1></div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="所有頁面"><section><h2>三種開始方式</h2><ul><li><a href="browser.html">打開網頁</a></li><li><a href="tablet.html">平板 App（開發中）</a></li><li><a href="pc.html">安裝到電腦</a></li></ul></section>
+<section><h2>電腦版說明</h2><ul><li><a href="compatibility.html">支援的機型</a></li><li><a href="safety.html">安全說明</a></li><li><a href="firmware.html">更換韌體</a></li><li><a href="install-internal.html">裝進內建硬碟</a></li><li><a href="upgrade.html" aria-current="page">更新</a></li><li><a href="troubleshooting.html">疑難排解</a></li><li><a href="new-device.html">加入新機型</a></li></ul></section>
+<section><h2>專案</h2><ul><li><a href="benchmarks.html">測量結果</a></li><li><a href="build.html">自己建置網頁版</a></li><li><a href="contributing.html">參與貢獻</a></li></ul></section></nav>
+<details class="headings" open><summary>本頁內容</summary><nav aria-label="本頁內容"><ul><li class="h2"><a href="#怎麼知道有新版本">怎麼知道有新版本</a></li><li class="h2"><a href="#原理兩個-slot">原理：兩個 slot</a></li><li class="h2"><a href="#隨身碟使用者linuxwsl">隨身碟使用者（Linux／WSL）</a></li><li class="h3"><a href="#esp-放不下兩個版本">ESP 放不下兩個版本</a></li><li class="h2"><a href="#內建碟使用者安裝碟">內建碟使用者（安裝碟）</a></li><li class="h2"><a href="#退回上一版">退回上一版</a></li><li class="h2"><a href="#支援-google-的新-build維護者">支援 Google 的新 build（維護者）</a></li><li class="h2"><a href="#測試">測試</a></li></ul></nav></details><main id="text">
+<p>裝好以後，新版本有兩種：</p>
+<ul>
+<li><strong>這個專案的新版本</strong>，Google 的 build 不變，例如加了驅動、改了開機參數。</li>
+<li><strong>Google 的新 build</strong>（新的 lapis recovery zip）。</li>
+</ul>
+<p>兩種都用同一套更新方式：預期保留 <code>/data</code>（App、檔案、Google 帳號），不碰任何韌體；實際保留結果需自行確認。中途失敗時，原本的版本通常仍能開機。唯一的例外是 ESP 連新舊兩份開機檔案都放不下、又加了 <code>--without-fallback</code>：見下面「ESP 放不下兩個版本」。</p>
+<h2 id="怎麼知道有新版本">怎麼知道有新版本</h2>
+<p>Google 的 OTA 簽章仍可能通過，但推測無法完成更新，且會與本專案更新工具爭用 slot。v0.3.0 映像在啟動時停止 <code>update_engine</code>；2026-10-29 KANO keep-data 更新至 16658739 後 uptime 65 分鐘時讀回 stopped，未證明全程不曾啟動；全新安裝的設定精靈／GMS 反應仍未驗證。Play 商店的 App 更新不受此限制。查詢新版請在建置用的電腦上執行：</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">install/check-updates.py [--json]   # --hint 只給 install.sh / update.sh 用；--json 與 --hint 不能並用
+</code></pre></div>
+<p>它只讀兩份公開的小 JSON，不下載映像、不帶 cookie 或 token，User-Agent 只有 <code>googlebook-anywhere-check-updates</code>，逾時 10 秒：</p>
+<ul>
+<li><strong>Google</strong>：<code>https://dl.google.com/dl/edgedl/device/recovery/production_recovery.json</code>（<code>base/builds/16452207.sh</code> 註明的 recovery 索引），找 <code>target</code> 為 <code>lapis-user</code> 的項目，<code>buildidentifier</code> 開頭的 build 編號比釘選的（<code>GBOS_LAPIS_BUILD</code>，預設 16452207）新時，印出 <code>newer Google build available: &lt;新&gt; (pinned &lt;舊&gt;)</code>。新 build 要等這個專案加上 <code>base/builds/&lt;build&gt;.sh</code> 才能建置（見「支援 Google 的新 build」）。</li>
+<li><strong>這個專案</strong>：GitLab Releases API（<code>https://gitlab.com/api/v4/projects/aa22396584%2Fgooglebook-anywhere/releases</code>，公開、不需 token），取 <code>upcoming_release</code> 不是 true 的最大 <code>vX.Y.Z</code> <code>tag_name</code>，和這份 checkout 的 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/RELEASE-NOTES.md"><code>docs/RELEASE-NOTES.md</code></a> 第 1 行比較。有新版時印出 <code>newer release available: &lt;新&gt; (this checkout &lt;舊&gt;)</code>，先 <code>git pull</code> 再更新。</li>
+</ul>
+<p>兩份格式都在 2026-10-23 對照實際回應確認過。網路不通或格式不對時印出 <code>could not check</code>，結束碼仍是 0。</p>
+<p><code>update.sh</code> 開始建置前、<code>install.sh</code> 的最後摘要都會呼叫 <code>check-updates.py --hint</code>：只在有新版本時印一行 <code>NOTE (...)</code>，其他情況不印，也不會讓安裝或更新失敗。<code>--no-update-check</code> 或 <code>GBOS_NO_UPDATE_CHECK=1</code> 跳過（離線建置；這兩個只對直接執行的 <code>install.sh</code>／<code>update.sh</code> 有效，<code>docker-install.sh</code> 沒有轉發這個選項與環境變數）；設了 <code>CI</code> 時 <code>--hint</code> 不印任何東西。</p>
+<h2 id="原理兩個-slot">原理：兩個 slot</h2>
+<p>映像本來就有 Android 的 A/B 結構：</p>
+<ul>
+<li>super 裡的動態分割區：<code>system_a</code>／<code>system_b</code>、<code>vendor_a</code>／<code>vendor_b</code>……；</li>
+<li>實體分割區：<code>boot_a</code>／<code>boot_b</code>、<code>vbmeta_a</code>／<code>vbmeta_b</code>……。</li>
+</ul>
+<p>發行的映像只填 slot a。<code>install/gbos-update.py</code> 把新版本寫進<strong>預設不會開的那個 slot</strong>，正在用的 slot 一個 byte 都不動：</p>
+<ol>
+<li>super：新版本的動態分割區寫進空間（舊的那個 slot 的分割區讓出來），再改寫 LP metadata。正在用的 slot 的位置不變；寫入前先檢查，寫入後讀回比對。</li>
+<li>實體分割區：<code>boot</code>、<code>init_boot</code>、<code>vendor_boot</code>、<code>vbmeta</code>、<code>pvmfw</code>、<code>recovery</code>、<code>ota_recovery</code> 寫進目標 slot，每個都讀回比對。</li>
+<li>ESP 上的開機檔案：
+<ul>
+<li>目標 slot 的 initrd 是 <code>/gbos/&lt;slot&gt;/initrd.img</code>：新版本的 ramdisk 用 lz4 壓縮，加上它的 bootconfig。bootconfig 裡的 <code>androidboot.slot_suffix</code> 改成這個 slot，<code>boot_part_uuid</code> 改成這顆碟的 boot_a。</li>
+<li>kernel 一樣就共用，不一樣才另放 <code>/gbos/&lt;slot&gt;/kernel.efi</code>。</li>
+</ul></li>
+<li>開機選單：
+<ul>
+<li><code>lapis-quiet.conf</code> 等選項改指向新的 slot；</li>
+<li>原本的選項改名為 <code>prev-*.conf</code>，標題後面加「(previous version)」；</li>
+<li>ESP 放得下兩個版本時才保留；Google build 相同時 kernel 共用，放得下。</li>
+</ul></li>
+</ol>
+<p>寫入的順序（每一步都會印出來）：state 檔 →（從安裝碟更新內建碟時：先處理隨身碟選單，見下面）→ 刪掉目標 slot 舊的選項與檔案
+→ 動態分割區 → 實體分割區 → LP metadata → 新的開機檔案 →（安裝碟：隨身碟選單改開新版本）→ 切換開機選單 → 刪掉 state 檔。在切換之前，沒有任何選單項目會開正在寫的那個 slot。</p>
+<p>永遠不寫：</p>
+<ul>
+<li>userdata、metadata、misc、frp_persist、desktop_security_persist、desktop_security_storage；</li>
+<li>分割表；</li>
+<li>其他所有分割區。</li>
+</ul>
+<p>工具內有寫入防護：寫到這些範圍會在寫之前失敗。</p>
+<p>開始寫之前，以下情況會拒絕，一個 byte 都不寫：</p>
+<ul>
+<li>碟上的 AVB 金鑰和新版本不同（會讓 KeyMint 的金鑰、螢幕鎖失效）；</li>
+<li>機型不同；</li>
+<li>KeyMint／Gatekeeper 的選擇不同；</li>
+<li>Google build 比碟上的舊；</li>
+<li>分割表不同（需要全新安裝）；</li>
+<li>新版本多了動態分割區（需要全新安裝）；</li>
+<li>super 放不下，或超過 super 裡這個 slot 的群組上限；</li>
+<li>映像和它的 <code>.sha256</code> 不符；</li>
+<li>ESP（或安裝碟的 XBOOTLDR）的 FAT 標示的大小超過它的分割區（mtools 會寫到下一個分割區）；</li>
+<li>打開的裝置和確認過的不同：major:minor（<code>--rdev</code>），以及 <code>write-usb.sh</code> 另外傳的 sysfs 路徑（<code>--syspath</code>）與容量（<code>--bytes</code>）。</li>
+</ul>
+<p>中途停下來時（斷電、拔線、讀回不符），ESP 上的 <code>/gbos/update-state.txt</code> 記著正在寫哪個 slot。這時：</p>
+<ul>
+<li>原本的版本仍是預設（<code>--without-fallback</code> 的例外見下面）；</li>
+<li>再跑一次同一個更新，會從那個 slot 重新寫完；</li>
+<li><code>rollback</code> 會拒絕，要先把更新跑完。</li>
+</ul>
+<p>從 v0.3.6 起，每一步都確實寫進磁碟之後才做下一步，所以斷電時也是如此。例外有兩個：斷電剛好打斷寫入，讓 ESP 自己的目錄表（FAT）或 <code>/gbos/update-state.txt</code> 只寫了一半時，不會自動修復，再跑一次可能被拒絕或停住不動；被舊版工具中斷過、ESP 又只放得下一個版本的碟，若再次斷電，可能兩個版本都開不起來。第二種情況再跑一次同一個更新就會寫完。</p>
+<h2 id="隨身碟使用者linuxwsl">隨身碟使用者（Linux／WSL）</h2>
+<p>用<strong>當初建置的同一個工作目錄</strong>，裡面有你的 AVB 金鑰：</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">git pull
+install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-&lt;你的隨身碟&gt;
+</code></pre></div>
+<p><code>update.sh</code> 依序做兩件事：</p>
+<ol>
+<li><code>install.sh --update</code>：
+<ul>
+<li>原始碼變了，舊的 base 或映像就移到 <code>base.prev</code>／<code>build.prev</code>；</li>
+<li>用保存在 <code>~/gbos-work/keys/vbmeta.pem</code> 的 AVB 金鑰與 <code>~/gbos-work/keys/apex-keys/</code> 的 APEX payload／container keyset 重建。AVB 金鑰旁的 <code>apex-keys/</code> 目錄是簽章身分的一部分；請和 AVB 金鑰放在一起、一起備份，每次更新都用同一對建置。若 <code>GBOS_AVB_KEY</code> 指到暫存目錄裡的複本，預設 keyset 目錄會跟著變、每次建置都會產生全新的 APEX keyset；請把 <code>GBOS_APEX_KEYS_DIR</code> 指到固定的持久目錄。v0.1.0 的工作目錄第一次執行時，會從 <code>base/keys/</code> 複製 AVB 金鑰；APEX keyset 則由首次啟用 IFMA 修補的建置建立並持續沿用。</li>
+</ul></li>
+<li><code>sudo install/write-usb.sh --keep-data &lt;映像&gt; &lt;隨身碟&gt;</code>：
+<ul>
+<li>和全新寫入一樣的防呆：只接受 USB 整顆碟、不能是系統碟或使用中、要輸入序號；</li>
+<li>然後交給 <code>gbos-update.py</code>。</li>
+</ul></li>
+</ol>
+<blockquote>
+<p><strong>不要刪 <code>~/gbos-work/keys/</code>，也不要只備份 <code>vbmeta.pem</code> 而漏掉 <code>apex-keys/</code></strong>。遺失其中任何一組都會改變映像身分。<code>out/build-info.txt</code> 記下兩個 APEX 指紋（payload 公鑰 SPKI 與 container 憑證的 SHA-256）；更新前後比對，必須維持相同指紋。第一次從 Google 簽章的 APEX 更新到自行重簽的 APEX 尚未在 KANO 實機驗證；更新前應保存資料並記錄 build-info 中的兩個 APEX 指紋，後續建置必須維持相同指紋。若身分不連續，請停止 keep-data 更新並改做全新安裝。</p>
+</blockquote>
+<h3 id="esp-放不下兩個版本">ESP 放不下兩個版本</h3>
+<p>Google 新 build 換了 kernel 時就是這種情況：KANO 的 ESP 是 64 MiB，kernel 約 27 MB，兩個版本的 kernel 加 initrd 放不下。工具會拒絕並說明。這時加 <code>--without-fallback</code> 再執行一次，開機選單只剩新版本，而且順序是先刪舊檔案、再寫新檔案：</p>
+<ul>
+<li><strong>從刪掉舊檔案到切換選單之前，這顆碟自己的開機選單哪個版本都開不了</strong>。工具停在這段期間時會明說（包括重跑時又停下）；/data 不受影響，再跑一次同一個指令就會寫完（隨身碟是在另一台電腦上更新的，所以一定能重跑）。</li>
+<li>只有新的開機檔案還放得進舊檔案旁邊、只差兩個 previous-version 選項的幾 KiB 時，才會先寫新檔案、切換之後再刪舊檔案；實際上幾乎不會遇到。</li>
+</ul>
+<p>想退回時，用舊的映像再跑一次 <code>write-usb.sh --keep-data</code>。舊映像在 <code>~/gbos-work/build.prev/</code>。</p>
+<h2 id="內建碟使用者安裝碟">內建碟使用者（安裝碟）</h2>
+<p>內建碟上的 Googlebook 要用安裝碟更新，不是 <code>write-usb.sh --keep-data</code>（那個指令會拒絕多了 XBOOTLDR 與 kano-maint 的碟）。2026-10-29 已在 KANO 由 16452207 slot a keep-data 更新至 16658739 slot b；套件清單、帳號數、設定、鎖定狀態及主要使用者檔名比對相同，個人檔案內容、逐項 App 資料／登入有效性未驗證，見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/VERIFICATION-v0.3.0.md">驗收紀錄</a>；先備份並保留原有 AVB 與 APEX 簽章身分，確認後再執行：</p>
+<ol>
+<li>在自己的電腦建出新映像。用<strong>同一個</strong>映像跑 <code>install/stick/make-pristine.py</code>，再跑 <code>install/make-installer-stick.sh</code>（<code>--root</code> 與 <code>--xbootldr</code> 見 <code>install/stick/README.md</code>）。維護系統會寫進新的安裝碟檔，不必在隨身碟上再跑 <code>setup-stick.sh</code>。</li>
+<li><code>sudo install/write-usb.sh &lt;安裝碟檔&gt; /dev/disk/by-id/usb-&lt;你的隨身碟&gt;</code>。不要加 <code>--keep-data</code>。</li>
+<li>從隨身碟選單選「Update Googlebook on the internal disk (keep data)」。</li>
+</ol>
+<p>手上已經有一支維護系統隨身碟、只想換其中的 Googlebook 分割區時，開發者仍可用 git repo 裡的 <code>tools/harness/kano-delta-push.py</code>（發行包沒有這個工具），然後重做 pristine 與選單。那不是上面這條一般流程。</p>
+<p>這個選項和安裝程式用同一套開機防護：</p>
+<ul>
+<li>lockdown、<code>efi=noruntime</code>；</li>
+<li>完整的 module_blacklist、built-in 驅動的 initcall 封鎖。</li>
+</ul>
+<p>執行時：</p>
+<ol>
+<li>先顯示內建碟目前的版本與 slot；</li>
+<li>要你輸入序號最後 4 碼；</li>
+<li>核對隨身碟上的新版本（super 的 SHA-256 等），再寫入另一個 slot。</li>
+</ol>
+<p>隨身碟選單也會跟著更新：</p>
+<ul>
+<li>寫入任何 slot 之前：隨身碟上的「Googlebook (internal disk)」與「Googlebook (internal disk, previous version)」都改開正在用的版本，用的是隨身碟上的複本（<code>/gbos-nvme/&lt;slot&gt;/</code>，從內建碟本身複製；隨身碟原本的複本可能比較舊，例如內建碟曾用另一支安裝碟更新過）。指向目標 slot 的項目與檔案先刪掉；</li>
+<li>新 slot 寫完、讀回比對之後：「Googlebook (internal disk)」改開新版本，「(previous version)」開原本的版本；</li>
+<li>中途停下時：隨身碟上的「Googlebook (internal disk)」開的是完整的版本（只差最後一步時是新版本，否則是原本的版本），再選一次這個選單項目就會寫完；</li>
+<li>更新完成後，隨身碟選單的預設設成「Googlebook (internal disk)」。</li>
+</ul>
+<p>內建碟的 ESP 放不下兩個版本時（Google 換 kernel 的新 build），內建碟的更新<strong>一律</strong>先刪舊檔案（不需要
+<code>--without-fallback</code>）：從那時到切換選單之前，內建碟自己的選單開不了任何版本，只能從這支安裝碟的「Googlebook (internal disk)」開機。</p>
+<p>有兩支安裝碟時：用其中一支更新過內建碟之後，另一支上的「Googlebook (internal disk)」與「(previous version)」還是舊的複本，開了會用舊的 kernel／initrd 開已經換過的 slot。不要直接開那支安裝碟上的這兩個選項；先用它跑一次更新（或
+<code>rollback --stick-boot</code>，它會拒絕不一致的複本），讓它重新同步。</p>
+<h2 id="退回上一版">退回上一版</h2>
+<p>2026-10-29 的失敗候選曾兩次退回舊版並保留資料；成功更新至 16658739 後再退回仍未驗證。新版可能已升級 <code>/data</code>，保留 previous-version 選項不保證舊版可開機。</p>
+<ul>
+<li><strong>開機選單</strong>：選「Googlebook KANO quiet (previous version)」，就是更新前的那個 slot，用的是同一份 /data。</li>
+<li><strong>改成預設</strong>：<code>gbos-update.py rollback &lt;碟&gt; [--rdev MAJ:MIN] [--stick-boot &lt;安裝碟的 XBOOTLDR&gt;] [--allow-build-change]</code>
+（需要 root，碟上的系統不能在執行中）。它把「目前」與「previous version」兩組選項互換，什麼分割區都不寫。之後的更新會寫進換下來的那個 slot。
+<ul>
+<li>block device 一定要給 <code>--rdev</code>：先用 <code>lsblk -dno MAJ:MIN &lt;碟&gt;</code> 確認是哪顆碟；</li>
+<li><code>--stick-boot</code>：安裝碟上的「Googlebook (internal disk)」與「(previous version)」也跟著互換；隨身碟的複本不是這顆碟的開機檔案時（例如之後用別支安裝碟更新過）會拒絕；</li>
+<li>更新做到一半時拒絕（要先跑完）。</li>
+</ul></li>
+<li><strong>Google build 不同時</strong>：新版本開過一次以後，Android 已經把 /data 升級了。舊版本不一定能用這份 /data 開機（Android 不支援降級）。只在新版本完全開不起來（還沒碰過 /data）時，退回才可靠；否則只能全新安裝。更新時畫面會提醒這一點，<code>rollback</code> 也會拒絕，除非加 <code>--allow-build-change</code>。</li>
+</ul>
+<h2 id="支援-google-的新-build維護者">支援 Google 的新 build（維護者）</h2>
+<p>每個 Google build 的釘選值在 <code>base/builds/&lt;build&gt;.sh</code>：</p>
+<ul>
+<li>recovery zip 的網址與 SHA-256；</li>
+<li>裡面映像的 SHA-256 與大小；</li>
+<li>每個中間產物的 SHA-256；</li>
+<li>vendor／system_ext 分割區大小。</li>
+</ul>
+<p><code>base/build-base.sh</code> 與 <code>install/install.sh</code> 讀 <code>GBOS_LAPIS_BUILD</code>（預設 16452207）選擇其中一個。</p>
+<p>本樹也提供 16658739（CL3B.260622.276.R4）的獨立 pins。選它時，整個 base 與裝置建置都要使用相同的
+<code>GBOS_LAPIS_BUILD=16658739</code>，例如：</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">GBOS_LAPIS_BUILD=16658739 GBOS_APEX_KEYS_DIR=/path/to/existing/keys/apex-keys \
+  install/install.sh --work /path/to/work --key /path/to/existing/keys/vbmeta.pem --update
+</code></pre></div>
+<p>AVB 與 APEX 金鑰必須沿用既有安裝的身分。切換 Google build 會使 base 快取失效，即使 base 原始碼沒有改變；<code>--update</code> 會保存上一份 base，再依選定的 pins 重建。16658739 保留相同 kernel／開機參數；AVB rollback index
+從 1339 更新到 stock 的 1369，分割區 UUID、fingerprint、security patch 與 APEX salts 從該 build 的原始映像核對。KANO 的這次 keep-data 更新已有上述有限實機證據；其他機器仍須按上述跨 Google build 的驗證步驟進行，不能以軟體建置或 QEMU 取代。</p>
+<p>實驗性螢幕亮起修正另須明確設定 <code>GBOS_EC=drain</code>；只選 16658739 不會啟用 drain。它不能和其他 EC 功能並用，休眠失敗恢復可能重設 AP 並丟失資料。先決條件見 <a href="safety.html">安全說明</a>，實機結果見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/VERIFICATION-v0.3.0.md">v0.3.0 驗收紀錄</a>。</p>
+<p>新增一個 build 的步驟：</p>
+<ol>
+<li>從 Google 的 recovery 索引（<code>production_recovery.json</code>）取得新 zip 的網址與 SHA-256，複製一份 <code>base/builds/16452207.sh</code> 改名。</li>
+<li>用 <code>build-base.sh --allow-drift</code> 跑一次。
+<ul>
+<li>看每個 WARNING：哪個中間產物變了、為什麼變（kernel、ramdisk、分割區大小）。</li>
+<li>確認沒問題後，把新的 SHA-256 填進新檔。</li>
+<li>分割表若和舊 build 不同，現有安裝無法 A/B 更新，<code>gbos-update.py</code> 會拒絕並要求全新安裝。這件事要寫進發行說明。</li>
+<li><code>builder/image.py</code> 用 SHA-256 釘住 build 16452207 的 vendor_boot 開機參數，<code>tests/builder/profile-test.py</code> 的 <code>VCMD</code> 也是這份參數。新 build 的參數不同時，建置會在這裡停下（fail closed）：逐項確認差異（特別是 console、SPI、看門狗相關的參數，以及 <code>_safety.toml</code> 的 <code>stock_drop</code> 是否還涵蓋），再更新這兩處。</li>
+</ul></li>
+<li>跑完整測試：
+<ul>
+<li><code>tests/builder/e2e.sh</code>（新使用者流程與 QEMU 自我測試）；</li>
+<li><code>tests/update/qemu-update.py &lt;空目錄&gt; &lt;上一版映像&gt; &lt;新映像&gt;</code>：舊版開機 → 更新 → 新 slot 開機、/data 同一個檔案系統 → previous version 開機；</li>
+<li>實機：先在隨身碟驗證，再更新內建碟。</li>
+</ul></li>
+<li>確認 KeyMint／Gatekeeper 的選擇（bootconfig 的 <code>androidboot.vendor.apex.*</code>）沒變。變了的話，更新會被拒絕：換 KeyMint 會讓已安裝系統的金鑰與螢幕鎖失效，要另外設計遷移。</li>
+</ol>
+<h2 id="測試">測試</h2>
+<ul>
+<li><code>tests/update/selftest.py &lt;空目錄&gt;</code>：小型合成碟，不需要 root 或 QEMU。涵蓋：
+<ul>
+<li>更新、第二次更新（換 kernel）、退回（含跨 Google build、安裝碟選單一起互換）；</li>
+<li>每一種拒絕（碟不變）；</li>
+<li>每一步中斷後重跑；內建碟的第二次更新在每一步中斷時，兩邊的選單都沒有項目開正在寫的 slot；</li>
+<li>內建碟模式與安裝碟選單（含兩支安裝碟輪流更新）；</li>
+<li>ESP 放不下時的兩種順序與中間的視窗；</li>
+<li>寫入防護。</li>
+</ul></li>
+<li><code>tests/update/check-updates-test.py</code>：<code>check-updates.py</code> 與 <code>update.sh</code> 提示的離線測試（<code>tests/update/fixtures/updcheck/</code> 是兩份公開 JSON 的精簡複本，加上較新／較舊的項目；網路錯誤與逾時用本機 socket）。<code>GBOS_UPDCHECK_LIVE=1</code> 時多一項讀真正的兩個網址，預設跳過。<code>install.sh</code> 摘要裡的提示在 <code>tests/install/install-sh-test.sh</code> 測。</li>
+<li><code>tests/update/power_loss.py</code>（selftest 的一部分）：記住 ESP 在上一次 flush 時的內容，每次變更前檢查是否仍有版本能開機，在每一次 flush 之前模擬斷電，再從那個狀態把更新跑完。沒有模擬的：寫到一半的 FAT 表，以及安裝碟的開機分割區。</li>
+<li><code>tests/update/mutate.py</code>：把 <code>gbos-update.py</code> 列出的防護與每一次 flush 逐一在暫存複本裡拿掉，每一項都必須讓 selftest 至少一項檢查失敗（改壞後無法編譯、或 selftest 沒有任何一項失敗就崩潰，都算這個清單的錯誤）。不在清單上的：只在寫入程式本身出錯時才會觸發的事後檢查，以及要真的 block device 才能測的 sysfs 路徑檢查（<code>tests/install/run.sh</code> 用 loop 裝置測）。</li>
+<li><code>tests/update/qemu-update.py &lt;空目錄&gt; &lt;N&gt; &lt;N+1&gt;</code>：真的映像，Linux＋KVM。依序：
+<ol>
+<li>N 第一次開機（/data 格式化）；</li>
+<li>更新；</li>
+<li>韌體 → ESP → systemd-boot 開預設（slot b）；</li>
+<li>slot b 的 serial-debug 開機：掛載的是 <code>system_b</code> 等、/data 沒有重新格式化、f2fs UUID 不變；</li>
+<li>previous version（slot a）開機：同上；</li>
+<li>在 systemd-boot 選單用按鍵選「(previous version)」。</li>
+</ol></li>
+</ul>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/UPGRADE.md">docs/UPGRADE.md · 3dd388d</a></p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="who">Googlebook Anywhere</p>
+<p>這不是 Google 的官方專案。Googlebook、Android 和 Chrome 是 Google 產品的名稱；本專案與 Google 沒有關係。</p>
+<p>GPL-3.0-or-later，Copyright 2026 ImL1s。瀏覽器版以 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 為基礎。</p>
+<ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">測量結果</a></li><li><a href="contributing.html">參與貢獻</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">最近的變更</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">授權全文</a></li></ul>
+</div></footer>
+<script src="../assets/site.js" data-copy="複製" data-copied="已複製" defer></script>
+</body>
+</html>

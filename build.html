@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build and run the browser module yourself | Googlebook Anywhere</title>
+<meta name="description" content="This builds the parts of the browser module from source and serves its page on your own computer. If you only want to try it, use the button on its page:">
+<meta name="theme-color" content="#0b1420">
+<link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/build.html">
+<link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/build.html">
+<link rel="alternate" hreflang="zh-TW" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/build.html">
+<link rel="alternate" hreflang="zh-CN" href="https://akari-sora.github.io/googlebook-anywhere/zh-CN/build.html">
+<link rel="alternate" hreflang="ja" href="https://akari-sora.github.io/googlebook-anywhere/ja/build.html">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/page.css">
+</head>
+<body data-page="build">
+<a class="skip" href="#text">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
+<nav aria-label="Main menu"><a href="browser.html">Browser</a><a href="pc.html">PC</a><a href="tablet.html">Tablet</a><a href="index.html#speed">Speed</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">Source</a></nav>
+<details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">Language: </span>English</summary><ul><li><a href="build.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="zh-TW/build.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a></li><li><a href="zh-CN/build.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="ja/build.html" lang="ja" hreflang="ja">日本語</a></li></ul></details>
+</div></header>
+<div class="head"><img class="lines" src="assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>Build and run the browser module yourself</h1></div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="All pages"><section><h2>Three ways in</h2><ul><li><a href="browser.html">Open a web page</a></li><li><a href="tablet.html">Tablet app (in development)</a></li><li><a href="pc.html">Install on a computer</a></li></ul></section>
+<section><h2>More about the PC</h2><ul><li><a href="compatibility.html">Which models work</a></li><li><a href="safety.html">Safety</a></li><li><a href="firmware.html">Change the firmware</a></li><li><a href="install-internal.html">Install to the internal disk</a></li><li><a href="upgrade.html">Update</a></li><li><a href="troubleshooting.html">When something fails</a></li><li><a href="new-device.html">Add a new model</a></li></ul></section>
+<section><h2>The project</h2><ul><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="build.html" aria-current="page">Build the web page yourself</a></li><li><a href="contributing.html">Contributing</a></li></ul></section></nav>
+<details class="headings" open><summary>On this page</summary><nav aria-label="On this page"><ul><li class="h2"><a href="#build-and-start">Build and start</a></li><li class="h2"><a href="#options">Options</a></li><li class="h2"><a href="#disk-space">Disk space</a></li><li class="h2"><a href="#how-it-works">How it works</a></li><li class="h2"><a href="#files-and-tests">Files and tests</a></li><li class="h2"><a href="#source-code-of-the-built-files">Source code of the built files</a></li></ul></nav></details><main id="text">
+<p>This builds the parts of the <a href="browser.html">browser module</a> from source and serves its page on your own computer. If you only want to try it, use the button on <a href="browser.html">its page</a>: that needs no build.</p>
+<h2 id="build-and-start">Build and start</h2>
+<p>You need macOS or Linux, Chrome, git, curl, Node.js 24 or later, and Docker. Free disk space: 15 GB for the build, 1 GB for the downloads and up to 7 GB for the browser. The first build took us 26 to 40 minutes.</p>
+<p>After the build, the page gets the parts it needs from Google's recovery file. Read <a href="browser.html#google-terms">Google's terms for it</a> first.</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+web/run.sh --build
+</code></pre></div>
+<ol>
+<li>Open the address it prints in Chrome, on the same computer. This address skips the setup wizard.</li>
+<li>Press the button in the page. It gets 2.95 GB from Google, not all 7.7 GB, through the server on your own computer, which keeps nothing of it. After an interruption, press it again: it goes on where it stopped.</li>
+<li>Wait for the first start, as in the <a href="browser.html#quick-start">quick start</a>.</li>
+<li>Ctrl-C in the terminal ends the server.</li>
+</ol>
+<p>If you already have the recovery file, or want to download all of it, use one of these. The page then asks for the file and shows no button:</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">web/run.sh --build --recovery &lt;recovery.zip&gt;
+web/run.sh --build --download-recovery
+</code></pre></div>
+<ul>
+<li><strong>Tested by us:</strong> the build on a Linux computer (arm64).</li>
+<li><strong>Not tested:</strong> the build on macOS or x86-64.</li>
+</ul>
+<h2 id="options">Options</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><td><code>--build</code></td><td>Builds the kernel, the renderer and the boot image from source in a Docker container. A second run uses what is already built.</td></tr>
+<tr><td><code>--recovery FILE</code></td><td>For a recovery file you already have: checks that it is the one this was tested with. You then choose it in the page.</td></tr>
+<tr><td><code>--download-recovery</code></td><td>Downloads the whole file from Google into the cache first (7.7 GB). Run it again to continue after an interruption.</td></tr>
+<tr><td><code>--port N</code></td><td>Another port than 8498.</td></tr>
+<tr><td><code>--check</code></td><td>Gets and checks everything, but does not start the server.</td></tr>
+</tbody>
+</table></div>
+<p>The cache is <code>~/.cache/googlebook-web</code>; <code>GBOS_WEB_CACHE</code> moves it.</p>
+<h2 id="disk-space">Disk space</h2>
+<ul>
+<li><strong>Build:</strong> about 15 GB. Docker builds our three parts from source, because no release holds them yet.</li>
+<li><strong>Downloads:</strong> about 1 GB, and 7.7 GB more with <code>--download-recovery</code>. What the button gets goes straight into the browser. A file given with <code>--recovery</code> is checked, and never copied.</li>
+</ul>
+<p>What the browser needs is on the <a href="browser.html#later-visits">page of the module</a>. A recovery file of another build is unpacked whole first, and needs up to 8 GB for that.</p>
+<h2 id="how-it-works">How it works</h2>
+<p><code>run.sh</code> fetches or builds the open parts, checks each one by SHA-256 against <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/inputs.tsv"><code>inputs.tsv</code></a>, and serves the page on 127.0.0.1. The server answers no other address.</p>
+<p>What the page does from there: <a href="browser.html#how-it-works">how it works</a>.</p>
+<h2 id="files-and-tests">Files and tests</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">Path</th><th scope="col">Contents</th></tr></thead>
+<tbody>
+<tr><td><code>run.sh</code>, <code>build.sh</code>, <code>inputs.tsv</code></td><td>Start, build from source, and the list of inputs with their SHA-256</td></tr>
+<tr><td><code>page/</code></td><td>The page and its local server</td></tr>
+<tr><td><code>site/</code></td><td>The same page as plain files for a web address, without a server of its own: <code>build.sh vendor</code>, then <code>build.sh site</code></td></tr>
+<tr><td><code>kernel/</code></td><td>Patches for unkernel and Linux, and the build script</td></tr>
+<tr><td><code>guest/</code></td><td>Our boot image: the first program and the start-up files</td></tr>
+<tr><td><code>source/</code></td><td>List of the source code behind the files we build, and the script that packs it into one archive</td></tr>
+<tr><td><code>bench/</code></td><td>The benchmark, the result of every run, and the tests of saving</td></tr>
+<tr><td><code>tools/</code></td><td>Puts the vendor partition into the right order, makes the smaller one for a web address, and finds the needed parts of the recovery file</td></tr>
+</tbody>
+</table></div>
+<p>The tests need no network, Docker or browser. The last one takes checks out of a copy, one at a time, and fails if no test notices:</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">bash tests/web/run-sh-test.sh
+bash tests/web/source-test.sh      # Linux only
+node --no-warnings tests/web/page-test.mjs
+node --no-warnings tests/web/site-test.mjs
+node --no-warnings web/bench/snap-limit-test.mjs
+node --no-warnings web/bench/snap-sum-test.mjs
+python3 -I tests/web/mutate.py
+</code></pre></div>
+<h2 id="source-code-of-the-built-files">Source code of the built files</h2>
+<p><code>web/build.sh source OUT</code> packs the complete source of the built files into one archive of about 370 MB in the folder <code>OUT</code>; it needs Docker and a git checkout without uncommitted changes in <code>web/</code>.</p>
+<p>The licenses of all files are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/LICENSES.md">LICENSES.md</a>, the notices for the built files in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/NOTICES.txt">NOTICES.txt</a>.</p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/BUILD.md">web/BUILD.md · 3dd388d</a></p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="who">Googlebook Anywhere</p>
+<p>This is not an official Google project. Googlebook, Android and Chrome are names of Google products; this project is not connected with Google.</p>
+<p>GPL-3.0-or-later, Copyright 2026 ImL1s. The browser version stands on <a href="https://github.com/pithings/unkernel">unkernel</a> by Pooya Parsa and <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> by Aditya Salunkhe.</p>
+<ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">What changed</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">Full licence text</a></li></ul>
+</div></footer>
+<script src="assets/site.js" data-copy="Copy" data-copied="Copied" defer></script>
+</body>
+</html>

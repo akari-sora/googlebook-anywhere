@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把 Googlebook OS 安裝到 x86-64 電腦 | Googlebook Anywhere</title>
+<meta name="description" content="把 Google 官方的 Googlebook OS（lapis，Android 17 桌面版）裝到原本不支援它的 x86-64 電腦上。第一個目標機型是 Acer Chromebook Spin 714（KANO 主機板）。">
+<meta name="theme-color" content="#0b1420">
+<link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/pc.html">
+<link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/pc.html">
+<link rel="alternate" hreflang="zh-TW" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/pc.html">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/page.css">
+</head>
+<body data-page="pc">
+<a class="skip" href="#text">跳到內文</a>
+<header class="top"><div class="in">
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
+<nav aria-label="主選單"><a href="browser.html">瀏覽器</a><a href="pc.html" aria-current="page">電腦</a><a href="tablet.html">平板</a><a href="index.html#speed">速度</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">原始碼</a></nav>
+<details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">語言: </span>繁體中文</summary><ul><li><a href="../pc.html" lang="en" hreflang="en">English</a></li><li><a href="pc.html" lang="zh-TW" hreflang="zh-TW" aria-current="true">繁體中文</a></li></ul></details>
+</div></header>
+<div class="head"><img class="lines" src="../assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>把 Googlebook OS 安裝到 x86-64 電腦</h1><div class="machine"><svg viewBox="0 0 1092 767" aria-hidden="true"><rect x="146" y="662" width="800" height="14" rx="4" fill="#3a434d" /><rect x="50" y="0" width="992" height="666" rx="20" fill="#aab5c1" /><rect x="53" y="3" width="986" height="660" rx="17" fill="#0a0d12" /><circle cx="546" cy="14" r="3.4" fill="#33445a"/><path d="M52 671.00L1040 671.00L1102 753.00L-10 753.00z" fill="#9aa6b2"/><path d="M82.54 676.74L1009.46 676.74L1042.9 724.30L49.1 724.30z" fill="#7f8b98"/><path d="M89.38 678.38L149.05 678.38L144.61 685.76L84.28 685.76z" fill="#20272f"/><path d="M155.04 678.38L214.71 678.38L211.01 685.76L150.68 685.76z" fill="#20272f"/><path d="M220.7 678.38L280.37 678.38L277.4 685.76L217.07 685.76z" fill="#20272f"/><path d="M286.36 678.38L346.03 678.38L343.79 685.76L283.46 685.76z" fill="#20272f"/><path d="M352.02 678.38L411.68 678.38L410.18 685.76L349.85 685.76z" fill="#20272f"/><path d="M417.68 678.38L477.34 678.38L476.58 685.76L416.25 685.76z" fill="#20272f"/><path d="M483.34 678.38L543 678.38L542.97 685.76L482.64 685.76z" fill="#20272f"/><path d="M549 678.38L608.66 678.38L609.36 685.76L549.03 685.76z" fill="#20272f"/><path d="M614.66 678.38L674.32 678.38L675.75 685.76L615.42 685.76z" fill="#20272f"/><path d="M680.32 678.38L739.98 678.38L742.15 685.76L681.82 685.76z" fill="#20272f"/><path d="M745.97 678.38L805.64 678.38L808.54 685.76L748.21 685.76z" fill="#20272f"/><path d="M811.63 678.38L871.3 678.38L874.93 685.76L814.6 685.76z" fill="#20272f"/><path d="M877.29 678.38L936.96 678.38L941.32 685.76L880.99 685.76z" fill="#20272f"/><path d="M942.95 678.38L1002.62 678.38L1007.72 685.76L947.39 685.76z" fill="#20272f"/><path d="M83.04 687.56L148.65 687.56L144.27 694.94L77.94 694.94z" fill="#20272f"/><path d="M154.73 687.56L220.34 687.56L216.76 694.94L150.42 694.94z" fill="#20272f"/><path d="M226.42 687.56L292.04 687.56L289.24 694.94L222.9 694.94z" fill="#20272f"/><path d="M298.11 687.56L363.73 687.56L361.72 694.94L295.38 694.94z" fill="#20272f"/><path d="M369.81 687.56L435.42 687.56L434.2 694.94L367.87 694.94z" fill="#20272f"/><path d="M441.5 687.56L507.11 687.56L506.69 694.94L440.35 694.94z" fill="#20272f"/><path d="M513.19 687.56L578.81 687.56L579.17 694.94L512.83 694.94z" fill="#20272f"/><path d="M584.89 687.56L650.5 687.56L651.65 694.94L585.31 694.94z" fill="#20272f"/><path d="M656.58 687.56L722.19 687.56L724.13 694.94L657.8 694.94z" fill="#20272f"/><path d="M728.27 687.56L793.89 687.56L796.62 694.94L730.28 694.94z" fill="#20272f"/><path d="M799.96 687.56L865.58 687.56L869.1 694.94L802.76 694.94z" fill="#20272f"/><path d="M871.66 687.56L937.27 687.56L941.58 694.94L875.24 694.94z" fill="#20272f"/><path d="M943.35 687.56L1008.96 687.56L1014.06 694.94L947.73 694.94z" fill="#20272f"/><path d="M76.69 696.75L138.01 696.75L133.58 704.13L71.59 704.13z" fill="#20272f"/><path d="M144.17 696.75L205.5 696.75L201.8 704.13L139.81 704.13z" fill="#20272f"/><path d="M211.66 696.75L272.98 696.75L270.01 704.13L208.03 704.13z" fill="#20272f"/><path d="M279.14 696.75L340.47 696.75L338.23 704.13L276.24 704.13z" fill="#20272f"/><path d="M346.63 696.75L407.95 696.75L406.45 704.13L344.46 704.13z" fill="#20272f"/><path d="M414.11 696.75L475.43 696.75L474.67 704.13L412.68 704.13z" fill="#20272f"/><path d="M481.6 696.75L542.92 696.75L542.89 704.13L480.9 704.13z" fill="#20272f"/><path d="M549.08 696.75L610.4 696.75L611.1 704.13L549.11 704.13z" fill="#20272f"/><path d="M616.57 696.75L677.89 696.75L679.32 704.13L617.33 704.13z" fill="#20272f"/><path d="M684.05 696.75L745.37 696.75L747.54 704.13L685.55 704.13z" fill="#20272f"/><path d="M751.53 696.75L812.86 696.75L815.76 704.13L753.77 704.13z" fill="#20272f"/><path d="M819.02 696.75L880.34 696.75L883.97 704.13L821.99 704.13z" fill="#20272f"/><path d="M886.5 696.75L947.83 696.75L952.19 704.13L890.2 704.13z" fill="#20272f"/><path d="M953.99 696.75L1015.31 696.75L1020.41 704.13L958.42 704.13z" fill="#20272f"/><path d="M70.34 705.93L137.76 705.93L133.38 713.31L65.24 713.31z" fill="#20272f"/><path d="M144 705.93L211.42 705.93L207.83 713.31L139.69 713.31z" fill="#20272f"/><path d="M217.66 705.93L285.07 705.93L282.28 713.31L214.14 713.31z" fill="#20272f"/><path d="M291.32 705.93L358.73 705.93L356.72 713.31L288.59 713.31z" fill="#20272f"/><path d="M364.98 705.93L432.39 705.93L431.17 713.31L363.04 713.31z" fill="#20272f"/><path d="M438.64 705.93L506.05 705.93L505.62 713.31L437.48 713.31z" fill="#20272f"/><path d="M512.29 705.93L579.71 705.93L580.07 713.31L511.93 713.31z" fill="#20272f"/><path d="M585.95 705.93L653.36 705.93L654.52 713.31L586.38 713.31z" fill="#20272f"/><path d="M659.61 705.93L727.02 705.93L728.96 713.31L660.83 713.31z" fill="#20272f"/><path d="M733.27 705.93L800.68 705.93L803.41 713.31L735.28 713.31z" fill="#20272f"/><path d="M806.93 705.93L874.34 705.93L877.86 713.31L809.72 713.31z" fill="#20272f"/><path d="M880.58 705.93L948 705.93L952.31 713.31L884.17 713.31z" fill="#20272f"/><path d="M954.24 705.93L1021.66 705.93L1026.76 713.31L958.62 713.31z" fill="#20272f"/><path d="M60.83 715.12L219.04 715.12L215.58 722.50L55.7 722.50z" fill="#20272f"/><path d="M229.59 715.12L335.06 715.12L332.83 722.50L226.24 722.50z" fill="#20272f"/><path d="M345.6 715.12L704.21 715.12L705.88 722.50L343.48 722.50z" fill="#20272f"/><path d="M714.75 715.12L820.23 715.12L823.13 722.50L716.54 722.50z" fill="#20272f"/><path d="M830.77 715.12L1031.17 715.12L1036.3 722.50L833.79 722.50z" fill="#20272f"/><path d="M411.5 729.22L680.5 729.22L684.53 750.54L407.47 750.54z" fill="#8793a0"/><path d="M-10 753.00h1112.00v4.00q0 10 -14 10.00h-1084.00q-14 0 -14 -10.00z" fill="#d5dce4"/><rect x="486" y="753" width="120" height="5" rx="2.5" fill="#7c8896" /><rect x="66" y="26" width="960" height="600" rx="3" fill="#06090d" /></svg><div class="glass" style="left:6.044%;top:3.390%;width:87.912%;height:78.227%"><img src="../assets/pc-welcome.webp" alt=""></div></div></div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="所有頁面"><section><h2>三種開始方式</h2><ul><li><a href="browser.html">打開網頁</a></li><li><a href="tablet.html">平板 App（開發中）</a></li><li><a href="pc.html" aria-current="page">安裝到電腦</a></li></ul></section>
+<section><h2>電腦版說明</h2><ul><li><a href="compatibility.html">支援的機型</a></li><li><a href="safety.html">安全說明</a></li><li><a href="firmware.html">更換韌體</a></li><li><a href="install-internal.html">裝進內建硬碟</a></li><li><a href="upgrade.html">更新</a></li><li><a href="troubleshooting.html">疑難排解</a></li><li><a href="new-device.html">加入新機型</a></li></ul></section>
+<section><h2>專案</h2><ul><li><a href="benchmarks.html">測量結果</a></li><li><a href="build.html">自己建置網頁版</a></li><li><a href="contributing.html">參與貢獻</a></li></ul></section></nav>
+<details class="headings" open><summary>本頁內容</summary><nav aria-label="本頁內容"><ul><li class="h2"><a href="#快速開始">快速開始</a></li><li class="h2"><a href="#一眼看懂">一眼看懂</a></li><li class="h2"><a href="#畫面">畫面</a></li><li class="h2"><a href="#現況kano-實機">現況（KANO 實機）</a></li><li class="h2"><a href="#安裝步驟">安裝步驟</a></li><li class="h3"><a href="#1-換成-uefi-韌體一次">1. 換成 UEFI 韌體（一次）</a></li><li class="h3"><a href="#2-建置映像在你的電腦上約-1030-分鐘不含-77-gb-下載">2. 建置映像（在你的電腦上，約 10～30 分鐘，不含 7.7 GB 下載）</a></li><li class="h3"><a href="#3-寫入隨身碟並開機">3. 寫入隨身碟並開機</a></li><li class="h3"><a href="#4-裝到-kano-的內建碟安裝碟">4. 裝到 KANO 的內建碟（安裝碟）</a></li><li class="h2"><a href="#其他-x86-64-電腦實驗性v02">其他 x86-64 電腦（實驗性，v0.2）</a></li><li class="h2"><a href="#回報你的機器">回報你的機器</a></li><li class="h2"><a href="#文件">文件</a></li><li class="h2"><a href="#repo-結構">Repo 結構</a></li><li class="h2"><a href="#開發者">開發者</a></li><li class="h2"><a href="#參與貢獻">參與貢獻</a></li><li class="h2"><a href="#授權">授權</a></li></ul></nav></details><main id="text">
+<p>這是 PC 模組的完整手冊，整個專案的介紹在<a href="index.html">首頁</a>。</p>
+<p>把 Google 官方的 <strong>Googlebook OS</strong>（lapis，Android 17 桌面版）裝到原本不支援它的 x86-64 電腦上。第一個目標機型是
+<strong>Acer Chromebook Spin 714（KANO 主機板）</strong>。</p>
+<video src="../assets/way-pc.zh-TW.mp4" aria-label="做一支開機隨身碟，插上電腦，從它開機：繪製的 Acer Chromebook Spin 714，螢幕上是兩張設定過程的實機截圖" width="960" height="540" controls loop muted playsinline preload="metadata"></video>
+<ul>
+<li>下載與版本說明：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/releases">GitLab Releases</a>（目前版本見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/RELEASE-NOTES.md">docs/RELEASE-NOTES.md</a>，較早版本見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/RELEASE-HISTORY.md">docs/RELEASE-HISTORY.md</a>，皆為中英雙語）</li>
+<li>實機證據：KANO 0023 已通過內建 SSD 保留資料更新及原生相機驗收。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/STATUS-KANO.md">內建 SSD 結果</a> · <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/VERIFICATION-v0.3.3.md">先前的 USB 相機與 s2idle 驗收</a> · <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/VERIFICATION-v0.3.0.md">v0.3.0 驗收</a> · <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/VERIFICATION-v0.3.1.md">v0.3.1</a> · <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/VERIFICATION-v0.2.3.md">v0.2.3</a></li>
+<li>原始碼與 issue：<a href="https://gitlab.com/aa22396584/googlebook-anywhere">gitlab.com/aa22396584/googlebook-anywhere</a>（正本）。GitHub 上的 <a href="https://github.com/akari-sora/googlebook-anywhere">akari-sora/googlebook-anywhere</a> 是唯讀鏡像，issue 與下載請到 GitLab。</li>
+</ul>
+<blockquote>
+<p>這不是 Google 的官方專案。repo 裡沒有 Google 復原映像裡的任何檔案：腳本從 Google 下載官方 recovery 映像，用固定的 SHA-256 核對後，在你自己的電腦上建出可開機的映像。不刷韌體、不寫 SPI／EC／Cr50。</p>
+<p><strong>Google 對映像的條款</strong>。Google 的<a href="https://developers.google.com/googlebook">下載頁面</a>寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：復原映像檔（recovery image）僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 <a href="https://policies.google.com/terms">Google 服務條款</a>和 <a href="https://policies.google.com/privacy">Google 隱私權政策</a>。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。</p>
+</blockquote>
+<p><strong>目錄：</strong><a href="#快速開始">快速開始</a> · <a href="#一眼看懂">一眼看懂</a> · <a href="#畫面">畫面</a> · <a href="#現況kano-實機">現況</a> · <a href="#安裝步驟">安裝步驟</a> · <a href="#其他-x86-64-電腦實驗性v02">其他 x86-64 電腦</a> · <a href="#回報你的機器">回報你的機器</a> · <a href="#文件">文件</a> · <a href="#repo-結構">Repo 結構</a> · <a href="#開發者">開發者</a> · <a href="#參與貢獻">參與貢獻</a> · <a href="#授權">授權</a></p>
+<h2 id="快速開始">快速開始</h2>
+<p>需要一台 Linux x86-64 電腦（或 Windows 加 WSL2、macOS 加 Docker）、80 GB 可用磁碟空間和一支隨身碟。要下載 7.7 GB，建置約 10 到 30 分鐘。<code>install/install.sh --check-host</code> 會檢查這台電腦是否具備建置需要的一切，並列出缺少的套件，不會下載任何東西。</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+install/install.sh --work ~/gbos-work
+sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/by-id/usb-&lt;你的隨身碟&gt;
+</code></pre></div>
+<p>最後一行會清空隨身碟。Spin 714 要先換成 <a href="firmware.html">UEFI 韌體</a>，這一步有可能讓機器變磚。其他電腦請先讀<a href="#其他-x86-64-電腦實驗性v02">其他 x86-64 電腦</a>：那個機型設定還在實驗階段。</p>
+<h2 id="一眼看懂">一眼看懂</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">項目</th><th scope="col">現況</th></tr></thead>
+<tbody>
+<tr><td>實測硬體（範圍有限）</td><td>一台 Acer Spin 714 KANO 工程樣機，Alder Lake-P K0 處理器、iGPU <code>8086:46a6</code>。0023 已從 USB 與內建 NVMe 開機。</td></tr>
+<tr><td>其他 KANO 型號</td><td>12 代 CP714-1WN、13 代 CP714-2WN／Zydron（i3／i5／i7）已補齊內顯 ID 與 13 代音效韌體，應可用，<strong>尚未實機測試</strong></td></tr>
+<tr><td>ASUS Chromebook Vibe CX34 Flip（brya／mithrax）</td><td>只有使用者回報。建置時設 <code>GBOS_CX34_AUDIO=1</code> 才會用它的音效卡；一位測試者回報這組設定下內建麥克風可以錄音（<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/issues/15">issue #15</a>）。維護者沒有實機驗證。Spin 714 不要設這個旗標。見 <a href="troubleshooting.html">docs/TROUBLESHOOTING.md</a>「音效問題」</td></tr>
+<tr><td>CPU 下限</td><td>Intel 第 12 代或 AMD Zen 5 及更新；ROG Ally Zen 4 使用實驗性相容修補，其他較舊的 CPU 預期開不了機（<a href="compatibility.html">docs/COMPATIBILITY.md</a>「CPU 最低需求」）</td></tr>
+<tr><td>其他 x86-64 電腦</td><td>實驗性 <code>generic-x86</code>、<code>amd-hx370</code> 與 <code>rog-ally</code>；實機功能尚未驗收。Ally 第六版映像的核心會拒絕過長黑名單；修正版核心已通過隔離 QEMU 對照，尚未重建映像，見 <a href="safety.html">安全說明</a></td></tr>
+<tr><td>安裝方式</td><td>自己建映像（約 10～30 分鐘，另需 7.7 GB 下載、80 GB 磁碟）→ 寫入 USB 隨身碟開機；要裝到內建碟用「安裝碟」</td></tr>
+<tr><td>內建 SSD 狀態</td><td>保留資料更新已將 0023 安裝到內建 A 槽。獨立讀回確認舊 B 槽和 29 個資料保護範圍完整，Android 已從 A 啟動並登入原帳戶。</td></tr>
+<tr><td>安全</td><td>已移除已知韌體更新程式；核心封鎖政策仍須驗證實際生效，Ally 第六版映像有已知失效，見 <a href="safety.html">安全說明</a></td></tr>
+</tbody>
+</table></div>
+<details>
+<summary>原始說明（機型與內顯 ID 的完整描述）</summary>
+<p>把 Google 官方的 <strong>Googlebook OS</strong>（lapis，Android 17 桌面版）裝到原本不支援它的 x86-64 電腦上。目標機型是共用
+<strong>KANO</strong> 主機板的 <strong>Acer Chromebook Spin 714 家族（12 代 CP714-1WN 與 13 代 CP714-2WN／Zydron，i3／i5／i7）</strong>；<strong>目前唯一在實機上測試過的只有其中一個 SKU（內顯 <code>8086:46a6</code> 的 Alder Lake-P K0 工程樣機）</strong>，其餘 KANO 子型號已補齊內顯 PCI ID 與 13 代 SOF 音效韌體（應可用，尚未實機測試，見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/STATUS-KANO.md">docs/STATUS-KANO.md</a>）。<strong>v0.2.0 只放行內顯 <code>46a6</code>；其他內顯 ID 的 SKU 會黑畫面（未在這台開過的零售與 coreboot 列出的 SKU 為推論）。</strong></p>
+</details>
+<h2 id="畫面">畫面</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">Acer Chromebook Spin 714（KANO）實機</th><th scope="col">同一台，設定精靈</th><th scope="col">一般 x86 電腦（<code>generic-x86</code>，QEMU）</th></tr></thead>
+<tbody>
+<tr><td><img src="../assets/kano-welcome.png" alt="KANO 實機上的 Googlebook 歡迎畫面" width="1920" height="1200" loading="lazy" decoding="async"></td><td><img src="../assets/kano-setup.png" alt="KANO 實機上的 Googlebook 設定精靈" width="1920" height="1200" loading="lazy" decoding="async"></td><td><img src="../assets/generic-x86-qemu.png" alt="generic-x86 映像在 QEMU 的歡迎畫面" width="1280" height="800" loading="lazy" decoding="async"></td></tr>
+</tbody>
+</table></div>
+<p>前兩張是 KANO 實機的螢幕截圖（全新映像開到設定精靈，2026-10-12）。第三張是通用版映像在 QEMU 裡的畫面：從韌體一路開到設定精靈，畫面由韌體的 framebuffer 加 CPU 繪圖輸出（2026-10-13，新使用者流程 <code>install.sh</code> 建出的映像）。</p>
+<h2 id="現況kano-實機">現況（KANO 實機）</h2>
+<p>以下紀錄各自適用於所記載的映像，測試對象為一台第 12 代 KANO 工程樣機；其他 SKU 未測試。R6、R8 為未發布候選，睡眠與省電驗收須按各映像分別確認。</p>
+<p>圖例：✅ 已在該實機測過 · 🟡 部分可用，或只測了一部分 · ⚪ 未驗證 · ⚠️ 已知問題 · ❌ 不能用</p>
+<div class="table"><table>
+<thead><tr><th scope="col">功能</th><th scope="col">狀態</th></tr></thead>
+<tbody>
+<tr><td>桌面、Wi-Fi、觸控板、鍵盤、電源鍵</td><td>✅ 在各自記載的映像上可用</td></tr>
+<tr><td>喇叭、麥克風</td><td>✅ 內建 SSD 的原生相機錄到 44.1 kHz 單聲道 AAC，79 個完整秒都有訊號。先前的 USB 驗收也測得內建麥克風雙聲道輸入。喇叭播放沿用較早版本的實測。</td></tr>
+<tr><td>藍牙</td><td>🟡 可開啟；未發布 R8 候選可搜尋到附近裝置，配對、使用及重連未驗證</td></tr>
+<tr><td>休眠／喚醒</td><td>🟡 0023 USB 通過 45 秒 s2idle。內建 SSD 的 Android 回報休眠 45 秒，喚醒後仍是同一次開機，並拍得新照片。待機耗電與 S0ix 仍待測量。</td></tr>
+<tr><td>電池電量、「充電中」顯示</td><td>✅ 較早映像曾實測可用</td></tr>
+<tr><td>觸控螢幕、觸控筆</td><td>🟡 偵測得到，還沒做實際點擊測試</td></tr>
+<tr><td>耳機孔</td><td>⚪ 未驗證</td></tr>
+<tr><td>USB-C 資料與外接螢幕</td><td>🟡 預設開啟（<code>typec</code>）。issue #12 使用者回報可用；維護者尚未實機確認。載入 EC 後的 S0ix 也尚未量到</td></tr>
+<tr><td>螢幕關著時用鍵盤叫醒</td><td>⚠️ 已知問題，請用電源鍵或開合上蓋</td></tr>
+<tr><td>自動旋轉、光感測</td><td>❌ 目前 Android 沒有可用感測器</td></tr>
+<tr><td>鍵盤背光調整</td><td>⚠️ v0.3.1 含背光曲線來源修正，尚未實機驗證；先前 R6 USB 候選可控制亮／滅，但曲線有缺陷，詳見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/STATUS-KANO.md">KANO 狀態</a></td></tr>
+<tr><td>內建相機</td><td>🟡 內建 A 槽使用 0023 選用 overlay，實拍 1924×1092 JPEG 並在相簿重開。79.19 秒的 1080p H.264 影片完整解出 2,376 幀。受控橫移與色彩調整仍待驗收。</td></tr>
+</tbody>
+</table></div>
+<p>每一項的驗證方式見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/STATUS-KANO.md">docs/STATUS-KANO.md</a>。</p>
+<details>
+<summary>完整說明（待機、喚醒過濾、機型對照）</summary>
+<p>在該工程樣機與各自記載的映像上，以下日常功能曾經實測：桌面、Wi-Fi、觸控板、鍵盤、喇叭、麥克風、電源鍵、上蓋休眠／喚醒；藍牙可開啟，未發布 R8 候選搜尋到附近裝置，但配對、使用及重連未驗證。觸控螢幕與觸控筆偵測得到，但還沒做實際點擊測試。每一項的驗證方式見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/STATUS-KANO.md">docs/STATUS-KANO.md</a>。</p>
+<p>自動旋轉與光感測、鍵盤背光曲線及電池待機耗電仍待驗證。12 月紀錄涵蓋內建 A、舊開機槽、資料讀回與原生相機原檔；11 月的 USB 紀錄另有雙聲道麥克風與 s2idle 實測。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/STATUS-KANO.md">內建 SSD 驗收</a> · <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/VERIFICATION-v0.3.3.md">USB 驗收</a>
+「充電中」圖示：v0.2 起映像帶 ACPI 充電器驅動（<code>ac.ko</code>，只讀 ACPI，不送 EC 指令），KANO 實機上接充電器時 Android 顯示充電中（2026-10-13）。待機：v0.1 闔上蓋子或關螢幕後幾十秒內會自己亮起（每次暗中喚醒都帶一個電源鍵的 <code>KEY_WAKEUP</code>）；v0.2 起映像帶
+<code>gbos_wakefilter.ko</code>，電源鍵沒有喚醒系統時就丟掉它。KANO 實機上闔蓋 300 秒期間暗中喚醒 10 次，螢幕都沒亮；螢幕關閉時按電源鍵會亮、開蓋會亮螢幕。<strong>已知問題</strong>：螢幕關著時按鍵盤可能叫不醒螢幕（喚醒那一下按鍵送到 Android 之前，模組已經把 <code>KEY_WAKEUP</code> 丟掉了）。這是較早映像的已知問題，v0.2.1 沒有修。10-29 選用 16658739＋實驗性 drain 的 KANO 已通過 keep-data 更新與限定範圍的資料保留比對，timeout 入睡約 33 分鐘沒有自行亮屏，之後鍵盤喚醒成功；該候選的 S0ix、電源鍵、闔蓋／開蓋、音訊與成功更新後退回未驗證，詳見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/VERIFICATION-v0.3.0.md">驗收紀錄</a>。</p>
+<p><strong>KANO 僅有一台工程樣機（<code>8086:46a6</code> Alder Lake-P K0）做過部分實機測試</strong>：<code>profiles/kano</code> 的 12 個內顯 ID 裡，7 個對到零售 KANO SKU，5 個（<code>46a3</code>、<code>46b2</code>、<code>a721</code>、<code>a7ac</code>、<code>a7ad</code>）是平台候選（ADL-P/RPL-U 巨集成員），KANO 對照未確認，見 <a href="compatibility.html">docs/COMPATIBILITY.md</a>。零售對照寫在 STATUS-KANO 與 COMPATIBILITY（Acer 零售型號與 coreboot 的 KANO 清單）。涵蓋 12 代 CP714-1WN 的 ADL-P/U 與 13 代 CP714-2WN／Zydron 的 RPL-U，含單通道變體；是 <code>adl_p_desc</code> 的子集（不用 <code>*</code>）以及 ADL／RPL SOF 韌體，但除 <code>46a6</code> 工程樣機外的量產 SKU 均尚未實機測試（各 SKU 狀態與待測項目見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/STATUS-KANO.md">docs/STATUS-KANO.md</a>、<a href="firmware.html">docs/FIRMWARE.md</a>）。v0.2 起另有實驗性的 <code>profiles/generic-x86</code>，給 GPU 在 Googlebook 核心裡沒有驅動的
+x86-64 UEFI 電腦（例如 AMD；CPU 要 Intel 第 12 代或 AMD Zen 5 及更新，更舊的預期開不了機，見 <a href="compatibility.html">docs/COMPATIBILITY.md</a>「CPU 最低需求」）：用韌體的畫面輸出（GOP framebuffer）加 CPU 繪圖（SwiftShader），在 QEMU（<code>-cpu host</code>）開到設定精靈，沒有
+GPU 加速，尚未在任何實體 PC 上測試，見下面「其他 x86-64 電腦（實驗性）」。新機型的適配見 <a href="new-device.html">docs/NEW-DEVICE.md</a>。開起來的機器請用「回報你的機器」產生 <code>summary.md</code>，貼到 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/.gitlab/issue_templates/new-machine.md"><code>.gitlab/issue_templates/new-machine.md</code></a>
+或 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/.gitlab/issue_templates/bug.md"><code>.gitlab/issue_templates/bug.md</code></a>。</p>
+</details>
+<h2 id="安裝步驟">安裝步驟</h2>
+<p>使用前請讀 <a href="safety.html">docs/SAFETY.md</a>，特別是「資料安全取捨」：<code>/data</code> 沒有加密。遇到問題先看 <a href="troubleshooting.html">docs/TROUBLESHOOTING.md</a>。</p>
+<h3 id="1-換成-uefi-韌體一次">1. 換成 UEFI 韌體（一次）</h3>
+<p>照 <a href="firmware.html">docs/FIRMWARE.md</a>：進入開發者模式後，先跑唯讀的 <code>install/kano-check.sh</code> 確認沒有已知的阻礙（<code>GO</code> 不代表保證刷得成功），再用 MrChromebox 的官方腳本換成 UEFI Full ROM（需要 SuzyQ 線解除寫入保護）。這一步有變磚風險，這個專案不代為刷寫，一切以官方文件為準。</p>
+<h3 id="2-建置映像在你的電腦上約-1030-分鐘不含-77-gb-下載">2. 建置映像（在你的電腦上，約 10～30 分鐘，不含 7.7 GB 下載）</h3>
+<p>本專案不轉交 Google 的映像，所以每個人都要從官方 zip 自己建一次。腳本會自動下載、核對、建置。需要約 80 GB 磁碟空間。</p>
+<div class="table"><table>
+<thead><tr><th scope="col">你的電腦</th><th scope="col">指令</th></tr></thead>
+<tbody>
+<tr><td><strong>Linux</strong>（x86-64）</td><td><code>install/install.sh --work ~/gbos-work</code></td></tr>
+<tr><td><strong>Windows</strong>（WSL2，建議）</td><td>在 WSL 的 Ubuntu 裡照 Linux 做（缺少的套件與安裝指令會印在畫面上）。沒有 KVM 時加 <code>--no-selftest</code>（映像不會經過 QEMU 自我測試）。要用 Docker Desktop 的話，也是在 WSL 裡執行 <code>install/docker-install.sh</code>（打開 Docker Desktop 的 WSL 整合）；這個腳本需要 bash，不要在 PowerShell 或 cmd 裡跑</td></tr>
+<tr><td><strong>macOS</strong>（Docker Desktop）</td><td><code>install/docker-install.sh --work ~/gbos-work</code>（Docker 的磁碟上限要 80 GB 以上；Apple 晶片用 x86 模擬，比較慢）</td></tr>
+</tbody>
+</table></div>
+<p><code>install/install.sh --check-host</code> 會檢查這台電腦是否具備建置需要的一切，並列出缺少的套件，不會下載任何東西；一般執行時也會先做同樣的檢查。容器裡已經有全部套件。</p>
+<p><code>docker-install.sh</code> 的路徑（repo、<code>--work</code>、<code>--zip</code> 等）不能含 <code>:</code>；Linux 主機有 KVM 時，容器會帶上 <code>/dev/kvm</code> 的群組，照樣做 QEMU 自我測試。</p>
+<details>
+<summary><code>install.sh</code> 做了哪些事（點開）</summary>
+<p><code>install.sh</code> 不需要 root，依序：</p>
+<ol>
+<li>從 Google 下載官方 recovery zip，核對 SHA-256。預設是 lapis build <code>16452207</code>（<code>CL3B.260622.271.R1</code>）；也可選已釘選的 <code>16658739</code>（<code>CL3B.260622.276.R4</code>），見 <a href="upgrade.html">升級</a>。</li>
+<li><code>base/build-base.sh</code> 重建基礎映像（中間產物，不能直接開機），換上軟體 KeyMint／Gatekeeper，並用<strong>你自己新產生的 AVB 金鑰</strong>（<code>~/gbos-work/base/keys/vbmeta.pem</code>）重簽。otatools 與兩個 APEX 從 ci.android.com 的公開建置取得。</li>
+<li><code>builder/fetch-inputs.sh</code> 從 linux-firmware、sof-bin 與 ChromiumOS board-overlays 取得 KANO 的韌體與音效設定。KANO 的 ACPI 充電器驅動 <code>ac.ko</code> 由 <code>builder/kmod/build-ac.sh</code> 從固定版本的核心原始碼與工具鏈建置（另外下載約 2.5 GB，建完會刪掉約 9 GB 的暫存），同一棵核心樹接著建 <code>gbos_wakefilter.ko</code>（<code>builder/kmod/build-gbos_wakefilter.sh</code>）。</li>
+<li><code>builder/build.sh</code> 產生 KANO 映像，接著在 QEMU 裡開機自我測試（Android 開機檢查、從映像自己的 ESP 開機的整條開機鏈）。KANO 的 QEMU 沒有 GPU，完整 framework 開機與 system_server 不反覆重啟兩項記為 <code>NOT_RUN</code>，不阻擋映像完成；<code>image.log</code>、<code>build-info.txt</code> 與建置摘要都會記下原因。其餘檢查及所有分割區的 APK/APEX alignment gate 仍必須通過。這不能代替實機的完整 Android 開機驗收；有 GOP 顯示裝置的 QEMU 設定仍強制執行這兩項。見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/HOW-IT-WORKS.md#建置流程">建置流程</a>。<code>docker-install.sh</code> 在沒有 KVM 的主機上（例如 macOS）、或加了 <code>--no-selftest</code> 時會略過這一步，並在映像旁留下 <code>.not-self-tested</code>
+標記。<strong>這樣的映像沒有經過 QEMU 開機驗證</strong>，只做了建置時的檢查。</li>
+</ol>
+<p>在一台 12 執行緒、NVMe 的 Linux 主機上約 10 分鐘（base 2.5 分鐘、映像與兩個 QEMU 測試 7.5 分鐘）。</p>
+</details>
+<h3 id="3-寫入隨身碟並開機">3. 寫入隨身碟並開機</h3>
+<p>成品是 <code>~/gbos-work/build/image/googlebook-kano.img</code>，旁邊的 <code>.sha256</code> 是它的核對碼。<strong>寫入會清掉整支隨身碟。</strong></p>
+<ul>
+<li><strong>Linux</strong>：<code>sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/by-id/usb-&lt;你的隨身碟&gt;</code>
+（只接受 USB 整顆碟，拒絕系統碟與使用中的碟，要你輸入碟的序號確認，寫完會整段回讀比對，再把備份 GPT 移到隨身碟尾端並核對）。需要先裝 <code>sgdisk</code>（<code>gdisk</code> 套件），沒有的話什麼都不寫就停止。映像旁有 <code>.not-self-tested</code> 時，還要多輸入 <code>untested</code> 才會寫。預設也會把隨身碟剩下的空間給 /data（<code>userdata</code> 分割區）：映像本身的 userdata 只有約 4.3 GB，不擴大的話大隨身碟大多用不到，Play 也可能因空間不足拒絕安裝 App。只改 userdata 那一筆（移到最後一個分割區之後，GUID、類型、名稱與屬性不變），開頭 16 MiB 寫零，第一次開機由 Android 以新大小格式化 /data。加 <code>--no-grow</code> 則照舊寫映像原本的大小。這項只在磁碟映像檔與 loop 裝置上測過（<code>tests/install/</code>），還沒在真的隨身碟上、也沒開機驗證擴大後的映像。Etcher 與 Rufus（下面）原樣寫入，用它們寫的隨身碟 /data 仍約 4.3 GB。</li>
+<li><strong>macOS、Windows</strong>：用 <a href="https://etcher.balena.io/">balenaEtcher</a>（Mac／Windows／Linux）或 <a href="https://rufus.ie/">Rufus</a>
+（Windows，選「DD 映像」模式）。WSL 建出來的檔案在 Windows 的 <code>\\wsl$\Ubuntu\home\&lt;你&gt;\gbos-work\build\image\</code>。寫入前先核對：Windows <code>certutil -hashfile googlebook-kano.img SHA256</code>，macOS <code>shasum -a 256 googlebook-kano.img</code>，結果要和 <code>.sha256</code> 檔的內容相同。</li>
+</ul>
+<p>插到 KANO 開機，預設選項是 <strong>Googlebook KANO quiet</strong>。慢速隨身碟首次開機要幾分鐘，也可能跳出「沒有回應」的對話框（選「等待」）。這個檔沒有維護系統，不能拿來裝內建碟。要裝到內建 NVMe，做下面第 4 步。</p>
+<p>之後的新版本用 <code>install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-&lt;你的隨身碟&gt;</code> 更新，<code>/data</code> 保留，舊版本留在開機選單上（「(previous version)」）。<strong>保留 <code>~/gbos-work/keys/</code></strong>：AVB 金鑰旁的 <code>apex-keys/</code> 目錄是簽章身分的一部分；請和 AVB 金鑰放在一起、一起備份，每次更新都用同一對建置。若 <code>GBOS_AVB_KEY</code> 指到暫存目錄裡的複本，預設 keyset 目錄會跟著變、每次建置都會產生全新的 APEX keyset；請把 <code>GBOS_APEX_KEYS_DIR</code> 指到固定的持久目錄。<code>out/build-info.txt</code> 記下兩個 APEX 指紋（payload 公鑰 SPKI 與 container 憑證的 SHA-256），更新前後比對、必須相同。見 <a href="upgrade.html">docs/UPGRADE.md</a>。在建置用的電腦上跑 <code>install/check-updates.py</code>（或加 <code>--json</code>）就知道有沒有新版本：唯讀，只讀兩份小的公開 JSON（Google 的 recovery 索引 <code>production_recovery.json</code>，看有沒有比選定的 <code>GBOS_LAPIS_BUILD</code>（預設 16452207）更新的 <code>lapis-user</code> build；這個專案的 GitLab releases 列表，看有沒有比這份 checkout 的 <code>docs/RELEASE-NOTES.md</code> 更新的 <code>vX.Y.Z</code> tag），10 秒逾時、普通 User-Agent、不帶 cookie 或 token，絕不下載映像。Google 有新 build 要等這個專案加上 <code>base/builds/</code> 的釘選才能建置。網路不通時印 <code>could not check</code>，結束碼仍是 0。<code>update.sh</code>（建置前）與 <code>install.sh</code> 的最後摘要只在有新版本時印一行 <code>NOTE (...)</code>；<code>--no-update-check</code> 或 <code>GBOS_NO_UPDATE_CHECK=1</code> 關閉，設了 <code>CI</code> 時不印。見 UPGRADE.md「怎麼知道有新版本」。</p>
+<h3 id="4-裝到-kano-的內建碟安裝碟">4. 裝到 KANO 的內建碟（安裝碟）</h3>
+<p><code>install/make-installer-stick.sh</code> 把你建好的 Googlebook 映像做成<strong>一個</strong>安裝碟檔（旁邊寫 <code>.sha256</code>），開機後選「Install Googlebook to the internal disk」就能裝到內建 NVMe。</p>
+<details>
+<summary>安裝碟檔裡有什麼、要多大的隨身碟（點開）</summary>
+<p><code>install/make-installer-stick.sh</code> 把你建好的 Googlebook 映像做成<strong>一個</strong>安裝碟檔，旁邊寫 <code>.sha256</code>。它只寫這個檔，不開區塊裝置，也不需要 root。檔案裡已經有：</p>
+<ul>
+<li>Googlebook，複製到它最後一個分割區為止（映像尾端多出來的磁區不複製）。</li>
+<li>512 MiB 的 <code>XBOOTLDR</code>：<code>vmlinuz-linux</code>、<code>initramfs-linux.img</code>，以及四個開機選項（Install Googlebook to the internal disk、Update Googlebook on the internal disk (keep data)、Googlebook (internal disk)、Googlebook (internal disk) serial-debug）。沒有普通 Maintenance 殼層。讀序號時會載入 NVMe 驅動，碟看得到；內建碟只會在選了安裝項、並輸入序號之後才被清掉，確認前不寫入、不掛載、也不丟棄。</li>
+<li>7936 MiB（8321499136 bytes）的 <code>kano-maint</code>（ext4，裡面的檔案擁有者記成 uid 0）：<code>gbos-install</code> 與它的服務、<code>gbos-update.py</code>、安裝程式自己會核對的 pristine 資料、<code>module-blacklist.txt</code>、<code>builtin-initcalls.txt</code>。</li>
+</ul>
+<p>成功時印 <code>minimum_stick_sectors</code>。預設做出的檔案就是這個磁區數（512 bytes 一區），可以稀疏存放。Googlebook 複製到 LBA 37244880 的代表映像是 54546417 磁區、27927765504 bytes。報 28.0 GB 的隨身碟是 28000000000 bytes（28×10^9），裝得下這份檔。<code>write-usb.sh</code> 拒絕比映像檔還小的碟。別的映像用它自己印出的 <code>minimum_stick_sectors</code>。稀疏存放不會少掉這個容量。</p>
+</details>
+<p>這一步要在 Linux x86_64 上做。<code>assemble</code> 用 <code>unshare -U -r -m -p --fork</code> 與 chroot 做 initramfs，一般使用者命名空間必須允許。macOS 與 <code>docker-install.sh</code> 可以建上面的 Googlebook 映像，做不了維護系統這一步。<code>fetch</code> 拒絕還沒有的快取目錄。<code>assemble</code> 的 <code>--out</code> 還不能存在。<code>make-pristine.py</code> 的輸出目錄還不能存在。<code>pack</code> 不是這段的輸入。順序與磁區下限的細節見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/install/stick/README.md">install/stick/README.md</a>。</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">mkdir -p "$HOME/gbos-maint/cache"
+install/stick/make-maint.sh fetch --cache "$HOME/gbos-maint/cache"
+install/stick/make-maint.sh assemble --cache "$HOME/gbos-maint/cache" --out "$HOME/gbos-maint/maint"
+install/stick/make-pristine.py ~/gbos-work/build/image/googlebook-kano.img "$HOME/gbos-maint/pristine"
+install/make-installer-stick.sh \
+  --image ~/gbos-work/build/image/googlebook-kano.img \
+  --out "$HOME/gbos-maint/stick.img" \
+  --xbootldr "$HOME/gbos-maint/maint/xbootldr" \
+  --root "$HOME/gbos-maint/maint/root" \
+  --pristine "$HOME/gbos-maint/pristine"
+sudo install/write-usb.sh "$HOME/gbos-maint/stick.img" /dev/disk/by-id/usb-&lt;你的隨身碟&gt;
+</code></pre></div>
+<p><code>pristine</code> 必須來自<strong>同一個</strong> Googlebook 映像。寫入仍是 <code>write-usb.sh</code>（只接受 USB 整顆碟、要輸入序號、寫完回讀，再把備份 GPT 移到碟尾）。不要加 <code>--keep-data</code>：<code>install/gbos-update.py</code> 拒絕磁碟上有發行版沒有的分割區，多出來的就是 XBOOTLDR 與 kano-maint。</p>
+<p>開機後選 <strong>Install Googlebook to the internal disk</strong> 會執行全新安裝並清除內建磁碟。已有受支援系統時，可選 <strong>Update Googlebook on the internal disk (keep data)</strong> 更新非使用中的槽位。實測 KANO 已將 0023 安裝到 A，保留 B 與 29 個受保護範圍。維護系統位於 <code>kano-maint</code>，QEMU 也能直接啟動該安裝檔。<a href="install-internal.html">內建碟安裝說明</a> · <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/STATUS-KANO.md">KANO 實測</a></p>
+<p>使用前請讀 <a href="safety.html">docs/SAFETY.md</a>，特別是「資料安全取捨」：<code>/data</code> 沒有加密。</p>
+<h2 id="其他-x86-64-電腦實驗性v02">其他 x86-64 電腦（實驗性，v0.2）</h2>
+<p>給 Googlebook 核心沒有 GPU 驅動的 x86-64 UEFI 電腦（例如 AMD），以及想先試試看的人。CPU 要 Intel 第 12 代或 AMD Zen 5 及更新；更舊的 CPU（Intel 第 11 代及更早、AMD Zen 4 及更早）缺少 Googlebook 直接使用的指令，預期開不了機（見 <a href="compatibility.html">docs/COMPATIBILITY.md</a>「CPU 最低需求」）。<strong>只在 QEMU（<code>-cpu host</code>）開到設定精靈驗證過，還沒在任何實體 PC 上開過</strong>；畫面靠韌體的 framebuffer、繪圖靠 CPU（沒有 GPU 加速），會慢，解析度由韌體決定。</p>
+<ol>
+<li><strong>先看相容性（唯讀）</strong>：在目標電腦上開任何 Linux 隨身碟（例如 Ubuntu 的 Live USB），執行
+<code>install/gbos-probe.sh --out gbos-probe</code>。它只讀 <code>/sys</code> 與 <code>/proc</code>，不載入模組、不碰磁碟、不讀序號，結果在
+<code>gbos-probe/report.txt</code>：哪些裝置 Googlebook 有驅動（Wi-Fi、音效、觸控板、儲存裝置…），哪些沒有。</li>
+<li><strong>建置</strong>（Linux 或 WSL2）：<code>GBOS_PROFILE=profiles/generic-x86 install/install.sh --work ~/gbos-generic</code>。會多下載 Cuttlefish 公開建置裡的 SwiftShader（釘選 SHA-256），並從釘選的核心樹建 <code>gbos_efifb.ko</code>。成品是 <code>~/gbos-generic/build/image/googlebook-generic-x86.img</code>。<code>docker-install.sh</code> 目前只建 KANO。</li>
+<li><strong>寫入與開機</strong>：和上面第 3 步一樣寫入隨身碟。目標電腦要能從 USB 開 UEFI 開機、<strong>關閉 Secure Boot</strong>（映像沒有 Secure Boot 簽章）。
+<ul>
+<li><strong>Windows / BitLocker 必做前置步驟（進 BIOS 改 Secure Boot 之前）</strong>：如果目標電腦有裝 Windows，進 BIOS 動 Secure Boot 之前，先在管理員 PowerShell 執行 <code>manage-bde -status</code> 檢查每個磁碟區。只要有任何磁碟區啟用了 BitLocker，<strong>必須先把每個加密磁碟區的 48 位數 BitLocker 復原金鑰（Recovery Key）備份到另一台裝置</strong>（到 <a href="https://aka.ms/myrecoverykey">https://aka.ms/myrecoverykey</a> 或對 <code>manage-bde -status</code> 列出的每個加密磁碟區執行 <code>manage-bde -protectors -get &lt;磁碟區&gt;</code>，例如 <code>C:</code>、<code>D:</code>，並抄寫／拍照到手機）。切換 Secure Boot 可能會改變開機量測與 BitLocker 所綁定的 TPM PCR（例如 PCR 7，或依平台設定綁定的 PCR 0、2、4、11），下次開回 Windows 時<strong>可能會要求輸入 48 位數復原金鑰</strong>。<code>Suspend-BitLocker -MountPoint "C:" -RebootCount 1</code> 只是備份好復原金鑰之後的選用便利指令（暫停期間磁碟上的金鑰未受 TPM 保護，且重開機次數用完後仍會檢查 TPM PCR；回到 Windows 後請用 <code>manage-bde -status</code>／<code>Resume-BitLocker</code> 確認保護已恢復），<strong>絕對不能代替備份 48 位數復原金鑰</strong>。</li>
+<li>預設選項是 <strong>Googlebook generic x86 quiet</strong>。</li>
+</ul></li>
+</ol>
+<p>韌體、TPM、EC 的路徑和 KANO 一樣封鎖（同一份 <code>_safety.toml</code>），內建 NVMe 在開機時就被藏起來（<code>initcall_blacklist=nvme_init</code>）。<strong>內建碟是 eMMC 的電腦目前沒有藏起來</strong>，Android 可能把它顯示成外接儲存，不要對它做格式化或「用作內部儲存空間」。Wi-Fi、音效這類需要機型韌體的功能，generic 映像都沒有帶，多半不能用；能用的範圍以 probe 的報告為準。要做成正式支援的機型，見 <a href="new-device.html">docs/NEW-DEVICE.md</a>。</p>
+<p>另有針對 <strong>AMD Ryzen AI 9 HX 370 / Radeon 890M</strong> 的實驗性 <code>profiles/amd-hx370</code>（需搭配自建的 Track 2 GKI 核心與 <code>tools/mesa/build-radv.sh</code> 建出的 RADV。設定裡有 <code>[gralloc]</code> 時還需要 <code>GBOS_MINIGBM</code>，也就是 git repo 裡 <code>tools/minigbm/build-libminigbm-gralloc.sh</code> 建出的 <code>libminigbm_gralloc.so</code>，sha256 必須與 profile 一致。發佈包只帶 <code>tools/minigbm/NOTICES.txt</code>，沒有那支建置腳本。目前只在 QEMU 驗證過，尚未在實機開機）：建置時直接固定兩個開機選單項目，<strong>不做開機期間動態切換</strong>：</p>
+<ul>
+<li><strong>預設 <code>"Googlebook AMD HX370 safe"</code></strong>（<code>lapis-quiet.conf</code>）：<strong>不載入 <code>amdgpu</code></strong>（列入 <code>module_blacklist</code> 且不執行 <code>modprobe amdgpu</code>），走與 <code>generic-x86</code> 相同的已知可用路徑（UEFI GOP framebuffer + <code>gbos_efifb</code> + SwiftShader <code>pastel</code>），已在 QEMU 開到設定精靈驗證。</li>
+<li><strong>實驗 <code>"Googlebook AMD HX370 native amdgpu (experimental)"</code></strong>（<code>lapis-debug.conf</code>）：在 <code>early-boot</code> 載入一次 <code>amdgpu</code>、絕不啟動 <code>gbos_efifb</code>，設定 <code>ro.hardware.vulkan=radeon</code> 並依 sysfs <code>DRIVER=amdgpu</code> 指定 HWC 的 DRM 裝置。safe 與 native 兩個選項載入同一顆 <code>/vendor/lib64/libminigbm_gralloc.so</code>（<code>tools/minigbm</code> 重建，含 <code>backend_amdgpu</code> 與 <code>backend_vkms</code>）。<strong>誠實揭露</strong>：此選項尚未在實機測試；若選此項出現黑畫面，請重開機選預設的 <code>"Googlebook AMD HX370 safe"</code>。</li>
+</ul>
+<h2 id="回報你的機器">回報你的機器</h2>
+<p>在建置用的 Linux、WSL 或 macOS（bash 3.2 以上，另外要有 python3）上跑。Googlebook 已經開機，<code>adb devices</code> 看得到；無線除錯加 <code>--serial 位址:埠</code>。它只對裝置下固定的唯讀指令：<code>getprop</code>、<code>dumpsys</code>（input、display、audio、power、battery、wifi、bluetooth_manager）、<code>ls /dev/dri</code>、<code>ls /sys/class/bluetooth</code>、指定的 <code>/proc</code> 與 <code>/sys</code> 檔（含 DMI，以及最多四張 DRM 卡的 vendor、device、uevent）、過濾過標籤的 <code>logcat -d -b crash,main</code>、<code>uname -a</code>。沒有 <code>adb root</code>，不安裝、不改設定、不推檔案。其他指令會被拒絕。</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">install/gbos-report.sh --out gbos-report
+# 已經有 live Linux 上 install/gbos-probe.sh 的目錄時，兩份一起（仍會連 adb）：
+install/gbos-report.sh --adb --probe gbos-probe --out gbos-report
+# 只看 live Linux 的探測、不要連 Googlebook：
+install/gbos-report.sh --probe gbos-probe --out gbos-report
+</code></pre></div>
+<p>報告沒有自由文字，也沒有序號、MAC、帳號、SSID 或 IP；機型名稱和 BIOS 版本同樣不在裡面，請在 issue 裡自己打。辨識到硬體不代表功能已驗證。</p>
+<details>
+<summary>報告裡到底會有什麼、GPU 與驅動那幾列怎麼判定（點開看）</summary>
+<p><code>gbos-report-&lt;日期&gt;.txt</code> 與 <code>summary.md</code> 沒有自由文字。值只會是整數、固定格式的十六進位識別碼（PCI 或 USB 的 <code>xxxx:xxxx</code>）、列舉（已知驅動，否則 <code>other</code> 並保留那個 PCI 或 USB id；已知廠商，否則 <code>other</code>；CPU 廠商 GenuineIntel／AuthenticAMD／other；介面只報 <code>wlan0</code>–<code>wlan9</code>、<code>eth0</code>–<code>eth9</code>、<code>hci0</code>–<code>hci99</code>（沒有前導零），DRM 節點只報 <code>card0</code>–<code>card99</code> 或 <code>renderD0</code>–<code>renderD999</code>（沒有前導零）；狀態 on／off／connected／disconnected／unknown），以及這個專案自己的版本字串（profile id 與狀態、我們發出的 lapis 建置編號、只有與映像釘選的核心版本字串完全相同才原樣印出。設 <code>GBOS_DEV_KERNEL_DIR=&lt;核心樹&gt;</code>，且執行中核心的 release 等於該樹的 <code>include/config/kernel.release</code> 時，寫 <code>dev-kernel</code>（開發核心不印 release）；該樹的 <code>.config</code> 是一般檔時，再依它是否等於釘選 GKI 設定（sha256）寫 <code>config pass</code>／<code>config fail</code>。其他讀得到的 release 寫 <code>other</code>）。機型名稱、BIOS／EC 版本、CPU 型號名稱、音效卡名稱、裝置名稱、SSID、序號、這份清單以外的介面名稱都不進報告。請在 issue 裡自己填機型、BIOS 版本，以及其他你想補充的描述。缺值或檢查不過寫成「未知」。建置編號先看 <code>ro.build.display.id</code>，缺值或檢查失敗才看 <code>ro.build.id</code>；核心先看 <code>uname</code>，沒有 release 才看 <code>/proc/version</code>；PCI id 先看 uevent 的 <code>PCI_ID</code>，缺值或檢查失敗才看 sysfs 的 vendor 與 device。Wi-Fi／藍牙狀態讀不到時，已讀到的驅動和 PCI 或 USB id 仍寫出來，不因此當成已連線或已開啟。這三處的候選都失敗就是「未知」，不會改拿產品名稱或自由文字。dumpsys 與 logcat 的原文不在報告裡。這個腳本不附原始 log；若真的需要，請直接向使用者索取。辨識到硬體不代表聲音、觸控、Wi-Fi 或休眠已經驗證過。</p>
+<p>「已綁定」只在已知的真實 GPU 驅動（i915、xe、amdgpu、nouveau 等）綁上、而且該卡有讀到時才會出現。「沒有原生 GPU 驅動」只在每一張 DRM 卡都讀到、而且沒有一張是那些驅動時才會出現。DRM 清單是空的，或只有 SwiftShader、還沒讀到任何卡，寫「未知」，不寫「沒有原生 GPU 驅動」。清單沒擷取到也是未知，而且不能合併，兩份報告都不從 sysfs 或 uevent 建卡列；成功讀到的空清單，以及沒有 PCI id 的平台裝置，仍可合併。只有成功擷取的清單點名的 card，其 sysfs 與 uevent 才算。缺檔、ENOENT、拒絕讀取，或其他非零結束，都不是成功擷取。沒被點名的卡的檔案略過；清單裡沒有 card（空清單，或只有 renderD）時顯示是未知，不寫驅動結論，仍可合併。缺檔不是空匯流排。<code>ro.hardware.vulkan=pastel</code> 是這個專案附的 SwiftShader（<code>vulkan.pastel.so</code>），報告寫 SwiftShader，不寫套件檔名。有任何一張沒讀到就寫「未知」。機型是 DMI 廠商列舉，不是產品名稱，也不用 <code>ro.product.model</code>。板名是 DMI 板廠列舉；板名是空的也不改拿 <code>ro.product.board</code>。probe 的 UEFI／Secure Boot、草稿 profile，以及其他 live Linux 事實，只有在廠商列舉、CPU 的 family、model、stepping 三個數字，以及 PCI 匯流排上讀到的全部裝置 id（含重複，不只 GPU）都一致時才寫進報告。沒有 PCI DRM 驅動的平台裝置（例如 <code>gbos_efifb</code>）只要匯流排有讀完，仍可合併。CPU 的型號名稱不參與比對。GPU 或 PCI 有任何一筆沒讀到，probe 沒有 <code>pci</code> 鍵、清單是 null、或整份匯流排沒讀到，或 CPU 三個數字不齊，就省略並註明不是同一台。讀過而且是空的 PCI 清單才是空匯流排；缺檔、缺鍵、或只留下成功的 <code>.rc</code> 都不是。每次收集都會先清掉舊的擷取檔和 <code>.rc</code>。</p>
+</details>
+<p>開 GitLab issue 時選模板：新機器用 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/.gitlab/issue_templates/new-machine.md"><code>.gitlab/issue_templates/new-machine.md</code></a>
+（機型、CPU／GPU、韌體、哪些能用、哪些不能。機型名稱和 BIOS 版本要自己打，報告裡沒有），壞掉的地方用 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/.gitlab/issue_templates/bug.md"><code>.gitlab/issue_templates/bug.md</code></a>。把 <code>summary.md</code> 貼進去或當附件。</p>
+<h2 id="文件">文件</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">文件</th><th scope="col">內容</th></tr></thead>
+<tbody>
+<tr><td><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/RELEASE-NOTES.md">docs/RELEASE-NOTES.md</a></td><td>目前這一版的變更與已知問題（中英雙語）</td></tr>
+<tr><td><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/RELEASE-HISTORY.md">docs/RELEASE-HISTORY.md</a></td><td>較早版本的發行說明（完整版本紀錄，中英雙語）</td></tr>
+<tr><td><a href="compatibility.html">docs/COMPATIBILITY.md</a>（<a href="../compatibility.html">English</a>）</td><td>哪些機器可以裝、CPU 最低需求</td></tr>
+<tr><td><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/STATUS-KANO.md">docs/STATUS-KANO.md</a></td><td>KANO 各子型號與每項功能的驗證狀態</td></tr>
+<tr><td><a href="firmware.html">docs/FIRMWARE.md</a>（<a href="../firmware.html">English</a>）</td><td>換成 UEFI 韌體的步驟與風險</td></tr>
+<tr><td><a href="install-internal.html">docs/INSTALL-INTERNAL.md</a>（<a href="../install-internal.html">English</a>）</td><td>裝到內建碟（安裝碟）與備份</td></tr>
+<tr><td><a href="upgrade.html">docs/UPGRADE.md</a>（<a href="../upgrade.html">English</a>）</td><td>保留資料的更新</td></tr>
+<tr><td><a href="safety.html">docs/SAFETY.md</a>（<a href="../safety.html">English</a>）</td><td>安全模型、資料安全取捨、EC 功能變體</td></tr>
+<tr><td><a href="troubleshooting.html">docs/TROUBLESHOOTING.md</a>（<a href="../troubleshooting.html">English</a>）</td><td>疑難排解</td></tr>
+<tr><td><a href="new-device.html">docs/NEW-DEVICE.md</a>（<a href="../new-device.html">English</a>）</td><td>新機型的適配流程</td></tr>
+<tr><td><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/HOW-IT-WORKS.md">docs/HOW-IT-WORKS.md</a></td><td>技術說明</td></tr>
+<tr><td><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/JOURNAL.md">docs/JOURNAL.md</a></td><td>開發紀錄</td></tr>
+<tr><td><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/DISPLAY-DENSITY.md">docs/DISPLAY-DENSITY.md</a>（英文）</td><td>最小的顯示大小還是太大時，怎麼選 <code>[display] density</code></td></tr>
+<tr><td><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/KANO-REMAINING-GOALS.md">docs/KANO-REMAINING-GOALS.md</a></td><td>KANO、HX370、ROG Ally 已完成的成果與剩餘目標</td></tr>
+<tr><td><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/UNIVERSAL-INSTALLER.md">docs/UNIVERSAL-INSTALLER.md</a></td><td>多機型共用的安裝與救援碟：規劃與現況（還不能用來安裝）</td></tr>
+<tr><td><a href="benchmarks.html">docs/BENCHMARKS.zh-TW.md</a>（<a href="../benchmarks.html">English</a>）</td><td>瀏覽器、平板和 Mac 模組所有測過的時間，以及測量條件</td></tr>
+<tr><td><a href="contributing.html">docs/CONTRIBUTING.md</a>（<a href="../contributing.html">English</a>）</td><td>怎麼回報機器或問題、怎麼送修改</td></tr>
+<tr><td><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/MAINTAINING.md">docs/MAINTAINING.md</a>（<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/MAINTAINING.en.md">English</a>）</td><td>給維護者：發布一版之前要符合的條件</td></tr>
+</tbody>
+</table></div>
+<h2 id="repo-結構">Repo 結構</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">路徑</th><th scope="col">內容</th></tr></thead>
+<tbody>
+<tr><td><code>install/</code></td><td><code>install.sh</code>（一鍵流程）、<code>update.sh</code> 與 <code>gbos-update.py</code>（保留資料的更新，見 docs/UPGRADE.md）、<code>docker-install.sh</code>（Docker 版）、<code>write-usb.sh</code>（有防呆的寫入；<code>--keep-data</code> 更新）、<code>kano-check.sh</code>（換韌體前的唯讀檢查）、<code>gbos-probe.sh</code>（新機型的唯讀硬體探測）、<code>gbos-report.sh</code>（實機唯讀回報，見「回報你的機器」）、<code>stick/</code>（安裝碟：在 KANO 上裝到內建碟）</td></tr>
+<tr><td><code>base/</code></td><td>官方 recovery → 基礎映像（中間產物：軟體 KeyMint、你的 AVB 金鑰；只給 builder 用），附驗證紀錄</td></tr>
+<tr><td><code>builder/</code></td><td><code>build.sh</code>：依機型設定（預設 KANO）建映像（vendor 重建、vbmeta 重簽、ESP、QEMU 自我測試）；<code>fetch-inputs.sh</code>；<code>lib/devprofile.py</code> 讀取並檢查機型設定與自建核心 <code>.config</code> 安全規則</td></tr>
+<tr><td><code>profiles/</code></td><td>機型設定：<code>kano/</code>（<code>profile.toml</code> 的參數、韌體與封鎖清單，<code>vendor.py</code> 的 vendor 修改，音效來源清單）、<code>generic-x86/</code>（沒有 GPU 驅動的機器：GOP framebuffer + SwiftShader，實驗性）、<code>amd-hx370/</code>（AMD Ryzen AI 9 HX 370：預設 safe GOP + SwiftShader，另附 experimental native amdgpu 選項）與全專案的安全規則 <code>_safety.toml</code>；新機型見 <a href="new-device.html">docs/NEW-DEVICE.md</a></td></tr>
+<tr><td><code>tests/</code></td><td>快速防呆測試、完整流程、可重現性、安裝碟 QEMU 測試、harness 測試（見下面「測試」）</td></tr>
+<tr><td><code>tools/mesa/</code></td><td><code>amd-hx370</code> 用的 Android x86-64 Mesa RADV（<code>vulkan.radeon.so</code>）與 loader probe 建置腳本、ELF 檢查器及第三方授權聲明（<code>NOTICES.txt</code>）</td></tr>
+<tr><td><code>tools/minigbm/</code></td><td>amd-hx370 的 <code>/vendor/lib64/libminigbm_gralloc.so</code> 重建腳本（safe 與 native 共用這一顆檔）。<code>NOTICES.txt</code> 進發佈壓縮檔，builder 會把它裝進映像。建置腳本、<code>amdgpu_linear.c</code> 與 <code>upstream-delta.patch</code> 只在 git repo</td></tr>
+<tr><td><code>tools/harness/</code></td><td>開發用的遠端實機測試工具（EC 電源控制、序列埠、增量推送、NVMe 安裝）；個人設定放在 <code>kano-env.local.sh</code></td></tr>
+<tr><td><code>tools/release/</code></td><td>安裝包與公開 repo 的匯出腳本</td></tr>
+<tr><td><code>docs/</code></td><td>韌體、狀態、安全模型、技術說明、內建碟安裝、新機型適配、開發紀錄</td></tr>
+</tbody>
+</table></div>
+<p>發版的安裝包（<code>googlebook-anywhere-&lt;版本&gt;.tar.gz</code>）只有四種語言的首頁（<code>README.md</code>、<code>README.zh-TW.md</code>、<code>README.zh-CN.md</code>、<code>README.ja.md</code>）、舊路徑相容頁 <code>README.en.md</code>、<code>LICENSE</code>、<code>base/</code>、<code>builder/</code>、<code>install/</code>、<code>profiles/</code>、<code>docs/</code>、<code>tools/mesa/</code>
+與 <code>tests/</code> 的 <code>builder</code>、<code>install</code>、<code>probe</code>、<code>report</code>、<code>stick</code>、<code>update</code>，另外附 <code>tools/minigbm/NOTICES.txt</code>（映像安裝 notice 時要讀）、<code>tests/builder</code> 會用到的 <code>tools/release/png-ok.py</code> 與 <code>tools/release/published-images.sha256</code>。<code>tools/minigbm</code> 的建置腳本、<code>amdgpu_linear.c</code> 與 <code>upstream-delta.patch</code>，以及其他 <code>tools/</code> 與 <code>tests/harness/</code>，只在 git repo 裡；瀏覽器模組（<code>web/</code>）、首頁的圖片和本頁最上面的圖片（<code>showcase/</code>）也一樣。</p>
+<h2 id="開發者">開發者</h2>
+<details>
+<summary>開發者選項（點開）</summary>
+<p><code>builder/build.sh</code> 也可以直接用環境變數呼叫，變數說明在檔案開頭。和預設值不同的開發用設定：</p>
+<ul>
+<li><code>GBOS_ADB_PUBKEY=~/.android/adbkey.pub</code>（或 <code>install.sh --adb-pubkey</code>）：只接受這把金鑰的 TCP 5555 adb。KANO 實機上確認過沒登記的金鑰會被拒（<code>unauthorized</code>），見 SAFETY.md「資料安全取捨」。</li>
+<li><code>GBOS_DEFAULT_ENTRY=lapis-debug.conf</code>：預設改成 serial-debug（序列埠 console + logcat 鏡像）。</li>
+<li><code>GBOS_LOADER_EDITOR=yes</code>：開機選單可以編輯核心參數（harness 的 <code>kano-boot.sh</code> 附加參數時需要）。</li>
+<li><code>GBOS_EC</code> 沒設定時，KANO 建置等於 <code>typec</code>：放行經過稽核的 USB-C 驅動（USB3／DisplayPort）。<code>GBOS_EC=none</code> 或把 <code>GBOS_EC</code> 設成空字串會關掉，EC 維持不可達。其他機型沒設定時不放行，設了 <code>typec</code> 仍會拒絕。<code>thunderbolt</code>、<code>cros_typec_switch</code>、<code>cros_ec_ucsi</code>、<code>cros_usbpd_charger</code> 維持封鎖。載入 EC transport 之後的硬體 S0ix 尚未量到，休眠失敗恢復可能重設 AP。USB-C 畫面與底座是 issue #12 的使用者回報，維護者尚未實機確認。見 <a href="safety.html">docs/SAFETY.md</a>「EC 功能變體」。</li>
+<li><code>GBOS_EC=drain</code>：僅限 KANO、實驗性且須單獨使用，只放行 EC 傳輸模組；休眠失敗恢復可能重設 AP，造成資料遺失。10-29 已觀察到約 33 分鐘沒有自行亮屏及鍵盤喚醒，S0ix／電源鍵／上蓋仍未驗證，見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/STATUS-KANO.md">KANO 硬體狀態</a>。</li>
+<li><code>GBOS_EC=sensors</code>、<code>GBOS_EC=buttons</code>（可與 <code>typec</code> 並列，不可與 <code>drain</code> 並列）：再放行自動旋轉的感測器或側邊音量鍵。安全保證見 <a href="safety.html">docs/SAFETY.md</a>「EC 功能變體」。這兩項尚未在實機驗證。</li>
+</ul>
+<p><code>install.sh</code> 會記下這些設定與 <code>base/</code>、<code>builder/</code>、機型設定的內容摘要（包括還沒 commit 的檔案）；設定或原始碼一變，就會停下來而不是沿用舊的 base 或映像。舊版 <code>install.sh</code> 建的工作目錄要先刪掉一次 <code>base/</code> 與 <code>build/</code>。</p>
+</details>
+<details>
+<summary>測試（點開）</summary>
+<p>每次 push 由 GitLab CI 跑 shellcheck／py_compile 與下面到 <code>tests/harness/run.sh</code> 為止的項目（<code>tests/report/report-test.sh</code> 也在 <code>tests/builder/run.sh</code> 裡，builder job 會再跑一次）。從 <code>tests/builder/e2e.sh</code> 起需要大磁碟、KVM 或實機的輸入，在開發機上跑。CI 的容器沒有 loop 裝置，所以 <code>tests/install/run.sh</code> 裡用 loop 假碟的案例在 CI 會 SKIP，只跑寫入程式的拒絕測試與部分防呆；完整案例要在 Linux 開發機上跑。</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">tests/builder/run.sh              # 幾秒：語法、輸入防呆、截斷映像、adb 公鑰格式，以及下面的 report 測試
+tests/install/run.sh              # write-usb.sh 防呆（--check-only 加上假的 lsblk，不寫入任何碟；Linux）
+tests/install/install-sh-test.sh  # install.sh 的參數與重用防呆
+tests/install/kano-check-test.sh  # 換韌體前的檢查，對假的機器資料
+tests/stick/selftest.py &lt;空目錄&gt;   # 安裝碟安裝程式的核對邏輯（不需要 QEMU、root 或磁碟）
+tests/update/selftest.py &lt;空目錄&gt;  # 保留資料的更新（gbos-update.py），小型合成碟（不需要 QEMU、root 或磁碟）
+tests/update/mutate.py            # gbos-update.py 列出的防護與每一次寫入磁碟（flush）逐一拿掉，selftest 都必須有檢查失敗
+tests/probe/probe-test.py        # install/gbos-probe.sh（新機型的唯讀硬體探測）對假的 /sys、/proc
+tests/report/report-test.sh       # install/gbos-report.sh：清除、允許清單的拒絕、假的擷取（不連實機）
+tests/harness/run.sh              # harness 防呆（假的 ssh／序列埠，不碰實機）與 mutation 檢查
+tests/stick/docs-links-test.py    # Markdown 檔裡每個相對連結和標題錨點都找得到；每份 docs/X.en.md 的結構要跟 docs/X.md 一致
+tests/stick/website-test.py       # website/build.py 用 Markdown 檔產生網站；檢查結果裡的每個連結、圖片和標題
+tests/builder/e2e.sh &lt;空目錄&gt; [--zip &lt;已下載的 zip&gt;]   # 新使用者完整流程 + QEMU 自我測試
+tests/update/qemu-update.py &lt;空目錄&gt; &lt;舊映像&gt; &lt;新映像&gt;  # 更新的完整流程：舊版開機、更新、新 slot 與 previous version 開機（QEMU）
+tests/builder/repro.sh &lt;參考映像&gt; &lt;空目錄&gt; [&lt;允許的 ESP 差異&gt;] [&lt;之後刪掉的 ESP 檔案&gt;]   # 用開發設定重建，與實機驗證過的映像逐檔比對
+tests/stick/qemu-install.py ...   # 安裝碟的舊參數：用隨身碟分割區 dump，測試會在自己的副本上注入維護系統
+tests/stick/qemu-install.py --produced &lt;工作目錄&gt; &lt;Googlebook 映像&gt; &lt;安裝碟檔&gt; &lt;pristine 目錄&gt;
+                              # 直接開 make-installer-stick.sh 的檔，不注入、不改那個檔。
+                              # 序列埠案例會改開機副本的 loader default，來源檔的 sha256 不變。
+tests/stick/qemu-install.py --asis &lt;工作目錄&gt; &lt;Googlebook 映像&gt; &lt;安裝碟檔&gt; &lt;pristine 目錄&gt;
+                              # 開機副本與產出檔逐位元組相同，寫入進 snapshot，不改選單。
+                              # 普通畫面的虛擬鍵盤跑 Install／Update。結果與序列埠案例分開印。
+</code></pre></div>
+</details>
+<h2 id="參與貢獻">參與貢獻</h2>
+<p>機器回報、問題回報和 merge request 都請到 <a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a>；GitHub 鏡像不收 issue，在那邊開的 pull request 也不會被合併。<a href="contributing.html">docs/CONTRIBUTING.md</a>（<a href="../contributing.html">English</a>）說明一份有用的回報要有什麼、實機和 QEMU 的結果怎麼分開寫，以及送修改之前要跑哪些測試。</p>
+<h2 id="授權">授權</h2>
+<p>本 repo 的腳本與文件以 GPL-3.0-or-later 授權（Copyright 2026 ImL1s，全文見 <code>LICENSE</code>）。例外：<code>tools/minigbm/amdgpu_linear.c</code> 與 <code>tools/minigbm/upstream-delta.patch</code>（BSD-3-Clause；<code>amdgpu_linear.c</code> 保留被複製段落的 Chromium OS Authors 著作權並加上 Copyright 2026 ImL1s），以及 <code>tools/minigbm/stock-dynsyms.txt</code> 與 <code>tools/minigbm/stock-undefsyms.txt</code>（原廠函式庫的符號清單）。libdrm 標頭為 MIT，全文在 <code>tools/minigbm/NOTICES.txt</code>。<code>tools/minigbm/build-libminigbm-gralloc.sh</code>、<code>tools/minigbm/README.md</code> 與 <code>tools/minigbm/SOURCES.txt</code> 仍是 GPL-3.0-or-later。另一個例外：<code>tests/builder/fixtures/extract-ikconfig</code> 是核心 <code>scripts/extract-ikconfig</code> 的逐位元組複本，只給測試當獨立行程呼叫，沒有和本 repo 的程式連結。檔頭只寫 “Licensed under the terms of the GNU General Public License.”，沒有 SPDX、也沒有版本；核心對沒有 SPDX 標記的檔案適用核心自己的 COPYING（GPL-2.0-only）。同目錄的 <code>kernel-LICENSES-preferred-GPL-2.0</code> 與 <code>kernel-COPYING</code> 是 kernel/common <code>3938c8d97142</code> 的 <code>LICENSES/preferred/GPL-2.0</code> 與 <code>COPYING</code> 逐位元組複本。說明在同目錄的 <code>extract-ikconfig.SOURCE</code>。Googlebook 映像、裡面的 HAL／APEX、韌體與 ChromeOS 音效設定屬於各自的權利人，本 repo 不包含、也不散布；建置時由腳本從原始來源取得，適用原始授權。</p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/PC.md">docs/PC.md · 3dd388d</a></p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="who">Googlebook Anywhere</p>
+<p>這不是 Google 的官方專案。Googlebook、Android 和 Chrome 是 Google 產品的名稱；本專案與 Google 沒有關係。</p>
+<p>GPL-3.0-or-later，Copyright 2026 ImL1s。瀏覽器版以 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 為基礎。</p>
+<ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">測量結果</a></li><li><a href="contributing.html">參與貢獻</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">最近的變更</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">授權全文</a></li></ul>
+</div></footer>
+<script src="../assets/site.js" data-copy="複製" data-copied="已複製" defer></script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upgrade (keep data) | Googlebook Anywhere</title>
+<meta name="description" content="After installation, there are two kinds of new version:">
+<meta name="theme-color" content="#0b1420">
+<link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/upgrade.html">
+<link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/upgrade.html">
+<link rel="alternate" hreflang="zh-TW" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/upgrade.html">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/page.css">
+</head>
+<body data-page="upgrade">
+<a class="skip" href="#text">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
+<nav aria-label="Main menu"><a href="browser.html">Browser</a><a href="pc.html">PC</a><a href="tablet.html">Tablet</a><a href="index.html#speed">Speed</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">Source</a></nav>
+<details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">Language: </span>English</summary><ul><li><a href="upgrade.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="zh-TW/upgrade.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a></li></ul></details>
+</div></header>
+<div class="head"><img class="lines" src="assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>Upgrade (keep data)</h1></div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="All pages"><section><h2>Three ways in</h2><ul><li><a href="browser.html">Open a web page</a></li><li><a href="tablet.html">Tablet app (in development)</a></li><li><a href="pc.html">Install on a computer</a></li></ul></section>
+<section><h2>More about the PC</h2><ul><li><a href="compatibility.html">Which models work</a></li><li><a href="safety.html">Safety</a></li><li><a href="firmware.html">Change the firmware</a></li><li><a href="install-internal.html">Install to the internal disk</a></li><li><a href="upgrade.html" aria-current="page">Update</a></li><li><a href="troubleshooting.html">When something fails</a></li><li><a href="new-device.html">Add a new model</a></li></ul></section>
+<section><h2>The project</h2><ul><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="build.html">Build the web page yourself</a></li><li><a href="contributing.html">Contributing</a></li></ul></section></nav>
+<details class="headings" open><summary>On this page</summary><nav aria-label="On this page"><ul><li class="h2"><a href="#how-to-find-out-whether-there-is-a-new-version">How to find out whether there is a new version</a></li><li class="h2"><a href="#how-it-works-two-slots">How it works: two slots</a></li><li class="h2"><a href="#usb-stick-users-linuxwsl">USB stick users (Linux/WSL)</a></li><li class="h3"><a href="#the-esp-cannot-hold-two-versions">The ESP cannot hold two versions</a></li><li class="h2"><a href="#internal-disk-users-installer-stick">Internal disk users (installer stick)</a></li><li class="h2"><a href="#going-back-to-the-previous-version">Going back to the previous version</a></li><li class="h2"><a href="#supporting-a-new-google-build-maintainers">Supporting a new Google build (maintainers)</a></li><li class="h2"><a href="#tests">Tests</a></li></ul></nav></details><main id="text">
+<p>This is a translation of <a href="zh-TW/upgrade.html">UPGRADE.md</a>. If the two differ, the Chinese text is the reference.</p>
+<p>After installation, there are two kinds of new version:</p>
+<ul>
+<li><strong>A new version of this project</strong>, with the Google build unchanged, for example added drivers or changed boot parameters.</li>
+<li><strong>A new Google build</strong> (a new lapis recovery zip).</li>
+</ul>
+<p>Both use the same update method: <code>/data</code> (apps, files, Google account) is expected to be kept, and no firmware is touched; you need to confirm the actual retention result yourself. If it fails partway, the original version can usually still boot.
+The only exception is when the ESP cannot hold both the old and the new set of boot files and <code>--without-fallback</code> was added: see "The ESP cannot hold two versions" below.</p>
+<h2 id="how-to-find-out-whether-there-is-a-new-version">How to find out whether there is a new version</h2>
+<p>Google's OTA signature may still pass, but the update presumably cannot complete, and it would compete for the slot with this project's update tool. The v0.3.0 image stops <code>update_engine</code> at startup; on 2026-10-29, after the KANO keep-data update to 16658739, it read back as stopped at 65 minutes of uptime, which does not prove that it never started during the whole time; how the setup wizard/GMS reacts on a fresh installation is still unverified. App updates from the Play Store are not affected by this restriction. To check for a new version, run this on the build computer:</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">install/check-updates.py [--json]   # --hint is only for install.sh / update.sh; --json and --hint cannot be used together
+</code></pre></div>
+<p>It reads only two small public JSON documents, downloads no image, sends no cookies or token, has only <code>googlebook-anywhere-check-updates</code> as its User-Agent, and times out after 10 seconds:</p>
+<ul>
+<li><strong>Google</strong>: <code>https://dl.google.com/dl/edgedl/device/recovery/production_recovery.json</code> (the recovery index noted in <code>base/builds/16452207.sh</code>); it looks for the entry whose <code>target</code> is <code>lapis-user</code>, and when the build number at the start of <code>buildidentifier</code> is newer than the pinned one (<code>GBOS_LAPIS_BUILD</code>, default 16452207), it prints <code>newer Google build available: &lt;new&gt; (pinned &lt;old&gt;)</code>. A new build can be built only after this project adds <code>base/builds/&lt;build&gt;.sh</code> (see "Supporting a new Google build").</li>
+<li><strong>This project</strong>: the GitLab Releases API (<code>https://gitlab.com/api/v4/projects/aa22396584%2Fgooglebook-anywhere/releases</code>, public, no token needed); it takes the largest <code>vX.Y.Z</code> <code>tag_name</code> whose <code>upcoming_release</code> is not true and compares it with line 1 of this checkout's <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/RELEASE-NOTES.md"><code>docs/RELEASE-NOTES.md</code></a>. When there is a new version it prints <code>newer release available: &lt;new&gt; (this checkout &lt;old&gt;)</code>; run <code>git pull</code> first, then update.</li>
+</ul>
+<p>Both formats were confirmed against real responses on 2026-10-23. When the network is down or the format is wrong, it prints <code>could not check</code>, and the exit code is still 0.</p>
+<p>Before <code>update.sh</code> starts building, and in the final summary of <code>install.sh</code>, <code>check-updates.py --hint</code> is called: it prints one <code>NOTE (...)</code> line only when there is a new version, prints nothing otherwise, and does not make the install or the update fail. <code>--no-update-check</code> or <code>GBOS_NO_UPDATE_CHECK=1</code> skips it (offline builds; these two only take effect for <code>install.sh</code>/<code>update.sh</code> run directly, and <code>docker-install.sh</code> does not forward this option or this environment variable); when <code>CI</code> is set, <code>--hint</code> prints nothing.</p>
+<h2 id="how-it-works-two-slots">How it works: two slots</h2>
+<p>The image already has Android's A/B structure:</p>
+<ul>
+<li>dynamic partitions inside super: <code>system_a</code>/<code>system_b</code>, <code>vendor_a</code>/<code>vendor_b</code>, and so on;</li>
+<li>physical partitions: <code>boot_a</code>/<code>boot_b</code>, <code>vbmeta_a</code>/<code>vbmeta_b</code>, and so on.</li>
+</ul>
+<p>The released image fills only slot a. <code>install/gbos-update.py</code> writes the new version into <strong>the slot that is not booted by default</strong>, and does not touch a single byte of the slot in use:</p>
+<ol>
+<li>super: the new version's dynamic partitions are written into the space (the partitions of the old slot give it up), and then the LP metadata is rewritten. The location of the slot in use does not change; it is checked before writing, and read back and compared after writing.</li>
+<li>Physical partitions: <code>boot</code>, <code>init_boot</code>, <code>vendor_boot</code>, <code>vbmeta</code>, <code>pvmfw</code>, <code>recovery</code> and <code>ota_recovery</code> are written into the target slot, and each one is read back and compared.</li>
+<li>Boot files on the ESP:
+<ul>
+<li>The target slot's initrd is <code>/gbos/&lt;slot&gt;/initrd.img</code>: the new version's ramdisk compressed with lz4, plus its bootconfig. In the bootconfig, <code>androidboot.slot_suffix</code> is changed to this slot, and <code>boot_part_uuid</code> is changed to this disk's boot_a.</li>
+<li>If the kernel is the same, it is shared; only if it differs is a separate <code>/gbos/&lt;slot&gt;/kernel.efi</code> placed.</li>
+</ul></li>
+<li>Boot menu:
+<ul>
+<li>entries such as <code>lapis-quiet.conf</code> are changed to point to the new slot;</li>
+<li>the original entries are renamed to <code>prev-*.conf</code>, with "(previous version)" added after the title;</li>
+<li>they are kept only when the ESP can hold two versions; when the Google build is the same, the kernel is shared and they fit.</li>
+</ul></li>
+</ol>
+<p>The order of writes (every step is printed): state file → (when updating the internal disk from the installer stick: the stick's menu is handled first, see below) → delete the target slot's old entries and files
+→ dynamic partitions → physical partitions → LP metadata → new boot files → (installer stick: the stick's menu is changed to boot the new version) → switch the boot menu → delete the state file.
+Before the switch, no menu entry boots the slot that is being written.</p>
+<p>Never written:</p>
+<ul>
+<li>userdata, metadata, misc, frp_persist, desktop_security_persist, desktop_security_storage;</li>
+<li>the partition table;</li>
+<li>all other partitions.</li>
+</ul>
+<p>The tool has a built-in write guard: a write to these ranges fails before it is written.</p>
+<p>Before it starts writing, it refuses in the following cases, without writing a single byte:</p>
+<ul>
+<li>the AVB key on the disk differs from the new version's (this would invalidate the KeyMint keys and the screen lock);</li>
+<li>the model differs;</li>
+<li>the KeyMint/Gatekeeper choice differs;</li>
+<li>the Google build is older than the one on the disk;</li>
+<li>the partition table differs (a fresh installation is needed);</li>
+<li>the new version has additional dynamic partitions (a fresh installation is needed);</li>
+<li>it does not fit in super, or it exceeds the group limit of this slot in super;</li>
+<li>the image does not match its <code>.sha256</code>;</li>
+<li>the size stated by the FAT of the ESP (or of the installer stick's XBOOTLDR) exceeds its partition (mtools would write into the next partition);</li>
+<li>the opened device differs from the one that was confirmed: major:minor (<code>--rdev</code>), and the sysfs path (<code>--syspath</code>) and capacity (<code>--bytes</code>) that <code>write-usb.sh</code> passes in addition.</li>
+</ul>
+<p>When it stops partway (power loss, the cable being pulled, a readback mismatch), <code>/gbos/update-state.txt</code> on the ESP records which slot is being written. In that case:</p>
+<ul>
+<li>the original version is still the default (for the <code>--without-fallback</code> exception, see below);</li>
+<li>running the same update once more writes that slot again from the beginning to completion;</li>
+<li><code>rollback</code> refuses; the update has to be run to completion first.</li>
+</ul>
+<p>Since v0.3.6 each step is on the disk before the next one starts, so this also holds for a power cut. Exceptions: a cut in the middle of a write that leaves the tables of the ESP itself (FAT) or <code>/gbos/update-state.txt</code> half written is not repaired, and another run may then be refused or hang; and a disk that an older version left interrupted, whose ESP holds only one version, may start neither version if the power goes again. In the second case, running the same update once more completes it.</p>
+<h2 id="usb-stick-users-linuxwsl">USB stick users (Linux/WSL)</h2>
+<p>Use <strong>the same working directory you originally built in</strong>, which contains your AVB key:</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">git pull
+install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-&lt;your-stick&gt;
+</code></pre></div>
+<p><code>update.sh</code> does two things in order:</p>
+<ol>
+<li><code>install.sh --update</code>:
+<ul>
+<li>if the source code has changed, the old base or image is moved to <code>base.prev</code>/<code>build.prev</code>;</li>
+<li>it rebuilds with the AVB key kept in <code>~/gbos-work/keys/vbmeta.pem</code> and the APEX payload/container keyset in <code>~/gbos-work/keys/apex-keys/</code>. The <code>apex-keys/</code> directory next to the AVB key is part of your signing identity; keep it together with the AVB key, back both up, and build every update with the same pair. If <code>GBOS_AVB_KEY</code> points to a copy in a temporary directory, the default keyset directory moves with it and a fresh APEX keyset is generated on every build; point <code>GBOS_APEX_KEYS_DIR</code> at a fixed, persistent directory. The first time a v0.1.0 working directory is run, the AVB key is copied from <code>base/keys/</code>; the APEX keyset is created by the first build that enables the IFMA patch and is reused from then on.</li>
+</ul></li>
+<li><code>sudo install/write-usb.sh --keep-data &lt;image&gt; &lt;stick&gt;</code>:
+<ul>
+<li>the same safeguards as a fresh write: it accepts only a whole USB disk, which must not be the system disk or in use, and you type the serial number;</li>
+<li>then it hands over to <code>gbos-update.py</code>.</li>
+</ul></li>
+</ol>
+<blockquote>
+<p><strong>Do not delete <code>~/gbos-work/keys/</code>, and do not back up only <code>vbmeta.pem</code> while leaving out <code>apex-keys/</code></strong>. Losing either set changes the image identity. <code>out/build-info.txt</code> records the two APEX fingerprints (payload public-key SPKI and container certificate SHA-256); compare them before and after an update, and the fingerprints must stay the same. The first update from Google-signed APEXes to self re-signed APEXes has not yet been verified on KANO hardware; before updating, save your data and record the two APEX fingerprints in build-info, and later builds must keep the same fingerprints. If the identity is not continuous, stop the keep-data update and do a fresh installation instead.</p>
+</blockquote>
+<h3 id="the-esp-cannot-hold-two-versions">The ESP cannot hold two versions</h3>
+<p>This is the case when a new Google build changes the kernel: KANO's ESP is 64 MiB and the kernel is about 27 MB, so the kernels plus initrds of two versions do not fit.
+The tool refuses and explains. In that case, add <code>--without-fallback</code> and run it once more; the boot menu then has only the new version, and the order is to delete the old files first and then write the new files:</p>
+<ul>
+<li><strong>From the deletion of the old files until just before the menu is switched, this disk's own boot menu cannot boot either version</strong>. When the tool stops during this period it says so explicitly (including when it stops again on a rerun);
+/data is not affected, and running the same command once more completes the write (the stick is updated on another computer, so it can always be rerun).</li>
+<li>Only when the new boot files still fit next to the old files, short only of the few KiB for the two previous-version entries, are the new files written first and the old files deleted after the switch;
+in practice this is almost never encountered.</li>
+</ul>
+<p>To go back, run <code>write-usb.sh --keep-data</code> once more with the old image. The old image is in <code>~/gbos-work/build.prev/</code>.</p>
+<h2 id="internal-disk-users-installer-stick">Internal disk users (installer stick)</h2>
+<p>Googlebook on the internal disk has to be updated with the installer stick, not with <code>write-usb.sh --keep-data</code> (that command refuses a disk that has the extra XBOOTLDR and kano-maint). On 2026-10-29, a keep-data update from 16452207 on slot a to 16658739 on slot b was done on KANO; the package list, the number of accounts, the settings, the lock state and the main user file names compared as the same, while the contents of personal files and per-app data/sign-in validity were not verified; see the <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/VERIFICATION-v0.3.0.md">verification record</a> (Chinese); first back up and keep the existing AVB and APEX signing identity, and run it only after confirming:</p>
+<ol>
+<li>Build the new image on your own computer. Run <code>install/stick/make-pristine.py</code> on the <strong>same</strong> image, then run <code>install/make-installer-stick.sh</code> (for <code>--root</code> and <code>--xbootldr</code>, see <code>install/stick/README.md</code>). The maintenance system is written into the new installer stick file; you do not need to run <code>setup-stick.sh</code> on the stick as well.</li>
+<li><code>sudo install/write-usb.sh &lt;installer-stick-file&gt; /dev/disk/by-id/usb-&lt;your-stick&gt;</code>. Do not add <code>--keep-data</code>.</li>
+<li>From the stick's menu, choose "Update Googlebook on the internal disk (keep data)".</li>
+</ol>
+<p>When you already have a maintenance-system stick and only want to replace the Googlebook partitions on it, developers can still use <code>tools/harness/kano-delta-push.py</code> from the git repo (the release package does not have this tool), and then redo pristine and the menu. That is not the general procedure above.</p>
+<p>This entry uses the same boot protections as the installer:</p>
+<ul>
+<li>lockdown, <code>efi=noruntime</code>;</li>
+<li>the full module_blacklist, and initcall blocking of built-in drivers.</li>
+</ul>
+<p>When it runs:</p>
+<ol>
+<li>it first shows the internal disk's current version and slot;</li>
+<li>it asks you to type the last 4 characters of the serial number;</li>
+<li>it checks the new version on the stick (the SHA-256 of super, and so on), then writes it into the other slot.</li>
+</ol>
+<p>The stick's menu is updated along with it:</p>
+<ul>
+<li>before any slot is written: "Googlebook (internal disk)" and "Googlebook (internal disk, previous version)" on the stick are both changed to boot
+the version in use, using the copies on the stick (<code>/gbos-nvme/&lt;slot&gt;/</code>, copied from the internal disk itself; the stick's original copies may be older, for example when the internal disk
+was once updated with another installer stick). Entries and files that point to the target slot are deleted first;</li>
+<li>after the new slot is written and read back and compared: "Googlebook (internal disk)" is changed to boot the new version, and "(previous version)" boots the original version;</li>
+<li>when it stops partway: "Googlebook (internal disk)" on the stick boots a complete version (the new version when only the last step is missing, otherwise the original version),
+and choosing this menu entry once more completes the write;</li>
+<li>after the update completes, the default of the stick's menu is set to "Googlebook (internal disk)".</li>
+</ul>
+<p>When the internal disk's ESP cannot hold two versions (a new Google build that changes the kernel), the internal-disk update <strong>always</strong> deletes the old files first (no
+<code>--without-fallback</code> needed): from then until just before the menu is switched, the internal disk's own menu cannot boot any version, and you can boot only from
+"Googlebook (internal disk)" on this installer stick.</p>
+<p>When there are two installer sticks: after the internal disk has been updated with one of them, "Googlebook (internal disk)" and "(previous version)" on the other one are still the old
+copies, and booting them would boot the already replaced slot with the old kernel/initrd. Do not boot these two entries on that installer stick directly; first run an update with it (or
+<code>rollback --stick-boot</code>, which refuses inconsistent copies) so that it resynchronizes.</p>
+<h2 id="going-back-to-the-previous-version">Going back to the previous version</h2>
+<p>The failed candidate of 2026-10-29 went back to the old version twice with data kept; going back after the successful update to 16658739 is still unverified. The new version may already have upgraded <code>/data</code>, and keeping the previous-version entry does not guarantee that the old version can boot.</p>
+<ul>
+<li><strong>Boot menu</strong>: choose "Googlebook KANO quiet (previous version)", which is the slot from before the update and uses the same /data.</li>
+<li><strong>Make it the default</strong>: <code>gbos-update.py rollback &lt;disk&gt; [--rdev MAJ:MIN] [--stick-boot &lt;installer-stick-XBOOTLDR&gt;] [--allow-build-change]</code>
+(needs root, and the system on the disk must not be running). It swaps the "current" and "previous version" sets of entries and writes no partition at all. Later updates are written into the slot that was swapped out.
+<ul>
+<li>for a block device, <code>--rdev</code> must always be given: first confirm which disk it is with <code>lsblk -dno MAJ:MIN &lt;disk&gt;</code>;</li>
+<li><code>--stick-boot</code>: "Googlebook (internal disk)" and "(previous version)" on the installer stick are swapped as well; it refuses when the stick's copies are not this disk's boot files (for example after a later update with a different installer stick);</li>
+<li>it refuses when an update is half done (run it to completion first).</li>
+</ul></li>
+<li><strong>When the Google build differs</strong>: once the new version has booted once, Android has already upgraded /data. The old version is not guaranteed to boot with this /data (Android does not support downgrades). Going back is reliable only when the new version cannot boot at all (and has not touched /data yet); otherwise the only option is a fresh installation. The screen reminds you of this during the update, and <code>rollback</code> also refuses unless <code>--allow-build-change</code> is added.</li>
+</ul>
+<h2 id="supporting-a-new-google-build-maintainers">Supporting a new Google build (maintainers)</h2>
+<p>The pinned values for each Google build are in <code>base/builds/&lt;build&gt;.sh</code>:</p>
+<ul>
+<li>the URL and SHA-256 of the recovery zip;</li>
+<li>the SHA-256 and size of the images inside it;</li>
+<li>the SHA-256 of every intermediate artifact;</li>
+<li>the vendor/system_ext partition sizes.</li>
+</ul>
+<p><code>base/build-base.sh</code> and <code>install/install.sh</code> read <code>GBOS_LAPIS_BUILD</code> (default 16452207) to select one of them.</p>
+<p>This tree also provides separate pins for 16658739 (CL3B.260622.276.R4). When you select it, the whole base and the device build must use the same
+<code>GBOS_LAPIS_BUILD=16658739</code>, for example:</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">GBOS_LAPIS_BUILD=16658739 GBOS_APEX_KEYS_DIR=/path/to/existing/keys/apex-keys \
+  install/install.sh --work /path/to/work --key /path/to/existing/keys/vbmeta.pem --update
+</code></pre></div>
+<p>The AVB and APEX keys must carry over the identity of the existing installation. Switching the Google build invalidates the base cache, even if the base source code has not changed;
+<code>--update</code> saves the previous base and then rebuilds according to the selected pins. 16658739 keeps the same kernel/boot parameters; the AVB rollback index
+is updated from 1339 to the stock 1369, and the partition UUIDs, fingerprint, security patch and APEX salts are checked against that build's original images.
+This keep-data update on KANO has the limited hardware evidence described above; other machines must still go through the cross-Google-build verification steps described above, which cannot be replaced by a software build or QEMU.</p>
+<p>The experimental fix for the screen lighting up additionally requires setting <code>GBOS_EC=drain</code> explicitly; selecting 16658739 alone does not enable drain. It cannot be used together with other EC features, and recovery from a failed sleep may reset the AP and lose data. For the prerequisites, see the <a href="safety.html">safety notes</a>; for the hardware results, see the <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/VERIFICATION-v0.3.0.md">v0.3.0 verification record</a> (Chinese).</p>
+<p>Steps for adding a build:</p>
+<ol>
+<li>Get the new zip's URL and SHA-256 from Google's recovery index (<code>production_recovery.json</code>), and make a copy of <code>base/builds/16452207.sh</code> under a new name.</li>
+<li>Run it once with <code>build-base.sh --allow-drift</code>.
+<ul>
+<li>Look at every WARNING: which intermediate artifact changed, and why it changed (kernel, ramdisk, partition sizes).</li>
+<li>After confirming there is no problem, fill the new SHA-256 values into the new file.</li>
+<li>If the partition table differs from the old build, existing installations cannot be A/B-updated; <code>gbos-update.py</code> refuses and requires a fresh installation. This has to be written into the release notes.</li>
+<li><code>builder/image.py</code> pins the vendor_boot boot parameters of build 16452207 with a SHA-256, and <code>VCMD</code> in <code>tests/builder/profile-test.py</code> is also
+this set of parameters. When the new build's parameters differ, the build stops here (fail closed): confirm the differences one by one (especially the parameters related to console, SPI and the watchdog,
+and whether <code>stock_drop</code> in <code>_safety.toml</code> still covers them), then update these two places.</li>
+</ul></li>
+<li>Run the full tests:
+<ul>
+<li><code>tests/builder/e2e.sh</code> (the new-user flow and the QEMU self-test);</li>
+<li><code>tests/update/qemu-update.py &lt;empty-dir&gt; &lt;previous-image&gt; &lt;new-image&gt;</code>: boot the old version → update → boot the new slot, with /data the same file system → boot previous version;</li>
+<li>hardware: verify on a USB stick first, then update the internal disk.</li>
+</ul></li>
+<li>Confirm that the KeyMint/Gatekeeper choice (<code>androidboot.vendor.apex.*</code> in the bootconfig) has not changed. If it has changed, the update is refused: changing KeyMint invalidates the keys and the screen lock of the installed system, and a migration has to be designed separately.</li>
+</ol>
+<h2 id="tests">Tests</h2>
+<ul>
+<li><code>tests/update/selftest.py &lt;empty-dir&gt;</code>: a small synthetic disk; needs neither root nor QEMU. It covers:
+<ul>
+<li>an update, a second update (with a kernel change), and going back (including across Google builds, and with the installer stick's menu swapped along);</li>
+<li>every kind of refusal (the disk is unchanged);</li>
+<li>a rerun after an interruption at every step; when the second update of the internal disk is interrupted at each step, neither menu has an entry that boots the slot being written;</li>
+<li>internal-disk mode and the installer stick's menu (including two installer sticks updating in turn);</li>
+<li>the two orders when the ESP cannot hold both, and the window in between;</li>
+<li>the write guard.</li>
+</ul></li>
+<li><code>tests/update/check-updates-test.py</code>: offline tests of <code>check-updates.py</code> and of the <code>update.sh</code> hint (<code>tests/update/fixtures/updcheck/</code> holds trimmed copies of the two public JSON documents, plus newer/older entries; network errors and timeouts use a local socket). With <code>GBOS_UPDCHECK_LIVE=1</code> there is one more item that reads the two real URLs; it is skipped by default. The hint in the <code>install.sh</code> summary is tested in <code>tests/install/install-sh-test.sh</code>.</li>
+<li><code>tests/update/power_loss.py</code> (part of the selftest): keeps what the ESP held at the last flush, checks before every change that something would still start, cuts the power before each flush, and finishes the update from there. Not modelled: torn FAT tables and the installer stick's boot partition.</li>
+<li><code>tests/update/mutate.py</code>: removes the listed guards and each disk flush of <code>gbos-update.py</code> one by one in a temporary copy; each one must make at least one selftest check fail (if the broken copy cannot be compiled, or it crashes without any selftest check failing, both count as an error in this list). Not on the list: after-the-fact checks that trigger only when the writing program itself goes wrong, and the sysfs path check that needs a real block device to test (<code>tests/install/run.sh</code> tests it with a loop device).</li>
+<li><code>tests/update/qemu-update.py &lt;empty-dir&gt; &lt;N&gt; &lt;N+1&gt;</code>: real images, Linux + KVM. In order:
+<ol>
+<li>first boot of N (/data is formatted);</li>
+<li>update;</li>
+<li>firmware → ESP → systemd-boot boots the default (slot b);</li>
+<li>serial-debug boot of slot b: what is mounted is <code>system_b</code> and so on, /data was not reformatted, and the f2fs UUID is unchanged;</li>
+<li>previous version (slot a) boot: same as above;</li>
+<li>choose "(previous version)" with keys in the systemd-boot menu.</li>
+</ol></li>
+</ul>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/UPGRADE.en.md">docs/UPGRADE.en.md · 3dd388d</a></p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="who">Googlebook Anywhere</p>
+<p>This is not an official Google project. Googlebook, Android and Chrome are names of Google products; this project is not connected with Google.</p>
+<p>GPL-3.0-or-later, Copyright 2026 ImL1s. The browser version stands on <a href="https://github.com/pithings/unkernel">unkernel</a> by Pooya Parsa and <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> by Aditya Salunkhe.</p>
+<ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">What changed</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">Full licence text</a></li></ul>
+</div></footer>
+<script src="assets/site.js" data-copy="Copy" data-copied="Copied" defer></script>
+</body>
+</html>

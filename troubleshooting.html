@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting (Googlebook Anywhere) | Googlebook Anywhere</title>
+<meta name="description" content="This document describes known boot and usage problems in a symptom → likely cause → what to do format. It covers only items with a basis in the inputs;">
+<meta name="theme-color" content="#0b1420">
+<link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/troubleshooting.html">
+<link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/troubleshooting.html">
+<link rel="alternate" hreflang="zh-TW" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/troubleshooting.html">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/page.css">
+</head>
+<body data-page="troubleshooting">
+<a class="skip" href="#text">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
+<nav aria-label="Main menu"><a href="browser.html">Browser</a><a href="pc.html">PC</a><a href="tablet.html">Tablet</a><a href="index.html#speed">Speed</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">Source</a></nav>
+<details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">Language: </span>English</summary><ul><li><a href="troubleshooting.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="zh-TW/troubleshooting.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a></li></ul></details>
+</div></header>
+<div class="head"><img class="lines" src="assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>Troubleshooting (Googlebook Anywhere)</h1></div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="All pages"><section><h2>Three ways in</h2><ul><li><a href="browser.html">Open a web page</a></li><li><a href="tablet.html">Tablet app (in development)</a></li><li><a href="pc.html">Install on a computer</a></li></ul></section>
+<section><h2>More about the PC</h2><ul><li><a href="compatibility.html">Which models work</a></li><li><a href="safety.html">Safety</a></li><li><a href="firmware.html">Change the firmware</a></li><li><a href="install-internal.html">Install to the internal disk</a></li><li><a href="upgrade.html">Update</a></li><li><a href="troubleshooting.html" aria-current="page">When something fails</a></li><li><a href="new-device.html">Add a new model</a></li></ul></section>
+<section><h2>The project</h2><ul><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="build.html">Build the web page yourself</a></li><li><a href="contributing.html">Contributing</a></li></ul></section></nav>
+<details class="headings" open><summary>On this page</summary><nav aria-label="On this page"><ul><li class="h2"><a href="#boot-problems">Boot problems</a></li><li class="h3"><a href="#black-or-frozen-screen-after-selecting-a-boot-entry-kano-skus-that-are-not-46a6">Black or frozen screen after selecting a boot entry (KANO, SKUs that are not <code>46a6</code>)</a></li><li class="h3"><a href="#first-boot-is-very-slow-or-a-not-responding-dialog-appears">First boot is very slow, or a "not responding" dialog appears</a></li><li class="h3"><a href="#first-boot-setup-wizard-loops-on-a-system-update">First-boot setup wizard loops on a system update</a></li><li class="h3"><a href="#skip-the-pin-during-first-setup">Skip the PIN during first setup</a></li><li class="h3"><a href="#boot-fails-or-some-programs-crash-after-boot-cpu-too-old">Boot fails, or some programs crash after boot (CPU too old)</a></li><li class="h3"><a href="#wont-boot-on-a-regular-pc-generic-x86">Won't boot on a regular PC (<code>generic-x86</code>)</a></li><li class="h3"><a href="#on-a-regular-pc-android-shows-the-internal-emmc-as-external-storage">On a regular PC, Android shows the internal eMMC as external storage</a></li><li class="h2"><a href="#audio-problems">Audio problems</a></li><li class="h3"><a href="#no-sound-on-the-13th-gen-cp714-2wn-zydron">No sound on the 13th-gen CP714-2WN (Zydron)</a></li><li class="h3"><a href="#no-internal-audio-on-the-asus-chromebook-vibe-cx34-flip-bryamithrax">No internal audio on the ASUS Chromebook Vibe CX34 Flip (brya/mithrax)</a></li><li class="h3"><a href="#speaker-works-internal-microphone-records-silence-cx34">Speaker works, internal microphone records silence (CX34)</a></li><li class="h2"><a href="#sleep-and-wake">Sleep and wake</a></li><li class="h3"><a href="#pressing-the-keyboard-does-not-wake-the-screen-while-it-is-off-known-issue">Pressing the keyboard does not wake the screen while it is off (known issue)</a></li><li class="h3"><a href="#the-screen-wakes-on-its-own-v01-stealth-wake">The screen wakes on its own (v0.1 stealth wake)</a></li><li class="h3"><a href="#no-charging-indication">No "charging" indication</a></li><li class="h2"><a href="#install-and-writing">Install and writing</a></li><li class="h3"><a href="#v020-can-only-boot-from-usb-and-cannot-install-to-the-internal-disk">v0.2.0 can only boot from USB and cannot install to the internal disk</a></li><li class="h3"><a href="#what-to-keep-when-writing-a-new-version">What to keep when writing a new version</a></li><li class="h3"><a href="#secure-boot-and-bitlocker-amd-machines">Secure Boot and BitLocker (AMD machines)</a></li><li class="h2"><a href="#the-smallest-display-size-is-still-too-large">The smallest display size is still too large</a></li><li class="h2"><a href="#hardware-feature-limits">Hardware feature limits</a></li><li class="h2"><a href="#reporting-a-problem-or-a-new-machine">Reporting a problem or a new machine</a></li></ul></nav></details><main id="text">
+<p>This document describes known boot and usage problems in a
+<strong>symptom → likely cause → what to do</strong> format. It covers only items with a
+basis in the inputs; anything <strong>not yet verified on real hardware</strong> is marked
+"untested on hardware".</p>
+<p>For firmware flashing, writing the USB, and safety trade-offs, see <a href="firmware.html"><code>FIRMWARE.en.md</code></a>,
+<a href="safety.html"><code>SAFETY.en.md</code></a>, and <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/HOW-IT-WORKS.md"><code>HOW-IT-WORKS.md</code></a>. For which machines can be installed, see
+<a href="compatibility.html"><code>COMPATIBILITY.en.md</code></a>. To report a new machine, see <a href="new-device.html"><code>NEW-DEVICE.en.md</code></a>.</p>
+<h2 id="boot-problems">Boot problems</h2>
+<h3 id="black-or-frozen-screen-after-selecting-a-boot-entry-kano-skus-that-are-not-46a6">Black or frozen screen after selecting a boot entry (KANO, SKUs that are not <code>46a6</code>)</h3>
+<ul>
+<li><strong>Symptom</strong>: On a KANO, the boot menu appears and loading starts, but then only
+a black or frozen screen remains; the power LED may be on.</li>
+<li><strong>Likely cause</strong>: The image you used <strong>allowed only a single iGPU ID</strong>
+(<code>xe.force_probe=46a6</code>). The iGPUs of other KANO SKUs (<code>46a8</code>, <code>46b3</code>, <code>a7a1</code>,
+<code>a7a9</code>, …) were rejected by <code>xe_pci_probe()</code> with <code>-ENODEV</code>, and Googlebook OS
+(lapis) ships no fallback DRM/fbdev driver, so there was no picture. Audio still
+initialized in the background; you just could not see anything.</li>
+<li><strong>What to do</strong>:
+<ul>
+<li>This is why <strong>v0.2.0 worked on only the one <code>46a6</code> machine</strong>.</li>
+<li><strong>Since v0.2.1, <code>xe.force_probe</code> covers 12 iGPU PCI IDs</strong> (ADL-P/U and RPL-U) and is expected to fix this, but each SKU is still "untested on hardware". These SKUs were also untested in v0.3.0; see the <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/VERIFICATION-v0.3.1.md">v0.3.1 verification record</a> for later evidence.</li>
+<li>To find which SKU / iGPU your machine is, see the KANO family table in
+<a href="compatibility.html"><code>COMPATIBILITY.en.md</code></a>.</li>
+</ul></li>
+</ul>
+<h3 id="first-boot-is-very-slow-or-a-not-responding-dialog-appears">First boot is very slow, or a "not responding" dialog appears</h3>
+<ul>
+<li><strong>Symptom</strong>: The first boot from the USB stick takes several minutes, and a
+"not responding / no response" dialog may appear.</li>
+<li><strong>Likely cause</strong>: The USB stick is slow; the first boot does more
+initialization.</li>
+<li><strong>What to do</strong>:
+<ul>
+<li>A slow stick taking <strong>several minutes on first boot is normal</strong>; wait.</li>
+<li>When the "not responding" dialog appears, choose <strong>"Wait"</strong>, not end.</li>
+<li>A faster USB 3.0 stick improves this noticeably.</li>
+</ul></li>
+</ul>
+<h3 id="first-boot-setup-wizard-loops-on-a-system-update">First-boot setup wizard loops on a system update</h3>
+<ul>
+<li><strong>Symptom</strong>: The first-boot setup wizard asks for Wi-Fi. After the network connects it finds a system update, starts the download, then returns to the same step, and can repeat. This was reported on the v0.2.3 KANO image (issue #6, ASUS CX34).</li>
+<li><strong>Likely cause</strong>: Google's OTA payload passes signature checks (<code>/system/etc/security/otacerts.zip</code> is unchanged), but, inferred and not verified on hardware, these images cannot finish that update: a delta checks the source blocks it reads, and vendor is always modified (system and system_ext too when the IFMA patch is on); a full payload has to switch the boot slot through the blocked boot-control / crossystem path, and the boot menu does not follow Google's boot-control slot switch. The server still offers the same update, so the wizard tries again. A Google OTA and the project's updater (<code>install/gbos-update.py</code>) would compete for the inactive slot.</li>
+<li><strong>What to do</strong>:
+<ul>
+<li><strong>v0.3.0 adds a stop action, with one stopped-state readback on hardware.</strong> Vendor carries <code>etc/init/gbos-no-ota.rc</code>: right after <code>update_engine.rc</code> enables <code>update_engine</code> on the same trigger (<code>ro.boot.slot_suffix=*</code>), init runs <code>stop update_engine</code>. QEMU verified that the vendor action ran and <code>update_engine</code> never started. After the 2026-10-29 KANO keep-data update, one readback at 65 minutes of uptime showed <code>stopped</code>; this establishes the service state at that time only. See the <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/VERIFICATION-v0.3.0.md">v0.3.0 verification record</a>.</li>
+<li><strong>KANO 0015 hardware observation, 2026-11-21.</strong> The serial log shows init triggering this rule. After Wi-Fi connected, setup offered a 2.96 GB update and Google Play services logged <code>Failed to find update_engine</code>. At 15:44 Taipei time, selecting Next on Update device showed Your system is up to date. A manual Check for update completed with the same message and a last successful check of 3:45 PM. Back returned to the 2.96 GB offer; Next again returned to the same up-to-date page. The screen showed Android 17 <code>CL3B.260622.276.R4</code> and the October 1, 2026 security patch; the identifier matches one independently found in the original 0015 image’s retained <code>functional-serial.log</code>. During the observed UART window there was no reboot, updater start, slot switch or install-complete event, and no proof that 2.96 GB downloaded. The device subsequently reached the desktop; this does not establish that an update was installed. This page navigation differs from the older CX34 report of a loop after downloading.</li>
+<li>v0.3.0 images carry <code>gbos-no-ota.rc</code>, but this does not yet prove the loop is resolved on hardware. On v0.2.3 or older, the default image has no adb (adb exists only when the build was given a public key), with no known adb-less workaround.</li>
+<li><strong>adb bypass reported working on hardware by the reporter on v0.2.3 (ASUS CX34, issue #6, 2026-11-12).</strong> Build with <code>--adb-pubkey</code> to add a public key, and adb listens on port 5555. After connecting, the following commands leave the loop and go straight to the desktop; Play Services and Google account sign-in are not affected (verified on hardware by the reporter):
+<div class="code"><pre tabindex="0"><code class="language-sh">settings put global setup_wizard_has_run 1
+settings put secure user_setup_complete 1
+pm disable com.google.android.setupwizard
+am start -c android.intent.category.HOME -a android.intent.action.MAIN
+</code></pre></div></li>
+<li>Not verified on hardware: that <code>update_engine</code> never runs at all on a device, how the wizard and GMS behave across other runs. QEMU has no network, so it cannot show Google actually offering an update.</li>
+</ul></li>
+</ul>
+<h3 id="skip-the-pin-during-first-setup">Skip the PIN during first setup</h3>
+<p>On one KANO test using the R6 USB candidate, select <strong>PIN</strong> when choosing a screen lock, leave the PIN field empty, select <strong>Skip</strong>, then <strong>Skip anyway</strong>. No PIN needs to be entered. That test reached Google services and the desktop. This result applies to that tested image; data and settings retention and the complete flow after a cold boot remain unverified.</p>
+<p>The candidate used Google build <code>16658739</code> and was built with both <code>GBOS_SETUP_PIN_SKIP=1</code> and <code>GBOS_ANDROID_MODEL=profile</code>. The option is off by default and supports only this KANO build path. These are build settings; the released source archive does not include this OS image. If the PIN page has no <strong>Skip</strong>, this flow has not been established for that image. A separate known issue remains: choosing <strong>Not now</strong> on the previous page and then <strong>Skip anyway</strong> may return to <strong>Choose a picture</strong>. See <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/KANO-REMAINING-GOALS.md">KANO remaining goals</a>.</p>
+<h3 id="boot-fails-or-some-programs-crash-after-boot-cpu-too-old">Boot fails, or some programs crash after boot (CPU too old)</h3>
+<ul>
+<li><strong>Symptom</strong>: It fails almost right after the menu, panics, or some apps crash as soon as they open.</li>
+<li><strong>Likely cause</strong>: <strong>The CPU is too old.</strong> Many lapis binaries and libraries emit AVX2, GFNI, AVX-VNNI and SHA-NI
+instructions without runtime CPU dispatch; <strong>when an unsupported instruction is actually executed</strong>, the CPU raises <code>#UD</code> and the program gets SIGILL (for example, first-stage <code>/init</code> contains SHA-NI instructions, and if that path runs on a CPU without SHA-NI, PID 1 gets SIGILL and the kernel panics).</li>
+<li><strong>What to do</strong>:
+<ul>
+<li>Only Intel 12th gen (KANO) has been verified on hardware. Intel CPUs of 11th gen and older are expected to fail
+(no AVX-VNNI; the 6th–10th gen Skylake family and older Core CPUs also lack SHA-NI, which, per the third-party gbOS86 notes,
+<code>/init</code> executes on the first boot).</li>
+<li>AMD Zen 4 and older are expected to fail (no VEX-encoded AVX-VNNI); Zen 5 (HX 370) is the target but has not run
+on hardware yet.</li>
+<li>Images with <code>patch_ifma</code> enabled precisely patch 17 host targets (the original 16 plus <code>system_ext_a/bin/trusty_security_vm_launcher</code>). If an individual program still gets SIGILL on KANO or Zen 5, include logcat, the program name, and build-info. Static scanning is not runtime or hardware proof, and a non-protected Microdroid path can still reach the retained guest <code>microdroid_manager</code> instruction.</li>
+<li>If the IFMA scanner stops a build, inspect the reported partition, typed container chain, SHA-256, offset, and encoding. A missing or changed candidate pin, an extra raw VEX candidate, a recognized but unopenable or over-depth nested container, or unexplained nonzero bytes in a concatenated initramfs is refused. Disassembly that classifies bytes as part of another instruction does not remove the candidate from the report. The scanner recognizes xz, gzip, zstd, lz4, zip, newc, EROFS, ext4, Android sparse, AVB0, and bzImage through the union of known magic and image suffixes (including a decoded payload's inner suffix after stripping trailing kind markers and one matching <code>.gz</code>/<code>.gzip</code>, <code>.xz</code>, <code>.zst</code>/<code>.zstd</code>, or <code>.lz4</code> suffix per decoding layer, falling back to stripping one generic compression suffix when the outer filename extension does not match the actual compression magic), and a match through either route must open completely; matching Linux <code>lib/decompress_inflate.c:__gunzip</code>, gzip is decoded via header flags and raw deflate (including flushing buffered output at input EOF for <code>&gt;64 KiB</code> streams without an 8-byte trailer) while skipping the 8-byte trailer without failing on CRC/ISIZE mismatch or a missing/truncated trailer after a valid <code>Z_STREAM_END</code> (raw deflate corruption remains a hard error); legacy LZ4 (<code>0x184C2102</code>) is decoded like Linux <code>lib/decompress_unlz4.c:unlz4()</code> (continuing the same stream on any subsequent <code>0x184C2102</code> magic, ending at the chunk boundary on a trailing <code>&lt;4</code>-byte fragment or <code>0</code>-size chunk—including an empty stream of just the 4-byte magic or <code>magic + 00000000</code> producing <code>0</code> bytes—regardless of whether any chunk was decoded, handing any <code>&lt;4</code>-byte trailing fragment and subsequent bytes to the outer initramfs loop so all-NUL is padding and any non-NUL byte is refused with an unpinnable <code>non-zero initramfs tail</code> <code>ScanError</code>; streaming chunks <code>&lt;=8,421,520</code> B (<code>LZ4_compressBound(8 MiB)</code>) directly to a scratch file and decoding them in a single <code>lz4 -dc</code> batch pass—including valid multi-chunk streams whose total decoded output exceeds <code>8 MiB</code>, which is safe without a pre-batch fast-path check because the <code>lz4</code> CLI's legacy decoder (<code>programs/lz4io.c:LZ4IO_decodeLegacyStream</code>) enforces the <code>8 MiB</code> (<code>LEGACY_BLOCKSIZE</code>) per-chunk output cap on each chunk itself while the scanner's post-batch <code>batch_size &lt;= len(chunks) * 8 MiB</code> (<code>LEGACY_LZ4_BLOCK_MAX_OUTPUT</code>) check is only a defense-in-depth sanity bound—and bisecting in <code>O(log N)</code> subprocess calls on batch failure to isolate the first failing chunk; for a zero-gap next member immediately after at least one decoded chunk, bounding the legacy stream and scanning the next member when the 4-byte little-endian header exceeds <code>8,421,520</code> (<code>cpio-newc</code>, <code>xz</code>, <code>zstd</code>, modern <code>lz4</code> frame <code>0x184D2204</code>, or <code>gzip</code> with <code>FLG != 0</code>), whereas a zero-gap <code>gzip</code> with <code>FLG == 0</code>—whose header <code>1f 8b 08 00</code> decodes as little-endian size <code>559,903 &lt;= 8,421,520</code>—is decoded as an LZ4 chunk when at least <code>559,903</code> bytes follow and fails closed as an unpinnable hard <code>ScanError</code> like the kernel, and is scanned as a <code>gzip</code> member only when the declared <code>559,903</code>-byte block is truncated, as a conservative fail-closed superset of the kernel's in-memory <code>unlz4()</code> out-of-bounds read residual; and scanning earlier decoded chunks before stopping with an unpinnable hard <code>ScanError</code> on any other <code>&gt;8,421,520</code> B size or truncated/corrupt chunk, or when a <code>0</code>-output failed legacy LZ4 stream is followed by any non-NUL byte); <code>zstd</code>, modern LZ4 frames (<code>0x184D2204</code>), and legacy LZ4 subprocesses stream CLI output over a pipe with background <code>stderr</code> draining and a scaled timeout of <code>30s + 1s per 4 MiB</code> of input (keeping the watchdog armed across <code>stdout</code> reading, <code>stderr</code> thread draining, and <code>wait()</code> until the child has exited and been reaped, without false timeouts when the child exits right at the deadline), and on a <code>zstd</code> or modern LZ4 frame failure the scanner frames complete non-final block prefixes with a clean end marker in <code>_write_terminated_block_prefix</code> (always bisecting on the return code <code>returncode == 0</code> of the end-marked prefix to locate the first failing block, without depending on <code>stderr</code> wording; for <code>zstd</code>, <code>_write_terminated_block_prefix</code> clears <code>Single_Segment_flag</code>, <code>Frame_Content_Size</code>, and the content checksum flag and, only when the original frame is single-segment, sets a <code>128 MiB</code> window byte <code>0x88</code> (other frames keep their original <code>Window_Descriptor</code>), so <code>&gt;128 MiB</code> single-segment frames whose later blocks reference history beyond <code>128 MiB</code> may salvage fewer blocks as a residual while the failed frame stays an unpinnable hard <code>ScanError</code>) and also probes the raw prefix through the first failing block to keep the longest decodable prefix, and any compressed frame or newc member that produces <code>&gt; 0</code> decoded bytes before failing has its partial decoded output scanned first and then stops with an unpinnable hard <code>ScanError</code>, while any modern <code>zstd</code>/<code>lz4</code> frame (top level, nested, or initramfs tail) that fails to decode for any reason, including a content checksum or content size error, is an unpinnable hard <code>ScanError</code> whatever the decoder wrote: bytes it did write are scanned for the error message only (naming IFMA hits), a diagnostic scan that stops early on any exception (including <code>LZMAError</code>/<code>zlib.error</code>/<code>EOFError</code> from a ZIP member) is named in the error and never turned into acceptance, and no unsupported pin applies; a modern <code>zstd</code>/<code>lz4</code> decoder that is missing or cannot start is the same unpinnable hard <code>ScanError</code> (only legacy LZ4 without an <code>lz4</code> tool stays an <code>lz4 unavailable</code> unsupported image that needs an exact pin); an undecodable ZIP/APEX member is recorded as damaged (bytes already copied out of it are scanned first), never stops the scan of the members after it, and then stops the build with an error no pin can accept (only a failed <code>gzip</code>/<code>xz</code> frame that produces <code>0</code> decoded bytes or a failed legacy LZ4 chunk call that wrote no bytes can take <code>ImageOpenError</code>; a failed legacy LZ4 call that did write bytes has them scanned first and then stops with an unpinnable hard <code>ScanError</code>); furthermore, in direct initramfs-member context (<code>vendor_ramdisk_entry</code> or <code>boot_ramdisk</code> roots, or a nearest file node whose leaf name is lower-cased first and the compression suffix is stripped after that by <code>_is_initramfs_filename</code> (<code>.gz</code>/<code>.gzip</code>/<code>.xz</code>/<code>.zst</code>/<code>.zstd</code>/<code>.lz4</code>, <code>.cpio</code>, and <code>.img</code>), then matches the <code>INITRAMFS_FILE_PREFIXES</code> <code>ramdisk*</code>/<code>initrd*</code>/<code>microdroid_initrd*</code>/<code>vendor_ramdisk*</code>, and its <code>initramfs_tail</code>/<code>sparse_payload</code> descendants—never applied partition-wide across <code>boot_*</code>/<code>init_boot_*</code>/<code>vendor_boot_*</code>/<code>standalone_initrd_*</code> to files like <code>kernel</code>/<code>Image.gz</code>, and never applied to compressed regular files inside a <code>cpio_member</code> such as <code>.ko.xz</code>, <code>.ko.gz</code>, firmware <code>.bin.zst</code>/<code>.bin.lz4</code>, or <code>.txt.gz</code>; known real names outside this filename heuristic such as <code>microdroid_crashdump_initrd.img</code> and AOSP <code>microdroid_gki-*_initrd_*.img</code> only lack the <code>Reset</code> defense-in-depth check while every byte is still decoded and scanned), any compressed member whose decoded output does not end in a Linux <code>init/initramfs.c:unpack_to_rootfs()</code> <code>Reset</code> state as modeled by <code>_decoded_is_cpio_reset_sequence</code>—namely <code>0</code> bytes (for an empty <code>gzip</code>, <code>xz</code>, <code>zstd</code>, modern <code>lz4</code>, or legacy <code>lz4</code> member) or all-NUL padding (both accepted at any member position by the scanner as a scanning superset, whereas the kernel accepts them only after a previous member already ended in <code>Reset</code> and stops with an error on the first member, extracting nothing more), or one or more complete 4-byte-aligned <code>cpio-newc</code> entries (with or without <code>TRAILER!!!</code>, requiring 4-byte alignment before every entry to match kernel <code>do_reset()</code> <code>"broken padding"</code>, while refusing a <code>TRAILER!!!</code> entry with a non-zero body, which is stricter than the kernel skipping the body via <code>SkipIt</code> to <code>Reset</code>) plus trailing NUL padding—has its decoded output scanned first and then stops with an unpinnable hard <code>ScanError</code> (trailing <code>#BOOTCONFIG\n</code> stripping applies only to outer objects, never to the decoded payload of a compressed member). The kernel <code>decompress_method()</code> 2-byte compressed magics (bzip2 <code>42 5a</code>, LZMA-alone <code>5d 00</code>, LZO <code>89 4c</code>, legacy gzip <code>1f 9e</code>) plus Android boot <code>ANDROID!</code> and vendor boot <code>VNDRBOOT</code> apply to every file and ZIP member after leading NULs (taking precedence over later container checks) and are explicitly unsupported (recording <code>unsupported &lt;kind&gt; at 0x...</code> as the reason), proceeding only with an exact unsupported pin (currently only AVB0 <code>microdroid_vbmeta.img</code>; <code>0</code> 2-byte magic hits on the pinned base)—add an exact unsupported pin when a new base's ordinary data starts with one of those 2-byte prefixes after leading NULs. Initramfs input follows Linux kernel syntax: every compressed frame and newc archive is parsed, including top-level and in-member NUL padding before a 4-byte-aligned newc archive (where a complete entry sequence without <code>TRAILER!!!</code> is also accepted when ending at EOF, before NUL padding, or before a compressed member) and any number of leading NULs before a supported compressed frame (recording <code>initramfs_tail</code> <code>offset:0x...</code> in <code>container_chain</code>). The following refusals are unpinnable hard <code>ScanError</code>s: (1) an unbounded/truncated stream (<code>length is None</code>) at offset 0 (<code>position == 0</code>) or after a prior member (<code>saw_member</code>), or at <code>position &gt; 0</code> with <code>not saw_member</code> when the bytes after the frame header are not all NUL, (2) any failed frame after a real member (<code>saw_member</code>), (3) non-NUL bytes after a failed frame when those bytes are not a valid following initramfs member, (4) a corrupt <code>cpio-newc</code> archive (at offset 0 or after aligned NULs), and (5) any frame that decoded <code>&gt; 0</code> bytes before failing (or any modern <code>zstd</code>/<code>lz4</code> frame that failed to decode, or any compressed member in direct initramfs-member context whose decoded output does not end in a <code>cpio-newc</code> <code>Reset</code> state); only when <code>not saw_member</code> and <code>0</code> decoded bytes were produced (and the failed frame is not a modern <code>zstd</code>/<code>lz4</code> frame, i.e. it is <code>gzip</code>, <code>xz</code>, or legacy LZ4) can a failed frame take the <code>ImageOpenError</code> unsupported path: (a) a structurally bounded (<code>length is not None</code>) <code>0</code>-output failed frame at <code>position == 0</code> (or after leading NULs at <code>position &gt; 0</code> when followed by a valid initramfs member) is pinnable at frame level by that frame's exact SHA-256 and <code>container_chain</code> (including <code>initramfs_tail</code> <code>offset:0x...</code> when <code>position &gt; 0</code>) while every following member is still decoded and scanned (whereas non-NUL trailing bytes that are not a valid following member still fail closed with an unpinnable <code>ScanError</code>), and (b) when <code>position &gt; 0</code>, <code>not saw_member</code>, <code>0</code> decoded bytes were produced, and the failed frame reaches EOF or is followed only by NUL bytes (for <code>length is None</code>, all bytes after the frame header are NUL to EOF), it joins the six unsupported magics on the outer-object <code>ImageOpenError</code> unsupported path, pinned by full outer-object SHA-256 and <code>container_chain</code> (with the frame kind and real offset <code>0x...</code> in the reason); an ordinary file with neither known container magic nor an image suffix is treated as data. Each executable <code>PF_X PT_LOAD</code> is scanned at 4096-byte page granularity (synthesizing up to 4 zero bytes at EOF when clamped, and refusing overlapping page-rounded VA ranges with different file deltas or <code>p_filesz == 0</code> with a non-page-aligned <code>p_offset</code>).</li>
+<li>Pinnable allowlist (v0.3.0): an exact <code>unsupported_allowlist</code> pin can only accept content of which no byte was ever decoded: an unknown or unsupported image kind identified by magic (such as AVB0 vbmeta), the nesting-depth limit, a missing erofs/sparse/ext4 tool or an image that tool refuses with no output written, a 0-output gzip/xz frame after leading NULs that is followed only by NULs, legacy LZ4 under the 0-output rule, a ZIP whose central directory cannot be parsed, and a bzImage whose payload was never decoded (no HdrS header, a payload start outside the file, or a payload_length past end of file whose remaining bytes decode to nothing - if they decode, they are scanned and the build stops unpinnably - or an unknown payload magic; also a zstd/LZ4-frame payload when the host has no decoder for it). The never-pinnable formats (LZO, legacy LZ4) win over "payload_length past end of file and nothing decodable": such a payload still stops the build and no pin can accept it. A legacy LZ4 bzImage payload follows Linux <code>unlz4()</code> (a later magic continues the same stream; a 0-size chunk or fewer than 4 bytes left ends it) and is never pinnable: any failure scans what decoded and stops the build. An LZO kernel (<code>CONFIG_KERNEL_LZO</code>) is decoded with <code>lzop -dc</code> and scanned; without a usable <code>lzop</code> it stops the build and no pin can accept it. The bzImage decoders are bounded (timeout 30 s plus 1 s per 4 MiB, 512 MiB output); hitting a bound scans what was produced and stops the build. A bzImage payload that produced any byte and then failed a checksum/CRC or trailing-data check is also scanned first and then stops the build with an error no pin can accept; gzip follows the kernel's <code>__gunzip</code>, so a CRC32/ISIZE mismatch is not an error and the payload is decoded and scanned. Once content was decoded or partly decoded (a bzImage with trailing bytes after its decoded payload, a <code>.ko.gz</code>/<code>.ko.xz</code>/<code>.ko.zst</code> that decodes to non-ELF, a ZIP with a member that cannot be read), the scanner scans the decoded bytes first (IFMA hits are reported first) and then stops the build with an error no pin can accept; any other unexpected exception also stops the build and never crashes the scanner.</li>
+<li>If a data file happens to carry a zstd (<code>28 b5 2f fd</code>) or lz4 (<code>04 22 4d 18</code>) magic after leading NULs, the scanner decodes it as a modern frame and a failure stops the build with no pin possible; check with <code>zstd -t</code>/<code>lz4 -t</code> whether it really is compressed data, and if the magic is a coincidence, report the container chain and SHA-256 from the report so the scanner can be fixed instead of pinning.</li>
+<li>Details: <a href="compatibility.html"><code>COMPATIBILITY.en.md</code></a> "Minimum CPU" and <code>builder/ifma/manifest.json</code>.</li>
+</ul></li>
+</ul>
+<h3 id="wont-boot-on-a-regular-pc-generic-x86">Won't boot on a regular PC (<code>generic-x86</code>)</h3>
+<ul>
+<li><strong>Symptom</strong>: The image is written and inserted into a PC, but it will not boot.</li>
+<li><strong>Likely cause</strong>: The image has no Secure Boot signature; the machine cannot
+UEFI-boot from USB; or the CPU is older than Intel 12th Gen / AMD Zen 5.</li>
+<li><strong>What to do</strong>:
+<ul>
+<li>The target machine must <strong>UEFI-boot from USB</strong> and have <strong>Secure Boot
+disabled</strong>.</li>
+<li>If the CPU is older than <strong>Intel 12th Gen / AMD Zen 5</strong> (for example Intel 11th Gen and older, or AMD Zen 4 and older), see "Boot fails, or some programs crash after boot (CPU too old)" above.</li>
+<li>The default boot entry is <strong>Googlebook generic x86 quiet</strong>.</li>
+<li>This path is <strong>verified only in QEMU and has never been booted on a physical
+PC</strong> (untested on hardware).</li>
+</ul></li>
+</ul>
+<h3 id="on-a-regular-pc-android-shows-the-internal-emmc-as-external-storage">On a regular PC, Android shows the internal eMMC as external storage</h3>
+<ul>
+<li><strong>Symptom</strong>: After <code>generic-x86</code> boots, Android shows the internal eMMC as an
+external storage device.</li>
+<li><strong>Likely cause</strong>: The <code>generic-x86</code> image hides the internal <strong>NVMe</strong> at boot
+(<code>initcall_blacklist=nvme_init</code>), but a machine whose <strong>internal disk is eMMC
+is not hidden yet</strong>.</li>
+<li><strong>What to do</strong>: <strong>Do not</strong> format it and <strong>do not</strong> choose "use as internal
+storage", or you may overwrite its contents.</li>
+</ul>
+<h2 id="audio-problems">Audio problems</h2>
+<h3 id="no-sound-on-the-13th-gen-cp714-2wn-zydron">No sound on the 13th-gen CP714-2WN (Zydron)</h3>
+<ul>
+<li><strong>Symptom</strong>: The screen works, but the speakers are silent.</li>
+<li><strong>Likely cause</strong>: Although the 13th-gen <code>CP714-2WN</code> shares the <code>KANO</code> board and
+<code>Google_Kano.*</code> firmware, its audio uses the Raptor Lake (RPL) topology, which
+needs different SOF files.</li>
+<li><strong>What to do</strong>:
+<ul>
+<li>The matching audio needs <code>intel/sof/community/sof-rpl.ri</code> and
+<code>intel/sof-tplg/sof-rpl-max98373-nau8825.tplg</code>.</li>
+<li>This path was <strong>untested on hardware</strong> in v0.3.0; v0.3.1 adds no hardware evidence for this SKU.</li>
+<li>The 12th-gen KANO (ADL-P/U, <code>8086:51c8</code> → <code>sof-adl.ri</code>) had working speakers on the verified unit with the earlier recorded image. Playback/recording on the current test USB remains unverified; see <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/STATUS-KANO.md">KANO status</a>.</li>
+</ul></li>
+</ul>
+<h3 id="no-internal-audio-on-the-asus-chromebook-vibe-cx34-flip-bryamithrax">No internal audio on the ASUS Chromebook Vibe CX34 Flip (brya/mithrax)</h3>
+<ul>
+<li><strong>Symptom</strong>: The internal speakers and microphone are silent. <code>/sys/class/sound</code> shows only <code>ctl-led</code> and <code>timer</code>, with no <code>card0</code>.</li>
+<li><strong>Likely cause</strong>: The CX34 codec is ACPI <code>RTL5682</code> and the amplifier is <code>MX98360A</code>. Without a DMI override the kernel asks for <code>intel/sof-tplg/sof-adl-max98360a-rt5682.tplg</code> before it registers a card. Linux v6.18 <code>sound/soc/sof/sof-pci-dev.c</code> <code>sof_tplg_table</code> asks for <code>sof-adl-max98360a-rt5682-2way.tplg</code> when <code>Google_Brya</code> is paired with OEM string <code>AUDIO_AMP-MAX98360_ALC5682VS_I2S_2WAY</code>. Older KANO images shipped only the Spin 714 file <code>sof-adl-max98373-nau8825.tplg</code>.</li>
+<li><strong>What to do</strong>:
+<ul>
+<li>The default KANO image now includes <code>sof-adl-max98360a-rt5682.tplg</code>, <code>sof-adl-max98357a-rt5682.tplg</code> for an amplifier that enumerates as <code>MX98357A</code>, and both <code>-2way</code> files (sof-bin v2025.12.2). There is no cmdline <code>tplg_filename</code>. The Spin 714 request is unchanged.</li>
+<li>DRAS does not select <code>hal_configs/audio_&lt;key&gt;.xml</code> from the ALSA card name (build 16658739 falls through to <code>audio_default.xml</code>). The default file still names <code>sof-nau8825</code>. A CX34 build sets <code>GBOS_CX34_AUDIO=1</code> so the image uses <code>sof-rt5682</code>. That experimental option replaces the Spin 714 audio config; do not use it for a Spin 714. The internal-mic <code>CaptureChannelMap</code> is <code>&lt;FL&gt;2&lt;/FL&gt;&lt;FR&gt;3&lt;/FR&gt;</code> (DRAS reads only child elements; the CRAS text form records silence).</li>
+<li>The same flag appends <code>snd_sof_intel_hda_generic.dmic_num=4</code> to the quiet and serial-debug kernel command lines. MrChromebox firmware has no NHLT table, so SOF cannot discover the DMIC count. The #15 tester reported that the mic records only after this parameter, on top of the channel map and the <code>-2way</code> topology. Android libmodprobe applies <code>module.param=value</code> from the kernel command line at insmod (the same path as <code>snd_sof_pci.ipc_type=0</code>); it does not read modprobe.d. The token is 36 bytes plus a space. Default <code>GBOS_EC=typec</code> serial-debug is 1892 bytes and the builder limit is 1909 (<code>COMMAND_LINE_SIZE</code> 2048, minus the NUL, the built-in <code>CONFIG_CMDLINE</code>, the setup.c separator space, and 64 bytes kept for kano-boot.sh), so the CX34 serial-debug entry drops <code>ignore_loglevel</code> and <code>loglevel=8</code> (earlycon, <code>keep_bootcon</code> and <code>printk.devkmsg=on</code> stay) and lands at 1902. Quiet only gains the token (1800 → 1837). Unset or <code>0</code> leaves the KANO command line byte-identical. Maintainers have not verified this on CX34 hardware; only the #15 tester reported it.</li>
+<li>Status: the <code>-2way</code> topologies are implemented, not verified on CX34 with the -2way file. The DRAS option, the internal-mic map, and <code>dmic_num=4</code> are implemented, not verified on CX34 hardware (<code>dmic_num=4</code> is the #15 tester's report only).</li>
+</ul></li>
+<li><strong>What to report</strong> (<code>adb shell</code>; a non-root image cannot read <code>dmesg</code> or <code>/proc/asound/cards</code>):
+<ol>
+<li><code>ls /sys/class/sound</code> shows <code>card0</code> and <code>pcmC0D*</code>.</li>
+<li><code>cat /sys/class/sound/card0/id</code> is <code>sofrt5682</code>.</li>
+<li><code>dumpsys media.audio_flinger</code> lists playback and capture on that card.</li>
+<li>Try the speaker, headphone, headset mic, internal mic, and HDMI, each on its own.</li>
+</ol></li>
+</ul>
+<h3 id="speaker-works-internal-microphone-records-silence-cx34">Speaker works, internal microphone records silence (CX34)</h3>
+<ul>
+<li><strong>Symptom</strong>: On a <code>GBOS_CX34_AUDIO=1</code> image the speaker plays on <code>hw:sofrt5682,0</code>. Recorder and Camera internal-mic recordings are silent. AudioFlinger creates and releases a patch for <code>AUDIO_DEVICE_IN_BUILTIN_MIC</code>. A <code>dras</code> / <code>tinyalsa</code> logcat filter shows no error. Reported on v0.3.2.</li>
+<li><strong>Cause</strong>: v0.3.2 wrote the internal-mic map as CRAS text (<code>-1 -1 0 1 ...</code>). DRAS reads only <code>&lt;FL&gt;</code> / <code>&lt;FR&gt;</code> elements. The text form is an empty map, the format converter fails, and the HAL records silence. That is the Spin 714 0015 failure, fixed for nau8825 in v0.3.3 and left unchanged on the CX34 path. ChromeOS <code>sof-rt5682.mithrax/HiFi.conf</code> says FL takes ALSA channel 2 and FR takes channel 3. SOF v2.2 <code>sof-tgl-max98357a-rt5682.m4</code> builds <code>sof-adl-max98360a-rt5682-2way.tplg</code> with <code>CHANNELS=4</code> and <code>DMIC_PCM_48k_ID=99</code> (<code>FOUR_CH_PDM0_PDM1</code>); <code>2CH_2WAY</code> changes the speaker pipeline only. The CX34 config now writes <code>&lt;FL&gt;2&lt;/FL&gt;&lt;FR&gt;3&lt;/FR&gt;</code>. Spin 714 stays <code>&lt;FL&gt;0&lt;/FL&gt;&lt;FR&gt;1&lt;/FR&gt;</code>. A later report (#15) says that map plus the <code>-2way</code> topology still records silence until the kernel command line also has <code>snd_sof_intel_hda_generic.dmic_num=4</code>, because MrChromebox ACPI has no NHLT table and SOF cannot see the DMIC count. <code>GBOS_CX34_AUDIO=1</code> now adds that parameter (see above). Maintainers have not verified it on CX34 hardware; only the #15 tester reported that the mic then records.</li>
+<li><strong>If a new image is still silent</strong>, capture the raw 4-channel DMIC before blaming the map (<code>adb shell</code>; <code>dmesg</code> needs the serial-debug image):</li>
+</ul>
+<div class="code"><pre tabindex="0"><code class="language-sh">cat /vendor/etc/audio/sof-rt5682_mithrax/audio_config.xml
+tinycap /data/local/tmp/dmic.wav -D 0 -d 99 -c 4 -r 48000 -b 32 -t 3
+tinymix -D 0
+cat /proc/asound/pcm
+</code></pre></div>
+<p><code>arecord -D hw:0,99 -f S32_LE -r 48000 -c 4 -d 3 /data/local/tmp/dmic.wav</code> is the same capture when <code>arecord</code> is present. Channels 2 and 3 (0-based) are the mithrax pair. If those two channels are already silent in the raw file, the XML map is not the remaining cause. On a serial-debug boot: <code>dmesg | grep -E 'Topology file|NHLT|dmic|DMIC'</code>.</p>
+<h2 id="sleep-and-wake">Sleep and wake</h2>
+<h3 id="pressing-the-keyboard-does-not-wake-the-screen-while-it-is-off-known-issue">Pressing the keyboard does not wake the screen while it is off (known issue)</h3>
+<ul>
+<li><strong>Symptom</strong>: With the screen off, pressing the keyboard does nothing; the
+screen stays off.</li>
+<li><strong>Likely cause</strong>: Before the waking keystroke reaches Android,
+<code>gbos_wakefilter.ko</code> has already dropped its <code>KEY_WAKEUP</code>.</li>
+<li><strong>What to do</strong>:
+<ul>
+<li><strong>Use the power button or open/close the lid</strong> to wake it.</li>
+<li>This known issue was not fixed in v0.3.0; complete sleep/wake testing for v0.3.1 is still pending. Use the power button or open/close the lid.</li>
+</ul></li>
+</ul>
+<h3 id="the-screen-wakes-on-its-own-v01-stealth-wake">The screen wakes on its own (v0.1 stealth wake)</h3>
+<ul>
+<li><strong>Symptom</strong>: On the v0.1 image, the screen lights up by itself within tens of
+seconds after the lid is closed or the screen is turned off.</li>
+<li><strong>Likely cause</strong>: Every stealth wake carried a power-button <code>KEY_WAKEUP</code>.</li>
+<li><strong>What to do</strong>: <strong>From v0.2</strong>, the image ships <code>gbos_wakefilter.ko</code>, which drops
+it when the power button did not wake the system. On the KANO, over a 300-second
+lid-closed period there were 10 stealth wakes and the screen never lit.</li>
+</ul>
+<p>The experimental KANO-only <code>GBOS_EC=drain</code> option is intended to improve self-wake: on 2026-10-29 a KANO stayed asleep for about 33 minutes with no self-wake and woke from the keyboard; S0ix, the real power button, the lid and longer standby are not verified yet (see the <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/VERIFICATION-v0.3.0.md">v0.3.0 verification record</a>). Sleep-failure recovery can reset the AP and lose data. See <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/STATUS-KANO.md">KANO status</a>.</p>
+<h3 id="no-charging-indication">No "charging" indication</h3>
+<ul>
+<li><strong>Symptom</strong>: With the charger connected, Android does not show charging.</li>
+<li><strong>Likely cause</strong>: An ACPI charger driver is needed.</li>
+<li><strong>What to do</strong>: <strong>From v0.2</strong>, the image ships <code>ac.ko</code> (read-only ACPI, <strong>does
+not send EC commands</strong>); on the KANO, Android shows charging when the charger is
+connected. Older (v0.1) images do not have this driver.</li>
+</ul>
+<h2 id="install-and-writing">Install and writing</h2>
+<h3 id="v020-can-only-boot-from-usb-and-cannot-install-to-the-internal-disk">v0.2.0 can only boot from USB and cannot install to the internal disk</h3>
+<ul>
+<li><strong>Symptom</strong>: You want to install to the internal NVMe but find no install
+option.</li>
+<li><strong>Likely cause</strong>: The image built directly by <code>install.sh</code> <strong>has no maintenance
+system</strong> and cannot install to the internal disk.</li>
+<li><strong>What to do</strong>:
+<ul>
+<li>To install to the internal NVMe, <strong>use an "installer stick"</strong>: use
+<code>install/make-installer-stick.sh</code> to turn the built image into an installer
+stick file, then boot it and select <strong>Install Googlebook to the internal
+disk</strong>.</li>
+<li><strong>This erases everything on the internal disk.</strong></li>
+<li>The maintenance system is on <code>kano-maint</code>; you do not need to run
+<code>setup-stick.sh</code>.</li>
+<li>Note: <strong>this fresh install has not been done on a real KANO yet</strong> (untested
+on hardware).</li>
+<li>Full steps are in <a href="install-internal.html"><code>INSTALL-INTERNAL.en.md</code></a>.</li>
+</ul></li>
+</ul>
+<h3 id="what-to-keep-when-writing-a-new-version">What to keep when writing a new version</h3>
+<ul>
+<li><strong>Symptom</strong>: After an update the machine will not start, or you want to go back
+to the previous version.</li>
+<li><strong>Likely cause</strong>: An update must use the <strong>same AVB key</strong>; old versions stay on
+the boot menu.</li>
+<li><strong>What to do</strong>:
+<ul>
+<li><strong>Keep all of <code>~/gbos-work/keys/</code></strong>, especially the AVB <code>vbmeta.pem</code> and the APEX payload/container identity in <code>apex-keys/</code>; updates must reuse both keysets.</li>
+<li>The old version stays on the boot menu as "(previous version)".</li>
+<li>See <a href="upgrade.html"><code>UPGRADE.en.md</code></a>.</li>
+</ul></li>
+</ul>
+<h3 id="secure-boot-and-bitlocker-amd-machines">Secure Boot and BitLocker (AMD machines)</h3>
+<ul>
+<li><strong>Symptom</strong>: You want to try <code>amd-hx370</code> on an AMD machine, but Secure Boot is on.</li>
+<li><strong>Likely cause</strong>: <code>amd-hx370</code> is an <strong>experimental</strong> profile that has <strong>never
+been run on real hardware</strong> (untested on hardware).</li>
+<li><strong>What to do</strong>:
+<ul>
+<li><strong>Back up the BitLocker recovery key before</strong> changing any Secure Boot
+setting, or you may be unable to decrypt the disk afterward.</li>
+<li>It provides two boot entries: the default "safe" (does not load <code>amdgpu</code>) and
+"native amdgpu (experimental)" (loads the native <code>amdgpu</code>). Both entries run
+the same five early-boot module loads: <code>bluetooth</code>, <code>btusb</code>,
+<code>snd_hda_codec_alc269</code>, <code>iwlmvm</code>, and <code>snd_hda_intel</code>. The safe/native
+difference is <code>amdgpu</code>; neither entry skips HDA, Bluetooth, or <code>iwlmvm</code>.</li>
+<li>This profile ships a rebuilt gralloc with <code>backend_amdgpu</code> (sha256 pinned in <code>[gralloc]</code>). The safe and native entries share that one file. The native entry has still never been run on hardware, and it may show a black screen; choose the safe entry.</li>
+<li>The build needs a self-built kernel (<code>GBOS_DEV_KERNEL_DIR</code>), RADV, and a <code>GBOS_MINIGBM</code> that <code>[gralloc]</code> names with a matching sha256 (<code>tools/minigbm/build-libminigbm-gralloc.sh</code>, git repo only), or <code>build.sh</code> refuses (as <code>profiles/amd-hx370/profile.toml</code> says).</li>
+<li>The build needs <code>GBOS_DEV_KERNEL_DIR/modules/bluetooth.ko</code>. If that file is
+missing, the build stops. That is a build prerequisite, not something a
+firmware file added after boot can repair.</li>
+<li>A module being loaded, an ALSA card appearing, and Android audio HAL/routing
+being able to play are different layers. This profile's <code>[audio]</code> fields
+(<code>card</code>, <code>config_dir</code>, <code>sources</code>) are still empty.</li>
+<li>On failure, separate the layers with read-only checks:
+<code>dmesg | grep -iE 'firmware|hda|bluetooth|btusb|iwl'</code>, <code>lsmod</code>, <code>/proc/asound/cards</code>,
+<code>dumpsys media.audio_flinger</code>, and SELinux AVC denials. The module-load
+boundary is SAFETY item 9 (<a href="safety.html"><code>SAFETY.en.md</code></a>).</li>
+<li>See <a href="safety.html"><code>SAFETY.en.md</code></a>.</li>
+</ul></li>
+</ul>
+<h2 id="the-smallest-display-size-is-still-too-large">The smallest display size is still too large</h2>
+<p>The steps of Settings &gt; Display &gt; Display size are scaled from the base density <code>ro.sf.lcd_density</code>; the stock value is 260 per public sources (to be verified on the device), and the smallest step is expected at about 220 with the AOSP 85% step. For a 14" 1920x1080 or 1920x1200 panel, add <code>density = 200</code> (suggested starting point from the panel math; smallest step expected at about 170) or <code>density = 160</code> to the <code>[display]</code> table of the machine profile and rebuild. If Display size was changed or <code>adb shell wm density</code> was used, set it back to Default or run <code>adb shell wm density reset</code> first, or the new base value stays hidden. See <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/DISPLAY-DENSITY.md"><code>docs/DISPLAY-DENSITY.md</code></a>.</p>
+<h2 id="hardware-feature-limits">Hardware feature limits</h2>
+<p>Support and limits depend on the image and machine; see each record below:</p>
+<div class="table"><table>
+<thead><tr><th scope="col">Feature</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td>Auto-rotate, ambient light sensor</td><td>Android listed no available sensors on the tested configuration; this does not establish that the hardware is absent</td></tr>
+<tr><td>Keyboard backlight control</td><td>Backlight control remains limited in v0.3.0. R6 verified control endpoints and on/off, but had a brightness-curve defect; v0.3.1 changes the source curve without hardware verification of the new curve. See <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/STATUS-KANO.md">KANO status</a>.</td></tr>
+<tr><td>Built-in camera</td><td>In development, <strong>off by default</strong></td></tr>
+<tr><td>Touchscreen, stylus</td><td>Detected, but <strong>no actual click test yet</strong> (untested on hardware)</td></tr>
+<tr><td>Wi-Fi, audio (<code>generic-x86</code>)</td><td>Needs machine firmware, which the generic image mostly does not ship, so usually unavailable</td></tr>
+</tbody>
+</table></div>
+<p><code>generic-x86</code> output goes through the firmware <strong>GOP framebuffer</strong> and drawing is
+done on the <strong>CPU (SwiftShader)</strong>: <strong>no GPU acceleration, and it is slow</strong>; the
+resolution is determined by firmware. The usable range is whatever the probe
+report says (next section).</p>
+<h2 id="reporting-a-problem-or-a-new-machine">Reporting a problem or a new machine</h2>
+<p>Run the read-only probe on the target machine using <strong>any Linux USB</strong> (for
+example an Ubuntu Live USB):</p>
+<div class="code"><pre tabindex="0"><code>install/gbos-probe.sh --out gbos-probe
+</code></pre></div>
+<ul>
+<li>It <strong>only reads <code>/sys</code> and <code>/proc</code></strong>: it loads no modules, touches no disks, and
+<strong>reads no serial numbers</strong>.</li>
+<li>The result is in <code>gbos-probe/report.txt</code>: which devices Googlebook has drivers
+for (Wi-Fi, audio, touchpad, storage, …) and which it does not.</li>
+<li>Attach the report to a report ticket (the <strong>GitLab issue template</strong>) so the new
+machine can be brought into support.</li>
+<li>The full bring-up flow is in <a href="new-device.html"><code>NEW-DEVICE.en.md</code></a>.</li>
+</ul>
+<blockquote>
+<p>Reminder: to protect others' privacy, check that the report contains no personal
+information before you share it.</p>
+</blockquote>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/TROUBLESHOOTING.en.md">docs/TROUBLESHOOTING.en.md · 3dd388d</a></p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="who">Googlebook Anywhere</p>
+<p>This is not an official Google project. Googlebook, Android and Chrome are names of Google products; this project is not connected with Google.</p>
+<p>GPL-3.0-or-later, Copyright 2026 ImL1s. The browser version stands on <a href="https://github.com/pithings/unkernel">unkernel</a> by Pooya Parsa and <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> by Aditya Salunkhe.</p>
+<ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">What changed</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">Full licence text</a></li></ul>
+</div></footer>
+<script src="assets/site.js" data-copy="Copy" data-copied="Copied" defer></script>
+</body>
+</html>

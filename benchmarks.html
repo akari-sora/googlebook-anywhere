@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmarks | Googlebook Anywhere</title>
+<meta name="description" content="How fast the browser, tablet and Mac modules are: every time on the other pages comes from here, with its conditions and a link to the raw data.">
+<meta name="theme-color" content="#0b1420">
+<link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/benchmarks.html">
+<link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/benchmarks.html">
+<link rel="alternate" hreflang="zh-TW" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/benchmarks.html">
+<link rel="alternate" hreflang="zh-CN" href="https://akari-sora.github.io/googlebook-anywhere/zh-CN/benchmarks.html">
+<link rel="alternate" hreflang="ja" href="https://akari-sora.github.io/googlebook-anywhere/ja/benchmarks.html">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/page.css">
+</head>
+<body data-page="benchmarks">
+<a class="skip" href="#text">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
+<nav aria-label="Main menu"><a href="browser.html">Browser</a><a href="pc.html">PC</a><a href="tablet.html">Tablet</a><a href="index.html#speed">Speed</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">Source</a></nav>
+<details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">Language: </span>English</summary><ul><li><a href="benchmarks.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="zh-TW/benchmarks.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a></li><li><a href="zh-CN/benchmarks.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="ja/benchmarks.html" lang="ja" hreflang="ja">日本語</a></li></ul></details>
+</div></header>
+<div class="head"><img class="lines" src="assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>Benchmarks</h1></div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="All pages"><section><h2>Three ways in</h2><ul><li><a href="browser.html">Open a web page</a></li><li><a href="tablet.html">Tablet app (in development)</a></li><li><a href="pc.html">Install on a computer</a></li></ul></section>
+<section><h2>More about the PC</h2><ul><li><a href="compatibility.html">Which models work</a></li><li><a href="safety.html">Safety</a></li><li><a href="firmware.html">Change the firmware</a></li><li><a href="install-internal.html">Install to the internal disk</a></li><li><a href="upgrade.html">Update</a></li><li><a href="troubleshooting.html">When something fails</a></li><li><a href="new-device.html">Add a new model</a></li></ul></section>
+<section><h2>The project</h2><ul><li><a href="benchmarks.html" aria-current="page">Benchmarks</a></li><li><a href="build.html">Build the web page yourself</a></li><li><a href="contributing.html">Contributing</a></li></ul></section></nav>
+<details class="headings" open><summary>On this page</summary><nav aria-label="On this page"><ul><li class="h2"><a href="#all-results">All results</a></li><li class="h2"><a href="#browser">Browser</a></li><li class="h3"><a href="#return-visit">Return visit</a></li><li class="h3"><a href="#first-visit">First visit</a></li><li class="h3"><a href="#opening-apps">Opening apps</a></li><li class="h3"><a href="#the-published-page">The published page</a></li><li class="h3"><a href="#memory">Memory</a></li><li class="h2"><a href="#tablet">Tablet</a></li><li class="h2"><a href="#mac">Mac</a></li><li class="h2"><a href="#pc">PC</a></li></ul></nav></details><main id="text">
+<p>How fast the browser, tablet and Mac modules are: every time on the other pages comes from here, with its conditions and a link to the raw data. Times are medians, unless a line says something else.</p>
+<h2 id="all-results">All results</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">What was measured</th><th scope="col">This project</th><th scope="col">Compared with</th><th scope="col">Runs</th></tr></thead>
+<tbody>
+<tr><td>Browser, return visit: until the first picture</td><td><strong>0.31 s</strong></td><td>1.06 s, <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a></td><td>10 each</td></tr>
+<tr><td>Browser, return visit: until the restored system answers a command</td><td><strong>0.54 s</strong></td><td>1.45 s, wasmdroid</td><td>the same 10</td></tr>
+<tr><td>Browser, return visit: opening Settings, and opening Files</td><td><strong>3.7 s</strong> and <strong>3.6 s</strong>, after the second save</td><td>11 to 25 s, before the second save</td><td>8 each</td></tr>
+<tr><td>Browser, return visit to the published page: until the desktop with its taskbar</td><td><strong>0.27 s</strong></td><td>not compared</td><td>5</td></tr>
+<tr><td>Browser, first start: from choosing the image file until the desktop is there and saved</td><td><strong>about 70 s</strong></td><td>not compared</td><td>3</td></tr>
+<tr><td>Tablet, first start of Chrome after Googlebook OS boots: from the launch command to the finished page</td><td><strong>8.6 to 9.25 s</strong>, medians of three sessions</td><td>32.0 to 41.5 s, the same builds with our speed settings switched off</td><td>3 each per session</td></tr>
+<tr><td>Tablet, the same, 6 settings of 23 December</td><td><strong>8.6 to 11.6 s</strong></td><td>not measured with the speed settings off</td><td>11 or 12 each</td></tr>
+<tr><td>Tablet, the same, our newest settings of 23 December</td><td><strong>6.95 s</strong></td><td>12.4 s, our own earlier settings</td><td>20 pairs</td></tr>
+<tr><td>Mac, cold start of the virtual machine: until the login screen</td><td><strong>2.38 s</strong></td><td>17.76 s, with our changes switched off</td><td>4 and 5</td></tr>
+</tbody>
+</table></div>
+<h2 id="browser">Browser</h2>
+<h3 id="return-visit">Return visit</h3>
+<p><img src="assets/browser-race.webp" alt="Return visit side by side: this project shows its desktop after 0.31 s, wasmdroid its phone after 1.06 s" width="1280" height="612" loading="lazy" decoding="async"></p>
+<p>Real time, two separate runs on the same computer, for each project the one nearest to its median: 0.31 s and 1.06 s. <a href="assets/browser-race.mp4">Full video</a></p>
+<ul>
+<li><strong>The systems differ.</strong> Ours is the official desktop image at 1920x1080 with 8 virtual processors; <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> runs LineageOS on a phone screen with 4.</li>
+<li><strong>The first picture is the whole desktop</strong>, with the taskbar, the icons and the calendar card; only the clock still shows the time when it was saved. It appears 3.4 times as fast as wasmdroid's (medians: 314.5 and 1064.5 ms).</li>
+<li><strong>Conditions:</strong> medians from one Mac with an Apple M6, headless Chromium 159, the two projects taking turns, both read from the same computer with the files already in its cache, the screen sampled every 50 ms. Our desktop was the page's own <a href="browser.html#later-visits">second save</a>; from the first save, the answer takes about twice as long. Version: commit <code>6de22d8</code>.</li>
+<li>Every run, the noise check (this project against itself) and the checksums of the files used are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/bench/results/2026-12-23-return-visit.json"><code>bench/results/</code></a>.</li>
+<li>The rules, written before the counted runs, and the one change made to them later are at the top of <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/bench/ab.mjs"><code>bench/ab.mjs</code></a>.</li>
+</ul>
+<h3 id="first-visit">First visit</h3>
+<ul>
+<li>The first start takes about 70 s on an otherwise idle M6 Mac, longer on a slower or busy computer: 67, 70 and 84 s in three runs of the <a href="#published-page">published page</a>. The version before it, on the same day, took 72, 77 and 82 s; that is too few runs to call it a difference. The second save followed 108 to 126 s later. Every run: <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/bench/results/2026-12-23-web-address.json">published page</a>, <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/bench/results/2026-12-23-app-times.json">version before</a></li>
+<li><strong>Reading Google's file: 2.5 s instead of 13.6 s</strong>, because the page now reads only the 2.95 GB it needs, in several threads. From opening the page until the desktop is finished: 63.5 s instead of 78.0 s; the single runs took 61.7 to 71.4 s and 72.4 to 78.5 s. Medians of three runs each, taken in turn, on an Apple M5 Ultra, in Chrome for Testing 159 without a window, drawn by the CPU. The file came from memory, because it had been read before, and a virtual machine ran on the same computer. Do not compare this with the 70 s above: that was another chip, and its graphics chip did the drawing. <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/bench/results/2026-12-23-import.json">Every run</a></li>
+<li><strong>Our first visit is clearly slower</strong> than wasmdroid's when both start their system from zero, and before that ours has to read Google's file once. wasmdroid's normal first visit loads a finished saved phone from its server. We cannot offer that, because it would contain Google's code. Counted numbers will follow; they will run until the icons are drawn and a click gets an answer.</li>
+</ul>
+<h3 id="opening-apps">Opening apps</h3>
+<p>Opening apps was counted separately, for the table at the top: one click 1.5 s after the first picture, nothing recorded, and the time runs until the last change in the window. The times after the second save are medians of 8 visits each, two from each of four saved desktops; the ranges are 3.5 to 4.6 s (Settings) and 2.7 to 4.7 s (Files). For the time before it there is only the range of all visits, because they differ a lot. The clip on the <a href="browser.html">browser page</a> is one visit that was recorded, and takes a little longer. <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/bench/results/2026-12-23-app-times.json">Every run</a></p>
+<p><a id="published-page"></a></p>
+<h3 id="the-published-page">The published page</h3>
+<p>The files that the web address serves, counted on 23 December on an Apple M6 with nothing else running. They came from the same computer, so the way through the internet is not in these times. <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/bench/results/2026-12-23-web-address.json">Every run</a></p>
+<ul>
+<li><strong>Return visit:</strong> the desktop with its taskbar was in the picture after 0.27 s (5 visits, 0.26 to 0.29 s). Each visit came right after the save or the visit before it, so the 2.7 GB it reads were still in the computer's memory. After a restart they come from the disk, which takes longer; nobody has measured that. Do not set this against wasmdroid's 1.06 s above: only the two times there were measured in turn, in the same way.</li>
+<li><strong>Settings and Files:</strong> they show their content 4.1, 4.6 and 4.9 s after the click, once the second save is done. Before it, that took 18.1 and 20.7 s. Here the time runs until nothing in the window changes any more; in the count above, a window that is within 2% of its last picture is done.</li>
+<li><strong>Download:</strong> the first visit gets 55 MB from the web address. Google's file, 7.7 GB, comes on top.</li>
+<li><strong>Disk space:</strong> 6.3 GB at most on a Mac. All files together are 10.4 GB long; the Mac does not store their empty parts. The 11 GB for Windows are an estimate from that length, not a measurement.</li>
+</ul>
+<h3 id="memory">Memory</h3>
+<ul>
+<li><strong>Memory:</strong> at its peak, the whole browser took 4.4 GB with ours. With wasmdroid it varied between 3.9 and 4.7 GB, in two series of 10 runs on the same day, with the same version and settings; we do not know why.</li>
+</ul>
+<h2 id="tablet">Tablet</h2>
+<p>The first start of Chrome after Googlebook OS boots, from the launch command to the finished example.com page, in seconds, on one Galaxy Tab S9 (December 2026). A test tool gave the launch command; it was not a tap on the screen. In each session both sides are the same build of our app, with our speed settings switched off and with them on. So "off" is no older version, and it is not Google's system on a Googlebook.</p>
+<div class="table"><table>
+<thead><tr><th scope="col"></th><th scope="col">Speed settings off</th><th scope="col">Speed settings on</th></tr></thead>
+<tbody>
+<tr><td>20 December, every start</td><td>39.3, 41.5, 44.2</td><td>8.53, 8.59, 9.20</td></tr>
+<tr><td>20 December, median</td><td>41.5</td><td><strong>8.6</strong>, 4.8 times faster</td></tr>
+<tr><td>22 December, every start</td><td>30.3, 32.0, 38.3</td><td>5.8, 9.25, 13.5</td></tr>
+<tr><td>22 December, median</td><td>32.0</td><td><strong>9.25</strong>, 3.5 times faster</td></tr>
+<tr><td>Night of 22 to 23 December, every start</td><td>30.4, 37.1, 41.2</td><td>6.40, 8.85, 12.96</td></tr>
+<tr><td>Night of 22 to 23 December, median</td><td>37.1</td><td><strong>8.85</strong>, 4.2 times faster</td></tr>
+</tbody>
+</table></div>
+<p>In the start of 12.96 s the recording ended before the whole page could be seen, so it took at least that long. The median stays the same.</p>
+<p>On 23 December we measured two larger sessions with newer builds: 72 starts in 6 settings. They had no starts with the speed settings off, so there is no multiple for them.</p>
+<div class="table"><table>
+<thead><tr><th scope="col">Session and setting</th><th scope="col">Limit on background processes</th><th scope="col">Median</th><th scope="col">Every start, in seconds</th></tr></thead>
+<tbody>
+<tr><td>A, that day's build</td><td>off</td><td>10.3 (11 starts)</td><td>6.74, 8.89, 12.21, 10.47, no page, 12.31, 10.33, 11.10, 10.82, 5.16, 9.24, 9.16</td></tr>
+<tr><td>A, with our faster path for system calls</td><td>off</td><td><strong>8.6</strong></td><td>8.77, 9.91, 9.13, 5.91, 9.59, 6.50, 7.45, 4.93, 8.16, 9.54, 9.45, 8.53</td></tr>
+<tr><td>A, with Chrome's page processes always from our own pool</td><td>off</td><td>10.6</td><td>11.36, 12.22, 8.67, 8.83, 9.88, 10.75, 9.67, 10.62, 11.63, 10.02, 10.61, 11.17</td></tr>
+<tr><td>B, that day's build</td><td>off</td><td>11.1 (11 starts)</td><td>11.81, no page, 9.67, 10.55, 11.66, 12.34, 13.59, 10.25, 10.55, 11.13, 12.74, 11.10</td></tr>
+<tr><td>B, that day's build</td><td>on, Android's default</td><td>11.6</td><td>13.72, 10.34, 11.20, 12.54, 11.33, 11.15, 13.40, 14.23, 10.22, 11.85, 10.77, 12.28</td></tr>
+<tr><td>B, with a reserve of processes prepared in advance; not adopted, because the login became slower</td><td>on</td><td>10.4</td><td>9.54, 10.60, 8.17, 7.37, 10.49, 10.40, 11.73, 9.59, 10.91, 9.41, 11.24, 11.36</td></tr>
+</tbody>
+</table></div>
+<p>Later on 23 December we compared our newest settings with our own earlier ones, taking turns, with Android's limit on background processes on. First Chrome start after boot, from launch command to the finished example.com page: median 12.4 s → 6.95 s against our own earlier settings, 20 pairs of runs. First text on screen: 11.8 s → 6.9 s, faster in 19 of 20.</p>
+<div class="table"><table>
+<thead><tr><th scope="col">Finished page</th><th scope="col">Median</th><th scope="col">Every start, in seconds</th></tr></thead>
+<tbody>
+<tr><td>Our earlier settings</td><td>12.4</td><td>9.67, 14.08, 12.86, 9.50, 11.59, 12.54, 12.28, 10.68, 12.27, 13.03, 11.43, 11.42, 12.10, 18.25, 13.55, 16.98, 13.30, 18.26, 12.12, 14.70</td></tr>
+<tr><td>Our newest settings</td><td><strong>6.95</strong></td><td>9.01, 5.96, 6.87, 6.04, 9.17, 6.22, 7.64, 7.45, 6.50, 9.11, 7.27, 6.94, 7.38, 6.96, 6.64, 9.17, 6.26, 6.45, 5.80, 7.22</td></tr>
+</tbody>
+</table></div>
+<p>In the start of 7.38 s, too, the recording ended before the whole page could be seen, so it took at least that long. The median stays the same.</p>
+<ul>
+<li><strong>Compare within one session only.</strong> The builds of 20 December, 22 December and the night after it are three different ones, and those of the later sessions of 23 December are newer again. Within the two larger sessions, compare A with A and B with B.</li>
+<li><strong>Android's limit on background processes</strong> was in force in the two settings marked "on" and in the comparison of our newest settings. On 20 December it was not being enforced; on 22 December, in the night after it and in the other settings of 23 December it was switched off. With the limit on, 12 starts were about as fast as without it (medians 11.6 and 11.1 s), and the limit ended none of our processes. In one test with everything open and then 21 minutes in the background, the limit again ended none of them, the desktop was back in 0.7 s, and page, touch, keys and files worked. Android had ended some programs inside for lack of memory, among them the Terminal with its open shell. While the app is in the background, Android pauses it, so programs inside do not keep working there.</li>
+<li><strong>In 2 of the 72 starts no page appeared.</strong> In one of them, the system process of Googlebook OS had crashed.</li>
+<li><strong>Chrome was already compiled on that tablet.</strong> On a new installation, that is so from about one minute after the setup.</li>
+<li><strong>Chrome wrote logs while we measured.</strong> On 22 December, in the night after it and in the comparison of our newest settings, Chrome also wrote a network log and a startup trace, and its developer access was on so that we could read its own timings. In the comparison of our newest settings (12.4 to 6.95 s), Chrome also ran with the renderer setting that our app makes (<code>--javaless-renderers=disabled</code>). The starts of 20 December ran without the log and the trace, with developer access on. All of this was the same on both sides.</li>
+<li><strong>The two larger sessions of 23 December</strong> ran with the network log, the startup trace and developer access too. For the start in B in which no page appeared, there is no record of this. The renderer setting was on in all of B. In A it was on only in the row with Chrome's page processes always from our own pool; it is what sets that row apart. Without that setting Chrome decides for itself, and in the other two rows of A it chose our pool in 9 of 12 starts each.</li>
+<li>The clip on the <a href="tablet.html">tablet page</a> shows the two runs of 20 December that are the medians. After 28 seconds the side with the speed settings off still shows an empty window; the other side has shown the page since 8.6 seconds.</li>
+</ul>
+<h2 id="mac">Mac</h2>
+<p>In development, and there is nothing to download yet. The official arm64 image runs in a virtual machine on a Mac with an M6 chip. From a cold start, the login screen is there after 2.38 s; with our changes switched off it takes 17.76 s. If the machine was kept in memory after its window was closed, opening the app again brings the lock screen after 0.19 s.</p>
+<p>Conditions: one Mac with an M6 chip, the virtual machine with 6 GB of memory and a screen of 1280x800, started from off without a saved state, its disk set up before (setup wizard done, PIN set), its files already in the Mac's cache. Both versions took turns, and the numbers are medians. A fifth run of ours is left out because the Mac was short of memory; with it, the median is 2.39 s. The 0.19 s are the median of 5 runs, each after 45 s in memory; a test tool started the app, not a double-click. <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/showcase/results/2026-12-23-mac-start.json">Every run</a></p>
+<h2 id="pc">PC</h2>
+<p>What works on PC hardware, and how each point was checked, is in the <a href="pc.html#status-kano-hardware">status table of the PC manual</a>.</p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/BENCHMARKS.md">docs/BENCHMARKS.md · 3dd388d</a></p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="who">Googlebook Anywhere</p>
+<p>This is not an official Google project. Googlebook, Android and Chrome are names of Google products; this project is not connected with Google.</p>
+<p>GPL-3.0-or-later, Copyright 2026 ImL1s. The browser version stands on <a href="https://github.com/pithings/unkernel">unkernel</a> by Pooya Parsa and <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> by Aditya Salunkhe.</p>
+<ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">What changed</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">Full licence text</a></li></ul>
+</div></footer>
+<script src="assets/site.js" data-copy="Copy" data-copied="Copied" defer></script>
+</body>
+</html>

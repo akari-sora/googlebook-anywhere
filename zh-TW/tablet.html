@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>以 App 在 Android 平板上執行 Googlebook OS | Googlebook Anywhere</title>
+<meta name="description" content="以 App 的形式執行 Google 官方的 Googlebook OS（arm64 版），和平板原本的 Android 並存。這是 Googlebook Anywhere 的一部分。">
+<meta name="theme-color" content="#0b1420">
+<link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/tablet.html">
+<link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/tablet.html">
+<link rel="alternate" hreflang="zh-TW" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/tablet.html">
+<link rel="alternate" hreflang="zh-CN" href="https://akari-sora.github.io/googlebook-anywhere/zh-CN/tablet.html">
+<link rel="alternate" hreflang="ja" href="https://akari-sora.github.io/googlebook-anywhere/ja/tablet.html">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/page.css">
+</head>
+<body data-page="tablet">
+<a class="skip" href="#text">跳到內文</a>
+<header class="top"><div class="in">
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
+<nav aria-label="主選單"><a href="browser.html">瀏覽器</a><a href="pc.html">電腦</a><a href="tablet.html" aria-current="page">平板</a><a href="index.html#speed">速度</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">原始碼</a></nav>
+<details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">語言: </span>繁體中文</summary><ul><li><a href="../tablet.html" lang="en" hreflang="en">English</a></li><li><a href="tablet.html" lang="zh-TW" hreflang="zh-TW" aria-current="true">繁體中文</a></li><li><a href="../zh-CN/tablet.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="../ja/tablet.html" lang="ja" hreflang="ja">日本語</a></li></ul></details>
+</div></header>
+<div class="head"><img class="lines" src="../assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>以 App 在 Android 平板上執行 Googlebook OS</h1><div class="machine"><svg viewBox="0 0 1168 752" aria-hidden="true"><rect x="118" y="0" width="66" height="8" rx="3" fill="#7c8896" /><rect x="204" y="0" width="124" height="8" rx="3" fill="#7c8896" /><rect x="0" y="4" width="1168" height="748" rx="38" fill="#aab5c1" /><rect x="2.4" y="6.4" width="1163.2" height="743.2" rx="35.6" fill="#4b5662" /><rect x="4.6" y="8.6" width="1158.8" height="738.8" rx="33.4" fill="#0a0d12" /><circle cx="584" cy="16.5" r="4" fill="#1b2634"/><circle cx="584" cy="16.5" r="1.7" fill="#4f6f96"/><rect x="24" y="28" width="1120" height="700" rx="14" fill="#06090d" /></svg><div class="glass round" style="left:2.055%;top:3.723%;width:95.890%;height:93.085%"><img src="../assets/tablet-poster.webp" alt=""></div></div></div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="所有頁面"><section><h2>三種開始方式</h2><ul><li><a href="browser.html">打開網頁</a></li><li><a href="tablet.html" aria-current="page">平板 App（開發中）</a></li><li><a href="pc.html">安裝到電腦</a></li></ul></section>
+<section><h2>電腦版說明</h2><ul><li><a href="compatibility.html">支援的機型</a></li><li><a href="safety.html">安全說明</a></li><li><a href="firmware.html">更換韌體</a></li><li><a href="install-internal.html">裝進內建硬碟</a></li><li><a href="upgrade.html">更新</a></li><li><a href="troubleshooting.html">疑難排解</a></li><li><a href="new-device.html">加入新機型</a></li></ul></section>
+<section><h2>專案</h2><ul><li><a href="benchmarks.html">測量結果</a></li><li><a href="build.html">自己建置網頁版</a></li><li><a href="contributing.html">參與貢獻</a></li></ul></section></nav>
+<details class="headings" open><summary>本頁內容</summary><nav aria-label="本頁內容"><ul><li class="h2"><a href="#哪些能用哪些還不能">哪些能用，哪些還不能</a></li><li class="h2"><a href="#速度">速度</a></li><li class="h2"><a href="#運作方式">運作方式</a></li></ul></nav></details><main id="text">
+<p>以 App 的形式執行 Google 官方的 Googlebook OS（arm64 版），和平板原本的 Android 並存。這是 <a href="index.html">Googlebook Anywhere</a> 的一部分。</p>
+<p><strong>開發中</strong>。目前還沒有東西可以下載，也還沒有日期。程式碼還不在這個 repo 裡。</p>
+<video src="../assets/way-app.zh-TW.mp4" aria-label="安裝 App：繪製的 Galaxy Tab S9，螢幕上是 Googlebook 桌面的實機截圖，Chrome 開著 iana.org" width="960" height="540" controls loop muted playsinline preload="metadata"></video>
+<p>這段錄影剪掉了：登入、等待的時間，以及大約 9 秒，這段時間 Chrome 會顯示它從檔案載入設定。其中一項是我們的 App 設定的。</p>
+<blockquote>
+<p>這不是 Google 的官方專案。</p>
+<p><strong>Google 對映像的條款</strong>。Google 的<a href="https://developers.google.com/googlebook">下載頁面</a>寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：復原映像檔（recovery image）僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 <a href="https://policies.google.com/terms">Google 服務條款</a>和 <a href="https://policies.google.com/privacy">Google 隱私權政策</a>。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。</p>
+</blockquote>
+<h2 id="哪些能用哪些還不能">哪些能用，哪些還不能</h2>
+<div class="table"><table>
+<thead><tr><th scope="col"></th><th scope="col">狀態</th></tr></thead>
+<tbody>
+<tr><td>桌面、視窗、工作列</td><td>我們測試時可以用</td></tr>
+<tr><td>Chrome</td><td>可以開啟網頁</td></tr>
+<tr><td>Chrome 會顯示的一行字</td><td>"Chrome is loading flags from a command-line file. Stability and security may be affected."（Chrome 正從命令列檔案載入旗標，穩定性和安全性可能受影響。）原因是我們的 App 設定了一個 Chrome 選項（<code>--javaless-renderers=disabled</code>）</td></tr>
+<tr><td>Android 的背景行程數量限制</td><td>可以維持開啟：測過啟動 12 次，以及一次在背景放 21 分鐘</td></tr>
+<tr><td>放在背景</td><td>Android 會暫停這個 App，也可能結束裡面的程式，例如開著的「終端機」</td></tr>
+<tr><td>聲音</td><td>還沒有</td></tr>
+<tr><td>Google 的錄音程式「Recorder」</td><td>啟動大約一秒後就自己關閉（看過一次）。可能是它會檢查執行環境，這部分我們不更動</td></tr>
+<tr><td>下載</td><td>還沒有</td></tr>
+</tbody>
+</table></div>
+<p>我們在一台 Galaxy Tab S9 上實測過。其他平板都還沒有測試過。</p>
+<h2 id="速度">速度</h2>
+<video src="../assets/tablet-chrome.mp4" aria-label="在平板上用 Chrome 開啟網頁，關閉和開啟我們的加速設定並排，以 4 倍速播放：41.5 秒與 8.6 秒" width="1280" height="536" controls loop muted playsinline preload="metadata"></video>
+<p>左邊關閉我們的加速設定，右邊開啟，以 4 倍速播放（2026 年 12 月 20 日）。<a href="../assets/tablet-chrome.mp4">影片</a></p>
+<p>Googlebook OS 開機後第一次啟動 Chrome，從送出啟動指令到網頁完整顯示。數字都是中位數，在同一台 Galaxy Tab S9 上測得，上面的 Chrome 已經編譯好。啟動指令由測試工具送出。每一列的兩欄都是我們 App 的同一個版本。</p>
+<div class="table"><table>
+<thead><tr><th scope="col"></th><th scope="col">關閉加速設定</th><th scope="col">開啟加速設定</th></tr></thead>
+<tbody>
+<tr><td>12 月 20 日</td><td>41.5 秒</td><td><strong>8.6 秒</strong>，4.8 倍速</td></tr>
+<tr><td>12 月 22 日</td><td>32.0 秒</td><td><strong>9.25 秒</strong>，3.5 倍速</td></tr>
+<tr><td>12 月 22 日深夜到 23 日</td><td>37.1 秒</td><td><strong>8.85 秒</strong>，4.2 倍速</td></tr>
+<tr><td>12 月 23 日，6 種設定</td><td>沒有測</td><td><strong>8.6 到 11.6 秒</strong></td></tr>
+</tbody>
+</table></div>
+<p><strong>最新的設定，12 月 23 日</strong>。開機後第一次啟動 Chrome，從送出啟動指令到 example.com 網頁完整顯示：和我們自己先前的設定相比，中位數 12.4 秒 → 6.95 秒，成對測試 20 次。畫面上出現第一段文字：11.8 秒 → 6.9 秒，20 次裡有 19 次較快。</p>
+<p>那 6 種設定的 72 次啟動裡，有 2 次網頁沒有出現。只適合在同一列裡比較。每一次啟動的時間和所有條件：<a href="benchmarks.html#平板">docs/BENCHMARKS.zh-TW.md</a>。</p>
+<h2 id="運作方式">運作方式</h2>
+<ol>
+<li>App 會把官方 arm64 映像裡的程式當成一般行程啟動。沒有虛擬機器，這些程式直接在平板的處理器和核心上執行。</li>
+<li>它們的畫面顯示在 App 自己的視窗裡，繪圖經由 Mesa 專案的 Turnip，也就是這台平板繪圖晶片的驅動程式。</li>
+<li>平板原本的 Android 維持原樣，一直在底下執行。App 不用 root，也不用解鎖 bootloader。</li>
+</ol>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/tablet/README.zh-TW.md">tablet/README.zh-TW.md · 3dd388d</a></p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="who">Googlebook Anywhere</p>
+<p>這不是 Google 的官方專案。Googlebook、Android 和 Chrome 是 Google 產品的名稱；本專案與 Google 沒有關係。</p>
+<p>GPL-3.0-or-later，Copyright 2026 ImL1s。瀏覽器版以 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 為基礎。</p>
+<ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">測量結果</a></li><li><a href="contributing.html">參與貢獻</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">最近的變更</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">授權全文</a></li></ul>
+</div></footer>
+<script src="../assets/site.js" data-copy="複製" data-copied="已複製" defer></script>
+</body>
+</html>

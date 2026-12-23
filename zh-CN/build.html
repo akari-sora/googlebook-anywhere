@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自己构建和运行浏览器模块 | Googlebook Anywhere</title>
+<meta name="description" content="从源代码构建浏览器模块的组件，并在自己的电脑上提供它的页面。只想试用的话，点击模块页面上的按钮就行，不用构建。">
+<meta name="theme-color" content="#0b1420">
+<link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/zh-CN/build.html">
+<link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/build.html">
+<link rel="alternate" hreflang="zh-TW" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/build.html">
+<link rel="alternate" hreflang="zh-CN" href="https://akari-sora.github.io/googlebook-anywhere/zh-CN/build.html">
+<link rel="alternate" hreflang="ja" href="https://akari-sora.github.io/googlebook-anywhere/ja/build.html">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/page.css">
+</head>
+<body data-page="build">
+<a class="skip" href="#text">跳到正文</a>
+<header class="top"><div class="in">
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
+<nav aria-label="主菜单"><a href="browser.html">浏览器</a><a href="../zh-TW/pc.html">电脑</a><a href="tablet.html">平板</a><a href="index.html#speed">速度</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">源代码</a></nav>
+<details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">语言: </span>简体中文</summary><ul><li><a href="../build.html" lang="en" hreflang="en">English</a></li><li><a href="../zh-TW/build.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a></li><li><a href="build.html" lang="zh-CN" hreflang="zh-CN" aria-current="true">简体中文</a></li><li><a href="../ja/build.html" lang="ja" hreflang="ja">日本語</a></li></ul></details>
+</div></header>
+<div class="head"><img class="lines" src="../assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>自己构建和运行浏览器模块</h1></div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="所有页面"><section><h2>三种开始方式</h2><ul><li><a href="browser.html">打开网页</a></li><li><a href="tablet.html">平板 App（开发中）</a></li><li><a href="../zh-TW/pc.html">安装到电脑</a> <span class="other" lang="zh-TW">繁體中文</span></li></ul></section>
+<section><h2>电脑版说明</h2><ul><li><a href="../zh-TW/compatibility.html">支持的机型</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/safety.html">安全说明</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/firmware.html">更换固件</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/install-internal.html">装进内置硬盘</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/upgrade.html">更新</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/troubleshooting.html">故障排除</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/new-device.html">添加新机型</a> <span class="other" lang="zh-TW">繁體中文</span></li></ul></section>
+<section><h2>项目</h2><ul><li><a href="benchmarks.html">测量结果</a></li><li><a href="build.html" aria-current="page">自己构建网页版</a></li><li><a href="../zh-TW/contributing.html">参与贡献</a> <span class="other" lang="zh-TW">繁體中文</span></li></ul></section></nav>
+<details class="headings" open><summary>本页内容</summary><nav aria-label="本页内容"><ul><li class="h2"><a href="#构建并启动">构建并启动</a></li><li class="h2"><a href="#选项">选项</a></li><li class="h2"><a href="#磁盘空间">磁盘空间</a></li><li class="h2"><a href="#工作原理">工作原理</a></li><li class="h2"><a href="#文件与测试">文件与测试</a></li><li class="h2"><a href="#构建出的文件的源代码">构建出的文件的源代码</a></li></ul></nav></details><main id="text">
+<p>从源代码构建<a href="browser.html">浏览器模块</a>的组件，并在自己的电脑上提供它的页面。只想试用的话，点击<a href="browser.html">模块页面</a>上的按钮就行，不用构建。</p>
+<h2 id="构建并启动">构建并启动</h2>
+<p>需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 或更新版本，以及 Docker。可用磁盘空间：构建 15 GB、下载 1 GB、浏览器最多 7 GB。第一次构建，我们实测用了 26 到 40 分钟。</p>
+<p>构建完成后，页面会从 Google 的恢复镜像文件取得需要的部分。请先看 <a href="browser.html#google-terms">Google 对它的条款</a>。</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+web/run.sh --build
+</code></pre></div>
+<ol>
+<li>在同一台电脑的 Chrome 中打开它输出的网址。这个网址会跳过设置向导。</li>
+<li>按页面上的按钮。它经由你自己电脑上的服务器从 Google 下载 2.95 GB，不必下载完整的 7.7 GB；服务器不会留下任何内容。中断后再按一次，会从停下的地方继续。</li>
+<li>等第一次启动完成，和<a href="browser.html#快速开始">快速开始</a>一样。</li>
+<li>在终端按 Ctrl-C 即可结束服务器。</li>
+</ol>
+<p>已经有恢复镜像文件，或想下载完整的文件，请用下面其中一个命令。这时页面会请你选择文件，不显示按钮：</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">web/run.sh --build --recovery &lt;recovery.zip&gt;
+web/run.sh --build --download-recovery
+</code></pre></div>
+<ul>
+<li><strong>我们实测过</strong>：在 Linux（arm64）电脑上构建。</li>
+<li><strong>尚未测试</strong>：在 macOS 或 x86-64 电脑上构建。</li>
+</ul>
+<h2 id="选项">选项</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">选项</th><th scope="col">作用</th></tr></thead>
+<tbody>
+<tr><td><code>--build</code></td><td>在 Docker 容器里从源代码构建内核、图形组件和启动镜像。第二次运行会沿用已经构建好的文件。</td></tr>
+<tr><td><code>--recovery FILE</code></td><td>已经有恢复镜像文件时使用：校验它是不是我们测试用的那一份，之后在页面上选择它。</td></tr>
+<tr><td><code>--download-recovery</code></td><td>先从 Google 把完整的文件下载到缓存（7.7 GB）。中断后再运行一次就会继续下载。</td></tr>
+<tr><td><code>--port N</code></td><td>使用 8498 以外的端口。</td></tr>
+<tr><td><code>--check</code></td><td>准备并校验所有文件，但不启动服务器。</td></tr>
+</tbody>
+</table></div>
+<p>缓存放在 <code>~/.cache/googlebook-web</code>，可以用 <code>GBOS_WEB_CACHE</code> 更改位置。</p>
+<h2 id="磁盘空间">磁盘空间</h2>
+<ul>
+<li><strong>构建</strong>：约 15 GB。我们自己的三个组件还没有放进任何发布版，所以要用 Docker 从源代码构建。</li>
+<li><strong>下载</strong>：约 1 GB，加上 <code>--download-recovery</code> 时再多 7.7 GB。按钮取得的内容直接进入浏览器。用 <code>--recovery</code> 指定的文件只会校验，不会复制。</li>
+</ul>
+<p>浏览器需要多少空间，写在<a href="browser.html#再次访问">模块页面</a>。其他版本的恢复镜像文件要先整个解开，最多需要 8 GB。</p>
+<h2 id="工作原理">工作原理</h2>
+<p><code>run.sh</code> 下载或构建开源的部分，按 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/inputs.tsv"><code>inputs.tsv</code></a> 逐一校验 SHA-256，再在 127.0.0.1 上提供页面。服务器不响应其他地址。</p>
+<p>页面接下来做的事：<a href="browser.html#工作原理">工作原理</a>。</p>
+<h2 id="文件与测试">文件与测试</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">路径</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td><code>run.sh</code>、<code>build.sh</code>、<code>inputs.tsv</code></td><td>启动、从源代码构建，以及所有输入文件和它们的 SHA-256</td></tr>
+<tr><td><code>page/</code></td><td>页面和它的本地服务器</td></tr>
+<tr><td><code>site/</code></td><td>同一个网页，做成可以放在网址上的纯文件，不需要自己的服务器：先运行 <code>build.sh vendor</code>，再运行 <code>build.sh site</code></td></tr>
+<tr><td><code>kernel/</code></td><td>对 unkernel 和 Linux 的补丁，以及构建脚本</td></tr>
+<tr><td><code>guest/</code></td><td>我们的启动镜像：第一个程序和启动用的文件</td></tr>
+<tr><td><code>source/</code></td><td>构建出的文件所用源代码的清单，以及把它们打包成一个文件的脚本</td></tr>
+<tr><td><code>bench/</code></td><td>测量程序、每一次的结果，以及保存功能的测试</td></tr>
+<tr><td><code>tools/</code></td><td>把 vendor 分区排成正确的顺序、做出放在网址上用的较小版本，并找出恢复镜像文件里需要的部分</td></tr>
+</tbody>
+</table></div>
+<p>测试不需要网络、Docker 或浏览器。最后一个会在副本里逐一去掉各项检查，没有测试发现就算失败：</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">bash tests/web/run-sh-test.sh
+bash tests/web/source-test.sh      # Linux only
+node --no-warnings tests/web/page-test.mjs
+node --no-warnings tests/web/site-test.mjs
+node --no-warnings web/bench/snap-limit-test.mjs
+node --no-warnings web/bench/snap-sum-test.mjs
+python3 -I tests/web/mutate.py
+</code></pre></div>
+<h2 id="构建出的文件的源代码">构建出的文件的源代码</h2>
+<p><code>web/build.sh source OUT</code> 会把这些文件的完整源代码打包成一个约 370 MB 的归档文件，放进文件夹 <code>OUT</code>；需要 Docker，以及 <code>web/</code> 里没有未提交更改的 git checkout。</p>
+<p>所有文件的许可证在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/LICENSES.md">LICENSES.md</a>，构建出的文件需要附带的声明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/NOTICES.txt">NOTICES.txt</a>。</p>
+<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/BUILD.zh-CN.md">web/BUILD.zh-CN.md · 3dd388d</a></p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="who">Googlebook Anywhere</p>
+<p>这不是 Google 的官方项目。Googlebook、Android 和 Chrome 是 Google 产品的名称；本项目与 Google 没有关系。</p>
+<p>GPL-3.0-or-later，Copyright 2026 ImL1s。浏览器版基于 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a>。</p>
+<ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">测量结果</a></li><li><a href="../zh-TW/contributing.html">参与贡献</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">最近的变更</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">许可证全文</a></li></ul>
+</div></footer>
+<script src="../assets/site.js" data-copy="复制" data-copied="已复制" defer></script>
+</body>
+</html>

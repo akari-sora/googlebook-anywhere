@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自己建置和執行瀏覽器模組 | Googlebook Anywhere</title>
+<meta name="description" content="從原始碼建置瀏覽器模組的元件，並在自己的電腦上提供它的頁面。只想試用的話，按模組頁面上的按鈕就好，不用建置。">
+<meta name="theme-color" content="#0b1420">
+<link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/build.html">
+<link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/build.html">
+<link rel="alternate" hreflang="zh-TW" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/build.html">
+<link rel="alternate" hreflang="zh-CN" href="https://akari-sora.github.io/googlebook-anywhere/zh-CN/build.html">
+<link rel="alternate" hreflang="ja" href="https://akari-sora.github.io/googlebook-anywhere/ja/build.html">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/page.css">
+</head>
+<body data-page="build">
+<a class="skip" href="#text">跳到內文</a>
+<header class="top"><div class="in">
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
+<nav aria-label="主選單"><a href="browser.html">瀏覽器</a><a href="pc.html">電腦</a><a href="tablet.html">平板</a><a href="index.html#speed">速度</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">原始碼</a></nav>
+<details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">語言: </span>繁體中文</summary><ul><li><a href="../build.html" lang="en" hreflang="en">English</a></li><li><a href="build.html" lang="zh-TW" hreflang="zh-TW" aria-current="true">繁體中文</a></li><li><a href="../zh-CN/build.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></li><li><a href="../ja/build.html" lang="ja" hreflang="ja">日本語</a></li></ul></details>
+</div></header>
+<div class="head"><img class="lines" src="../assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>自己建置和執行瀏覽器模組</h1></div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="所有頁面"><section><h2>三種開始方式</h2><ul><li><a href="browser.html">打開網頁</a></li><li><a href="tablet.html">平板 App（開發中）</a></li><li><a href="pc.html">安裝到電腦</a></li></ul></section>
+<section><h2>電腦版說明</h2><ul><li><a href="compatibility.html">支援的機型</a></li><li><a href="safety.html">安全說明</a></li><li><a href="firmware.html">更換韌體</a></li><li><a href="install-internal.html">裝進內建硬碟</a></li><li><a href="upgrade.html">更新</a></li><li><a href="troubleshooting.html">疑難排解</a></li><li><a href="new-device.html">加入新機型</a></li></ul></section>
+<section><h2>專案</h2><ul><li><a href="benchmarks.html">測量結果</a></li><li><a href="build.html" aria-current="page">自己建置網頁版</a></li><li><a href="contributing.html">參與貢獻</a></li></ul></section></nav>
+<details class="headings" open><summary>本頁內容</summary><nav aria-label="本頁內容"><ul><li class="h2"><a href="#建置並啟動">建置並啟動</a></li><li class="h2"><a href="#選項">選項</a></li><li class="h2"><a href="#磁碟空間">磁碟空間</a></li><li class="h2"><a href="#運作方式">運作方式</a></li><li class="h2"><a href="#檔案與測試">檔案與測試</a></li><li class="h2"><a href="#建置出的檔案的原始碼">建置出的檔案的原始碼</a></li></ul></nav></details><main id="text">
+<p>從原始碼建置<a href="browser.html">瀏覽器模組</a>的元件，並在自己的電腦上提供它的頁面。只想試用的話，按<a href="browser.html">模組頁面</a>上的按鈕就好，不用建置。</p>
+<h2 id="建置並啟動">建置並啟動</h2>
+<p>需要 macOS 或 Linux、Chrome、git、curl、Node.js 24 以上，以及 Docker。可用磁碟空間：建置 15 GB、下載 1 GB、瀏覽器最多 7 GB。第一次建置，我們實測花了 26 到 40 分鐘。</p>
+<p>建置完成後，頁面會從 Google 的復原映像檔取得需要的部分。請先看 <a href="browser.html#google-terms">Google 對它的條款</a>。</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">git clone https://gitlab.com/aa22396584/googlebook-anywhere.git
+cd googlebook-anywhere
+web/run.sh --build
+</code></pre></div>
+<ol>
+<li>在同一台電腦的 Chrome 開啟它印出的網址。這個網址會略過設定精靈。</li>
+<li>按頁面上的按鈕。它經由你自己電腦上的伺服器向 Google 下載 2.95 GB，不必下載完整的 7.7 GB；伺服器不會留下任何內容。中斷後再按一次，會從停下的地方繼續。</li>
+<li>等第一次啟動完成，和<a href="browser.html#快速開始">快速開始</a>一樣。</li>
+<li>在終端機按 Ctrl-C 就會結束伺服器。</li>
+</ol>
+<p>已經有復原映像檔，或想下載完整的檔案，請用下面其中一個指令。這時頁面會請你選擇檔案，不顯示按鈕：</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">web/run.sh --build --recovery &lt;recovery.zip&gt;
+web/run.sh --build --download-recovery
+</code></pre></div>
+<ul>
+<li><strong>我們實測過</strong>：在 Linux（arm64）電腦上建置。</li>
+<li><strong>還沒測試過</strong>：在 macOS 或 x86-64 電腦上建置。</li>
+</ul>
+<h2 id="選項">選項</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">選項</th><th scope="col">作用</th></tr></thead>
+<tbody>
+<tr><td><code>--build</code></td><td>在 Docker 容器裡從原始碼建置核心、繪圖元件和開機映像。第二次執行會沿用已經建好的檔案。</td></tr>
+<tr><td><code>--recovery FILE</code></td><td>已經有復原映像檔時使用：核對它是不是我們測試用的那一份，之後在頁面上選擇它。</td></tr>
+<tr><td><code>--download-recovery</code></td><td>先從 Google 把完整的檔案下載到快取（7.7 GB）。中斷後再執行一次就會接著下載。</td></tr>
+<tr><td><code>--port N</code></td><td>改用 8498 以外的連接埠。</td></tr>
+<tr><td><code>--check</code></td><td>把所有檔案準備好並核對，但不啟動伺服器。</td></tr>
+</tbody>
+</table></div>
+<p>快取放在 <code>~/.cache/googlebook-web</code>，可以用 <code>GBOS_WEB_CACHE</code> 改位置。</p>
+<h2 id="磁碟空間">磁碟空間</h2>
+<ul>
+<li><strong>建置</strong>：約 15 GB。我們自己的三個元件還沒有放進任何發布版，所以要用 Docker 從原始碼建置。</li>
+<li><strong>下載</strong>：約 1 GB，加上 <code>--download-recovery</code> 時再多 7.7 GB。按鈕取得的內容直接進入瀏覽器。用 <code>--recovery</code> 指定的檔案只會核對，不會複製。</li>
+</ul>
+<p>瀏覽器需要多少空間，寫在<a href="browser.html#再次造訪">模組頁面</a>。其他版本的復原映像檔要先整個解開，最多需要 8 GB。</p>
+<h2 id="運作方式">運作方式</h2>
+<p><code>run.sh</code> 下載或建置開源的部分，依 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/inputs.tsv"><code>inputs.tsv</code></a> 逐一核對 SHA-256，再於 127.0.0.1 提供頁面。伺服器不回應其他位址。</p>
+<p>頁面接下來做的事：<a href="browser.html#運作方式">運作方式</a>。</p>
+<h2 id="檔案與測試">檔案與測試</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">路徑</th><th scope="col">內容</th></tr></thead>
+<tbody>
+<tr><td><code>run.sh</code>、<code>build.sh</code>、<code>inputs.tsv</code></td><td>啟動、從原始碼建置，以及所有輸入檔和它們的 SHA-256</td></tr>
+<tr><td><code>page/</code></td><td>頁面和它的本機伺服器</td></tr>
+<tr><td><code>site/</code></td><td>同一個網頁，做成可以放在網址上的純檔案，不需要自己的伺服器：先執行 <code>build.sh vendor</code>，再執行 <code>build.sh site</code></td></tr>
+<tr><td><code>kernel/</code></td><td>對 unkernel 和 Linux 的修補檔，以及建置腳本</td></tr>
+<tr><td><code>guest/</code></td><td>我們的開機映像：第一支程式和啟動用的檔案</td></tr>
+<tr><td><code>source/</code></td><td>建置出的檔案所用原始碼的清單，以及把它們打包成一個檔的腳本</td></tr>
+<tr><td><code>bench/</code></td><td>測量程式、每一次的結果，以及儲存功能的測試</td></tr>
+<tr><td><code>tools/</code></td><td>把 vendor 分割區排成正確的順序、做出放在網址上用的較小版本，並找出復原映像檔裡需要的部分</td></tr>
+</tbody>
+</table></div>
+<p>測試不需要網路、Docker 或瀏覽器。最後一個會在副本裡逐一拿掉各項檢查，沒有測試發現就算失敗：</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">bash tests/web/run-sh-test.sh
+bash tests/web/source-test.sh      # Linux only
+node --no-warnings tests/web/page-test.mjs
+node --no-warnings tests/web/site-test.mjs
+node --no-warnings web/bench/snap-limit-test.mjs
+node --no-warnings web/bench/snap-sum-test.mjs
+python3 -I tests/web/mutate.py
+</code></pre></div>
+<h2 id="建置出的檔案的原始碼">建置出的檔案的原始碼</h2>
+<p><code>web/build.sh source OUT</code> 會把這些檔案的完整原始碼打包成一個約 370 MB 的封存檔，放進資料夾 <code>OUT</code>；需要 Docker，以及 <code>web/</code> 裡沒有未提交變更的 git checkout。</p>
+<p>所有檔案的授權在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/LICENSES.md">LICENSES.md</a>，建置出的檔案要附上的聲明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/NOTICES.txt">NOTICES.txt</a>。</p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/web/BUILD.zh-TW.md">web/BUILD.zh-TW.md · 3dd388d</a></p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="who">Googlebook Anywhere</p>
+<p>這不是 Google 的官方專案。Googlebook、Android 和 Chrome 是 Google 產品的名稱；本專案與 Google 沒有關係。</p>
+<p>GPL-3.0-or-later，Copyright 2026 ImL1s。瀏覽器版以 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 為基礎。</p>
+<ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">測量結果</a></li><li><a href="contributing.html">參與貢獻</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">最近的變更</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">授權全文</a></li></ul>
+</div></footer>
+<script src="../assets/site.js" data-copy="複製" data-copied="已複製" defer></script>
+</body>
+</html>

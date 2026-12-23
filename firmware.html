@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 1: Switch the KANO to UEFI firmware | Googlebook Anywhere</title>
+<meta name="description" content="The stock ChromeOS firmware boots only signed ChromeOS, so Googlebook needs MrChromebox&#x27;s UEFI Full ROM.">
+<meta name="theme-color" content="#0b1420">
+<link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/firmware.html">
+<link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/firmware.html">
+<link rel="alternate" hreflang="zh-TW" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/firmware.html">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/page.css">
+</head>
+<body data-page="firmware">
+<a class="skip" href="#text">Skip to the text</a>
+<header class="top"><div class="in">
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
+<nav aria-label="Main menu"><a href="browser.html">Browser</a><a href="pc.html">PC</a><a href="tablet.html">Tablet</a><a href="index.html#speed">Speed</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">Source</a></nav>
+<details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">Language: </span>English</summary><ul><li><a href="firmware.html" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="zh-TW/firmware.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a></li></ul></details>
+</div></header>
+<div class="head"><img class="lines" src="assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>Step 1: Switch the KANO to UEFI firmware</h1></div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="All pages"><section><h2>Three ways in</h2><ul><li><a href="browser.html">Open a web page</a></li><li><a href="tablet.html">Tablet app (in development)</a></li><li><a href="pc.html">Install on a computer</a></li></ul></section>
+<section><h2>More about the PC</h2><ul><li><a href="compatibility.html">Which models work</a></li><li><a href="safety.html">Safety</a></li><li><a href="firmware.html" aria-current="page">Change the firmware</a></li><li><a href="install-internal.html">Install to the internal disk</a></li><li><a href="upgrade.html">Update</a></li><li><a href="troubleshooting.html">When something fails</a></li><li><a href="new-device.html">Add a new model</a></li></ul></section>
+<section><h2>The project</h2><ul><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="build.html">Build the web page yourself</a></li><li><a href="contributing.html">Contributing</a></li></ul></section></nav>
+<details class="headings" open><summary>On this page</summary><nav aria-label="On this page"><ul><li class="h2"><a href="#what-you-need">What you need</a></li><li class="h2"><a href="#1-developer-mode">1. Developer mode</a></li><li class="h2"><a href="#2-run-the-read-only-check-first">2. Run the read-only check first</a></li><li class="h2"><a href="#3-disable-write-protection-with-suzyq">3. Disable write protection with SuzyQ</a></li><li class="h2"><a href="#4-run-the-mrchromebox-script">4. Run the MrChromebox script</a></li><li class="h2"><a href="#5-afterwards">5. Afterwards</a></li></ul></nav></details><main id="text">
+<p>This is a translation of <a href="zh-TW/firmware.html">FIRMWARE.md</a>. If the two differ, the Chinese text is the reference.</p>
+<p>The stock ChromeOS firmware boots only signed ChromeOS, so Googlebook needs <strong>MrChromebox's UEFI Full ROM</strong>. This step rewrites the firmware chip on the
+mainboard and <strong>carries a risk of bricking the machine</strong>. This project deliberately does not provide a flashing tool: flashing is always left to MrChromebox's official script, and this document only gathers the steps KANO needs
+in one place, with links to the official instructions (compared on 2026-10-13). If you run into a problem, or the two say different things, the official documentation is the authority.</p>
+<ul>
+<li>Official supported-devices table (KANO: both RW_LEGACY and UEFI Full ROM are supported; the method for disabling write protection is <code>CR50 (SuzyQ)</code>):
+<a href="https://docs.mrchromebox.tech/docs/supported-devices.html">https://docs.mrchromebox.tech/docs/supported-devices.html</a></li>
+<li>Disabling write protection: <a href="https://docs.mrchromebox.tech/docs/firmware/wp/disabling.html">https://docs.mrchromebox.tech/docs/firmware/wp/disabling.html</a></li>
+<li>Firmware utility script: <a href="https://docs.mrchromebox.tech/docs/fwscript.html">https://docs.mrchromebox.tech/docs/fwscript.html</a></li>
+</ul>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>An Acer Chromebook Spin 714, model CP714-1WN or CP714-2WN (they share the mainboard codenamed KANO; the 13th-gen CP714-2WN is also called Zydron), production version.</li>
+<li>A <strong>SuzyQ</strong> (CCD debug) cable: KANO's write protection is on the Cr50 security chip, and the method for KANO in the official supported-devices table is SuzyQ. The official CR50 instructions
+also mention other methods such as disconnecting the battery, but the KANO row of the supported-devices table lists only SuzyQ, and this document does not cover other methods.</li>
+<li>The machine must <strong>not</strong> be enrolled or managed by a school or company: the official documentation says CCD is locked on such devices, and neither the <code>gsctool</code> method nor the SuzyQ method can be used.</li>
+<li>A USB stick: for backing up the stock firmware (it is what you rely on if you want to go back to ChromeOS later).</li>
+<li>Keep the charger plugged in the whole time, with the battery at 50% or more.</li>
+</ul>
+<h2 id="1-developer-mode">1. Developer mode</h2>
+<p>Enter developer mode following Google's instructions (<code>Esc</code> + <code>Refresh</code> + power → <code>Ctrl+D</code>). <strong>This erases all local data on ChromeOS.</strong>
+All the commands that follow are run after pressing <code>Ctrl+Alt+F2</code> (VT2) at the sign-in screen and logging in as <code>chronos</code>.</p>
+<h2 id="2-run-the-read-only-check-first">2. Run the read-only check first</h2>
+<p>Run in VT2:</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">curl -LO https://gitlab.com/aa22396584/googlebook-anywhere/-/raw/main/install/kano-check.sh &amp;&amp; bash kano-check.sh
+</code></pre></div>
+<p><code>kano-check.sh</code> only reads data and writes nothing. It checks:</p>
+<ul>
+<li>whether the model is KANO;</li>
+<li>whether the CPU is a production stepping;</li>
+<li>whether the HWID contains <code>TEST</code>;</li>
+<li>the current firmware, developer mode, write protection, battery level and charger.</li>
+</ul>
+<p>If the result is <code>RESULT: STOP</code>, do not continue; if there are WARNs, find out the cause before continuing. <code>RESULT: UNKNOWN</code> means the CPU stepping/model or the firmware
+was not recognized (for example the Raptor Lake CPU <code>family 6 model 186</code> of the 13th-gen CP714-2WN); this check cannot be used as a basis, so compare against MrChromebox's official documentation yourself. <code>RESULT: GO</code> (which appears only for 12th-gen Alder Lake-P stepping 3 or 4) only means
+that this check <strong>found no known blockers</strong>; it does not guarantee that flashing will succeed: for flashing, MrChromebox's official script and documentation remain the authority.</p>
+<p>The most important item is the <strong>engineering sample</strong> (CPU stepping lower than 3, or an HWID containing TEST). This is what this project observed on its development machine, not an official statement:
+the machine this project was developed on is an engineering sample; the public firmware has no microcode for it, and flashing it gets stuck at memory initialization; its firmware had the microcode added by hand separately.</p>
+<h2 id="3-disable-write-protection-with-suzyq">3. Disable write protection with SuzyQ</h2>
+<p>Follow the steps in the official "CR50" section (this is a summary; for the commands and their order, the official page is the authority):</p>
+<ol>
+<li><strong>Open CCD</strong>: run <code>sudo gsctool -a -o</code> in VT2 and, as prompted, press the power button several times within up to about five minutes (physical confirmation). On success it shows
+<code>PP Done!</code> and the machine reboots into <strong>normal mode (developer mode is turned off)</strong>; the official instructions say this is normal.</li>
+<li><strong>Enter developer mode again</strong> (same as step 1; local data is erased once more), then return to VT2 and log in as <code>chronos</code>.</li>
+<li>Plug the USB-C end of the SuzyQ into the USB-C port on KANO's left side (toward the top) (only one port is the CCD port), and the USB-A end into one of KANO's own USB ports (the official default loopback connection).
+<code>ls /dev/ttyUSB*</code> should show three: <code>ttyUSB0</code>, <code>ttyUSB1</code> and <code>ttyUSB2</code>. If not, first flip the USB-C connector over and switch to the other port;
+if it still does not work, the official method is to plug the USB-A end into another computer and send the commands below from that computer.</li>
+<li>Disable hardware write protection (including the at-boot setting, which also persists after Cr50 restarts):
+<div class="code"><pre tabindex="0"><code class="language-sh">echo "wp disable" &gt; /dev/ttyUSB0
+echo "wp disable atboot" &gt; /dev/ttyUSB0
+</code></pre></div></li>
+<li><strong>Reset the CCD capabilities</strong> (official step):
+<div class="code"><pre tabindex="0"><code class="language-sh">echo "ccd reset factory" &gt; /dev/ttyUSB0
+</code></pre></div>
+The official instructions say this sets the CCD capabilities (including <code>AllowUnverifiedRo</code>, <code>OverrideWP</code>, <code>FlashAP</code> and <code>OpenFromUSB</code>) to Always, <strong>which is what lets you
+unbrick with SuzyQ later</strong>. The cost: from then on, anyone who gets hold of this machine and a SuzyQ cable can disable write protection and reflash the firmware without physical confirmation.</li>
+<li>Verify (VT2): <code>sudo gsctool -a -w</code> should show <code>Flash WP: forced disabled</code>, and <code>at boot:</code> should also be <code>forced disabled</code>;
+the CCD capabilities in <code>sudo gsctool -a -I</code> should be <code>Y</code>/<code>Always</code>; <code>crossystem wpsw_cur</code> should be <code>0</code>. Reboot once everything matches.</li>
+</ol>
+<h2 id="4-run-the-mrchromebox-script">4. Run the MrChromebox script</h2>
+<p>The official instructions require running it as a normal user: <strong>do not <code>sudo su</code> first</strong>; run it directly as <code>chronos</code> in VT2:</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">cd; curl -LOf https://mrchromebox.tech/firmware-util.sh &amp;&amp; sudo bash firmware-util.sh
+</code></pre></div>
+<ol>
+<li>Choose <strong>Install/Update UEFI (Full ROM) Firmware</strong>.</li>
+<li>The script first asks whether to back up the stock firmware: <strong>always back it up</strong>, save it to the USB stick, and copy it to another computer as well.</li>
+<li>When it finishes, shut down; on the next power-on you will see the UEFI firmware screen (official note: from then on the machine boots directly in UEFI mode and ChromeOS can no longer boot).</li>
+</ol>
+<h2 id="5-afterwards">5. Afterwards</h2>
+<ul>
+<li>Continue with step 2 of the <a href="pc.html#installation">PC manual</a> (build the image) and step 3 (write the USB stick and boot).</li>
+<li>Googlebook itself does not update firmware: the firmware updaters have been removed from the image, and the related drivers are blocked as well (see SAFETY.en.md).</li>
+<li>When a production machine needs a UEFI firmware update, use only MrChromebox's official script and follow the official documentation; this project has not tested firmware updates.</li>
+<li><strong>On an engineering sample (CPU stepping lower than 3, or an HWID containing TEST), do not run any firmware update, and do not run MrChromebox's script either</strong>: the public firmware has no microcode for it.</li>
+<li>To go back to ChromeOS: use the "Restore Stock Firmware" option of the MrChromebox script and point it at the backup saved in step 4.</li>
+</ul>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/FIRMWARE.en.md">docs/FIRMWARE.en.md · 3dd388d</a></p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="who">Googlebook Anywhere</p>
+<p>This is not an official Google project. Googlebook, Android and Chrome are names of Google products; this project is not connected with Google.</p>
+<p>GPL-3.0-or-later, Copyright 2026 ImL1s. The browser version stands on <a href="https://github.com/pithings/unkernel">unkernel</a> by Pooya Parsa and <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> by Aditya Salunkhe.</p>
+<ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">What changed</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">Full licence text</a></li></ul>
+</div></footer>
+<script src="assets/site.js" data-copy="Copy" data-copied="Copied" defer></script>
+</body>
+</html>

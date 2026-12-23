@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>參與貢獻 | Googlebook Anywhere</title>
+<meta name="description" content="這個專案最缺的是別台機器上的實測結果。回報一台機器、回報一個問題、送一個修改，都算貢獻。">
+<meta name="theme-color" content="#0b1420">
+<link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/contributing.html">
+<link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/contributing.html">
+<link rel="alternate" hreflang="zh-TW" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/contributing.html">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/page.css">
+</head>
+<body data-page="contributing">
+<a class="skip" href="#text">跳到內文</a>
+<header class="top"><div class="in">
+<a class="name" href="index.html"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 18c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#8fe3dc" stroke-width="3" stroke-linecap="round"/><path d="M3 25c6-11 10-11 14-5s8 4 12-5" fill="none" stroke="#6fa8ff" stroke-width="3" stroke-linecap="round"/></svg>Googlebook Anywhere</a>
+<nav aria-label="主選單"><a href="browser.html">瀏覽器</a><a href="pc.html">電腦</a><a href="tablet.html">平板</a><a href="index.html#speed">速度</a><a href="https://gitlab.com/aa22396584/googlebook-anywhere">原始碼</a></nav>
+<details class="lang"><summary><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c5 5 5 10 0 15c-5-5-5-10 0-15z"/></g></svg><span class="ear">語言: </span>繁體中文</summary><ul><li><a href="../contributing.html" lang="en" hreflang="en">English</a></li><li><a href="contributing.html" lang="zh-TW" hreflang="zh-TW" aria-current="true">繁體中文</a></li></ul></details>
+</div></header>
+<div class="head"><img class="lines" src="../assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>參與貢獻</h1></div></div>
+<div class="sheet in">
+<nav class="pages" aria-label="所有頁面"><section><h2>三種開始方式</h2><ul><li><a href="browser.html">打開網頁</a></li><li><a href="tablet.html">平板 App（開發中）</a></li><li><a href="pc.html">安裝到電腦</a></li></ul></section>
+<section><h2>電腦版說明</h2><ul><li><a href="compatibility.html">支援的機型</a></li><li><a href="safety.html">安全說明</a></li><li><a href="firmware.html">更換韌體</a></li><li><a href="install-internal.html">裝進內建硬碟</a></li><li><a href="upgrade.html">更新</a></li><li><a href="troubleshooting.html">疑難排解</a></li><li><a href="new-device.html">加入新機型</a></li></ul></section>
+<section><h2>專案</h2><ul><li><a href="benchmarks.html">測量結果</a></li><li><a href="build.html">自己建置網頁版</a></li><li><a href="contributing.html" aria-current="page">參與貢獻</a></li></ul></section></nav>
+<details class="headings" open><summary>本頁內容</summary><nav aria-label="本頁內容"><ul><li class="h2"><a href="#去哪裡回報">去哪裡回報</a></li><li class="h2"><a href="#適合入門的工作">適合入門的工作</a></li><li class="h2"><a href="#目錄屬於哪個模組">目錄屬於哪個模組</a></li><li class="h2"><a href="#回報一台機器或一個問題">回報一台機器或一個問題</a></li><li class="h2"><a href="#結果要怎麼寫">結果要怎麼寫</a></li><li class="h2"><a href="#送一個修改">送一個修改</a></li><li class="h3"><a href="#改到會寫磁碟的程式">改到會寫磁碟的程式</a></li><li class="h3"><a href="#改到安全規則">改到安全規則</a></li><li class="h3"><a href="#改文件">改文件</a></li><li class="h2"><a href="#不要放進-repo-的東西">不要放進 repo 的東西</a></li><li class="h2"><a href="#授權">授權</a></li></ul></nav></details><main id="text">
+<p>這個專案最缺的是<strong>別台機器上的實測結果</strong>。回報一台機器、回報一個問題、送一個修改，都算貢獻。</p>
+<h2 id="去哪裡回報">去哪裡回報</h2>
+<ul>
+<li>issue 和 merge request 都開在 GitLab：<a href="https://gitlab.com/aa22396584/googlebook-anywhere">https://gitlab.com/aa22396584/googlebook-anywhere</a>。</li>
+<li>GitHub 上的 <code>akari-sora/googlebook-anywhere</code> 是唯讀鏡像，不收 issue；在那邊開的 pull request 不會被合併，請改到 GitLab 開 merge request。</li>
+</ul>
+<h2 id="適合入門的工作">適合入門的工作</h2>
+<p>下面五件事都還沒有人做。想做哪一件，請先開一個 issue 說明。</p>
+<ol>
+<li><strong>在 Linux 的 Chrome 上試用瀏覽器模組</strong>。照它的<a href="browser.html#快速開始">快速開始</a>做，再回報作業系統、Chrome 版本、顯示卡，以及桌面有沒有出現。</li>
+<li><strong>在 macOS 或 x86-64 電腦上建置瀏覽器模組</strong>。<code>web/run.sh --build --check</code> 會建置並核對所有檔案，不需要 Google 的檔案。請回報有沒有正常結束，以及花了多少時間。</li>
+<li><strong>測試瀏覽器模組的觸控</strong>。功能已經實作，但還沒有人測過。需要一台有觸控螢幕、裝了 Chrome 的電腦。</li>
+<li><strong>把 issue 範本改成中英雙語</strong>。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/tree/3dd388d7604d2f350c3c6891a20708955dc0de06/.gitlab/issue_templates"><code>.gitlab/issue_templates/</code></a> 裡的兩個檔案目前只有中文。</li>
+<li><strong>把 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/HOW-IT-WORKS.md">HOW-IT-WORKS.md</a> 翻譯成英文</strong>，存成 <code>docs/HOW-IT-WORKS.en.md</code>。<code>tests/stick/docs-links-test.py</code> 會檢查兩份對不對得上。</li>
+</ol>
+<h2 id="目錄屬於哪個模組">目錄屬於哪個模組</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">模組</th><th scope="col">目錄</th></tr></thead>
+<tbody>
+<tr><td>電腦</td><td><code>install/</code>、<code>base/</code>、<code>builder/</code>、<code>profiles/</code>、<code>tools/</code>、<code>tests/</code>（<a href="pc.html#repo-結構">各目錄的內容</a>）</td></tr>
+<tr><td>瀏覽器</td><td><a href="browser.html"><code>web/</code></a>、<code>tests/web/</code></td></tr>
+<tr><td>平板</td><td><a href="tablet.html"><code>tablet/</code></a>：目前只有說明頁，程式碼還不在這個 repo 裡</td></tr>
+<tr><td>共用</td><td><code>docs/</code>、<code>showcase/</code>（圖片與影片，以及產生它們的腳本）</td></tr>
+</tbody>
+</table></div>
+<h2 id="回報一台機器或一個問題">回報一台機器或一個問題</h2>
+<ol>
+<li>還沒裝之前，先在目標機器上用任何 live Linux 跑 <code>install/gbos-probe.sh --out gbos-probe</code>。它只讀 <code>/sys</code> 和 <code>/proc</code>，不碰磁碟、不讀序號。</li>
+<li>Googlebook 開得起來之後，在建置用的電腦上跑 <code>install/gbos-report.sh</code>，把 <code>summary.md</code> 貼進 issue 或加為附件。</li>
+<li>開 issue 時選模板：新機器用 <code>new-machine</code>，壞掉的東西用 <code>bug</code>。</li>
+</ol>
+<div class="code"><pre tabindex="0"><code class="language-sh">install/gbos-probe.sh --out gbos-probe
+install/gbos-report.sh --out gbos-report
+install/gbos-report.sh --adb --probe gbos-probe --out gbos-report
+</code></pre></div>
+<p>報告裡沒有機型名稱和 BIOS 版本，這兩樣請自己打。<strong>不要</strong>把序號、MAC、帳號、SSID 或 IP 貼進 issue；原始 log 要貼之前先自己看過一遍。報告的完整內容見 <a href="pc.html#回報你的機器">PC 手冊</a>。</p>
+<h2 id="結果要怎麼寫">結果要怎麼寫</h2>
+<p>這個專案的文件只寫有依據的事，回報和文件修改請照同一套寫法：</p>
+<ul>
+<li><strong>寫清楚是哪一個映像</strong>：profile、版本或 build 編號、日期，以及從 USB 還是內建碟開機。</li>
+<li><strong>實機和 QEMU 分開寫</strong>。QEMU 開得到設定精靈，不代表實機能開。</li>
+<li><strong>誰測的要寫明</strong>。維護者實測、使用者回報（附 issue 編號）、還是只有程式碼改了沒人測，三種要分開。沒測過的寫「尚未實機測試」；英文寫 <code>implemented, not verified on &lt;machine&gt;</code>。</li>
+<li><strong>不要從相近的硬體推論支援</strong>。同一代 CPU、同一個主機板家族的另一個 SKU，都要各自實測才算。</li>
+<li><strong>辨識到硬體不等於功能可用</strong>。驅動綁上了，只代表驅動綁上了。</li>
+<li>失敗的結果同樣有用：哪個開機項目、停在哪個畫面、有沒有序列埠輸出。</li>
+</ul>
+<h2 id="送一個修改">送一個修改</h2>
+<ol>
+<li>從 <code>main</code> 開分支，在 GitLab 開 merge request。</li>
+<li>commit 訊息用英文寫一行，說這個 commit 讓什麼變得不一樣，例如 <code>fix: set the CX34 DMIC count only when GBOS_CX34_AUDIO=1</code>。<code>fix:</code>、<code>feat:</code>、<code>docs:</code> 前綴可加可不加。</li>
+<li>送出前跑下面的測試。CI 跑的是同一批。</li>
+</ol>
+<div class="code"><pre tabindex="0"><code class="language-sh">shellcheck -S warning $(git ls-files '*.sh')
+for f in $(git ls-files '*.py'); do python3 -m py_compile "$f"; done
+tests/builder/run.sh
+tests/install/run.sh
+tests/install/install-sh-test.sh
+tests/install/kano-check-test.sh
+python3 tests/probe/probe-test.py
+python3 -I tests/stick/run_make_maint_test.py
+python3 -I tests/stick/docs-links-test.py
+python3 -I tests/stick/website-test.py
+</code></pre></div>
+<p>測試需要 bash、python3（含 PyYAML）、busybox、mtools、zstd、lz4、lzop、erofs-utils、shellcheck、gdisk 和 openssl。完整清單和每一項測什麼，見 <a href="pc.html#開發者">PC 手冊的「測試」</a>。<code>tests/harness/run.sh</code> 不能用 root 跑。CI 的容器沒有 loop 裝置，<code>tests/install/run.sh</code> 裡用假磁碟的案例要在 Linux 開發機上跑才會真的執行。</p>
+<h3 id="改到會寫磁碟的程式">改到會寫磁碟的程式</h3>
+<p><code>install/write-usb.sh</code>、<code>install/gbos-update.py</code>、<code>install/stick/</code> 底下的安裝程式都會寫磁碟，寫錯目標就是別人的資料不見。</p>
+<ul>
+<li>每一道防呆都要有一個「拿掉它測試就會紅」的測試。<code>tests/update/mutate.py</code> 會逐一拿掉 <code>gbos-update.py</code> 列出的保護，確認自我測試真的會失敗；新增保護時，在 <code>mutate.py</code> 的 <code>MUTATIONS</code> 加一筆。</li>
+<li>改了任何拒絕條件，連同拒絕測試一起改，並在 merge request 裡寫出你實際跑了哪些案例。</li>
+<li>沒在實機上跑過的寫入路徑，要在說明裡明講。</li>
+</ul>
+<h3 id="改到安全規則">改到安全規則</h3>
+<p>從 Android 這一側，任何東西都不能寫入 AP SPI flash、EC、Cr50、觸控／PD／retimer 韌體或 EFI 變數。動 <code>profiles/_safety.toml</code>、任何 profile 的封鎖清單或 <code>GBOS_EC</code> 之前，先讀 <a href="safety.html">SAFETY.md</a>。要多放行一個模組，就要先有一份稽核紀錄，說明它送不出哪些指令。</p>
+<h3 id="改文件">改文件</h3>
+<ul>
+<li>首頁（<code>README*.md</code>）、瀏覽器和平板模組的說明（<code>web/README*.md</code>、<code>web/BUILD*.md</code>、<code>tablet/README*.md</code>）以及測量結果（<code>docs/BENCHMARKS*.md</code>）有英文、繁體中文、簡體中文和日文四種語言，要一起改，以英文那份為準。測量數字和條件都寫在測量結果那一頁，其他頁面只引用。少了一份，或標題、指令、圖片、表格、連結對不上，<code>tests/stick/docs-links-test.py</code> 就會失敗。</li>
+<li><code>docs/</code> 底下有 <code>X.md</code>（中文）和 <code>X.en.md</code>（英文）成對的文件，兩份一起改。中文那份是依據。<code>tests/stick/docs-links-test.py</code> 會檢查兩份的標題層級和程式碼區塊對得上，也會檢查所有相對連結和標題錨點。</li>
+<li><a href="https://akari-sora.github.io/googlebook-anywhere/">網站</a>是用這些文件產生的：<code>python3 -I website/build.py OUT</code> 會把整個網站寫進 <code>OUT</code> 資料夾，<code>tests/stick/website-test.py</code> 會檢查結果。遇到 <code>website/markdown.py</code> 不認得的 Markdown 寫法，產生過程會停下來，並指出是哪個檔案的哪一行。</li>
+<li>有些句子被測試釘住了（<code>tests/stick/docs-story-test.py</code> 等）。測試說少了哪一句，通常是那一句要留著；只有在行為真的變了的時候才去改測試。</li>
+<li>目前這一版的說明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/RELEASE-NOTES.md"><code>docs/RELEASE-NOTES.md</code></a>，格式有嚴格規定，見<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/MAINTAINING.md">發版規則</a>。</li>
+</ul>
+<h2 id="不要放進-repo-的東西">不要放進 repo 的東西</h2>
+<ul>
+<li>Google 的任何檔案：recovery 映像、從映像解出來的東西、建好的映像。腳本會在使用者自己的電腦上下載並核對。</li>
+<li>個人資料：序號、MAC、帳號、主機名稱、家目錄路徑。</li>
+<li>二進位檔，但有兩個例外：<code>docs/images/</code> 底下的 PNG 截圖，要通過 <code>tools/release/png-ok.py</code>（不能帶文字或 EXIF 區塊）；以及 <code>showcase/</code> 底下首頁用的圖片和影片，只能是真實執行的畫面，圖說要寫明條件，不能帶中繼資料，也不能出現帳號、主機名稱、位址或私人檔案。</li>
+</ul>
+<h2 id="授權">授權</h2>
+<p>這個專案以 GPL-3.0-or-later 授權，見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/LICENSE">LICENSE</a>。第三方元件的聲明在 <code>builder/noota/THIRD-PARTY-NOTICES.txt</code>、<code>tools/mesa/NOTICES.txt</code> 和 <code>tools/minigbm/NOTICES.txt</code>。<code>showcase/</code> 圖片裡的文字以 SIL Open Font License 授權的字型繪製。</p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3dd388d7604d2f350c3c6891a20708955dc0de06/docs/CONTRIBUTING.md">docs/CONTRIBUTING.md · 3dd388d</a></p>
+</main>
+</div>
+<footer class="foot"><div class="in">
+<p class="who">Googlebook Anywhere</p>
+<p>這不是 Google 的官方專案。Googlebook、Android 和 Chrome 是 Google 產品的名稱；本專案與 Google 沒有關係。</p>
+<p>GPL-3.0-or-later，Copyright 2026 ImL1s。瀏覽器版以 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 為基礎。</p>
+<ul><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere">GitLab</a></li><li><a href="https://github.com/akari-sora/googlebook-anywhere">GitHub</a></li><li><a href="benchmarks.html">測量結果</a></li><li><a href="contributing.html">參與貢獻</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/CHANGELOG.md">最近的變更</a></li><li><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/LICENSE">授權全文</a></li></ul>
+</div></footer>
+<script src="../assets/site.js" data-copy="複製" data-copied="已複製" defer></script>
+</body>
+</html>
