@@ -43,7 +43,12 @@ const meta = async () => (await (await (await navigator.storage.getDirectory()).
 if (cfg.parts) { // from a web address: site/make.mjs
 	const { have, hear } = await import("/parts.ts"), bring = () => have(cfg.parts, document.baseURI); hear((p) => { state.parts = `${Math.round(p * 100)} %`; show(); });
 	// A new version whose files find no room: the desktop of the version before takes gigabytes and never starts with them. Only then does it go before there is a new one (`old` below).
-	await bring().catch(async (e) => { if (!wanted || !full(e) || !outdated(await savedUnder(), FORMAT, cfg.build, cfg.parts.map((p) => p.sha256))) throw e; await forget().catch(() => { throw e; }); facts.old = true; lines.push("[page] no room for the new version: the desktop of the one before is gone"); return bring(); }); mark("parts_ready");
+	// Without a record there is no desktop, but a save that was cut off may have left as much. Who writes one holds the lock (snap.ts).
+	const room = async () => {
+		const was = await savedUnder(); if (was !== undefined) { if (!outdated(was, FORMAT, cfg.build, cfg.parts.map((p) => p.sha256))) return null; await forget(); facts.old = true; return "the desktop of the one before"; }
+		return navigator.locks.request("gbos-snap", { ifAvailable: true }, async (free) => { if (!free || (await meta().then(() => true, (e) => e?.name !== "NotFoundError"))) return null; await (await navigator.storage.getDirectory()).removeEntry("gbos-snap", { recursive: true }); return "what a save that was cut off had left"; });
+	};
+	await bring().catch(async (e) => { const gone = wanted && full(e) ? await room().catch(() => null) : null; if (!gone) throw e; lines.push(`[page] no room for the new version: ${gone} is gone`); return bring(); }); mark("parts_ready");
 }
 let stop = wanted ? mind.stop : null, auto = wanted && !stop; if (stop) { facts.stop = stop; void forget().catch((e) => lines.push(`[page] delete: ${e?.stack ?? e}`)); } // no desktop is kept: an old one only takes room
 // The last disk, if there is one: the image's system_b, its apps' precompiled code (?other=0: without it).
@@ -56,9 +61,9 @@ const hadDesktop = () => meta().then(() => true, () => facts.old === true);
 const policyOf = JSON.stringify(await Promise.all(disks.slice(0, 5).map((d) => d.stamp ?? etag(d.url))));
 // One tab makes it. Another one that is opened meanwhile waits, says so after a moment, and then finds it there; a visit that has it asks nobody.
 if (Q.get("prepare") === "1" || (own && (own.fresh || !(await policyDisk(policyOf))))) {
-	const words = async () => { state.stage = "preparing your image"; show(); say?.(again ? "anew" : stop ?? (!own?.fresh && (await hadDesktop()) ? "renewed" : "starting")); }, waits = setTimeout(words, 300); // else the page says nothing for about five seconds
+	const words = async () => { state.stage = "preparing your image"; show(); say?.(again ? "anew" : stop ?? (!own?.fresh && (await hadDesktop()) ? "renewed" : "starting")); }, waits = setTimeout(words, 300), stuck = setTimeout(() => say?.("other"), 120000); // else the page says nothing for about five seconds; and it took 23 s at most so far, so a tab that is not through by then may stand still
 	await navigator.locks.request("gbos-prep", async () => {
-		clearTimeout(waits); if (Q.get("prepare") !== "1" && !(await policyDue(policyOf, own.fresh))) return; await words();
+		clearTimeout(waits); clearTimeout(stuck); if (Q.get("prepare") !== "1" && !(await policyDue(policyOf, own.fresh))) return; await words();
 		await preparePolicy(() => createKernelOn(webPlatform(kernelUrl), { worker: true, cpus: 2, kernel: kernelUrl, memoryMiB: 1024, vsock: true, cmdline: `${base}gbos.prepare=1`, disks, onOutput: (b) => lines.push(...dec.decode(b).split("\n").filter(Boolean).map((l) => `[prepare] ${l.trimEnd()}`)), log: (m) => lines.push(`[prepare sdk] ${m}`) }), policyOf)
 			.then((r) => { facts.prepared = r; }, (e) => { facts.prepared = String(e?.message ?? e); lines.push(`[page] prepare: ${e?.stack ?? e}`); }); mark("prepared");
 	});

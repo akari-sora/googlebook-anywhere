@@ -69,11 +69,12 @@ async function whole() {
 }
 /**
  * The disks of the new version, piece by piece to where parts.ts looks for them, each checked: else the next visit would wait for them. Nothing of the version before is touched, it may
- * run from its own. The update does not depend on this: whatever does not come within `ms`, or finds no room beside the old desktop, the page loads itself, and it can make room.
+ * run from its own. Only for who has disks here: a visitor who has just read the start page loads none. The update does not depend on this: whatever does not come within `ms`, or
+ * finds no room beside the old desktop, the page loads itself, and it can make room.
  */
 async function disks(ms) {
-	const end = AbortSignal.timeout(ms), { parts } = await (await own(Object.keys(FILES).find((p) => p.endsWith("/config.json")))).json(), d = await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-parts", { create: true });
-	const size = async (name) => { try { return (await (await d.getFileHandle(name)).getFile()).size; } catch { return -1; } };
+	const end = AbortSignal.timeout(ms), none = (v) => (e) => { if (e?.name === "NotFoundError") return v; throw e; }, d = await (await navigator.storage.getDirectory()).getDirectoryHandle("gbos-parts").catch(none(null)); if (!d) return;
+	const { parts } = await (await own(Object.keys(FILES).find((p) => p.endsWith("/config.json")))).json(), size = (name) => d.getFileHandle(name).then((f) => f.getFile()).then((f) => f.size).catch(none(-1));
 	for (const p of parts) if ((await size(p.file)) !== p.bytes) for (const x of p.pieces) if ((await size(x.sha256)) !== x.bytes) {
 		const r = await fetch(SCOPE + x.url, { cache: "no-store", credentials: "omit", signal: end }), b = await r.arrayBuffer(), is = [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].map((v) => v.toString(16).padStart(2, "0")).join("");
 		if (is !== x.sha256) throw new Error(`${x.url}: the server answered ${r.status}, and it is not the file it should be`); const w = await (await d.getFileHandle(x.sha256, { create: true })).createWritable(); await w.write(b); await w.close();

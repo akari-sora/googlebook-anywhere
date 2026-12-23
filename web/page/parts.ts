@@ -13,12 +13,13 @@ export const hear = (f: (share: number, got: number, of: number) => void) => voi
 
 /**
  * Counts what is still to come, from whoever tells of it: each call gets [name, bytes that are there, all its bytes] of some files, and returns how much is there of all of
- * them, in whole percent, or null when nothing is missing. The number never goes back. What was there when it was first told of is not counted.
+ * them, in whole percent, or null when nothing is missing. The number never goes back. What was there when it was first told of is
+ * not counted, and what is there stays so: a worker that was started again may no longer know of a file that found no room.
  */
 export function tally() {
-	const come = new Map<string, [number, number]>(); let most = 0;
+	const come = new Map<string, [number, number]>(), there = new Set<string>(); let most = 0;
 	return (news: [name: string, got: number, of: number][]) => {
-		for (const [name, got, of] of news) if (got < of || come.has(name)) come.set(name, [got, of]);
+		for (const [name, n, all] of news) { if (n >= all) there.add(name); const now = there.has(name) ? all : n; if (now < all || come.has(name)) come.set(name, [now, all]); }
 		const sum = (i: 0 | 1) => [...come.values()].reduce((n, x) => n + x[i], 0), got = sum(0), of = sum(1); if (got >= of) { come.clear(); most = 0; return null; }
 		return (most = Math.max(most, Math.floor((got / of) * 100)));
 	};
@@ -34,8 +35,8 @@ async function all(parts: Part[], base: string) {
 	const todo: Part["pieces"] = [], short: Part[] = [];
 	for (const p of parts) { if ((await sizeOf(d, p.file)) === p.bytes) { got += p.bytes; continue; } short.push(p); for (const x of p.pieces) if ((await sizeOf(d, x.sha256)) === x.bytes) got += x.bytes; else todo.push(x); }
 	add(0); if (!short.length) return; // the first word: how much was there before
-	const lane = async () => { for (let x; (x = todo.shift());) await put(d, x.sha256, await piece(x, base, add)); };
-	await Promise.all(Array.from({ length: 4 }, lane));
+	const lane = async () => { try { for (let x; (x = todo.shift());) await put(d, x.sha256, await piece(x, base, add)); } catch (e) { todo.length = 0; throw e; } };
+	const bad = (await Promise.allSettled(Array.from({ length: 4 }, lane))).find((r) => r.status === "rejected"); if (bad) throw bad.reason; // only when all lanes have stopped: the next try would load the same pieces beside them
 	for (const p of short) await put(d, p.file, new Blob(await Promise.all(p.pieces.map(async (x) => (await d.getFileHandle(x.sha256)).getFile()))).stream());
 	const keep = new Set(parts.map((p) => p.file)); for await (const n of d.keys()) if (!keep.has(n)) await d.removeEntry(n).catch(() => {}); // the pieces, and files of an earlier version (one that another tab uses stays)
 }

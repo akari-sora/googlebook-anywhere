@@ -4,7 +4,7 @@
 // remembers of both. The import ends with a started desktop, saved in this browser before anyone has touched it; every later visit
 // goes on from that one. It is saved once more when it has nothing left to do, so that apps open quickly. Unticked, or after it failed twice in a row, every visit boots. gbos.ts does the work.
 import { patience } from "/timers.ts";
-type Words = Record<"fetch" | "terms" | "decide" | "getting" | "reading" | "nofile" | "noget" | "full" | "damaged" | "strange" | "offline" | "file" | "keep" | "before" | "without" | "starting" | "renewed" | "anew" | "ready" | "saved" | "waking" | "click" | "restored" | "leave" | "failed" | "room" | "slow" | "bare" | "dead" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "lost" | "busy", string>;
+type Words = Record<"fetch" | "terms" | "decide" | "getting" | "reading" | "nofile" | "noget" | "full" | "damaged" | "strange" | "offline" | "file" | "keep" | "before" | "without" | "starting" | "renewed" | "anew" | "ready" | "saved" | "waking" | "click" | "restored" | "leave" | "failed" | "room" | "slow" | "bare" | "dead" | "off" | "broken" | "slowdisk" | "again" | "retry" | "forget" | "forgotten" | "drop" | "dropped" | "lost" | "busy" | "other", string>;
 export const TEXT: Record<string, Words> = {
 	en: {
 		fetch: "Get the image from Google now (about 3 GB)", terms: "Google's terms for it:",
@@ -18,7 +18,7 @@ export const TEXT: Record<string, Words> = {
 		without: "Every visit then starts from the beginning, which takes a minute or more. This needs up to 4 GB of free space on this disk for your image. It stays in this browser and can be deleted here. What you change on the desktop is not kept.",
 		starting: "First start. It takes one to three minutes; later visits do not need it. You can use other tabs meanwhile. Clicks count only when it is done. Saving it needs up to 2.6 GB of free space.",
 		renewed: "This page has a new version, and the desktop saved with the old one does not fit it. So the desktop is set up once more, which takes one to three minutes. There is nothing to choose or download again: your image from Google is still in this browser. You can use other tabs meanwhile. Clicks count only when it is done.",
-		anew: "The last start of Googlebook OS did not work, so this page starts it again by itself, from the beginning. That takes one to three minutes. There is nothing to choose or download again: your image from Google is still in this browser. You can use other tabs meanwhile. Clicks count only when it is done.",
+		anew: "The last start of Googlebook OS did not work, so this page starts it again by itself, from the beginning. That takes one to three minutes. There is nothing to choose or download again. You can use other tabs meanwhile. Until it is done, clicks may do nothing.",
 		ready: "Ready: ", saved: "Ready. This desktop is now saved in this browser, unencrypted, on this computer only. Every visit starts from it, so what you change is not kept.",
 		waking: "This is your saved desktop. The system behind it is still starting.", click: "Please click again.",
 		restored: "This is your saved desktop. What you change is not kept.", leave: " Leave it alone for about two more minutes, just once, and apps will open faster on every later visit.",
@@ -28,7 +28,7 @@ export const TEXT: Record<string, Words> = {
 		broken: "Quick start does not work in this browser, so every visit starts from the beginning. What you change is not kept.", retry: "Try again",
 		slowdisk: "This disk was too slow to save the started desktop, so every visit starts from the beginning. What you change is not kept.",
 		forget: "Delete the saved desktop", forgotten: "The saved desktop is deleted. Your image stays; every visit now starts from the beginning.",
-		drop: "Delete the image and the saved desktop", dropped: "The image and the saved desktop are deleted.", lost: "Your image is no longer in this browser. A browser deletes such files by itself when the disk gets full. Please choose the recovery file again.", busy: "Another tab still uses them. Close it and try again.",
+		drop: "Delete the image and the saved desktop", dropped: "The image and the saved desktop are deleted.", lost: "Your image is no longer in this browser. A browser deletes such files by itself when the disk gets full. Please choose the recovery file again.", busy: "Another tab still uses them. Close it and try again.", other: "Another tab with this page is preparing your image and does not get any further. Close that tab; this one then goes on by itself.",
 	},
 	"zh-TW": {
 		fetch: "現在就從 Google 下載映像檔（約 3 GB）", terms: "Google 對映像檔的條款：",
@@ -42,7 +42,7 @@ export const TEXT: Record<string, Words> = {
 		without: "這樣每次都會從頭啟動，要一分鐘以上。這個磁碟最多需要 4 GB 的空間存放你的映像檔。它只存在這個瀏覽器裡，也可以在這裡刪除。你在桌面上做的變更不會保留。",
 		starting: "第一次啟動，要 1 到 3 分鐘；之後打開不用再等這麼久。這段時間可以去看別的分頁。完成之前，點擊不會有作用。存下來最多需要 2.6 GB 的空間。",
 		renewed: "這個網頁有新版本，用舊版存下的桌面不能再用，所以要重新準備一次桌面，需要 1 到 3 分鐘。不用重新選檔案，也不用重新下載：Google 的映像檔還在這個瀏覽器裡。這段時間可以去看別的分頁。完成之前，點擊不會有作用。",
-		anew: "上一次啟動 Googlebook OS 沒有成功，所以這個網頁自己從頭再啟動一次，需要 1 到 3 分鐘。不用重新選檔案，也不用重新下載：Google 的映像檔還在這個瀏覽器裡。這段時間可以去看別的分頁。完成之前，點擊不會有作用。",
+		anew: "上一次啟動 Googlebook OS 沒有成功，所以這個網頁自己從頭再啟動一次，需要 1 到 3 分鐘。不用重新選檔案，也不用重新下載。這段時間可以去看別的分頁。完成之前，點擊可能不會有作用。",
 		ready: "準備好了：", saved: "準備好了。這個桌面已存在這個瀏覽器裡，沒有加密，只在這台電腦上。每次開啟都從這裡開始，所以你做的變更不會保留。",
 		waking: "這是你存好的桌面，背後的系統還在啟動。", click: "請再點一次。",
 		restored: "這是你存好的桌面。你做的變更不會保留。", leave: "再放著大約兩分鐘不要操作，之後每次造訪，應用程式都會開得更快；只需要這樣做一次。",
@@ -52,7 +52,7 @@ export const TEXT: Record<string, Words> = {
 		broken: "快速啟動在這個瀏覽器裡無法使用，所以每次都會從頭啟動。你做的變更不會保留。", retry: "再試一次",
 		slowdisk: "這個磁碟太慢，存不下啟動好的桌面，所以每次都會從頭啟動。你做的變更不會保留。",
 		forget: "刪除存好的桌面", forgotten: "存好的桌面已刪除。你的映像檔還在，之後每次都會從頭啟動。",
-		drop: "刪除映像檔和存好的桌面", dropped: "映像檔和存好的桌面都已刪除。", lost: "你的映像檔已經不在這個瀏覽器裡。磁碟空間不足時，瀏覽器會自己刪除這類檔案。請再選一次復原映像檔。", busy: "另一個分頁還在使用。請先關閉它，再試一次。",
+		drop: "刪除映像檔和存好的桌面", dropped: "映像檔和存好的桌面都已刪除。", lost: "你的映像檔已經不在這個瀏覽器裡。磁碟空間不足時，瀏覽器會自己刪除這類檔案。請再選一次復原映像檔。", busy: "另一個分頁還在使用。請先關閉它，再試一次。", other: "另一個分頁正在準備你的映像檔，但一直沒有完成。請關閉那個分頁，這裡就會自己接著做。",
 	},
 	"zh-CN": {
 		fetch: "现在就从 Google 下载镜像文件（约 3 GB）", terms: "Google 对镜像文件的条款：",
@@ -66,7 +66,7 @@ export const TEXT: Record<string, Words> = {
 		without: "这样每次都会从头启动，要一分钟以上。这个磁盘最多需要 4 GB 的空间存放你的镜像文件。它只保存在这个浏览器里，也可以在这里删除。你在桌面上做的更改不会保留。",
 		starting: "第一次启动，要 1 到 3 分钟；之后打开不用再等这么久。这段时间可以去看别的标签页。完成之前，点击不会起作用。保存最多需要 2.6 GB 的空间。",
 		renewed: "这个网页有新版本，用旧版保存的桌面不能再用，所以要重新准备一次桌面，需要 1 到 3 分钟。不用重新选文件，也不用重新下载：Google 的镜像文件还在这个浏览器里。这段时间可以去看别的标签页。完成之前，点击不会起作用。",
-		anew: "上一次启动 Googlebook OS 没有成功，所以这个网页自己从头再启动一次，需要 1 到 3 分钟。不用重新选文件，也不用重新下载：Google 的镜像文件还在这个浏览器里。这段时间可以去看别的标签页。完成之前，点击不会起作用。",
+		anew: "上一次启动 Googlebook OS 没有成功，所以这个网页自己从头再启动一次，需要 1 到 3 分钟。不用重新选文件，也不用重新下载。这段时间可以去看别的标签页。完成之前，点击可能不会起作用。",
 		ready: "准备好了：", saved: "准备好了。这个桌面已保存在这个浏览器里，没有加密，只在这台电脑上。每次打开都从这里开始，所以你做的更改不会保留。",
 		waking: "这是你保存的桌面，背后的系统还在启动。", click: "请再点击一次。",
 		restored: "这是你保存的桌面。你做的更改不会保留。", leave: "再放着大约两分钟不要操作，以后每次访问，应用都会打开得更快；只需要这样做一次。",
@@ -76,7 +76,7 @@ export const TEXT: Record<string, Words> = {
 		broken: "快速启动在这个浏览器里无法使用，所以每次都会从头启动。你做的更改不会保留。", retry: "再试一次",
 		slowdisk: "这个磁盘太慢，保存不了启动好的桌面，所以每次都会从头启动。你做的更改不会保留。",
 		forget: "删除保存的桌面", forgotten: "保存的桌面已删除。你的镜像文件还在，之后每次都会从头启动。",
-		drop: "删除镜像文件和保存的桌面", dropped: "镜像文件和保存的桌面都已删除。", lost: "你的镜像文件已经不在这个浏览器里。磁盘空间不足时，浏览器会自己删除这类文件。请再选一次恢复镜像文件。", busy: "另一个标签页还在使用。请先关闭它，再试一次。",
+		drop: "删除镜像文件和保存的桌面", dropped: "镜像文件和保存的桌面都已删除。", lost: "你的镜像文件已经不在这个浏览器里。磁盘空间不足时，浏览器会自己删除这类文件。请再选一次恢复镜像文件。", busy: "另一个标签页还在使用。请先关闭它，再试一次。", other: "另一个标签页正在准备你的镜像文件，但一直没有完成。请关闭那个标签页，这里就会自己接着做。",
 	},
 	ja: {
 		fetch: "イメージを今すぐ Google から取得する（約 3 GB）", terms: "イメージについての Google の規約：",
@@ -90,7 +90,7 @@ export const TEXT: Record<string, Words> = {
 		without: "毎回最初から起動し、1分以上かかります。イメージのために、このディスクに最大 4 GB の空きが必要です。このブラウザーの中だけに保存され、ここで削除できます。デスクトップで変更した内容は残りません。",
 		starting: "初回の起動です。1〜3分かかりますが、次回からは必要ありません。待つ間はほかのタブを使えます。終わるまでクリックは反映されません。保存には最大 2.6 GB の空きが必要です。",
 		renewed: "このページが新しくなり、前の版で保存したデスクトップは使えなくなりました。そのため、デスクトップをもう一度だけ準備します。1〜3分かかります。Google のイメージはこのブラウザーに残っているので、ファイルを選び直したり、ダウンロードし直したりする必要はありません。待つ間はほかのタブを使えます。終わるまでクリックは反映されません。",
-		anew: "前回の Googlebook OS の起動がうまくいかなかったため、このページが最初から起動し直しています。1〜3分かかります。Google のイメージはこのブラウザーに残っているので、ファイルを選び直したり、ダウンロードし直したりする必要はありません。待つ間はほかのタブを使えます。終わるまでクリックは反映されません。",
+		anew: "前回の Googlebook OS の起動がうまくいかなかったため、このページが最初から起動し直しています。1〜3分かかります。ファイルを選び直したり、ダウンロードし直したりする必要はありません。待つ間はほかのタブを使えます。終わるまで、クリックが反映されないことがあります。",
 		ready: "準備完了：", saved: "準備ができました。このデスクトップは、このブラウザーの中に暗号化せずに、このコンピューターにだけ保存されました。毎回ここから始まるため、変更した内容は残りません。",
 		waking: "保存したデスクトップです。中のシステムはまだ起動中です。", click: "もう一度クリックしてください。",
 		restored: "保存したデスクトップです。変更した内容は残りません。", leave: "一度だけ、このままあと約2分間操作しないでおくと、次回からアプリが速く開きます。",
@@ -100,7 +100,7 @@ export const TEXT: Record<string, Words> = {
 		broken: "このブラウザーではクイック起動を使えないため、毎回最初から起動します。変更した内容は残りません。", retry: "もう一度試す",
 		slowdisk: "このディスクは遅く、起動したデスクトップを保存できなかったため、毎回最初から起動します。変更した内容は残りません。",
 		forget: "保存したデスクトップを削除", forgotten: "保存したデスクトップを削除しました。イメージは残っています。これからは毎回最初から起動します。",
-		drop: "イメージと保存したデスクトップを削除", dropped: "イメージと保存したデスクトップを削除しました。", lost: "イメージはもうこのブラウザーにありません。ディスクの空きが少なくなると、ブラウザーがこのようなファイルを自動で削除することがあります。リカバリーイメージをもう一度選んでください。", busy: "別のタブがまだ使っています。閉じてから、もう一度試してください。",
+		drop: "イメージと保存したデスクトップを削除", dropped: "イメージと保存したデスクトップを削除しました。", lost: "イメージはもうこのブラウザーにありません。ディスクの空きが少なくなると、ブラウザーがこのようなファイルを自動で削除することがあります。リカバリーイメージをもう一度選んでください。", busy: "別のタブがまだ使っています。閉じてから、もう一度試してください。", other: "別のタブがイメージを準備していますが、終わりません。そのタブを閉じると、このタブが自動で続きを行います。",
 	},
 };
 export const language = (wanted: readonly string[]) => { for (const x of wanted) { const l = x.toLowerCase(); if (/^zh\b/.test(l)) return /hant|-(tw|hk|mo)\b/.test(l) ? "zh-TW" : "zh-CN"; for (const k of ["en", "ja"]) if (l === k || l.startsWith(`${k}-`)) return k; } return "en"; };
@@ -141,8 +141,8 @@ export function firstStart(box: HTMLElement, ask: HTMLElement, choice: HTMLEleme
 	const lang = language(wanted), w = TEXT[lang], line = box.querySelector("span")!, [one, all, more] = box.querySelectorAll("button"); box.lang = ask.lang = choice.lang = lang; ask.textContent = w.file; one.textContent = w.forget; all.textContent = w.drop;
 	const tick = choice.querySelector("input")!, room = choice.querySelector("p")!, needs = () => { room.textContent = tick.checked ? w.before : w.without; }; choice.querySelector("span")!.textContent = w.keep; tick.checked = mind.keep; needs();
 	tick.addEventListener("change", () => { mind.choose(tick.checked); needs(); });
-	const say = (state: "starting" | "renewed" | "anew" | "saved" | "waking" | "restored" | "failed" | "dead" | "off" | "broken" | "slowdisk" | "forgotten" | "dropped" | "lost" | "busy", e?: any, leave = false) => {
-		box.hidden = false; box.dataset.state = state; one.hidden = state !== "saved" && state !== "restored"; all.hidden = ["starting", "renewed", "anew", "waking", "dropped", "lost"].includes(state); more.hidden = !["dead", "off", "broken", "slowdisk", "forgotten"].includes(state); more.textContent = ["dead", "broken", "slowdisk"].includes(state) ? w.retry : w.again;
+	const say = (state: "starting" | "renewed" | "anew" | "saved" | "waking" | "restored" | "failed" | "dead" | "off" | "broken" | "slowdisk" | "forgotten" | "dropped" | "lost" | "busy" | "other", e?: any, leave = false) => {
+		box.hidden = false; box.dataset.state = state; one.hidden = state !== "saved" && state !== "restored"; all.hidden = ["starting", "renewed", "anew", "waking", "dropped", "lost", "other"].includes(state); more.hidden = !["dead", "off", "broken", "slowdisk", "forgotten"].includes(state); more.textContent = ["dead", "broken", "slowdisk"].includes(state) ? w.retry : w.again;
 		line.textContent = w[state].replace("{why}", () => (full(e) ? w.room : e?.name === "SaveTooSlowError" ? w.slow : e?.name === "NoDesktopError" ? w.bare : `${String(e?.message ?? e)}.`)) + (leave ? w.leave : "");
 		if (state === "saved" && document.hidden && !document.title.startsWith(w.ready)) { const was = document.title; document.title = w.ready + was; document.addEventListener("visibilitychange", () => { document.title = was; }, { once: true }); } // seen from another tab
 	};
