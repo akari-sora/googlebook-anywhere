@@ -66,9 +66,9 @@ Mac 版 App 也在开发中，同样还不能下载。
 
 [![浏览器标签页里的 Googlebook OS，实际速度：打开页面约 0.3 秒后，保存的桌面就回到画面上，接着打开“设置”和“文件”](showcase/browser-return.webp)](showcase/browser-return.mp4)
 
-再次访问，实际速度：大约 0.3 秒，桌面就回到画面上。第一次启动，在没有其他任务的 M6 Mac 上大约需要 75 秒；电脑较慢或正忙时，会更久。[视频（1080p）](showcase/browser-return.mp4)
+再次访问，实际速度：大约 0.3 秒，桌面就回到画面上；电脑重启后会久一点。第一次启动，在没有其他任务的 M6 Mac 上大约需要 70 秒；电脑较慢或正忙时，会更久。[视频（1080p）](showcase/browser-return.mp4)
 
-> 这不是 Google 的官方项目。仓库里没有 Google 恢复镜像里的任何东西：系统从 Google 的服务器直接下载到你的电脑。
+> 这不是 Google 的官方项目。仓库里没有 Google 恢复镜像里的任何文件：系统从 Google 的服务器直接下载到你的电脑。
 >
 > **Google 对镜像的条款**。Google 的[下载页面](https://developers.google.com/googlebook)写着：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我们的翻译：恢复镜像文件（recovery image）仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）同一页还写明，下载和使用这套软件须遵守 [Google 服务条款](https://policies.google.com/terms)和 [Google 隐私权政策](https://policies.google.com/privacy)。本项目不含 Google 恢复镜像里的任何文件，也没有取得 Google 的许可。请自行阅读条款，并判断你是否可以这样使用这个镜像。
 
@@ -89,7 +89,7 @@ install/install.sh --work ~/gbos-work     # 电脑：构建 U 盘要用的镜像
 | | 本项目 | 比较对象 |
 |---|---|---|
 | 浏览器：恢复保存的桌面（M6 Mac） | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 的手机系统 |
-| 浏览器：第一次启动（没有其他任务的 M6 Mac） | **约 75 秒** | 这一项 wasmdroid 明显更快 |
+| 浏览器：第一次启动（没有其他任务的 M6 Mac） | **约 70 秒** | 这一项 wasmdroid 明显更快 |
 | 平板：Googlebook OS 开机后第一次启动 Chrome（Galaxy Tab S9，三组测试） | **8.6 到 9.25 秒** | 关闭我们的加速设置是 32.0 到 41.5 秒 |
 | Mac：从关机到登录画面（M6 Mac，虚拟机 6 GB、1280x800） | **2.38 秒** | 不用我们的修改是 17.76 秒 |
 

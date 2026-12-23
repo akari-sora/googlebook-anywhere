@@ -66,9 +66,9 @@ Mac 版 App 也在開發中，同樣還不能下載。
 
 [![瀏覽器分頁裡的 Googlebook OS，實際速度：頁面打開約 0.3 秒後，存好的桌面就回到畫面上，接著開啟「設定」和「檔案」](showcase/browser-return.webp)](showcase/browser-return.mp4)
 
-再次造訪，實際速度：大約 0.3 秒，桌面就回到畫面上。第一次啟動，在沒有其他工作的 M6 Mac 上大約要 75 秒；電腦較慢或正在忙時，會更久。[影片（1080p）](showcase/browser-return.mp4)
+再次造訪，實際速度：大約 0.3 秒，桌面就回到畫面上；電腦重新開機後會久一點。第一次啟動，在沒有其他工作的 M6 Mac 上大約要 70 秒；電腦較慢或正在忙時，會更久。[影片（1080p）](showcase/browser-return.mp4)
 
-> 這不是 Google 的官方專案。repo 裡沒有 Google 復原映像裡的任何東西：系統從 Google 的伺服器直接下載到你的電腦。
+> 這不是 Google 的官方專案。repo 裡沒有 Google 復原映像裡的任何檔案：系統從 Google 的伺服器直接下載到你的電腦。
 >
 > **Google 對映像的條款**。Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：復原映像檔（recovery image）僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
@@ -89,7 +89,7 @@ install/install.sh --work ~/gbos-work     # 電腦：建置隨身碟要用的映
 | | 本專案 | 比較對象 |
 |---|---|---|
 | 瀏覽器：叫回存好的桌面（M6 Mac） | **0.31 秒** | 1.06 秒，[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) 的手機系統 |
-| 瀏覽器：第一次啟動（沒有其他工作的 M6 Mac） | **約 75 秒** | 這一項 wasmdroid 明顯較快 |
+| 瀏覽器：第一次啟動（沒有其他工作的 M6 Mac） | **約 70 秒** | 這一項 wasmdroid 明顯較快 |
 | 平板：Googlebook OS 開機後第一次啟動 Chrome（Galaxy Tab S9，三組測試） | **8.6 到 9.25 秒** | 關閉我們的加速設定是 32.0 到 41.5 秒 |
 | Mac：從關機到登入畫面（M6 Mac，虛擬機 6 GB、1280x800） | **2.38 秒** | 不用我們的修改是 17.76 秒 |
 

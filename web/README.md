@@ -14,7 +14,7 @@ You need Chrome on a computer, about 4.4 GB of free memory, and free disk space:
 
 1. **Download the system from Google.** One file, [recovery.zip](https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip), 7.7 GB, straight from Google. Google's server lets no other web page read it, and we do not pass it on, so you download it yourself, once. Read [Google's terms](https://developers.google.com/googlebook) first.
 2. **Choose the file on the page.** The page reads it once.
-3. **Wait about 75 seconds, once.** That is the first start on an otherwise idle M6 Mac; a slower or busy computer takes longer. Clicks count only after the line under the picture says **Ready**. On [later visits](#later-visits), the desktop is there in 0.3 seconds.
+3. **Wait one to three minutes, once.** After an update of Chrome or of this page, it happens once more. The first start takes about 70 seconds on an otherwise idle M6 Mac, and longer on a slower or busy computer. You can look at other tabs meanwhile: the title of this one says when it is ready. Clicks count only after the line under the picture says **Ready**. On [later visits](#later-visits), the desktop is there in 0.3 seconds while its files are still in the computer's memory; after a restart it takes longer (not measured).
 
 > This is not an official Google project. Neither the repo nor the page contains a file from Google's recovery image: you download the image from Google, and it stays on your computer.
 >
@@ -27,7 +27,7 @@ You need Chrome on a computer, about 4.4 GB of free memory, and free disk space:
 | Desktop, windows, taskbar | Works |
 | Mouse | Works |
 | Touch | Implemented, not tested |
-| Settings and Files | Open in 3.7 and 3.6 s after the second save, in 11 to 25 s before it |
+| Settings and Files | Show their content about 5 s after a click once the [second save](#second-save) is done, about 19 s before it |
 | Internet, sound, keyboard | Not there yet |
 | Setup wizard | Skipped |
 | Files and settings after closing the tab | Not kept |
@@ -42,11 +42,11 @@ You need Chrome on a computer, about 4.4 GB of free memory, and free disk space:
 
 A later visit, in real time. [Video, 1080p](../showcase/browser-return.mp4)
 
-On a later visit, the saved desktop is on screen after **0.31 s** and answers a command after **0.54 s**. That is from the second save, on an Apple M6, with the page served from the same computer. For [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system we measured 1.06 s and 1.45 s. Our first visit is clearly slower than wasmdroid's. All conditions and every run: [docs/BENCHMARKS.md](../docs/BENCHMARKS.md#browser).
+On a later visit, the saved desktop is on screen after **0.31 s** and answers a command after **0.54 s**. That is from the second save, on an Apple M6, with the page served from the same computer and its files still in memory. For [wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) with its phone system we measured 1.06 s and 1.45 s. Our first visit is clearly slower than wasmdroid's. The published page alone took 0.27 s, in a later count. All conditions and every run: [docs/BENCHMARKS.md](../docs/BENCHMARKS.md#browser).
 
 ## Later visits
 
-The first start happens once. The page then saves the started desktop in the browser, before you have touched anything, and every later visit begins there.
+The first start happens once, and again after an update of Chrome or of this page. The page then saves the started desktop in the browser, before you have touched anything, and every later visit begins there.
 
 [![First visit at 10 times the speed: the page reads the recovery file, Android starts, and the desktop appears](../showcase/browser-first.webp)](../showcase/browser-first.mp4)
 
@@ -54,19 +54,18 @@ First visit at 10 times the speed. [Video](../showcase/browser-first.mp4)
 
 ![The page on a later visit: the saved desktop, below it the line that says what you change is not kept, and the two buttons that delete it](../showcase/browser-saved.webp)
 
-**The second save.** After the first start, Android still has work to finish. When it is done, the page saves a second time, and apps open faster from then on. The line under the picture asks you to wait: about two minutes on an Apple M6. Keep the tab in front, and do not click on the desktop. A click ends the wait, and the next visit tries again.
+<a id="second-save"></a>**The second save.** After the first start, Android still has work to finish. When it is done, the page saves a second time, and apps open faster from then on. The line under the picture asks you to wait: about two minutes on an Apple M6. Keep the tab in front, and do not click on the desktop. A click ends the wait, and the next visit tries again.
 
 - **What you change on the desktop is not kept.** The next visit starts from the same saved desktop.
 - The saved desktop is not encrypted. It stays in this browser, on this computer.
 - To do without it, clear the box beside the file chooser. Every visit then takes about a minute to start.
 - The buttons under the picture delete the saved desktop, or your image together with it.
-- After an update of Chrome or of this page, the first start happens once more.
 - When a saved desktop does not start twice in a row, or the disk is too slow to save it, the page says so and stops saving. **Try again** turns saving on again.
-- The browser needs up to 7 GB of disk space on a Mac or Linux, and up to 11 GB on Windows. The number for Windows is an estimate; nobody has tried the page there yet. On a Mac we measured 3.3 GB after the page had read the file, and 6.0 GB after the first save. If there is no room for the second save, the first one stays.
+- The browser needs up to 7 GB of disk space on a Mac or Linux, and up to 11 GB on Windows. The number for Windows is an estimate; nobody has tried the page there yet. On a Mac we measured 6.3 GB at most. If there is no room for the second save, the first one stays.
 
 ## How it works
 
-1. The page brings the open source parts: the kernel, the renderer, our boot image and the drivers. None of them comes from Google's recovery image.
+1. The page brings the open source parts, 55 MB: the kernel, the renderer, our boot image and the drivers. None of them comes from Google's recovery image.
 2. The page reads the 2.95 GB it needs from Google's file, not all 7.7 GB, and unpacks three partitions (system, system_ext and product) into the browser's private storage. They stay unchanged and are only read. From a fourth, system_b, it keeps the apps' precompiled code and leaves out the large AI model files.
 3. [unkernel](https://github.com/pithings/unkernel) runs Linux and an arm64 processor as WebAssembly. Our small boot image starts Android's own first program from the official partitions. On the first visit the image's own tools also compile the SELinux policy, and the browser keeps the result.
 4. The part of the system that belongs to the hardware comes from LineageOS's image for virtual machines, in wasmdroid's release.

@@ -1,0 +1,259 @@
+{
+ "what": "The page as plain files, the ones that its web address serves: the first start with the import, later visits, Settings and Files, disk space and download",
+ "date": "2026-12-23",
+ "made_with": "web/bench/page-site.mjs",
+ "conditions": [
+  "Apple M6, 24 GB, macOS",
+  "Chrome for Testing 159.0.8154.112, headless, with the graphics chip",
+  "nothing else running",
+  "page served from the same computer, so the internet is not in the times",
+  "a new browser profile for every first start, a new browser for every visit"
+ ],
+ "numbers": [
+  {
+   "name": "first_start",
+   "unit": "s",
+   "median": 70.3,
+   "lowest": 66.6,
+   "highest": 83.9,
+   "count": 3,
+   "conditions": "From the choice of the recovery file until the desktop is saved, import included, each time in a new browser profile. The third one was recorded at 1920x1080 at the same time"
+  },
+  {
+   "name": "later_visit_desktop",
+   "unit": "s",
+   "median": 0.269,
+   "lowest": 0.263,
+   "highest": 0.29,
+   "count": 5,
+   "conditions": "A new browser each time; from the opening of the page until the desktop with its taskbar is in the picture. Three from the second save, two from the first"
+  },
+  {
+   "name": "later_visit_window_settings",
+   "unit": "s",
+   "median": 1.2,
+   "lowest": 1.15,
+   "highest": 1.25,
+   "count": 2,
+   "conditions": "From the click until the window is there; second save"
+  },
+  {
+   "name": "later_visit_window_files",
+   "unit": "s",
+   "median": 2.05,
+   "lowest": 2.05,
+   "highest": 2.05,
+   "count": 1,
+   "conditions": "From the click until the window is there; second save"
+  },
+  {
+   "name": "later_visit_content",
+   "unit": "s",
+   "median": 4.55,
+   "lowest": 4.1,
+   "highest": 4.9,
+   "count": 3,
+   "conditions": "From the click on Settings (2) or Files (1) until nothing in the window changes any more; second save"
+  },
+  {
+   "name": "later_visit_content_again",
+   "unit": "s",
+   "median": 1.56,
+   "lowest": 1.56,
+   "highest": 1.56,
+   "count": 1,
+   "conditions": "Settings opened again after it was closed, in the same visit; second save"
+  },
+  {
+   "name": "later_visit_content_before_second_save",
+   "unit": "s",
+   "median": 19.38,
+   "lowest": 18.1,
+   "highest": 20.65,
+   "count": 2,
+   "conditions": "From the click on Settings (1) or Files (1) until nothing in the window changes any more; the desktop was saved only once so far"
+  },
+  {
+   "name": "second_save_after_first",
+   "unit": "s",
+   "median": 108.0,
+   "lowest": 108.0,
+   "highest": 108.0,
+   "count": 1,
+   "conditions": "From the first save until the second one is done; the page left alone"
+  },
+  {
+   "name": "disk_most",
+   "unit": "GB",
+   "median": 6.28,
+   "lowest": 6.28,
+   "highest": 6.28,
+   "count": 1,
+   "conditions": "Largest size on the disk of the whole browser profile at any moment, looked at every second, with the second save"
+  },
+  {
+   "name": "disk_length_of_all_files",
+   "unit": "GB",
+   "median": 10.43,
+   "lowest": 10.43,
+   "highest": 10.43,
+   "count": 1,
+   "conditions": "Length of all files of the profile at the end; on a file system without holes they would take this much (expected, not measured)"
+  },
+  {
+   "name": "download_first_visit",
+   "unit": "MB",
+   "median": 55.2,
+   "lowest": 55.2,
+   "highest": 55.2,
+   "count": 1,
+   "conditions": "What the web host sends for a first visit, not compressed, without the recovery file"
+  }
+ ],
+ "runs": [
+  {
+   "first_start_ms": 83885,
+   "second_save_after_ms": 108268,
+   "visits": [
+    {
+     "first_picture_ms": 282,
+     "desktop_with_taskbar_ms": 290,
+     "app": "Settings",
+     "window_ms": 1150,
+     "content_ms": 4903
+    },
+    {
+     "first_picture_ms": 246,
+     "desktop_with_taskbar_ms": 271,
+     "app": "Files",
+     "window_ms": 2051,
+     "content_ms": 4102
+    },
+    {
+     "first_picture_ms": 245,
+     "desktop_with_taskbar_ms": 263,
+     "app": "Settings",
+     "window_ms": 1253,
+     "content_ms": 4551
+    }
+   ],
+   "first_visit_bytes_from_the_host": 55199543,
+   "marks_ms": {
+    "image_ready": 4821,
+    "parts_ready": 4822,
+    "prepared": 7797,
+    "r_begin": 7803,
+    "create": 7804,
+    "r_renderer": 7847,
+    "r_compiled": 7882,
+    "p_worker": 7883,
+    "p_memory": 7888,
+    "p_instantiate": 7888,
+    "p_start": 7889,
+    "kernel_up": 7922,
+    "init_second_stage": 8134,
+    "zygote_start": 11423,
+    "touch_open": 11829,
+    "first_frame": 12456,
+    "preload_end": 15478,
+    "system_server": 16120,
+    "first_scanout": 25028,
+    "touchable": 25028,
+    "ams_ready": 31040,
+    "enable_screen": 35099,
+    "boot_completed": 37966,
+    "home_screen_line": 38219,
+    "user_unlocked": 46364,
+    "desktop_drawn": 80665,
+    "first_saved": 85741
+   },
+   "visits_start_from": "second save"
+  },
+  {
+   "first_start_ms": 66571,
+   "second_save_after_ms": null,
+   "visits": [
+    {
+     "first_picture_ms": 260,
+     "desktop_with_taskbar_ms": 269,
+     "app": "Settings",
+     "window_ms": 1953,
+     "content_ms": 18101
+    },
+    {
+     "first_picture_ms": 253,
+     "desktop_with_taskbar_ms": 269,
+     "app": "Files",
+     "window_ms": 4251,
+     "content_ms": 20651
+    }
+   ],
+   "first_visit_bytes_from_the_host": 55186049,
+   "marks_ms": {
+    "image_ready": 4484,
+    "parts_ready": 4486,
+    "prepared": 7454,
+    "r_begin": 7459,
+    "create": 7461,
+    "r_renderer": 7510,
+    "r_compiled": 7546,
+    "p_worker": 7546,
+    "p_memory": 7551,
+    "p_instantiate": 7551,
+    "p_start": 7552,
+    "kernel_up": 7584,
+    "init_second_stage": 7787,
+    "zygote_start": 11152,
+    "touch_open": 11506,
+    "preload_end": 15227,
+    "system_server": 15842,
+    "first_frame": 16623,
+    "first_scanout": 24554,
+    "touchable": 24554,
+    "ams_ready": 30543,
+    "enable_screen": 34341,
+    "boot_completed": 37496,
+    "home_screen_line": 37687,
+    "user_unlocked": 47928,
+    "desktop_drawn": 63447,
+    "first_saved": 68373
+   },
+   "visits_start_from": "first save"
+  },
+  {
+   "first_start_ms": 70284,
+   "recorded_at": "1920x1080, at the same time",
+   "marks_ms": {
+    "image_ready": 9044,
+    "parts_ready": 9047,
+    "prepared": 11995,
+    "r_begin": 12001,
+    "create": 12002,
+    "r_renderer": 12046,
+    "r_compiled": 12110,
+    "p_worker": 12111,
+    "p_memory": 12116,
+    "p_instantiate": 12116,
+    "p_start": 12117,
+    "kernel_up": 12157,
+    "init_second_stage": 12372,
+    "zygote_start": 15848,
+    "touch_open": 16241,
+    "first_frame": 16931,
+    "preload_end": 20076,
+    "system_server": 20688,
+    "first_scanout": 29896,
+    "touchable": 29897,
+    "ams_ready": 36278,
+    "enable_screen": 40353,
+    "boot_completed": 45255,
+    "home_screen_line": 45486,
+    "user_unlocked": 51604,
+    "desktop_drawn": 71589,
+    "first_saved": 76442
+   },
+   "file_chosen_ms": 6158,
+   "visits": []
+  }
+ ]
+}

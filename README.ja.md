@@ -66,9 +66,9 @@ Mac 用のアプリも開発中で、こちらもまだダウンロードでき�
 
 [![ブラウザーのタブで動く Googlebook OS（実際の速度）：ページを開いて約 0.3 秒で保存済みのデスクトップが戻り、続けて「設定」と「ファイル」を開く](showcase/browser-return.webp)](showcase/browser-return.mp4)
 
-2 回目以降の表示（実際の速度）：約 0.3 秒でデスクトップが戻ります。初回の起動は、ほかの作業をしていない M6 Mac で約 75 秒です。遅い PC や作業中の PC では、もっとかかります。[動画（1080p）](showcase/browser-return.mp4)
+2 回目以降の表示（実際の速度）：約 0.3 秒でデスクトップが戻ります。PC を再起動したあとは、もう少しかかります。初回の起動は、ほかの作業をしていない M6 Mac で約 70 秒です。遅い PC や作業中の PC では、もっとかかります。[動画（1080p）](showcase/browser-return.mp4)
 
-> Google の公式プロジェクトではありません。このリポジトリに、Google のリカバリーイメージの中身は一切含まれていません。システムは Google のサーバーから直接自分の PC に届きます。
+> Google の公式プロジェクトではありません。このリポジトリに、Google のリカバリーイメージのファイルは含まれていません。システムは Google のサーバーから直接自分の PC に届きます。
 >
 > **イメージについての Google の規約**。Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）同じページには、ソフトウェアのダウンロードと使用には [Google 利用規約](https://policies.google.com/terms)と [Google プライバシー ポリシー](https://policies.google.com/privacy)が適用されるとも書かれています。このプロジェクトは Google のリカバリーイメージのファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。
 
@@ -89,7 +89,7 @@ PC：[マニュアル（英語）](docs/PC.en.md) · [ダウンロード](https:
 | | 本プロジェクト | 比較対象 |
 |---|---|---|
 | ブラウザー：保存したデスクトップが戻るまで（M6 Mac） | **0.31 秒** | 1.06 秒、[wasmdroid](https://github.com/Aditya1404Sal/wasmdroid) のスマートフォン用システム |
-| ブラウザー：初回の起動（ほかの作業をしていない M6 Mac） | **約 75 秒** | ここでは wasmdroid のほうが明らかに速い |
+| ブラウザー：初回の起動（ほかの作業をしていない M6 Mac） | **約 70 秒** | ここでは wasmdroid のほうが明らかに速い |
 | タブレット：Googlebook OS の起動後、最初の Chrome の起動（Galaxy Tab S9、3 組） | **8.6〜9.25 秒** | 高速化の設定をオフにすると 32.0〜41.5 秒 |
 | Mac：電源オフからログイン画面まで（M6 Mac、仮想マシン 6 GB、1280x800） | **2.38 秒** | 変更を加えない場合は 17.76 秒 |
 
