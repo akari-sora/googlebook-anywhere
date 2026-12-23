@@ -25,9 +25,10 @@ export function atWork() {
 }
 /**
  * A limit that only runs while the visitor can see the page: true once it was asked for `ms` in sight. Nobody waits in front of a hidden
- * page, and a browser gives it less of the computer.
+ * page, and a browser gives it less of the computer. From one question to the next at most 30 s count, more than any of them takes: a
+ * computer that slept in between was not waited for.
  */
 export function patience(ms: number) {
 	let left = ms, at = performance.now(), seen = !document.hidden;
-	return () => { const t = performance.now(), sees = !document.hidden; if (seen && sees) left -= t - at; at = t; seen = sees; return left <= 0; };
+	return () => { const t = performance.now(), sees = !document.hidden; if (seen && sees) left -= Math.min(t - at, 30000); at = t; seen = sees; return left <= 0; };
 }
