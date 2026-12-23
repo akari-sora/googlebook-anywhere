@@ -19,6 +19,8 @@ How fast the browser, tablet and Mac modules are: every time on the other pages 
 | Mac, from opening the app to the login screen, the machine being off | **2.75 s** | 18.06 s, with all five changes switched off | 5 each |
 | Mac, from opening the app again to the lock screen, the machine being paused | **0.20 s** | 0.20 s: the changes are about the start only | 5 each |
 
+In the tablet's starts of 32.0 to 41.5 s, our own start script also compiled seven apps again after every boot. That may have made them slower. [Details](#tablet)
+
 ## Browser
 
 ### Return visit
@@ -69,6 +71,8 @@ The first start of Chrome after Googlebook OS boots, from the launch command to 
 | 22 December, median | 32.0 | **9.25**, 3.5 times faster |
 | Night of 22 to 23 December, every start | 30.4, 37.1, 41.2 | 6.40, 8.85, 12.96 |
 | Night of 22 to 23 December, median | 37.1 | **8.85**, 4.2 times faster |
+
+With the speed settings off, our own start script also compiled Chrome and six other apps again after every boot. We added that step ourselves on 10 December, and one of the settings turns it off. That may have made this side slower.
 
 In the start of 12.96 s the recording ended before the whole page could be seen, so it took at least that long. The median stays the same.
 

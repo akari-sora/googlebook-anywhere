@@ -44,6 +44,8 @@ The first start of Chrome after Googlebook OS boots, from the launch command to 
 | Night of 22 to 23 December | 37.1 s | **8.85 s**, 4.2 times faster |
 | 23 December, 6 settings | not measured | **8.6 to 11.6 s** |
 
+With the speed settings off, our own start script also compiled Chrome and six other apps again after every boot. We added that step ourselves on 10 December, and one of the settings turns it off. That may have made this side slower.
+
 **Newest settings, 23 December.** First Chrome start after boot, from launch command to the finished example.com page: median 12.4 s → 6.95 s against our own earlier settings, 20 pairs of runs. First text on screen: 11.8 s → 6.9 s, faster in 19 of 20.
 
 In 2 of the 72 starts with the 6 settings no page appeared. Compare within one row only. Every start and all conditions: [docs/BENCHMARKS.md](../docs/BENCHMARKS.md#tablet).
