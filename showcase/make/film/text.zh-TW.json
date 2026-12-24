@@ -87,7 +87,7 @@
     },
     "pc": {
       "title": ["安裝到電腦"],
-      "status": ["已發布，{version}"],
+      "status": ["已發布"],
       "device": "Acer Chromebook Spin 714",
       "do": ["準備一支隨身碟，", "插上電腦，", "從它開機。"],
       "image": ["你的映像，", "用 Google 的", "檔案做成"],

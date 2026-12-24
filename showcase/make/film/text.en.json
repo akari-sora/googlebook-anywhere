@@ -87,7 +87,7 @@
     },
     "pc": {
       "title": ["Install on", "a computer"],
-      "status": ["Released, {version}"],
+      "status": ["Released"],
       "device": "Acer Chromebook Spin 714",
       "do": ["Make a USB stick,", "plug it in,", "start from it."],
       "image": ["Your image,", "built from", "Google’s file"],

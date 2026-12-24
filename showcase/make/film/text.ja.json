@@ -94,7 +94,7 @@
       "title": ["PC に", "インストール"],
       "size": 98,
       "doSize": 48,
-      "status": ["公開済み、{version}"],
+      "status": ["公開済み"],
       "device": "Acer Chromebook Spin 714",
       "do": ["USB メモリーを用意する。", "PC に挿す。", "そこから起動する。"],
       "image": ["Google の", "ファイルから作った", "自分用のイメージ"],
