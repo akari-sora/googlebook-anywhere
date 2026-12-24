@@ -1448,6 +1448,8 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
                 lost += [] if result == "finished" else [(j[0], j[1], result, why[-200:])]
             ok(len(jobs) > 40 and not lost, f"a folder grows, {name}, sectors not yet flushed are full of rubbish, one alone or all of a step: {len(jobs)} disks, the next update finishes on each and theirs is as it was; not on {len(lost)} {lost[:2]}")
         # no free cluster: known before the first write, and never in the middle; a stopped one always has room to be finished
+        low = gbu.rehearse(dict(size=512, free=20, places={"": [None] * 16}, long={}, clusters={"/old": 9}), [("/new", 4096), ("/old", 4608)])
+        ok(low == ({}, 3), f"the room at the worst moment: a file that is replaced goes only when the new one is there: {low}")      # 20 - 8 - 9, not 20 - 8
         def room_left(img, left):
             n = gbu.Fat(f"{img}@@{E}", W).free()[0] - left
             sh("mcopy", "-i", f"{img}@@{E}", "-", "::/mine.bin", data=bytes(n))
@@ -1487,6 +1489,7 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
                     c = gbu.FatCheck(lambda o, n: bytes(data[o:o + n]), len(data), "a state on the way", stick=bool(side))
                     return {p: len(x) for p, x in {"/": c._pick(c.root, None)[0], **c.folders}.items()}
                 was, gone, state = folders(), False, W / "own-state"
+                wrote = False                            # mtools has written on the stick already
                 for what, sectors in events:
                     hit = {at - start: b for at, b in (sectors or {}).items() if 0 <= at - start < len(data)}
                     if not hit:
@@ -1498,6 +1501,8 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
                     now = folders(); longer = [p for p in was if now.get(p, 0) != was[p]]; grew += len(longer)
                     out += [(what, longer, "by mtools")] * bool(longer and what.startswith("m")) + [(what, longer, "after the first old name went")] * bool(longer and gone)
                     out += [(what, longer, "while the disk starts nothing")] * bool(longer and not side and not starts(state, known, alone=True))
+                    out += [(what, longer, "after mtools wrote on the stick")] * bool(longer and side and wrote)      # all of it up front, not one name at a time
+                    wrote = wrote or what.startswith("m")
                     gone = gone or what.startswith("mdel ") and "update-state" not in what; was = now
             return grew, out
         full_menu = {**KINDS["a menu folder without a free place"][0], M + "X.TXT": b"x"}       # without our debug entry, which the update writes at the end
