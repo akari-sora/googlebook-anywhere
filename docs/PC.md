@@ -220,6 +220,8 @@ sudo install/write-usb.sh "$HOME/gbos-maint/stick.img" /dev/disk/by-id/usb-<你�
 給 Googlebook 核心沒有 GPU 驅動的 x86-64 UEFI 電腦（例如 AMD），以及想先試試看的人。CPU 要 Intel 第 12 代或 AMD Zen 5 及更新；更舊的 CPU（Intel 第 11 代及更早、AMD Zen 4 及更早）缺少 Googlebook 直接使用的指令，預期開不了機（見 [docs/COMPATIBILITY.md](COMPATIBILITY.md)「CPU 最低需求」）。**只在 QEMU（`-cpu host`）開到設定精靈驗證過，
 還沒在任何實體 PC 上開過**；畫面靠韌體的 framebuffer、繪圖靠 CPU（沒有 GPU 加速），會慢，解析度由韌體決定。
 
+> **已知問題**：用 `generic-x86`、`rog-ally`、`amd-hx370` 映像的電腦，整台可能突然凍結，凍結前一兩分鐘內存的檔案也可能損壞。請常存檔，重要的檔案另外留一份在別的地方。目前只在模擬的電腦上看過，修正正在測試。見[疑難排解](TROUBLESHOOTING.md#在一般-pc-上整台電腦突然凍結)。
+
 1. **先看相容性（唯讀）**：在目標電腦上開任何 Linux 隨身碟（例如 Ubuntu 的 Live USB），執行
    `install/gbos-probe.sh --out gbos-probe`。它只讀 `/sys` 與 `/proc`，不載入模組、不碰磁碟、不讀序號，結果在
    `gbos-probe/report.txt`：哪些裝置 Googlebook 有驅動（Wi-Fi、音效、觸控板、儲存裝置…），哪些沒有。
