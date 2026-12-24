@@ -21,6 +21,7 @@
 #include <linux/hrtimer.h>
 #include <linux/io.h>
 #include <linux/iosys-map.h>
+#include <linux/spinlock.h>
 
 #include <drm/drm_atomic.h>
 #include <drm/drm_atomic_helper.h>
@@ -60,6 +61,8 @@ struct gbos_dev {
 	struct drm_encoder encoder;
 	struct drm_connector connector;
 	struct hrtimer vblank_timer;
+	spinlock_t vblank_lock;		/* vblank_on, and starting or forwarding vblank_timer */
+	bool vblank_on;
 	bool scanout;
 };
 
@@ -163,11 +166,30 @@ static const struct drm_plane_funcs gbos_plane_funcs = {
 	.atomic_destroy_state = gbos_plane_destroy_state,
 };
 
+/*
+ * The DRM core calls enable_vblank and disable_vblank with vblank_time_lock held, and drm_crtc_handle_vblank() takes
+ * that lock from the timer function. So neither of the two may wait for the timer function: hrtimer_cancel() in
+ * disable_vblank stopped the whole machine when the timer had just fired on another CPU. disable_vblank only clears
+ * vblank_on; the timer function sees that at its next run and does not start itself again (as the vblank timer of
+ * Linux 6.19 does it; hrtimer_try_to_cancel() is not exported by this kernel, and not needed).
+ *
+ * vblank_lock is never held around a call into the DRM core. The timer may be started again while its function runs on
+ * another CPU: the hrtimer core allows that, but the expiry time of a queued timer must not be moved, hence the
+ * hrtimer_is_queued() test under the same lock as the start.
+ */
 static enum hrtimer_restart gbos_vblank_tick(struct hrtimer *t)
 {
 	struct gbos_dev *g = container_of(t, struct gbos_dev, vblank_timer);
+	unsigned long flags;
+	bool on;
 
-	hrtimer_forward(t, ktime_get(), ns_to_ktime(GBOS_FRAME_NS));
+	spin_lock_irqsave(&g->vblank_lock, flags);
+	on = g->vblank_on;
+	if (on && !hrtimer_is_queued(t))
+		hrtimer_forward(t, ktime_get(), ns_to_ktime(GBOS_FRAME_NS));
+	spin_unlock_irqrestore(&g->vblank_lock, flags);
+	if (!on)
+		return HRTIMER_NORESTART;
 	drm_crtc_handle_vblank(&g->crtc);
 	return HRTIMER_RESTART;
 }
@@ -175,14 +197,23 @@ static enum hrtimer_restart gbos_vblank_tick(struct hrtimer *t)
 static int gbos_enable_vblank(struct drm_crtc *crtc)
 {
 	struct gbos_dev *g = gbos_of(crtc->dev);
+	unsigned long flags;
 
+	spin_lock_irqsave(&g->vblank_lock, flags);
+	g->vblank_on = true;
 	hrtimer_start_range_ns(&g->vblank_timer, ns_to_ktime(GBOS_FRAME_NS), 0, HRTIMER_MODE_REL);
+	spin_unlock_irqrestore(&g->vblank_lock, flags);
 	return 0;
 }
 
 static void gbos_disable_vblank(struct drm_crtc *crtc)
 {
-	hrtimer_cancel(&gbos_of(crtc->dev)->vblank_timer);
+	struct gbos_dev *g = gbos_of(crtc->dev);
+	unsigned long flags;
+
+	spin_lock_irqsave(&g->vblank_lock, flags);
+	g->vblank_on = false;
+	spin_unlock_irqrestore(&g->vblank_lock, flags);
 }
 
 static void gbos_crtc_enable(struct drm_crtc *crtc, struct drm_atomic_state *state)
@@ -334,6 +365,7 @@ static int gbos_probe(struct platform_device *pdev)
 	g = devm_drm_dev_alloc(&pdev->dev, &gbos_driver, struct gbos_dev, drm);
 	if (IS_ERR(g))
 		return PTR_ERR(g);
+	spin_lock_init(&g->vblank_lock);
 	hrtimer_setup(&g->vblank_timer, gbos_vblank_tick, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 	g->scanout = pdev->id == 1;
 	if (g->scanout) {
@@ -367,7 +399,7 @@ static void gbos_remove(struct platform_device *pdev)
 
 	drm_dev_unregister(&g->drm);
 	drm_atomic_helper_shutdown(&g->drm);
-	hrtimer_cancel(&g->vblank_timer);
+	hrtimer_cancel(&g->vblank_timer);	/* no lock held here: wait for the last run */
 	if (g->vram)
 		memunmap(g->vram);
 }
