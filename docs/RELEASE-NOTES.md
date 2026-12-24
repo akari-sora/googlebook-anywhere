@@ -6,7 +6,7 @@
 
 這一版修好保留資料的更新：不再刪掉不屬於 Googlebook 的開機項目，也更耐得住斷電。沒有新的機型支援。
 
-**已知問題：在部分電腦上，整台電腦可能突然凍結（v0.2.0 到 v0.3.7）。** 受影響的是使用簡易畫面驅動程式（`gbos_efifb`）的映像：`generic-x86`、`rog-ally`，以及 `amd-hx370` 的預設開機項目。`kano` 不使用它。畫面停住、滑鼠和鍵盤都沒有反應時，請按住電源鍵直到關機，再重新開機。還沒存檔的內容會不見，所以修好之前請常存檔。這是我們自己的驅動程式的錯誤。目前在模擬的電腦上看過一次，還沒有在實體電腦上看過。修正正在測試。[詳細說明](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/docs/TROUBLESHOOTING.md#在一般-pc-上整台電腦突然凍結)
+**已知問題：在部分電腦上，整台電腦可能突然凍結（v0.2.0 到 v0.3.7）。** 受影響的是使用簡易畫面驅動程式（`gbos_efifb`）的映像：`generic-x86`、`rog-ally`，以及 `amd-hx370` 的預設開機項目。`kano` 不使用它。畫面停住、滑鼠和鍵盤都沒有反應時，請按住電源鍵直到關機，再重新開機。還沒存檔的內容會不見，凍結前一兩分鐘內才存的檔案也可能遺失或損壞。修好之前請常存檔，重要的檔案另外留一份在別的地方。這是我們自己的驅動程式的錯誤。目前只在模擬的電腦上看過，還沒有在實體電腦上看過。修正正在測試。[詳細說明](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/docs/TROUBLESHOOTING.md#在一般-pc-上整台電腦突然凍結)
 
 **先更新工具，再更新系統。** 這次的修正都在更新程式裡。更新程式來自你電腦上的這份專案，或安裝碟，不是來自已經安裝的系統。所以更新前請先 `git pull`；更新內建碟之前，請用這一版重做安裝碟。舊的專案或舊的安裝碟，跑的還是舊的更新程式。
 
@@ -71,7 +71,7 @@
 
 This release repairs updates that keep your data: they no longer delete boot entries that do not belong to Googlebook, and they are more robust against a power cut. It adds no new models.
 
-**Known problem: on some computers the whole machine can suddenly freeze (v0.2.0 to v0.3.7).** Affected are images that use the simple screen driver (`gbos_efifb`): `generic-x86`, `rog-ally` and the default boot entry of `amd-hx370`. `kano` does not use it. When the picture stops and the mouse and keyboard no longer react, hold the power button until the computer is off, then start it again. Anything not saved yet is lost, so save often until this is repaired. The fault is in our own driver. We have seen it once in an emulated PC, not on a real one so far. A repair is being tested. [Details](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/docs/TROUBLESHOOTING.en.md#on-a-regular-pc-the-whole-computer-suddenly-freezes)
+**Known problem: on some computers the whole machine can suddenly freeze (v0.2.0 to v0.3.7).** Affected are images that use the simple screen driver (`gbos_efifb`): `generic-x86`, `rog-ally` and the default boot entry of `amd-hx370`. `kano` does not use it. When the picture stops and the mouse and keyboard no longer react, hold the power button until the computer is off, then start it again. Anything not saved yet is lost, and files saved in the last minute or two before the freeze can be missing or damaged as well. Until this is repaired, save often and keep a copy of important files somewhere else. The fault is in our own driver. We have seen it only in an emulated PC, not on a real one so far. A repair is being tested. [Details](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/docs/TROUBLESHOOTING.en.md#on-a-regular-pc-the-whole-computer-suddenly-freezes)
 
 **Update the tools first, then the system.** All of these repairs are in the updater. The updater comes from your copy of this project or from the installer stick, not from the system that is installed. So run `git pull` before an update, and make the installer stick again with this version before you update an internal disk. An old copy or an old stick still runs the old updater.
 

@@ -101,9 +101,12 @@ The candidate used Google build `16658739` and was built with both `GBOS_SETUP_P
 - **Cause**: A fault in our own driver. When the picture has not changed for a few seconds, or when the screen turns
   off, it stops a timer that runs 60 times a second. If that timer fires on another processor core at the same moment,
   the two wait for each other for ever, and the whole computer stops.
-- **What to do**: Hold the power button until the computer is off, then start it again. Anything not saved yet is lost,
-  so save often until this is repaired.
-- **What we know**: Seen once in an emulated PC, not on a real one so far. A repair is being tested.
+- **What to do**: Hold the power button until the computer is off, then start it again. Anything not saved yet is lost.
+  **Files saved in the last minute or two before the freeze can be missing or damaged as well**, so check the files you
+  saved last after the restart. Until this is repaired, save often and keep a copy of important files somewhere else.
+- **What we know**: Seen only in an emulated PC, not on a real one so far. What happens to files was tried twice in an
+  emulated PC: files that the program had forced to the disk at once were all right; of the others saved in the last
+  minute or two before the freeze, some were missing and some were right only at the beginning. A repair is being tested.
 
 ### On a regular PC, Android shows the internal eMMC as external storage
 
