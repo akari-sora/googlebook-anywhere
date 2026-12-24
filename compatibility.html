@@ -27,7 +27,7 @@
 <section><h2>More about the PC</h2><ul><li><a href="compatibility.html" aria-current="page">Which models work</a></li><li><a href="safety.html">Safety</a></li><li><a href="firmware.html">Change the firmware</a></li><li><a href="install-internal.html">Install to the internal disk</a></li><li><a href="upgrade.html">Update</a></li><li><a href="troubleshooting.html">When something fails</a></li><li><a href="new-device.html">Add a new model</a></li></ul></section>
 <section><h2>The project</h2><ul><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="build.html">Build the web page yourself</a></li><li><a href="contributing.html">Contributing</a></li></ul></section></nav>
 <details class="headings" open><summary>On this page</summary><nav aria-label="On this page"><ul><li class="h2"><a href="#verified-machine">Verified machine</a></li><li class="h2"><a href="#kano-family-acer-chromebook-spin-714">KANO family: Acer Chromebook Spin 714</a></li><li class="h3"><a href="#why-did-v020-only-work-on-one-machine">Why did v0.2.0 only work on one machine?</a></li><li class="h3"><a href="#what-changed-in-v021">What changed in v0.2.1</a></li><li class="h3"><a href="#13th-gen-cp714-2wn-codename-zydron-audio">13th-gen (CP714-2WN, codename Zydron) audio</a></li><li class="h2"><a href="#other-x86-64-machines-generic-x86-experimental">Other x86-64 machines (<code>generic-x86</code>, experimental)</a></li><li class="h2"><a href="#minimum-cpu-expected-intel-12th-gen-or-amd-zen-5-and-newer-not-tested">Minimum CPU: expected Intel 12th gen or AMD Zen 5 and newer (not tested)</a></li><li class="h2"><a href="#amd-hx370-experimental-never-run-on-real-hardware"><code>amd-hx370</code> (experimental, never run on real hardware)</a></li><li class="h2"><a href="#reporting-a-new-machine">Reporting a new machine</a></li></ul></nav></details><main id="text">
-<p>This document describes support for each model and what has <strong>not yet been verified on real hardware</strong>. The <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/5bb6d13e4b375e1a658669fa0a73cce7fdc7fe29/docs/VERIFICATION-v0.3.1.md">v0.3.1 verification record</a> separates software checks, candidate images and open hardware acceptance. Hardware evidence below retains its original image scope and does not establish acceptance of a new candidate.</p>
+<p>This document describes support for each model and what has <strong>not yet been verified on real hardware</strong>. The <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3b99b90c505efead6eb16cbfa1be851dfcd863c0/docs/VERIFICATION-v0.3.1.md">v0.3.1 verification record</a> separates software checks, candidate images and open hardware acceptance. Hardware evidence below retains its original image scope and does not establish acceptance of a new candidate.</p>
 <ul>
 <li>The only machine verified on real hardware is an <strong>Alder Lake-P engineering
 sample</strong> of the Acer Chromebook Spin 714 (codename KANO) — iGPU <code>8086:46a6</code>.</li>
@@ -35,9 +35,9 @@ sample</strong> of the Acer Chromebook Spin 714 (codename KANO) — iGPU <code>8
 hardware</strong>; their status is always marked "expected to work, untested".</li>
 <li>This document only covers image-level compatibility. For firmware flashing,
 writing the USB, and safety trade-offs, see <a href="firmware.html"><code>FIRMWARE.en.md</code></a>, <a href="safety.html"><code>SAFETY.en.md</code></a>, and
-<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/5bb6d13e4b375e1a658669fa0a73cce7fdc7fe29/docs/HOW-IT-WORKS.md"><code>HOW-IT-WORKS.md</code></a>.</li>
+<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3b99b90c505efead6eb16cbfa1be851dfcd863c0/docs/HOW-IT-WORKS.md"><code>HOW-IT-WORKS.md</code></a>.</li>
 </ul>
-<p>The v0.3.0 16658739 pins and Microdroid IFMA pins do not establish hardware acceptance; see the <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/5bb6d13e4b375e1a658669fa0a73cce7fdc7fe29/docs/VERIFICATION-v0.3.0.md">verification record</a>. Hardware results below are from earlier images.</p>
+<p>The v0.3.0 16658739 pins and Microdroid IFMA pins do not establish hardware acceptance; see the <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3b99b90c505efead6eb16cbfa1be851dfcd863c0/docs/VERIFICATION-v0.3.0.md">verification record</a>. Hardware results below are from earlier images.</p>
 <h2 id="verified-machine">Verified machine</h2>
 <div class="table"><table>
 <thead><tr><th scope="col">Item</th><th scope="col">Value</th></tr></thead>
@@ -167,7 +167,7 @@ using any Linux USB:</p>
 <p>It only reads <code>/sys</code> and <code>/proc</code>; the result is in <code>gbos-probe/report.txt</code>.
 Attach the report to a report ticket (the GitLab issue template). For the full
 new-device bring-up flow, see <a href="new-device.html"><code>NEW-DEVICE.en.md</code></a>.</p>
-<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/5bb6d13e4b375e1a658669fa0a73cce7fdc7fe29/docs/COMPATIBILITY.en.md">docs/COMPATIBILITY.en.md · 5bb6d13</a></p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3b99b90c505efead6eb16cbfa1be851dfcd863c0/docs/COMPATIBILITY.en.md">docs/COMPATIBILITY.en.md · 3b99b90</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
