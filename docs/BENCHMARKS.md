@@ -119,6 +119,8 @@ Both multiples are calculated from the unrounded medians and then rounded down; 
 
 Started 5 minutes after Googlebook OS has reported that it is up, Chrome's first start, until the page is finished, is 2.6 times as fast with the speed settings on (single pairs of starts: 1.7 to 2.8 times): 5.55 s off, 2.08 s on, medians of 6 starts each, same test build. By then the system itself had already started Chrome in the background, in all 12 starts. Chrome's own message was not seen in these starts, so there is no second figure. Measured in a separate session on the afternoon of 24 December; not to be compared with the other start times on this page. 24 background packages are switched off with the settings on.
 
+Every start of that session, in seconds: 5.30, 6.46, 4.36, 5.79, 5.13, 5.91 with the settings off, 1.96, 2.64, 1.72, 2.20, 1.81, 3.43 with them on.
+
 ### The same without the setting that switches off packages, night of 23 to 24 December
 
 | Night of 23 to 24 December | Finished page, median | First text, median | Finished page, every start, in seconds |
