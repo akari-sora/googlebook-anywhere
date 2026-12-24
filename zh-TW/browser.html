@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>在瀏覽器分頁裡打開 Googlebook OS | Googlebook Anywhere</title>
-<meta name="description" content="用你從 Google 下載的復原映像檔（recovery），在一個 Chrome 分頁裡啟動 Google 官方的 Googlebook OS（arm64 版）。不用安裝，也不用建置。這是 Googlebook Anywhere 的一部分。目前還不能上網，也沒有聲音。">
+<meta name="description" content="用你從 Google 下載的復原映像檔（recovery），在一個 Chrome 分頁裡啟動 Google 官方的 Googlebook OS（arm64 版）。目前只在 Apple M6 的 Mac 上試過。">
 <meta name="theme-color" content="#0b1420">
 <link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/zh-TW/browser.html">
 <link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/browser.html">
@@ -62,8 +62,8 @@
 <li><strong>我們實測過</strong>：在 Apple M6 的 Mac 上用 Chrome 159 開啟頁面，頁面由同一台電腦提供，recovery build 是 16560795。</li>
 <li><strong>還沒測試過</strong>：在 Linux、Windows、其他瀏覽器或其他處理器上開啟頁面。</li>
 <li><strong>如果出現 Android 的登入畫面</strong>（「User」、「Use as guest」），表示它的圖形服務停止後又自己恢復了。點一下 <strong>User</strong>，就會回到桌面。</li>
-<li><strong>Android 啟動時有兩種少見的問題</strong>，原因都還不清楚：Android 停住不動，或是它的一個系統服務（apexd）停止，啟動因此中斷。頁面會自己重新啟動 Android：前一種是三分鐘沒有進展之後，後一種是立刻。這時畫面上仍是第一次啟動的說明，不會提到正在重新啟動。</li>
-<li><strong>換成新版本的頁面時，空間已經滿了</strong>：如果這時瀏覽器的儲存空間完全滿了，頁面可能會停下來，並告訴你空間已滿。用舊版存好的桌面，就算新版本不能用，也還占著空間。請先在磁碟上騰出空間，再重新打開這個頁面。這是在限制瀏覽器儲存空間的測試裡看到的，還沒有用真的滿了的磁碟試過。</li>
+<li><strong>Android 啟動時有兩種少見的問題</strong>，原因都還不清楚：Android 停住不動，或是它的一個系統服務（apexd）停止，啟動因此中斷。頁面會自己重新啟動 Android：前一種是三分鐘沒有進展之後，後一種是立刻。這時畫面下方會寫：上一次啟動沒有成功，正在從頭再啟動一次。</li>
+<li><strong>換成新版本的頁面時，空間已經滿了</strong>：如果這時瀏覽器的儲存空間完全滿了，頁面會刪除新版本不能用的舊桌面，自己準備新的桌面，並說明舊的桌面不能再用。如果空間還是不夠，或是新版本還能用那個桌面，頁面就會停下來，並告訴你空間已滿。請先在磁碟上騰出空間，再重新打開這個頁面。這是在限制瀏覽器儲存空間的情況下測試的，還沒有用真的滿了的磁碟試過。</li>
 </ul>
 <h2 id="速度">速度</h2>
 <video src="../assets/browser-return.mp4" poster="../assets/browser-return.still.webp" aria-label="實際速度：叫回存好的桌面，再開啟「設定」和「檔案」" width="1280" height="720" controls loop muted playsinline preload="metadata"></video>
@@ -85,7 +85,7 @@
 <li>啟動中途結束或停住時，頁面會自己重新啟動：中途結束最多重試兩次，三分鐘沒有進展則重試一次。還是不行，頁面會告訴你。</li>
 <li>存好的桌面連續兩次無法啟動，或磁碟太慢而存不下來時，頁面會告訴你，並且不再儲存。按<strong>再試一次</strong>就會重新開始儲存。</li>
 <li>Chrome 更新之後，存好的桌面還是可以用：用 Chrome 159 存的，在 160 可以叫回來，反過來也可以。萬一啟動不了，頁面會從頭啟動一次，再存一個新的。</li>
-<li><strong>這個頁面的更新</strong>，會在你還在用原本的版本時先下載好，下一次造訪就是新版本。什麼時候開始下載由 Chrome 決定：我們測試時，最快是頁面打開後 4 秒，最慢大約 1 分鐘。目前已知的限制：如果下載到一半就關掉分頁，最大的檔案，也就是核心（14 MB），下次要從頭下載。開放原始碼的磁碟映像如果有變更，要到第一次打開新版本時才下載，頁面會顯示進度。</li>
+<li><strong>這個頁面的更新</strong>，會在你還在用原本的版本時先下載好，下一次造訪就是新版本。什麼時候開始下載由 Chrome 決定：我們測試時，最快是頁面打開後 4 秒，最慢大約 1 分鐘。目前已知的限制：如果下載到一半就關掉分頁，最大的檔案，也就是核心（14 MB），下次要從頭下載。開放原始碼的磁碟映像如果有變更，也會一起先下載；如果沒能及時下載完（空間不夠，或整個更新超過 4 分鐘），第一次打開新版本時會補上缺少的部分，頁面會顯示進度。</li>
 <li>瀏覽器短時間內最多需要 6 GB 的磁碟空間，之後是 4.7 GB：你的映像檔占 3.4 GB，壓縮存放的桌面最多 1.3 GB。沒有空間存第二次時，就保留第一次存的桌面。</li>
 </ul>
 <h2 id="運作方式">運作方式</h2>
@@ -104,11 +104,11 @@
 <li>Android 的 SELinux 保護有開啟，規則裡有我們自己加的部分；Android 的驗證開機則沒有作用。不要在裡面輸入重要的資料。</li>
 </ul>
 <h2 id="自己建置和執行">自己建置和執行</h2>
-<p>也可以用 Docker 從原始碼建置所有元件，在自己的電腦上提供頁面。指令、選項、檔案和測試：<a href="build.html">BUILD.zh-TW.md</a>。</p>
+<p>也可以用 Docker 從原始碼建置我們自己的三個元件，在自己的電腦上提供頁面。指令、選項、檔案和測試：<a href="build.html">BUILD.zh-TW.md</a>。</p>
 <h2 id="授權與致謝">授權與致謝</h2>
-<p>這個目錄有不只一種授權，對照表在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/web/LICENSES.md">LICENSES.md</a>。我們自己寫的程式與整個 repo 相同，是 GPL-3.0-or-later：頁面、<code>run.sh</code>、<code>build.sh</code>、測速工具，以及開機映像裡我們自己的程式。控制核心與繪圖元件建置過程的兩支腳本是 GPL-2.0-or-later，因為它們屬於那兩個 GPL-2.0 作品的原始碼。衍生自 unkernel、wasmdroid、Linux 和 virglrenderer 的部分沿用原專案的授權。建置出的核心整體是 GPL-2.0-only。建置出的檔案要附上的聲明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/web/NOTICES.txt">NOTICES.txt</a>。</p>
+<p>這個目錄有不只一種授權，對照表在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/LICENSES.md">LICENSES.md</a>。我們自己寫的程式與整個 repo 相同，是 GPL-3.0-or-later：頁面、<code>run.sh</code>、<code>build.sh</code>、測速工具，以及開機映像裡我們自己的程式。控制核心與繪圖元件建置過程的兩支腳本是 GPL-2.0-or-later，因為它們屬於那兩個 GPL-2.0 作品的原始碼。衍生自 unkernel、wasmdroid、Linux 和 virglrenderer 的部分沿用原專案的授權。建置出的核心整體是 GPL-2.0-only。建置出的檔案要附上的聲明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/NOTICES.txt">NOTICES.txt</a>。</p>
 <p>這個模組以 Pooya Parsa 的 <a href="https://github.com/pithings/unkernel">unkernel</a> 和 Aditya Salunkhe 的 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 為基礎。沒有他們的成果，就沒有這個模組。</p>
-<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/web/README.zh-TW.md">web/README.zh-TW.md · e98f8cd</a></p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/README.zh-TW.md">web/README.zh-TW.md · a6e94f8</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

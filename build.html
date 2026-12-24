@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Build and run the browser module yourself | Googlebook Anywhere</title>
-<meta name="description" content="This builds the parts of the browser module from source and serves its page on your own computer. If you only want to try it, use the button on its page:">
+<meta name="description" content="This builds our parts of the browser module from source, downloads the rest, and serves the page on your own computer.">
 <meta name="theme-color" content="#0b1420">
 <link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/build.html">
 <link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/build.html">
@@ -29,7 +29,7 @@
 <section><h2>More about the PC</h2><ul><li><a href="compatibility.html">Which models work</a></li><li><a href="safety.html">Safety</a></li><li><a href="firmware.html">Change the firmware</a></li><li><a href="install-internal.html">Install to the internal disk</a></li><li><a href="upgrade.html">Update</a></li><li><a href="troubleshooting.html">When something fails</a></li><li><a href="new-device.html">Add a new model</a></li></ul></section>
 <section><h2>The project</h2><ul><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="build.html" aria-current="page">Build the web page yourself</a></li><li><a href="contributing.html">Contributing</a></li></ul></section></nav>
 <details class="headings" open><summary>On this page</summary><nav aria-label="On this page"><ul><li class="h2"><a href="#build-and-start">Build and start</a></li><li class="h2"><a href="#options">Options</a></li><li class="h2"><a href="#disk-space">Disk space</a></li><li class="h2"><a href="#how-it-works">How it works</a></li><li class="h2"><a href="#files-and-tests">Files and tests</a></li><li class="h2"><a href="#source-code-of-the-built-files">Source code of the built files</a></li></ul></nav></details><main id="text">
-<p>This builds the parts of the <a href="browser.html">browser module</a> from source and serves its page on your own computer. If you only want to try it, use the button on <a href="browser.html">its page</a>: that needs no build.</p>
+<p>This builds our parts of the <a href="browser.html">browser module</a> from source, downloads the rest, and serves the page on your own computer. If you only want to try it, use the button on <a href="browser.html">its page</a>: that needs no build.</p>
 <h2 id="build-and-start">Build and start</h2>
 <p>You need macOS or Linux, Chrome, git, curl, Node.js 24 or later, and Docker. Free disk space: 15 GB for the build, 1 GB for the downloads and up to 6 GB for the browser. The first build took us 26 to 40 minutes.</p>
 <p>After the build, the page gets the parts it needs from Google's recovery file. Read <a href="browser.html#google-terms">Google's terms for it</a> first.</p>
@@ -70,7 +70,7 @@ web/run.sh --build --download-recovery
 </ul>
 <p>What the browser needs is on the <a href="browser.html#later-visits">page of the module</a>. A recovery file of another build is unpacked whole first, and needs up to 8 GB for that.</p>
 <h2 id="how-it-works">How it works</h2>
-<p><code>run.sh</code> fetches or builds the open parts, checks each one by SHA-256 against <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/web/inputs.tsv"><code>inputs.tsv</code></a>, and serves the page on 127.0.0.1. The server answers no other address.</p>
+<p><code>run.sh</code> fetches or builds the open parts, checks each one by SHA-256 against <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/inputs.tsv"><code>inputs.tsv</code></a>, and serves the page on 127.0.0.1. The server answers no other address.</p>
 <p>What the page does from there: <a href="browser.html#how-it-works">how it works</a>.</p>
 <h2 id="files-and-tests">Files and tests</h2>
 <div class="table"><table>
@@ -99,8 +99,8 @@ python3 -I tests/web/mutate.py
 <h2 id="source-code-of-the-built-files">Source code of the built files</h2>
 <p><code>web/build.sh source OUT</code> packs the complete source of the built files into one archive of about 370 MB in the folder <code>OUT</code>; it needs Docker and a git checkout without uncommitted changes in <code>web/</code>.</p>
 <p>We tested the archive that belongs to the page published on 23 December 2026 (SHA-256 <code>00b1ef2da6eded820acb5a71261ebbc534e5f8820a03668de38074b0d7bd8564</code>). Built from it alone, without a network connection once the compilers were there, all four files came out byte for byte as published: <code>gbos-boot.erofs</code>, <code>virgl.mjs</code>, <code>virgl.wasm</code> and <code>android.wasm</code>. That was on an arm64 Linux computer, with Debian's compiler packages of 23 December 2026; a later Debian version may give other bytes. We have not tried it on x86-64.</p>
-<p>The licenses of all files are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/web/LICENSES.md">LICENSES.md</a>, the notices for the built files in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/web/NOTICES.txt">NOTICES.txt</a>.</p>
-<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/web/BUILD.md">web/BUILD.md · e98f8cd</a></p>
+<p>The licenses of all files are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/LICENSES.md">LICENSES.md</a>, the notices for the built files in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/NOTICES.txt">NOTICES.txt</a>.</p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/BUILD.md">web/BUILD.md · a6e94f8</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

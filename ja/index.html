@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Googlebook Anywhere：ブラウザー、Mac、PC、タブレットで動く Googlebook OS</title>
-<meta name="description" content="Google が Googlebook ノート PC 用に作った Android 17 のデスクトップを、ブラウザーのタブ、Mac、PC、Android タブレットで動かします。オープンソース、非公式。">
+<meta name="description" content="Google が Googlebook ノート PC 用に作った Android 17 のデスクトップ OS を、ブラウザーのタブ、Mac、PC で動かします。Android タブレット 1 機種向けの版は開発中で、まだダウンロードできません。オープンソース、非公式。">
 <meta name="theme-color" content="#0b1420">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Googlebook Anywhere">
-<meta property="og:description" content="Google が Googlebook ノート PC 用に作った Android 17 のデスクトップを、ブラウザーのタブ、Mac、PC、Android タブレットで動かします。オープンソース、非公式。">
+<meta property="og:description" content="Google が Googlebook ノート PC 用に作った Android 17 のデスクトップ OS を、ブラウザーのタブ、Mac、PC で動かします。Android タブレット 1 機種向けの版は開発中で、まだダウンロードできません。オープンソース、非公式。">
 <meta property="og:image" content="https://akari-sora.github.io/googlebook-anywhere/assets/social.png">
 <link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/ja/">
 <link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/">
@@ -54,7 +54,7 @@ Googlebook の外へ</h1>
 <div class="tell">
 <h2>Mac で</h2>
 <p class="state new">新規追加、Mac mini M6（1 台）で確認</p>
-<dl><div><dt>必要なもの</dt><dd>Apple シリコンの Mac、macOS 14 以降、約 35 GB の空きディスク。macOS 27.0 で確認。</dd></div><div><dt>お使いの機器</dt><dd>フォルダーが一つ増えます。sudo は不要です。アプリはソースから作ります。</dd></div></dl>
+<dl><div><dt>必要なもの</dt><dd>Apple シリコンの Mac、macOS 14 以降、約 35 GB の空きディスク。macOS 27.0 で確認。</dd></div><div><dt>お使いの機器</dt><dd>フォルダーが一つ増えます。sudo は不要です。スクリプト一つでアプリを作ります。</dd></div></dl>
 <p class="acts"><a class="go second" href="mac.html">作り方</a></p>
 </div>
 </article>
@@ -86,7 +86,7 @@ Googlebook の外へ</h1>
 <div class="races">
 <div class="race" data-unit="# 秒"><div><h3>ブラウザー：前回のデスクトップに戻る</h3><p class="where">M6 Mac、ページは同じ PC から配信し、ファイルはメモリーに残った状態</p><button type="button" data-stop="止める" hidden>動かす（1 秒）</button></div><div class="lanes"><div class="lane ours" data-s="0.31"><p><span>本プロジェクト</span><b>0.31 秒</b></p><div class="track"><i class="run" style="width:29.25%"></i></div></div><div class="lane" data-s="1.06"><p><span>wasmdroid のスマートフォン用システム</span><b>1.06 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
 <div class="race" data-unit="# 秒"><div><h3>Mac：電源オフからログイン画面まで</h3><p class="where">M6 Mac、macOS 27.0。アプリの初期値のまま、仮想マシンのメモリー 4 GB、画面 1920x1080。5 回ずつ起動</p><button type="button" data-stop="止める" hidden>動かす（18 秒）</button></div><div class="lanes"><div class="lane ours" data-s="2.75"><p><span>本プロジェクト</span><b>2.75 秒</b></p><div class="track"><i class="run" style="width:15.23%"></i></div></div><div class="lane" data-s="18.06"><p><span>五つの変更をすべてオフ</span><b>18.06 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
-<div class="race" data-unit="# 秒"><div><h3>タブレット：最初の Chrome の起動</h3><p class="where">Galaxy Tab S9。Googlebook OS の起動後、最初の Chrome の起動から example.com のページが表示し終わるまで。アプリの同じビルドで 12 回ずつ起動。設定オンでは、システムのバックグラウンド用パッケージ 24 個が動かない。短くなった時間の一部はその分だ。以前の測定では、この設定だけで時間がおよそ半分になった。この設定がなくても、ほかの設定だけで起動はかなり速くなる。ページが完成した時点で、このアプリの設定が原因で出る Chrome のメッセージが、設定オンの 12 回すべてで、見えている範囲のいちばん下の数行にまだ重なっている。2 本目の棒は、それが消えるまでの時間だ。</p><button type="button" data-stop="止める" hidden>動かす（42 秒）</button></div><div class="lanes"><div class="lane ours" data-s="8.05"><p><span>高速化の設定オン：ページの完成まで</span><b>8.05 秒</b></p><div class="track"><i class="run" style="width:19.03%"></i></div></div><div class="lane ours" data-s="11.5"><p><span>高速化の設定オン：Chrome のメッセージも消えるまで</span><b>11.5 秒</b></p><div class="track"><i class="run" style="width:27.19%"></i></div></div><div class="lane" data-s="42.3"><p><span>高速化の設定オフ</span><b>42.3 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
+<div class="race" data-unit="# 秒"><div><h3>タブレット：最初の Chrome の起動</h3><p class="where">Galaxy Tab S9。Googlebook OS の起動後、最初の Chrome の起動から example.com のページが表示し終わるまで。アプリの同じビルドで 12 回ずつ起動。テスト用のツールは、Googlebook OS が起動の完了を知らせてから約 37 秒後に Chrome を起動する。このとき、システムはまだ自身の起動処理を続けている。OS の起動完了から数分たって初めて Chrome を起動した場合に、高速化の設定でどれだけ速くなるかは測っていない。設定オンでは、システムのバックグラウンド用パッケージ 24 個が動かない。短くなった時間の一部はその分だ。以前の測定では、この設定だけで時間がおよそ半分になった。この設定がなくても、ほかの設定だけで起動はかなり速くなる。ページが完成した時点で、このアプリの設定が原因で出る Chrome のメッセージが、設定オンの 12 回すべてで、見えている範囲のいちばん下の数行にまだ重なっている。2 本目の棒は、それが消えるまでの時間だ。</p><button type="button" data-stop="止める" hidden>動かす（42 秒）</button></div><div class="lanes"><div class="lane ours" data-s="8.05"><p><span>高速化の設定オン：ページの完成まで</span><b>8.05 秒</b></p><div class="track"><i class="run" style="width:19.03%"></i></div></div><div class="lane ours" data-s="11.5"><p><span>高速化の設定オン：Chrome のメッセージも消えるまで</span><b>11.5 秒</b></p><div class="track"><i class="run" style="width:27.19%"></i></div></div><div class="lane" data-s="42.3"><p><span>高速化の設定オフ</span><b>42.3 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
 </div>
 <p class="fair">初回の起動はもっと長くかかります。ブラウザー版は、ほかの作業をしていない M6 Mac で約 70 秒、遅い PC や作業中の PC ではさらにかかります。ここでは <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> のほうが明らかに速いです。</p>
 </div>
@@ -94,8 +94,8 @@ Googlebook の外へ</h1>
 
 <section class="film" id="film">
 <div class="in">
-<div class="words"><h2>ブラウザー、タブレット、PC を 1 分で</h2><p>どの場面にも、動いている機器が書いてあります。ブラウザーのタブ、タブレット、USB メモリーから起動した PC です。最初の場面の時間は、2 回目以降、ファイルがまだメモリーに残っているときのものです。</p></div>
-<div class="screen"><video controls playsinline preload="none" width="1920" height="1080" poster="../assets/film-poster.ja.webp" aria-label="ブラウザー、タブレット、PC を 1 分で"><source src="../assets/film.ja.mp4" type="video/mp4"></video><button type="button" class="play" aria-label="再生: ブラウザー、タブレット、PC を 1 分で" hidden></button></div>
+<div class="words"><h2>ブラウザー、Mac、タブレット、PC を 1 分で</h2><p>どの場面にも、動いている機器が書いてあります。ブラウザーのタブ、Mac、タブレット、USB メモリーから起動した PC です。最初の場面の時間は、2 回目以降、ファイルがまだメモリーに残っているときのものです。</p></div>
+<div class="screen"><video controls playsinline preload="none" width="1920" height="1080" poster="../assets/film-poster.ja.webp" aria-label="ブラウザー、Mac、タブレット、PC を 1 分で"><source src="../assets/film.ja.mp4" type="video/mp4"></video><button type="button" class="play" aria-label="再生: ブラウザー、Mac、タブレット、PC を 1 分で" hidden></button></div>
 </div>
 </section>
 

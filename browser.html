@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open Googlebook OS in a browser tab | Googlebook Anywhere</title>
-<meta name="description" content="Tried so far only on Macs with an Apple M6.">
+<meta name="description" content="Google&#x27;s official Googlebook OS (arm64 edition) inside one Chrome tab, from the recovery file you download from Google. Tried so far only on Macs with an Apple M6.">
 <meta name="theme-color" content="#0b1420">
 <link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/browser.html">
 <link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/browser.html">
@@ -62,8 +62,8 @@
 <li><strong>Tested by us:</strong> the page in Chrome 159 on Macs with an Apple M6, served from the same computer, with recovery build 16560795.</li>
 <li><strong>Not tested:</strong> the page on Linux, on Windows, in other browsers or on other processors.</li>
 <li><strong>If Android's sign-in picture appears</strong> ("User", "Use as guest"), its graphics service has stopped and come back by itself. Click <strong>User</strong>, and the desktop is there again.</li>
-<li><strong>Two rare faults while Android starts,</strong> causes not known yet: Android stands still, or one of its system services (apexd) stops and the start ends. The page then starts Android again by itself: after three minutes without a new step in the first case, at once in the second. Meanwhile it shows the words of a first start and does not say that it is starting again.</li>
-<li><strong>No room left when a new version of this page takes over:</strong> if this browser's storage is completely full then, the page can stop and say that there is no room left. A desktop saved with the old version still takes up space there, even when the new version cannot use it. Free some space on the disk, then open the page again. Seen in a test with the browser's storage limited; a disk that is really full was not tried.</li>
+<li><strong>Two rare faults while Android starts,</strong> causes not known yet: Android stands still, or one of its system services (apexd) stops and the start ends. The page then starts Android again by itself: after three minutes without a new step in the first case, at once in the second. Under the picture it then says that the last start did not work and that it starts from the beginning.</li>
+<li><strong>No room left when a new version of this page takes over:</strong> if this browser's storage is completely full then, the page deletes a saved desktop that the new version cannot use, and prepares a new one by itself. It then says that the old one can no longer be used. If there is still no room, or if the new version can use the saved desktop, the page stops and says that there is no room left. Free some space on the disk, then open it again. Tested with the browser's storage limited; a disk that is really full was not tried.</li>
 </ul>
 <h2 id="how-fast">How fast</h2>
 <video src="assets/browser-return.mp4" poster="assets/browser-return.still.webp" aria-label="Real time: a saved desktop comes back, then Settings and Files open" width="1280" height="720" controls loop muted playsinline preload="metadata"></video>
@@ -85,7 +85,7 @@
 <li>When a start ends or stands still, the page starts it again by itself: twice when it ended, once after three minutes without a new step. If that does not help, it says so.</li>
 <li>When a saved desktop does not start twice in a row, or the disk is too slow to save it, the page says so and stops saving. <strong>Try again</strong> turns saving on again.</li>
 <li>An update of Chrome does not cost you the saved desktop: it came back in Chrome 160 after a save in 159, and the other way round. If it ever does not start, the page starts from the beginning once and saves a new one.</li>
-<li><strong>An update of this page</strong> is loaded while you still use the version you have, and the next visit shows the new one. Chrome itself chooses when it begins: in our tests that was between 4 seconds and about a minute after the page was opened. Known limits: if you close the tab while it is loading, the largest file, the kernel (14 MB), is loaded from the beginning on the next visit. And if the open-source disks have changed, they are loaded on the first visit with the new version; the page then shows how much is there.</li>
+<li><strong>An update of this page</strong> is loaded while you still use the version you have, and the next visit shows the new one. Chrome itself chooses when it begins: in our tests that was between 4 seconds and about a minute after the page was opened. Known limits: if you close the tab while it is loading, the largest file, the kernel (14 MB), is loaded from the beginning on the next visit. And if the open-source disks have changed and could not be loaded in time (there was no room, or the whole update took longer than four minutes), the first visit with the new version loads what is missing; the page then shows how much is there.</li>
 <li>The browser needs up to 6 GB of disk space for a moment and 4.7 GB afterwards: 3.4 GB for your image and up to 1.3 GB for the started desktop, which is packed. If there is no room for the second save, the first one stays.</li>
 </ul>
 <h2 id="how-it-works">How it works</h2>
@@ -104,11 +104,11 @@
 <li>Android's SELinux protection is on, with our own additions to its rules. Android's verified boot is not. Do not enter anything important in it.</li>
 </ul>
 <h2 id="build-and-run-it-yourself">Build and run it yourself</h2>
-<p>You can also build everything from source with Docker and serve the page on your own computer. Commands, options, files and tests: <a href="build.html">BUILD.md</a>.</p>
+<p>You can also build our three parts from source with Docker and serve the page on your own computer. Commands, options, files and tests: <a href="build.html">BUILD.md</a>.</p>
 <h2 id="license-and-thanks">License and thanks</h2>
-<p>This directory has more than one license; the table is in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/web/LICENSES.md">LICENSES.md</a>. Our own code is GPL-3.0-or-later, like the rest of the repo: the page, <code>run.sh</code>, <code>build.sh</code>, the benchmark and our own programs in the boot image. The two scripts that control the builds of the kernel and the renderer are GPL-2.0-or-later, because they belong to the source of those GPL-2.0 works. What derives from unkernel, wasmdroid, Linux and virglrenderer keeps the licenses of those projects. The built kernel as a whole is GPL-2.0-only. The notices for the built files are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/web/NOTICES.txt">NOTICES.txt</a>.</p>
+<p>This directory has more than one license; the table is in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/LICENSES.md">LICENSES.md</a>. Our own code is GPL-3.0-or-later, like the rest of the repo: the page, <code>run.sh</code>, <code>build.sh</code>, the benchmark and our own programs in the boot image. The two scripts that control the builds of the kernel and the renderer are GPL-2.0-or-later, because they belong to the source of those GPL-2.0 works. What derives from unkernel, wasmdroid, Linux and virglrenderer keeps the licenses of those projects. The built kernel as a whole is GPL-2.0-only. The notices for the built files are in <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/NOTICES.txt">NOTICES.txt</a>.</p>
 <p>This module stands on <a href="https://github.com/pithings/unkernel">unkernel</a> by Pooya Parsa and <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> by Aditya Salunkhe. Without their work it would not exist.</p>
-<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/web/README.md">web/README.md · e98f8cd</a></p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/README.md">web/README.md · a6e94f8</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

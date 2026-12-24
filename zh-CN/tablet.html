@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>以 App 在 Android 平板上运行 Googlebook OS | Googlebook Anywhere</title>
-<meta name="description" content="以 App 的形式运行 Google 官方的 Googlebook OS（arm64 版），与平板原有的 Android 并存。这是 Googlebook Anywhere 的一部分。">
+<meta name="description" content="以 App 的形式运行 Google 官方的 Googlebook OS（arm64 版），与平板原有的 Android 并存。还在开发，暂时没有可以下载的版本。">
 <meta name="theme-color" content="#0b1420">
 <link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/zh-CN/tablet.html">
 <link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/tablet.html">
@@ -48,6 +48,7 @@
 <tr><td>放在后台</td><td>Android 会暂停这个 App，也可能结束里面的程序，例如开着的“终端”</td></tr>
 <tr><td>我们为了加快启动而停用的部分</td><td>Googlebook OS 的 24 个后台软件包。所以少了这些功能：语音识别和朗读、App 要求选择的证书（密钥链）、健康数据共享、Android Switch、跨设备服务、AI 壁纸，以及部分系统列表的更新。我们没有逐一试过。先前几组测试里，凡是打开加速设置的，打印也是停用的；现在不再停用。12 月 24 日我们用较新的测试版本第一次试着打印，没有成功：打印窗口里看得到网页，但存成 PDF 时出现错误。我们正在找原因。<a href="benchmarks.html#平板">完整名单</a></td></tr>
 <tr><td>声音</td><td>还没有</td></tr>
+<tr><td>用实体键盘打字</td><td>刚点进文本框就打字时，字最多可能晚 2.5 秒才出现，也可能丢字或顺序错乱；如果在这段时间里又点了别的地方，字可能会跑到另一个文本框里。这是在 Android 模拟器上看到的，平板上还没检查过</td></tr>
 <tr><td>Google 的录音应用“Recorder”</td><td>启动后大约两秒内就自己关闭。Googlebook OS 开机后也会自己启动它；12 月 23 日的 24 次开机里，有 14 次看到它关闭。可能是它会检查运行环境，这部分我们不改动</td></tr>
 <tr><td>安装和更新 App</td><td>在 Googlebook OS 里安装或更新的 App，如果是为 Android 14 或更新版本制作的，目前还无法启动。内置 App 的更新也一样：Chrome 更新之后就打不开。联网一段时间后，即使没有人登录，Play 商店也会更新自己和 Google Play 服务，之后两者都不能用。镜像里原本的 App 不受影响。这是在 Android 模拟器上看到的，在平板上没有看到；正在处理</td></tr>
 <tr><td>App 之间的隔离</td><td>还没有：Googlebook OS 里的 App 可以读到另一个 App 的私有文件。请不要在里面登录重要的账号。这是在 Android 模拟器上看到的；正在处理</td></tr>
@@ -58,7 +59,7 @@
 <h2 id="速度">速度</h2>
 <video src="../assets/tablet-chrome.mp4" poster="../assets/tablet-chrome.still.webp" aria-label="平板上 Googlebook OS 开机后第一次启动 Chrome，关闭和打开我们的加速设置并排，以实际速度播放。关闭时，计时停在 42.37 秒；打开时，网页在 8.07 秒完成，计时到 Chrome 的消息消失才停，是 11.51 秒" width="960" height="458" controls loop muted playsinline preload="metadata"></video>
 <p>左边关闭我们的加速设置，右边打开，两边都以实际速度播放（12 月 23 日）；0 秒时的粉红色画面，是测试工具发出启动命令的记号。视频选的是每一边最接近中位数的那一次，两次同样接近时取较早的：关闭时的第 4 次（AA4），42.37 秒；打开时的第 4 次（AB4），8.07 秒。画面里 Chrome 的消息“Chrome is loading flags from a command-line file …”来自我们 App 的 renderer 设置，两边都有。到 8.07 秒，右边的网页已经完成，但消息还盖住看得到的最后几行；计时继续，到消息消失才停，这一次是 11.51 秒。<a href="../assets/tablet-chrome.mp4">视频</a></p>
-<p>Googlebook OS 开机后第一次启动 Chrome，从发出启动命令到 example.com 网页完整显示：各启动 12 次（第二个表格各 20 次）的中位数，在一台 Galaxy Tab S9 上测得。两列都是我们 App 的同一个测试版本。</p>
+<p>Googlebook OS 开机后第一次启动 Chrome，从发出启动命令到 example.com 网页完整显示：各启动 12 次（第二个表格各 20 次）的中位数，在一台 Galaxy Tab S9 上测得。两列都是我们 App 的同一个测试版本。测试工具在 Googlebook OS 报告开机完成后约 37 秒启动 Chrome，这时系统还在忙着完成自己的启动。如果开机几分钟后才第一次启动 Chrome，加速设置能省下多少时间，我们没有测过。</p>
 <div class="table"><table>
 <thead><tr><th scope="col">12 月 23 日</th><th scope="col">关闭加速设置</th><th scope="col">打开加速设置</th></tr></thead>
 <tbody>
@@ -83,7 +84,7 @@
 <li>它们的画面显示在 App 自己的窗口里，绘图经由 Mesa 项目的 Turnip，也就是这台平板图形芯片的驱动程序。</li>
 <li>平板原有的 Android 保持原样，一直在底层运行。App 不需要 root，也不需要解锁 bootloader。</li>
 </ol>
-<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/tablet/README.zh-CN.md">tablet/README.zh-CN.md · e98f8cd</a></p>
+<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/tablet/README.zh-CN.md">tablet/README.zh-CN.md · a6e94f8</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

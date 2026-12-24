@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Googlebook Anywhere: Googlebook OS in a browser tab, on a Mac, on a PC and on a tablet</title>
-<meta name="description" content="Runs Google's Android 17 desktop, made for Googlebook laptops, in a browser tab, on a Mac, on a PC and on an Android tablet. Open source, unofficial.">
+<meta name="description" content="Runs Googlebook OS (Android 17) in a browser tab, on a Mac and on a PC. A version for one Android tablet is in development, no download yet. Open source, unofficial.">
 <meta name="theme-color" content="#0b1420">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Googlebook Anywhere">
-<meta property="og:description" content="Runs Google's Android 17 desktop, made for Googlebook laptops, in a browser tab, on a Mac, on a PC and on an Android tablet. Open source, unofficial.">
+<meta property="og:description" content="Runs Googlebook OS (Android 17) in a browser tab, on a Mac and on a PC. A version for one Android tablet is in development, no download yet. Open source, unofficial.">
 <meta property="og:image" content="https://akari-sora.github.io/googlebook-anywhere/assets/social.png">
 <link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/">
 <link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/">
@@ -54,7 +54,7 @@ outside the Googlebook</h1>
 <div class="tell">
 <h2>On a Mac</h2>
 <p class="state new">New, tested on one Mac mini M6</p>
-<dl><div><dt>You need</dt><dd>A Mac with Apple silicon, macOS 14 or later and about 35 GB of disk space. Tested with macOS 27.0.</dd></div><div><dt>On your machine</dt><dd>One folder, no sudo. The app is built from source.</dd></div></dl>
+<dl><div><dt>You need</dt><dd>A Mac with Apple silicon, macOS 14 or later and about 35 GB of disk space. Tested with macOS 27.0.</dd></div><div><dt>On your machine</dt><dd>One folder, no sudo. One script builds the app.</dd></div></dl>
 <p class="acts"><a class="go second" href="mac.html">How to build it</a></p>
 </div>
 </article>
@@ -86,7 +86,7 @@ outside the Googlebook</h1>
 <div class="races">
 <div class="race" data-unit="# s"><div><h3>Browser: back to the saved desktop</h3><p class="where">M6 Mac; the page comes from the same computer, and its files are still in memory</p><button type="button" data-stop="Stop" hidden>Run it (1 s)</button></div><div class="lanes"><div class="lane ours" data-s="0.31"><p><span>This project</span><b>0.31 s</b></p><div class="track"><i class="run" style="width:29.25%"></i></div></div><div class="lane" data-s="1.06"><p><span>wasmdroid with its phone system</span><b>1.06 s</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
 <div class="race" data-unit="# s"><div><h3>Mac: from off to the login screen</h3><p class="where">M6 Mac with macOS 27.0; the app's own settings, 4 GB of memory and a screen of 1920x1080; five starts each</p><button type="button" data-stop="Stop" hidden>Run it (18 s)</button></div><div class="lanes"><div class="lane ours" data-s="2.75"><p><span>This project</span><b>2.75 s</b></p><div class="track"><i class="run" style="width:15.23%"></i></div></div><div class="lane" data-s="18.06"><p><span>All five changes switched off</span><b>18.06 s</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
-<div class="race" data-unit="# s"><div><h3>Tablet: the first start of Chrome</h3><p class="where">Galaxy Tab S9; the first start of Chrome after Googlebook OS boots, until the example.com page is complete; 12 starts each, the same build of our app. With the settings on, 24 background packages of the system do not run. Part of the gain comes from that: in earlier sessions this setting alone about halved the time. The other settings alone also make the start much faster. When the page is finished, a message from Chrome that our app's setting causes still covers its lowest visible lines in all 12 starts with the settings on; the second bar waits until it has gone.</p><button type="button" data-stop="Stop" hidden>Run it (42 s)</button></div><div class="lanes"><div class="lane ours" data-s="8.05"><p><span>Speed settings on: page finished</span><b>8.05 s</b></p><div class="track"><i class="run" style="width:19.03%"></i></div></div><div class="lane ours" data-s="11.5"><p><span>Speed settings on: Chrome's message gone too</span><b>11.5 s</b></p><div class="track"><i class="run" style="width:27.19%"></i></div></div><div class="lane" data-s="42.3"><p><span>Speed settings off</span><b>42.3 s</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
+<div class="race" data-unit="# s"><div><h3>Tablet: the first start of Chrome</h3><p class="where">Galaxy Tab S9; the first start of Chrome after Googlebook OS boots, until the example.com page is complete; 12 starts each, the same build of our app. The test starts Chrome about 37 s after Googlebook OS has reported that it is up, while the system is still busy with its own start. We have not measured how much the speed settings gain when Chrome is first started minutes later. With the settings on, 24 background packages of the system do not run. Part of the gain comes from that: in earlier sessions this setting alone about halved the time. The other settings alone also make the start much faster. When the page is finished, a message from Chrome that our app's setting causes still covers its lowest visible lines in all 12 starts with the settings on; the second bar waits until it has gone.</p><button type="button" data-stop="Stop" hidden>Run it (42 s)</button></div><div class="lanes"><div class="lane ours" data-s="8.05"><p><span>Speed settings on: page finished</span><b>8.05 s</b></p><div class="track"><i class="run" style="width:19.03%"></i></div></div><div class="lane ours" data-s="11.5"><p><span>Speed settings on: Chrome's message gone too</span><b>11.5 s</b></p><div class="track"><i class="run" style="width:27.19%"></i></div></div><div class="lane" data-s="42.3"><p><span>Speed settings off</span><b>42.3 s</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
 </div>
 <p class="fair">The first start takes longer: in the browser about 70 s on an otherwise idle M6 Mac, more on a slower or busy computer. <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> is clearly faster there.</p>
 </div>
@@ -94,8 +94,8 @@ outside the Googlebook</h1>
 
 <section class="film" id="film">
 <div class="in">
-<div class="words"><h2>Browser, tablet and PC in one minute</h2><p>Every scene says which device it runs on: a browser tab, a tablet, or a PC started from a USB stick. The time in the first scene is a later visit, with the files still in the computer's memory.</p></div>
-<div class="screen"><video controls playsinline preload="none" width="1920" height="1080" poster="assets/film-poster.en.webp" aria-label="Browser, tablet and PC in one minute"><source src="assets/film.en.mp4" type="video/mp4"></video><button type="button" class="play" aria-label="Play: Browser, tablet and PC in one minute" hidden></button></div>
+<div class="words"><h2>Browser, Mac, tablet and PC in one minute</h2><p>Every scene says which device it runs on: a browser tab, a Mac, a tablet, or a PC started from a USB stick. The time in the first scene is a later visit, with the files still in the computer's memory.</p></div>
+<div class="screen"><video controls playsinline preload="none" width="1920" height="1080" poster="assets/film-poster.en.webp" aria-label="Browser, Mac, tablet and PC in one minute"><source src="assets/film.en.mp4" type="video/mp4"></video><button type="button" class="play" aria-label="Play: Browser, Mac, tablet and PC in one minute" hidden></button></div>
 </div>
 </section>
 

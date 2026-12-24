@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Android タブレットのアプリとして動く Googlebook OS | Googlebook Anywhere</title>
-<meta name="description" content="Google 公式の Googlebook OS（arm64 版）をアプリとして、タブレット本来の Android と並べて動かします。Googlebook Anywhere の一部です。">
+<meta name="description" content="Google 公式の Googlebook OS（arm64 版）を、タブレット本来の Android はそのままに、アプリとして動かします。開発中で、ダウンロードできるものはまだありません。">
 <meta name="theme-color" content="#0b1420">
 <link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/ja/tablet.html">
 <link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/tablet.html">
@@ -48,6 +48,7 @@
 <tr><td>バックグラウンド</td><td>Android がアプリを一時停止し、中のプログラム（開いたままの「ターミナル」など）を終了させることもある</td></tr>
 <tr><td>起動を速くするために無効にしたもの</td><td>Googlebook OS のバックグラウンド用パッケージ 24 個。そのため、次の機能がない：音声認識と読み上げ、アプリが選択を求める証明書（キーチェーン）、ヘルスコネクト、Android Switch、複数デバイス間サービス、AI 壁紙、システムの一部のリストの更新。一つずつは試していない。以前の測定のうち、高速化の設定がオンのものでは印刷も無効だった。今は無効にしない。12 月 24 日に、より新しいテスト用ビルドで初めて印刷を試したが、うまくいかなかった。印刷の画面にページは出たが、PDF に保存するとエラーになった。原因を調べている。<a href="benchmarks.html#タブレット">すべての名前</a></td></tr>
 <tr><td>音</td><td>まだ出ない</td></tr>
+<tr><td>外付けキーボードでの入力</td><td>入力欄をタップした直後に打った文字は、表示されるまで最大 2.5 秒かかることがあり、抜けたり、順番が入れ替わったりすることもある。その間に別の場所をタップすると、別の入力欄に入ることがある。Android エミュレーターで確認したもので、タブレットではまだ調べていない</td></tr>
 <tr><td>Google の録音アプリ「Recorder」</td><td>起動から約 2 秒以内に自分で終了する。Googlebook OS も起動後に自動でこのアプリを起動し、12 月 23 日は 24 回の OS の起動のうち 14 回で終了を確認した。実行環境を確かめているためと思われ、そこには手を加えない</td></tr>
 <tr><td>アプリのインストールと更新</td><td>Googlebook OS の中でインストールまたは更新したアプリは、Android 14 以降向けに作られたものだと、まだ起動しない。内蔵アプリの更新も同じで、Chrome を更新すると開かなくなる。インターネットにつながってしばらくすると、ログインしていなくても、Play ストアが自分自身と Google Play 開発者サービスを更新し、どちらも使えなくなる。イメージに最初から入っているままのアプリには影響しない。Android エミュレーターで確認したもので、タブレットでは見られなかった。対応中</td></tr>
 <tr><td>アプリどうしの分離</td><td>まだない。Googlebook OS の中のアプリは、ほかのアプリの非公開ファイルを読める。大切なアカウントでログインしないこと。Android エミュレーターで確認したもの。対応中</td></tr>
@@ -58,7 +59,7 @@
 <h2 id="速さ">速さ</h2>
 <video src="../assets/tablet-chrome.mp4" poster="../assets/tablet-chrome.still.webp" aria-label="タブレットで Googlebook OS の起動後、最初に Chrome を起動する様子。高速化の設定オフとオンを並べて実際の速さで再生。オフ：時計は 42.37 秒で止まる。オン：ページは 8.07 秒で完成し、時計は Chrome のメッセージが消える 11.51 秒で止まる" width="960" height="458" controls loop muted playsinline preload="metadata"></video>
 <p>左は高速化の設定をオフ、右はオンにしたもので、どちらも実際の速さで再生しています（12 月 23 日）。0 秒のときのピンクの画面は、テスト用のツールが起動コマンドを送る目印です。それぞれの側で中央値にいちばん近い回を選び、同じ近さなら早いほうにしました：オフの 4 回目（AA4）、42.37 秒と、オンの 4 回目（AB4）、8.07 秒。画面に出る Chrome のメッセージ「Chrome is loading flags from a command-line file …」は、このアプリが入れるレンダラーの設定によるもので、どちらの側にも出ます。8.07 秒の時点で右側のページは完成していますが、見えている範囲のいちばん下の数行にメッセージがまだ重なっています。時計はメッセージが消えるまで進み、この回は 11.51 秒で止まります。<a href="../assets/tablet-chrome.mp4">動画</a></p>
-<p>Googlebook OS の起動後、最初に Chrome を起動したときの、起動コマンドから example.com のページが表示し終わるまでの時間です。Galaxy Tab S9 1 台で 12 回ずつ（二つ目の表は 20 回ずつ）測った中央値で、二つの列はアプリの同じテスト用ビルドです。</p>
+<p>Googlebook OS の起動後、最初に Chrome を起動したときの、起動コマンドから example.com のページが表示し終わるまでの時間です。Galaxy Tab S9 1 台で 12 回ずつ（二つ目の表は 20 回ずつ）測った中央値で、二つの列はアプリの同じテスト用ビルドです。テスト用のツールは、Googlebook OS が起動の完了を知らせてから約 37 秒後に Chrome を起動します。このとき、システムはまだ自身の起動処理を続けています。OS の起動完了から数分たって初めて Chrome を起動した場合に、高速化の設定でどれだけ速くなるかは測っていません。</p>
 <div class="table"><table>
 <thead><tr><th scope="col">12 月 23 日</th><th scope="col">高速化の設定オフ</th><th scope="col">高速化の設定オン</th></tr></thead>
 <tbody>
@@ -83,7 +84,7 @@
 <li>その画面をアプリ自身のウィンドウに表示します。描画には、このタブレットの GPU 用ドライバーである Mesa の Turnip を使います。</li>
 <li>タブレット本来の Android はそのままで、その下で動き続けます。root もブートローダーのロック解除も不要です。</li>
 </ol>
-<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/e98f8cd8bbf30a84dd00a0494d9c30272e577bd1/tablet/README.ja.md">tablet/README.ja.md · e98f8cd</a></p>
+<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/tablet/README.ja.md">tablet/README.ja.md · a6e94f8</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

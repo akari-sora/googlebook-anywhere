@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Googlebook Anywhere：在浏览器、Mac、电脑和平板上运行 Googlebook OS</title>
-<meta name="description" content="让 Google 为 Googlebook 笔记本做的 Android 17 桌面系统，在浏览器标签页、Mac、电脑和 Android 平板上运行。开源，非官方。">
+<meta name="description" content="把 Google 为 Googlebook 笔记本做的 Android 17 桌面系统，放到浏览器标签页、Mac 和 PC 上运行。面向一款 Android 平板的版本还在开发，暂时不能下载。开源，非官方。">
 <meta name="theme-color" content="#0b1420">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Googlebook Anywhere">
-<meta property="og:description" content="让 Google 为 Googlebook 笔记本做的 Android 17 桌面系统，在浏览器标签页、Mac、电脑和 Android 平板上运行。开源，非官方。">
+<meta property="og:description" content="把 Google 为 Googlebook 笔记本做的 Android 17 桌面系统，放到浏览器标签页、Mac 和 PC 上运行。面向一款 Android 平板的版本还在开发，暂时不能下载。开源，非官方。">
 <meta property="og:image" content="https://akari-sora.github.io/googlebook-anywhere/assets/social.png">
 <link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/zh-CN/">
 <link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/">
@@ -54,7 +54,7 @@
 <div class="tell">
 <h2>在 Mac 上</h2>
 <p class="state new">新增，在一台 Mac mini M6 上实测</p>
-<dl><div><dt>需要</dt><dd>Apple 芯片的 Mac、macOS 14 或更新版本、约 35 GB 磁盘空间。在 macOS 27.0 上测试过。</dd></div><div><dt>对你的设备</dt><dd>多一个文件夹，不用 sudo。App 从源代码构建。</dd></div></dl>
+<dl><div><dt>需要</dt><dd>Apple 芯片的 Mac、macOS 14 或更新版本、约 35 GB 磁盘空间。在 macOS 27.0 上测试过。</dd></div><div><dt>对你的设备</dt><dd>多一个文件夹，不用 sudo。用一个脚本构建 App。</dd></div></dl>
 <p class="acts"><a class="go second" href="mac.html">怎么构建</a></p>
 </div>
 </article>
@@ -86,7 +86,7 @@
 <div class="races">
 <div class="race" data-unit="# 秒"><div><h3>浏览器：回到上次的桌面</h3><p class="where">M6 Mac，网页由同一台电脑提供，文件还在内存里</p><button type="button" data-stop="停止" hidden>跑一次（1 秒）</button></div><div class="lanes"><div class="lane ours" data-s="0.31"><p><span>本项目</span><b>0.31 秒</b></p><div class="track"><i class="run" style="width:29.25%"></i></div></div><div class="lane" data-s="1.06"><p><span>wasmdroid 的手机系统</span><b>1.06 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
 <div class="race" data-unit="# 秒"><div><h3>Mac：从关机到登录画面</h3><p class="where">M6 Mac，macOS 27.0；App 的默认值，虚拟机 4 GB 内存、画面 1920x1080；各启动 5 次</p><button type="button" data-stop="停止" hidden>跑一次（18 秒）</button></div><div class="lanes"><div class="lane ours" data-s="2.75"><p><span>本项目</span><b>2.75 秒</b></p><div class="track"><i class="run" style="width:15.23%"></i></div></div><div class="lane" data-s="18.06"><p><span>五项修改全部关闭</span><b>18.06 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
-<div class="race" data-unit="# 秒"><div><h3>平板：第一次启动 Chrome</h3><p class="where">Galaxy Tab S9；Googlebook OS 开机后第一次启动 Chrome，到 example.com 网页完整显示；各启动 12 次，都是我们 App 的同一个版本。打开设置时，系统有 24 个后台软件包不会运行。省下的时间有一部分来自这里：在先前的测试里，单独使用这项设置就让时间大约减半。不靠这一项，其他设置也能让启动快很多。网页完成时，Chrome 有一条因为我们 App 的设置而出现的消息，在打开设置的 12 次启动里都还盖住看得到的最后几行；第二条算到它消失为止。</p><button type="button" data-stop="停止" hidden>跑一次（42 秒）</button></div><div class="lanes"><div class="lane ours" data-s="8.05"><p><span>打开加速设置：网页完成</span><b>8.05 秒</b></p><div class="track"><i class="run" style="width:19.03%"></i></div></div><div class="lane ours" data-s="11.5"><p><span>打开加速设置：Chrome 的消息也消失</span><b>11.5 秒</b></p><div class="track"><i class="run" style="width:27.19%"></i></div></div><div class="lane" data-s="42.3"><p><span>关闭加速设置</span><b>42.3 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
+<div class="race" data-unit="# 秒"><div><h3>平板：第一次启动 Chrome</h3><p class="where">Galaxy Tab S9；Googlebook OS 开机后第一次启动 Chrome，到 example.com 网页完整显示；各启动 12 次，都是我们 App 的同一个版本。测试工具在 Googlebook OS 报告开机完成后约 37 秒启动 Chrome，这时系统还在忙着完成自己的启动。如果开机几分钟后才第一次启动 Chrome，加速设置能省下多少时间，我们没有测过。打开设置时，系统有 24 个后台软件包不会运行。省下的时间有一部分来自这里：在先前的测试里，单独使用这项设置就让时间大约减半。不靠这一项，其他设置也能让启动快很多。网页完成时，Chrome 有一条因为我们 App 的设置而出现的消息，在打开设置的 12 次启动里都还盖住看得到的最后几行；第二条算到它消失为止。</p><button type="button" data-stop="停止" hidden>跑一次（42 秒）</button></div><div class="lanes"><div class="lane ours" data-s="8.05"><p><span>打开加速设置：网页完成</span><b>8.05 秒</b></p><div class="track"><i class="run" style="width:19.03%"></i></div></div><div class="lane ours" data-s="11.5"><p><span>打开加速设置：Chrome 的消息也消失</span><b>11.5 秒</b></p><div class="track"><i class="run" style="width:27.19%"></i></div></div><div class="lane" data-s="42.3"><p><span>关闭加速设置</span><b>42.3 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
 </div>
 <p class="fair">第一次启动要等得更久：浏览器版在没有其他任务的 M6 Mac 上大约 70 秒，电脑较慢或正忙时会更久。这一项 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 明显更快。</p>
 </div>
@@ -94,8 +94,8 @@
 
 <section class="film" id="film">
 <div class="in">
-<div class="words"><h2>一分钟，看完浏览器、平板和电脑</h2><p>每个画面都标明运行在哪个设备上：浏览器标签页、平板，或是从 U 盘启动的电脑。第一个画面的时间是再次访问、文件还在内存里的时候测的。</p></div>
-<div class="screen"><video controls playsinline preload="none" width="1920" height="1080" poster="../assets/film-poster.zh-CN.webp" aria-label="一分钟，看完浏览器、平板和电脑"><source src="../assets/film.zh-CN.mp4" type="video/mp4"></video><button type="button" class="play" aria-label="播放: 一分钟，看完浏览器、平板和电脑" hidden></button></div>
+<div class="words"><h2>一分钟，看完浏览器、Mac、平板和电脑</h2><p>每个画面都标明运行在哪个设备上：浏览器标签页、Mac、平板，或是从 U 盘启动的电脑。第一个画面的时间是再次访问、文件还在内存里的时候测的。</p></div>
+<div class="screen"><video controls playsinline preload="none" width="1920" height="1080" poster="../assets/film-poster.zh-CN.webp" aria-label="一分钟，看完浏览器、Mac、平板和电脑"><source src="../assets/film.zh-CN.mp4" type="video/mp4"></video><button type="button" class="play" aria-label="播放: 一分钟，看完浏览器、Mac、平板和电脑" hidden></button></div>
 </div>
 </section>
 
