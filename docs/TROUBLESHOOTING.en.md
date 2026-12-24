@@ -92,6 +92,19 @@ The candidate used Google build `16658739` and was built with both `GBOS_SETUP_P
   - This path is **verified only in QEMU and has never been booted on a physical
     PC** (untested on hardware).
 
+### On a regular PC, the whole computer suddenly freezes
+
+- **Symptom**: The picture stops. The mouse, the keyboard and the network no longer react, and the computer does not
+  recover by itself.
+- **Affected**: Images from v0.2.0 to v0.3.7 that use the simple screen driver (`gbos_efifb`): `generic-x86`, `rog-ally`
+  and the default boot entry of `amd-hx370`. `kano` does not use this driver.
+- **Cause**: A fault in our own driver. When the picture has not changed for a few seconds, or when the screen turns
+  off, it stops a timer that runs 60 times a second. If that timer fires on another processor core at the same moment,
+  the two wait for each other for ever, and the whole computer stops.
+- **What to do**: Hold the power button until the computer is off, then start it again. Anything not saved yet is lost,
+  so save often until this is repaired.
+- **What we know**: Seen once in an emulated PC, not on a real one so far. A repair is being tested.
+
 ### On a regular PC, Android shows the internal eMMC as external storage
 
 - **Symptom**: After `generic-x86` boots, Android shows the internal eMMC as an
