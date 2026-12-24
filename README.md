@@ -8,9 +8,14 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 ## Four ways in
 
-<table align="left"><tr><th width="196">Open a web page</th></tr><tr><td width="196" height="515" valign="top">
+<table>
+<tr><td width="40%" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-web-still.webp">![Mac with Googlebook OS in a Chrome tab: the desktop with the Settings window open](showcase/card-web.webp)</picture>
+
+</td><td width="60%" valign="top">
+
+**Open a web page**
 
 **New.** Tested on Macs with an Apple M6
 
@@ -20,15 +25,16 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 **On your machine:** nothing changes outside the browser
 
-</td></tr><tr><td>
-
 [How to open it](web/README.md#quick-start)
 
-</td></tr></table>
-
-<table align="left"><tr><th width="196">Run it on a Mac</th></tr><tr><td width="196" height="515" valign="top">
+</td></tr>
+<tr><td width="40%" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-mac-still.webp">![A drawn Mac mini with a real picture of Googlebook OS in the app's window: Chrome shows iana.org](showcase/card-mac.webp)</picture>
+
+</td><td width="60%" valign="top">
+
+**Run it on a Mac**
 
 **New.** Tested on one Mac mini M6 with macOS 27.0
 
@@ -36,15 +42,16 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 **On your machine:** one folder, no sudo. One script builds the app
 
-</td></tr><tr><td>
-
 [How to build it](mac/README.md#quick-start)
 
-</td></tr></table>
-
-<table align="left"><tr><th width="196">Install an app</th></tr><tr><td width="196" height="515" valign="top">
+</td></tr>
+<tr><td width="40%" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![A drawn Galaxy Tab S9 with a real picture of the Googlebook desktop: Chrome shows iana.org](showcase/card-app.webp)</picture>
+
+</td><td width="60%" valign="top">
+
+**Install an app**
 
 **In development,** no download yet. Tested on one Galaxy Tab S9
 
@@ -52,15 +59,16 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 **On your machine:** one more app, no root
 
-</td></tr><tr><td>
-
 [What works so far](tablet/README.md)
 
-</td></tr></table>
-
-<table align="left"><tr><th width="196">Install on a computer</th></tr><tr><td width="196" height="515" valign="top">
+</td></tr>
+<tr><td width="40%" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-pc-still.webp">![Acer Chromebook Spin 714, started from a USB stick: a setup screen, in Chinese](showcase/card-pc.webp)</picture>
+
+</td><td width="60%" valign="top">
+
+**Install on a computer**
 
 **Released, v0.3.6.** Tested on one Acer Chromebook Spin 714 (engineering sample)
 
@@ -68,13 +76,10 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 **On your machine:** the stick is erased, and so is a disk you install to. A Spin 714 needs other firmware
 
-</td></tr><tr><td>
-
 [How to install it](docs/PC.en.md#quick-start)
 
-</td></tr></table>
-
-<br clear="all">
+</td></tr>
+</table>
 
 The devices, the browser window, the Mac's desktop and the tablet's own home screen are drawn. What Googlebook OS shows on them is real: recordings and screenshots (the PC is set to Chinese). The waits are cut out, and so is typing the PIN on the Mac.
 

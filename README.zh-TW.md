@@ -8,9 +8,14 @@
 
 ## 四種開始方式
 
-<table align="left"><tr><th width="196">打開網頁</th></tr><tr><td width="196" height="515" valign="top">
+<table>
+<tr><td width="40%" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-web-still.webp">![Mac，Chrome 分頁裡是 Googlebook OS 的桌面，開著「設定」視窗](showcase/card-web.webp)</picture>
+
+</td><td width="60%" valign="top">
+
+**打開網頁**
 
 **新增**。在 Apple M6 的 Mac 上實測
 
@@ -20,15 +25,16 @@
 
 **對你的裝置**：瀏覽器以外都不會改變
 
-</td></tr><tr><td>
-
 [怎麼打開](web/README.zh-TW.md#快速開始)
 
-</td></tr></table>
-
-<table align="left"><tr><th width="196">在 Mac 上執行</th></tr><tr><td width="196" height="515" valign="top">
+</td></tr>
+<tr><td width="40%" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-mac-still.webp">![繪製的 Mac mini，App 視窗裡是 Googlebook OS 的實際畫面，Chrome 開著 iana.org](showcase/card-mac.webp)</picture>
+
+</td><td width="60%" valign="top">
+
+**在 Mac 上執行**
 
 **新增**。在一台 Mac mini M6（macOS 27.0）上實測
 
@@ -36,15 +42,16 @@
 
 **對你的裝置**：多一個資料夾，不用 sudo。用一個腳本建置 App
 
-</td></tr><tr><td>
-
 [怎麼建置](mac/README.zh-TW.md#快速開始)
 
-</td></tr></table>
-
-<table align="left"><tr><th width="196">安裝 App</th></tr><tr><td width="196" height="515" valign="top">
+</td></tr>
+<tr><td width="40%" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![繪製的 Galaxy Tab S9，螢幕上是 Googlebook 桌面的實機畫面，Chrome 開著 iana.org](showcase/card-app.webp)</picture>
+
+</td><td width="60%" valign="top">
+
+**安裝 App**
 
 **開發中**，還不能下載。在一台 Galaxy Tab S9 上實測
 
@@ -52,15 +59,16 @@
 
 **對你的裝置**：多一個 App，不用 root
 
-</td></tr><tr><td>
-
 [目前進度](tablet/README.zh-TW.md)
 
-</td></tr></table>
-
-<table align="left"><tr><th width="196">安裝到電腦</th></tr><tr><td width="196" height="515" valign="top">
+</td></tr>
+<tr><td width="40%" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-pc-still.webp">![Acer Chromebook Spin 714，從隨身碟開機，螢幕上是設定畫面](showcase/card-pc.webp)</picture>
+
+</td><td width="60%" valign="top">
+
+**安裝到電腦**
 
 **已發布 v0.3.6**。在一台 Acer Chromebook Spin 714（工程樣機）上實測
 
@@ -68,13 +76,10 @@
 
 **對你的裝置**：隨身碟會被清空，裝進內建硬碟時硬碟也會。Spin 714 還要更換韌體
 
-</td></tr><tr><td>
-
 [怎麼安裝](docs/PC.md#快速開始)
 
-</td></tr></table>
-
-<br clear="all">
+</td></tr>
+</table>
 
 裝置、瀏覽器視窗、Mac 的桌面和平板自己的主畫面是繪製的。上面的 Googlebook OS 畫面都是真的：實際的錄影和截圖。等待的時間已剪掉，在 Mac 上輸入 PIN 的那一段也是。
 

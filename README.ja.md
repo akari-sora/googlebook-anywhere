@@ -8,9 +8,14 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 ## 四つの始め方
 
-<table align="left"><tr><th width="196">ウェブページを開く</th></tr><tr><td width="196" height="515" valign="top">
+<table>
+<tr><td width="40%" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-web-still.webp">![Mac。Chrome のタブに Googlebook OS のデスクトップと「設定」のウィンドウ](showcase/card-web.webp)</picture>
+
+</td><td width="60%" valign="top">
+
+**ウェブページを開く**
 
 **新規追加**。Apple M6 の Mac で確認
 
@@ -20,15 +25,16 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 **お使いの機器**：ブラウザーの外は変わりません
 
-</td></tr><tr><td>
-
 [開き方](web/README.ja.md#クイックスタート)
 
-</td></tr></table>
-
-<table align="left"><tr><th width="196">Mac で動かす</th></tr><tr><td width="196" height="515" valign="top">
+</td></tr>
+<tr><td width="40%" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-mac-still.webp">![Mac mini の絵に、アプリのウィンドウで動く Googlebook OS の実際の画面。Chrome が iana.org を表示](showcase/card-mac.webp)</picture>
+
+</td><td width="60%" valign="top">
+
+**Mac で動かす**
 
 **新規追加**。Mac mini M6（macOS 27.0、1 台）で確認
 
@@ -36,15 +42,16 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 **お使いの機器**：フォルダーが一つ増えます。sudo は不要。スクリプト一つでアプリを作ります
 
-</td></tr><tr><td>
-
 [作り方](mac/README.ja.md#クイックスタート)
 
-</td></tr></table>
-
-<table align="left"><tr><th width="196">アプリを入れる</th></tr><tr><td width="196" height="515" valign="top">
+</td></tr>
+<tr><td width="40%" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-app-still.webp">![Galaxy Tab S9 の絵に、実機の Googlebook デスクトップの画面。Chrome が iana.org を表示](showcase/card-app.webp)</picture>
+
+</td><td width="60%" valign="top">
+
+**アプリを入れる**
 
 **開発中**。まだダウンロードできません。Galaxy Tab S9（1 台）で確認
 
@@ -52,15 +59,16 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 **お使いの機器**：アプリが一つ増えます。root は不要です
 
-</td></tr><tr><td>
-
 [現在の状況](tablet/README.ja.md)
 
-</td></tr></table>
-
-<table align="left"><tr><th width="196">PC にインストール</th></tr><tr><td width="196" height="515" valign="top">
+</td></tr>
+<tr><td width="40%" valign="top">
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="showcase/card-pc-still.webp">![Acer Chromebook Spin 714。USB メモリーから起動し、設定画面を表示（中国語）](showcase/card-pc.webp)</picture>
+
+</td><td width="60%" valign="top">
+
+**PC にインストール**
 
 **公開済み v0.3.6**。Acer Chromebook Spin 714（試作機 1 台）で確認
 
@@ -68,13 +76,10 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 **お使いの機器**：USB メモリーと、インストール先の内蔵ディスクの中身は消えます。Spin 714 はファームウェアの入れ替えも必要です
 
-</td></tr><tr><td>
-
 [入れ方（英語）](docs/PC.en.md#quick-start)
 
-</td></tr></table>
-
-<br clear="all">
+</td></tr>
+</table>
 
 デバイス、ブラウザーのウィンドウ、Mac のデスクトップ、タブレット自体のホーム画面は絵です。その中の Googlebook OS の画面は本物で、録画とスクリーンショットです（PC の画面は中国語）。待ち時間と、Mac で PIN を入力する部分は省いています。
 
