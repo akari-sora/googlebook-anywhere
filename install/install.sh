@@ -12,6 +12,7 @@
 # usage: install/install.sh --work DIR [--zip recovery.zip] [--key avb-rsa4096.pem] [--adb-pubkey ~/.android/adbkey.pub]
 #                           [--skip-space-check] [--no-selftest] [--update] [--no-update-check]
 #        install/install.sh --check-host [--no-selftest]     only: does this computer have everything? Nothing is downloaded
+# GBOS_CACHE=DIR keeps the recovery zip once per machine as DIR/sha256/<SHA-256> for every --work dir (see step 1).
 # A finished base or image in DIR is reused only when everything that made it is the same: the files under base/,
 # builder/ and the profile (also uncommitted ones), the keys, and the settings, including the GBOS_* variables that
 # builder/build.sh reads (GBOS_DEFAULT_ENTRY, GBOS_LOADER_EDITOR, ...). Otherwise it stops and says what to delete.
@@ -154,20 +155,42 @@ tree_digest() {
 }
 
 log "1/4 official recovery zip (7.7 GB)"
+# GBOS_CACHE=DIR (optional): one download per machine. The zip is kept as DIR/sha256/<its pinned SHA-256>, and every
+# --work directory that pins the same Google build uses that one file instead of its own DIR/downloads copy.
+# Downloading or hashing a cache entry holds DIR/sha256/<sha>.lock (flock): a second install waits for it (at most
+# GBOS_CACHE_WAIT seconds, default 3600) and then uses the finished file. An entry that is already verified needs no
+# lock and no write access, so a read-only cache works too.
+ZIP_LOCKED=0
+stamp() { echo "$ZIP_SHA256 $(stat -c '%s %Y' "$ZIP")"; }
+# the .ok marker remembers a verified hash for this exact file (size and modification time); anything else is re-hashed
+zip_verified() { [ -f "$ZIP" ] && [ -f "$ZIP.ok" ] && [ "$(cat "$ZIP.ok")" = "$(stamp)" ]; }
 if [ -z "$ZIP" ]; then
-    ZIP="$WORK/downloads/lapis-user-$LAPIS_BUILD-recovery.zip"
-    mkdir -p "$WORK/downloads"
-    if [ ! -f "$ZIP.ok" ]; then
+    if [ -n "${GBOS_CACHE:-}" ]; then
+        [[ ${GBOS_CACHE_WAIT:-3600} =~ ^[0-9]+$ ]] || die "GBOS_CACHE_WAIT must be a number of seconds"
+        mkdir -p "$GBOS_CACHE/sha256" || die "cannot create $GBOS_CACHE/sha256 (GBOS_CACHE)"
+        ZIP="$(cd "$GBOS_CACHE/sha256" && pwd)/$ZIP_SHA256"
+        if ! zip_verified && command -v flock > /dev/null; then
+            : 2> /dev/null > "$ZIP.lock" || die "cannot write to $GBOS_CACHE/sha256 (GBOS_CACHE)"
+            exec 8> "$ZIP.lock"; ZIP_LOCKED=1
+            if ! flock -n 8; then
+                echo "waiting for another install that is downloading $ZIP"
+                flock -w "${GBOS_CACHE_WAIT:-3600}" 8 || die "another install still holds $ZIP.lock; run again when it is done"
+            fi
+        fi
+    else
+        ZIP="$WORK/downloads/lapis-user-$LAPIS_BUILD-recovery.zip"
+        mkdir -p "$WORK/downloads"
+    fi
+    if [ ! -f "$ZIP" ] || [ ! -f "$ZIP.ok" ]; then
         curl -fL --retry 5 -C - -o "$ZIP" "$ZIP_URL"
     fi
 fi
-# the .ok marker remembers a verified hash for this exact file (size and modification time); anything else is re-hashed
-stamp() { echo "$ZIP_SHA256 $(stat -c '%s %Y' "$ZIP")"; }
-if [ ! -f "$ZIP.ok" ] || [ "$(cat "$ZIP.ok")" != "$(stamp)" ]; then
+if ! zip_verified; then
     echo "checking SHA-256"
-    [ "$(sha256sum < "$ZIP" | cut -d' ' -f1)" = "$ZIP_SHA256" ] || die "$ZIP is not the expected lapis build $LAPIS_BUILD recovery zip"
+    [ "$(sha256sum < "$ZIP" | cut -d' ' -f1)" = "$ZIP_SHA256" ] || die "$ZIP is not the expected lapis build $LAPIS_BUILD recovery zip (delete it and run again)"
     if [ -w "$(dirname "$ZIP")" ]; then stamp > "$ZIP.ok"; fi
 fi
+if [ "$ZIP_LOCKED" = 1 ]; then exec 8>&-; fi
 
 log "2/4 base image (base/build-base.sh, a few minutes)"
 B="$WORK/base"
@@ -245,6 +268,7 @@ case "${GBOS_ANDROID_MODEL:-}" in
         ;;
     *) die "GBOS_ANDROID_MODEL must be empty or profile" ;;
 esac
+case "${GBOS_EMPTY_SLOT_B:-}" in '' | 1) ;; *) die "GBOS_EMPTY_SLOT_B must be empty or 1" ;; esac
 DISPLAY_STACK=$(python3 "$ROOT/builder/lib/devprofile.py" get "$PROFILE" display.stack) || die "the device profile $PROFILE is not valid"
 if [ "$DISPLAY_STACK" = gop-swiftshader ] || [ "$MODEL_ID" = amd-hx370 ]; then
     # machines with GOP framebuffer + SwiftShader (profiles/generic-x86, and amd-hx370's safe default entry):
@@ -324,6 +348,10 @@ profile $PROFILE
 firmware ${GBOS_FIRMWARE:-$WORK/inputs/firmware}
 audio-src ${GBOS_AUDIO_SRC:-$WORK/inputs/audio-src}
 firmware-drift ${GBOS_ALLOW_FIRMWARE_DRIFT:-0}"
+if [ -n "${GBOS_EMPTY_SLOT_B:-}" ]; then
+    PARAMS="$PARAMS
+empty-slot-b $GBOS_EMPTY_SLOT_B"
+fi
 if grep -qx gbos_kbd_backlight <<< "$KMODS"; then
     PARAMS="$PARAMS
 kmod-gbos_kbd_backlight $(sha256sum < "$GBOS_KMOD_KBD_BACKLIGHT" | cut -c1-64)" || die "cannot read $GBOS_KMOD_KBD_BACKLIGHT"

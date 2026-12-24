@@ -3,21 +3,50 @@
 # The full end-to-end and reproducibility runs are tests/builder/e2e.sh and tests/builder/repro.sh.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-T=$(mktemp -d "${TMPDIR:-/tmp}/gbos-test.XXXXXX"); trap 'rm -rf "$T"' EXIT
+T=$(mktemp -d "${TMPDIR:-/tmp}/gbos-test.XXXXXX")
+# Background suites (expect_bg) are stopped before the temp dir goes, also on an early exit.
+bg_pids=(); bg_names=(); bg_codes=(); bg_res=()
+trap 'for p in ${bg_pids[@]+"${bg_pids[@]}"}; do kill "$p" 2> /dev/null; done; wait 2> /dev/null; rm -rf "$T"' EXIT
 export PYTHONPYCACHEPREFIX="$T/pycache"
 pass=0; fail=0
 ok()  { echo "PASS $1"; pass=$((pass + 1)); }
 bad() { echo "FAIL $1"; fail=$((fail + 1)); }
+show_failure() {  # the last 80 lines, and before them every FAIL line with what led to it: a long suite may fail early
+    printf '%s\n' "$1" | awk '{ l[NR] = $0 } END { for (i = 1; i <= NR - 80; i++) print l[i] }' | grep -B 25 -- '^FAIL ' | cut -c1-400
+    printf '%s\n' "$1" | tail -n 80
+}
 expect() {  # expect <name> <exit code> <output regex> -- command...
     local name=$1 code=$2 re=$3; shift 4
     out=$("$@" 2>&1); rc=$?
-    if [ "$rc" = "$code" ] && grep -Eq -- "$re" <<< "$out"; then
+    if [ "$rc" = "$code" ] && [ -n "$out" ] && grep -Eq -- "$re" <<< "$out"; then
         ok "$name"
     else
         bad "$name (rc=$rc)"
-        grep '^FAIL' <<< "$out" | sed 's/^/  inside: /'
-        printf '%s\n' "$out" | tail -n 80
+        show_failure "$out"
     fi
+}
+# expect_bg: same arguments and the same check as expect, but the command runs in the background and its result is
+# counted by collect_bg before the summary. Only for whole nested suites that use their own temp dir (the release-tree
+# runs of this script): they overlap with the rest of this run instead of adding their full time after it.
+expect_bg() {
+    local i=${#bg_pids[@]}
+    bg_names+=("$1"); bg_codes+=("$2"); bg_res+=("$3"); shift 4
+    "$@" > "$T/bg.$i.out" 2>&1 < /dev/null &
+    bg_pids+=("$!")
+}
+collect_bg() {
+    local i rc out
+    for i in ${bg_pids[@]+"${!bg_pids[@]}"}; do
+        wait "${bg_pids[$i]}"; rc=$?
+        out=$(cat "$T/bg.$i.out")
+        if [ "$rc" = "${bg_codes[$i]}" ] && [ -n "$out" ] && grep -Eq -- "${bg_res[$i]}" <<< "$out"; then
+            ok "${bg_names[$i]}"
+        else
+            bad "${bg_names[$i]} (rc=$rc)"
+            show_failure "$out"
+        fi
+    done
+    bg_pids=()
 }
 
 for f in "$ROOT"/builder/*.sh "$ROOT"/builder/kmod/*.sh "$ROOT"/builder/camera/*.sh "$ROOT"/base/*.sh "$ROOT"/install/*.sh "$ROOT"/install/stick/*.sh "$ROOT"/tests/*/*.sh "$ROOT"/tools/release/*.sh "$ROOT"/tools/mesa/*.sh "$ROOT"/tools/minigbm/*.sh "$ROOT"/devices/rog-ally/*/*.sh; do
@@ -43,6 +72,7 @@ expect "build.sh refuses an unknown GBOS_EC feature" 2 "GBOS_EC must be" -- "${B
 expect "build.sh refuses a malformed GBOS_EC list" 2 "GBOS_EC must be" -- "${B[@]}" GBOS_OUT="$T/o1" GBOS_EC=sensors, bash "$ROOT/builder/build.sh"
 expect "optional KANO backlight profile" 0 "Ran [0-9]+ tests" -- python3 "$ROOT/tests/builder/kano-backlight-profile-test.py"
 expect "built-in MFD first-stage dependencies" 0 "^OK$" -- python3 "$ROOT/tests/builder/test_builtin_mfd.py"
+expect "vendor fstab keeps no vold-managed volume (tests/builder/vendor-fstab-test.py)" 0 "^OK$" -- python3 "$ROOT/tests/builder/vendor-fstab-test.py"
 expect "Ally first-stage USB storage" 0 "^OK$" -- python3 "$ROOT/tests/builder/test_ally_storage.py"
 expect "QEMU functional wake" 0 "^OK$" -- python3 "$ROOT/tests/builder/qemu-wake-test.py"
 expect "QEMU functional command line" 0 "^OK$" -- python3 "$ROOT/tests/builder/qemu-cmdline-test.py"
@@ -51,6 +81,7 @@ expect "optional KANO backlight build guards" 0 "Ran [0-9]+ tests" -- python3 "$
 expect "isolated USB backlight trial" 0 "^OK$" -- python3 "$ROOT/tests/builder/usb-smoke-test.py"
 expect "opt-in product model pin and rebuild guards" 0 "^OK$" -- python3 "$ROOT/tests/builder/product-model-tests.py"
 expect "optional setup Skip overlay guards" 0 "OK$" -- python3 "$ROOT/tests/builder/product-skip-tests.py"
+expect "optional empty second system slot" 0 "^OK$" -- python3 "$ROOT/tests/builder/empty-slot-b-tests.py"
 expect "USB diagnostic snapshot" 0 "Ran [0-9]+ tests" -- python3 "$ROOT/tests/builder/usb-diag-test.py"
 expect "ADB settings failures stop service startup" 0 "^OK$" -- python3 "$ROOT/tests/builder/adb-settings-test.py"
 expect "opt-in audio marker consumption" 0 "^OK$" -- python3 "$ROOT/tests/builder/audio-test.py"
@@ -80,7 +111,7 @@ elif [ "$rc" = 0 ] && grep -Eq '^OK$' <<< "$out"; then
     ok "shared controller regular-image integration"
 else
     bad "shared controller regular-image integration (rc=$rc)"
-    printf '%s\n' "$out" | tail -n 80
+    show_failure "$out"
 fi
 expect "shared source Linux fixture integration" 0 "^OK" -- python3 "$ROOT/tests/stick/shared-source-integration.py"
 expect "display.density option (tests/builder/density-test.py)" 0 "density tests: [0-9]+ passed, 0 failed" -- python3 "$ROOT/tests/builder/density-test.py"
@@ -168,7 +199,7 @@ if [ -f "$ROOT/tools/release/make-release.sh" ] && [ "$(git -C "$ROOT" rev-parse
     expect "extracted release archive verifies pinned Ally bootstrap helpers" 0 "^Ally helper pins ok$" -- \
         env PYTHONDONTWRITEBYTECODE=1 python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import ally_bootstrap; assert len(ally_bootstrap.source_identity()["sources"]) == 4; print("Ally helper pins ok")' "$rel_root/builder/lib"
     expect "extracted release archive passes tests/builder/profile-test.py" 0 "profile tests: [0-9]+ passed, 0 failed" -- python3 "$rel_root/tests/builder/profile-test.py"
-    expect "extracted release archive passes tests/builder/run.sh" 0 "builder tests: [0-9]+ passed, 0 failed" -- bash "$rel_root/tests/builder/run.sh"
+    expect_bg "extracted release archive passes tests/builder/run.sh" 0 "builder tests: [0-9]+ passed, 0 failed" -- bash "$rel_root/tests/builder/run.sh"
 else
     echo "SKIP make-release.sh archive tests (no .git or make-release.sh in extracted release tree)"
 fi
@@ -205,7 +236,7 @@ PY
     else
         bad "release path list ships minigbm NOTICES.txt and not the build sources"
     fi
-    expect "working-tree release paths pass tests/builder/run.sh (including amd-hx370 checks)" 0 "builder tests: [0-9]+ passed, 0 failed" -- bash "$T/rel-work/tests/builder/run.sh"
+    expect_bg "working-tree release paths pass tests/builder/run.sh (including amd-hx370 checks)" 0 "builder tests: [0-9]+ passed, 0 failed" -- bash "$T/rel-work/tests/builder/run.sh"
 else
     echo "SKIP release-tree run.sh (extracted release has no make-release.sh)"
 fi
@@ -230,7 +261,7 @@ if command -v git > /dev/null && [ -f "$ROOT/tools/release/make-public.sh" ] && 
     cp "$ROOT/tools/release/png-ok.py" "$ROOT/tools/release/make-public.sh" "$ROOT/tools/release/make-release.sh" "$T/r/tools/release/"
     grep 'kano-welcome\.png$' "$ROOT/tools/release/published-images.sha256" > "$T/r/tools/release/published-images.sha256"
     printf 'NEVER_MATCH_THIS_PRIVATE_SENTINEL\n' > "$T/r/tools/release/private-patterns.txt"
-    git -C "$T/r" add README.md LICENSE base builder install profiles docs tests devices/rog-ally tools/mesa tools/minigbm/NOTICES.txt tools/release/png-ok.py tools/release/published-images.sha256
+    git -C "$T/r" add README.md LICENSE base builder install profiles docs tests devices/rog-ally tools/mesa tools/minigbm/NOTICES.txt tools/release/png-ok.py tools/release/private-patterns.txt tools/release/published-images.sha256
     git -C "$T/r" commit -q -m good
     C_GOOD=$(git -C "$T/r" rev-parse HEAD)
     expect "historic release builds from its own layout" 0 "googlebook-anywhere-v9.8.0.tar.gz" \
@@ -824,7 +855,7 @@ real_python=$(command -v python3)
 mkdir -p "$T/fakepy"
 cat > "$T/fakepy/python3" << EOF
 #!/bin/bash
-if [ "\$1" = -c ] && printf '%s' "\$2" | grep -q 'p.get("gralloc")'; then
+if [ "\$1" = -c ] && grep -q 'p.get("gralloc")' <<< "\$2"; then
     echo "profile load failed: boom" >&2
     exit 1
 fi
@@ -1144,5 +1175,6 @@ expect "shared diagnostic medium unit tests" 0 "OK" -- python3 "$ROOT/tests/stic
 expect "build record unit tests" 0 "OK" -- python3 "$ROOT/tests/stick/build-record-test.py"
 expect "shared diagnostic model selection tests" 0 "OK" -- python3 "$ROOT/tests/stick/universal-selection-test.py"
 
+collect_bg
 echo "builder tests: $pass passed, $fail failed"
 [ "$fail" = 0 ]

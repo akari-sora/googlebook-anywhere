@@ -75,7 +75,8 @@ Googlebook 開機之後的回報是 `install/gbos-report.sh`（可以帶這個�
 - GPU 沒有 lapis 驅動（例如 AMD、QEMU；CPU 要 Intel 第 12 代或 AMD Zen 5 及更新，見 COMPATIBILITY.md「CPU 最低需求」）：用 `profiles/generic-x86`（UEFI GOP framebuffer + SwiftShader，沒有 GPU 加速；
   只在 QEMU 驗證過，`display.stack = "gop-swiftshader"`）。
 - 內建碟只有 SATA：lapis 看不到，只能從 USB 跑。
-- 有 eMMC：USB 版映像要像 `nvme_init` 一樣把它藏起來，目前的安全規則還沒有這一項。
+- 有 eMMC：USB 版映像要像 `nvme_init` 一樣把它藏起來，目前的安全規則還沒有這一項。vendor fstab 已不含 `voldmanaged=`
+  （`builder/lib/vendor_fstab.py`），所以 Android 不會自動掛載或提示格式化，但核心與 root 程序仍看得到那顆碟。
 - `ACPI0003`（AC 變壓器）：lapis 沒有這個驅動。KANO 用 `kmods = ["ac"]` 帶上釘選建置的 `ac.ko`（`builder/kmod/build-ac.sh`），
   顯示「充電中」；其他機型 probe 看到 ACPI0003 時可以同樣加上。
 - 電源鍵走 ACPI（`input.power_button = "acpi"`）的機型：GKI 的 ACPI 電源鍵驅動每次恢復都送 `KEY_WAKEUP`，暗中喚醒

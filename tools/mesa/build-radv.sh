@@ -110,7 +110,7 @@ echo "toolchain: $("$CC" --version | head -n 1); glslang: $("$WORK/glslang/bin/g
 "$STRIP" --strip-unneeded "$WORK/out/libvkprop.so" "$WORK/out/radv-probe"
 python3 "$HERE/check-radv-elf.py" --strip-rpath "$WORK/out/libvkprop.so" >/dev/null || true
 # libvkprop is not the ICD; only confirm it has no RUNPATH and the versioned symbol in .dynsym (--dyn-syms without -s).
-"$READELF" --dyn-syms "$WORK/out/libvkprop.so" | grep -q '__system_property_find' \
+grep -q '__system_property_find' <<< "$("$READELF" --dyn-syms "$WORK/out/libvkprop.so")" \
     || { echo "libvkprop.so did not export __system_property_find"; exit 1; }
 
 if [ ! -f "$WORK/mesa-${MESA_VERSION}/meson.build" ]; then
@@ -235,7 +235,7 @@ sz=$(stat -c%s "$WORK/out/vulkan.radeon.so")
 [ "$sz" -gt 5000000 ] || { echo "vulkan.radeon.so is unexpectedly small ($sz bytes)"; exit 1; }
 # Read .dynsym only (--dyn-syms without -s; -s also dumps .symtab). Avoid grep -q under pipefail (SIGPIPE).
 dynsyms=$("$READELF" --dyn-syms "$WORK/out/vulkan.radeon.so")
-printf '%s\n' "$dynsyms" | grep -Eq '[[:space:]]GLOBAL[[:space:]]+DEFAULT[[:space:]]+[0-9]+[[:space:]]+HMI([[:space:]]|$)' \
+grep -Eq '[[:space:]]GLOBAL[[:space:]]+DEFAULT[[:space:]]+[0-9]+[[:space:]]+HMI([[:space:]]|$)' <<< "$dynsyms" \
     || { echo "vulkan.radeon.so does not export GLOBAL HMI in .dynsym"; exit 1; }
 
 {

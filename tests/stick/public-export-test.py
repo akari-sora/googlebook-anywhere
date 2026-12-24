@@ -49,6 +49,10 @@ EXPORT_SCOPE = (
     "not the private checkout and not an unscanned installer image."
 )
 
+# git starts its maintenance in the background after a commit; in a throwaway repository it would still write while that is
+# removed
+os.environ.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="maintenance.auto", GIT_CONFIG_VALUE_0="false")
+
 
 def fail(msg):
     print(f"public-export: {msg}", file=sys.stderr)
@@ -668,7 +672,7 @@ def prove_positive_export(tmp):
     (synth / "README.md").write_text("public export fixture\n", encoding="utf-8")
     git_ok(["git", "init", "-q", "-b", "main"], synth)
     git_ok(
-        ["git", "add", "--", "README.md", "tools/release/make-public.sh", "tools/release/png-ok.py"],
+        ["git", "add", "--", "README.md", "tools/release/make-public.sh", "tools/release/png-ok.py", "tools/release/private-patterns.txt"],
         synth,
     )
     git_ok(["git", "commit", "-q", "-m", "synthetic public source"], synth)

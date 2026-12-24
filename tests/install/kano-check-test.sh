@@ -22,7 +22,7 @@ expect() {  # expect <name> <exit> <machine dir> <regex>...: every regex must ma
     local name=$1 code=$2 dir=$3 re miss='' out rc; shift 3
     # run from a directory with a three-letter file name in it: an unquoted ??? label would turn into "abc"
     out=$(cd "$T/cwd" && PATH="$dir/bin:$PATH" KANO_CHECK_ROOT="$dir" bash "$ROOT/install/kano-check.sh" 2>&1); rc=$?
-    for re in "$@"; do printf '%s\n' "$out" | grep -Eq -- "$re" || miss="$miss [$re]"; done
+    for re in "$@"; do grep -Eq -- "$re" <<< "$out" || miss="$miss [$re]"; done
     if [ "$rc" = "$code" ] && [ -z "$miss" ]; then echo "PASS $name"; pass=$((pass + 1))
     else echo "FAIL $name (rc=$rc, missing:${miss:- none})"; printf '%s\n' "$out" | sed 's/^/    /'; fail=$((fail + 1)); fi
 }

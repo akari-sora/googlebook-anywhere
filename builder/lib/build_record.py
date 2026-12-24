@@ -8,6 +8,8 @@ import stat
 
 MAX_RECORD = 65536
 HASH = re.compile(r'[0-9a-f]{64}\Z')
+# switches that are in the record only when they are on; image.py adds them
+OPTIONAL = {'setup_pin_skip', 'empty_slot_b'}
 TOKEN = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\Z')
 
 
@@ -46,13 +48,12 @@ def schema(raw):
          len(set(obj['not_run'])) == len(obj['not_run']))
     opts = obj['options']
     option_keys = {'entry', 'editor', 'ec', 'adb', 'usb_smoke', 'model_override'}
-    need(type(opts) is dict and set(opts) in (option_keys, option_keys | {'setup_pin_skip'}))
+    need(type(opts) is dict and option_keys <= set(opts) <= option_keys | OPTIONAL)
     need(opts['entry'] in ('lapis-quiet.conf', 'lapis-debug.conf') and opts['editor'] in ('yes', 'no'))
     need(type(opts['ec']) is list and len(opts['ec']) <= 3 and
          all(x in ('drain', 'sensors', 'typec', 'buttons') for x in opts['ec']))
     need(all(type(opts[x]) is bool for x in ('adb', 'usb_smoke', 'model_override')))
-    if 'setup_pin_skip' in opts:
-        need(type(opts['setup_pin_skip']) is bool)
+    need(all(type(opts[x]) is bool for x in OPTIONAL & set(opts)))
     return obj
 
 

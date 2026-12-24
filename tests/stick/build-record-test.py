@@ -40,29 +40,33 @@ class RecordTest(unittest.TestCase):
                              EC_FEATURES=[], ADB=False, USB_SMOKE=False, build_record=publisher)
             exec(compile(ast.Module(body=[function], type_ignores=[]), str(source), 'exec'), namespace)
             legacy_options = set(record(b'image')['options'])
-            for option in ('', '1'):
-                with mock.patch.dict(os.environ, {'GBOS_SETUP_PIN_SKIP': option}, clear=True):
+            switches = {'GBOS_SETUP_PIN_SKIP': 'setup_pin_skip', 'GBOS_EMPTY_SLOT_B': 'empty_slot_b'}
+            self.assertEqual(set(switches.values()), r.OPTIONAL)
+            for on in ([], *([name] for name in switches), list(switches)):
+                with self.subTest(on=on), mock.patch.dict(os.environ, {n: '1' if n in on else '' for n in switches}, clear=True):
                     namespace['publish_record'](sha(b'image'), 'passed', [])
-                produced = publisher.publish.call_args.args[3]
-                parsed = r.schema(r.encode(produced))
-                if option:
-                    self.assertEqual(set(parsed['options']), legacy_options | {'setup_pin_skip'})
-                    self.assertIs(parsed['options']['setup_pin_skip'], True)
-                else:
-                    self.assertEqual(set(parsed['options']), legacy_options)
+                    parsed = r.schema(r.encode(publisher.publish.call_args.args[3]))
+                    self.assertEqual(set(parsed['options']), legacy_options | {switches[n] for n in on})
+                    for name in on:
+                        self.assertIs(parsed['options'][switches[name]], True)
 
-    def test_optional_setup_skip_keeps_legacy_records_and_strict_types(self):
+    def test_optional_switches_keep_legacy_records_and_strict_types(self):
         legacy = r.schema(r.encode(record(b'image')))
-        self.assertNotIn('setup_pin_skip', legacy['options'])
-        for value in (False, True):
-            current = record(b'image')
-            current['options']['setup_pin_skip'] = value
-            self.assertIs(r.schema(r.encode(current))['options']['setup_pin_skip'], value)
-        for value in (0, 1, 'true', None):
-            current = record(b'image')
-            current['options']['setup_pin_skip'] = value
-            with self.subTest(value=value), self.assertRaises(ValueError):
-                r.encode(current)
+        self.assertFalse(r.OPTIONAL & set(legacy['options']))
+        for key in sorted(r.OPTIONAL):
+            for value in (False, True):
+                current = record(b'image')
+                current['options'][key] = value
+                self.assertIs(r.schema(r.encode(current))['options'][key], value)
+            for value in (0, 1, 'true', None):
+                current = record(b'image')
+                current['options'][key] = value
+                with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                    r.encode(current)
+        missing = record(b'image')
+        del missing['options']['adb']
+        with self.assertRaises(ValueError):
+            r.encode(missing)
         current = record(b'image')
         current['options']['unexpected'] = False
         with self.assertRaises(ValueError):

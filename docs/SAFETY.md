@@ -30,6 +30,7 @@ Googlebook（lapis）映像本來是給另一台機器用的，裡面帶著那�
    `efi=noruntime` 不約束核心自己的 EFI stub（stub 在 `ExitBootServices` 之前就結束）。自建核心閘門拒絕會在 stub 裡寫 NV 變數的選項。
 4. **裝置節點**：實機上沒有 `/dev/mem`、`/dev/port`、`/dev/mtd*`、`/dev/spidev*`。
 5. **USB 映像的 `initcall_blacklist=nvme_init`**：從 USB 開機時看不到內建碟（裝到內建碟的版本才放行 NVMe）。
+   **vendor fstab 沒有 vold 管理的磁碟區**：16452207 原版的 `/vendor/etc/fstab.android-desktop` 有三條 `voldmanaged=`（USB、SD／MMC 讀卡機 `mmc_host`、第二顆以後的 NVMe `nvme[1-9]`），Android 會自動掛上 FAT／exFAT 並可讀寫，其他檔案系統則提示「不支援，要格式化嗎」。在 PC 或掌機上那可能是 Windows 資料碟或遊戲記憶卡。建置時全部移除（`builder/lib/vendor_fstab.py`），剩下任何 `voldmanaged=` 就停止建置。代價：Android 裡不能用 USB 隨身碟、記憶卡或第二顆 NVMe 當外接儲存。這只管 Android 的磁碟區管理，不讓核心看不到裝置；尚未實機驗證。
 6. **開機選單編輯器預設關閉（`editor no`）**：在 systemd-boot 選單上無法臨時刪掉上面的封鎖參數。開發用映像可用
    `GBOS_LOADER_EDITOR=yes` 打開。
 7. **開發用看守程式**（`tools/harness/kano-gbos-watch*.py`）：序列埠出現 NVMe、SPI、EC、TPM、gsmi、fwupd、rollforward

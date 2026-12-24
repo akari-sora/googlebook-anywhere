@@ -1869,7 +1869,7 @@ if hp[1]["name"] != "p1" or hp[1]["first"] != 100 or hp[31]["name"] != "p31":
     raise SystemExit("googlebook numbers moved")
 print("dense ok")
 PY
-) && [ "$dense" = "dense ok" ] && dense_sha=$(printf '%s\n' "$out" | awk '/^sha256 [0-9a-f]{64}$/ { print $2; exit }') \
+) && [ "$dense" = "dense ok" ] && dense_sha=$(awk '/^sha256 [0-9a-f]{64}$/ { print $2; exit }' <<< "$out") \
         && [ -n "$dense_sha" ] && [ "$(cat "$T/dense-stick.img.sha256")" = "$dense_sha  dense-stick.img" ]; then
     ok "a Googlebook numbering keeps hole 11 and adds partitions 32 and 33"
 else
@@ -1887,7 +1887,7 @@ after=$(python3 -c 'import os,sys; print(os.path.getsize(sys.argv[1]))' "$T/stic
 if [ "$before" = "$after" ]; then ok "a second run leaves the image in place"; else bad "a second run changed the image"; fi
 out=$(bash "$STICK" --image "$T/full.img" --out "$T/stick-big.img" --xbootldr "$T/xb" --root "$T/root" --pristine "$T/pristine" --disk-sectors 17305634 2>"$T/stick-big.err"); rc=$? || true
 big=$(python3 -c 'import os,sys; print(os.path.getsize(sys.argv[1]))' "$T/stick-big.img" 2>/dev/null || echo missing)
-big_sha=$(printf '%s\n' "$out" | awk '/^sha256 [0-9a-f]{64}$/ { print $2; exit }')
+big_sha=$(awk '/^sha256 [0-9a-f]{64}$/ { print $2; exit }' <<< "$out")
 if [ "$rc" = 0 ] && [ "$big" = "$((17305634 * 512))" ] && grep -qx "disk_sectors 17305634" <<< "$out" \
         && [ -n "$big_sha" ] && [ "$(cat "$T/stick-big.img.sha256")" = "$big_sha  stick-big.img" ]; then
     ok "a larger disk keeps the partitions and moves the backup GPT"

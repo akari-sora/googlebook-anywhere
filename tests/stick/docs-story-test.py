@@ -308,6 +308,21 @@ def main():
             )
         if not has_gralloc:
             fail(f"{path.relative_to(REPO)} does not describe the pinned backend_amdgpu gralloc")
+    # The fix for external storage came with one version: "images from A or earlier" and "rebuild with B or later" have to meet.
+    told = []
+    for name, old, new in (
+        ("docs/TROUBLESHOOTING.md", r"v([0-9.]+) 以前（含）的映像", r"用 v([0-9.]+) 或更新的版本重建映像"),
+        ("docs/TROUBLESHOOTING.en.md", r"images from v([0-9.]+) or earlier", r"Rebuild the image with v([0-9.]+) or later"),
+        ("docs/PC.md", r"v([0-9.]+) 以前（含）的映像", r"從 v([0-9.]+) 起建的映像"),
+        ("docs/PC.en.md", r"image from v([0-9.]+) or earlier", r"images built from v([0-9.]+) on"),
+    ):
+        text = " ".join(read(REPO / name).split())
+        for pattern in (old, new):
+            if len(re.findall(pattern, text)) != 1:
+                fail(f"{name} must say once which versions still have the external-storage entries, and once which do not: {pattern}")
+        told.append(tuple(tuple(map(int, re.search(x, text).group(1).split("."))) for x in (old, new)))
+    if len(set(told)) != 1 or told[0][1] != (*told[0][0][:2], told[0][0][2] + 1):
+        fail(f"the pages name versions that do not meet for the external-storage entries (last with them, first without): {told}")
     print("docs-story: clean")
 
 

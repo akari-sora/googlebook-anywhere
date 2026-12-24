@@ -79,7 +79,7 @@ PINNED_CI_BLOCKS = {
     ".deps": """.deps: &deps
   before_script:
     - apt-get update -qq
-    - apt-get install -y -qq --no-install-recommends bash busybox coreutils util-linux procps python3 python3-yaml mtools zstd lz4 lzop erofs-utils shellcheck git file gdisk openssl > /dev/null
+    - apt-get install -y -qq --no-install-recommends bash busybox coreutils util-linux procps python3 python3-yaml mtools dosfstools zstd lz4 lzop erofs-utils shellcheck git file gdisk openssl > /dev/null
     # the runner reuses the checkout between jobs and the test jobs hand it to the tester user; root's git would refuse it
     - git config --global --add safe.directory "$CI_PROJECT_DIR"
 """,
@@ -2525,8 +2525,8 @@ def main(notes=NOTES, notes_only=False, history=HISTORY):
         first_yp = yp_0394514.splitlines()[0]
         print(f"release-notes-gate: 0394514 .gitlab-ci.yml PyYAML safe_load: red ({first_yp})")
     verbose_cont_ci = ci.replace(
-        "- bash tests/report/report-test.sh",
-        "- bash tests/report/report-test.sh\n      --verbose: yes",
+        "- bash tests/builder/run.sh",
+        "- bash tests/builder/run.sh\n      --verbose: yes",
         1,
     )
     ps_cont = plain_scalar_problem(verbose_cont_ci)

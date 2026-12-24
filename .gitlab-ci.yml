@@ -47,7 +47,7 @@ variables:
 .deps: &deps
   before_script:
     - apt-get update -qq
-    - apt-get install -y -qq --no-install-recommends bash busybox coreutils util-linux procps python3 python3-yaml mtools zstd lz4 lzop erofs-utils shellcheck git file gdisk openssl > /dev/null
+    - apt-get install -y -qq --no-install-recommends bash busybox coreutils util-linux procps python3 python3-yaml mtools dosfstools zstd lz4 lzop erofs-utils shellcheck git file gdisk openssl > /dev/null
     # the runner reuses the checkout between jobs and the test jobs hand it to the tester user; root's git would refuse it
     - git config --global --add safe.directory "$CI_PROJECT_DIR"
 
@@ -58,7 +58,17 @@ lint:
     # research/ holds research notes and one-off analysis scripts, not product code
     - shellcheck -S warning $(git ls-files '*.sh' ':!research/')
     - for f in $(git ls-files '*.py' ':!research/'); do python3 -m py_compile "$f"; done
+    # `printf ... | grep -q` under pipefail fails at random: grep stops reading at the match and printf gets SIGPIPE.
+    # Write `grep -q RE <<< "$text"`. (ShellCheck 0.12 reports this as SC2337; the version in this image does not.)
+    - |
+      racy=0
+      for f in $(git grep -lE '^set -[a-z]*o pipefail' -- '*.sh' ':!research/'); do
+        ! grep -nHE '(printf|echo) [^|]*\| *grep +(-[A-Za-z]+ +)*-[A-Za-z]*q' "$f" || racy=1
+      done
+      [ "$racy" = 0 ]
 
+# Jobs are queued in file order. Harness takes about as long as builder, so it comes right after it: on a runner
+# with few slots it should not wait behind stick and install-tools.
 builder:
   stage: test
   <<: *deps
@@ -98,9 +108,39 @@ builder:
     - apt-get install -y -qq --no-install-recommends gcc g++ libc6-dev patch > /dev/null
     # Docker is root; the report and autooff tests assume a normal user (root may follow its own symlinks and read mode 000).
     - useradd -m tester && chown -R tester:tester "$CI_PROJECT_DIR"
+    # run.sh already runs tests/report/report-test.sh (and again in each release-tree run); no separate copy here.
     - runuser -u tester -- bash tests/builder/run.sh
     - runuser -u tester -- python3 tests/probe/probe-test.py
-    - runuser -u tester -- bash tests/report/report-test.sh
+
+harness:
+  stage: test
+  <<: *deps
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "api"
+    - if: $CI_PIPELINE_SOURCE == "trigger"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: &harness_paths
+        - tests/harness/**/*
+        - tools/**/*
+        - install/**/*
+        - profiles/**/*
+        - builder/image.py
+        - builder/lib/devprofile.py
+        - builder/lib/rebuild.py
+        - .gitlab-ci.yml
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - if: $CI_COMMIT_BRANCH
+      changes:
+        paths: *harness_paths
+        compare_to: refs/heads/main
+  script:
+    - useradd -m tester && chown -R tester:tester "$CI_PROJECT_DIR"
+    - runuser -u tester -- bash tests/harness/run.sh
 
 stick:
   stage: test
@@ -155,25 +195,61 @@ stick:
         trap 'rm -rf -- "$T"' EXIT
         python3 tests/update/selftest.py "$T/w"
       )
+    - python3 tests/update/fat-check-test.py    # a damaged boot partition: random damage, read against mtools and fsck.fat
     - python3 tests/update/fat-fd-test.py       # mtools must use the held target descriptor
+    - python3 tests/update/update-file-test.py  # signed update file: keys, round trip, refusals; throwaway keys
     - python3 tests/update/shared-block-engine-test.py  # no block devices; sealed target and operation contracts
     - python3 tests/stick/fresh-core-test.py  # pure GPT and boot preparation; no devices or root
     - python3 tests/stick/shared-qemu-guest-test.py  # control and test-only driver activation; no devices
     - python3 tests/stick/shared-qemu-lp-test.py  # independent miniature LP readback
     - python3 tests/stick/shared-qemu-host-pure-test.py  # owned targets, firmware and refusal contracts
     - python3 tests/update/fat-block-loop-test.py  # cleanup regressions only; real loop requires explicit root opt-in
+    - python3 tests/stick/shared-operation-integration.py  # update, rollback and fresh install on small images through shared-source.py; no devices
+    - python3 tests/stick/fresh-operation-integration.py
+    - python3 tests/stick/universal-controller-integration.py
     - python3 tests/update/preview-bounds-test.py  # bounded read-only planning
-    - python3 tests/update/mutate.py -j 1      # each listed guard of gbos-update.py reverted in a copy must turn the self-test red
     # Docker is root. This suite is the normal-user path (no network, no disk), same python entry as the lines above.
     - useradd -m tester && chown -R tester:tester "$CI_PROJECT_DIR"
     - runuser -u tester -- python3 tests/update/check-updates-test.py   # offline fixtures (install/check-updates.py, update.sh notice)
     - runuser -u tester -- python3 -I tests/stick/run_make_maint_test.py
     - runuser -u tester -- python3 -I tests/stick/public-export-test.py
+    - runuser -u tester -- python3 -I tests/stick/merge-public-test.py   # the public commit as a three-way merge, with two throwaway repositories
+    - python3 -I tests/stick/ci-maint-test.py   # this file still runs what the documents say it runs
     - runuser -u tester -- python3 -I tests/stick/docs-links-test.py   # relative links, heading anchors and translated doc pairs; offline
-    - runuser -u tester -- python3 -I tests/stick/website-test.py   # builds the website from the Markdown files and reads every page of it; offline
+    - test ! -d website || runuser -u tester -- python3 -I tests/stick/website-test.py   # builds the website from the Markdown files and reads every page of it; offline
     - python3 -I tests/stick/release-notes-gate.py   # tag gate: line 3 is release-status released, no unpublished wording anywhere in the file
 
+# Each guard of the updater taken away in a copy must turn its test red. In two parts: in one job with the tests above it took
+# almost the hour that a job may take. Only for a change that can matter to them.
+update-guards:
+  stage: test
+  <<: *deps
+  parallel: 2
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "api"
+    - if: $CI_PIPELINE_SOURCE == "trigger"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: &guard_paths
+        - install/**/*
+        - builder/lib/**/*
+        - tests/update/**/*
+        - .gitlab-ci.yml
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - if: $CI_COMMIT_BRANCH
+      changes:
+        paths: *guard_paths
+        compare_to: refs/heads/main
+  script:
+    - test "$CI_NODE_INDEX" != 1 || python3 tests/update/mutate-update-file.py  # each check of the signed update file taken away must fail that test
+    - python3 tests/update/mutate.py -j auto --part "$CI_NODE_INDEX/$CI_NODE_TOTAL"   # each listed guard of gbos-update.py (as many at once as $TMPDIR has room for, at most 4)
+
 # Docker executor jobs run as root; some guards differ for normal users, and the harness tests refuse root on purpose
+
 install-tools:
   stage: test
   <<: *deps
@@ -184,55 +260,41 @@ install-tools:
     - runuser -u tester -- bash tests/install/install-sh-test.sh
     - runuser -u tester -- bash tests/install/kano-check-test.sh
 
-harness:
+# The container build: the Dockerfile's packages, and nothing else, are what install.sh asks for. No download from Google.
+container-packages:
   stage: test
-  <<: *deps
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_COMMIT_TAG
-    - if: $CI_PIPELINE_SOURCE == "schedule"
-    - if: $CI_PIPELINE_SOURCE == "web"
-    - if: $CI_PIPELINE_SOURCE == "api"
-    - if: $CI_PIPELINE_SOURCE == "trigger"
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes: &harness_paths
-        - tests/harness/**/*
-        - tools/**/*
-        - install/**/*
-        - profiles/**/*
-        - builder/image.py
-        - builder/lib/devprofile.py
-        - builder/lib/rebuild.py
-        - .gitlab-ci.yml
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      when: never
-    - if: $CI_COMMIT_BRANCH
-      changes:
-        paths: *harness_paths
-        compare_to: refs/heads/main
   script:
-    - useradd -m tester && chown -R tester:tester "$CI_PROJECT_DIR"
-    - runuser -u tester -- bash tests/harness/run.sh
+    - bash tests/install/container-packages-test.sh
 
+# web/ is in the public repository only (see tools/release/merge-public.py): without it there is no such job.
 web:
   stage: test
   image: node:26.15.1-trixie-slim   # run.sh and serve.mjs need Node.js 24 or later; Debian trixie has 20
   <<: *deps
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      exists: &web_here [web/run.sh]
     - if: $CI_COMMIT_TAG
+      exists: *web_here
     - if: $CI_PIPELINE_SOURCE == "schedule"
+      exists: *web_here
     - if: $CI_PIPELINE_SOURCE == "web"
+      exists: *web_here
     - if: $CI_PIPELINE_SOURCE == "api"
+      exists: *web_here
     - if: $CI_PIPELINE_SOURCE == "trigger"
+      exists: *web_here
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      exists: *web_here
       changes: &web_paths
         - web/**/*
         - tests/web/**/*
         - .gitlab-ci.yml
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      exists: *web_here
       when: never
     - if: $CI_COMMIT_BRANCH
+      exists: *web_here
       changes:
         paths: *web_paths
         compare_to: refs/heads/main
@@ -259,19 +321,28 @@ mac:
   <<: *deps
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      exists: &mac_here [mac/setup.sh]
     - if: $CI_COMMIT_TAG
+      exists: *mac_here
     - if: $CI_PIPELINE_SOURCE == "schedule"
+      exists: *mac_here
     - if: $CI_PIPELINE_SOURCE == "web"
+      exists: *mac_here
     - if: $CI_PIPELINE_SOURCE == "api"
+      exists: *mac_here
     - if: $CI_PIPELINE_SOURCE == "trigger"
+      exists: *mac_here
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      exists: *mac_here
       changes: &mac_paths
         - mac/**/*
         - tests/mac/**/*
         - .gitlab-ci.yml
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      exists: *mac_here
       when: never
     - if: $CI_COMMIT_BRANCH
+      exists: *mac_here
       changes:
         paths: *mac_paths
         compare_to: refs/heads/main
@@ -279,12 +350,6 @@ mac:
     - useradd -m tester && chown -R tester:tester "$CI_PROJECT_DIR"
     - for f in $(git ls-files 'mac/*.sh' 'tests/mac/*.sh'); do bash -n "$f" || exit 1; done
     - runuser -u tester -- python3 -I tests/mac/disk-test.py
-
-# The container build: the Dockerfile's packages, and nothing else, are what install.sh asks for. No download from Google.
-container-packages:
-  stage: test
-  script:
-    - bash tests/install/container-packages-test.sh
 
 # package and release belong to the PC version: only its tags (v0.3.6) start them, not the tag of another module.
 package:

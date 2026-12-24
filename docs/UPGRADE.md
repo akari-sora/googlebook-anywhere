@@ -46,7 +46,7 @@ install/check-updates.py [--json]   # --hint 只給 install.sh / update.sh 用�
    - 原本的選項改名為 `prev-*.conf`，標題後面加「(previous version)」；
    - ESP 放得下兩個版本時才保留；Google build 相同時 kernel 共用，放得下。
 
-寫入的順序（每一步都會印出來）：state 檔 →（從安裝碟更新內建碟時：先處理隨身碟選單，見下面）→ 刪掉目標 slot 舊的選項與檔案
+寫入的順序（每一步都會印出來）：（開機分割區有損壞時：先修好，見「中途停下來」）→ state 檔 →（從安裝碟更新內建碟時：先處理隨身碟選單，見下面）→ 刪掉目標 slot 舊的選項與檔案
 → 動態分割區 → 實體分割區 → LP metadata → 新的開機檔案 →（安裝碟：隨身碟選單改開新版本）→ 切換開機選單 → 刪掉 state 檔。
 在切換之前，沒有任何選單項目會開正在寫的那個 slot。
 
@@ -63,7 +63,7 @@ install/check-updates.py [--json]   # --hint 只給 install.sh / update.sh 用�
 - 碟上的 AVB 金鑰和新版本不同（會讓 KeyMint 的金鑰、螢幕鎖失效）；
 - 機型不同；
 - KeyMint／Gatekeeper 的選擇不同；
-- Google build 比碟上的舊（更新中斷之後不一定擋得下，見下面）；
+- Google build 比碟上的舊（v0.3.6 以前（含），更新中斷之後不一定擋得下，見下面）；
 - 分割表不同（需要全新安裝）；
 - 新版本多了動態分割區（需要全新安裝）；
 - super 放不下，或超過 super 裡這個 slot 的群組上限；
@@ -74,12 +74,47 @@ install/check-updates.py [--json]   # --hint 只給 install.sh / update.sh 用�
 中途停下來時（斷電、拔線、讀回不符），ESP 上的 `/gbos/update-state.txt` 記著正在寫哪個 slot。這時：
 
 - 原本的版本仍是預設（`--without-fallback` 的例外見下面）；
-- 再跑一次同一個更新，會從那個 slot 重新寫完；
+- 斷電後可能哪個版本都開不起來，極少數情況下 ESP 放得下兩個版本時也會（模擬的 29,354 次斷電裡有 160 次，都發生在寫入「(previous version)」選單項目時）。
+  內建碟：在安裝碟上再選一次「Update Googlebook on the internal disk」；USB 碟：在寫它的那台電腦上把同一個更新再跑一次。
+  更新會寫完，這顆碟就能再開機；
+- 再跑一次同一個更新，會從那個 slot 重新寫完。若這顆碟自己的選單已經有選項換成新版本，就只補完選單，不重寫；
+- 這顆碟自己的選單已經換成新版本後才停下、接著跑的是另一個版本：正在用的新 slot 不動，寫進比較舊的那個；
+- 只要新版本可能已經開過機，比「停下的那個更新」還舊的 Google build 就會被拒絕，因為 /data 可能已經升級過。有安裝碟時，安裝碟的選單會比
+  這顆碟自己的早一步換成新版本，從那一刻起就會拒絕。如果停下的那次更新是 v0.3.6 或更早的更新程式做的，
+  它沒有留下這一刻的紀錄；進度檔壞了或不見了時，也看不出來。這兩種情況下，只要新版本的 initrd 已經寫到這顆碟上，就會拒絕；
+  把同一個更新再跑一次即可。如果停下之後，`/gbos`、`/gbos/a` 或 `/gbos/b` 資料夾，或其中的 `release.txt` 檔被刪掉或改了名字，
+  更新程式就看不出這一點；
 - `rollback` 會拒絕，要先把更新跑完。
 
-**更新如果中途停下，先把同一個更新重跑到完成，再安裝別的版本。** 手邊沒有那一版時，用比它新的版本，不要用較舊的。v0.3.6 以前（含）的更新程式，在更新中斷之後不一定會擋下較舊的 Google 組建。新系統可能已經升級過你的資料，換回舊系統後可能無法啟動。
+**更新如果中途停下，先把同一個更新重跑到完成，再安裝別的版本。** 手邊沒有那一版時，用比它新的版本，不要用較舊的：新系統可能已經升級過你的資料，
+換回舊系統後可能無法啟動。v0.3.6 以前（含）的更新程式，在更新中斷之後不一定會擋下較舊的 Google build。從 v0.3.7 起會擋下，
+由舊版更新程式做到一半的更新也一樣，但還有一個例外：上面說的資料夾或 `release.txt` 不見了或改了名字。開機分割區損壞也可能造成這種情形：
+測試的 196 個損壞位置裡有 5 個是這樣，都發生在「只有安裝碟的選單能啟動新版本」的時候。
 
-從 v0.3.6 起，每一步都確實寫進磁碟之後才做下一步，所以斷電時也是如此。例外有兩個：斷電剛好打斷寫入，讓 ESP 自己的目錄表（FAT）或 `/gbos/update-state.txt` 只寫了一半時，不會自動修復，再跑一次可能被拒絕或停住不動；被舊版工具中斷過、ESP 又只放得下一個版本的碟，若再次斷電，可能兩個版本都開不起來。第二種情況再跑一次同一個更新就會寫完。
+斷電也可能打斷開機分割區（ESP）自己的目錄表（FAT）或 state 檔的寫入，只寫了一半。下一次更新會自己處理：
+
+- 先在一份複本上算出怎麼修、用修好的複本做完所有檢查；會拒絕的話，碟上一個 byte 都不改。確定要更新了才寫回去。
+- 只會丟掉更新自己會重寫的檔案（`/gbos/`、`/loader/entries/`、`/loader/loader.conf`、`/kernel.efi`、`/initrd.img`）裡已經壞掉的。
+  其他檔案或資料夾壞了（例如 `/EFI`）就拒絕，不猜。
+- 開機分割區有損壞、而且第一個磁區和它自己的備份對「大小、配置」說法不同時也拒絕：大小看錯，好的檔案會被當成壞的。
+  這時系統通常還開得起來，但不能更新；要在另一台 Linux 上用 `fsck.fat` 檢查那個分割區，或重新安裝（資料會不見，先備份）。
+  磁碟名稱不同、「上次沒有正常卸載」這類沒有人會用到的差異，只列出來，不去動它。
+- 開機分割區壞過、state 檔壞了、或預設項目不見時，不能只看選單決定「正在用的是哪個 slot」：工具會把那個 slot 的內容整個讀一遍，
+  和它自己的 vbmeta 裡的雜湊比對（約 4 GB）。兩個 slot 都無法證明完整時就拒絕。
+- 較新的那個 slot 壞了、只剩上一版完整時，預設會先換成上一版，更新照樣可以做。但較新的版本可能已經升級過 /data，所以比它舊的
+  Google build 一律拒絕，中途停下後再跑也一樣。`plan`、`inspect` 和中途停下的訊息都會寫出兩個 build 編號；在更新完成之前，上一版不一定能用這份
+  /data 開機。那個 slot 的 build 編號完全讀不到時（更新紀錄、ramdisk、vbmeta 都壞了）也會拒絕；確定手上的版本沒有比較舊，再加
+  `--rdev MAJ:MIN` 和 `--allow-build-change` 直接執行 `gbos-update.py apply`（`lsblk -dno MAJ:MIN,SIZE,SERIAL <碟>` 會列出這兩個數字，也看得出是哪顆碟）。如果判斷錯了，舊版本可能無法用這份 /data 開機，就只能全新安裝，資料會不見。
+- `gbos-update.py inspect <碟>` 與 `plan` 會用一般文字列出哪裡壞了、修理時會丟掉什麼，不寫任何東西。
+- 安裝碟自己的開機分割區壞了：同一次更新會先用同樣的方式修好它，再繼續。只會丟掉更新自己寫進去的東西
+  （`/gbos-nvme/` 與 `/loader/entries/gbos-nvme*.conf`），接著重新寫好。安裝碟自己的檔案或選項
+  （維護系統、「Update Googlebook on the internal disk」）壞了、不見了，或 `/loader/entries/` 裡有看不出是誰的殘留，就拒絕：用另一台 Linux 的 `fsck.fat` 檢查，或重寫安裝碟，再跑一次更新。
+- 內建碟和這支安裝碟上都沒有「更新前那個版本」的開機檔案時會拒絕，並說明缺的是哪個 slot。更新停下時用的若是另一支安裝碟，請改用那一支。
+  沒有的話，就從另一台 Linux（或 Linux 隨身碟）把更新做完，不經過安裝碟：
+  `sudo python3 install/gbos-update.py apply /dev/<內建碟> --rdev MAJ:MIN --image <新映像> --mode nvme --without-fallback`。
+  `lsblk -dno MAJ:MIN,SIZE,SERIAL /dev/<內建碟>` 會列出這兩個數字，也看得出是哪顆碟。資料會保留，做完這顆碟就能自己開機。
+
+這部分只在合成的小磁碟映像上測過（在任一次寫入處切斷電源、隨機損壞），還沒有在實機上斷電測試；不處理會謊報「已寫入」的磁碟與壞軌。
 
 ## 隨身碟使用者（Linux／WSL）
 
@@ -161,7 +196,7 @@ Google 新 build 換了 kernel 時就是這種情況：KANO 的 ESP 是 64 MiB�
   （需要 root，碟上的系統不能在執行中）。它把「目前」與「previous version」兩組選項互換，什麼分割區都不寫。之後的更新會寫進換下來的那個 slot。
   - block device 一定要給 `--rdev`：先用 `lsblk -dno MAJ:MIN <碟>` 確認是哪顆碟；
   - `--stick-boot`：安裝碟上的「Googlebook (internal disk)」與「(previous version)」也跟著互換；隨身碟的複本不是這顆碟的開機檔案時（例如之後用別支安裝碟更新過）會拒絕；
-  - 更新做到一半時拒絕（要先跑完）。
+  - 更新做到一半時拒絕（要先跑完）；上一版不完整、或目前版本少了一個必要的開機選項時也拒絕（那樣就換不回來了）。
 - **Google build 不同時**：新版本開過一次以後，Android 已經把 /data 升級了。舊版本不一定能用這份 /data 開機（Android 不支援降級）。只在新版本完全開不起來（還沒碰過 /data）時，退回才可靠；否則只能全新安裝。更新時畫面會提醒這一點，`rollback` 也會拒絕，除非加 `--allow-build-change`。
 
 ## 支援 Google 的新 build（維護者）
@@ -215,9 +250,11 @@ KANO 的這次 keep-data 更新已有上述有限實機證據；其他機器仍�
   - 內建碟模式與安裝碟選單（含兩支安裝碟輪流更新）；
   - ESP 放不下時的兩種順序與中間的視窗；
   - 寫入防護。
+- `tests/update/fat-check-test.py`：損壞的開機分割區，和 mtools、`fsck.fat` 的讀法比對；`tests/update/cuts.py`（selftest 的一段）：在更新的任一次寫入處
+  切斷電源，下一次更新都必須把碟修好，結果和沒斷電時相同。
 - `tests/update/check-updates-test.py`：`check-updates.py` 與 `update.sh` 提示的離線測試（`tests/update/fixtures/updcheck/` 是兩份公開 JSON 的精簡複本，加上較新／較舊的項目；網路錯誤與逾時用本機 socket）。`GBOS_UPDCHECK_LIVE=1` 時多一項讀真正的兩個網址，預設跳過。`install.sh` 摘要裡的提示在 `tests/install/install-sh-test.sh` 測。
-- `tests/update/power_loss.py`（selftest 的一部分）：記住 ESP 在上一次 flush 時的內容，每次變更前檢查是否仍有版本能開機，在每一次 flush 之前模擬斷電，再從那個狀態把更新跑完。沒有模擬的：寫到一半的 FAT 表，以及安裝碟的開機分割區。
-- `tests/update/mutate.py`：把 `gbos-update.py` 列出的防護與每一次 flush 逐一在暫存複本裡拿掉，每一項都必須讓 selftest 至少一項檢查失敗（改壞後無法編譯、或 selftest 沒有任何一項失敗就崩潰，都算這個清單的錯誤）。不在清單上的：只在寫入程式本身出錯時才會觸發的事後檢查，以及要真的 block device 才能測的 sysfs 路徑檢查（`tests/install/run.sh` 用 loop 裝置測）。
+- `tests/update/power_loss.py`（selftest 的一部分）：記住 ESP 在上一次 flush 時的內容，每次變更前檢查是否仍有版本能開機，在每一次 flush 之前模擬斷電，再從那個狀態把更新跑完。
+- `tests/update/mutate.py`：把 `gbos-update.py` 列出的防護與每一次 flush 逐一在暫存複本裡拿掉，每一項都必須讓 selftest 或 `fat-check-test.py` 至少一項檢查失敗（改壞後無法編譯、或 selftest 沒有任何一項失敗就崩潰，都算這個清單的錯誤）。不在清單上的：只在寫入程式本身出錯時才會觸發的事後檢查，以及要真的 block device 才能測的 sysfs 路徑檢查（`tests/install/run.sh` 用 loop 裝置測）。
 - `tests/update/qemu-update.py <空目錄> <N> <N+1>`：真的映像，Linux＋KVM。依序：
   1. N 第一次開機（/data 格式化）；
   2. 更新；

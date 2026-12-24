@@ -24,6 +24,75 @@ def v(*args):
     r = subprocess.run([sys.executable, "-I", str(W / "gbos.py"), *map(str, args)], capture_output=True, text=True)
     return r.returncode == 0, (r.stdout + r.stderr).strip()
 
+# --- copy-partition: zeros are written only where the target holds something else
+def copy_case(name, source, target, wrote):
+    (W / "cp.src").write_bytes(source); (W / "cp.dst").write_bytes(target)
+    before = (W / "cp.dst").stat().st_ino
+    r = subprocess.run([sys.executable, "-I", str(W / "gbos.py"), "copy-partition", str(W / "cp.src"), str(W / "cp.dst"), "/dev/null"], capture_output=True, text=True)
+    check(f"copy-partition: {name}", r.returncode == 0 and (W / "cp.dst").read_bytes() == source and (W / "cp.dst").stat().st_ino == before
+          and r.stdout.startswith(f"ok   {wrote} of {len(source) >> 20} MiB written") and len(r.stdout.splitlines()) == 1)
+M4, noise = 4 << 20, random.Random(3).randbytes(4 << 20)
+image4 = noise + bytes(2 * M4) + noise[:M4 // 2] + bytes(M4 // 2) + bytes(M4 + (1 << 20))      # the last piece is short
+copy_case("a target of zeros gets only the data", image4, bytes(len(image4)), 8)
+copy_case("old data under the image's zeros goes", image4, (b"\xa5" * len(image4)), len(image4) >> 20)
+copy_case("one old byte under the zeros goes", image4, bytes(M4 + 5) + b"\1" + bytes(len(image4) - M4 - 6), 12)
+copy_case("one old byte in the short last piece goes", image4, bytes(len(image4) - 1) + b"\1", 9)
+(W / "cp.dst").write_bytes(bytes(len(image4) - 512)); was = (W / "cp.dst").read_bytes()
+r = v("copy-partition", W / "cp.src", W / "cp.dst", "/dev/null")
+check("copy-partition: a target of another size is refused, nothing written", not r[0] and "bytes" in r[1] and (W / "cp.dst").read_bytes() == was)
+for name, old, new in (("zeros are left out without a look at the target", "if b != zero or not is_zero(off, zero):", "if b != zero:"),
+                       ("everything is written", "if b != zero or not is_zero(off, zero):", "if True:")):
+    code = m.group(1); assert code.count(old) == 1
+    (W / "bad.py").write_text(code.replace(old, new) + "\n")
+    (W / "cp.dst").write_bytes(bytes(M4 + 5) + b"\1" + bytes(len(image4) - M4 - 6))
+    r = subprocess.run([sys.executable, "-I", str(W / "bad.py"), "copy-partition", str(W / "cp.src"), str(W / "cp.dst"), "/dev/null"], capture_output=True, text=True)
+    check(f"copy-partition: the checks above notice when {name}", (W / "cp.dst").read_bytes() != image4 or not r.stdout.startswith("ok   12 of"))
+# a read of the target that fails, or ends early: written, not left out
+for name, fault in (("fails", "raise OSError(5, 'Input/output error')"), ("ends early", "return b''")):
+    (W / "cp.dst").write_bytes(bytes(M4 + 5) + b"\1" + bytes(len(image4) - M4 - 6))
+    (W / "fault.py").write_text(f"""import os, sys
+real, target = os.pread, os.stat(sys.argv[4]).st_ino
+def pread(fd, n, off):
+    if os.fstat(fd).st_ino == target and off == {2 * M4}: {fault}
+    return real(fd, n, off)
+os.pread = pread
+exec(compile(open(sys.argv.pop(1)).read(), "gbos.py", "exec"))
+""")
+    r = subprocess.run([sys.executable, "-I", str(W / "fault.py"), str(W / "gbos.py"), "copy-partition", str(W / "cp.src"), str(W / "cp.dst"), "/dev/null"],
+                       capture_output=True, text=True)
+    check(f"copy-partition: a target read that {name} means write", r.returncode == 0 and (W / "cp.dst").read_bytes() == image4
+          and r.stdout.startswith("ok   16 of"))
+
+# --- the installer's own lines around it: the copy, then the whole of super read back from the disk
+step = re.search(r'^blockdev --flushbufs "\$\(pdev "\$T" "\$SN"\)".*?^log "ok   super \(read back[^\n]*\n', src, re.S | re.M)
+dsha = re.search(r"^devsha\(\) \{.*\}$", src, re.M)
+check("the installer's lines that copy super and read it back are found", bool(step and dsha))
+CB = W / "copybin"; CB.mkdir()
+(CB / "blockdev").write_text("#!/bin/sh\nexit 0\n")                     # these are files here, not block devices
+(CB / "dd").write_text('#!/bin/sh\nfor a; do case "$a" in if=*) exec cat "${a#if=}" ;; esac; done\nexit 1\n')
+for x in ("blockdev", "dd"): (CB / x).chmod(0o755)
+def super_step(target, code=m.group(1), lines=step.group(0)):
+    d = W / "superstep"; d.mkdir(exist_ok=True)
+    (d / "gbos.py").write_text(code + "\n"); (d / "stick5").write_bytes(image4); (d / "disk5").write_bytes(target)
+    sh = ("set -euo pipefail\nlog() { echo \"$*\"; }\ndie() { echo \"DIE $*\"; exit 1; }\npdev() { echo \"$1$2\"; }\n" + dsha.group(0) + "\n"
+          f"W={d} SRC={d}/stick T={d}/disk SN=5 TTY=null SLEN={len(image4)} SSHA={hashlib.sha256(image4).hexdigest()}\n" + lines)
+    r = subprocess.run(["bash", "-c", sh], capture_output=True, text=True, env={"PATH": f"{CB}:{Path(sys.executable).parent}:/usr/bin:/bin:/sbin:/usr/sbin"})
+    return r.returncode, r.stdout, (d / "disk5").read_bytes() == image4
+blind = m.group(1).replace("if b != zero or not is_zero(off, zero):", "if b != zero:")
+old_byte = bytes(M4 + 5) + b"\1" + bytes(len(image4) - M4 - 6)
+rc, out, same = super_step(old_byte)
+check("installing super: old data under the image's zeros, the installer goes on with an equal disk", rc == 0 and same and "matches the image" in out)
+rc, out, same = super_step(old_byte, blind)
+check("installing super: a block left out by mistake that is not zero on the disk: the read-back stops the installation",
+      rc == 1 and not same and "DIE super on" in out and "does not match the image (read back from the disk)" in out)
+rc, out, same = super_step(old_byte, blind, re.sub(r'^\[ "\$\(devsha.*\n', "", step.group(0), flags=re.M))
+check("installing super: without the read-back line nothing would notice it (so the check above tests that line)", rc == 0 and not same)
+rc, out, same = super_step(bytes(len(image4) - 512))
+check("installing super: a copy step that fails stops the installation, and the log says why",
+      rc == 1 and re.search(r"^DIE copying super to \S+ failed: ERROR: \S+ has \d+ bytes, \S+ has \d+$", out, re.M))
+rc, out, same = super_step(old_byte)
+check("installing super: the progress is not in the log", rc == 0 and "%" not in out and "\r" not in out)
+
 # --- a 96 MiB image with the partitions the installer cares about
 rnd = random.Random(7)
 SECT = 96 * 2048

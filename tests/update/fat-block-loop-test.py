@@ -16,6 +16,7 @@ import signal
 import stat
 import subprocess
 import tempfile
+import time
 import types
 import unittest
 from unittest import mock
@@ -79,8 +80,13 @@ def cleanup_owned(backing, size=SIZE):
     for loop in matches:
         current = owned_loop(loop, backing, size=size)
         command('losetup', '--detach', loop)
-        if Path(current[1], 'loop/backing_file').exists():
-            raise RuntimeError('owned loop still configured after detach')
+        # udev looks at a loop once more after it was written; the kernel lets go of it when udev is done, some ms later.
+        # A descriptor that this process still holds keeps it for good.
+        until = time.monotonic() + 10
+        while Path(current[1], 'loop/backing_file').exists():
+            if time.monotonic() > until:
+                raise RuntimeError('owned loop still configured after detach')
+            time.sleep(.02)
         print(json.dumps({'event': 'OWNED_LOOP_DETACHED', 'loop': loop}), flush=True)
     for row in loop_rows():
         if row['back-ino'] is None or row['back-maj:min'] is None:

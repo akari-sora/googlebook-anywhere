@@ -403,7 +403,14 @@ old_fs = " /data ext4 rw,nodev,noatime,nosuid,errors=panic "
 assert new_ud.count(old_fs) == 1, "userdata ext4 options"
 new_ud = new_ud.replace(old_fs, " /data f2fs nodev,noatime,nosuid,discard ")
 ft = ft.replace(ud[0], new_ud)
-ft = "\n".join(l for l in ft.splitlines() if "voldmanaged=usb" not in l) + "\n"
+# No vold-managed volumes: USB, SD/MMC readers and further NVMe disks are not mounted or offered for formatting
+# (builder/lib/vendor_fstab.py). The stock fstab has three such entries; any other voldmanaged= flag stops the build.
+import vendor_fstab
+try:
+    ft, vold_removed = vendor_fstab.drop_voldmanaged(ft)
+except ValueError as exc:
+    raise SystemExit(str(exc))
+print("fstab: removed %d vold-managed entries: %s" % (len(vold_removed), ", ".join(l.split()[0] for l in vold_removed) or "none"))
 fst.write_text(ft)
 bp = tree / "build.prop"
 bp.write_text(bp.read_text().rstrip("\n") + "\n# KANO debug: serial console shell\nro.debuggable=1\n")

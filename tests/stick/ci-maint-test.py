@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""The stick CI job runs the offline make-maint suite, and names platform skips.
+"""The stick CI job runs the offline make-maint suite, the updater's guards run in a job of their own, and platform skips are named.
 
 Reads .gitlab-ci.yml as text. Does not call GitLab and does not run the suite.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -21,7 +22,11 @@ EXPORT_LINE = "runuser -u tester -- python3 -I tests/stick/public-export-test.py
 STICK_LINES = (
     "python3 tests/stick/selftest.py",
     "python3 tests/update/selftest.py",
-    "python3 tests/update/mutate.py",
+)
+# in several parts: every part has to run, so the number of parts is that of the jobs
+GUARD_LINES = (
+    'test "$CI_NODE_INDEX" != 1 || python3 tests/update/mutate-update-file.py',
+    'python3 tests/update/mutate.py -j auto --part "$CI_NODE_INDEX/$CI_NODE_TOTAL"',
 )
 
 
@@ -61,6 +66,12 @@ def main():
     for line in STICK_LINES:
         if not any(command.startswith(line) for command in commands):
             fail(f"stick job no longer runs {line}")
+    guards = [line.strip().removeprefix("- ") for line in job_body(text, "update-guards")]
+    if "stage: test" not in guards or not any(re.fullmatch(r"parallel: [2-9]", line) for line in guards):
+        fail("update-guards is not a test-stage job in several parts")
+    for line in GUARD_LINES:
+        if not any(re.split(r"\s+#", command)[0] == line for command in guards):
+            fail(f"update-guards no longer runs {line}")
     if not any(item == "- " + MAINT_LINE for item in script):
         fail("stick job does not run the offline make-maint suite as tester")
     useradd_at = [i for i, item in enumerate(script) if item.startswith("- useradd -m tester")]

@@ -123,6 +123,7 @@ class ChunkReads(unittest.TestCase):
         inst = type('Inst', (), {})()
         inst.current, inst.target = 'a', 'b'
         inst.shared_digest, inst.resume = None, False
+        inst.repair, inst.begin = [], lambda: u.WRITING.append(True)
         inst.fat, inst.lp, inst.super = fat, FakeLP(), {'start': 0}
         inst.slot_of = {'lapis-quiet.conf': 'a'}
         inst.state_text = lambda ident: 'updating b\nfrom a\n'

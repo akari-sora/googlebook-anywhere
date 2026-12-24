@@ -14,6 +14,7 @@ if not __debug__:
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import devprofile
 import build_record
+import empty_slot_b
 import usb_smoke
 from qemu_write_trace import nvme_trace_safe, userdata_write_bytes
 GBOS_OUT = Path(os.environ["GBOS_OUT"])
@@ -803,6 +804,8 @@ def record_not_run(not_run):
                 print(line, flush=True)
                 info.write(line + "\n")
 
+if empty_slot_b.enabled(os.environ):
+    empty_slot_b.empty(IMG)
 before = sha256(IMG)
 def vendor_rc_rejections(log):
     """Lines where init names one of the project's own vendor rc files and reports a refusal.
@@ -829,6 +832,8 @@ def publish_record(digest, status, not_run):
               "authority": "UNSIGNED_BUILDER_SELF_REPORT"}
     if os.environ.get("GBOS_SETUP_PIN_SKIP") == "1":
         record["options"]["setup_pin_skip"] = True
+    if os.environ.get("GBOS_EMPTY_SLOT_B") == "1":
+        record["options"]["empty_slot_b"] = True
     build_record.publish(IMG, FINAL, digest, record, True)
 
 checks = {}

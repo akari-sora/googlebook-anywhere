@@ -5,6 +5,8 @@
 #        By default /data (userdata) is grown to fill the stick (see wusb_py write); --no-grow keeps the image's own
 #            userdata size, as before.
 #        --skip-identical --no-grow compares existing bytes and writes only differing chunks on equal-size media.
+#        --skip-zeros (experimental) reads the disk where the image holds zeros and writes there only what is not zero
+#            yet. More than half of an image is zeros. The full read-back and comparison stay as they are.
 #        install/write-usb.sh --check-only <image> <disk>   every check, nothing written. --check-only runs the same
 #            re-check that follows the serial prompt in a real run (without the prompt). As a normal user it skips the
 #            one probe that needs root (the exclusive open) and says so.
@@ -41,11 +43,11 @@
 # Test hook: GBOS_WUSB_TEST_SYSFS=<dir> stands in for /sys. It is honoured only together with --check-only (anything
 # else refuses), so it can never steer a write. tests/install/run.sh uses it.
 set -euo pipefail
-USAGE="usage: sudo write-usb.sh [--skip-identical] [--no-grow | --keep-data [--without-fallback]] <googlebook-kano.img> /dev/disk/by-id/usb-...   or   write-usb.sh --check-only <image> <disk>"
+USAGE="usage: sudo write-usb.sh [--skip-zeros | --skip-identical] [--no-grow | --keep-data [--without-fallback]] <googlebook-kano.img> /dev/disk/by-id/usb-...   or   write-usb.sh --check-only <image> <disk>"
 PHASE=
 refuse() { echo "refusing${PHASE:+ ($PHASE)}: $*"; exit 2; }
 
-CHECK_ONLY=0 KEEP=0 NOFALLBACK=0 GROW=grow SKIP_IDENTICAL=0
+CHECK_ONLY=0 KEEP=0 NOFALLBACK=0 GROW=grow SKIP_IDENTICAL=0 SKIP_ZEROS=0
 while [ $# -gt 2 ]; do
     case "$1" in
         --check-only) CHECK_ONLY=1; shift ;;
@@ -53,6 +55,7 @@ while [ $# -gt 2 ]; do
         --without-fallback) NOFALLBACK=1; shift ;;
         --no-grow) GROW=nogrow; shift ;;
         --skip-identical) SKIP_IDENTICAL=1; shift ;;
+        --skip-zeros) SKIP_ZEROS=1; shift ;;
         *) break ;;
     esac
 done
@@ -60,6 +63,7 @@ if [ $# -ne 2 ]; then echo "$USAGE"; exit 2; fi
 [ "$NOFALLBACK" = 0 ] || [ "$KEEP" = 1 ] || { echo "--without-fallback goes with --keep-data"; exit 2; }
 [ "$GROW" = grow ] || [ "$KEEP" = 0 ] || { echo "--no-grow is for a fresh write; --keep-data never changes the GPT"; exit 2; }
 [ "$SKIP_IDENTICAL" = 0 ] || { [ "$KEEP" = 0 ] && [ "$GROW" = nogrow ]; } || { echo "--skip-identical requires --no-grow and cannot be combined with --keep-data"; exit 2; }
+[ "$SKIP_ZEROS" = 0 ] || [ "$SKIP_IDENTICAL$KEEP" = 00 ] || { echo "--skip-zeros is for a fresh write without --skip-identical"; exit 2; }
 if [ "$KEEP" = 1 ]; then GROW=nogrow; fi
 case ${BASH_SOURCE[0]} in */*) HERE=${BASH_SOURCE[0]%/*} ;; *) HERE=. ;; esac
 ENGINE=$HERE/gbos-update.py
@@ -182,6 +186,8 @@ write <image> <sha256> <device> <major:minor> <device bytes> <sysfs device path>
     and protective MBR updated, the old backup left where it was), drop the cache again and read all of it back. The
     exclusive descriptor stays open until that last comparison is done. In skip-identical mode, use one exclusive
     O_RDWR descriptor for byte comparisons, writes and cache-invalidated readback; it requires equal sizes and nogrow.
+    In skip-zeros mode the descriptor is O_RDWR too: where the image holds zeros the disk is read first and written only
+    if it holds something else. Everything after the copy is the same as in the full mode.
     With grow (what write-usb.sh passes unless
     --no-grow), the same step also gives userdata the free space at the end of the disk: if userdata is the last
     partition it is extended in place, otherwise its entry moves to the first 1 MiB boundary after the last partition
@@ -205,6 +211,7 @@ import zlib
 BLKFLSBUF = 0x1261  # _IO(0x12, 97): write back and drop the block device's page cache
 BLKSSZGET = 0x1268  # _IO(0x12, 104): logical sector size
 CHUNK = 16 << 20
+PIECE = 4 << 20  # skip-zeros decides per piece
 SYNC_EVERY = 256 << 20
 MIB = 1 << 20
 started = False  # set right before the first byte goes to the device
@@ -373,6 +380,45 @@ def copy_skipping(ifd, wfd, size, sha, dev):
             synced = done
         prog.show(done)
     prog.show(done, final=True)
+    if h.hexdigest() != sha:
+        raise Stop("the image changed while it was being written (its sha256 is now %s)" % h.hexdigest())
+
+
+def copy_skipping_zeros(ifd, wfd, size, sha, dev):
+    """copy(), but where the image holds zeros the disk is read first and only written if it holds something else. What
+    cannot be read is written too: that can make it readable again, and the comparison of the whole disk decides."""
+    global started
+    drop_owned_cache(wfd, dev)  # so that the disk is read, not pages somebody cached earlier
+    h = hashlib.sha256()
+    prog = Progress("done", size)
+    done = synced = wrote = unread = 0
+    while done < size:
+        buf = read_full(ifd, min(CHUNK, size - done), "the image", done)
+        h.update(buf)
+        for at in range(0, len(buf), PIECE):
+            piece = buf[at:at + PIECE]
+            zero = bytes(len(piece))
+            try:
+                if piece == zero and pread_full(wfd, len(piece), done + at, dev) == zero:
+                    continue
+            except Stop as e:
+                if not isinstance(e.__context__, OSError):
+                    raise                                       # the disk ends here
+                unread += 1
+            started = True
+            pwrite_full(wfd, piece, done + at, dev)
+            wrote += len(piece)
+        done += len(buf)
+        if done - synced >= SYNC_EVERY or done == size:
+            try:
+                os.fsync(wfd)
+            except OSError as e:
+                raise Stop("flushing %s failed below byte %d: %s" % (dev, done, e.strerror))
+            synced = done
+        prog.show(done)
+    prog.show(done, final=True)
+    print("== %d of %d MiB written; the rest is zeros that %s held already" % (wrote // MIB, size // MIB, dev)
+          + ("; %d places could not be read before they were written" % unread if unread else ""), file=sys.stderr)
     if h.hexdigest() != sha:
         raise Stop("the image changed while it was being written (its sha256 is now %s)" % h.hexdigest())
 
@@ -622,7 +668,7 @@ def verify(ifd, wfd, dev, rdev, size, sha, owned=False):
 
 
 def write(img, sha, dev, rdev_text, devbytes_text, syspath, grow="nogrow", mode="full"):
-    if mode not in ("full", "skip-identical"):
+    if mode not in ("full", "skip-identical", "skip-zeros"):
         raise Stop("bad write mode")
     rdev = parse_rdev(rdev_text)
     if len(sha) != 64 or sha.strip("0123456789abcdef"):
@@ -644,7 +690,7 @@ def write(img, sha, dev, rdev_text, devbytes_text, syspath, grow="nogrow", mode=
     if mode == "skip-identical" and (plan["n"] != plan["img_n"] or plan.get("grow")):
         raise Stop("skip-identical requires an unchanged full-size GPT")
     check_node(dev, rdev)
-    flags = (os.O_RDWR if mode == "skip-identical" else os.O_WRONLY) | os.O_EXCL
+    flags = (os.O_WRONLY if mode == "full" else os.O_RDWR) | os.O_EXCL
     wfd = open_dev(dev, flags, rdev)
     # the number still belongs to the disk that was confirmed: same sysfs device, size and sector size
     real = os.path.realpath("/sys/dev/block/" + rdev_str(rdev))
@@ -661,7 +707,7 @@ def write(img, sha, dev, rdev_text, devbytes_text, syspath, grow="nogrow", mode=
         copy_skipping(ifd, wfd, size, sha, dev)
         verify(ifd, wfd, dev, rdev, size, sha, owned=True)
     else:
-        copy(ifd, wfd, size, sha, dev)
+        (copy_skipping_zeros if mode == "skip-zeros" else copy)(ifd, wfd, size, sha, dev)
         verify(ifd, wfd, dev, rdev, size, sha)
     global gpt_phase
     gpt_phase = True
@@ -855,6 +901,7 @@ fi
 echo "== writing $SIZE bytes to $I_NODE"
 WUSB_MODE_ARGS=()
 if [ "$SKIP_IDENTICAL" = 1 ]; then WUSB_MODE_ARGS=(skip-identical); fi
+if [ "$SKIP_ZEROS" = 1 ]; then WUSB_MODE_ARGS=(skip-zeros); fi
 if wusb_py write "$IMG" "$SHA" "$I_NODE" "$I_RDEV" "$I_BYTES" "$I_SYSPATH" "$GROW" ${WUSB_MODE_ARGS[@]+"${WUSB_MODE_ARGS[@]}"}; then :; else
     rc=$?
     if [ "$rc" = 2 ]; then echo "nothing was written to $I_NODE"; exit 2; fi

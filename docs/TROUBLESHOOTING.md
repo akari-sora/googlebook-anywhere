@@ -85,9 +85,11 @@
 
 - **症狀**：`generic-x86` 開機後，Android 把內建 eMMC 顯示成外接儲存裝置。
 - **可能原因**：`generic-x86` 映像會在開機時藏起內建 **NVMe**
-  （`initcall_blacklist=nvme_init`），但**內建碟是 eMMC 的電腦目前沒有藏起來**。
+  （`initcall_blacklist=nvme_init`），但**內建碟是 eMMC 的電腦目前沒有藏起來**，
+  v0.3.6 以前（含）的映像又保留了原版 vendor fstab 的 `mmc_host` 項目，Android 就把它當成記憶卡。
 - **怎麼辦**：**不要**對它做格式化，也**不要**選「用作內部儲存空間」，
-  以免覆蓋掉原本的內容。
+  以免覆蓋掉原本的內容。用 v0.3.7 或更新的版本重建映像：vendor fstab 不再有任何 `voldmanaged=` 項目，
+  Android 不會掛載 eMMC、記憶卡、USB 隨身碟或第二顆 NVMe，也不會提示格式化（尚未實機驗證）。
 
 ## 音效問題
 

@@ -205,11 +205,17 @@ class BoundedTargetFat(unittest.TestCase):
                 self.fat.ls('/')
 
     def test_mutable_write_rejects_mismatched_readback(self):
-        with patch.object(self.fat, '_mutate') as mutate, \
+        with patch.object(self.fat, '_mutate') as mutate, patch.object(self.fat, 'exists', return_value=True), \
              patch.object(self.fat, 'read', return_value=b'different'):
             with self.assertRaisesRegex(u.Failed, 'reads back different'):
                 self.fat.write('/file', b'expected')
         mutate.assert_called_once()
+
+    def test_file_that_is_right_is_not_replaced(self):
+        with patch.object(self.fat, '_mutate') as mutate, patch.object(self.fat, 'exists', return_value=True), \
+             patch.object(self.fat, 'read', return_value=b'expected'):
+            self.fat.write('/file', b'expected')
+        mutate.assert_not_called()
 
 
 @unittest.skipUnless(hasattr(os, 'memfd_create') and sys.platform.startswith('linux'), 'requires Linux memfd seals')

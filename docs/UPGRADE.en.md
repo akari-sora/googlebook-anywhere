@@ -48,7 +48,7 @@ The released image fills only slot a. `install/gbos-update.py` writes the new ve
    - the original entries are renamed to `prev-*.conf`, with "(previous version)" added after the title;
    - they are kept only when the ESP can hold two versions; when the Google build is the same, the kernel is shared and they fit.
 
-The order of writes (every step is printed): state file → (when updating the internal disk from the installer stick: the stick's menu is handled first, see below) → delete the target slot's old entries and files
+The order of writes (every step is printed): (when the boot partition is damaged: it is repaired first, see "When it stops partway" below) → state file → (when updating the internal disk from the installer stick: the stick's menu is handled first, see below) → delete the target slot's old entries and files
 → dynamic partitions → physical partitions → LP metadata → new boot files → (installer stick: the stick's menu is changed to boot the new version) → switch the boot menu → delete the state file.
 Before the switch, no menu entry boots the slot that is being written.
 
@@ -65,7 +65,7 @@ Before it starts writing, it refuses in the following cases, without writing a s
 - the AVB key on the disk differs from the new version's (this would invalidate the KeyMint keys and the screen lock);
 - the model differs;
 - the KeyMint/Gatekeeper choice differs;
-- the Google build is older than the one on the disk (not always after an interrupted update, see below);
+- the Google build is older than the one on the disk (up to v0.3.6 not always after an interrupted update, see below);
 - the partition table differs (a fresh installation is needed);
 - the new version has additional dynamic partitions (a fresh installation is needed);
 - it does not fit in super, or it exceeds the group limit of this slot in super;
@@ -76,12 +76,26 @@ Before it starts writing, it refuses in the following cases, without writing a s
 When it stops partway (power loss, the cable being pulled, a readback mismatch), `/gbos/update-state.txt` on the ESP records which slot is being written. In that case:
 
 - the original version is still the default (for the `--without-fallback` exception, see below);
-- running the same update once more writes that slot again from the beginning to completion;
+- after a power cut it can happen that nothing starts, in rare cases also when the ESP has room for both versions (160 of 29,354 simulated power cuts, all while the "(previous version)" entries are written). For an internal disk, choose "Update Googlebook on the internal disk" on the installer stick again; for a USB stick, run the same update again on the computer that wrote it. That finishes the update, and the disk starts again;
+- running the same update once more writes that slot again to completion. When an entry of the disk's own menu has been switched to the new version already, only the menu is finished;
+- when it stopped after the disk's own menu had been switched, and another release is run next: the new slot, which is in use now, is left alone, and the older one is written;
+- as soon as the new version may have booted, a Google build older than that of the update that stopped is refused, because /data may have been upgraded. With an installer stick, the stick's menu is switched to the new version before the disk's own, and it is refused from that moment on. An updater up to v0.3.6 leaves no record of that moment, and a state file that is damaged or lost does not tell it either: in both cases the older build is refused as soon as the new version's initrd is on this disk. Running the same update again finishes it. The updater cannot see this if the folder `/gbos`, `/gbos/a` or `/gbos/b`, or the file `release.txt` in it, was deleted or renamed after the stop;
 - `rollback` refuses; the update has to be run to completion first.
 
-**If an update stopped partway, run the same update again until it finishes, before you install any other release.** If you no longer have that release, use a newer one, never an older one. Up to v0.3.6 the updater does not always refuse an older Google build after an interrupted update. The newer system may already have upgraded your data, and the older one may then not start with it.
+**If an update stopped partway, run the same update again until it finishes, before you install any other release.** If you no longer have that release, use a newer one, never an older one: the newer system may already have upgraded your data, and the older one may then not start with it. Up to v0.3.6 the updater does not always refuse an older Google build after an interrupted update. From v0.3.7 on it does, also for an update that an older updater left unfinished, with one gap: a folder or `release.txt` that is gone or has another name, as said above. Damage to the boot partition can do that too: it was so at 5 of the 196 damaged places that were tested, each time while only the installer stick's menu could start the new version.
 
-Since v0.3.6 each step is on the disk before the next one starts, so this also holds for a power cut. Exceptions: a cut in the middle of a write that leaves the tables of the ESP itself (FAT) or `/gbos/update-state.txt` half written is not repaired, and another run may then be refused or hang; and a disk that an older version left interrupted, whose ESP holds only one version, may start neither version if the power goes again. In the second case, running the same update once more completes it.
+A power cut can also interrupt a write to the tables (FAT) of the boot partition (ESP) itself, or to the state file, and leave it half written. The next update deals with that:
+
+- It works out the repair on a copy first, and makes all its checks with the repaired copy. When it refuses, not one byte of the disk is changed. The repair is written only when the update really starts.
+- It drops only damaged files that an update writes anyway (`/gbos/`, `/loader/entries/`, `/loader/loader.conf`, `/kernel.efi`, `/initrd.img`). When another file or folder is damaged (for example `/EFI`), it refuses and does not guess.
+- It also refuses when the boot partition is damaged and the first sector and its spare copy say different things about sizes and layout: with a wrong size, good files would look damaged. The system usually still starts then, but it cannot be updated; check that partition with `fsck.fat` from another Linux system, or install again (the data is lost, so back it up first). Differences that nothing uses, such as another volume name or "not unmounted cleanly", are listed and left alone.
+- When the boot partition was damaged, the state file is damaged, or the default entry is gone, the menu alone cannot tell which slot is in use: the tool reads that whole slot and compares it with the hashes in its own vbmeta (about 4 GB). When neither slot can be proved complete, it refuses.
+- When the newer slot is damaged and only the previous version is complete, the previous version becomes the default first, and the update can go on. But the newer version may have upgraded /data already, so every Google build older than that one is refused, also when the update stops partway and is run again. `plan`, `inspect` and the message of a stopped update name both build numbers; until the update is complete, the previous version may not start with this /data. When the build number of that slot cannot be read at all (update record, ramdisk and vbmeta are all damaged), it refuses as well; if you are sure that your release is not older, run `gbos-update.py apply` directly with `--rdev MAJ:MIN` and `--allow-build-change` (`lsblk -dno MAJ:MIN,SIZE,SERIAL <disk>` shows the two numbers and which disk it is). If you are wrong about that, the older version may not start with this /data; then only a fresh installation is left, and the data is lost.
+- `gbos-update.py inspect <disk>` and `plan` say in plain words what is damaged and what a repair would drop, and write nothing.
+- When the installer stick's own boot partition is damaged, the same update repairs it in the same way first and then goes on. It drops only what an update wrote there (`/gbos-nvme/` and `/loader/entries/gbos-nvme*.conf`), and writes that again. When the stick's own files or entries (the maintenance system, "Update Googlebook on the internal disk") are damaged or gone, or when `/loader/entries/` has left-overs that cannot be told, it refuses: check the partition with `fsck.fat` from another Linux system, or write the installer stick again, then run the update again.
+- It refuses when neither the internal disk nor this installer stick has the boot files of the version that ran before the update, and says which slot is missing. If another installer stick was used when the update stopped, use that one. If there is none, finish the update from another Linux system (or a Linux live stick), without the installer stick: `sudo python3 install/gbos-update.py apply /dev/<internal-disk> --rdev MAJ:MIN --image <new-image> --mode nvme --without-fallback`. `lsblk -dno MAJ:MIN,SIZE,SERIAL /dev/<internal-disk>` shows the two numbers and which disk it is. Your data stays, and the disk starts on its own once that is done.
+
+This was tested only on small synthetic disk images (the power cut at any write, random damage), not yet with a power cut on real hardware. Disks that say "written" when it is not, and bad sectors, are not covered.
 
 ## USB stick users (Linux/WSL)
 
@@ -163,7 +177,7 @@ The failed candidate of 2026-10-29 went back to the old version twice with data 
   (needs root, and the system on the disk must not be running). It swaps the "current" and "previous version" sets of entries and writes no partition at all. Later updates are written into the slot that was swapped out.
   - for a block device, `--rdev` must always be given: first confirm which disk it is with `lsblk -dno MAJ:MIN <disk>`;
   - `--stick-boot`: "Googlebook (internal disk)" and "(previous version)" on the installer stick are swapped as well; it refuses when the stick's copies are not this disk's boot files (for example after a later update with a different installer stick);
-  - it refuses when an update is half done (run it to completion first).
+  - it refuses when an update is half done (run it to completion first), and when the previous version is not complete or the current one lacks a required boot entry (there would be no way back then).
 - **When the Google build differs**: once the new version has booted once, Android has already upgraded /data. The old version is not guaranteed to boot with this /data (Android does not support downgrades). Going back is reliable only when the new version cannot boot at all (and has not touched /data yet); otherwise the only option is a fresh installation. The screen reminds you of this during the update, and `rollback` also refuses unless `--allow-build-change` is added.
 
 ## Supporting a new Google build (maintainers)
@@ -218,8 +232,9 @@ Steps for adding a build:
   - the two orders when the ESP cannot hold both, and the window in between;
   - the write guard.
 - `tests/update/check-updates-test.py`: offline tests of `check-updates.py` and of the `update.sh` hint (`tests/update/fixtures/updcheck/` holds trimmed copies of the two public JSON documents, plus newer/older entries; network errors and timeouts use a local socket). With `GBOS_UPDCHECK_LIVE=1` there is one more item that reads the two real URLs; it is skipped by default. The hint in the `install.sh` summary is tested in `tests/install/install-sh-test.sh`.
-- `tests/update/power_loss.py` (part of the selftest): keeps what the ESP held at the last flush, checks before every change that something would still start, cuts the power before each flush, and finishes the update from there. Not modelled: torn FAT tables and the installer stick's boot partition.
-- `tests/update/mutate.py`: removes the listed guards and each disk flush of `gbos-update.py` one by one in a temporary copy; each one must make at least one selftest check fail (if the broken copy cannot be compiled, or it crashes without any selftest check failing, both count as an error in this list). Not on the list: after-the-fact checks that trigger only when the writing program itself goes wrong, and the sysfs path check that needs a real block device to test (`tests/install/run.sh` tests it with a loop device).
+- `tests/update/fat-check-test.py`: a damaged boot partition, read against mtools and `fsck.fat`; `tests/update/cuts.py` (a section of the selftest): cuts the power at any write of an update, and the next update has to repair the disk, with the same result as without the cut.
+- `tests/update/power_loss.py` (part of the selftest): keeps what the ESP held at the last flush, checks before every change that something would still start, cuts the power before each flush, and finishes the update from there.
+- `tests/update/mutate.py`: removes the listed guards and each disk flush of `gbos-update.py` one by one in a temporary copy; each one must make at least one check of the selftest or of `fat-check-test.py` fail (if the broken copy cannot be compiled, or it crashes without any selftest check failing, both count as an error in this list). Not on the list: after-the-fact checks that trigger only when the writing program itself goes wrong, and the sysfs path check that needs a real block device to test (`tests/install/run.sh` tests it with a loop device).
 - `tests/update/qemu-update.py <empty-dir> <N> <N+1>`: real images, Linux + KVM. In order:
   1. first boot of N (/data is formatted);
   2. update;

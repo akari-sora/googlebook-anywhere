@@ -152,6 +152,8 @@ GPU 加速，尚未在任何實體 PC 上測試，見下面「其他 x86-64 電�
 
 在一台 12 執行緒、NVMe 的 Linux 主機上約 10 分鐘（base 2.5 分鐘、映像與兩個 QEMU 測試 7.5 分鐘）。
 
+這不含 7.7 GB 的下載：在每秒 17 到 60 MB 的線路上要 2 到 8 分鐘。想讓一台電腦只下載一次，設 `GBOS_CACHE=<目錄>`：`install.sh` 會把 zip 存成 `<目錄>/sha256/<它的 SHA-256>`，之後釘選同一個 Google build 的每個 `--work` 目錄都用這一份。下載途中啟動的第二個安裝會等它下載完。請用只有你自己能寫入的目錄：zip 驗證過之後，旁邊的 `.ok` 檔會讓之後的安裝略過 SHA-256 檢查。`docker-install.sh` 也適用。每個 Google build 會再多佔 7.7 GB，不需要的檔案可以直接刪掉。
+
 </details>
 
 ### 3. 寫入隨身碟並開機
@@ -228,7 +230,7 @@ sudo install/write-usb.sh "$HOME/gbos-maint/stick.img" /dev/disk/by-id/usb-<你�
    - 預設選項是 **Googlebook generic x86 quiet**。
 
 韌體、TPM、EC 的路徑和 KANO 一樣封鎖（同一份 `_safety.toml`），內建 NVMe 在開機時就被藏起來（`initcall_blacklist=nvme_init`）。
-**內建碟是 eMMC 的電腦目前沒有藏起來**，Android 可能把它顯示成外接儲存，不要對它做格式化或「用作內部儲存空間」。
+**內建碟是 eMMC 的電腦，核心目前仍看得到那顆碟**，但 Android 不再掛載它，也不會提示格式化（還沒在實機試過）：從 v0.3.7 起建的映像沒有 eMMC、SD 卡、USB 隨身碟、第二顆 NVMe 的磁碟區管理項目（所以它們也都不能當外接儲存）。v0.3.6 以前（含）的映像仍可能把 eMMC 顯示成外接儲存，不要對它做格式化或「用作內部儲存空間」。
 Wi-Fi、音效這類需要機型韌體的功能，generic 映像
 都沒有帶，多半不能用；能用的範圍以 probe 的報告為準。要做成正式支援的機型，見 [docs/NEW-DEVICE.md](NEW-DEVICE.md)。
 
@@ -331,7 +333,7 @@ install/gbos-report.sh --probe gbos-probe --out gbos-report
 <details>
 <summary>測試（點開）</summary>
 
-每次 push 由 GitLab CI 跑 shellcheck／py_compile 與下面到 `tests/harness/run.sh` 為止的項目（`tests/report/report-test.sh` 也在 `tests/builder/run.sh` 裡，builder job 會再跑一次）。從 `tests/builder/e2e.sh` 起需要大磁碟、KVM 或實機的輸入，在開發機上跑。
+每次 push 由 GitLab CI 跑 shellcheck／py_compile 與下面到 `tests/harness/run.sh` 為止的項目（`tests/report/report-test.sh` 在 `tests/builder/run.sh` 裡跑；run.sh 也會在發行封存的目錄配置上平行再跑自己一次）。從 `tests/builder/e2e.sh` 起需要大磁碟、KVM 或實機的輸入，在開發機上跑。
 CI 的容器沒有 loop 裝置，所以 `tests/install/run.sh` 裡用 loop 假碟的案例在 CI 會 SKIP，只跑寫入程式的拒絕測試
 與部分防呆；完整案例要在 Linux 開發機上跑。
 

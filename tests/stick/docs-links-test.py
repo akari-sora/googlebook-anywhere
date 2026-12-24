@@ -40,6 +40,10 @@ PLACEHOLDER = re.compile(r'<[^<>\n]*>')
 WEBSITE = "https://akari-sora.github.io/googlebook-anywhere/"    # English; the others are in zh-TW/, zh-CN/ and ja/
 LANGUAGES = (("", "English"), (".zh-TW", "繁體中文"), (".zh-CN", "简体中文"), (".ja", "日本語"))
 PAGES = ("README", "web/README", "web/BUILD", "mac/README", "tablet/README", "docs/BENCHMARKS")
+# These folders are kept in the public repository only (tools/release/merge-public.py leaves them alone). A checkout without
+# the marker of a public export may lack them, and links into them are not followed there; with the marker they must exist.
+ELSEWHERE = () if (REPO / "tools/release/PUBLIC-EXPORT").exists() else \
+    tuple(d for d in ("web", "tablet", "showcase", "mac", "website") if not (REPO / d).exists())
 
 
 def tracked_markdown():
@@ -173,13 +177,15 @@ def main():
             except ValueError:
                 problems.append(f"{name}:{number}: link leaves the repository: {target}")
                 continue
+            if rel.split("/")[0] in ELSEWHERE:
+                continue
             if not dest.exists():
                 problems.append(f"{name}:{number}: link target does not exist: {target}")
                 continue
             if fragment and rel in scans and unquote(fragment).lower() not in scans[rel][0]:
                 problems.append(f"{name}:{number}: no heading for the anchor: {target}")
 
-    for name in names:
+    for name in (n for n in names if not n.startswith("research/")):      # notes that are never published
         fenced, start, block = False, 1, []    # bold text may go on in the next line, but not in the next paragraph, list item or table row
         for number, line in enumerate((REPO / name).read_text(encoding="utf-8").split("\n") + [""], 1):
             fence = FENCE.match(line)
@@ -194,7 +200,7 @@ def main():
     pairs = [(name[:-len(".en.md")] + ".md", name) for name in names
              if name.startswith("docs/") and name.endswith(".en.md")]
     pages = []
-    for page in PAGES:
+    for page in (p for p in PAGES if p.split("/")[0] not in ELSEWHERE):
         files = [f"{page}{code}.md" for code, _ in LANGUAGES]
         for name, (code, language) in zip(files, LANGUAGES):
             if name not in scans:
@@ -245,7 +251,7 @@ def main():
         return 1
     checked = sum(len(scans[name][1]) for name in names)
     print(f"docs-links: {len(names)} files, {checked} links, {len(pairs)} translated pairs, "
-          f"{len(PAGES)} pages in {len(LANGUAGES)} languages")
+          f"{len(PAGES)} pages in {len(LANGUAGES)} languages" + (f"; only in the public repository: {', '.join(ELSEWHERE)}" if ELSEWHERE else ""))
     print("docs-links: clean")
     return 0
 

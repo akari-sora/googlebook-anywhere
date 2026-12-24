@@ -4,6 +4,7 @@
 #   2. unit tests and integration tests against a fake KANO (tests/harness/test_*.py)
 #   3. the mutation check (mutate.py): every guard reverted in a temp copy must turn its tests red
 # usage: tests/harness/run.sh [--no-mutation]
+#   HARNESS_UNIT_JOBS=N  unittest processes for step 2 (default 12)
 #
 # Nothing here reaches the network, a serial port, adb or a disk: remote commands run against a fake KANO in a temp
 # dir (fakes/ssh + fakes/remote.py), HOME is a temp dir, KANO_IP/KANO_ADB_ADDR are TEST-NET addresses. Works with the
@@ -118,8 +119,64 @@ for f in "$H"/*.py "$HERE"/*.py "$HERE"/fakes/remote.py "$HERE"/fakes/ssh "$HERE
   if python3 -m py_compile "$f"; then echo "ok    $f"; else echo "FAIL  $f"; fail=1; fi
 done
 
-step "unit and fake-KANO integration tests"
-if (cd "$HERE" && python3 -m unittest -v test_ser test_env test_no_personal_data test_unconfigured test_boot_menu test_real_layout test_delta_push test_nvme_install test_nvme_update test_watch test_ui); then
+# The tests are dealt round-robin to HARNESS_UNIT_JOBS unittest processes (default 12), all started together: every
+# test makes its own temp HOME and fake KANO, so they share no state, and much of their time is spent waiting on the
+# fake serial line and the watcher's timers. The wall time drops from the sum of the tests towards the slowest shard. The shards together must run exactly the listed tests. If the list cannot be made (an import
+# error), each module runs in its own process instead, so unittest reports the error.
+UNIT_MODULES="test_ser test_env test_no_personal_data test_unconfigured test_boot_menu test_real_layout test_delta_push test_nvme_install test_nvme_update test_watch test_ui"
+UNIT_JOBS=${HARNESS_UNIT_JOBS:-12}
+case $UNIT_JOBS in ''|*[!0-9]*|0) echo "HARNESS_UNIT_JOBS must be a positive number"; exit 2 ;; esac
+step "unit and fake-KANO integration tests (up to $UNIT_JOBS processes in parallel)"
+unit_fail=0
+unit_listed=0
+mkdir "$TMP/unit"
+if (cd "$HERE" && python3 - $UNIT_MODULES > "$TMP/unit/ids" 2> "$TMP/unit/ids.err" << 'PY'
+import sys
+import unittest
+
+
+def walk(suite):
+    for t in suite:
+        if isinstance(t, unittest.TestSuite):
+            yield from walk(t)
+        else:
+            yield t.id()
+
+
+ids = [i for m in sys.argv[1:] for i in walk(unittest.defaultTestLoader.loadTestsFromName(m))]
+odd = [i for i in ids if not i.startswith("test_")]
+if odd or not ids:
+    sys.exit("cannot list the tests: " + " ".join(odd[:3]))
+print("\n".join(ids))
+PY
+); then
+  unit_listed=$(wc -l < "$TMP/unit/ids" | tr -d ' ')
+  awk -v n="$UNIT_JOBS" -v d="$TMP/unit" '{ f = sprintf("%s/shard.%03d", d, (NR - 1) % n); print > f }' "$TMP/unit/ids"
+else
+  cat "$TMP/unit/ids.err"
+  i=0
+  for m in $UNIT_MODULES; do echo "$m" > "$(printf '%s/shard.%03d' "$TMP/unit" "$i")"; i=$((i + 1)); done
+fi
+unit_pids=""
+for f in "$TMP"/unit/shard.*; do
+  # shellcheck disable=SC2046  # test ids have no spaces; one argument each
+  (cd "$HERE" && exec python3 -m unittest -v $(cat "$f")) > "$f.log" 2>&1 &
+  unit_pids="$unit_pids $!"
+done
+unit_ran=0
+set -- $unit_pids
+for f in "$TMP"/unit/shard.*[0-9]; do
+  if wait "$1"; then r="ok   "; else r="FAIL "; unit_fail=1; fi
+  shift
+  cat "$f.log"
+  n=$(sed -n 's/^Ran \([0-9][0-9]*\) tests\{0,1\} in .*/\1/p' "$f.log" | tail -n 1)
+  unit_ran=$((unit_ran + ${n:-0}))
+  echo "$r unittest ${f##*/}: $(wc -l < "$f" | tr -d ' ') listed, ${n:-0} ran"
+done
+if [ "$unit_listed" -gt 0 ] && [ "$unit_ran" -ne "$unit_listed" ]; then
+  echo "FAIL  the shards ran $unit_ran tests, $unit_listed were listed"; unit_fail=1
+fi
+if [ $unit_fail -eq 0 ]; then
   echo "ok    unit and integration tests"
 else
   echo "FAIL  unit and integration tests"; fail=1

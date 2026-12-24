@@ -1,41 +1,61 @@
-# Googlebook Anywhere v0.3.6
+# Googlebook Anywhere v0.3.7 (未發布)
 
-<!-- release-status: released -->
+<!-- release-status: unreleased -->
 
 ## 中文
 
-這一版修好自行建置映像的流程，並讓保留資料的更新更耐得住斷電。沒有新的機型支援，也沒有新功能。
+這一版還沒有發布。以下是草稿：v0.3.6 已知的六個更新限制，這一版要處理。每一項後面寫明目前進度，發布前刪掉。
 
-**自行建置映像恢復正常。** 先前的版本裡，`install/docker-install.sh`（macOS、Docker Desktop），以及沒有開發工具的 Linux 上的 `install/install.sh`，會在中途停止：缺少編譯器與工具，畫面上卻沒有列出來。現在 `install.sh` 會在下載 7.7 GB 之前列出所有缺少的套件，`install/install.sh --check-host` 只做這項檢查。另外修好一個偶發錯誤：`install.sh` 有時會誤報工作目錄是用其他設定或原始碼建的，或在建置 vendor 時誤拒。它不會產生錯誤的映像，通常重跑一次就會過。
+- **開機分割區的目錄表（FAT）寫到一半就斷電。** 再跑一次更新可能停住不動或被拒絕。（已合併，只在合成的小磁碟上測過）
+- **進度檔 `/gbos/update-state.txt` 損壞。** 之後每次更新都被拒絕，就算系統開得起來。（已合併，只在合成的小磁碟上測過）
+- **更新的最後一刻斷電：新選單已經寫好，進度檔還沒刪掉。** 新版本會啟動，也正常，但下一次從隨身碟更新時，會寫到正在使用的那一份，而不是比較舊的那一份。更新照樣會正確完成；若中途又停下，啟動的是較舊的版本。v0.2.0 到 v0.3.6 都是這樣。（已合併，只在合成的小磁碟上測過）
+- **開機分割區只放得下一個版本，而選單上只剩「previous version」。** 更新會先移除唯一還能啟動的那一項。（已合併，只在合成的小磁碟上測過）
+- **移除舊的開機項目之後、刪掉它們的檔案之前停下。** 全新安裝留下的 `/initrd.img` 會一直佔著開機分割區的空間，沒有其他影響。（已合併，只在合成的小磁碟上測過）
+- **更新中途停下後，改裝比較舊的 Google 組建。** 新版本可能已經開過機、升級過你的資料，v0.3.6 有時仍會讓較舊的裝進去，之後可能無法啟動。現在會拒絕；由 v0.3.6 做到一半的更新也一樣。還有一個例外，見下面的限制。v0.3.6 沒有記下新版本從哪一刻起可以開機，所以這種磁碟有時在新版本還不能開機時就會拒絕。把同一個更新再跑一次就會寫完。（已合併，只在合成的小磁碟上測過）
 
-**更新途中斷電。** 保留資料的更新現在每一步都先確實寫進磁碟，才做下一步。先前的版本到最後才把開機分割區的變更確實寫入，斷電時可能留下後面的變更、卻遺失前面的，開機選單因此可能指向不完整的版本。
+**更新仍有的限制：**
 
-**已經安裝的人：** 系統開得起來就不用做任何事。會遇到這個問題的，只有用 v0.2.0 到 v0.3.5 做保留資料的更新（`install/update.sh`、`write-usb.sh --keep-data`、安裝碟的「Update Googlebook on the internal disk」），而且更新途中斷電或拔線的情況。如果那之後系統開不起來，用這一版再跑一次同一個更新；若被拒絕，請開 issue。全新安裝不受影響。
+- 以上都只在合成的小磁碟映像上測過，還沒有在實機上做過斷電測試。會謊報「已寫入」的磁碟與壞軌不在測試範圍內。
+- 開機分割區只放得下一個版本時，更新中途有一段時間，這顆碟自己的選單哪個版本都開不起來。這時斷電，把同一個更新再跑一次就會寫完，`/data` 不受影響。
+- 開機分割區放得下兩個版本時，極少數情況下斷電後這顆碟自己的選單也會哪個版本都開不起來（模擬的 29,354 次斷電裡有 160 次，都發生在寫入「(previous version)」選單項目時）。內建碟：在安裝碟上再選一次「Update Googlebook on the internal disk」；USB 碟：在寫它的那台電腦上把同一個更新再跑一次。跑完就能開機，`/data` 不受影響。
+- 更新只修理它自己會寫的檔案。開機分割區的其他檔案壞了，或分割區大小的紀錄前後不一致時，更新會拒絕，並說明原因：要在另一台 Linux 上用 `fsck.fat` 檢查，或重新安裝（資料會不見）。
+- 更新停在「只有安裝碟的選單能啟動新版本」的時候，如果開機分割區接著又損壞，而且剛好讓 `/gbos`、`/gbos/b`（或 `/gbos/a`）資料夾或其中的 `release.txt` 看起來像被刪掉或改了名字，較舊的 Google 組建就不會被拒絕。測試的 196 個損壞位置裡有 5 個是這樣。所以更新中途停下時，先把同一個更新跑完。
 
-**仍有的限制：**
+### Android 裡不能用 USB 隨身碟、SD 卡與第二顆 NVMe
 
-- **更新如果中途停下，先把同一個更新重跑到完成，再安裝別的版本。** 手邊沒有那一版時，用比它新的版本，不要用較舊的。v0.3.6 以前（含）的更新程式，在更新中斷之後不一定會擋下較舊的 Google 組建。新系統可能已經升級過你的資料，換回舊系統後可能無法啟動。
-- 斷電若剛好打斷開機分割區的寫入，它自己的目錄表（FAT）或更新的進度檔（`/gbos/update-state.txt`）可能只寫了一半。這時即使系統還開得起來，再跑一次更新也可能停住不動或被拒絕，例如顯示進度檔「is damaged」。遇到時請保留 `~/gbos-work/keys/`、不要再改動磁碟，並開 issue；另一條路是全新安裝，但會清掉 `/data`。
-- 安裝碟自己的開機分割區沒有同樣的測試。它若損壞，重寫安裝碟即可，內建碟不受影響。
-- 開機分割區只放得下一個版本時，更新中途有一段時間兩個版本都開不起來，這點和以前一樣。被舊版工具中斷過的磁碟，若再次更新時又斷電，也可能如此。兩種情況都再跑一次同一個更新就會寫完，`/data` 不受影響。
+用這一版建出的映像，Android 裡看不到 USB 隨身碟、SD 卡和第二顆 NVMe，不能拿來當外接儲存。上面的資料不會被動到。eMMC 也一樣：內建碟是 eMMC 的電腦，Android 不再掛載它，也不會提示格式化。
 
-**測試狀態：** 更新程式在小型合成磁碟上，於每一次寫入磁碟之前模擬斷電，再從那個狀態把更新跑完。映像是在容器裡從零建置的，環境是用模擬方式執行 x86 的 ARM 主機。沒有測試：QEMU 開機自我測試（那台主機沒有 KVM）、真正的 x86 電腦、真實磁碟上的真實斷電，以及 KANO 實機。
+這是為了保護電腦上原有的碟：先前的映像可能把它當成外接儲存，並提示格式化。用 Linux 維護隨身碟安裝與更新不受影響。
+
+還沒有在任何裝置上試過。已確認兩個支援的 Google 組建裡，原本的三個磁碟區管理項目都會被移除。
+
+> **Google 對映像的條款**。Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：復原映像檔（recovery image）僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
 ## English
 
-This release repairs building your own image and makes updates that keep your data more robust against a power cut. It adds no new models and no new features.
+This version is a draft. It is meant to deal with six known limits of updates in v0.3.6. Each item says how far it is; that part goes before the release.
 
-**Building your own image works again.** In earlier versions `install/docker-install.sh` (macOS, Docker Desktop), and `install/install.sh` on a Linux without developer tools, stopped partway: compilers and tools were missing, and nothing on the screen named them. `install.sh` now names every missing package before it downloads 7.7 GB, and `install/install.sh --check-host` does only that check. A random error is fixed as well: `install.sh` sometimes said that the work directory was made with other settings or sources, or refused while building the vendor partition. It never produced a wrong image, and running it again was usually enough.
+- **A power cut in the middle of a write to the boot partition's tables (FAT).** Another run of the update may hang or be refused. (merged, tested on small synthetic disks only)
+- **A damaged progress file `/gbos/update-state.txt`.** Every later update is refused, even when the system starts. (merged, tested on small synthetic disks only)
+- **A power cut at the last moment of an update: the new menu is written, the progress file is not deleted yet.** The new version starts and works, but the next update from the stick writes over the copy in use instead of the older one. That update still ends correctly; if it stops halfway, the older version starts. This is so in v0.2.0 to v0.3.6. (merged, tested on small synthetic disks only)
+- **A boot partition with room for one version only, with nothing but "previous version" left on the menu.** The update first removed the one entry that still started. (merged, tested on small synthetic disks only)
+- **A stop after the old boot entries are removed and before their files are.** The `/initrd.img` of a fresh installation keeps its space on the boot partition for good; nothing else is affected. (merged, tested on small synthetic disks only)
+- **An older Google build after an update that stopped partway.** The new version may have started already and upgraded your data, and v0.3.6 sometimes let the older one in all the same; it may then not start. Now it is refused, also when v0.3.6 left the update unfinished. One gap is left, see the limits below. v0.3.6 did not record from when on the new version can start, so on such a disk the older one is sometimes refused before that. Running the same update again finishes it. (merged, tested on small synthetic disks only)
 
-**Power cuts during an update.** An update that keeps your data now makes sure that each step is on the disk before it takes the next one. Earlier versions flushed the changes of the boot partition only at the end, so a power cut could keep a later change and lose an earlier one, and the boot menu could then point at an incomplete version.
+**Remaining limits of updates:**
 
-**If you already have it installed:** nothing has to be done when the system starts. Only an update that keeps data (`install/update.sh`, `write-usb.sh --keep-data`, or "Update Googlebook on the internal disk" on the installer stick), made with v0.2.0 to v0.3.5 and interrupted by a power cut or a pulled cable, could be affected. If the system has not started since then, run the same update once more with this version; if it is refused, open an issue. Fresh installations are not affected.
+- All of this was tested on small synthetic disk images only, not yet with a power cut on real hardware. Disks that say "written" when it is not, and bad sectors, are not covered.
+- When the boot partition holds only one version, the disk's own menu starts neither version for a while during the update. After a power cut at that time, running the same update again finishes it, and `/data` is not affected.
+- In rare cases the disk's own menu starts neither version after a power cut although the boot partition has room for both (160 of 29,354 simulated power cuts, all while the "(previous version)" entries are written). For an internal disk, choose "Update Googlebook on the internal disk" on the installer stick again; for a USB stick, run the same update again on the computer that wrote it. After that the disk starts again, and `/data` is not affected.
+- An update repairs only the files that it writes itself. When another file on the boot partition is damaged, or the partition's records of its own size contradict each other, the update refuses and says why: check the partition with `fsck.fat` from another Linux system, or install again (the data is lost).
+- When an update stopped while only the installer stick's menu could start the new version, and the boot partition is then damaged in such a way that the folder `/gbos` or `/gbos/b` (or `/gbos/a`), or the `release.txt` in it, looks deleted or renamed, an older Google build is not refused. That was so at 5 of the 196 damaged places that were tested. So finish an update that stopped before you do anything else.
 
-**Remaining limits:**
+### No USB sticks, SD cards or second NVMe disk inside Android
 
-- **If an update stopped partway, run the same update again until it finishes, before you install any other release.** If you no longer have that release, use a newer one, never an older one. Up to v0.3.6 the updater does not always refuse an older Google build after an interrupted update. The newer system may already have upgraded your data, and the older one may then not start with it.
-- A power cut in the middle of a write to the boot partition can leave its own tables (FAT) or the update's progress file (`/gbos/update-state.txt`) half written. Another run of the update may then hang or be refused, for example because the file "is damaged", even when the system still starts. In that case keep `~/gbos-work/keys/`, leave the disk as it is, and open an issue. A fresh installation is the other way out, but it erases `/data`.
-- The installer stick's own boot partition has no such test. If it is damaged, write the stick again; the internal disk is not affected.
-- When the boot partition holds only one version, neither version starts for a while during the update, as before. The same can happen on a disk that an older version left interrupted, if the power goes again during the next update. In both cases, running the same update once more completes it, and `/data` is not affected.
+In images built from this version, Android does not show USB sticks, SD cards or a second NVMe disk, so they cannot be used as external storage. The data on them is not touched. The same goes for eMMC: on computers whose internal disk is eMMC, Android no longer mounts it or offers to format it.
 
-**Test status:** the updater was tested on small synthetic disks, with a simulated power cut before every flush to the disk and the update then finished from that state. The image was built from nothing in the container, on an ARM host that emulates x86. Not tested: the QEMU boot self-test (that host has no KVM), a native x86 computer, a real power cut on a real disk, and KANO hardware.
+This protects the disks that are already in the computer: earlier images could show such a disk as external storage and offer to format it. Installing and updating with the Linux maintenance stick are not affected.
+
+It has not been tried on any device yet. For both supported Google builds we checked that all three original volume-manager entries are removed.
+
+> **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." The page also says that downloading and using the software is subject to the [Google Terms of Service](https://policies.google.com/terms) and the [Google Privacy Policy](https://policies.google.com/privacy). This project contains no file from Google's recovery image and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.

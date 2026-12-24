@@ -152,6 +152,8 @@ Paths given to `docker-install.sh` (the repo, `--work`, `--zip`, and so on) must
 
 On a 12-thread Linux host with NVMe this takes about 10 minutes (base 2.5 minutes, the image and the two QEMU tests 7.5 minutes).
 
+The 7.7 GB download is not included: it takes 2 to 8 minutes on a 17 to 60 MB/s line. To download it only once per machine, set `GBOS_CACHE=<dir>`: `install.sh` then keeps the zip as `<dir>/sha256/<its SHA-256>` and every `--work` directory that pins the same Google build uses that file. A second install that starts during the download waits for it. Use a directory that only you can write to: once a zip is verified, its `.ok` file next to it skips the SHA-256 check. It works with `docker-install.sh` too. Each Google build adds another 7.7 GB there; delete a file you no longer need.
+
 </details>
 
 ### 3. Write the USB stick and boot
@@ -230,7 +232,7 @@ and has not been booted on any physical PC yet**; the display relies on the firm
    - The default entry is **Googlebook generic x86 quiet**.
 
 Firmware, TPM and EC paths are blocked the same way as on KANO (the same `_safety.toml`), and the internal NVMe is hidden at boot (`initcall_blacklist=nvme_init`).
-**On computers whose internal disk is eMMC, that disk is not hidden yet**. Android may show it as external storage; do not format it, and do not choose "Use as internal storage" for it.
+**On computers whose internal disk is eMMC, that disk is not hidden from the kernel yet**. Android no longer mounts it or offers to format it (not tried on a device yet): images built from v0.3.7 on have no volume-manager entry for eMMC, SD cards, USB sticks or a second NVMe disk (so none of them can be used as external storage either). An image from v0.3.6 or earlier may still show the eMMC as external storage; do not format it, and do not choose "Use as internal storage" for it.
 Features that need model-specific firmware, such as Wi-Fi and audio, are not included in the generic image
 at all, so they mostly will not work; the probe report decides what works. To turn it into an officially supported model, see [docs/NEW-DEVICE.en.md](NEW-DEVICE.en.md).
 
@@ -333,7 +335,7 @@ The build script, `amdgpu_linear.c`, and `upstream-delta.patch` under `tools/min
 <details>
 <summary>Tests (click to expand)</summary>
 
-On every push, GitLab CI runs shellcheck/py_compile and the items below up to `tests/harness/run.sh` (`tests/report/report-test.sh` is also part of `tests/builder/run.sh`, so the builder job runs it again). From `tests/builder/e2e.sh` on, the items need a large disk, KVM or inputs from real hardware, and are run on a development machine.
+On every push, GitLab CI runs shellcheck/py_compile and the items below up to `tests/harness/run.sh` (`tests/report/report-test.sh` runs inside `tests/builder/run.sh`, which also runs itself on the release-archive layouts in parallel). From `tests/builder/e2e.sh` on, the items need a large disk, KVM or inputs from real hardware, and are run on a development machine.
 The CI containers have no loop devices, so the cases in `tests/install/run.sh` that use loop-backed fake disks are SKIPped in CI, and only the refusal tests of the writer
 and some of the safeguards run; the full cases must be run on a Linux development machine.
 

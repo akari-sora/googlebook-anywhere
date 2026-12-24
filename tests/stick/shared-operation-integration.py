@@ -23,6 +23,11 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
 
+def open_files():
+    """What this process has open, without the folder that is read for it"""
+    return sorted(os.readlink(f'/proc/self/fd/{x}') for x in os.listdir('/proc/self/fd') if os.path.lexists(f'/proc/self/fd/{x}'))
+
+
 def digest(path):
     with path.open('rb') as source:
         return hashlib.file_digest(source, 'sha256').hexdigest()
@@ -81,12 +86,14 @@ class Operation(unittest.TestCase):
         self.env.start()
         self.addCleanup(self.env.stop)
         self.addCleanup(setattr, m.update, 'FAIL_AT', '')
+        self.open_before = open_files()
 
     def apply(self, profile='kano', target=None, expected=None):
         return m.apply_observed_image(str(self.root), 'catalog.json', expected or self.expected,
                                       str(target or self.target), self.root / (profile + '-dmi'))
 
     def assert_clean(self):
+        self.assertEqual(open_files(), self.open_before)     # the engine runs in this process: whatever it opened is closed
         self.assertEqual(list(self.scratch.iterdir()), [])
         for flag in (m.update.WRITING, m.update.WINDOW, m.update.STICK):
             self.assertEqual(flag, [])

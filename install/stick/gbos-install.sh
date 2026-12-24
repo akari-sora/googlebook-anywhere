@@ -327,11 +327,41 @@ def check_cmdline(cmdline, modules, initcall_map, loaded):
     print(f"ok   kernel command line: module_blacklist has all {len(need)} modules of the installer entry, none loaded;"
           f" initcall_blacklist has {','.join(ics)}")
 
+def copy_partition(src, dst, screen):
+    """Copy a partition. Where the source holds zeros, the target is read first and only left alone if all of it reads
+    as zeros (a discard does not promise that); a read that fails or ends early counts as "something else is there".
+    The caller compares the whole target with the image afterwards. The progress goes to screen only, not to the log."""
+    piece, every, wrote, synced, shown = 4 * MIB, 256 * MIB, 0, 0, -1
+    s, d = os.open(src, os.O_RDONLY), os.open(dst, os.O_RDWR)
+    size, room, tty = os.lseek(s, 0, os.SEEK_END), os.lseek(d, 0, os.SEEK_END), open(screen, "w")
+    if size != room: raise ValueError(f"{dst} has {room} bytes, {src} has {size}")
+    def read(fd, off, n):
+        b = b""
+        while len(b) < n:
+            more = os.pread(fd, n - len(b), off + len(b))
+            if not more: raise ValueError(f"short read at byte {off + len(b)}")
+            b = b + more if b else more
+        return b
+    def is_zero(off, zero):
+        try: return read(d, off, len(zero)) == zero
+        except (OSError, ValueError): return False
+    for off in range(0, size, piece):
+        b = read(s, off, min(piece, size - off)); zero = bytes(len(b))
+        if b != zero or not is_zero(off, zero):
+            at = 0
+            while at < len(b): at += os.pwrite(d, b[at:], off + at)
+            wrote += len(b)
+            if wrote - synced >= every: os.fsync(d); synced = wrote
+        if off * 100 // size != shown: shown = off * 100 // size; print(f"\r  {shown} %", end="", file=tty, flush=True)
+    os.fsync(d)
+    print("\r  100 %", file=tty)
+    print(f"ok   {wrote // MIB} of {size // MIB} MiB written; the rest is zeros that the disk holds already")
+
 try:
     cmd, args = sys.argv[1], sys.argv[2:]
     {"verify-data": verify_data, "verify-target": verify_target, "bootconfig-set": bootconfig_set,
      "bootconfig-check": bootconfig_check, "lift-entry": lift_entry, "check-gpt": check_gpt,
-     "check-cmdline": check_cmdline}[cmd](*args)
+     "check-cmdline": check_cmdline, "copy-partition": copy_partition}[cmd](*args)
 except Exception as e:  # one plain line for the screen and the log
     sys.exit(f"ERROR: {e}")
 PY
@@ -514,7 +544,9 @@ while read -r _ n name start len _ _ _ _; do
 done < <(awk '$1 == "part"' "$P/manifest.txt")
 log "ok   partition table of the image"
 log "     copying super ($((SLEN / 1000000000)) GB) from the stick; this takes a few minutes"
-dd if="$(pdev "$SRC" "$SN")" of="$(pdev "$T" "$SN")" bs=4M iflag=fullblock oflag=direct conv=fsync status=progress 2> "/dev/$TTY"
+blockdev --flushbufs "$(pdev "$T" "$SN")"    # so that the disk is read, not pages cached earlier
+COPIED=$(python3 "$W/gbos.py" copy-partition "$(pdev "$SRC" "$SN")" "$(pdev "$T" "$SN")" "/dev/$TTY" 2>&1) || die "copying super to $T failed: ${COPIED:-no reason given}"
+log "$COPIED"
 [ "$(devsha "$(pdev "$T" "$SN")")" = "$SSHA" ] || die "super on $T does not match the image (read back from the disk)"
 log "ok   super (read back from $T, SHA-256 matches the image)"
 while read -r _ n name _ _ _ _ sha kind; do

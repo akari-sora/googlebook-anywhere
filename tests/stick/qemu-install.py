@@ -22,8 +22,11 @@ usage: qemu-install.py <work dir> <final image> <stick head 1 MiB> <stick tail 1
                     serial / negative cases.
 env: GBOS_QEMU, GBOS_QEMU_LIB, GBOS_OVMF_CODE, GBOS_OVMF_VARS (as for builder/build.sh); GBOS_STICK_KEEP=1 keeps the
      NVMe images; GBOS_STICK_SCENARIOS=<comma list> runs only some of refusals, super-mismatch, cancel, install-flex,
-     install-blank, update (update: after install-blank, the update mode puts the image into slot b, then a second
+     install-blank, install-older, update (update: after install-blank, the update mode puts the image into slot b, then a second
      update puts it into slot a while slot b runs). Host tools: qemu-system-x86_64 with KVM, OVMF, mtools, e2fsprogs (debugfs, e2fsck). No root needed.
+     Without KVM: GBOS_QEMU_ACCEL=tcg with the QEMU of tests/emulated-boot, and GBOS_QEMU_SLOW=<factor> for the time
+     limits. It says what the installer does, nothing about its speed.
+     GBOS_STICK_OLDER=<image>: scenario install-older installs over a disk that holds this older image (needs sgdisk).
 
 The stick copy runs the CURRENT repo installer, not whatever the maint root dump holds: gbos-install.sh
 (-> /usr/local/sbin/gbos-install), gbos-installer.service with its multi-user.target.wants link, builtin-initcalls.txt
@@ -88,6 +91,11 @@ QEMU = os.environ.get("GBOS_QEMU", "/usr/bin/qemu-system-x86_64")
 QLIB = os.environ.get("GBOS_QEMU_LIB", "")
 CODE = os.environ.get("GBOS_OVMF_CODE", "/usr/share/edk2/x64/OVMF_CODE.4m.fd")
 VARS = os.environ.get("GBOS_OVMF_VARS", "/usr/share/edk2/x64/OVMF_VARS.4m.fd")
+ACCEL, SLOW = os.environ.get("GBOS_QEMU_ACCEL", "kvm"), float(os.environ.get("GBOS_QEMU_SLOW", "1"))
+if ACCEL not in ("kvm", "tcg"): sys.exit("GBOS_QEMU_ACCEL is kvm or tcg")
+MACHINE = ["-machine", "q35,accel=kvm", "-cpu", "host"] if ACCEL == "kvm" else \
+    ["-accel", "tcg,thread=multi,tb-size=4096", "-machine", "q35", "-cpu", "max"]
+OLDER = os.environ.get("GBOS_STICK_OLDER", "")
 NVME_SERIAL = "GBOSTEST7Q4Z"
 NVME_BYTES = 128 * 1000 ** 3
 LIFT = "initcall_blacklist=nvme_init,mei_me_driver_init"
@@ -482,7 +490,7 @@ def qemu(tag, drives, steps=(), seconds=900, serial=True, _attempt=1):
     vars_fd = W / f"{tag}-vars.fd"; shutil.copy(VARS, vars_fd)
     tmp = Path(tempfile.mkdtemp(prefix="gbq"))     # short path: unix socket names are limited to 108 bytes
     qmp_path, sock = tmp / "qmp", tmp / "serial"
-    cmd = [QEMU, "-machine", "q35,accel=kvm", "-cpu", "host", "-m", "8192", "-smp", "4", "-no-reboot",
+    cmd = [QEMU, *MACHINE, "-m", "8192", "-smp", "4", "-no-reboot",
            "-display", "none", "-vga", "none",
            "-drive", f"if=pflash,format=raw,readonly=on,file={CODE}", "-drive", f"if=pflash,format=raw,file={vars_fd}",
            "-device", "qemu-xhci,id=xhci,bus=pcie.0,addr=0x3", "-qmp", f"unix:{qmp_path},server=on,wait=off",
@@ -508,8 +516,8 @@ def qemu(tag, drives, steps=(), seconds=900, serial=True, _attempt=1):
                     time.sleep(0.2)
             s.settimeout(1)
         q = QMP(qmp_path, p)
-        steps, pos, end = list(steps), 0, time.time() + seconds
-        firmware_deadline = time.time() + 120
+        steps, pos, end = list(steps), 0, time.time() + seconds * SLOW
+        firmware_deadline = time.time() + 120 * SLOW
         while time.time() < end and p.poll() is None:
             if not serial:
                 time.sleep(2); continue
@@ -517,6 +525,7 @@ def qemu(tag, drives, steps=(), seconds=900, serial=True, _attempt=1):
                 b = s.recv(65536)
                 if not b: break
                 out += b
+                with open(W / f"{tag}-serial.log", "wb") as f: f.write(out)      # to be read while it runs
             except socket.timeout:
                 pass
             if _attempt == 1 and time.time() > firmware_deadline and b"BdsDxe: loading" not in out:
@@ -537,7 +546,7 @@ def qemu(tag, drives, steps=(), seconds=900, serial=True, _attempt=1):
         stalled = (serial and _attempt == 1 and p.poll() is None
                    and b"BdsDxe: loading" not in out and b"Press Enter to" not in out)
         if serial and not stalled:
-            try: p.wait(60)
+            try: p.wait(60 * SLOW)
             except subprocess.TimeoutExpired: pass
         res["alive"] = p.poll() is None
         if res["alive"]:
@@ -613,6 +622,25 @@ with open(FLEX, "wb") as f:
     f.seek(state + 1024 + 56); f.write(b"\x53\xef")   # ext4 magic in STATE
     gptlib.write_gpt(f, SECT, flex)
 check("Flex-like NVMe: 12 partitions, valid GPT", len(gptlib.read_gpt(FLEX)[1]) == 12)
+
+# --- a disk with an older Googlebook, and what the installer has to write there: the pieces of super where the image has
+# data, and those where only the old disk has some (QEMU ignores the discard unless told otherwise, so it is still there)
+OLD_USER = b"OLD-USER-DATA...", (0, (16 << 20) - 4096)      # both ends of the 16 MiB of userdata that the installer empties
+def older_disk(path):
+    if "    piece, every, wrote, synced, shown = 4 * MIB," not in (REPO / "install/stick/gbos-install.sh").read_text():
+        sys.exit("copy_partition works in other pieces than this test counts")
+    PIECE = 4 << 20; zero = bytes(PIECE); s = mparts[mnum["super"]]; data = both = 0
+    run("cp", "--sparse=always", OLDER, path, check=True)
+    with open(path, "r+b") as f:
+        f.truncate(NVME_BYTES)
+        for off in OLD_USER[1]: f.seek(UD_START * 512 + off); f.write(OLD_USER[0] * 256)
+    run("sgdisk", "-e", path, check=True, stdout=subprocess.DEVNULL)
+    with open(IMG, "rb") as new, open(path, "rb") as old:
+        new.seek(s["start"]); old.seek(s["start"])
+        for off in range(0, s["len"], PIECE):
+            n = min(PIECE, s["len"] - off); a, b = new.read(n), old.read(n)
+            data += a != zero[:n] and n; both += (a != zero[:n] or b != zero[:n]) and n
+    return data >> 20, both >> 20
 
 # --- install checks
 def nvme_entry(title, t):
@@ -834,12 +862,22 @@ if want("cancel"):
     check("cancel: NVMe still has no data blocks", os.stat(BLANK).st_blocks == 0)
 
 # 4. install over the Flex-like NVMe, 5. install on the blank NVMe; each then boots alone
-for tag, nv in (("install-flex", FLEX), ("install-blank", BLANK)):
+if OLDER: OLD = W / "nvme-older.img"; OLD.unlink(missing_ok=True); older_mib = older_disk(OLD)
+elif "install-older" in ONLY: sys.exit("install-older needs GBOS_STICK_OLDER=<image>")
+for tag, nv in (("install-flex", FLEX), ("install-blank", BLANK), *([("install-older", OLD)] if OLDER else [])):
     if not (want(tag) or (tag == "install-blank" and want("update"))):
         continue
     stick_default("gbos-install-test.conf")
     r = qemu(tag, STICK_DRV + nvme_drv(nv), [(CONFIRM, NVME_SERIAL[-4:].lower() + "\r", "prompt"), (r"Press Enter to reboot", "\r", "done")], 3600)
     ud = installed(tag, nv, r)
+    if tag == "install-older":
+        with open(nv, "rb") as f: f.seek(UD_START * 512); check("install-older: the old user data at the start of userdata is gone", OLD_USER[0] not in f.read(16 << 20))
+    wrote = re.search(r"ok +(\d+) of (\d+) MiB written; the rest is zeros that the disk holds already", r["text"])
+    check(f"{tag}: the installer says how much of super it wrote", wrote)
+    if wrote: print(f"{tag}: super: wrote {wrote.group(1)} of {wrote.group(2)} MiB, NVMe in all: {r['stats'].get('done')}")
+    if tag == "install-older" and wrote:
+        print(f"install-older: super has {older_mib[0]} MiB of data in the image, {older_mib[1]} MiB where the image or the old disk has some")
+        check("install-older: old data lay where the image has zeros, and it was written over", older_mib[0] < older_mib[1] == int(wrote.group(1)))
     if ud: nvme_boot(tag, nv, ud)
     # 6. update mode on the installed NVMe: the same image into slot b, /data and slot a untouched
     if ud and tag == "install-blank" and want("update"):

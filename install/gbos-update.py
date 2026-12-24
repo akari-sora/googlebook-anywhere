@@ -36,16 +36,17 @@ usage:
   gbos-update.py inspect  <disk>
   gbos-update.py plan     <disk> <source> [--mode stick|nvme]
   gbos-update.py apply    <disk> <source> --mode stick|nvme [--rdev MAJ:MIN [--syspath P] [--bytes N]]
-                          [--without-fallback] [--stick-boot <XBOOTLDR device or image@@offset>]
+                          [--without-fallback] [--stick-boot <XBOOTLDR device or image@@offset>] [--allow-build-change]
   gbos-update.py rollback <disk> [--rdev MAJ:MIN [--syspath P] [--bytes N]] [--stick-boot ...] [--allow-build-change]
   <source>: --image <release.img> (checked against <release.img>.sha256)
          or --pristine <dir> --super <device holding the release's super> (the installer stick's data)
+--allow-build-change: rollback to another Google build; apply when the build of a damaged slot cannot be read.
 <disk> may be a regular file (tests). On a block device every write goes through one O_EXCL descriptor checked
 against --rdev (and, when given, the realpath of /sys/dev/block/MAJ:MIN and the size in bytes); every written range of
 a partition is read back (page cache dropped) and compared by SHA-256, every FAT file is read back after mcopy.
 Exit: 0 done, 1 failed after writing started (run the same command again), 2 refused (nothing written).
 """
-import hashlib, json, os, re, selectors, shutil, stat, struct, subprocess, sys, tempfile, time, uuid, zlib
+import copy, errno, hashlib, json, os, re, selectors, shutil, stat, struct, subprocess, sys, tempfile, time, uuid, zlib
 
 SECTOR = 512
 MIB = 1 << 20
@@ -57,6 +58,8 @@ REQUIRED_ENTRIES = ("lapis-quiet.conf", "lapis-debug.conf")           # lapis.co
 PREV = "prev-"
 PREV_TITLE = " (previous version)"
 STATE = "/gbos/update-state.txt"
+STATE_NEW = "/gbos/update-state.new"   # the next one, while the old one is replaced
+UPDATER = "gbos-self-update.conf"   # reserved entry name: starts an updater on this disk, not a slot. Nothing makes one yet
 LIFT = "initcall_blacklist=nvme_init,mei_me_driver_init"
 LZ4_LEGACY = b"\x02\x21\x4c\x18"
 BCMAGIC = b"#BOOTCONFIG\n"
@@ -64,7 +67,10 @@ FAIL_AT = os.environ.get("GBOS_UPDATE_TEST_FAIL_AT", "")   # test hook: stop aft
 WRITING = []                                                # set at the first change to the disk
 WINDOW = []                                                 # set while the disk's own menu cannot start any version
 STICK = []                                                  # set when the installer stick's menu is part of the change
+OLDER = []                                                  # what older() says of the disk that is being updated
+ANY_BUILD = []                                              # --allow-build-change
 HOLD = []                                                   # descriptors held O_EXCL until the end
+FAT_LIMIT = 300                                             # seconds for one call of mtools; nothing else has a limit
 
 
 class Refuse(Exception):
@@ -79,9 +85,12 @@ def say(*a):
     print(*a, flush=True)
 
 
-def run(cmd, data=None, text=False, pass_fds=()):
-    r = subprocess.run(cmd, input=data, capture_output=True, text=text, pass_fds=pass_fds,
-                       env=dict(os.environ, MTOOLS_SKIP_CHECK="1"))
+def run(cmd, data=None, text=False, pass_fds=(), limit=None):
+    try:
+        r = subprocess.run(cmd, input=data, capture_output=True, text=text, pass_fds=pass_fds, timeout=limit,
+                           env=dict(os.environ, MTOOLS_SKIP_CHECK="1"))
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"{cmd[0]} was not done with the boot partition after {limit} s")
     if r.returncode:
         err = r.stderr if text else r.stderr.decode(errors="replace")
         raise RuntimeError(f"{' '.join(map(str, cmd))} failed: {err.strip()[:300]}")
@@ -128,6 +137,7 @@ class Disk:
                 raise Refuse(f"{self.path} has {self.size} bytes, not the confirmed {nbytes}")
             self.write = write
             self.forbidden = []          # (start, end, why): byte ranges no update may write
+            self.proved = {}             # slots that unproved() has checked, until something is written
         except BaseException:
             try:
                 os.close(fd)
@@ -150,6 +160,7 @@ class Disk:
 
     def pwrite(self, off, data):
         assert self.write
+        self.proved.clear()
         for a, b, why in self.forbidden:
             if off < b and off + len(data) > a:
                 raise Failed(f"refusing to write {off}+{len(data)}: it overlaps {why}")
@@ -420,6 +431,120 @@ def vbmeta_key(raw):
     return hashlib.sha256(raw[a:a + ps]).hexdigest()
 
 
+def extent_reader(read, extents):
+    """reader(offset, length) of the data that lies in [(start, length)] of read, in that order."""
+    def get(off, n):
+        parts = []
+        for start, length in extents:
+            if n and off < length:
+                take = min(n, length - off)
+                parts.append(read(start + off, take))
+                off, n = 0, n - take
+            elif n:
+                off -= length
+        return b"".join(parts)
+    return get
+
+
+def avb_records(raw):
+    """(kind, content) of everything that vbmeta says"""
+    auth, aux = struct.unpack_from(">QQ", raw, 12)
+    at, size = struct.unpack_from(">QQ", raw, 96)
+    if raw[:4] != b"AVB0" or at + size > aux or 256 + auth + aux > len(raw):
+        raise Refuse("vbmeta is damaged")
+    at += 256 + auth
+    end = at + size
+    while at < end:
+        tag, n = struct.unpack_from(">QQ", raw, at)
+        yield tag, raw[at + 16:at + 16 + n]
+        at += 16 + n
+
+
+def avb_build(raw):
+    """The Google build of the system that vbmeta is for"""
+    for tag, b in avb_records(raw):
+        if tag == 0:                                 # a property
+            key, value = struct.unpack_from(">QQ", b)
+            if b[16:16 + key] == b"com.android.build.system.fingerprint":
+                return build_id(b[17 + key:17 + key + value].decode())
+    raise Refuse("vbmeta does not name a Google build")
+
+
+def avb_unused(raw):
+    """Whether this is the vbmeta of a slot that was never installed, as in Google's image: whole, and for the boot images
+    only. Every update writes one that names a system."""
+    auth, aux = struct.unpack_from(">QQ", raw, 12)
+    at, size = struct.unpack_from(">QQ", raw, 32)
+    if raw[:4] != b"AVB0" or size not in (32, 64) or at + size > auth or 256 + auth + aux > len(raw):
+        return False
+    own = hashlib.new("sha256" if size == 32 else "sha512", raw[:256] + raw[256 + auth:256 + auth + aux]).digest()
+    return own == raw[256 + at:256 + at + size] and "system" not in avb_hashes(raw)
+
+
+def avb_hashes(raw):
+    """{partition: what vbmeta says its content is}: size, salt and digest; for a hash tree also its place (tree)"""
+    out = {}
+    for tag, b in avb_records(raw):
+        if tag not in (1, 2):                        # a hash tree, a hash; the others do not describe a content
+            continue
+        if tag == 1:
+            _, size, *tree, block, hblock, _, _, _ = struct.unpack_from(">IQQQIIIQQ", b)
+            more, b = dict(tree=tuple(tree)), b[56:]
+        else:
+            size, more, b, block, hblock = struct.unpack_from(">Q", b)[0], {}, b[8:], 4096, 4096
+        algorithm, name, salt, digest = b[:32].rstrip(b"\0"), *struct.unpack_from(">III", b, 32)
+        b = b[108:]
+        name, salt, digest = b[:name].decode(), b[name:name + salt], b[name + salt:name + salt + digest]
+        if algorithm != b"sha256" or (block, hblock) != (4096, 4096) or len(digest) != 32 or name in out:
+            raise Refuse(f"vbmeta has an unknown record of {name!r}")
+        out[name] = dict(size=size, salt=salt, digest=digest, **more)
+    return out
+
+
+def hash_of(read, size, h):
+    for off in range(0, size, 16 * MIB):
+        h.update(read(off, min(16 * MIB, size - off)))
+    return h.digest()
+
+
+def hash_tree(read, h):
+    """The root of the hash tree (dm-verity, as avbtool builds it) of a partition's data; None when the tree in the
+    partition is another one, because Android checks what it reads against that"""
+    seed, levels = hashlib.sha256(h["salt"]), []
+
+    def level(pieces):
+        out = bytearray()
+        for b in pieces:
+            for i in range(0, len(b), 4096):
+                x = seed.copy()
+                x.update(b[i:i + 4096])
+                out += x.digest()
+        return bytes(out) + bytes(-len(out) % 4096)
+    top = level(read(o, min(16 * MIB, h["size"] - o)) for o in range(0, h["size"], 16 * MIB))
+    levels = [top]
+    while len(top) > 4096:
+        top = level([top])
+        levels.insert(0, top)
+    at, size = h["tree"]
+    return level([top])[:32] if read(at, size) == b"".join(levels) else None
+
+
+def cpio_whole(b):
+    """Whether a ramdisk can be read to its end: newc archives one after the other, zeros between them"""
+    at, ended = 0, False
+    while at < len(b):
+        if ended:
+            at = re.compile(rb"\0*").match(b, at).end()
+            if at == len(b):
+                break
+        if b[at:at + 6] != b"070701" or not re.fullmatch(rb"[0-9A-Fa-f]{104}", b[at + 6:at + 110]):
+            return False
+        size, name = int(b[at + 54:at + 62], 16), int(b[at + 94:at + 102], 16)
+        ended = b[at + 110:at + 110 + name] == b"TRAILER!!!\0"
+        at = (at + 110 + name + 3 & ~3) + size + 3 & ~3
+    return ended and at <= len(b) + 3
+
+
 def split_initrd(d):
     """(ramdisk bytes, bootconfig lines) of an initrd that ends in a bootconfig."""
     if not d.endswith(BCMAGIC):
@@ -555,7 +680,7 @@ def build_id(fp):
 
 
 def entry_parse(text):
-    e = {"initrd": []}
+    text, e = text.replace("\r\n", "\n"), {"initrd": []}       # as systemd-boot reads it: edited on Windows it still starts
     for line in text.splitlines():
         if not line.strip() or line.startswith("#"):
             continue
@@ -566,6 +691,9 @@ def entry_parse(text):
             e[k] = v.strip()
     if not e.get("title") or not e.get("linux") or not e["initrd"] or "options" not in e:
         raise Refuse("boot entry without title, linux, initrd or options")
+    if re.search(r"[\0-\x08\x0b-\x1f\x7f]", text) or \
+            not all(re.fullmatch(r"(/[A-Za-z0-9_+~.-]+)+", x) for x in [e["linux"], *e["initrd"]]):
+        raise Refuse("boot entry with odd characters")
     return e
 
 
@@ -602,11 +730,443 @@ def fat_fits(boot_sector, length, what):
         raise Refuse(f"{what}: its FAT says {total * bps} bytes, but the partition has {length}")
 
 
+FAT_MASK, FAT_BAD, FAT_END, FAT_LAST = 0x0FFFFFFF, 0x0FFFFFF7, 0x0FFFFFF8, 0x0FFFFFFF
+FAT_CLEAN = 0x0C000000               # in FAT[1]: the volume was left clean, no errors
+OURS = re.compile(r"/gbos(/.*)?|/loader/entries/.+|/loader/loader\.conf|/kernel\.efi|/initrd\.img", re.I)
+OUR_FOLDERS = re.compile(r"/gbos(/.*)?|/loader/entries", re.I)
+KNOWN = re.compile(r"(?!/gbos/).*|/gbos/(update(/.*)?|update-state\.(txt|new)|[ab](/(kernel\.efi|initrd\.img|release\.txt))?)", re.I)   # else a name went wrong
+# on the installer stick only its internal-disk entries and their files; its own entries lie in the same folder and are never
+# written here. GBOS-N~1.CON: the short name of one of ours whose long name is not whole
+STICK_OURS = re.compile(r"/gbos-nvme(/.*)?|/gbos-n[^/]*~[0-9]+|/loader/entries/gbos-n(vme[^/]*\.conf|[^/]*~[0-9]+\.con)", re.I)
+STICK_OWN = ("/vmlinuz-linux", "/initramfs-linux.img", "/loader/entries/gbos-install.conf", "/loader/entries/gbos-update.conf")
+STICK_ENTRIES = ("gbos-nvme.conf", "gbos-nvme-prev.conf", "gbos-nvme-debug.conf")
+STICK_FOLDERS = re.compile(r"/gbos-nvme(/.*)?|/loader/entries", re.I)
+SHORT = re.compile(rb"[A-Z0-9!#$%&'()@^_`{}~\x80-\xff-]+")
+
+
+class FatCheck:
+    """What is wrong with a FAT32 boot partition, for example after a power cut, and what would be left after a repair.
+    Reads the two file tables (FAT 1 and FAT 2) and the folders, never a file's content but where the two tables name
+    different places for it. Own code: mtools follows a broken chain wherever it leads, sometimes for ever.
+
+    A file's chain is whole when it starts where the folder says, stays inside the partition, does not come back to itself
+    and ends after as many clusters as the size needs. Which table counts is decided for each file and folder alone:
+      whole in one table only: that one. Whole in both and equal: nothing to decide. Whole in both and different: the way
+      that no other file claims; else FAT 1 if both give the same bytes; else broken. Whole in neither: broken.
+      A folder may have been growing: where the tables part, the way that leads to folder entries counts; if none does,
+      the folder ends there. One of our folders that is broken is cut back to its good start.
+      Two that claim the same cluster: the one that both tables agree on stays, the other is broken; else both are.
+    Broken things are dropped where only the updater writes (OURS). Anything else that is broken is refused.
+
+    problems: one line each, for a person. dropped: {path: why}. files, folders: {path: clusters} of what stays, sizes.
+    notes: what is odd but nobody's trouble. want: the table as it has to be. marked: an earlier repair was not followed by an update yet."""
+
+    def __init__(self, read, length, what, need=(), stick=False):
+        """need: without these files it is refused, whatever else is there. stick: the installer stick's, not a disk's"""
+        self.read, self.what, self.stick = read, what, stick
+        self.ours, self.our_folders = (STICK_OURS, STICK_FOLDERS) if stick else (OURS, OUR_FOLDERS)
+        self.help = "Check the partition with fsck.fat from another Linux system" + (", or write the stick again" if stick else "") + ", then run the update again"
+        self.length, b = length, read(0, SECTOR)
+        fat_fits(b, length, what)
+        bps, self.spc, self.rsv, fats, roots, sectors, self.media, short = struct.unpack_from("<HBHBHHBH", b, 11)
+        total, self.fsz, flags, version, self.root, self.info = struct.unpack_from("<IIHHIH", b, 32)
+        self.cs, self.data = self.spc * SECTOR, self.rsv + 2 * self.fsz
+        self.n = ((sectors or total) - self.data) // self.spc if self.spc else 0
+        if bps != SECTOR or self.spc not in (1, 2, 4, 8, 16, 32, 64, 128) or fats != 2 or roots or short or flags or version \
+                or not 1 <= self.info < self.rsv or self.n < 1 or (self.n + 2) * 4 > self.fsz * SECTOR or not 2 <= self.root < self.n + 2:
+            raise Refuse(f"{what}: its boot sector is damaged, or it is not laid out as on a Googlebook")
+        # the spare copy has to say the same about the layout when anything is wrong: with a wrong size good files look damaged
+        spare = struct.unpack_from("<H", b, 50)[0]
+        copy = read(spare * SECTOR, SECTOR) if 0 < spare < self.rsv else b if not spare else b""
+        self.notes, layout = [], copy[11:64] == b[11:64]
+        if b[65] & 1:                                # Linux sets it while the partition is mounted
+            self.notes.append("it was not unmounted cleanly some time; an update leaves this mark alone")
+        if copy != b:
+            self.notes.append("the boot sector and its spare copy differ where no one reads them; an update leaves both alone")
+        self.raw = [struct.unpack(f"<{self.n + 2}I", read((self.rsv + i * self.fsz) * SECTOR, (self.n + 2) * 4)) for i in (0, 1)]
+        self.fats = [[x & FAT_MASK for x in t] for t in self.raw]
+        self.problems, self.dropped, self.items, self.erase, self.tails, self.either = [], {}, [], [], [], {}
+        self.holes = set()                           # folders that may have lost an entry whose name cannot be read
+        try:
+            self._read(b, need)
+        except Refuse:
+            if layout:
+                raise
+        else:
+            if layout or not self.problems:
+                return
+        raise Refuse(f"{what}: it is damaged, and its boot sector and the spare copy of it do not say the same about its layout")
+
+    def _read(self, b, need):
+        """b: the boot sector"""
+        what = self.what
+        chain, whole, _ = self._pick(self.root, None)
+        if not whole:
+            raise Refuse(f"{what}: its main folder is damaged. {self.help}")
+        self.label = b"NO NAME    "
+        self._walk("", chain, ())
+        if self.label != (b[71:82] if b[66] == 0x29 else b"NO NAME    "):
+            self.notes.append("the partition's name differs between its main folder and the boot sector; an update leaves both alone")
+        self._claims(chain)
+        there = {x.lower() for x in self.files}      # as the firmware looks for them
+        for path in need:
+            if path.lower() not in there:
+                raise Refuse(f"{what}: {path} is not there")
+        self._table(chain)
+        self._count()
+
+    # ---- places and chains
+
+    def _at(self, cluster):
+        return (self.data + (cluster - 2) * self.spc) * SECTOR
+
+    def bytes_of(self, chain):
+        """The clusters' bytes; neighbours are read together."""
+        out, i = [], 0
+        while i < len(chain):
+            j = i + 1
+            while j < len(chain) and chain[j] == chain[j - 1] + 1:
+                j += 1
+            out.append(self.read(self._at(chain[i]), (j - i) * self.cs))
+            i = j
+        return b"".join(out)
+
+    def _chain(self, fat, first, want):
+        """(clusters, whole) from first on in one table; want: how many there have to be, None for a folder"""
+        out, seen, c, limit = [], set(), first, 4096 if want is None else want
+        while 2 <= c < self.n + 2 and c not in seen and len(out) < limit:
+            out.append(c)
+            seen.add(c)
+            c = fat[c]
+        return out, bool(out) and c >= FAT_END and want in (None, len(out))
+
+    def _pick(self, first, want):
+        """(clusters, whole, both tables agree) of a file or folder: the rules above"""
+        (a, a_ok), (b, b_ok) = (self._chain(f, first, want) for f in self.fats)
+        if a_ok != b_ok:
+            return (a if a_ok else b), True, False
+        if a_ok and a == b:
+            return a, True, True
+        if a_ok and want is not None:
+            self.either[first] = a, b                # decided when every other file is known
+            return a, True, False
+        if want is not None or a == b:
+            return max(a, b, key=len), False, a == b
+        same = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+        for x, y, ok in ((a, b, a_ok), (b, a, b_ok)):
+            here, there = (self._entries(z[same:])[0] if z[same:] else [] for z in (x, y))
+            if here and all(e["sane"] and not e["dot"] for e in here) and not (there and all(e["sane"] and not e["dot"] for e in there)):
+                return x, ok, False
+        return a[:same], a_ok and same in (len(a), len(b)), False
+
+    # ---- folders
+
+    def _entry(self, d, at, parts):
+        """One folder entry: d its 32 bytes at byte at, parts the [(place, bytes)] of the long name before it"""
+        first, size = struct.unpack_from("<H", d, 26)[0] | struct.unpack_from("<H", d, 20)[0] << 16, struct.unpack_from("<I", d, 28)[0]
+        raw = d[:8].rstrip(b" "), d[8:11].rstrip(b" ")
+        folder, dot = bool(d[11] & 0x10), raw in ((b".", b""), (b"..", b""))
+        sane = not d[11] & 0xC8 and (dot or bool(SHORT.fullmatch(raw[0][:1].replace(b"\5", b"\xe5") + raw[0][1:] + raw[1])) and raw[0] != b""
+                                     and sum(c > 0x7F for c in raw[0] + raw[1]) * 2 <= len(raw[0] + raw[1])) \
+            and (first == 0 or 2 <= first < self.n + 2) and not (folder and size)
+        # as mtools reads it, which gets these names from the engine: code page 850, and only A to Z have a small letter
+        base, ext = ((b.lower() if d[12] & small else b).decode("cp850") for b, small in zip(raw, (8, 16)))
+        name = base + ("." + ext if ext else "")
+        good = not parts
+        if parts:
+            total, sums = 0, 0
+            for x in d[:11]:
+                sums = ((sums >> 1) + ((sums & 1) << 7) + x) & 0xFF
+            text = b"".join(p[1:11] + p[14:26] + p[28:32] for _, p in reversed(parts)).decode("utf-16le", "replace")
+            good = [p[0] for _, p in parts] == [len(parts) | 0x40, *range(len(parts) - 1, 0, -1)] and \
+                all(p[11] == 0x0F and p[13] == sums and p[12] == 0 and p[26:28] == b"\0\0" for _, p in parts)
+            text, _, rest = text.partition("\0")
+            good = good and bool(text) and not rest.strip("\uffff") and not re.search(r'[\x00-\x1f"*/:<>?\\|]', text)
+            name = text if good else name
+        return dict(name=name, folder=folder, dot=dot, first=first, size=size, sane=sane, named=good,
+                    places=([p for p, _ in parts] if good else []) + [at], loose=[] if good else [p for p, _ in parts])
+
+    def _entries(self, chain):
+        """(entries, places that need cleaning) of a folder: parts of a long name that belong to nothing, and what lies
+        after the end mark although nothing should"""
+        out, parts, loose, tail, ended, label = [], [], [], [], False, False
+        raw = self.bytes_of(chain)
+        for i in range(0, len(raw), 32):
+            d, at = raw[i:i + 32], self._at(chain[i // self.cs]) + i % self.cs
+            if ended or d[0] == 0:
+                ended = True
+                if any(d):
+                    tail.append(at)
+            elif d[0] != 0xE5 and d[11] & 0x3F == 0x0F:
+                if parts and d[0] & 0x40:            # a new name begins: the one before belongs to nothing
+                    loose, parts = loose + [p for p, _ in parts], []
+                parts.append((at, d))
+                continue
+            elif d[0] != 0xE5 and (chain[0] != self.root or d[11] not in (0x08, 0x28) or label or any(d[20:22] + d[26:])):
+                out.append(self._entry(d, at, parts))
+                loose, parts = loose + out[-1]["loose"], []
+            elif d[0] != 0xE5:
+                label, self.label = True, d[:11]     # the partition's own name
+            loose, parts = loose + [p for p, _ in parts], []
+        return out, (loose + [p for p, _ in parts], tail)
+
+    @staticmethod
+    def shown(path):
+        return path.encode("unicode_escape").decode()
+
+    def _drop(self, item, why):
+        path = item["path"]
+        if not self.ours.fullmatch(path) and (item["named"] or self.stick or not OUR_FOLDERS.fullmatch(path.rpartition("/")[0] or "/")):
+            raise Refuse(f"{self.what}: {self.shown(path)} is damaged ({why}). An update does not write it, so it cannot repair it. {self.help}")
+        self.dropped[path] = why
+        if not item["named"]:
+            self.holes.add(path.rpartition("/")[0] or "/")
+        self.erase += item["places"]
+
+    def _may_be_ours(self, at):
+        """Whether a folder record of the installer stick that belongs to no file, or lies after the folder's end, can be left of
+        one of the updater's entries: a part of its long name, or its short one. The first byte may be 0, which ends a folder."""
+        d = self.read(at, 32)
+        if d[0] == 0xE5:                             # deleted some time
+            return True
+        if d[11] & 0x3F != 0x0F:
+            return bool(re.fullmatch(rb"[G\0]BOS-N~[0-9]CON", d[:11]))
+        names = [n.encode("utf-16le") + b"\0\0" + b"\xff" * 24 for n in STICK_ENTRIES]
+        return any(d[0] in (0, k + 1, k + 1 | 0x40) and d[1:11] + d[14:26] + d[28:32] == n[26 * k:26 * k + 26] for n in names for k in (0, 1))
+
+    def _walk(self, path, chain, parent, depth=0):
+        entries, (loose, tail) = self._entries(chain)
+        ours, names = bool(self.our_folders.fullmatch(path)), set()
+        if depth > 8 or len(self.items) + len(entries) > 4096:
+            raise Refuse(f"{self.what}: its folders are damaged. {self.help}")
+        if self.stick and path.lower() == "/loader/entries" and not all(self._may_be_ours(at) for at in loose + tail):
+            raise Refuse(f"{self.what}: a file in {path} that an update does not write is damaged, so it cannot repair it. {self.help}")
+        if loose or tail:
+            self.holes.add(path or "/")
+        if loose:
+            self.erase += loose
+            self.problems.append(f"{path or '/'}: {len(loose)} parts of a long name belong to no file")
+        if tail and not ours:
+            raise Refuse(f"{self.what}: the folder {path or '/'} is damaged. An update does not write it, so it cannot repair it. {self.help}")
+        if tail:
+            self.tails += tail
+            self.problems.append(f"{path}: old data after the end of the folder")
+        for i, e in enumerate(entries):
+            e["path"] = f"{path}/{e['name']}"
+            if e["dot"]:
+                if path and i < 2 and e["name"] == (".", "..")[i] and e["first"] in ((chain[0],), parent)[i]:
+                    continue
+                e["sane"] = False
+            if not e["sane"] or ours and (not e["named"] or e["name"].isupper() and re.search(r"~\d", e["name"])):
+                e["named"] = False
+                self._drop(e, "its entry in the folder is damaged")
+                continue
+            if not e["named"]:
+                if self.stick and self.ours.fullmatch(e["path"]):
+                    self._drop(e, "its long name is damaged")
+                    continue
+                raise Refuse(f"{self.what}: the long name of {self.shown(e['path'])} is damaged. An update cannot repair it. {self.help}")
+            if e["name"].lower() in names:
+                self._drop(e, "the name is there twice")
+                continue
+            want = None if e["folder"] else -(-e["size"] // self.cs)
+            if want == 0:
+                e["chain"], whole, e["sure"] = [], e["first"] == 0, True
+            else:
+                e["chain"], whole, e["sure"] = self._pick(e["first"], want) if want is None or want <= self.n else ([], False, True)
+            if e["folder"]:
+                head = self._entries(e["chain"][:1])[0] if e["chain"] else []
+                up = (chain[0],) if path else (0, self.root)     # a folder in the main one may name it either way
+                if [x["name"] for x in head[:2] if x["folder"] and x["sane"]] != [".", ".."] or head[0]["first"] != e["first"] or head[1]["first"] not in up:
+                    self._drop(e, "it is not a folder any more")
+                    continue
+                if not whole and self.our_folders.fullmatch(e["path"]):
+                    self.problems.append(f"{e['path']}: the folder is cut back to its first {len(e['chain'])} clusters, the rest is lost")
+                    self.holes.add(e["path"])
+                    whole = True
+            if not whole:
+                self._drop(e, "it is a folder without an end" if e["folder"] else
+                           f"{len(e['chain'])} of {want} clusters are there" if len(e["chain"]) < (want or 1) else "its clusters do not end where they should")
+                continue
+            names.add(e["name"].lower())
+            self.items.append(e)
+            if not KNOWN.fullmatch(e["path"]):
+                self.holes.add(path)
+            if e["folder"]:
+                self._walk(e["path"], e["chain"], up, depth + 1)
+
+    # ---- the whole partition
+
+    def _claims(self, root):
+        """Two that claim the same cluster"""
+        taken = {c for e in self.items if e["first"] not in self.either for c in e["chain"]} | set(root)
+        for e in [e for e in self.items if not e["folder"] and e["first"] in self.either]:
+            ways = self.either[e["first"]]
+            free = [x for x in ways if not taken & set(x)]
+            if len(free) == 1:
+                e["chain"] = free[0]
+            elif self.bytes_of(ways[0]) != self.bytes_of(ways[1]):
+                self.items.remove(e)
+                self._drop(e, "the two copies of the file table lead to different data")
+        owners = {c: [None] for c in root}
+        for e in self.items:
+            for c in e["chain"]:
+                owners.setdefault(c, []).append(e)
+        lost = {}
+        for claim in owners.values():
+            if len(claim) > 1:
+                sure = [e for e in claim if e is None or e["sure"]]
+                for e in claim:
+                    if e is not None and sure != [e]:
+                        lost[id(e)] = e
+        for e in lost.values():
+            self._drop(e, "another file claims the same place")
+        gone = {e["path"] for e in lost.values()}
+        self.items = [e for e in self.items if not any(e["path"] == g or e["path"].startswith(g + "/") for g in gone)]
+        self.files = {e["path"]: e["chain"] for e in self.items if not e["folder"]}
+        self.folders = {e["path"]: e["chain"] for e in self.items if e["folder"]}
+        self.sizes = {e["path"]: e["size"] for e in self.items if not e["folder"]}
+
+    def _table(self, root):
+        self.want = [0] * (self.n + 2)
+        self.want[0], self.want[1] = 0x0FFFFF00 | self.media, FAT_LAST
+        for chain in [root, *self.files.values(), *self.folders.values()]:
+            for a, b in zip(chain, chain[1:] + [FAT_LAST]):
+                self.want[a] = b
+                if b == FAT_LAST:                    # any end mark is as good as another
+                    self.want[a] = next((f[a] for f in self.fats if f[a] >= FAT_END), b)
+        for c in range(2, self.n + 2):
+            if not self.want[c] and FAT_BAD in (self.fats[0][c], self.fats[1][c]):
+                self.want[c] = FAT_BAD
+        self.marked = any(f[1] & FAT_CLEAN != FAT_CLEAN for f in self.fats)
+        have = [[f[0], f[1] | FAT_CLEAN, *f[2:]] for f in self.fats]
+        if have[0] != have[1] or self.raw[0][2:] != self.raw[1][2:]:
+            self.problems.append("the two copies of the file table differ")
+        nobody = sum(1 for c in range(2, self.n + 2) if not self.want[c] and (have[0][c] or have[1][c]))
+        if nobody:
+            self.problems.append(f"{-(-nobody * self.cs // 1024)} KiB belong to no file")
+        self.problems += [f"{self.shown(p)}: {why}. It would be dropped" for p, why in self.dropped.items()]
+        if not self.problems and have[0] != self.want:
+            self.problems.append("the head of the file table is damaged")
+
+    def _count(self):
+        """The free space that the partition says it has: mtools believes it."""
+        b = self.read(self.info * SECTOR, SECTOR)
+        self.free = self.want[2:].count(0)
+        said, _ = struct.unpack_from("<II", b, 488)
+        if (b[:4], b[484:488], b[508:512]) != (b"RRaA", b"rrAa", b"\0\0\x55\xaa") or said not in (self.free, 0xFFFFFFFF):
+            self.problems.append("the free space it says it has is wrong")
+
+    # ---- the repair: only what to write, nothing is written here
+
+    def table_sector(self, copy, k, want, clean):
+        """Sector k of one table: the entries of want, their four unused bits as they are in FAT 1"""
+        out = bytearray(self.read((self.rsv + copy * self.fsz + k) * SECTOR, SECTOR))
+        for i, c in enumerate(range(k * 128, min((k + 1) * 128, self.n + 2))):
+            value = want[c] if c != 1 else want[1] | FAT_CLEAN if clean else want[1] & ~FAT_CLEAN
+            struct.pack_into("<I", out, i * 4, self.raw[0][c] & ~FAT_MASK | value)
+        return (self.rsv + copy * self.fsz + k) * SECTOR, bytes(out)
+
+    def used(self):
+        """(place, length) of everything that counts: what lies before the first cluster, then every cluster that belongs to
+        a file or folder, at most 1 MiB at once"""
+        for at in range(0, self.data * SECTOR, MIB):
+            yield at, min(MIB, self.data * SECTOR - at)
+        most, c = max(1, MIB // self.cs), 2
+        while c < self.n + 2:
+            if not self.want[c] or self.want[c] == FAT_BAD:
+                c += 1
+                continue
+            n = 1
+            while n < most and c + n < self.n + 2 and self.want[c + n] and self.want[c + n] != FAT_BAD:
+                n += 1
+            yield self.data * SECTOR + (c - 2) * self.cs, n * self.cs
+            c += n
+
+    def left_clean(self):
+        """The last step, when nothing has to remember that there was a repair"""
+        return dict(self.table_sector(copy, 0, self.want, True) for copy in (0, 1))
+
+    def _space(self, free):
+        b = bytearray(self.read(self.info * SECTOR, SECTOR))
+        b[:4], b[484:488], b[508:512] = b"RRaA", b"rrAa", b"\0\0\x55\xaa"
+        struct.pack_into("<II", b, 488, free, 0xFFFFFFFF)
+        return {self.info * SECTOR: bytes(b)}
+
+    def repair(self):
+        """[{place: new bytes of that sector}], to be written in this order with a flush after each:
+        the mark ("not left clean" in both tables, the free space unknown), so that a stop on the way cannot hide that
+        something was lost; the folders without what is dropped; FAT 2; FAT 1; the free space. Every file that stays is
+        whole in at least one table at any moment, so a run after a cut keeps it too."""
+        folders = {}
+        for at, b in [(x, b"\xe5") for x in self.erase] + [(x, bytes(32)) for x in self.tails]:
+            sector = at // SECTOR * SECTOR
+            old = folders.setdefault(sector, bytearray(self.read(sector, SECTOR)))
+            old[at - sector:at - sector + len(b)] = b
+        mark = dict(self.table_sector(i, 0, self.fats[i], False) for i in (0, 1))
+        tables = [dict(self.table_sector(i, k, self.want, False) for k in range(-(-(self.n + 2) // 128))) for i in (1, 0)]
+        tables = [{at: b for at, b in t.items() if mark.get(at, None) != b and (at in mark or self.read(at, SECTOR) != b)} for t in tables]
+        return [mark | self._space(0xFFFFFFFF), {at: bytes(b) for at, b in folders.items()}, *tables, self._space(self.free)]
+
+
+class Repair:
+    """The repair of one damaged boot partition, the disk's or the installer stick's. First on a copy, which everything is
+    read from while the update can still be refused; begin() then writes it to the partition itself."""
+    def __init__(self, check, steps, copy):
+        self.check, self.steps, self.copy = check, steps, copy
+        self.new = {at: b for step in steps for at, b in step.items()}
+        with open(copy, "wb") as f:                  # what is free stays a hole: tmp may be in memory, and a stick's is large
+            f.truncate(check.length)
+            for at, data in self.pieces():
+                f.seek(at)
+                f.write(data)
+        self.fat = Fat(copy, os.path.dirname(copy))
+        with open(copy, "rb") as f:
+            after = FatCheck(lambda o, n: (f.seek(o), f.read(n))[1], check.length, "the repaired boot partition", stick=check.stick)
+        if after.problems or (after.files, after.sizes) != (check.files, check.sizes):
+            raise Refuse(f"{check.what} is damaged in a way that the updater cannot repair")
+        for path, chain in check.files.items():      # mtools has to read what our own reader found whole
+            if self.fat.read(path) != check.bytes_of(chain)[:check.sizes[path]]:
+                raise Refuse(f"{check.what} is damaged, and {path} would not be the same after a repair")
+
+    def pieces(self):
+        """(place, bytes) of all that counts, as the repair leaves it"""
+        for at, n in self.check.used():
+            data = bytearray(self.check.read(at, n))
+            for x in range(at, at + n, SECTOR):
+                if x in self.new:
+                    data[x - at:x - at + SECTOR] = self.new[x]
+            yield at, bytes(data)
+
+    def begin(self, write, name):
+        """write(step): {place: sector}, then a flush"""
+        with open(self.copy, "rb") as f:
+            for at, data in self.pieces():
+                f.seek(at)
+                if f.read(len(data)) != data:
+                    raise Refuse(f"{self.check.what} changed while the update was prepared")
+        WRITING.append(True)
+        for step in self.steps:
+            write(step)
+        c = self.check
+        now = FatCheck(c.read, c.length, c.what, stick=c.stick)
+        if now.problems or now.files != c.files:
+            raise Failed(f"{c.what} is not as it should be after the repair")
+        say(f"ok   repaired: {name}")
+
+
+def damage(check, name, then):
+    """What is wrong with a boot partition and what a repair would do, in plain words"""
+    notes = check.notes + (["it is marked as not left clean: something stopped while it was written or repaired"] if check.marked else [])
+    return [f"{name}: " + ("damaged" if check.problems else "in order")] + [f"  {x}" for x in check.problems + notes] \
+        + (["  " + then] if check.problems else [])
+
+
 class Fat:
     def __init__(self, spec, tmp, fd=None):
         self.spec, self.tmp = spec, tmp
         self.pass_fds = (fd,) if fd is not None else ()
-        self.blkfd = None            # a block device's held descriptor (open_stick)
+        self.blkfd = None            # a block device's held descriptor (Stick)
 
     def sync_drop(self):
         """mtools wrote through its own descriptor: flush the device, so the checks that follow read the disk"""
@@ -616,8 +1176,11 @@ class Fat:
             fcntl.ioctl(self.blkfd, 0x1261)  # BLKFLSBUF
 
     def ls(self, path):
-        r = subprocess.run(["mdir", "-b", "-i", self.spec, "::" + path], capture_output=True, text=True,
-                           env=dict(os.environ, MTOOLS_SKIP_CHECK="1"), pass_fds=self.pass_fds)
+        try:
+            r = subprocess.run(["mdir", "-b", "-i", self.spec, "::" + path], capture_output=True, text=True,
+                               errors="replace", timeout=FAT_LIMIT, env=dict(os.environ, MTOOLS_SKIP_CHECK="1"), pass_fds=self.pass_fds)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(f"mdir was not done with the boot partition after {FAT_LIMIT} s")
         if r.returncode:
             return []
         return [l.strip().rstrip("/").split("/")[-1] for l in r.stdout.splitlines() if l.strip().rstrip("/")]
@@ -627,30 +1190,41 @@ class Fat:
         return f in self.ls(d or "/")
 
     def read(self, path):
-        return run(["mcopy", "-n", "-i", self.spec, "::" + path, "-"], pass_fds=self.pass_fds)
+        return run(["mcopy", "-n", "-i", self.spec, "::" + path, "-"], pass_fds=self.pass_fds, limit=FAT_LIMIT)
 
     def write(self, path, data):
+        """The file holds data afterwards. One that does already is left alone: replacing it deletes it first, and a
+        power cut in between would lose it for nothing."""
+        try:
+            if self.exists(path) and self.read(path) == data:
+                return
+        except RuntimeError:                         # it cannot be read: write it
+            pass
+        self.replace(path, data)
+
+    def replace(self, path, data):
         d = path.rpartition("/")[0]
         if d:
             parts = d.strip("/").split("/")
             for i in range(len(parts)):
                 sub = "/" + "/".join(parts[:i + 1])
                 if not self.exists(sub):
-                    run(["mmd", "-i", self.spec, "::" + sub], pass_fds=self.pass_fds)
-        run(["mcopy", "-o", "-i", self.spec, "-", "::" + path], data=data, pass_fds=self.pass_fds)
+                    run(["mmd", "-i", self.spec, "::" + sub], pass_fds=self.pass_fds, limit=FAT_LIMIT)
+        run(["mcopy", "-o", "-i", self.spec, "-", "::" + path], data=data, pass_fds=self.pass_fds, limit=FAT_LIMIT)
         if self.read(path) != data:
             raise Failed(f"{path} on {self.spec} reads back different")
 
     def delete(self, path):
         if self.exists(path):
-            run(["mdel", "-i", self.spec, "::" + path], pass_fds=self.pass_fds)
+            run(["mdel", "-i", self.spec, "::" + path], pass_fds=self.pass_fds, limit=FAT_LIMIT)
 
     def free(self):
-        out = run(["minfo", "-i", self.spec, "::"], text=True, pass_fds=self.pass_fds)
+        # the partition's name is in the output, in whatever characters somebody gave it
+        said = lambda tool, at: run([tool, "-i", self.spec, at], pass_fds=self.pass_fds, limit=FAT_LIMIT).decode(errors="replace")
+        out = said("minfo", "::")
         spc = int(re.search(r"cluster size:\s*(\d+) sectors", out).group(1))
         bps = int(re.search(r"sector size:\s*(\d+)", out).group(1))
-        mdir = run(["mdir", "-i", self.spec, "::/"], text=True, pass_fds=self.pass_fds)
-        free = int(re.search(r"([\d ]+) bytes free", mdir).group(1).replace(" ", ""))
+        free = int(re.findall(r"([\d ]+) bytes free", said("mdir", "::/"))[-1].replace(" ", ""))     # a file may have that name
         return free, spc * bps
 
 
@@ -753,13 +1327,13 @@ class PreviewFat:
         return self._run(["mcopy", "-n", "-i", self.spec, "::" + path, "-"], PREVIEW_ESP_MAX)
 
     def free(self):
-        out = self._run(["minfo", "-i", self.spec, "::"], MIB).decode('utf-8')
-        listing = self._run(["mdir", "-i", self.spec, "::/"], MIB).decode('utf-8')
+        out = self._run(["minfo", "-i", self.spec, "::"], MIB).decode(errors="replace")     # the partition's name may be anything
+        listing = self._run(["mdir", "-i", self.spec, "::/"], MIB).decode(errors="replace")
         try:
             spc = int(re.search(r"cluster size:\s*(\d+) sectors", out).group(1))
             bps = int(re.search(r"sector size:\s*(\d+)", out).group(1))
-            free = int(re.search(r"([\d ]+) bytes free", listing).group(1).replace(" ", ""))
-        except (AttributeError, ValueError):
+            free = int(re.findall(r"([\d ]+) bytes free", listing)[-1].replace(" ", ""))     # as in Fat.free
+        except (AttributeError, IndexError, ValueError):
             raise PreviewFatError("preview: invalid FAT space output")
         if not spc or not bps:
             raise PreviewFatError("preview: invalid FAT cluster size")
@@ -796,6 +1370,8 @@ class BoundedMutableFat(PreviewFat):
 
     def write(self, path, data):
         path = self._path(path)
+        if self.exists(path) and self.read(path) == data:
+            return                                   # as in Fat.write
         directory = path.rpartition('/')[0]
         if directory:
             parts = directory.strip('/').split('/')
@@ -1255,6 +1831,33 @@ class SharedBinding:
                 'image_sha256': self.image_sha256, 'image_size': self.size}
 
 
+def progress_fields(data):
+    """The fields of a progress file, and its text under "text"; {} when it is damaged: it has other lines than an update
+    writes, one of them cannot be, or the checksum in its last line is wrong. 0.3.6 and before wrote no checksum, no hashes
+    of the boot files and not which entry was the default."""
+    try:
+        text = data.decode()
+        lines = [l.split(" ", 1) for l in text.split("\n")]
+        if any(l[0].startswith("shared-") for l in lines) and shared_state(text):    # strict itself; it refuses
+            return dict(lines[:-1]) | {"text": text}
+        kv = dict(lines[:-1])
+    except ValueError:
+        return {}
+    fields = {"updating": "a|b", "from": "a|b", "build": "[0-9]{1,18}", "fingerprint": ".+", "key": "[0-9a-f]{64}", "model": ".+",
+              "release": ".+", **{"select." + k: ".+" for k in SELECT}}
+    if "check" in kv:
+        fields |= {"default": r"\S+\.conf", "to": "[0-9]{1,18}", "ran": "[0-9]{1,18}", **{k: "[0-9a-f]{64}" for k in ("initrd", "kernel", "check")}}
+        body = text[:-len(f"check {kv['check']}\n")]
+        if text != body + f"check {hashlib.sha256(body.encode()).hexdigest()}\n":
+            return {}
+    if [l[0] for l in lines] != [*fields, ""] or any(not re.fullmatch(v, kv[k]) or not kv[k].isprintable() for k, v in fields.items()):
+        return {}
+    try:
+        return kv | {"text": text} if kv["updating"] != kv["from"] and build_id(kv["fingerprint"]) == int(kv["build"]) else {}
+    except Refuse:
+        return {}
+
+
 def shared_state(st):
     """Strictly parse shared state; absence is legacy state, never shared proof."""
     lines = st.splitlines()
@@ -1298,10 +1901,15 @@ def shared_identity(disk, inst, source, mode, without_fallback, device_identity=
 class Installed:
     """What is on the disk: partition table, super metadata, boot menu, which slot starts by default and the facts of
     that slot (Google build, AVB key, model, KeyMint/Gatekeeper selection). While an update is unfinished, the facts
-    come from /gbos/update-state.txt, written before its first change."""
+    come from the progress file (/gbos/update-state.txt), written before its first change.
 
-    def __init__(self, disk, tmp, preview=False, snapshot=None, preview_tmp=None):
-        self.disk = disk
+    Without a valid progress file the slot in use is the one that the default entry starts. When the progress file is
+    damaged, when the boot partition is (the progress file may be what got lost), or when the default entry starts
+    nothing, that slot has to be proved complete (unproved()); else the next entry that starts a proved one counts.
+    done: the unfinished update is taken as finished, for an update that comes after it."""
+
+    def __init__(self, disk, tmp, preview=False, snapshot=None, preview_tmp=None, done=False):
+        self.disk, self.repair = disk, None
         self.gpt = snapshot.gpt if snapshot is not None else gpt_read(disk)
         self.super = self.gpt["super"]
         self.lp = snapshot.lp if snapshot is not None else LP.read(lambda o, n: disk.pread(self.super["start"] + o, n), self.super["len"])
@@ -1309,11 +1917,24 @@ class Installed:
         if snapshot is not None:
             if not preview:
                 raise Refuse("snapshot requires preview")
-            self.fat = snapshot.fat
+            self.fat, self.fatcheck = snapshot.fat, None
+            fd = os.open(self.fat.spec, os.O_RDONLY | os.O_CLOEXEC)
+            try:
+                check = FatCheck(lambda o, n: os.pread(fd, n, o), esp["len"], "the disk's boot partition")
+            finally:
+                os.close(fd)
         else:
-            fat_fits(disk.pread(esp["start"], 512), esp["len"], "the disk's ESP")
-            self.fat = Fat(disk.vol(esp["start"]), tmp, fd=disk.fd)
-        self.entries, self.slot_of = {}, {}
+            self.fatcheck = FatCheck(self._esp, esp["len"], "the disk's boot partition", need=("/EFI/BOOT/BOOTX64.EFI",))
+            self.fat, check = Fat(disk.vol(esp["start"]), tmp, fd=disk.fd), self.fatcheck
+        self.dropped, self.holes, self.marked = check.dropped, check.holes, check.marked
+        self.torn = bool(check.problems or check.marked)     # something may be lost, or an earlier repair was the last thing here
+        if self.torn and preview:
+            raise Refuse("the boot partition is damaged; update from the installer stick, which repairs it")
+        if check.problems:
+            # everything is read from a repaired copy until begin() repairs the partition itself
+            self.repair = Repair(check, check.repair(), os.path.join(tmp, "boot-partition.img"))
+            self.fat = self.repair.fat
+        self.entries, self.slot_of, self.reserved = {}, {}, set()
         for name in self.fat.ls("/loader/entries"):
             if not name.endswith(".conf"):
                 continue
@@ -1324,33 +1945,53 @@ class Installed:
             except (Refuse, RuntimeError, UnicodeDecodeError):
                 self.slot_of[name] = None
                 continue
+            if name == UPDATER:                  # stays on the menu, and so do the files it starts (a damaged one goes: see above)
+                self.reserved = {e["linux"], *e["initrd"]}
+                continue
             self.entries[name] = e
             try:
                 _, bc = split_initrd(self.fat.read(e["initrd"][-1]))
-                self.slot_of[name] = bc_get(bc, "androidboot.slot_suffix").lstrip("_")
+                self.slot_of[name] = bc_get(bc, "androidboot.slot_suffix").lstrip("_") if self.fat.exists(e["linux"]) else None
             except PreviewFatError:
                 raise
             except (Refuse, RuntimeError):
                 self.slot_of[name] = None        # file missing or damaged (an interrupted update)
         try:
             m = re.search(r"^default\s+(\S+)", self.fat.read("/loader/loader.conf").decode(), re.M)
-        except RuntimeError:
+        except (RuntimeError, UnicodeDecodeError):
             m = None
         self.default = m.group(1) if m else None
-        st = self.fat.read(STATE).decode() if self.fat.exists(STATE) else ""
+        self.progress, st, damaged = {}, "", False
+        for name in (STATE, STATE_NEW):              # the second one only counts when the first one is not valid
+            if not st and self.fat.exists(name):
+                self.progress = progress_fields(self.fat.read(name))
+                st, damaged = self.progress.get("text", ""), damaged or not self.progress
+        self.progress_damaged = damaged and not st
         self.shared_digest = shared_state(st) if st else None
         self.state_original = st
-        if st:
-            kv = dict(l.split(" ", 1) for l in st.splitlines() if " " in l)
-            self.resume = kv.get("updating")
-            if self.resume not in ("a", "b"):
-                raise Refuse(f"{STATE} is damaged")
-            self.current = "b" if self.resume == "a" else "a"
-            self.build, self.fingerprint = int(kv["build"]), kv["fingerprint"]
-            self.key, self.model = kv["key"], kv["model"]
-            self.select = {k: kv["select." + k] for k in SELECT}
+        # the default entry when the update began: loader.conf may have the new one already, or be lost, or name no entry
+        told = self.progress.get("default")
+        self.first_default = next((n for n in (None if done else told, self.default, told) if n and {n, PREV + n} & {*self.slot_of}), ENTRIES[0])
+        # the default entry first, then in the order in which the menu's entries are written
+        order = [n for n in (self.default, self.first_default, *ENTRIES, *(PREV + n for n in ENTRIES), *sorted(self.entries)) if self.slot_of.get(n) in ("a", "b")]
+        self.lost_default = bool(order) and order[0] != self.default
+        if st and not done:
+            self.resume = self.progress["updating"]
+            self.current = self.progress["from"]
+            self.build, self.fingerprint = int(self.progress["build"]), self.progress["fingerprint"]
+            self.key, self.model = self.progress["key"], self.progress["model"]
+            self.select = {k: self.progress["select." + k] for k in SELECT}
+            if self.lost_default:
+                self.default = next((n for n in order if self.slot_of[n] == self.current), order[0])
         else:
             self.resume = None
+            if done or damaged or self.lost_default or self.torn:
+                if preview:
+                    raise Refuse("cannot tell which slot starts by default (damaged boot menu or progress file)")
+                default = next((n for n in order if not self.unproved(self.slot_of[n])), None)
+                if default is None:
+                    raise Refuse("cannot tell which slot holds a complete version (" + "; ".join(f"slot {s}: {self.unproved(s)}" for s in "ab") + ")")
+                self.lost_default, self.default = default != (m.group(1) if m else None), default
             self.current = self.slot_of.get(self.default)
             if self.current not in ("a", "b"):
                 raise Refuse("cannot tell which slot starts by default (damaged boot menu, no update in progress)")
@@ -1364,17 +2005,202 @@ class Installed:
             self.select = {k: bc_get(bc, k) for k in SELECT}
         self.target = "b" if self.current == "a" else "a"
 
+    def unproved(self, slot):
+        """Why slot is not known to hold a complete version; "" when it is. An entry of it leads to its initrd, whose
+        bootconfig (with its own checksum) has the SHA-256 of the slot's vbmeta, and vbmeta has those of boot, init_boot,
+        vendor_boot, pvmfw and the hash tree of every partition in super. All of that is read and compared, the kernel
+        with the one in boot. What vbmeta does not name is not proved. Not covered: recovery and ota_recovery, which no
+        entry starts, and a ramdisk that is wrong somewhere but still unpacks; the progress file has its hash."""
+        entries = [e for n, e in self.entries.items() if self.slot_of[n] == slot]
+        if not entries:
+            return "no entry of the boot menu starts it"
+        if any(len(e["initrd"]) != 1 for e in entries):
+            return "an entry has more than one initrd"
+        try:
+            boots = {(self.fat.read(k), self.fat.read(i)) for k, i in {(e["linux"], e["initrd"][-1]) for e in entries}}
+            told = self.progress if self.progress.get("updating") == slot else {}
+            if any(told.get(k, h) != h for b in boots for k, h in zip(("kernel", "initrd"), (hashlib.sha256(x).hexdigest() for x in b))):
+                return "a boot file is not the one that the update wrote"
+            seen = slot, self.lp.blob, *sorted(hashlib.sha256(x).digest() for b in boots for x in b)
+            if seen not in self.disk.proved:
+                self.disk.proved[seen] = self._unproved(slot, boots)
+            return self.disk.proved[seen]
+        except (Refuse, RuntimeError, struct.error, ValueError, OverflowError) as e:
+            return str(e) or "it cannot be read"
+
+    def named(self, name):
+        """The slot that an entry is for, also when the files that it starts are damaged or gone"""
+        m = re.fullmatch(r"/(?:gbos/([ab])/)?initrd\.img", self.entries[name]["initrd"][-1]) if name in self.entries else None
+        return self.slot_of.get(name) or (m and (m.group(1) or "a"))
+
+    def recorded(self, slot):
+        """The Google build in that slot's release record"""
+        build, fingerprint, _ = self.fat.read(f"/gbos/{slot}/release.txt").decode().split("\n", 2)
+        if build != f"google build {build_id(fingerprint)}":
+            raise Refuse("the record is damaged")
+        return build_id(fingerprint)
+
+    def build_in(self, slot):
+        """The newest Google build that anything names for that slot: the progress file, its release record, its ramdisk, and
+        vbmeta, which is not on the boot partition. 0: nothing was ever installed there. None: nothing that can be read"""
+        vb = self.gpt[f"vbmeta_{slot}"]
+        raw = self.disk.pread(vb["start"], vb["len"])
+        entries = {e["initrd"][-1]: e for n, e in self.entries.items() if self.slot_of[n] == slot}.values()
+        found = [int(self.progress[k]) for k, s in (("to", "updating"), ("build", "from")) if self.progress.get(s) == slot and k in self.progress]
+        for read in (lambda: self.recorded(slot), lambda: avb_build(raw), *(lambda e=e: slot_build(self.fat, e) for e in entries)):
+            try:
+                found.append(read())
+            except (Refuse, RuntimeError, ValueError, struct.error):
+                pass
+        return max(found) if found else 0 if (not any(raw) or avb_unused(raw)) and slot not in map(self.named, self.entries) else None
+
+    def lost(self, path):
+        """Whether path is not there and may have been: a repair drops it or a folder on the way to it, one of these folders
+        lost an entry whose name cannot be read, or the last thing here was a repair, which does not say what it dropped."""
+        ways = {path[:m.start()] or "/" for m in re.finditer("/", path)}
+        return not self.fat.exists(path) and (self.marked or bool({path, *ways} & self.dropped.keys() or ways & self.holes))
+
+    def ran_last(self):
+        """The newest Google build that may have run here; None when that cannot be read. It may have changed /data, so no
+        older one may follow. That of the slot in use, as long as both required entries are for it. Else the menu was being
+        switched, or this slot was only found because the other one is damaged: then the other one counts as well. An
+        unfinished update writes the record of its slot before the installer stick can start it: from then on it counts too,
+        also when the record or the progress file is damaged or lost. Up to 0.3.6 that record came last, so the slot's initrd,
+        which is written before, counts unless the progress file has what this said when it was written."""
+        told = int(self.progress.get("ran", 0))
+        if all(self.named(n) == self.current for n in REQUIRED_ENTRIES):
+            if not (self.resume or self.progress_damaged or self.lost(STATE)):
+                return self.build
+            record = f"/gbos/{self.target}/release.txt"
+            try:
+                new = self.recorded(self.target) if self.fat.exists(record) or self.lost(record) else 0
+                if "ran" not in self.progress:       # from 0.3.6, or it cannot be read
+                    initrd = f"/gbos/{self.target}/initrd.img"
+                    new = max(new, slot_build(self.fat, {"initrd": [initrd]}) if self.fat.exists(initrd) or self.lost(initrd) else 0)
+            except (Refuse, RuntimeError, ValueError, struct.error):
+                new = self.build_in(self.target)     # it is there and cannot be read
+            # the progress file says what was in use when that update began, the slot itself what is there now
+            return None if new is None else max(self.build, self.build_in(self.current) or 0, new, told)
+        other = self.build_in(self.target)
+        return None if other is None else max(self.build, other, told)
+
+    def older(self):
+        """What a person has to know when the disk starts an older version than the one that ran last; "" when it does not"""
+        ran = self.ran_last()
+        if ran == self.build or self.slot_of.get(self.default) != self.current:
+            return ""
+        return (f"this disk's boot menu starts Google build {self.build} (slot {self.current}) by default. "
+                + (f"Build {ran}" if ran else "Another build, which cannot be read any more,")
+                + " may have run here last and changed your data, so the older one may not start with it")
+
+    def _unproved(self, slot, boots):
+        def part(name):
+            p = self.gpt.get(f"{name}_{slot}")
+            return (lambda o, n: self.disk.pread(p["start"] + o, n)), p["len"]
+
+        def logical(q):
+            extents = [(self.super["start"] + a * SECTOR, n * SECTOR) for a, n in q["extents"]]
+            return extent_reader(self.disk.pread, extents), sum(n for _, n in extents)
+        if not self.lp.consistent:                   # Android reads one of them, this reads another
+            return "the copies of the super metadata differ"
+        read, size = part("vbmeta")
+        vbmeta = read(0, size)
+        for kernel, initrd in boots:
+            ramdisk, bc = split_initrd(initrd)
+            if bc_get(bc, "androidboot.slot_suffix") != "_" + slot:
+                return "an initrd is for the other slot"
+            if hashlib.sha256(vbmeta[:int(bc_get(bc, "androidboot.vbmeta.size"))]).hexdigest() != bc_get(bc, "androidboot.vbmeta.digest"):
+                return "vbmeta is not the one the initrd was made for"
+            if not cpio_whole(ramdisk_plain(ramdisk)):
+                return "the ramdisk is damaged"
+            head = part("boot")[0](0, 4096)
+            if head[:8] != b"ANDROID!" or struct.unpack_from("<I", head, 8)[0] != len(kernel) or part("boot")[0](4096, len(kernel)) != kernel:
+                return "the kernel is not the one in boot"
+        hashes = avb_hashes(vbmeta)
+        dynamic = {q["name"][:-2]: q for q in self.lp.parts if q["name"].endswith("_" + slot) and q["extents"]}
+        for name in ("boot", "init_boot", "vendor_boot", "system", "vendor", *dynamic):
+            if name not in hashes or (name in dynamic) != ("tree" in hashes[name]):
+                return f"vbmeta says nothing about {name}"
+        for name, h in hashes.items():
+            if name not in dynamic and f"{name}_{slot}" not in self.gpt:
+                return f"{name} is missing"
+            read, size = logical(dynamic[name]) if name in dynamic else part(name)
+            if h["size"] > size or "tree" in h and sum(h["tree"]) > size:
+                return f"{name} is too small"
+            if h["digest"] != (hash_tree(read, h) if "tree" in h else hash_of(read, h["size"], hashlib.sha256(h["salt"]))):
+                return f"{name} is not what vbmeta says"
+        return ""
+
     def state_text(self, release):
         return "".join(f"{k} {v}\n" for k, v in [("updating", self.target), ("from", self.current), ("build", self.build),
                                                  ("fingerprint", self.fingerprint), ("key", self.key), ("model", self.model),
                                                  ("release", release)] + [("select." + k, v) for k, v in self.select.items()])
+
+    def _esp(self, off, n):
+        return self.disk.pread(self.gpt[ESP]["start"] + off, n)
+
+    def _write_boot_partition(self, sectors):
+        """{place in the boot partition: bytes}, then a flush. Nothing outside it can be hit."""
+        start, size, guard = self.gpt[ESP]["start"], self.gpt[ESP]["len"], self.disk.forbidden
+        self.disk.guard([(0, start, "what lies before the boot partition"), (start + size, self.disk.size, "what lies after the boot partition")])
+        try:
+            for at, new in sorted(sectors.items()):
+                self.disk.pwrite(start + at, new)
+            self.disk.sync_drop()
+        finally:
+            self.disk.guard(guard)
+
+    def settle(self):
+        """The mark of a repair goes, once the disk says again which slot is in use and what ran last."""
+        if self.torn:
+            now = FatCheck(self._esp, self.gpt[ESP]["len"], "the disk's boot partition")
+            self._write_boot_partition(dict(now.table_sector(copy, 0, now.fats[copy], True) for copy in (0, 1)))
+            self.torn = False
+
+    def begin(self):
+        """The disk changes from here on: first the repair of its boot partition, then what a power cut took away from
+        its boot menu."""
+        if self.repair:
+            self.repair.begin(self._write_boot_partition, "the boot partition")
+            self.repair, self.fat = None, Fat(self.disk.vol(self.gpt[ESP]["start"]), self.fat.tmp, fd=self.disk.fd)
+        WRITING.append(True)
+        if self.lost_default:
+            self.fat.write("/loader/loader.conf", f"default {self.default}\ntimeout 5\neditor no\nauto-firmware no\n".encode())
+            self.disk.sync_drop()
+
+    def save_progress(self, text):
+        """The progress file, on the disk. Another one is never replaced at once: until the new one is there, either the
+        old one or a copy of the new one is valid."""
+        data = (text + f"check {hashlib.sha256(text.encode()).hexdigest()}\n").encode()
+        if self.fat.exists(STATE) and self.fat.read(STATE) != data:
+            self.fat.write(STATE_NEW, data)
+            self.disk.sync_drop()
+        self.fat.write(STATE, data)
+        self.disk.sync_drop()
+        self.settle()
+        if self.fat.exists(STATE_NEW):               # the update flushes before it writes its next file
+            self.fat.delete(STATE_NEW)
+
+    def end_progress(self):
+        self.settle()                                # an update that is only finished writes no progress file
+        for name in (STATE_NEW, STATE):
+            if self.fat.exists(name):
+                self.fat.delete(name)
+                self.disk.sync_drop()
 
     def facts(self):
         prev = {self.slot_of[n] for n in self.entries if n.startswith(PREV)} - {None}
         return [f"disk {self.disk.path}", f"model {self.model}", f"current slot {self.current} ({self.default})",
                 f"previous slot on the menu: {','.join(sorted(prev)) or 'none'}", f"google build {self.build} ({self.fingerprint})",
                 f"avb key sha256 {self.key}", f"super metadata copies consistent: {self.lp.consistent}",
-                f"update in progress: {self.resume or 'no'}"]
+                "update in progress: " + (self.resume or ("unknown, its progress file is damaged" if self.progress_damaged else "no")),
+                *(["NOTE: " + self.older()] if self.older() else []), *self.boot_partition()]
+
+    def boot_partition(self, then="the next update repairs it. Nothing was written now"):
+        """What a repair of the boot partition would do, in plain words"""
+        if self.fatcheck is None:
+            return []
+        return damage(self.fatcheck, "boot partition", then)
 
 
 # ------------------------------------------------------------------ plan and apply
@@ -1400,7 +2226,18 @@ def check(inst, rel, mode):
             raise Refuse(f"the release changes {k}; the lock screen and keystore keys would stop working")
     if rel.build < inst.build:
         raise Refuse(f"the release has an older Google build ({rel.build}) than the disk ({inst.build}); "
-                     "going back needs a fresh install")
+                     "going back needs a fresh install" + (". The last update here has not finished: run the same update again"
+                                                           if inst.progress or inst.progress_damaged else ""))
+    ran = inst.ran_last()                            # Android may have upgraded /data for it
+    if ran is None and not ANY_BUILD:
+        raise Refuse(f"slot {inst.target} is damaged. It may have run last, and its Google build cannot be read. An older release may "
+                     "not start with your data. If you know that this one is not older, run the update again with --allow-build-change. "
+                     "If it is older after all, only a fresh install helps then, and your data is lost")
+    if ran is not None and rel.build < ran:
+        raise Refuse(f"the release has an older Google build ({rel.build}) than " + (
+            f"the unfinished update ({ran}), which may have been started already. Finish that one first: run the same update again" if inst.resume else
+            f"the version that ran last ({ran}). That one is damaged, but it may have changed your data already; use a release "
+            f"with Google build {ran} or newer"))
     keep = {p["name"] for p in inst.lp.parts if not p["name"].endswith("_" + inst.target)}
     sizes = {f"{b}_{inst.target}": sum(n for _, n in p["extents"]) * SECTOR for b, p in rel.dyn.items()}
     for b, p in rel.dyn.items():
@@ -1413,6 +2250,75 @@ def check(inst, rel, mode):
         raise Refuse("the release's partitions are larger than the slot's group in super")
     ext = allocate(inst.lp, sizes, keep)
     return dict(sizes=sizes, extents=ext, group=gi)
+
+
+def menu_phase(inst):
+    """How far an unfinished update got with the boot menu: "" (not begun), "part", or "all": every entry and the default
+    start the new slot, only the records are missing. That slot was complete on the disk before its first entry."""
+    menu = {n: s for n, s in inst.slot_of.items() if not n.startswith(PREV)}
+    if not inst.resume or inst.target not in menu.values():
+        return ""
+    return "all" if set(menu) >= {*REQUIRED_ENTRIES, inst.default} and set(menu.values()) == {inst.target} else "part"
+
+
+def differs(inst, rel, bf):
+    """The first thing in the target slot that is not what this update writes there; "" when it is all there already"""
+    t, disk = inst.target, inst.disk
+    for name, p in rel.dyn.items():
+        q = inst.lp.part(f"{name}_{t}") or dict(extents=[])
+        size, have = (sum(n for _, n in x["extents"]) * SECTOR for x in (p, q))
+        new = extent_reader(rel.super_rd, [(a * SECTOR, n * SECTOR) for a, n in p["extents"]])
+        old = extent_reader(disk.pread, [(inst.super["start"] + a * SECTOR, n * SECTOR) for a, n in q["extents"]])
+        if size != have or any(new(o, min(4 * MIB, size - o)) != old(o, min(4 * MIB, size - o)) for o in range(0, size, 4 * MIB)):
+            return f"{name}_{t}"
+    for name in SLOT_PHYS:
+        at = inst.gpt[f"{name}_{t}"]["start"]
+        for b in rel.read_phys(f"{name}_a"):
+            if disk.pread(at, len(b)) != b:
+                return f"{name}_{t}"
+            at += len(b)
+    if not inst.lp.consistent:
+        return "the super metadata"
+    return next((path for path, data in bf["files"].items() if not inst.fat.exists(path) or inst.fat.read(path) != data), "")
+
+
+def after_a_stop(inst, rel, mode, tmp):
+    """(what is on the disk, whole, before) for an update that comes after one that stopped once it had begun to change
+    the boot menu; the new slot may have been started since.
+    The same release, and all of it is there: whole, only the rest of the menu is missing.
+    Another one, and the default entry starts the new slot, which is proved complete: then that is the slot in use, and
+    this update goes into the older one. before: the stopped update, whose record is still missing.
+    The progress file was lost, and the slot in use holds this very release: the same, as if the file were still there.
+    Else the release would be written once more, over the previous version."""
+    if not inst.resume and (inst.torn or inst.progress_damaged):
+        was = copy.copy(inst)
+        was.current, was.target, was.resume = inst.target, inst.current, inst.current
+        try:
+            check(was, rel, mode)
+            if menu_phase(was) and not differs(was, rel, boot_files(was, rel, mode, tmp)):
+                return was, True, None
+        except Refuse:
+            pass
+    if not menu_phase(inst):
+        return inst, False, None
+    try:
+        check(inst, rel, mode)
+        if not differs(inst, rel, boot_files(inst, rel, mode, tmp)):
+            return inst, True, None
+    except Refuse:                                   # the checks after this say why, for the slot that they are about
+        pass
+    if inst.slot_of.get(inst.default) == inst.target and not inst.unproved(inst.target):
+        return Installed(inst.disk, tmp, done=True), False, inst
+    return inst, False, None
+
+
+def check_mode(inst, mode):
+    """The caller's word against the running version's entries: those of a stick keep the internal disk's driver from
+    starting, those of an internal disk do not. The wrong mode would make a disk that does not find itself."""
+    for n, e in inst.entries.items():
+        if inst.slot_of[n] == inst.current and ("stick" if LIFT in e["options"].split() else "nvme") != mode:
+            raise Refuse("the installed system is on a stick, not an internal disk" if mode == "nvme" else
+                         "the installed system is on an internal disk, not a stick")
 
 
 def boot_files(inst, rel, mode, tmp, preview=False, preview_tmp=None):
@@ -1456,8 +2362,11 @@ def boot_files(inst, rel, mode, tmp, preview=False, preview_tmp=None):
     stale = sorted(n for n in running if not n.startswith(PREV) and n not in rel.entries)
     keep_files = {x for e in running.values() for x in [e["linux"], *e["initrd"]]}
     drop_files = {x for n, e in inst.entries.items() if inst.slot_of.get(n) != c for x in [e["linux"], *e["initrd"]]}
-    drop_files |= {f"/gbos/{t}/{f}" for f in inst.fat.ls(f"/gbos/{t}")}     # leftovers of an unfinished update
-    drop_files -= keep_files
+    # leftovers of an unfinished update; the first two are a fresh image's, whose entries may be gone already
+    drop_files |= {"/kernel.efi", "/initrd.img"} | {f"/gbos/{t}/{f}" for f in inst.fat.ls(f"/gbos/{t}")}
+    drop_files -= keep_files | inst.reserved
+    if inst.reserved & set(files):
+        raise Refuse(f"the updater's own boot entry uses a file of slot {t}, which this update writes")
     free, cl = inst.fat.free()
     rup = lambda n: -(-n // cl) * cl
     reclaim = sum(rup(len(inst.fat.read(x))) for x in drop_files if inst.fat.exists(x))
@@ -1467,7 +2376,7 @@ def boot_files(inst, rel, mode, tmp, preview=False, preview_tmp=None):
         fits = False                                 # test hook: as if the ESP had no room for the previous version
     # without room for a previous version: can the new files still be written before the old ones are removed?
     new_first = free + reclaim >= sum(rup(len(v)) for v in files.values()) + rup(4096) * (len(entries) + 4) + 4 * cl
-    return dict(files=files, entries=entries, prev=prev, stale=stale, loader=loader, drop=sorted(drop_files), keep=sorted(keep_files),
+    return dict(files=files, entries=entries, prev=prev, stale=stale, loader=loader, drop=sorted(drop_files), keep=sorted(keep_files - inst.reserved),
                 fits=fits, new_first=new_first, free=free, reclaim=reclaim, need=need, cluster=cl, kernel=rel.kernel,
                 initrd=initrd, running=running)
 
@@ -1485,6 +2394,8 @@ def plan_text(inst, rel, chk, bf):
              + ("" if bf["fits"] else "; the new boot files are written " + ("before the old ones are removed" if bf["new_first"]
                 else "only after the old ones are removed (the disk's own menu cannot start either version until the update finishes)")),
              "never written: " + ", ".join(NEVER) + ", the partition table, every other partition"]
+    if inst.older():
+        lines.append("NOTE: " + inst.older())
     if rel.build != inst.build:
         lines.append(f"NOTE: new Google build {inst.build} -> {rel.build}. Once the new version has started, Android has"
                      " upgraded /data; the previous version may then not start with it")
@@ -1567,26 +2478,35 @@ def stick_entries(sb):
             continue
         try:
             _, bc = split_initrd(sb.read(e["initrd"][-1]))
-            out[n] = (e, bc_get(bc, "androidboot.slot_suffix").lstrip("_"))
+            out[n] = (e, bc_get(bc, "androidboot.slot_suffix").lstrip("_") if sb.exists(e["linux"]) else None)
         except (Refuse, RuntimeError):
             out[n] = (e, None)
     return out
 
 
-def stick_source(sb, inst, c):
+def stick_source(sb, inst, c, whole):
     """Where the stick's copy of the running slot c comes from: the internal disk's own running quiet entry (what slot
     c really holds; a copy on the stick may be older, after an update from another stick), or, when its files are
     gone (a rerun after a stop inside the --without-fallback window), the stick's entry for slot c that the first
     attempt wrote. Returns (entry, on_stick); refuses before anything is written when there is neither."""
-    run_e = inst.entries.get(inst.default)
-    if run_e is not None and inst.slot_of.get(inst.default) == c:
-        return run_e, False
+    if whole and not inst.progress:                  # stopped at the last step: only the stick still says which entry it was
+        e, s = stick_entries(sb).get("gbos-nvme-prev.conf", (None, None))
+        d = inst.entries.get(PREV + REQUIRED_ENTRIES[0])
+        if s == c and d and [sb.read(x) for x in (e["linux"], *e["initrd"])] == [inst.fat.exists(x) and inst.fat.read(x) for x in (d["linux"], *d["initrd"])]:
+            return e, True
+    for n in (inst.first_default, PREV + inst.first_default):     # the second one when the first starts slot t already, or is lost
+        if inst.slot_of.get(n) == c:
+            return inst.entries[n], False
     ents = stick_entries(sb)
     for n in ("gbos-nvme.conf", "gbos-nvme-prev.conf"):
         e, s = ents.get(n, (None, None))
         if e is not None and s == c:
             return e, True
-    raise Refuse("cannot find the running version's boot files, neither on the internal disk nor on the installer stick")
+    raise Refuse(f"the boot files of the version in slot {c}, which ran before the update, are on neither the internal disk "
+                 "nor this installer stick. If another stick was used when the update stopped, start from that one. Otherwise finish the "
+                 "update from another Linux, without a stick: gbos-update.py apply DISK --rdev MAJ:MIN --image IMAGE --mode nvme "
+                 "--without-fallback. `lsblk -dno MAJ:MIN,SIZE,SERIAL DISK` shows the two numbers and which disk it is. "
+                 "Your data stays, and this disk starts again once that is done")
 
 
 def stick_copy(sb, inst, src, on_stick, c):
@@ -1596,13 +2516,17 @@ def stick_copy(sb, inst, src, on_stick, c):
 
 
 def stick_needs(sb, bf, t, copy):
-    """Room on the stick's boot partition for the copy of the running slot (what is not there yet) and the target
-    slot's new files; the target slot's old files there are removed first."""
+    """Room on the stick's boot partition for the copy of the running slot (what is not there yet), and after it for the
+    target slot's new files, whose old ones are removed in between. A file that is replaced gives its own room first:
+    a stopped update leaves some that are not whole."""
     free, cl = sb.free()
     rup = lambda n: -(-n // cl) * cl
-    copy_c = sum(rup(len(d)) for y, d in copy.items() if not (sb.exists(y) and sb.read(y) == d))
+    copy_c = 0
+    for y, d in copy.items():
+        old = sb.read(y) if sb.exists(y) else b""
+        copy_c += rup(len(d)) - rup(len(old)) if old != d else 0
     reclaim = sum(rup(len(sb.read(f"/gbos-nvme/{t}/{f}"))) for f in sb.ls(f"/gbos-nvme/{t}"))
-    return free + reclaim >= copy_c + rup(len(bf["kernel"])) + rup(len(bf["initrd"])) + 16 * cl
+    return min(free, free + reclaim - rup(len(bf["kernel"])) - rup(len(bf["initrd"]))) >= copy_c + 16 * cl
 
 
 def stick_prepare(sb, t, c, src, copy):
@@ -1654,28 +2578,55 @@ def stick_menu(sb, bf, t, c):
     sb.sync_drop()
 
 
-def open_stick(stick_boot, tmp):
-    """The installer stick's boot partition, held O_EXCL (nothing can mount it while mtools writes it) and its FAT
-    size field checked against the partition."""
-    sb = Fat(stick_boot, tmp)
-    dev, _, off = stick_boot.partition("@@")
-    off = int(off or 0)
-    if stat.S_ISBLK(os.stat(dev).st_mode):
-        try:
-            fd = os.open(dev, os.O_RDONLY | os.O_EXCL | os.O_CLOEXEC)
-        except OSError as e:
-            raise Refuse(f"the stick's boot partition {dev} is mounted or in use ({e.strerror})")
+class Stick(Fat):
+    """The installer stick's boot partition, held O_EXCL (nothing can mount it while mtools writes it) and checked as the
+    disk's own is. Damaged, it is read from a repaired copy until begin(). It has to be repaired like the disk: when the disk
+    has room for one version only, the stick may hold the only one that starts, and only an update from it can finish."""
+    def __init__(self, stick_boot, tmp):
+        dev, _, off = stick_boot.partition("@@")
+        self.dev, self.off = os.path.realpath(dev), int(off or 0)     # a link could lead to another stick later
+        super().__init__(f"{self.dev}@@{self.off}" if self.off else self.dev, tmp)
+        if stat.S_ISBLK(os.stat(self.dev).st_mode):
+            try:
+                fd = os.open(self.dev, os.O_RDONLY | os.O_EXCL | os.O_CLOEXEC)
+            except OSError as e:
+                raise Refuse(f"the stick's boot partition {self.dev} is mounted or in use ({e.strerror})")
+            self.blkfd = fd
+        else:
+            fd = os.open(self.dev, os.O_RDONLY | os.O_CLOEXEC)
         HOLD.append(fd)
-        sb.blkfd = fd
-        length = os.lseek(fd, 0, os.SEEK_END) - off
-        bs = os.pread(fd, 512, off)
-    else:
-        length = os.path.getsize(dev) - off
-        with open(dev, "rb") as fh:
-            fh.seek(off)
-            bs = fh.read(512)
-    fat_fits(bs, length, "the installer stick's boot partition")
-    return sb
+        self.held = fd
+        self.check = c = FatCheck(lambda o, n: os.pread(fd, n, self.off + o), os.lseek(fd, 0, os.SEEK_END) - self.off,
+                                  "the installer stick's boot partition", stick=True)
+        there = {x.lower() for x in c.files}
+        for path in STICK_OWN if c.problems else ():     # a wiped folder looks like an empty one
+            if path not in there:
+                raise Refuse(f"{c.what} is damaged, and {path}, which the stick itself needs, is not there. {c.help}")
+        # the mark of a repair says nothing here (the disk says which slot is in use), so the repair takes it away itself
+        steps = (c.repair() if c.problems else []) + ([c.left_clean()] if c.problems or c.marked else [])
+        self.repair = Repair(c, steps, os.path.join(tmp, "stick-boot-partition.img")) if steps else None
+        if self.repair:
+            self.spec = self.repair.fat.spec
+
+    def begin(self):
+        """The stick changes from here on"""
+        if self.repair:
+            self.repair.begin(self.write_sectors, "the installer stick's boot partition")
+            self.repair, self.spec = None, f"{self.dev}@@{self.off}" if self.off else self.dev
+
+    def write_sectors(self, sectors):
+        """{place in the partition: bytes}, then a flush"""
+        fd = os.open(self.dev, os.O_RDWR | os.O_CLOEXEC)
+        try:
+            if any(getattr(os.fstat(fd), x) != getattr(os.fstat(self.held), x) for x in ("st_dev", "st_ino", "st_rdev")):
+                raise Failed(f"{self.dev} is not the installer stick any more")
+            for at, new in sorted(sectors.items()):
+                if not 0 <= at <= self.check.length - len(new) or os.pwrite(fd, new, self.off + at) != len(new):
+                    raise Failed("the installer stick's boot partition cannot be written")
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        self.sync_drop()
 
 
 class SharedBlockOperation:
@@ -1745,90 +2696,10 @@ class SharedBlockOperation:
             self._snapshots.pop().close()
 
 
-def apply(disk, rel, mode, without_fallback, stick_boot, tmp, shared_binding=None, *, pre_write_check=None,
-          block_operation=None):
-    if isinstance(rel, SharedRelease) and shared_binding is None:
-        raise Refuse('shared release requires a live catalog binding')
-    if block_operation is not None and shared_binding is None:
-        raise Refuse('shared block operation requires a live catalog binding')
-    if shared_binding is not None:
-        if type(shared_binding) is not SharedBinding:
-            raise Refuse('shared update requires a live catalog binding')
-        st = os.fstat(disk.fd)
-        if (not disk.write or mode not in ('stick', 'nvme') or without_fallback or stick_boot is not None):
-            raise Refuse('shared update only supports bounded synthetic regular files with fallback')
-        if disk.blk:
-            if type(block_operation) is not SharedBlockOperation or not stat.S_ISBLK(st.st_mode):
-                raise Refuse('shared update only supports bounded synthetic regular files with fallback without a block operation')
-            block_operation.verify(disk, rel, shared_binding)
-        elif (block_operation is not None or not stat.S_ISREG(st.st_mode) or disk.size > 128 * MIB):
-            raise Refuse('shared update only supports bounded synthetic regular files with fallback')
-        source = SharedBinding.verify(shared_binding, rel, disk)
-        if block_operation is None:
-            validate_preview_layout(disk, gpt_read(disk))
-            preview_resource_limits(disk, gpt_read(disk))
-    inst = (block_operation.inst if block_operation is not None else
-            Installed(disk, tmp, preview=True) if shared_binding is not None else Installed(disk, tmp))
-    if inst.shared_digest and shared_binding is None:
-        raise Refuse('shared update requires matching shared binding')
-    if shared_binding is not None:
-        if inst.resume and not inst.shared_digest:
-            raise Refuse('shared update cannot resume unmarked legacy state')
-        binding_digest = shared_identity(disk, inst, source, mode, without_fallback,
-                                         block_operation.device_identity if block_operation is not None else None)
-        if inst.resume and inst.shared_digest != binding_digest:
-            raise Refuse('shared update identity differs from saved state')
-        if inst.resume and any(inst.slot_of.get(n) != inst.current for n in REQUIRED_ENTRIES):
-            raise Refuse('shared update cannot safely resume this late menu phase')
-    chk = check(inst, rel, mode)
-    bf = boot_files(inst, rel, mode, tmp, preview=True, preview_tmp=tmp) if shared_binding is not None else \
-        boot_files(inst, rel, mode, tmp)
-    for l in plan_text(inst, rel, chk, bf):
-        say("     " + l)
-    sb = open_stick(stick_boot, tmp) if stick_boot else None
-    if sb is not None:
-        STICK.append(True)
+def write_slot(disk, inst, rel, chk, bf):
+    """The target slot: its old boot entries and files go, then its partitions and the super metadata are written."""
     t, c = inst.target, inst.current
-    if sb is not None:
-        stick_src, on_stick = stick_source(sb, inst, c)
-        copy = stick_copy(sb, inst, stick_src, on_stick, c)
-        if not stick_needs(sb, bf, t, copy):
-            raise Refuse("the installer stick's boot partition has no room for the internal disk's boot files")
-    if not bf["fits"] and bf["prev"] and not without_fallback and sb is None:
-        raise Refuse("the ESP has no room to keep the previous version; run again with --without-fallback "
-                     "(if the update then stops halfway, run it again to finish) or update from the installer stick")
-    if shared_binding is not None and (not bf['fits'] or not bf['prev']):
-        raise Refuse('shared update requires previous boot fallback')
-    disk.guard(guard_ranges(inst))
     orig = {q["name"]: list(q["extents"]) for q in inst.lp.parts}
-    # Recheck an observed target after expensive source/boot preflight. This is
-    # a discrete observation; the held fd, not this check, prevents redirection.
-    if pre_write_check is not None:
-        pre_write_check()
-    if block_operation is not None:
-        block_operation.before_write()
-        inst.fat = block_operation.writable_fat()
-    # ---- from here on the disk changes. First the state file: a rerun finishes this slot, never the running one.
-    WRITING.append(True)
-    if inst.resume and not any(s == c and inst.fat.exists(inst.entries[n]["linux"]) for n, s in inst.slot_of.items()):
-        # a rerun after a stop inside the window or later: the old boot files are gone already and slot t is written
-        # again, so the disk's own menu cannot start any version until this run has switched it
-        WINDOW.append(sb is not None)
-    if shared_binding is None:
-        state = inst.state_text(rel.ident)
-        if inst.state_original != state:             # a rerun leaves the file alone: replacing it deletes it first
-            inst.fat.write(STATE, state.encode())
-            disk.sync_drop()                         # on the disk before anything else changes
-    elif not inst.resume:
-        state = inst.state_text(rel.ident) + f'shared-version 1\nshared-digest {binding_digest}\n'
-        inst.fat.write(STATE, state.encode())
-        disk.sync_drop()
-        if inst.fat.read(STATE) != state.encode():
-            raise Failed('shared update state readback failed')
-        step('sharedstate: synced and verified shared update state')
-    if sb is not None:
-        stick_prepare(sb, t, c, stick_src, copy)
-        step(f"stickprep: the installer stick starts slot {c} only, from its own copy")
     for n, s in list(inst.slot_of.items()):
         if s != c:                                   # the old previous version (slot t) or broken entries
             inst.fat.delete("/loader/entries/" + n)
@@ -1887,9 +2758,107 @@ def apply(disk, rel, mode, without_fallback, stick_boot, tmp, shared_binding=Non
         if not q["name"].endswith("_" + t) and q["extents"] != orig.get(q["name"]):
             raise Failed(f"LP metadata changed {q['name']} of the running slot")
     step("metadata: super metadata written (all copies) and read back")
+
+
+def apply(disk, rel, mode, without_fallback, stick_boot, tmp, shared_binding=None, *, pre_write_check=None,
+          block_operation=None):
+    if isinstance(rel, SharedRelease) and shared_binding is None:
+        raise Refuse('shared release requires a live catalog binding')
+    if block_operation is not None and shared_binding is None:
+        raise Refuse('shared block operation requires a live catalog binding')
+    if shared_binding is not None:
+        if type(shared_binding) is not SharedBinding:
+            raise Refuse('shared update requires a live catalog binding')
+        st = os.fstat(disk.fd)
+        if (not disk.write or mode not in ('stick', 'nvme') or without_fallback or stick_boot is not None):
+            raise Refuse('shared update only supports bounded synthetic regular files with fallback')
+        if disk.blk:
+            if type(block_operation) is not SharedBlockOperation or not stat.S_ISBLK(st.st_mode):
+                raise Refuse('shared update only supports bounded synthetic regular files with fallback without a block operation')
+            block_operation.verify(disk, rel, shared_binding)
+        elif (block_operation is not None or not stat.S_ISREG(st.st_mode) or disk.size > 128 * MIB):
+            raise Refuse('shared update only supports bounded synthetic regular files with fallback')
+        source = SharedBinding.verify(shared_binding, rel, disk)
+        if block_operation is None:
+            validate_preview_layout(disk, gpt_read(disk))
+            preview_resource_limits(disk, gpt_read(disk))
+    inst = (block_operation.inst if block_operation is not None else
+            Installed(disk, tmp, preview=True) if shared_binding is not None else Installed(disk, tmp))
+    if inst.shared_digest and shared_binding is None:
+        raise Refuse('shared update requires matching shared binding')
+    if shared_binding is not None:
+        if inst.resume and not inst.shared_digest:
+            raise Refuse('shared update cannot resume unmarked legacy state')
+        binding_digest = shared_identity(disk, inst, source, mode, without_fallback,
+                                         block_operation.device_identity if block_operation is not None else None)
+        if inst.resume and inst.shared_digest != binding_digest:
+            raise Refuse('shared update identity differs from saved state')
+        if inst.resume and any(inst.slot_of.get(n) != inst.current for n in REQUIRED_ENTRIES):
+            raise Refuse('shared update cannot safely resume this late menu phase')
+    whole, before = False, None
+    if shared_binding is None:
+        inst, whole, before = after_a_stop(inst, rel, mode, tmp)
+    chk = check(inst, rel, mode)
+    bf = boot_files(inst, rel, mode, tmp, preview=True, preview_tmp=tmp) if shared_binding is not None else \
+        boot_files(inst, rel, mode, tmp)
+    odd = inst.boot_partition("this update repairs it first")
+    for l in (odd if len(odd) > 1 else []) + plan_text(inst, rel, chk, bf):
+        say("     " + l)
+    OLDER[:] = [x for x in [inst.older()] if x]
+    sb = Stick(stick_boot, tmp) if stick_boot else None
+    if sb is not None:
+        STICK.append(True)
+        odd = damage(sb.check, "installer stick's boot partition", "this update repairs it first")
+        for l in odd if len(odd) > 1 else []:
+            say("     " + l)
+    t, c = inst.target, inst.current
+    if sb is not None:
+        stick_src, on_stick = stick_source(sb, inst, c, whole)
+        copy = stick_copy(sb, inst, stick_src, on_stick, c)
+        if not stick_needs(sb, bf, t, copy):
+            raise Refuse("the installer stick's boot partition has no room for the internal disk's boot files")
+    if not bf["fits"] and (bf["prev"] or bf["running"]) and not without_fallback and sb is None:
+        raise Refuse("the ESP has no room to keep the previous version; run again with --without-fallback "
+                     "(if the update then stops halfway, run it again to finish) or update from the installer stick")
+    if shared_binding is not None and (not bf['fits'] or not bf['prev']):
+        raise Refuse('shared update requires previous boot fallback')
+    disk.guard(guard_ranges(inst))
+    # Recheck an observed target after expensive source/boot preflight. This is
+    # a discrete observation; the held fd, not this check, prevents redirection.
+    if pre_write_check is not None:
+        pre_write_check()
+    if block_operation is not None:
+        block_operation.before_write()
+        inst.fat = block_operation.writable_fat()
+    # ---- from here on the disk changes. First the state file: a rerun finishes this slot, never the running one.
+    inst.begin()
+    if inst.resume and not whole and not any(s == c and inst.fat.exists(inst.entries[n]["linux"]) for n, s in inst.slot_of.items()):
+        # a rerun after a stop inside the window or later: the old boot files are gone already and slot t is written
+        # again, so the disk's own menu cannot start any version until this run has switched it
+        WINDOW.append(sb is not None)
+    if before is not None:                           # the update before this one is finished: its record first
+        inst.fat.write(f"/gbos/{c}/release.txt", f"google build {inst.build}\n{inst.fingerprint}\n{before.progress['release']}\n".encode())   # save_progress flushes it
+    if shared_binding is None:
+        more = f"default {inst.first_default}\nto {rel.build}\nran {inst.ran_last() or rel.build}\n" + "".join(f"{k} {hashlib.sha256(bf[k]).hexdigest()}\n" for k in ("initrd", "kernel"))
+        inst.save_progress(inst.state_text(rel.ident) + more)    # on the disk before anything else changes
+    elif not inst.resume:
+        state = inst.state_text(rel.ident) + f'shared-version 1\nshared-digest {binding_digest}\n'
+        inst.fat.write(STATE, state.encode())
+        disk.sync_drop()
+        if inst.fat.read(STATE) != state.encode():
+            raise Failed('shared update state readback failed')
+        step('sharedstate: synced and verified shared update state')
+    if sb is not None:
+        sb.begin()
+        stick_prepare(sb, t, c, stick_src, copy)
+        step(f"stickprep: the installer stick starts slot {c} only, from its own copy")
+    if not whole:
+        write_slot(disk, inst, rel, chk, bf)
     new_refs = {x for txt in bf["entries"].values() for en in [entry_parse(txt)] for x in [en["linux"], *en["initrd"]]}
     old_files = [x for x in bf["keep"] if x not in bf["files"] and x not in new_refs]   # e.g. a shared kernel stays
-    if not bf["fits"]:
+    if whole:
+        say(f"     slot {t} is complete already: only the rest of the boot menu is missing")
+    elif not bf["fits"]:
         for n, s in list(inst.slot_of.items()):
             if s == c and n.startswith(PREV):
                 inst.fat.delete("/loader/entries/" + n)
@@ -1899,12 +2868,18 @@ def apply(disk, rel, mode, without_fallback, stick_boot, tmp, shared_binding=Non
             WINDOW.append(sb is not None)
             for x in old_files:
                 inst.fat.delete(x)
+        # always between removing a file and writing another: a cut must not bring back a folder entry whose place is used again
+        disk.sync_drop()
+        if not bf["new_first"]:
             say("     the ESP holds one version only: the old boot files are removed before the new ones are written")
             step(f"oldremoved: the old boot files of slot {c} removed")
     for x, data in bf["files"].items():
         inst.fat.write(x, data)
     step(f"bootfiles: boot files of slot {t} written and read back")
+    record = f"google build {rel.build}\n{rel.fingerprint}\n{rel.ident}\n".encode()
     if sb is not None:
+        inst.fat.write(f"/gbos/{t}/release.txt", record)     # the stick may start slot t before the disk's own menu does
+        disk.sync_drop()
         stick_menu(sb, bf, t, c)
         step("stick: the installer stick's menu for the internal disk")
     if bf["fits"]:
@@ -1926,13 +2901,13 @@ def apply(disk, rel, mode, without_fallback, stick_boot, tmp, shared_binding=Non
     if not bf["fits"] and bf["new_first"]:
         for x in old_files:                          # nothing on the menu uses them any more
             inst.fat.delete(x)
+        disk.sync_drop()
         say("     the ESP holds one version only: the old boot files were removed after the switch")
-    inst.fat.write(f"/gbos/{t}/release.txt", f"google build {rel.build}\n{rel.fingerprint}\n{rel.ident}\n".encode())
+    inst.fat.write(f"/gbos/{t}/release.txt", record)
     if block_operation is not None:
         block_operation.verify(disk, rel, shared_binding)
     disk.sync_drop()                                 # the release record is on the disk before the state file goes
-    inst.fat.delete(STATE)
-    disk.sync_drop()                                 # the ESP was written through mtools: flush, read the result from the disk
+    inst.end_progress()
     step(f"switched: the boot menu starts slot {t}")
     done = block_operation.installed_after() if block_operation is not None else Installed(disk, tmp)
     if done.current != t or done.resume:
@@ -1957,12 +2932,18 @@ def rollback(disk, tmp, stick_boot=None, allow_build_change=False, *, pre_write_
     prev = {n[len(PREV):]: n for n in inst.entries if n.startswith(PREV)}
     if "lapis-quiet.conf" not in prev or inst.slot_of.get(prev["lapis-quiet.conf"]) != inst.target:
         raise Refuse("there is no previous version on this disk's boot menu")
+    if any(inst.slot_of.get(n) != inst.current for n in REQUIRED_ENTRIES):      # it could not be kept as "previous version"
+        raise Refuse("an entry of this disk's boot menu is damaged or lost, so there would be no way back. To start the previous version "
+                     "once, choose it in the boot menu. An update writes all entries again, and replaces the previous version")
+    why = inst.unproved(inst.target)
+    if why:
+        raise Refuse(f"the previous version is damaged ({why})")
     pb = slot_build(inst.fat, inst.entries[prev["lapis-quiet.conf"]])
     if pb != inst.build and not allow_build_change:
         raise Refuse(f"the previous version has Google build {pb}, the running one {inst.build}: once the newer build has "
                      "started, Android has upgraded /data and the older one may not start with it. Run again with "
                      "--allow-build-change to switch anyway")
-    sb = open_stick(stick_boot, tmp) if stick_boot else None
+    sb = Stick(stick_boot, tmp) if stick_boot else None
     sents = stick_entries(sb) if sb is not None else {}
     if sb is not None and (sents.get("gbos-nvme.conf", (None, None))[1] != inst.current
                            or sents.get("gbos-nvme-prev.conf", (None, None))[1] != inst.target):
@@ -1981,8 +2962,9 @@ def rollback(disk, tmp, stick_boot=None, allow_build_change=False, *, pre_write_
             swap[pn] = entry_text(e["title"] + PREV_TITLE, e["linux"], e["initrd"], e["options"])
     if pre_write_check is not None:
         pre_write_check()
-    WRITING.append(True)
+    inst.begin()
     if sb is not None:
+        sb.begin()
         # the stick: 'internal disk' <-> 'previous version'; its serial-debug entry follows the new running slot with
         # the options of this disk's (previous-version) serial-debug entry
         cur, pv = sents["gbos-nvme.conf"][0], sents["gbos-nvme-prev.conf"][0]
@@ -1998,6 +2980,7 @@ def rollback(disk, tmp, stick_boot=None, allow_build_change=False, *, pre_write_
     for n, text in sorted(swap.items(), key=lambda kv: not kv[0].startswith(PREV)):
         inst.fat.write("/loader/entries/" + n, text.encode())
         disk.sync_drop()                             # one at a time: the others start a complete version meanwhile
+    inst.settle()
     done = Installed(disk, tmp)
     if done.current != inst.target:
         raise Failed("rollback did not switch the boot menu")
@@ -2028,6 +3011,8 @@ def main(argv):
     ap.add_argument("--stick-boot")
     ap.add_argument("--allow-build-change", action="store_true")
     a = ap.parse_args(argv)
+    ANY_BUILD[:] = [True] * a.allow_build_change
+    OLDER.clear()
     tmp = tempfile.mkdtemp(prefix="gbos-update-")
     try:
         if a.cmd == "inspect":
@@ -2046,22 +3031,31 @@ def main(argv):
             raise Refuse("--no-image-sha is for tests")
         rel = image_release(a.image, tmp, not a.no_image_sha) if a.image else pristine_release(a.pristine, a.super, tmp)
         if a.cmd == "plan":
-            inst = Installed(Disk(a.disk), tmp)
+            inst, whole, _ = after_a_stop(Installed(Disk(a.disk), tmp), rel, a.mode or "stick", tmp)
             chk = check(inst, rel, a.mode or "stick")
+            if whole:
+                say(f"slot {inst.target} is complete already: only the rest of the boot menu is missing")
+            if a.mode:
+                check_mode(inst, a.mode)
             for l in inst.facts() + plan_text(inst, rel, chk, boot_files(inst, rel, a.mode or "stick", tmp)):
                 say(l)
             say("PLAN OK (nothing written)")
             return 0
         disk = Disk(a.disk, write=True, rdev=a.rdev, syspath=a.syspath, nbytes=a.bytes)
-        inst = Installed(disk, tmp)
-        check(inst, rel, a.mode)                 # refuse here, before the first write
+        check_mode(Installed(disk, tmp), a.mode)
         apply(disk, rel, a.mode, a.without_fallback, a.stick_boot, tmp)
         return 0
     except Refuse as e:
         say(f"REFUSED: {e}" + ("" if WRITING else " (nothing was written)"))
         return 1 if WRITING else 2
-    except (Failed, RuntimeError, OSError) as e:
-        say(f"FAILED: {e}" + ("" if WRITING else " (nothing was written)"))
+    except Exception as e:
+        if not WRITING and getattr(e, "errno", None) in (errno.ENOSPC, errno.EDQUOT, errno.EFBIG):
+            # until then only tmp is written, and after that it never is
+            say(f"REFUSED: no room in {tmp}, where everything is worked out on copies first ({e.strerror}). Set TMPDIR to a folder "
+                "with more room, then run this again (nothing was written)")
+            return 2
+        known = isinstance(e, (Failed, RuntimeError, OSError))
+        say(f"FAILED: {'' if known else 'this is a fault of the updater itself, please report it: ' + type(e).__name__ + ' '}{e}" + ("" if WRITING else " (nothing was written)"))
         if WRITING and WINDOW:
             say("The update stopped after the old boot files were removed and before the boot menu was switched: this"
                 " disk's own boot menu cannot start Googlebook now. Run the same update again to finish it"
@@ -2069,7 +3063,8 @@ def main(argv):
                    else "."))
             return 1
         if WRITING:
-            say("The update stopped halfway. This disk's boot menu still starts the version that ran before by default"
+            say("The update stopped halfway. " + (OLDER[0][0].upper() + OLDER[0][1:] if OLDER else
+                                                  "This disk's boot menu still starts the version that ran before by default")
                 + (" (and the installer stick's 'Googlebook (internal disk)' starts a complete version)" if STICK else "")
                 + "; run the same update again to finish it.")
             return 1

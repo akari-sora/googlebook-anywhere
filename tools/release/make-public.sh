@@ -3,20 +3,23 @@
 # the research notes and the developer's personal settings, then scan the result for personal data and refuse on a hit.
 # A clean personal-data scan covers the public export tree only, not the private checkout and not an unscanned installer image.
 # usage: tools/release/make-public.sh <commit> <empty destination dir>
-# The scan patterns live in tools/release/private-patterns.txt (one extended regex per line), which is never exported.
+# The scan patterns live in tools/release/private-patterns.txt of that commit (one extended regex per line), which is never exported.
 # The export is built and scanned in a temporary directory; the destination is filled only when every check passed.
 # Any scan error (bad pattern, unreadable file) fails the export; only grep's "no match" counts as clean.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 C=${1:?commit}; DEST=${2:?destination}
 if [ -e "$DEST" ] && { [ ! -d "$DEST" ] || [ -n "$(ls -A "$DEST")" ]; }; then echo "destination must be new or an empty directory: $DEST"; exit 2; fi
-PATTERNS="$ROOT/tools/release/private-patterns.txt"
-[ -s "$PATTERNS" ] || { echo "missing $PATTERNS (patterns of personal data to scan for)"; exit 2; }
-# an empty line would match everything and a comment line would be taken as a pattern: refuse both
-if grep -nE '^(#|[[:space:]]*$)' "$PATTERNS" > /dev/null; then echo "$PATTERNS: empty or comment lines are not allowed"; exit 2; fi
-rc=0; grep -E -f "$PATTERNS" /dev/null || rc=$?
-[ "$rc" = 1 ] || { echo "$PATTERNS: grep cannot use these patterns (exit $rc)"; exit 2; }
 SHA=$(git -C "$ROOT" rev-parse --verify --quiet "$C^{commit}") || { echo "not a commit: $C"; exit 2; }
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/gbos-public.XXXXXX")
+trap 'rm -rf "$TMP"' EXIT
+# from the commit, not from the working tree: the same commit always gets the same scan
+LIST=tools/release/private-patterns.txt; PATTERNS="$TMP/patterns"
+git -C "$ROOT" cat-file blob "$SHA:$LIST" > "$PATTERNS" 2>/dev/null && [ -s "$PATTERNS" ] || { echo "missing $LIST in $SHA (patterns of personal data to scan for)"; exit 2; }
+# an empty line would match everything and a comment line would be taken as a pattern: refuse both
+if grep -nE '^(#|[[:space:]]*$)' "$PATTERNS" > /dev/null; then echo "$LIST: empty or comment lines are not allowed"; exit 2; fi
+rc=0; grep -E -f "$PATTERNS" /dev/null || rc=$?
+[ "$rc" = 1 ] || { echo "$LIST: grep cannot use these patterns (exit $rc)"; exit 2; }
 # Reads the commit with git ls-tree / git archive only. Does not modify the source repository.
 # A tree that already carries the public-export marker is an export, not a private source: refuse it.
 if git -C "$ROOT" cat-file -e "$SHA:tools/release/PUBLIC-EXPORT" 2>/dev/null; then
@@ -25,8 +28,6 @@ if git -C "$ROOT" cat-file -e "$SHA:tools/release/PUBLIC-EXPORT" 2>/dev/null; th
 fi
 EXCLUDE=(research tools/harness/kano-env.local.sh tools/release/private-patterns.txt)
 
-TMP=$(mktemp -d "${TMPDIR:-/tmp}/gbos-public.XXXXXX")
-trap 'rm -rf "$TMP"' EXIT
 TREE="$TMP/tree"; mkdir "$TREE"
 
 # 1. the file list, straight from the commit (NUL separated, so no name is ever split or globbed)

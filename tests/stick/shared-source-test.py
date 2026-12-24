@@ -67,8 +67,10 @@ class Tests(unittest.TestCase):
     def test_rollback_callback_runs_at_write_boundary_and_legacy_default_is_unchanged(self):
         entry = {'title': 'Googlebook', 'linux': '/kernel', 'initrd': ['/initrd'], 'options': 'x'}
         previous = dict(entry, title='Googlebook (previous version)')
-        inst = type('Installed', (), {'resume': None, 'entries': {'lapis-quiet.conf': entry,
-                    'prev-lapis-quiet.conf': previous}, 'slot_of': {'prev-lapis-quiet.conf': 'a'},
+        names = ('lapis-quiet.conf', 'lapis-debug.conf')
+        inst = type('Installed', (), {'resume': None, 'unproved': lambda self, slot: '',
+                    'entries': {**{n: entry for n in names}, **{'prev-' + n: previous for n in names}},
+                    'slot_of': {**{n: 'b' for n in names}, **{'prev-' + n: 'a' for n in names}},
                     'target': 'a', 'current': 'b', 'build': 10, 'fat': object()})()
         def fail():
             self.assertEqual(m.update.WRITING, [])

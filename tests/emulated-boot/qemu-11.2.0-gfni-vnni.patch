@@ -1,0 +1,302 @@
+diff --git a/target/i386/cpu.c b/target/i386/cpu.c
+index 40974be..e977c0f 100644
+--- a/target/i386/cpu.c
++++ b/target/i386/cpu.c
+@@ -995,6 +995,7 @@ void x86_cpu_vendor_words2str(char *dst, uint32_t vendor1,
+ #define TCG_7_0_ECX_FEATURES (CPUID_7_0_ECX_UMIP | CPUID_7_0_ECX_PKU | \
+           /* CPUID_7_0_ECX_OSPKE is dynamic */ \
+           CPUID_7_0_ECX_LA57 | CPUID_7_0_ECX_PKS | CPUID_7_0_ECX_VAES | \
++          CPUID_7_0_ECX_GFNI | CPUID_7_0_ECX_VPCLMULQDQ | \
+           TCG_7_0_ECX_RDPID)
+ 
+ #if defined CONFIG_USER_ONLY
+@@ -1006,7 +1007,8 @@ void x86_cpu_vendor_words2str(char *dst, uint32_t vendor1,
+ #define TCG_7_0_EDX_FEATURES (CPUID_7_0_EDX_FSRM | CPUID_7_0_EDX_KERNEL_FEATURES)
+ 
+ #define TCG_7_1_EAX_FEATURES (CPUID_7_1_EAX_FZRM | CPUID_7_1_EAX_FSRS | \
+-          CPUID_7_1_EAX_FSRC | CPUID_7_1_EAX_CMPCCXADD)
++          CPUID_7_1_EAX_FSRC | CPUID_7_1_EAX_CMPCCXADD | \
++          CPUID_7_1_EAX_AVX_VNNI)
+ #define TCG_7_1_ECX_FEATURES 0
+ #define TCG_7_1_EDX_FEATURES CPUID_7_1_EDX_APXF
+ #define TCG_7_2_EDX_FEATURES 0
+diff --git a/target/i386/ops_sse.h b/target/i386/ops_sse.h
+index b39fcde..af9871f 100644
+--- a/target/i386/ops_sse.h
++++ b/target/i386/ops_sse.h
+@@ -2141,6 +2141,102 @@ void glue(HELPER(pclmulqdq), SUFFIX)(CPUX86State *env, Reg *d, Reg *v, Reg *s,
+     }
+ }
+ 
++#if SHIFT == 1
++/* Product in GF(2^8) modulo x^8 + x^4 + x^3 + x + 1, eight bytes at a time */
++static uint64_t gf2p8_mul8(uint64_t a, uint64_t b)
++{
++    const uint64_t ones = 0x0101010101010101ull;
++    uint64_t r = 0;
++
++    for (int i = 0; i < 8; i++) {
++        uint64_t carry = (a >> 7) & ones;
++
++        r ^= a & (((b >> i) & ones) * 0xff);
++        a = ((a & (ones * 0x7f)) << 1) ^ (carry * 0x1b);
++    }
++    return r;
++}
++
++/* The inverse of each byte (0 for 0), as x^254 */
++static uint64_t gf2p8_inv8(uint64_t x)
++{
++    uint64_t r = x;
++
++    for (int i = 0; i < 6; i++) {
++        r = gf2p8_mul8(gf2p8_mul8(r, r), x);
++    }
++    return gf2p8_mul8(r, r);
++}
++
++/* Bit i of each result byte: parity(m.byte[7 - i] & x.byte) ^ imm.bit[i] */
++static uint64_t gf2p8_affine8(uint64_t m, uint64_t x, uint8_t imm)
++{
++    const uint64_t ones = 0x0101010101010101ull;
++    uint64_t r = 0;
++
++    for (int i = 0; i < 8; i++) {
++        uint64_t t = x & (((m >> (8 * (7 - i))) & 0xff) * ones);
++
++        t ^= (t >> 4) & (ones * 0x0f);
++        t ^= (t >> 2) & (ones * 0x03);
++        t ^= (t >> 1) & ones;
++        r |= (t & ones) << i;
++    }
++    return r ^ (imm * ones);
++}
++
++static int32_t vnni_sat(int64_t x)
++{
++    return x > INT32_MAX ? INT32_MAX : x < INT32_MIN ? INT32_MIN : x;
++}
++#endif
++
++void glue(HELPER(gf2p8mulb), SUFFIX)(CPUX86State *env, Reg *d, Reg *v, Reg *s)
++{
++    for (int i = 0; i < 1 << SHIFT; i++) {
++        d->Q(i) = gf2p8_mul8(v->Q(i), s->Q(i));
++    }
++}
++
++void glue(HELPER(gf2p8affineqb), SUFFIX)(CPUX86State *env, Reg *d, Reg *v, Reg *s,
++                                        uint32_t imm)
++{
++    for (int i = 0; i < 1 << SHIFT; i++) {
++        d->Q(i) = gf2p8_affine8(s->Q(i), v->Q(i), imm);
++    }
++}
++
++void glue(HELPER(gf2p8affineinvqb), SUFFIX)(CPUX86State *env, Reg *d, Reg *v, Reg *s,
++                                           uint32_t imm)
++{
++    for (int i = 0; i < 1 << SHIFT; i++) {
++        d->Q(i) = gf2p8_affine8(s->Q(i), gf2p8_inv8(v->Q(i)), imm);
++    }
++}
++
++#define VNNI_BUS(v, s, i)                                          \
++    ((int64_t)(uint8_t)v->B(4 * i) * (int8_t)s->B(4 * i) +         \
++     (int64_t)(uint8_t)v->B(4 * i + 1) * (int8_t)s->B(4 * i + 1) + \
++     (int64_t)(uint8_t)v->B(4 * i + 2) * (int8_t)s->B(4 * i + 2) + \
++     (int64_t)(uint8_t)v->B(4 * i + 3) * (int8_t)s->B(4 * i + 3))
++#define VNNI_WSS(v, s, i)                                          \
++    ((int64_t)(int16_t)v->W(2 * i) * (int16_t)s->W(2 * i) +        \
++     (int64_t)(int16_t)v->W(2 * i + 1) * (int16_t)s->W(2 * i + 1))
++#define SSE_HELPER_VNNI(name, F, FIT)                              \
++void glue(HELPER(name), SUFFIX)(CPUX86State *env, Reg *d, Reg *v, Reg *s) \
++{                                                                  \
++    for (int i = 0; i < 2 << SHIFT; i++) {                         \
++        d->L(i) = FIT((int64_t)(int32_t)d->L(i) + F(v, s, i));     \
++    }                                                              \
++}
++SSE_HELPER_VNNI(vpdpbusd, VNNI_BUS, (uint32_t))
++SSE_HELPER_VNNI(vpdpbusds, VNNI_BUS, vnni_sat)
++SSE_HELPER_VNNI(vpdpwssd, VNNI_WSS, (uint32_t))
++SSE_HELPER_VNNI(vpdpwssds, VNNI_WSS, vnni_sat)
++#undef SSE_HELPER_VNNI
++#undef VNNI_BUS
++#undef VNNI_WSS
++
+ void glue(HELPER(aesdec), SUFFIX)(CPUX86State *env, Reg *d, Reg *v, Reg *s)
+ {
+     for (int i = 0; i < SHIFT; i++) {
+diff --git a/target/i386/tcg/decode-new.c.inc b/target/i386/tcg/decode-new.c.inc
+index a106419..eebf90a 100644
+--- a/target/i386/tcg/decode-new.c.inc
++++ b/target/i386/tcg/decode-new.c.inc
+@@ -726,6 +726,31 @@ static void decode_0FD6(DisasContext *s, CPUX86State *env, X86OpEntry *entry, ui
+     *entry = *decode_by_prefix(s, movq);
+ }
+ 
++/* GFNI: VEX.W is fixed in the VEX forms and ignored in the legacy SSE forms */
++static void decode_GF2P8MULB(DisasContext *s, CPUX86State *env, X86OpEntry *entry, uint8_t *b)
++{
++    static const X86OpEntry
++        sse = X86_OP_ENTRY3(GF2P8MULB, V,x, H,x, W,x, vex4 cpuid(GFNI) p_66),
++        vex = X86_OP_ENTRY3(GF2P8MULB, V,x, H,x, W,x, vex4 chk(W0) cpuid(GFNI) p_66);
++    *entry = s->prefix & PREFIX_VEX ? vex : sse;
++}
++
++static void decode_GF2P8AFFINEQB(DisasContext *s, CPUX86State *env, X86OpEntry *entry, uint8_t *b)
++{
++    static const X86OpEntry
++        sse = X86_OP_ENTRY4(GF2P8AFFINEQB, V,x, H,x, W,x, vex4 cpuid(GFNI) p_66),
++        vex = X86_OP_ENTRY4(GF2P8AFFINEQB, V,x, H,x, W,x, vex4 chk(W1) cpuid(GFNI) p_66);
++    *entry = s->prefix & PREFIX_VEX ? vex : sse;
++}
++
++static void decode_GF2P8AFFINEINVQB(DisasContext *s, CPUX86State *env, X86OpEntry *entry, uint8_t *b)
++{
++    static const X86OpEntry
++        sse = X86_OP_ENTRY4(GF2P8AFFINEINVQB, V,x, H,x, W,x, vex4 cpuid(GFNI) p_66),
++        vex = X86_OP_ENTRY4(GF2P8AFFINEINVQB, V,x, H,x, W,x, vex4 chk(W1) cpuid(GFNI) p_66);
++    *entry = s->prefix & PREFIX_VEX ? vex : sse;
++}
++
+ static const X86OpEntry opcodes_0F38_00toEF[240] = {
+     [0x00] = X86_OP_ENTRY3(PSHUFB,    V,x,  H,x,   W,x,  vex4 cpuid(SSSE3) mmx avx2_256 p_00_66),
+     [0x01] = X86_OP_ENTRY3(PHADDW,    V,x,  H,x,   W,x,  vex4 cpuid(SSSE3) mmx avx2_256 p_00_66),
+@@ -823,6 +848,12 @@ static const X86OpEntry opcodes_0F38_00toEF[240] = {
+     [0x3e] = X86_OP_ENTRY3(PMAXUW,        V,x,  H,x, W,x,  vex4 cpuid(SSE41) avx2_256 p_66),
+     [0x3f] = X86_OP_ENTRY3(PMAXUD,        V,x,  H,x, W,x,  vex4 cpuid(SSE41) avx2_256 p_66),
+ 
++    /* AVX-VNNI: VEX only, the destination is also the accumulator */
++    [0x50] = X86_OP_ENTRY3(VPDPBUSD,  V,x,  H,x, W,x,  vex6 chk(W0) cpuid(AVX_VNNI) p_66),
++    [0x51] = X86_OP_ENTRY3(VPDPBUSDS, V,x,  H,x, W,x,  vex6 chk(W0) cpuid(AVX_VNNI) p_66),
++    [0x52] = X86_OP_ENTRY3(VPDPWSSD,  V,x,  H,x, W,x,  vex6 chk(W0) cpuid(AVX_VNNI) p_66),
++    [0x53] = X86_OP_ENTRY3(VPDPWSSDS, V,x,  H,x, W,x,  vex6 chk(W0) cpuid(AVX_VNNI) p_66),
++
+     /* VPBROADCASTQ not listed as W0 in table 2-16 */
+     [0x58] = X86_OP_ENTRY3(VPBROADCASTD,   V,x,  None,None, W,d,  vex6 chk(W0) cpuid(AVX2) p_66),
+     [0x59] = X86_OP_ENTRY3(VPBROADCASTQ,   V,x,  None,None, W,q,  vex6 chk(W0) cpuid(AVX2) p_66),
+@@ -869,6 +900,8 @@ static const X86OpEntry opcodes_0F38_00toEF[240] = {
+     [0xcc] = X86_OP_ENTRY2(SHA256MSG1,  V,dq, W,dq, cpuid(SHA_NI)),
+     [0xcd] = X86_OP_ENTRY2(SHA256MSG2,  V,dq, W,dq, cpuid(SHA_NI)),
+ 
++    [0xcf] = X86_OP_GROUP0(GF2P8MULB),
++
+     [0xdb] = X86_OP_ENTRY3(VAESIMC,     V,dq, None,None, W,dq, vex4 cpuid(AES) p_66),
+     [0xdc] = X86_OP_ENTRY3(VAESENC,     V,x,  H,x,       W,x,  vex4 cpuid(AES) p_66),
+     [0xdd] = X86_OP_ENTRY3(VAESENCLAST, V,x,  H,x,       W,x,  vex4 cpuid(AES) p_66),
+@@ -999,7 +1032,7 @@ static const X86OpEntry opcodes_0F3A[256] = {
+     [0x40] = X86_OP_ENTRY4(VDPPS,      V,x,  H,x,  W,x,  vex2 cpuid(SSE41) p_66),
+     [0x41] = X86_OP_ENTRY4(VDPPD,      V,dq, H,dq, W,dq, vex2 cpuid(SSE41) p_66),
+     [0x42] = X86_OP_ENTRY4(VMPSADBW,   V,x,  H,x,  W,x,  vex2 cpuid(SSE41) avx2_256 p_66),
+-    [0x44] = X86_OP_ENTRY4(PCLMULQDQ,  V,dq, H,dq, W,dq, vex4 cpuid(PCLMULQDQ) p_66),
++    [0x44] = X86_OP_ENTRY4(PCLMULQDQ,  V,x,  H,x,  W,x,  vex4 cpuid(PCLMULQDQ) p_66),
+     [0x46] = X86_OP_ENTRY4(VPERM2x128, V,qq, H,qq, W,qq, vex6 chk(W0) cpuid(AVX2) p_66),
+ 
+     [0x60] = X86_OP_ENTRY4(PCMPESTRM,  None,None, V,dq, W,dq, vex4_unal cpuid(SSE42) p_66),
+@@ -1036,6 +1069,9 @@ static const X86OpEntry opcodes_0F3A[256] = {
+ 
+     [0xcc] = X86_OP_ENTRY3(SHA1RNDS4,  V,dq, W,dq, I,b,  cpuid(SHA_NI)),
+ 
++    [0xce] = X86_OP_GROUP0(GF2P8AFFINEQB),
++    [0xcf] = X86_OP_GROUP0(GF2P8AFFINEINVQB),
++
+     [0xdf] = X86_OP_ENTRY3(VAESKEYGEN, V,dq, W,dq, I,b,  vex4 cpuid(AES) p_66),
+ 
+     [0xF0] = X86_OP_ENTRY3(RORX,       G,y, E,y, I,b,    vex13 chk(nf0) cpuid(BMI2) p_f2),
+@@ -2926,7 +2962,18 @@ static bool has_cpuid_feature(DisasContext *s, X86CPUIDFeature cpuid)
+     case X86_FEAT_MOVBE:
+         return (s->cpuid_ext_features & CPUID_EXT_MOVBE);
+     case X86_FEAT_PCLMULQDQ:
+-        return (s->cpuid_ext_features & CPUID_EXT_PCLMULQDQ);
++        if (!(s->cpuid_ext_features & CPUID_EXT_PCLMULQDQ)) {
++            return false;
++        } else if (!(s->prefix & PREFIX_VEX)) {
++            return true;
++        } else if (!(s->cpuid_ext_features & CPUID_EXT_AVX)) {
++            return false;
++        } else {
++            return !s->vex_l || (s->cpuid_7_0_ecx_features & CPUID_7_0_ECX_VPCLMULQDQ);
++        }
++    case X86_FEAT_GFNI:
++        return (s->cpuid_7_0_ecx_features & CPUID_7_0_ECX_GFNI) &&
++            (!(s->prefix & PREFIX_VEX) || (s->cpuid_ext_features & CPUID_EXT_AVX));
+     case X86_FEAT_POPCNT:
+         return (s->cpuid_ext_features & CPUID_EXT_POPCNT);
+     case X86_FEAT_SSE:
+@@ -2979,6 +3026,8 @@ static bool has_cpuid_feature(DisasContext *s, X86CPUIDFeature cpuid)
+     case X86_FEAT_SHA_NI:
+         return (s->cpuid_7_0_ebx_features & CPUID_7_0_EBX_SHA_NI);
+ 
++    case X86_FEAT_AVX_VNNI:
++        return (s->cpuid_7_1_eax_features & CPUID_7_1_EAX_AVX_VNNI);
+     case X86_FEAT_CMPCCXADD:
+         return (s->cpuid_7_1_eax_features & CPUID_7_1_EAX_CMPCCXADD);
+ 
+diff --git a/target/i386/tcg/decode-new.h b/target/i386/tcg/decode-new.h
+index 72ab647..a2359c2 100644
+--- a/target/i386/tcg/decode-new.h
++++ b/target/i386/tcg/decode-new.h
+@@ -99,6 +99,7 @@ typedef enum X86CPUIDFeature {
+     X86_FEAT_AES,
+     X86_FEAT_AVX,
+     X86_FEAT_AVX2,
++    X86_FEAT_AVX_VNNI,
+     X86_FEAT_BMI1,
+     X86_FEAT_BMI2,
+     X86_FEAT_CLFLUSH,
+@@ -112,6 +113,7 @@ typedef enum X86CPUIDFeature {
+     X86_FEAT_FMA,
+     X86_FEAT_FSGSBASE,
+     X86_FEAT_FXSR,
++    X86_FEAT_GFNI,
+     X86_FEAT_MOVBE,
+     X86_FEAT_PCLMULQDQ,
+     X86_FEAT_POPCNT,
+diff --git a/target/i386/tcg/emit.c.inc b/target/i386/tcg/emit.c.inc
+index 49d3322..fc4d214 100644
+--- a/target/i386/tcg/emit.c.inc
++++ b/target/i386/tcg/emit.c.inc
+@@ -797,6 +797,8 @@ BINARY_IMM_SSE(VDPPS,      dpps)
+ BINARY_IMM_SSE(VDPPD,      dppd)
+ BINARY_IMM_SSE(VMPSADBW,   mpsadbw)
+ BINARY_IMM_SSE(PCLMULQDQ,  pclmulqdq)
++BINARY_IMM_SSE(GF2P8AFFINEQB,    gf2p8affineqb)
++BINARY_IMM_SSE(GF2P8AFFINEINVQB, gf2p8affineinvqb)
+ 
+ 
+ #define UNARY_INT_GVEC(uname, func, ...)                                           \
+@@ -971,6 +973,13 @@ BINARY_INT_SSE(VAESDECLAST, aesdeclast)
+ BINARY_INT_SSE(VAESENC, aesenc)
+ BINARY_INT_SSE(VAESENCLAST, aesenclast)
+ 
++BINARY_INT_SSE(GF2P8MULB, gf2p8mulb)
++/* The destination is also an input: the helpers read it before they write it */
++BINARY_INT_SSE(VPDPBUSD,  vpdpbusd)
++BINARY_INT_SSE(VPDPBUSDS, vpdpbusds)
++BINARY_INT_SSE(VPDPWSSD,  vpdpwssd)
++BINARY_INT_SSE(VPDPWSSDS, vpdpwssds)
++
+ #define UNARY_CMP_SSE(uname, lname)                                                \
+ static void gen_##uname(DisasContext *s, X86DecodedInsn *decode)                   \
+ {                                                                                  \
+diff --git a/target/i386/tcg/ops_sse_header.h.inc b/target/i386/tcg/ops_sse_header.h.inc
+index bbeb730..6cee65a 100644
+--- a/target/i386/tcg/ops_sse_header.h.inc
++++ b/target/i386/tcg/ops_sse_header.h.inc
+@@ -351,6 +351,15 @@ DEF_HELPER_3(glue(aesimc, SUFFIX), void, env, Reg, Reg)
+ DEF_HELPER_4(glue(aeskeygenassist, SUFFIX), void, env, Reg, Reg, i32)
+ #endif
+ DEF_HELPER_5(glue(pclmulqdq, SUFFIX), void, env, Reg, Reg, Reg, i32)
++
++/* GFNI and AVX-VNNI op helpers */
++DEF_HELPER_4(glue(gf2p8mulb, SUFFIX), void, env, Reg, Reg, Reg)
++DEF_HELPER_5(glue(gf2p8affineqb, SUFFIX), void, env, Reg, Reg, Reg, i32)
++DEF_HELPER_5(glue(gf2p8affineinvqb, SUFFIX), void, env, Reg, Reg, Reg, i32)
++DEF_HELPER_4(glue(vpdpbusd, SUFFIX), void, env, Reg, Reg, Reg)
++DEF_HELPER_4(glue(vpdpbusds, SUFFIX), void, env, Reg, Reg, Reg)
++DEF_HELPER_4(glue(vpdpwssd, SUFFIX), void, env, Reg, Reg, Reg)
++DEF_HELPER_4(glue(vpdpwssds, SUFFIX), void, env, Reg, Reg, Reg)
+ #endif
+ 
+ /* F16C helpers */

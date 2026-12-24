@@ -762,11 +762,22 @@ def prove_classifier():
     return None
 
 
-def baseline(tests):
-    """Green run of the unmodified harness. Errors and timeouts are not a pass."""
+def baseline(tests, jobs=1):
+    """Green run of the unmodified harness. Errors and timeouts are not a pass.
+    With jobs > 1 the tests are dealt round-robin to jobs unittest processes that run at once (every test makes its
+    own temp HOME and fake KANO, so tests share no state); the first process that is not a pass decides, in order.
+    """
     env = dict(os.environ, KANO_HARNESS_DIR=str(HARNESS), PYTHONDONTWRITEBYTECODE="1")
     env.pop("HARNESS_BEHAVIOUR_ONLY", None)
-    return run_unittest(tests, env, 1800)
+    n = min(jobs, len(tests))
+    if n <= 1:
+        return run_unittest(tests, env, 1800)
+    with ThreadPoolExecutor(n) as ex:
+        results = list(ex.map(lambda g: run_unittest(g, env, 1800), [tests[i::n] for i in range(n)]))
+    for kind, detail in results:
+        if kind != "pass":
+            return kind, detail
+    return results[0]
 
 
 def parse_args(argv):
@@ -814,7 +825,7 @@ def main(argv):
     todo = [m for m in MUTATIONS if not ids or m[0] in ids]
     base_tests = sorted({t for m in todo for t in m[4]})
     if base_tests:
-        kind, detail = baseline(base_tests)
+        kind, detail = baseline(base_tests, jobs)
         if kind != "pass":
             print(f"BASELINE {kind:10} unmodified harness  {detail}", flush=True)
             print("0 mutations killed, baseline failed (not counted as killed)")

@@ -13,10 +13,10 @@ ok() { echo "PASS $1"; pass=$((pass + 1)); }
 bad() { echo "FAIL $1"; fail=$((fail + 1)); }
 
 out=$(bash "$R" --scrub all --fixture "$FIX/kano" --out "$T/scrubmode" --date 20261014 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'unknown argument' && [ ! -e "$T/scrubmode" ] \
+[ "$rc" = 2 ] && grep -q 'unknown argument' <<< "$out" && [ ! -e "$T/scrubmode" ] \
     && ok "--scrub is refused" || bad "--scrub is refused (rc=$rc)"
 out=$(bash "$R" --include-raw --fixture "$FIX/kano" --out "$T/rawmode" --date 20261014 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'unknown argument' && [ ! -e "$T/rawmode" ] \
+[ "$rc" = 2 ] && grep -q 'unknown argument' <<< "$out" && [ ! -e "$T/rawmode" ] \
     && ok "--include-raw is refused" || bad "--include-raw is refused (rc=$rc)"
 
 list=$(bash "$R" --list) || { echo "FAIL --list"; exit 1; }
@@ -92,34 +92,34 @@ EOF
 
 # the shell part (before the embedded Python) must not name a device subcommand we refuse
 bash_part=$(sed '/^PY$/q' "$R")
-if printf '%s\n' "$bash_part" | grep -nE 'adb[[:space:]]+(root|remount|reboot|install|push|pull|disable-verity)|settings[[:space:]]+put|[[:space:]]setprop[[:space:]]'; then
+if grep -nE 'adb[[:space:]]+(root|remount|reboot|install|push|pull|disable-verity)|settings[[:space:]]+put|[[:space:]]setprop[[:space:]]' <<< "$bash_part"; then
     bad "the script text contains a forbidden device command"
 else
     ok "the script text has no forbidden device command"
 fi
-if printf '%s\n' "$bash_part" | grep -nE 'declare[[:space:]]+-A|mapfile|readarray|\$\{[A-Za-z_][A-Za-z0-9_]*,,\}'; then
+if grep -nE 'declare[[:space:]]+-A|mapfile|readarray|\$\{[A-Za-z_][A-Za-z0-9_]*,,\}' <<< "$bash_part"; then
     bad "bash 3.2 syntax"
 else
     ok "bash 3.2 syntax"
 fi
 
 out=$(bash "$R" --help 2>&1); rc=$?
-[ "$rc" = 0 ] && printf '%s\n' "$out" | grep -q 'allowlist' && ok "--help" || bad "--help (rc=$rc)"
+[ "$rc" = 0 ] && grep -q 'allowlist' <<< "$out" && ok "--help" || bad "--help (rc=$rc)"
 out=$(bash "$R" --bogus 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'unknown argument' && ok "unknown argument" || bad "unknown argument (rc=$rc)"
+[ "$rc" = 2 ] && grep -q 'unknown argument' <<< "$out" && ok "unknown argument" || bad "unknown argument (rc=$rc)"
 out=$(bash "$R" --classify 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q -- '--classify needs' && ok "--classify needs a command" || bad "--classify needs a command"
+[ "$rc" = 2 ] && grep -q -- '--classify needs' <<< "$out" && ok "--classify needs a command" || bad "--classify needs a command"
 out=$(bash "$R" --date 2026-10-14 --fixture "$FIX/kano" --out "$T/baddate" 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'YYYYMMDD' && [ ! -e "$T/baddate" ] && ok "bad date" || bad "bad date (rc=$rc)"
+[ "$rc" = 2 ] && grep -q 'YYYYMMDD' <<< "$out" && [ ! -e "$T/baddate" ] && ok "bad date" || bad "bad date (rc=$rc)"
 out=$(bash "$R" --fixture "$FIX/kano" --serial emulator-5554 --out "$T/mix" 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'does not use adb' && [ ! -e "$T/mix" ] && ok "fixture plus serial" || bad "fixture plus serial"
+[ "$rc" = 2 ] && grep -q 'does not use adb' <<< "$out" && [ ! -e "$T/mix" ] && ok "fixture plus serial" || bad "fixture plus serial"
 out=$(bash "$R" --serial 'bad serial' --out "$T/badserial" --date 20261014 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'serial' && [ ! -e "$T/badserial" ] && ok "serial with a space" || bad "serial with a space"
+[ "$rc" = 2 ] && grep -q 'serial' <<< "$out" && [ ! -e "$T/badserial" ] && ok "serial with a space" || bad "serial with a space"
 out=$(bash "$R" --serial --help-me --out "$T/dashserial" --date 20261014 2>&1); rc=$?
 [ "$rc" = 2 ] && [ ! -e "$T/dashserial" ] && ok "serial starting with a dash" || bad "serial starting with a dash (rc=$rc out=$out)"
 mkdir -p "$T/empty-probe"
 out=$(bash "$R" --probe "$T/empty-probe" --out "$T/noprobe" 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'probe.json' && [ ! -e "$T/noprobe" ] && ok "probe without probe.json" || bad "probe without probe.json"
+[ "$rc" = 2 ] && grep -q 'probe.json' <<< "$out" && [ ! -e "$T/noprobe" ] && ok "probe without probe.json" || bad "probe without probe.json"
 mkdir -p "$T/busy"; printf 'keep\n' > "$T/busy/keep"
 out=$(bash "$R" --fixture "$FIX/swiftshader" --out "$T/busy" --date 20261014 2>&1); rc=$?
 [ "$rc" = 2 ] && [ "$(cat "$T/busy/keep")" = keep ] && [ ! -e "$T/busy/summary.md" ] && ok "non-empty --out" || bad "non-empty --out (rc=$rc)"
@@ -130,7 +130,7 @@ out=$(bash "$R" --fixture "$FIX/swiftshader" --out "$T/outlink" --date 20261014 
 # a symlink fixture file is refused; use a copy of the directory so the real fixtures stay untouched
 mkdir -p "$T/fx"; cp -a "$FIX/kano/." "$T/fx/"; ln -sf "$T/fx/getprop.txt" "$T/fx/uname-a.txt"
 out=$(bash "$R" --fixture "$T/fx" --out "$T/symfix" --date 20261014 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'symlink fixture' && [ ! -e "$T/symfix" ] && ok "symlink fixture file" || bad "symlink fixture file (rc=$rc out=$out)"
+[ "$rc" = 2 ] && grep -q 'symlink fixture' <<< "$out" && [ ! -e "$T/symfix" ] && ok "symlink fixture file" || bad "symlink fixture file (rc=$rc out=$out)"
 
 mkdir -p "$T/nopath"
 for tool in python3 date mkdir mktemp ls cat; do
@@ -139,7 +139,7 @@ for tool in python3 date mkdir mktemp ls cat; do
 done
 # a slash in the bash path keeps this shell's PATH from hiding bash itself; the child only sees $T/nopath
 out=$(PATH="$T/nopath" "$(command -v bash)" "$R" --out "$T/noadb" --date 20261014 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'adb not found' && [ ! -e "$T/noadb" ] && ok "adb not found" || bad "adb not found (rc=$rc out=$out)"
+[ "$rc" = 2 ] && grep -q 'adb not found' <<< "$out" && [ ! -e "$T/noadb" ] && ok "adb not found" || bad "adb not found (rc=$rc out=$out)"
 
 # Exact current Google build values are accepted; near matches and fixture identifiers stay private.
 for variant in display numeric near; do
@@ -417,7 +417,7 @@ else
 fi
 
 out=$(bash "$R" --fixture "$FIX/kano" --adb --out "$T/fxadb" --date 20261014 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'does not use adb' && [ ! -e "$T/fxadb" ] && ok "--fixture --adb is refused" || bad "--fixture --adb is refused (rc=$rc)"
+[ "$rc" = 2 ] && grep -q 'does not use adb' <<< "$out" && [ ! -e "$T/fxadb" ] && ok "--fixture --adb is refused" || bad "--fixture --adb is refused (rc=$rc)"
 mkdir -p "$T/linktarget2"
 ln -s "$T/linktarget2" "$T/outlink2"
 out=$(bash "$R" --fixture "$FIX/swiftshader" --out "$T/outlink2/" --date 20261014 2>&1); rc=$?
@@ -425,7 +425,7 @@ out=$(bash "$R" --fixture "$FIX/swiftshader" --out "$T/outlink2/" --date 2026101
 mkdir -p "$T/badprobe" "$T/keep-empty"
 printf '[]\n' > "$T/badprobe/probe.json"
 out=$(bash "$R" --probe "$T/badprobe" --out "$T/keep-empty" --date 20261014 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'must be a JSON object' && ! printf '%s\n' "$out" | grep -q 'Traceback' \
+[ "$rc" = 2 ] && grep -q 'must be a JSON object' <<< "$out" && ! grep -q 'Traceback' <<< "$out" \
     && [ -d "$T/keep-empty" ] && [ -z "$(ls -A "$T/keep-empty")" ] && ok "bad probe.json keeps a pre-existing empty directory" || bad "bad probe.json keeps a pre-existing empty directory (rc=$rc)"
 out=$(bash "$R" --probe "$T/badprobe" --out "$T/created-bad" --date 20261014 2>&1); rc=$?
 [ "$rc" = 2 ] && [ ! -e "$T/created-bad" ] && ok "failed run removes the directory it created" || bad "failed run removes the directory it created (rc=$rc)"
@@ -433,11 +433,11 @@ mkdir -p "$T/probesym"
 printf '%s\n' '{"dmi":{"sys_vendor":"Google","product_name":"Kano"}}' > "$T/probesym/probe.json"
 ln -s "$T/badprobe/probe.json" "$T/probesym/report.txt"
 out=$(bash "$R" --probe "$T/probesym" --out "$T/repsym" --date 20261014 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'refusing symlink' && [ ! -e "$T/repsym" ] && ok "probe report.txt symlink is refused" || bad "probe report.txt symlink is refused (rc=$rc out=$out)"
+[ "$rc" = 2 ] && grep -q 'refusing symlink' <<< "$out" && [ ! -e "$T/repsym" ] && ok "probe report.txt symlink is refused" || bad "probe report.txt symlink is refused (rc=$rc out=$out)"
 rm "$T/probesym/report.txt"
 ln -s "$T/badprobe/probe.json" "$T/probesym/profile.draft.toml"
 out=$(bash "$R" --probe "$T/probesym" --out "$T/draftsym" --date 20261014 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'refusing symlink' && [ ! -e "$T/draftsym" ] && ok "probe draft symlink is refused" || bad "probe draft symlink is refused (rc=$rc out=$out)"
+[ "$rc" = 2 ] && grep -q 'refusing symlink' <<< "$out" && [ ! -e "$T/draftsym" ] && ok "probe draft symlink is refused" || bad "probe draft symlink is refused (rc=$rc out=$out)"
 
 cat > "$T/slowadb" << 'EOF'
 #!/bin/sh
@@ -593,11 +593,11 @@ mkdir -p "$T/realprobe"
 printf '%s\n' '{"dmi":{"sys_vendor":"Google","product_name":"Kano"}}' > "$T/realprobe/probe.json"
 ln -s "$T/realprobe" "$T/probelink"
 out=$(bash "$R" --probe "$T/probelink/" --out "$T/probeslash" --date 20261014 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'symlink' && [ ! -e "$T/probeslash" ] \
+[ "$rc" = 2 ] && grep -q 'symlink' <<< "$out" && [ ! -e "$T/probeslash" ] \
     && ok "trailing-slash --probe symlink is refused" || bad "trailing-slash --probe symlink is refused (rc=$rc)"
 ln -s "$FIX/kano" "$T/fixlink"
 out=$(bash "$R" --fixture "$T/fixlink/" --out "$T/fixslash" --date 20261014 2>&1); rc=$?
-[ "$rc" = 2 ] && printf '%s\n' "$out" | grep -q 'symlink' && [ ! -e "$T/fixslash" ] \
+[ "$rc" = 2 ] && grep -q 'symlink' <<< "$out" && [ ! -e "$T/fixslash" ] \
     && ok "trailing-slash --fixture symlink is refused" || bad "trailing-slash --fixture symlink is refused (rc=$rc)"
 
 # Round-3 reproductions. Each one failed on the previous script.
@@ -2334,7 +2334,7 @@ ln -s "$T/r9-keep/sentinel" "$T/r9-inputs-link"
 if GBOS_REPORT_INPUTS="$T/r9-inputs-link" bash "$R" --fixture "$FIX/kano" --probe "$FIX/kano-probe" --out "$T/r9-hook-out" --date 20261014 > /dev/null \
     && [ "$(cat "$T/r9-keep/sentinel")" = KEEP ] \
     && [ ! -e "$T/r9-inputs-link-written" ] \
-    && ! find "$T/r9-hook-out" -type f ! -name 'gbos-report-20261014.txt' ! -name 'summary.md' | grep -q .; then
+    && [ -z "$(find "$T/r9-hook-out" -type f ! -name 'gbos-report-20261014.txt' ! -name 'summary.md')" ]; then
     ok "GBOS_REPORT_INPUTS does not write or follow a symlink"
 else
     bad "GBOS_REPORT_INPUTS does not write or follow a symlink"
@@ -3312,7 +3312,7 @@ fi
 mkdir -p "$T/r10-grand/victim/child"
 ln -s "$T/r10-grand/victim" "$T/r10-grand/alias"
 out=$(bash "$R" --fixture "$FIX/kano" --out "$T/r10-grand/alias/child/new" --date 20261014 2>&1); rc=$?
-[ "$rc" = 2 ] && [ ! -e "$T/r10-grand/victim/child/new" ] && printf '%s\n' "$out" | grep -q 'symlink' \
+[ "$rc" = 2 ] && [ ! -e "$T/r10-grand/victim/child/new" ] && grep -q 'symlink' <<< "$out" \
     && ok "--out grandparent symlink is refused" || bad "--out grandparent symlink is refused (rc=$rc)"
 mkdir -p "$T/r10-swap-held" "$T/r10-swap-victim"
 cat > "$T/r10-swap.env" << 'EOF'
@@ -3339,7 +3339,7 @@ if [ "$rc" = 2 ] \
     && [ ! -e "$T/r10-swap-victim/gbos-report-20261014.txt" ] \
     && [ ! -e "$T/r10-swap-aside/summary.md" ] \
     && [ ! -e "$T/r10-swap-aside/gbos-report-20261014.txt" ] \
-    && printf '%s\n' "$out" | grep -q 'symlink'; then
+    && grep -q 'symlink' <<< "$out"; then
     ok "a directory swapped for a symlink after the check is refused"
 else
     bad "a directory swapped for a symlink after the check is refused (rc=$rc)"
@@ -3374,7 +3374,7 @@ if [ "$rc" = 2 ] \
     && [ ! -e "$T/r11-mk-aside/new" ] \
     && [ "$(cat "$T/r11-mk-victim/sentinel")" = sentinel ] \
     && [ -z "$(find "$T/r11-mk-victim" -mindepth 1 ! -name sentinel -print)" ] \
-    && printf '%s\n' "$out" | grep -q 'symlink'; then
+    && grep -q 'symlink' <<< "$out"; then
     ok "an ancestor swapped for a symlink before mkdir leaves the victim unchanged"
 else
     bad "an ancestor swapped for a symlink before mkdir leaves the victim unchanged (rc=$rc)"
@@ -3385,8 +3385,8 @@ rm -rf "$T/r11-fifo-fix" "$T/r11-fifo-out"
 mkdir -p "$T/r11-fifo-fix"
 mkfifo "$T/r11-fifo-fix/getprop.txt"
 out=$(timeout 5 bash "$R" --fixture "$T/r11-fifo-fix" --out "$T/r11-fifo-out" --date 20261014 2>&1); rc=$?
-printf '%s\n' "$out" | grep -q 'not a regular file' \
-    && ! printf '%s\n' "$out" | grep -q 'refusing symlink' \
+grep -q 'not a regular file' <<< "$out" \
+    && ! grep -q 'refusing symlink' <<< "$out" \
     && [ "$rc" = 2 ] \
     && ok "a fifo fixture says it is not a regular file" \
     || bad "a fifo fixture says it is not a regular file (rc=$rc)"
@@ -3398,7 +3398,7 @@ out=$(cd "$T/r11-pyi/cwd" && bash "$R" --fixture "$FIX/kano" --probe "$FIX/kano-
 if grep -F -q 'python3 -I - "$@"' "$R" \
     && [ "$rc" = 0 ] \
     && [ -f "$T/r11-pyi/out/summary.md" ] \
-    && ! printf '%s\n' "$out" | grep -q 'cwd-json-shadow'; then
+    && ! grep -q 'cwd-json-shadow' <<< "$out"; then
     ok "python3 -I does not load a module from the working directory"
 else
     bad "python3 -I does not load a module from the working directory (rc=$rc)"
@@ -3468,7 +3468,7 @@ if [ "$(uname -s)" = Linux ] && [ -L /bin ] && [ ! -w /bin ] && [ ! -w /usr/bin 
     root_meta=$(stat -c '%u %a' / 2>/dev/null || true)
     if [ "$bin_meta" = "0 777" ] && [ "$root_meta" = "0 755" ]; then
         live=$(bash "$R" --out /bin/gbos-r12-no-write --date 20261014 2>&1 || true)
-        if printf '%s\n' "$live" | grep -F -q 'must not follow a symlink'; then
+        if grep -F -q 'must not follow a symlink' <<< "$live"; then
             bad "root-owned Linux /bin symlink is a system alias"
         else
             ok "root-owned Linux /bin symlink is a system alias"

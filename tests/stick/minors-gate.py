@@ -28,12 +28,12 @@ UNTESTED_SENTENCE = (
 )
 MARKER_ECHO = 'printf \'%s\\n\' "         marker: $REASON"'
 MTOOLS_BLOCK = """MISSING_MTOOLS = [
-    name for name in ("mformat", "mmd", "mcopy", "mdir", "mdel", "minfo", "mtype")
+    name for name in ("mformat", "mmd", "mcopy", "mdir", "mdel", "minfo", "mtype", "fsck.fat")
     if shutil.which(name) is None
 ]
 if MISSING_MTOOLS:
     sys.exit(
-        "needs mtools (package mtools: mformat, mmd, mcopy, mdir, mdel, minfo, mtype); missing: "
+        "needs mtools (package mtools: mformat, mmd, mcopy, mdir, mdel, minfo, mtype) and fsck.fat (package dosfstools); missing: "
         + ", ".join(MISSING_MTOOLS)
     )
 """

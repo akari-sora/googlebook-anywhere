@@ -186,6 +186,7 @@ NVMe 不是根目錄碟；NVMe 上沒有任何分割被掛載、當 swap 或被�
 ```
 tests/harness/run.sh                 # 全部：語法檢查、單元與整合測試、mutation check
 tests/harness/run.sh --no-mutation   # 不跑 mutation check
+HARNESS_UNIT_JOBS=4 tests/harness/run.sh   # 單元與整合測試預設分給 12 個行程同時跑；機器小可調低
 ```
 
 測試不碰網路、序列埠、adb 或任何磁碟，也不含任何真實的序號、IP 或路徑（全部用假的測試值，經環境變數傳入）：`tests/harness/fakes/ssh` 把遠端指令放在暫存目錄裡的假 KANO 上執行

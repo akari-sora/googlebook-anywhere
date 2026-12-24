@@ -27,7 +27,7 @@
    裝置號碼（major:minor）沒變；任何一項查不到（`/sys/block`、`lsblk`、`/proc/mounts`、`/proc/swaps` 讀取失敗）也一律停止，
    不當成「沒在使用」。
 4. 先把目標碟原本的分割表（開頭與結尾各 1 MiB）存到隨身碟的 `/var/lib/gbos-install/backup/`。這只是分割表，不是你的資料。
-5. 寫入映像自己的分割表；super（12 GB）從隨身碟複製，其餘分割區從 `pristine` 副本寫入。每個分割區寫完都**從碟上讀回**
+5. 寫入映像自己的分割表；super（12 GB）從隨身碟複製（映像裡是零的地方先讀內建碟，已經是零就不寫），其餘分割區從 `pristine` 副本寫入。每個分割區寫完都**從碟上讀回**
    （direct I/O）再核對 SHA-256。隨身碟自己的 /data、metadata 等執行期狀態一概不複製。
 6. userdata 放到碟尾（保留 manifest 裡的 type 與屬性）、清空開頭，第一次開機時 Android 自己格式化
    （從歡迎畫面開始，需要重新登入 Google 帳號）。

@@ -64,6 +64,15 @@ for sh in "${BASHES[@]}"; do
     check "[$sh] the zip is mounted read-only as one argument and passed as /in/zip" \
         'has_line call1 "$T/in put/x y.zip:/in/zip:ro" && has_line call1 /in/zip && has_line call1 --skip-space-check'
     rm -rf "$T/w2"
+    check "[$sh] without GBOS_CACHE nothing is mounted at /cache" '! grep -q "/cache" "$T/dl/call1"'
+    export GBOS_CACHE="$T/zip cache"
+    dexpect "$sh" "GBOS_CACHE with a space" 0 "" --work "$T/w 1"
+    check "[$sh] GBOS_CACHE is created, mounted as one argument and passed as /cache" \
+        '[ -d "$T/zip cache" ] && has_line call1 "$T/zip cache:/cache" && has_line call1 GBOS_CACHE=/cache'
+    rm -rf "$T/zip cache"; export GBOS_CACHE="$T/c:d"
+    dexpect "$sh" "GBOS_CACHE with ':' is refused before docker" 2 "GBOS_CACHE must not contain" --work "$T/w 1"
+    check "[$sh] ... docker was not called" '[ "$(calls)" = 0 ]'
+    unset GBOS_CACHE; rm -rf "$T/c:d"
     dexpect "$sh" "refuses a missing --zip before calling docker" 2 "not a file" --work "$T/w2" --zip "$T/nope.zip"
     check "[$sh] ... and creates nothing" '[ "$(calls)" = 0 ] && [ ! -e "$T/w2" ]'
     for value in 1 invalid; do
@@ -276,7 +285,7 @@ iexpect() {  # iexpect <name> <exit> <regex> [VAR=value ...] -- <install.sh args
     shift
     out=$(env -u GBOS_DEFAULT_ENTRY -u GBOS_LOADER_EDITOR -u GBOS_EC -u GBOS_ALLOW_FIRMWARE_DRIFT -u GBOS_IMAGE_NAME -u GBOS_TEST_AUTOOFF \
         -u GBOS_DEV_KERNEL_DIR -u GBOS_RADV -u GBOS_RADV_PROBE -u GBOS_RADV_VKPROP \
-        -u GBOS_GENERIC_PASTEL -u GBOS_GENERIC_KO -u GBOS_PROFILE -u GBOS_LAPIS_BUILD -u GBOS_USB_SMOKE -u GBOS_KMOD_KBD_BACKLIGHT -u GBOS_ANDROID_MODEL \
+        -u GBOS_GENERIC_PASTEL -u GBOS_GENERIC_KO -u GBOS_PROFILE -u GBOS_LAPIS_BUILD -u GBOS_USB_SMOKE -u GBOS_KMOD_KBD_BACKLIGHT -u GBOS_ANDROID_MODEL -u GBOS_EMPTY_SLOT_B \
         PATH="$T/bin:$PATH" STUB_LOG="$T/log" GBOS_NO_UPDATE_CHECK=1 ${envs[@]+"${envs[@]}"} \
         bash "$R/install/install.sh" --zip "$Z" --skip-space-check --no-selftest "$@" 2>&1 < /dev/null); rc=$?
     if [ "$rc" = "$code" ] && grep -Eq -- "$re" <<< "$out"; then ok "$name"; else bad "$name (rc=$rc)"; tail -n 6 <<< "$out" | sed 's/^/    /'; fi
@@ -525,4 +534,61 @@ iexpect "turning model flag off refuses candidate cache" 2 'now: android-model n
 iexpect "turning model flag off with update rebuilds" 0 'moving it to .*build.prev' GBOS_LAPIS_BUILD=16658739 -- --work "$MW" --update
 check "updated cache records model disabled" 'grep -qx "android-model none" "$MW/build/params"'
 iexpect "turning model flag on refuses disabled cache" 2 'now: android-model profile' GBOS_LAPIS_BUILD=16658739 GBOS_ANDROID_MODEL=profile -- --work "$MW"
+iexpect "invalid slot b option rejected before cache reuse" 2 'GBOS_EMPTY_SLOT_B must be empty or 1' GBOS_EMPTY_SLOT_B=yes -- --work "$W"
+iexpect "slot b option cannot reuse a build made without it" 2 'now: empty-slot-b 1' GBOS_LAPIS_BUILD=16658739 GBOS_EMPTY_SLOT_B=1 -- --work "$MW"
+check "a build without the slot b option records nothing about it" '! grep -q empty-slot-b "$MW/build/params"'
+# GBOS_CACHE: the zip is kept once per machine as <cache>/sha256/<pinned SHA-256>; a second --work dir reuses it.
+# No --zip here. The curl stand-in logs its -o target and writes the fake zip; a verified cache entry needs no curl.
+mkdir -p "$T/cbin" "$T/zcache/sha256"
+cat > "$T/cbin/curl" << 'STUB'
+#!/usr/bin/env bash
+o=''; while [ $# -gt 0 ]; do case "$1" in -o) o=$2; shift 2 ;; *) shift ;; esac; done
+echo "$o" >> "$STUB_LOG/curl"; echo zip > "$o"
+STUB
+chmod +x "$T/cbin/curl"
+cexpect() {  # cexpect <name> <exit> <regex> <work> [VAR=value ...]: install.sh without --zip; output in $out
+    local name=$1 code=$2 re=$3 w=$4 rc; shift 4
+    out=$(env -u GBOS_DEFAULT_ENTRY -u GBOS_LOADER_EDITOR -u GBOS_EC -u GBOS_PROFILE -u GBOS_LAPIS_BUILD -u GBOS_ANDROID_MODEL -u GBOS_EMPTY_SLOT_B \
+        PATH="$T/cbin:$T/bin:$PATH" STUB_LOG="$T/log" GBOS_NO_UPDATE_CHECK=1 "$@" \
+        bash "$R/install/install.sh" --work "$w" --skip-space-check --no-selftest 2>&1 < /dev/null); rc=$?
+    if [ "$rc" = "$code" ] && grep -Eq -- "$re" <<< "$out"; then ok "$name"; else bad "$name (rc=$rc)"; tail -n 6 <<< "$out" | sed 's/^/    /'; fi
+}
+curls() { cat "$T/log/curl" 2>/dev/null | wc -l | tr -d ' '; }
+CZ="$T/zcache/sha256/$ZSHA"
+cexpect "GBOS_CACHE: a missing entry is downloaded into the cache and checked" 2 "$CZ is not the expected .*delete it" "$T/work-c0" GBOS_CACHE="$T/zcache"
+check "GBOS_CACHE: curl wrote <cache>/sha256/<pinned sha>, not <work>/downloads" '[ "$(curls)" = 1 ] && [ "$(cat "$T/log/curl")" = "$CZ" ] && [ ! -e "$T/work-c0/downloads" ]'
+rm -f "$CZ"
+echo zip > "$CZ"; echo "$ZSHA $(stat -c '%s %Y' "$CZ")" > "$CZ.ok"   # a verified entry (stamp only, like the fake --zip)
+cexpect "GBOS_CACHE: a verified entry builds without a download" 0 "^done: $T/work-c1/build/image/googlebook-kano.img" "$T/work-c1" GBOS_CACHE="$T/zcache"
+cexpect "GBOS_CACHE: a second --work dir reuses the same entry" 0 "^done: $T/work-c2/build/image/googlebook-kano.img" "$T/work-c2" GBOS_CACHE="$T/zcache"
+check "GBOS_CACHE: no further download and no per-work copy" '[ "$(curls)" = 1 ] && [ ! -e "$T/work-c1/downloads" ] && [ ! -e "$T/work-c2/downloads" ]'
+if command -v flock > /dev/null; then
+    exec 9> "$CZ.lock"; flock 9
+    cexpect "GBOS_CACHE: a verified entry does not wait for the lock" 0 "^done: " "$T/work-c1" GBOS_CACHE="$T/zcache" GBOS_CACHE_WAIT=0
+    cp "$CZ.ok" "$T/czok"; rm "$CZ.ok"   # not verified: another install is still downloading or hashing it
+    cexpect "GBOS_CACHE: gives up after GBOS_CACHE_WAIT seconds, without touching the file" 2 "another install still holds" "$T/work-c3" GBOS_CACHE="$T/zcache" GBOS_CACHE_WAIT=1
+    check "GBOS_CACHE: no download while the lock is held" '[ "$(curls)" = 1 ]'
+    ( sleep 3; cp "$T/czok" "$CZ.ok" ) &   # the other install finishes: marker written, then the lock released
+    unlocker=$!; exec 9>&-                 # only the background job still holds the lock (inherited fd 9)
+    cexpect "GBOS_CACHE: waits for the other install, then uses its file" 0 "waiting for another install" "$T/work-c3" GBOS_CACHE="$T/zcache" GBOS_CACHE_WAIT=60
+    wait "$unlocker"
+    check "GBOS_CACHE: the waiting install downloaded nothing" '[ "$(curls)" = 1 ]'
+else
+    skp "GBOS_CACHE lock (no flock on this host)"
+fi
+cexpect "GBOS_CACHE_WAIT must be a number" 2 "GBOS_CACHE_WAIT must be" "$T/work-c5" GBOS_CACHE="$T/zcache" GBOS_CACHE_WAIT=soon
+if [ "$(id -u)" != 0 ]; then
+    rm -f "$CZ.lock"; chmod a-w "$T/zcache/sha256"
+    cexpect "GBOS_CACHE: a verified entry in a read-only cache is used" 0 "^done: " "$T/work-c6" GBOS_CACHE="$T/zcache"
+    mkdir -p "$T/rocache/sha256"; chmod a-w "$T/rocache/sha256"
+    cexpect "GBOS_CACHE: a missing entry in a read-only cache is refused with the reason" 2 "cannot write to $T/rocache/sha256" "$T/work-c8" GBOS_CACHE="$T/rocache"
+    chmod u+w "$T/zcache/sha256" "$T/rocache/sha256"
+else
+    skp "GBOS_CACHE read-only (root ignores the mode)"
+fi
+rm -f "$CZ"   # the zip deleted, its .ok marker left behind
+cexpect "GBOS_CACHE: a deleted zip is downloaded again although .ok is left" 2 "$CZ is not the expected" "$T/work-c7" GBOS_CACHE="$T/zcache"
+check "GBOS_CACHE: ... by a second download" '[ "$(curls)" = 2 ]'
+cexpect "without GBOS_CACHE the zip still goes to <work>/downloads" 2 "downloads/lapis-user-16452207-recovery.zip is not the expected" "$T/work-c4"
+check "without GBOS_CACHE curl wrote <work>/downloads" '[ "$(tail -n 1 "$T/log/curl")" = "$T/work-c4/downloads/lapis-user-16452207-recovery.zip" ]'
 finish

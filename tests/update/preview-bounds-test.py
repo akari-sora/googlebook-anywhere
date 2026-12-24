@@ -118,16 +118,22 @@ class PreviewFatTests(unittest.TestCase):
 
 
 class InstalledPreviewFailures(unittest.TestCase):
+    def setUp(self):                                 # the boot partition itself is in order here
+        check = patch.object(u, 'FatCheck', return_value=type('Check', (), {'problems': [], 'marked': False, 'dropped': set(), 'holes': set()})())
+        check.start()
+        self.addCleanup(check.stop)
+
     def test_nondefault_entry_io_and_initrd_failures_propagate(self):
         for failing_path in ('/loader/entries/lapis-debug.conf', '/debug-initrd.img'):
             class Fat:
+                spec = os.devnull
                 def ls(self, path):
                     return ['lapis-debug.conf']
                 def read(self, path):
                     if path == failing_path:
                         raise u.PreviewFatError('FAT observation failed')
                     return b'entry'
-            snapshot = type('Snapshot', (), {'gpt': {'super': {}, u.ESP: {}},
+            snapshot = type('Snapshot', (), {'gpt': {'super': {}, u.ESP: {'len': 0}},
                                                 'lp': object(), 'fat': Fat()})()
             with self.subTest(failing_path=failing_path), \
                  patch.object(u, 'entry_parse', return_value={'initrd': ['/debug-initrd.img']}):
@@ -136,6 +142,7 @@ class InstalledPreviewFailures(unittest.TestCase):
 
     def test_malformed_entry_still_treated_as_damaged(self):
         class Fat:
+            spec = os.devnull
             def ls(self, path):
                 return ['lapis-debug.conf']
             def read(self, path):
@@ -144,11 +151,21 @@ class InstalledPreviewFailures(unittest.TestCase):
                 raise RuntimeError('no loader')
             def exists(self, path):
                 return False
-        snapshot = type('Snapshot', (), {'gpt': {'super': {}, u.ESP: {}},
+        snapshot = type('Snapshot', (), {'gpt': {'super': {}, u.ESP: {'len': 0}},
                                             'lp': object(), 'fat': Fat()})()
         with patch.object(u, 'entry_parse', side_effect=u.Refuse('damaged entry')):
             with self.assertRaisesRegex(u.Refuse, 'cannot tell which slot'):
                 u.Installed(object(), '/tmp', preview=True, snapshot=snapshot)
+
+
+    def test_damaged_boot_partition_is_refused(self):
+        snapshot = type('Snapshot', (), {'gpt': {'super': {}, u.ESP: {'len': 0}}, 'lp': object(),
+                                         'fat': type('Fat', (), {'spec': os.devnull})()})()
+        for problems, marked in ((['a finding'], False), ([], True)):
+            with self.subTest(problems=problems), \
+                 patch.object(u, 'FatCheck', return_value=type('Check', (), {'problems': problems, 'marked': marked, 'dropped': set(), 'holes': set()})()):
+                with self.assertRaisesRegex(u.Refuse, 'boot partition is damaged; update from the installer stick'):
+                    u.Installed(object(), '/tmp', preview=True, snapshot=snapshot)
 
 
 class MetadataSnapshot(unittest.TestCase):

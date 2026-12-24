@@ -6,6 +6,7 @@
 # With /dev/kvm usable on the host (Linux), the container gets it (and its group) and the QEMU self-test runs; otherwise
 # (macOS, Windows) or with --no-selftest the image is built but not booted in QEMU. Docker needs about 80 GB of disk for
 # the work directory. Paths may contain spaces but not ':' (Docker's -v syntax cannot carry it).
+# GBOS_CACHE=DIR (see install.sh) works here too: the directory is mounted into the container.
 # Works with the bash 3.2 that macOS ships.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -25,7 +26,7 @@ while [ $# -gt 0 ]; do
         --work) [ $# -ge 2 ] || die "--work needs a directory"; WORK=$2; shift 2 ;;
         --zip|--key|--adb-pubkey) [ $# -ge 2 ] && [ -f "$2" ] || die "not a file: ${2:-} (for $1)"; ARGS+=("$1" "$2"); shift 2 ;;
         --skip-space-check|--no-selftest) ARGS+=("$1"); shift ;;
-        -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
         *) die "unknown argument $1 (see the header of $0)" ;;
     esac
 done
@@ -53,6 +54,12 @@ while [ $i -lt ${#ARGS[@]} ]; do
         *) CARGS+=("$a"); i=$((i + 1)) ;;
     esac
 done
+if [ -n "${GBOS_CACHE:-}" ]; then
+    mkdir -p "$GBOS_CACHE" || die "cannot create $GBOS_CACHE (GBOS_CACHE)"
+    CACHE="$(cd "$GBOS_CACHE" && pwd)"
+    case "$CACHE" in *:*) die "GBOS_CACHE must not contain ':' (it breaks docker -v): $CACHE" ;; esac
+    MOUNTS+=(-v "$CACHE:/cache" -e GBOS_CACHE=/cache)
+fi
 if [ "$SELFTEST" = 1 ]; then
     if [ -r /dev/kvm ] && [ -w /dev/kvm ] && [ "$(uname -s)" = Linux ]; then
         # the container user is only uid:gid; give it the group that lets this user open /dev/kvm on the host

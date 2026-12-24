@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline checks for the AS-IS boot path. No QEMU, no root, no disk."""
 import hashlib
+import re
 import sys
 import tempfile
 import textwrap
@@ -166,12 +167,12 @@ def require_update_on_console(install_src, update_src):
     if "def say(*a):\n    print(*a, flush=True)" not in update_src:
         raise SystemExit("UPDATE OK is not flushed to the console")
     body = func_body(update_src, "apply")
-    comment = "# the ESP was written through mtools"
-    ok = 'say(f"UPDATE OK:'
-    comment_at = body.find(comment)
-    ok_at = body.find(ok)
-    window = body[max(0, comment_at - 80):comment_at]
-    if comment_at < 0 or ok_at < comment_at or "disk.sync_drop()" not in window:
+    # the last step removes the progress file and flushes; nothing is written between that and UPDATE OK
+    end_at = body.find("\n    inst.end_progress()\n")
+    ok_at = body.find('say(f"UPDATE OK:')
+    last = update_src.partition("    def end_progress(self):\n")[2].partition("\n    def ")[0].rstrip()
+    if (end_at < 0 or ok_at < end_at or re.search(r"\.(write|delete|pwrite)\(", body[end_at:ok_at])
+            or not last.endswith("self.fat.delete(name)\n                self.disk.sync_drop()")):
         raise SystemExit("UPDATE OK is printed before the disk flush")
 
 
@@ -841,12 +842,17 @@ def main():
         pass
     else:
         fail("an unflushed UPDATE OK still counted as on screen")
-    early = update_src.replace("# the ESP was written through mtools", "# flush removed", 1)
-    try:
-        require_update_on_console(install_src, early)
-    except SystemExit:
-        pass
-    else:
+    for old, new in (
+        ("self.fat.delete(name)\n                self.disk.sync_drop()", "self.fat.delete(name)"),
+        ("\n    inst.end_progress()\n", "\n    inst.end_progress()\n    inst.fat.write(STATE, b'')\n"),
+        ("\n    inst.end_progress()\n", "\n"),
+    ):
+        head, apply, tail = update_src.partition("\ndef apply(") if old.startswith("\n") else (update_src, "", "")
+        early = head + apply + tail.replace(old, new, 1) if apply else head.replace(old, new, 1)
+        try:
+            require_update_on_console(install_src, early)
+        except SystemExit:
+            continue
         fail("UPDATE OK before the disk flush still stopped the update boot")
     try:
         require_keyboard(asis_src)

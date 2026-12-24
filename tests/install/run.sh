@@ -105,6 +105,9 @@ wexpect "the writer refuses a damaged image GPT before touching the disk" 2 "CRC
 if out=$(python3 "$ROOT/tests/install/skip-identical-test.py" 2>&1); then ok "skip-identical on plain files (skip-identical-test.py)"
 else bad "skip-identical on plain files (skip-identical-test.py)"; fi
 printf '%s\n' "$out" | sed 's/^/    /'
+if out=$(python3 "$ROOT/tests/install/skip-zeros-test.py" 2>&1); then ok "skip-zeros on plain files (skip-zeros-test.py)"
+else bad "skip-zeros on plain files (skip-zeros-test.py)"; fi
+printf '%s\n' "$out" | sed 's/^/    /'
 mkdir -p "$T/gpt"
 if out=$(python3 "$ROOT/tests/install/gpt-test.py" "$W" "$T/gpt" 2>&1); then ok "GPT step on plain files (gpt-test.py)"
 else bad "GPT step on plain files (gpt-test.py)"; fi
@@ -382,4 +385,17 @@ grep -q "First sector: 65536 " <<< "$sgi" && grep -q "Last sector: 262110 " <<< 
 [ "$(dd if="$LOOP" bs=1M skip=32 count=16 status=none | tr -d '\0' | wc -c)" = 0 ] \
     && ok "the first 16 MiB of the grown userdata read back as zeros" || bad "the grown userdata does not start with zeros"
 losetup -d "$LOOP"; LOOP=''
+# --skip-zeros: the same disk as the full writer leaves, from a disk with old data and from an empty one
+for old in urandom zero; do
+    head -c $((64 << 20)) "/dev/$old" > "$T/sz-full"; cp "$T/sz-full" "$T/sz-skip-zeros"
+    for mode in full skip-zeros; do
+        LOOP=$(losetup --find --show "$T/sz-$mode" 2>/dev/null) || { LOOP=''; skp "skip-zeros on a loop device (no loop device available here)"; finish; }
+        lmm=$(majmin_of "$LOOP"); lsys=$(readlink -f "/sys/dev/block/$lmm"); lbytes=$(( $(cat "/sys/block/${LOOP##*/}/size") * 512 ))
+        want="GPT read back"; [ "$mode" = full ] || { want="== 32 of 32 MiB written"; [ "$old" = urandom ] || want="== 8 of 32 MiB written"; }
+        wexpect "$mode on a device with /dev/$old" 0 "$want" \
+            write "$T/kg.img" "$(cut -c1-64 "$T/kg.img.sha256")" "$LOOP" "$lmm" "$lbytes" "$lsys" nogrow "$mode"
+        losetup -d "$LOOP"; LOOP=''
+    done
+    cmp "$T/sz-full" "$T/sz-skip-zeros" && ok "skip-zeros leaves the same device as the full writer (/dev/$old)" || bad "skip-zeros left another device (/dev/$old)"
+done
 finish

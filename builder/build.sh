@@ -33,6 +33,9 @@
 # Not verified on CX34 hardware; dmic_num=4 is only the #15 tester's report.
 # GBOS_USB_SMOKE=1: isolated, mandatory-QEMU KANO backlight trial with fresh GPT GUIDs; see usb_smoke.py.
 # GBOS_ANDROID_MODEL=profile: experimental product model correction, KANO and Google build 16658739 only.
+# GBOS_EMPTY_SLOT_B=1: experimental, leaves out the 4.4 GB of Google's system_b that our images don't use (default off).
+# Slot b before the first update: it stops at the AVB check, no loop, a power cycle starts slot a. No menu entry offers
+# slot b, and an image built without this option does the same.
 # GBOS_SETUP_PIN_SKIP=1: optional normal setup Skip button; requires that model correction (default off).
 # GBOS_EC: ChromeOS EC features. Unset on KANO is typec (USB-C USB3/DisplayPort), the default image.
 # Unset on any other profile is no features. GBOS_EC=none or an explicit empty value opts out (EC unreachable).
@@ -81,10 +84,11 @@ python3 - "$HERE/lib" "$GBOS_PROFILE" <<'PYUSB' || exit 2
 import os, sys
 sys.path.insert(0, sys.argv[1])
 import devprofile, usb_smoke
-import product_model
+import empty_slot_b, product_model
 try:
     usb_smoke.validate_options(devprofile.load(sys.argv[2]), os.environ)
     product_model.validate_options(devprofile.load(sys.argv[2]), os.environ)
+    empty_slot_b.enabled(os.environ)
 except (ValueError, OSError) as exc:
     sys.exit(str(exc))
 PYUSB
@@ -138,11 +142,11 @@ if [ "${GBOS_SKIP_SELFTEST:-}" != 1 ]; then
     for f in "$GBOS_OVMF_CODE" "$GBOS_OVMF_VARS"; do [ -f "$f" ] || die "missing file: $f"; done
 fi
 [ -d "$GBOS_FIRMWARE" ] || die "GBOS_FIRMWARE is not a directory: $GBOS_FIRMWARE"
-if python3 "$HERE/lib/devprofile.py" kmods "$GBOS_PROFILE" | grep -qx ac; then
+if grep -qx ac <<< "$(python3 "$HERE/lib/devprofile.py" kmods "$GBOS_PROFILE")"; then
     [ -n "${GBOS_KMOD_AC:-}" ] || die "the profile ships ac.ko: set GBOS_KMOD_AC (builder/kmod/build-ac.sh <work dir> <out dir> builds it)"
     [ -f "$GBOS_KMOD_AC" ] || die "GBOS_KMOD_AC is not a file: $GBOS_KMOD_AC"
 fi
-if python3 "$HERE/lib/devprofile.py" kmods "$GBOS_PROFILE" | grep -qx gbos_wakefilter; then
+if grep -qx gbos_wakefilter <<< "$(python3 "$HERE/lib/devprofile.py" kmods "$GBOS_PROFILE")"; then
     [ -n "${GBOS_KMOD_WAKEFILTER:-}" ] || die "the profile ships gbos_wakefilter.ko: set GBOS_KMOD_WAKEFILTER (builder/kmod/build-gbos_wakefilter.sh <work dir of build-ac.sh> <out dir> builds it)"
     [ -f "$GBOS_KMOD_WAKEFILTER" ] || die "GBOS_KMOD_WAKEFILTER is not a file: $GBOS_KMOD_WAKEFILTER"
 fi
