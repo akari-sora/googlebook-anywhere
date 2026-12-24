@@ -26,7 +26,7 @@
 <nav class="pages" aria-label="所有頁面"><section><h2>四種開始方式</h2><ul><li><a href="browser.html">打開網頁</a></li><li><a href="mac.html">在 Mac 上執行</a></li><li><a href="tablet.html">平板 App（開發中）</a></li><li><a href="pc.html">安裝到電腦</a></li></ul></section>
 <section><h2>電腦版說明</h2><ul><li><a href="compatibility.html">支援的機型</a></li><li><a href="safety.html">安全說明</a></li><li><a href="firmware.html">更換韌體</a></li><li><a href="install-internal.html">裝進內建硬碟</a></li><li><a href="upgrade.html" aria-current="page">更新</a></li><li><a href="troubleshooting.html">疑難排解</a></li><li><a href="new-device.html">加入新機型</a></li></ul></section>
 <section><h2>專案</h2><ul><li><a href="benchmarks.html">測量結果</a></li><li><a href="build.html">自己建置網頁版</a></li><li><a href="contributing.html">參與貢獻</a></li></ul></section></nav>
-<details class="headings" open><summary>本頁內容</summary><nav aria-label="本頁內容"><ul><li class="h2"><a href="#怎麼知道有新版本">怎麼知道有新版本</a></li><li class="h2"><a href="#原理兩個-slot">原理：兩個 slot</a></li><li class="h2"><a href="#隨身碟使用者linuxwsl">隨身碟使用者（Linux／WSL）</a></li><li class="h3"><a href="#esp-放不下兩個版本">ESP 放不下兩個版本</a></li><li class="h2"><a href="#內建碟使用者安裝碟">內建碟使用者（安裝碟）</a></li><li class="h2"><a href="#退回上一版">退回上一版</a></li><li class="h2"><a href="#支援-google-的新-build維護者">支援 Google 的新 build（維護者）</a></li><li class="h2"><a href="#測試">測試</a></li></ul></nav></details><main id="text">
+<details class="headings" open><summary>本頁內容</summary><nav aria-label="本頁內容"><ul><li class="h2"><a href="#怎麼知道有新版本">怎麼知道有新版本</a></li><li class="h2"><a href="#原理兩個-slot">原理：兩個 slot</a></li><li class="h2"><a href="#你自己加的開機項目">你自己加的開機項目</a></li><li class="h2"><a href="#隨身碟使用者linuxwsl">隨身碟使用者（Linux／WSL）</a></li><li class="h3"><a href="#esp-放不下兩個版本">ESP 放不下兩個版本</a></li><li class="h2"><a href="#內建碟使用者安裝碟">內建碟使用者（安裝碟）</a></li><li class="h2"><a href="#退回上一版">退回上一版</a></li><li class="h2"><a href="#支援-google-的新-build維護者">支援 Google 的新 build（維護者）</a></li><li class="h2"><a href="#測試">測試</a></li></ul></nav></details><main id="text">
 <p>裝好以後，新版本有兩種：</p>
 <ul>
 <li><strong>這個專案的新版本</strong>，Google 的 build 不變，例如加了驅動、改了開機參數。</li>
@@ -40,7 +40,7 @@
 <p>它只讀兩份公開的小 JSON，不下載映像、不帶 cookie 或 token，User-Agent 只有 <code>googlebook-anywhere-check-updates</code>，逾時 10 秒：</p>
 <ul>
 <li><strong>Google</strong>：<code>https://dl.google.com/dl/edgedl/device/recovery/production_recovery.json</code>（<code>base/builds/16452207.sh</code> 註明的 recovery 索引），找 <code>target</code> 為 <code>lapis-user</code> 的項目，<code>buildidentifier</code> 開頭的 build 編號比釘選的（<code>GBOS_LAPIS_BUILD</code>，預設 16452207）新時，印出 <code>newer Google build available: &lt;新&gt; (pinned &lt;舊&gt;)</code>。新 build 要等這個專案加上 <code>base/builds/&lt;build&gt;.sh</code> 才能建置（見「支援 Google 的新 build」）。</li>
-<li><strong>這個專案</strong>：GitLab Releases API（<code>https://gitlab.com/api/v4/projects/aa22396584%2Fgooglebook-anywhere/releases</code>，公開、不需 token），取 <code>upcoming_release</code> 不是 true 的最大 <code>vX.Y.Z</code> <code>tag_name</code>，和這份 checkout 的 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/docs/RELEASE-NOTES.md"><code>docs/RELEASE-NOTES.md</code></a> 第 1 行比較。有新版時印出 <code>newer release available: &lt;新&gt; (this checkout &lt;舊&gt;)</code>，先 <code>git pull</code> 再更新。</li>
+<li><strong>這個專案</strong>：GitLab Releases API（<code>https://gitlab.com/api/v4/projects/aa22396584%2Fgooglebook-anywhere/releases</code>，公開、不需 token），取 <code>upcoming_release</code> 不是 true 的最大 <code>vX.Y.Z</code> <code>tag_name</code>，和這份 checkout 的 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/docs/RELEASE-NOTES.md"><code>docs/RELEASE-NOTES.md</code></a> 第 1 行比較。有新版時印出 <code>newer release available: &lt;新&gt; (this checkout &lt;舊&gt;)</code>，先 <code>git pull</code> 再更新。</li>
 </ul>
 <p>兩份格式都在 2026-10-23 對照實際回應確認過。網路不通或格式不對時印出 <code>could not check</code>，結束碼仍是 0。</p>
 <p><code>update.sh</code> 開始建置前、<code>install.sh</code> 的最後摘要都會呼叫 <code>check-updates.py --hint</code>：只在有新版本時印一行 <code>NOTE (...)</code>，其他情況不印，也不會讓安裝或更新失敗。<code>--no-update-check</code> 或 <code>GBOS_NO_UPDATE_CHECK=1</code> 跳過（離線建置；這兩個只對直接執行的 <code>install.sh</code>／<code>update.sh</code> 有效，<code>docker-install.sh</code> 沒有轉發這個選項與環境變數）；設了 <code>CI</code> 時 <code>--hint</code> 不印任何東西。</p>
@@ -63,7 +63,10 @@
 <ul>
 <li><code>lapis-quiet.conf</code> 等選項改指向新的 slot；</li>
 <li>原本的選項改名為 <code>prev-*.conf</code>，標題後面加「(previous version)」；</li>
-<li>ESP 放得下兩個版本時才保留；Google build 相同時 kernel 共用，放得下。</li>
+<li>ESP 放得下兩個版本時才保留；Google build 相同時 kernel 共用，放得下；</li>
+<li>更新前就能知道會不會保留：<code>sudo python3 install/gbos-update.py plan &lt;碟&gt; --image &lt;映像&gt;</code> 不寫任何東西，會印出
+<code>previous version kept on this disk's boot menu: yes</code> 或 <code>NO (原因)</code>。</li>
+<li>不屬於 Googlebook 的開機項目會被刪掉，見「<a href="#你自己加的開機項目">你自己加的開機項目</a>」。</li>
 </ul></li>
 </ol>
 <p>寫入的順序（每一步都會印出來）：（開機分割區有損壞時：先修好，見「中途停下來」）→ state 檔 →（從安裝碟更新內建碟時：先處理隨身碟選單，見下面）→ 刪掉目標 slot 舊的選項與檔案
@@ -113,6 +116,34 @@ Google build 一律拒絕，中途停下後再跑也一樣。<code>plan</code>�
 <li>內建碟和這支安裝碟上都沒有「更新前那個版本」的開機檔案時會拒絕，並說明缺的是哪個 slot。更新停下時用的若是另一支安裝碟，請改用那一支。沒有的話，就從另一台 Linux（或 Linux 隨身碟）把更新做完，不經過安裝碟：<code>sudo python3 install/gbos-update.py apply /dev/&lt;內建碟&gt; --rdev MAJ:MIN --image &lt;新映像&gt; --mode nvme --without-fallback</code>。<code>lsblk -dno MAJ:MIN,SIZE,SERIAL /dev/&lt;內建碟&gt;</code> 會列出這兩個數字，也看得出是哪顆碟。資料會保留，做完這顆碟就能自己開機。</li>
 </ul>
 <p>這部分只在合成的小磁碟映像上測過（在任一次寫入處切斷電源、隨機損壞），還沒有在實機上斷電測試；不處理會謊報「已寫入」的磁碟與壞軌。</p>
+<h2 id="你自己加的開機項目">你自己加的開機項目</h2>
+<p><strong>更新會刪掉不屬於 Googlebook 的開機項目。</strong> 如果你，或你另外安裝的系統，在 Googlebook 的開機分割區（ESP）加過開機項目，保留資料的更新會刪掉那個項目，事先不會提醒你；通常連它啟動的核心（kernel）和 initramfs 也會一起刪掉。v0.2.0 到 v0.3.6 的更新程式都是這樣，目前 <code>main</code> 上的也還是這樣。改用全新安裝也避不開：它會清掉整個磁碟。</p>
+<p>那裡沒有另外加過項目的人不受影響；我們的安裝程式不會加這種項目。如果 Googlebook 那顆碟上有不是我們的分割區，例如另一套 Linux 的，更新在寫入任何東西之前就會拒絕，並說需要全新安裝。想保留另一套系統就不要這樣做：全新安裝會清掉整個磁碟。除了安裝碟，更新不會寫入別的磁碟。更新也會重寫 <code>loader.conf</code>，你在裡面改過的預設項目和等待秒數會不見。v0.3.6 以前（含）的更新程式，如果預設項目是你自己的，會拒絕更新；請先改成 <code>default lapis-quiet.conf</code>。</p>
+<p>加過的話，能等就先不要更新，我們正在修。一定要更新，就照下面做。</p>
+<p><strong>每次更新之前</strong>都要做，因為下一次更新又會刪掉它們。你需要一套 Linux，以及一個放備份的地方：重新開機後還在，而且不靠另一套系統的開機項目也讀得到，例如另一支隨身碟。從隨身碟啟動的 Linux，家目錄裡的東西關機就沒了。用 <code>lsblk -o NAME,SIZE,TRAN,MODEL,PARTLABEL</code> 找到 Googlebook 那顆碟的 <code>EFI-SYSTEM</code>，把 <code>/dev/sdX1</code> 換成它；安裝碟上也有一個 <code>EFI-SYSTEM</code>，不要弄錯。把 <code>~/googlebook-boot-copy-1</code> 換成你放備份的資料夾，每次都用新的名字。任何一個指令出現錯誤，就停下來，不要更新。</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">sudo mount /dev/sdX1 /mnt
+ls /mnt/loader/entries        # 一定要看到 lapis-quiet.conf，沒有就是找錯分割區
+mkdir ~/googlebook-boot-copy-1 &amp;&amp; cp -r /mnt/. ~/googlebook-boot-copy-1/
+diff -r /mnt ~/googlebook-boot-copy-1 &amp;&amp; echo saved
+sudo umount /mnt              # 還掛載著的時候，更新會拒絕
+</code></pre></div>
+<p>有印出 <code>saved</code> 才繼續。我們的項目只有 <code>lapis-quiet.conf</code>、<code>lapis-debug.conf</code>、<code>lapis.conf</code>，以及這三個前面加上 <code>prev-</code> 的。其他的都不是，就算名字開頭是 <code>lapis</code>。</p>
+<p><strong>更新之後</strong>，先重新看一次 <code>lsblk</code>（名稱可能變了），再掛載那個分割區。只把你自己的開機項目和它啟動的檔案放回原來的資料夾，也就是那個 <code>.conf</code>，以及它的 <code>linux</code>、<code>initrd</code> 那幾行寫的檔案（下面的檔名換成你的）。不要整個資料夾蓋回去：用舊檔案蓋掉新檔案，Googlebook 可能會開不起來。<code>cp -n</code> 不會覆蓋已經存在的檔案，跳過時常常也不顯示訊息，所以要用 <code>cmp</code> 比對：沒有輸出就表示檔案相同。</p>
+<div class="code"><pre tabindex="0"><code class="language-sh">sudo mount /dev/sdX1 /mnt
+sudo cp -n ~/googlebook-boot-copy-1/vmlinuz-linux ~/googlebook-boot-copy-1/initramfs-linux.img /mnt/
+cmp ~/googlebook-boot-copy-1/vmlinuz-linux /mnt/vmlinuz-linux
+cmp ~/googlebook-boot-copy-1/initramfs-linux.img /mnt/initramfs-linux.img
+sudo cp -n ~/googlebook-boot-copy-1/loader/entries/arch.conf /mnt/loader/entries/   # 兩個 cmp 都沒有輸出才做
+sudo umount /mnt
+</code></pre></div>
+<p>如果 <code>cmp</code> 有輸出，表示那裡原本就有同名的另一個檔案：不要動它，也不要放回你的 <code>.conf</code>。如果 <code>cp</code> 說空間不足，就刪掉它正在複製的那個檔案，一樣不要放回 <code>.conf</code>。這時可以改用另一套系統自己的開機媒體。</p>
+<p><strong>複製我們的項目改成的</strong>，另外注意兩件事：</p>
+<ul>
+<li>印出 <code>saved</code> 之後、<code>umount</code> 之前，先從 <code>/mnt/loader/entries</code> 刪掉它（例如 <code>sudo rm /mnt/loader/entries/nosound.conf</code>）。留著的話，更新途中斷電，可能讓這顆碟的選單哪個版本都開不起來。會這樣的情形：檔名連 <code>.conf</code> 有 14 個字元以上、不只一份，或這顆碟最初裝的是 v0.1.0。一份 <code>googlebook-nosound.conf</code> 在模擬的 626 個斷電點裡有 33 個（v0.3.6 的更新程式）；更新前先刪掉它就是 0 個。</li>
+<li>更新後不要放回舊的，請從新的 <code>lapis-quiet.conf</code> 重新複製一份再改；舊的那份指向的檔案會被之後的更新換掉。</li>
+</ul>
+<p>更新途中斷電，之後開不起來時：用 <code>main</code> 上目前的更新程式，把同一個更新再跑一次。這只會讓 Googlebook 再開得起來，不會救回你自己的開機項目，還留著的也會被刪掉，所以請先備份。USB 碟：在寫它的那台電腦上先 <code>git pull</code>。內建碟：用目前的 <code>main</code> 重做安裝碟，再選「Update Googlebook on the internal disk (keep data)」。模擬的 52 顆碟，都是選單上有我們項目的複本、斷電後開不起來的，它全部修到能再開機；v0.3.6 自己的更新程式只把其中 4 個更新做完。</p>
+<p>以上只在合成的小磁碟映像上試過。備份、更新、放回去這些步驟，在 Linux 上用 v0.3.6 的更新程式實際做過一次；還沒有在實機上啟動過另一套系統。模擬斷電時，複本是用 mtools 刪掉的，不是在掛載的磁碟上用 <code>rm</code> 刪的。</p>
 <h2 id="隨身碟使用者linuxwsl">隨身碟使用者（Linux／WSL）</h2>
 <p>用<strong>當初建置的同一個工作目錄</strong>，裡面有你的 AVB 金鑰：</p>
 <div class="code"><pre tabindex="0"><code class="language-sh">git pull
@@ -142,7 +173,7 @@ install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-&lt;你的隨身
 </ul>
 <p>想退回時，用舊的映像再跑一次 <code>write-usb.sh --keep-data</code>。舊映像在 <code>~/gbos-work/build.prev/</code>。</p>
 <h2 id="內建碟使用者安裝碟">內建碟使用者（安裝碟）</h2>
-<p>內建碟上的 Googlebook 要用安裝碟更新，不是 <code>write-usb.sh --keep-data</code>（那個指令會拒絕多了 XBOOTLDR 與 kano-maint 的碟）。2026-10-29 已在 KANO 由 16452207 slot a keep-data 更新至 16658739 slot b；套件清單、帳號數、設定、鎖定狀態及主要使用者檔名比對相同，個人檔案內容、逐項 App 資料／登入有效性未驗證，見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/docs/VERIFICATION-v0.3.0.md">驗收紀錄</a>；先備份並保留原有 AVB 與 APEX 簽章身分，確認後再執行：</p>
+<p>內建碟上的 Googlebook 要用安裝碟更新，不是 <code>write-usb.sh --keep-data</code>（那個指令會拒絕多了 XBOOTLDR 與 kano-maint 的碟）。2026-10-29 已在 KANO 由 16452207 slot a keep-data 更新至 16658739 slot b；套件清單、帳號數、設定、鎖定狀態及主要使用者檔名比對相同，個人檔案內容、逐項 App 資料／登入有效性未驗證，見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/docs/VERIFICATION-v0.3.0.md">驗收紀錄</a>；先備份並保留原有 AVB 與 APEX 簽章身分，確認後再執行：</p>
 <ol>
 <li>在自己的電腦建出新映像。用<strong>同一個</strong>映像跑 <code>install/stick/make-pristine.py</code>，再跑 <code>install/make-installer-stick.sh</code>（<code>--root</code> 與 <code>--xbootldr</code> 見 <code>install/stick/README.md</code>）。維護系統會寫進新的安裝碟檔，不必在隨身碟上再跑 <code>setup-stick.sh</code>。</li>
 <li><code>sudo install/write-usb.sh &lt;安裝碟檔&gt; /dev/disk/by-id/usb-&lt;你的隨身碟&gt;</code>。不要加 <code>--keep-data</code>。</li>
@@ -200,7 +231,7 @@ install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-&lt;你的隨身
 </code></pre></div>
 <p>AVB 與 APEX 金鑰必須沿用既有安裝的身分。切換 Google build 會使 base 快取失效，即使 base 原始碼沒有改變；<code>--update</code> 會保存上一份 base，再依選定的 pins 重建。16658739 保留相同 kernel／開機參數；AVB rollback index
 從 1339 更新到 stock 的 1369，分割區 UUID、fingerprint、security patch 與 APEX salts 從該 build 的原始映像核對。KANO 的這次 keep-data 更新已有上述有限實機證據；其他機器仍須按上述跨 Google build 的驗證步驟進行，不能以軟體建置或 QEMU 取代。</p>
-<p>實驗性螢幕亮起修正另須明確設定 <code>GBOS_EC=drain</code>；只選 16658739 不會啟用 drain。它不能和其他 EC 功能並用，休眠失敗恢復可能重設 AP 並丟失資料。先決條件見 <a href="safety.html">安全說明</a>，實機結果見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/docs/VERIFICATION-v0.3.0.md">v0.3.0 驗收紀錄</a>。</p>
+<p>實驗性螢幕亮起修正另須明確設定 <code>GBOS_EC=drain</code>；只選 16658739 不會啟用 drain。它不能和其他 EC 功能並用，休眠失敗恢復可能重設 AP 並丟失資料。先決條件見 <a href="safety.html">安全說明</a>，實機結果見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/docs/VERIFICATION-v0.3.0.md">v0.3.0 驗收紀錄</a>。</p>
 <p>新增一個 build 的步驟：</p>
 <ol>
 <li>從 Google 的 recovery 索引（<code>production_recovery.json</code>）取得新 zip 的網址與 SHA-256，複製一份 <code>base/builds/16452207.sh</code> 改名。</li>
@@ -244,7 +275,7 @@ install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-&lt;你的隨身
 <li>在 systemd-boot 選單用按鍵選「(previous version)」。</li>
 </ol></li>
 </ul>
-<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/docs/UPGRADE.md">docs/UPGRADE.md · 34a4a76</a></p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/docs/UPGRADE.md">docs/UPGRADE.md · 9e1b2fb</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
