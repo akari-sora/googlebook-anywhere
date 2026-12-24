@@ -22,7 +22,7 @@ Cut out of this recording: the login, waiting time, and about 9 seconds in which
 | Chrome | Opens web pages |
 | A line that Chrome shows | "Chrome is loading flags from a command-line file. Stability and security may be affected." The cause is one Chrome setting that our app sets (`--javaless-renderers=disabled`) |
 | Android's limit on background processes | Can stay on: 12 starts and one 21-minute stay in the background |
-| In the background | Android pauses the app, and may end programs inside, for example an open Terminal |
+| In the background | Android pauses the app, and may end programs inside, even open ones |
 | Switched off by us to start faster | 24 background packages of Googlebook OS. So these are missing: speech recognition and reading aloud, certificates that apps ask for (Key Chain), Health Connect, Android Switch, Cross-Device Services, AI wallpaper, and updates of some system lists. We did not try them one by one. Printing was off too in our earlier sessions with the speed settings on; now it stays on. Our first try, on 24 December with a newer test build, failed: the print window showed the page, but saving it as a PDF ended with an error. We are looking for the cause. [All names](../docs/BENCHMARKS.md#tablet) |
 | Sound | Not there yet |
 | Typing on a hardware keyboard | Right after a tap into a text field, keys can come about a second late, and typing in the same instant as the tap often goes wrong. In the first moments after Chrome has started, the address bar can let go of the tap again, and the word is lost: tap again, then type it again. Seen on an Android emulator; we have not looked for it on the tablet yet. [Counts](../docs/BENCHMARKS.md#late-keys) |

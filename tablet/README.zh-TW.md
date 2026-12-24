@@ -22,7 +22,7 @@
 | Chrome | 可以開啟網頁 |
 | Chrome 會顯示的一行字 | "Chrome is loading flags from a command-line file. Stability and security may be affected."（Chrome 正從命令列檔案載入旗標，穩定性和安全性可能受影響。）原因是我們的 App 設定了一個 Chrome 選項（`--javaless-renderers=disabled`） |
 | Android 的背景行程數量限制 | 可以維持開啟：測過啟動 12 次，以及一次在背景放 21 分鐘 |
-| 放在背景 | Android 會暫停這個 App，也可能結束裡面的程式，例如開著的「終端機」 |
+| 放在背景 | Android 會暫停這個 App，也可能結束裡面的程式，包括還開著的 |
 | 我們為了加快啟動而停用的部分 | Googlebook OS 的 24 個背景套件。所以少了這些功能：語音辨識和朗讀、App 要求選擇的憑證（金鑰鏈）、健康資料同步、Android Switch、跨裝置服務、AI 桌布，以及部分系統清單的更新。我們沒有逐一試過。先前幾組測試裡，凡是開啟加速設定的，列印也是停用的；現在不再停用。12 月 24 日我們用較新的測試版本第一次試著列印，沒有成功：列印視窗裡看得到網頁，但存成 PDF 時出現錯誤。我們正在找原因。[完整名單](../docs/BENCHMARKS.zh-TW.md#平板) |
 | 聲音 | 還沒有 |
 | 用實體鍵盤打字 | 剛點進文字欄位就打字，字可能會晚一秒左右才出現；在點下去的同一瞬間打字，常常會出錯。Chrome 剛啟動的片刻，網址列可能又會取消剛才的點按，打的字就不見了，這時請再點一次、重新輸入。這是在 Android 模擬器上看到的，平板上還沒檢查過。[測試次數](../docs/BENCHMARKS.zh-TW.md#late-keys) |
