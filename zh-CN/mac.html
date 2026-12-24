@@ -107,9 +107,9 @@ mac/setup.sh --download-recovery
 <li><strong>条件</strong>：2026 年 12 月 23 日，一台 Mac mini M6（24 GB 内存、macOS 27.0）。App 就是 <code>setup.sh</code> 构建出来的那一个，用它自己的默认值：4 GB 内存、6 个处理器、Mac 的分辨率（1920x1080）。App 在一台 M5 Ultra 上构建，再复制到 M6；它的磁盘是在 M6 上制作的，系统文件的哈希值相同。由 macOS 打开 App，和双击相同。数字是中位数，括号里是范围。这里的启动是真正从关机开始，没有使用保存的状态。磁盘事先设置过（完成设置、设好 PIN），再用同样的设置启动过三次，文件已经在 Mac 的缓存里。两种版本交替运行：同一个 App，差别只在下面五个开关。如果某一次运行期间 macOS 压缩或解压超过 100 MiB 内存，那一次就不计入；这次一次都没有发生。</li>
 <li><strong>在这些测量之后</strong>，App 又改了一次：和 Command 一起按的键，以及 macOS 本地网络询问里的说明文字。再测一次：刚复制过去的 App 第一次启动 5.70 秒，之后 2.70 到 2.75 秒（n=3）；再次打开 0.19 到 0.22 秒（n=4）。有一轮按照上面的规则不计入。</li>
 <li><strong>较早版本的 App</strong> 测得的有：最后两行（由测试工具启动，虚拟机有 6 GB 内存、1280x800 的屏幕）、上面提到的第一次启动，以及下面两点里的时间。之后我们移除了一个剪贴板端口、一个节省内存的选项和软件安全芯片，也改了窗口，以及失败后的第二次启动。用同样的工具和设置，现在的版本从关机启动是 2.39 秒（2.34 到 2.40 秒，n=4，另有一次按上面的标准不计入）；当时是 2.38 秒对 17.76 秒（n=4 与 5）。</li>
-<li>“<strong>登录画面</strong>”是指画面从那一帧开始就不再改变，只有最上方显示时钟的那一行例外：在三次有录像的启动里，那一行晚了 0.3 到 0.4 秒才完整出现。时间依据的是 App 自己对每一帧的记录（<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/mac/bench/visible.py"><code>bench/visible.py</code></a>）。对 Mac 屏幕连续拍照的结果，都在那之后 0.2 秒以内出现。</li>
+<li>“<strong>登录画面</strong>”是指画面从那一帧开始就不再改变，只有最上方显示时钟的那一行例外：在三次有录像的启动里，那一行晚了 0.3 到 0.4 秒才完整出现。时间依据的是 App 自己对每一帧的记录（<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/7f9e2e6bf9c4aaa54c2677071392ee0c5e5b15c9/mac/bench/visible.py"><code>bench/visible.py</code></a>）。对 Mac 屏幕连续拍照的结果，都在那之后 0.2 秒以内出现。</li>
 <li><strong>再次打开后</strong>，最先看到的是关闭窗口当时的锁定画面。Android 自己画的下一帧（时间已更新）在打开后 1.17 秒出现（0.20 至 1.19，n=6）。</li>
-<li>每一次的结果：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/showcase/results/2026-12-23-mac-default-settings.json">App 的默认值，以及每项修改单独的影响</a>；较早版本的<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/showcase/results/2026-12-23-mac-start.json">启动</a>，以及<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/showcase/results/2026-12-23-mac-app.json">暂停和检查</a>。</li>
+<li>每一次的结果：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/7f9e2e6bf9c4aaa54c2677071392ee0c5e5b15c9/showcase/results/2026-12-23-mac-default-settings.json">App 的默认值，以及每项修改单独的影响</a>；较早版本的<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/7f9e2e6bf9c4aaa54c2677071392ee0c5e5b15c9/showcase/results/2026-12-23-mac-start.json">启动</a>，以及<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/7f9e2e6bf9c4aaa54c2677071392ee0c5e5b15c9/showcase/results/2026-12-23-mac-app.json">暂停和检查</a>。</li>
 </ul>
 <h2 id="为什么启动更快">为什么启动更快</h2>
 <p>18.06 秒里，大部分都在等虚拟机没有的东西。每项修改都有开关可以还原；“花费”是只关掉那一项时，启动多花的时间（各 n=3）。有些等待是同时进行的：五项加起来是 17.4 秒，五项一起则省下 15.3 秒。</p>
@@ -126,7 +126,7 @@ mac/setup.sh --download-recovery
 <p>替代品只是一个空的文件夹，放在芯片原本该在的位置，唯一的作用是结束等待。想使用它的程序还是会得到错误，只是错误信息不同。不论有没有它，密钥都由软件保管。内核模块现在和其他工作同时加载，全部就绪之后 Android 才会打开你的数据。如果 10 秒内没有加载，虚拟机会在碰到你的数据之前停下来。</p>
 <h2 id="工作原理">工作原理</h2>
 <ol>
-<li><code>setup.sh</code> 获取开源的部分，并按照 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/mac/inputs.tsv"><code>inputs.tsv</code></a> 校验每个文件的 SHA-256。它把 Google 的文件读过一次，原样留下虚拟机需要的分区。</li>
+<li><code>setup.sh</code> 获取开源的部分，并按照 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/7f9e2e6bf9c4aaa54c2677071392ee0c5e5b15c9/mac/inputs.tsv"><code>inputs.tsv</code></a> 校验每个文件的 SHA-256。它把 Google 的文件读过一次，原样留下虚拟机需要的分区。</li>
 <li>属于硬件的那个分区会为虚拟机重新构建：显示、声音、蓝牙和密钥存储来自 Android 自己的虚拟设备 Cuttlefish，取自 Android 公开构建页面的 build 16373615。如果 Google 移除那个 build，在这个项目换用另一个之前，<code>setup.sh</code> 就无法完成。</li>
 <li><a href="https://github.com/utmapp/UTM">UTM</a> 的 QEMU 通过 Apple 的 Hypervisor 运行虚拟机。虚拟机里的 Mesa 和 Mac 上的 virglrenderer 把图形交给 Metal。</li>
 <li>App 负责显示画面，以及启动和暂停虚拟机。</li>
@@ -162,9 +162,9 @@ python3 -I tests/mac/window-test.py # 也需要 Command Line Tools
 python3 -I tests/mac/mutate.py
 </code></pre></div>
 <h2 id="许可证与致谢">许可证与致谢</h2>
-<p>衍生自 gbos-vm 的部分和 gbos-vm 一样是 MIT；我们自己的脚本和整个仓库相同，是 GPL-3.0-or-later。对照表在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/mac/LICENSES.md">LICENSES.md</a>，也列出在你的 Mac 上构建的每个部分的来源和许可证。</p>
+<p>衍生自 gbos-vm 的部分和 gbos-vm 一样是 MIT；我们自己的脚本和整个仓库相同，是 GPL-3.0-or-later。对照表在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/7f9e2e6bf9c4aaa54c2677071392ee0c5e5b15c9/mac/LICENSES.md">LICENSES.md</a>，也列出在你的 Mac 上构建的每个部分的来源和许可证。</p>
 <p>感谢 <a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a>，以及 <a href="https://github.com/utmapp/UTM">UTM</a> 和它的 QEMU、virglrenderer、CocoaSpice 版本，还有 <a href="https://mesa3d.org">Mesa</a>、<a href="https://github.com/KhronosGroup/MoltenVK">MoltenVK</a>、<a href="https://www.qemu.org">QEMU</a> 和 Android Cuttlefish 团队。</p>
-<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/mac/README.zh-CN.md">mac/README.zh-CN.md · a5273b5</a></p>
+<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/7f9e2e6bf9c4aaa54c2677071392ee0c5e5b15c9/mac/README.zh-CN.md">mac/README.zh-CN.md · 7f9e2e6</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
