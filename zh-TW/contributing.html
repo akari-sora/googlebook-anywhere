@@ -39,8 +39,8 @@
 <li><strong>在 Linux 的 Chrome 上試用瀏覽器模組</strong>。照它的<a href="browser.html#快速開始">快速開始</a>做，再回報作業系統、Chrome 版本、顯示卡，以及桌面有沒有出現。</li>
 <li><strong>在 macOS 或 x86-64 電腦上建置瀏覽器模組</strong>。<code>web/run.sh --build --check</code> 會建置並核對所有檔案，不需要 Google 的檔案。請回報有沒有正常結束，以及花了多少時間。</li>
 <li><strong>測試瀏覽器模組的觸控</strong>。功能已經實作，但還沒有人測過。需要一台有觸控螢幕、裝了 Chrome 的電腦。</li>
-<li><strong>把 issue 範本改成中英雙語</strong>。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/tree/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/.gitlab/issue_templates"><code>.gitlab/issue_templates/</code></a> 裡的兩個檔案目前只有中文。</li>
-<li><strong>把 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/docs/HOW-IT-WORKS.md">HOW-IT-WORKS.md</a> 翻譯成英文</strong>，存成 <code>docs/HOW-IT-WORKS.en.md</code>。<code>tests/stick/docs-links-test.py</code> 會檢查兩份對不對得上。</li>
+<li><strong>把 issue 範本改成中英雙語</strong>。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/tree/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/.gitlab/issue_templates"><code>.gitlab/issue_templates/</code></a> 裡的兩個檔案目前只有中文。</li>
+<li><strong>把 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/docs/HOW-IT-WORKS.md">HOW-IT-WORKS.md</a> 翻譯成英文</strong>，存成 <code>docs/HOW-IT-WORKS.en.md</code>。<code>tests/stick/docs-links-test.py</code> 會檢查兩份對不對得上。</li>
 </ol>
 <h2 id="目錄屬於哪個模組">目錄屬於哪個模組</h2>
 <div class="table"><table>
@@ -107,7 +107,7 @@ python3 -I tests/stick/website-test.py
 <li><code>docs/</code> 底下有 <code>X.md</code>（中文）和 <code>X.en.md</code>（英文）成對的文件，兩份一起改。中文那份是依據。<code>tests/stick/docs-links-test.py</code> 會檢查兩份的標題層級和程式碼區塊對得上，也會檢查所有相對連結和標題錨點。</li>
 <li><a href="https://akari-sora.github.io/googlebook-anywhere/">網站</a>是用這些文件產生的：<code>python3 -I website/build.py OUT</code> 會把整個網站寫進 <code>OUT</code> 資料夾，<code>tests/stick/website-test.py</code> 會檢查結果。遇到 <code>website/markdown.py</code> 不認得的 Markdown 寫法，產生過程會停下來，並指出是哪個檔案的哪一行。</li>
 <li>有些句子被測試釘住了（<code>tests/stick/docs-story-test.py</code> 等）。測試說少了哪一句，通常是那一句要留著；只有在行為真的變了的時候才去改測試。</li>
-<li>目前這一版的說明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/docs/RELEASE-NOTES.md"><code>docs/RELEASE-NOTES.md</code></a>，格式有嚴格規定，見<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/docs/MAINTAINING.md">發版規則</a>。</li>
+<li>下一版說明的草稿在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/docs/RELEASE-NOTES.md"><code>docs/RELEASE-NOTES.md</code></a>，格式有嚴格規定，見<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/docs/MAINTAINING.md">發版規則</a>。已發布版本的說明在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/docs/RELEASE-HISTORY.md"><code>docs/RELEASE-HISTORY.md</code></a>。</li>
 </ul>
 <h2 id="不要放進-repo-的東西">不要放進 repo 的東西</h2>
 <ul>
@@ -116,8 +116,8 @@ python3 -I tests/stick/website-test.py
 <li>二進位檔，但有兩個例外：<code>docs/images/</code> 底下的 PNG 截圖，要通過 <code>tools/release/png-ok.py</code>（不能帶文字或 EXIF 區塊）；以及 <code>showcase/</code> 底下首頁用的圖片和影片，只能是真實執行的畫面，圖說要寫明條件，不能帶中繼資料，也不能出現帳號、主機名稱、位址或私人檔案。</li>
 </ul>
 <h2 id="授權">授權</h2>
-<p>這個專案以 GPL-3.0-or-later 授權，見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/LICENSE">LICENSE</a>。第三方元件的聲明在 <code>builder/noota/THIRD-PARTY-NOTICES.txt</code>、<code>tools/mesa/NOTICES.txt</code> 和 <code>tools/minigbm/NOTICES.txt</code>。<code>showcase/</code> 圖片裡的文字以 SIL Open Font License 授權的字型繪製。</p>
-<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/docs/CONTRIBUTING.md">docs/CONTRIBUTING.md · a6e94f8</a></p>
+<p>這個專案以 GPL-3.0-or-later 授權，見 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/LICENSE">LICENSE</a>。第三方元件的聲明在 <code>builder/noota/THIRD-PARTY-NOTICES.txt</code>、<code>tools/mesa/NOTICES.txt</code> 和 <code>tools/minigbm/NOTICES.txt</code>。<code>showcase/</code> 圖片裡的文字以 SIL Open Font License 授權的字型繪製。</p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/docs/CONTRIBUTING.md">docs/CONTRIBUTING.md · 34a4a76</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

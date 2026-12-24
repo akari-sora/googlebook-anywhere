@@ -48,7 +48,8 @@
 <tr><td>放在背景</td><td>Android 會暫停這個 App，也可能結束裡面的程式，例如開著的「終端機」</td></tr>
 <tr><td>我們為了加快啟動而停用的部分</td><td>Googlebook OS 的 24 個背景套件。所以少了這些功能：語音辨識和朗讀、App 要求選擇的憑證（金鑰鏈）、健康資料同步、Android Switch、跨裝置服務、AI 桌布，以及部分系統清單的更新。我們沒有逐一試過。先前幾組測試裡，凡是開啟加速設定的，列印也是停用的；現在不再停用。12 月 24 日我們用較新的測試版本第一次試著列印，沒有成功：列印視窗裡看得到網頁，但存成 PDF 時出現錯誤。我們正在找原因。<a href="benchmarks.html#平板">完整名單</a></td></tr>
 <tr><td>聲音</td><td>還沒有</td></tr>
-<tr><td>用實體鍵盤打字</td><td>剛點進文字欄位後打的字，最多可能晚 2.5 秒才出現，也可能漏字或順序錯亂；如果這段時間又點了別的地方，字可能會跑到另一個欄位。這是在 Android 模擬器上看到的，平板上還沒檢查過</td></tr>
+<tr><td>用實體鍵盤打字</td><td>剛點進文字欄位就打字，字可能會晚一秒左右才出現；在點下去的同一瞬間打字，常常會出錯。Chrome 剛啟動的片刻，網址列可能又會取消剛才的點按，打的字就不見了，這時請再點一次、重新輸入。這是在 Android 模擬器上看到的，平板上還沒檢查過。<a href="benchmarks.html#late-keys">測試次數</a></td></tr>
+<tr><td>螢幕鍵盤</td><td>我們預期螢幕上不會有字母可以點，所以目前打字需要實體鍵盤：就算沒有接，我們的 App 也會告訴 Googlebook OS 已經接上了。12 月 23 日在平板上用較舊的版本、關閉這項設定時，可以在螢幕上打字。我們正在處理</td></tr>
 <tr><td>Google 的錄音程式「Recorder」</td><td>啟動後大約兩秒內就自己關閉。Googlebook OS 開機後也會自己啟動它；12 月 23 日的 24 次開機裡，有 14 次看到它關閉。可能是它會檢查執行環境，這部分我們不更動</td></tr>
 <tr><td>安裝和更新 App</td><td>在 Googlebook OS 裡安裝或更新的 App，如果是為 Android 14 或更新版本製作的，目前還無法啟動。內建 App 的更新也一樣：Chrome 更新之後就打不開。連上網路一段時間後，就算沒有人登入，Play 商店也會更新自己和 Google Play 服務，之後兩者都不能用。映像檔裡原本的 App 不受影響。這是在 Android 模擬器上看到的，在平板上沒有看到；正在處理</td></tr>
 <tr><td>App 之間的隔離</td><td>還沒有：Googlebook OS 裡的 App 可以讀到另一個 App 的私人檔案。請不要在裡面登入重要的帳號。這是在 Android 模擬器上看到的；正在處理</td></tr>
@@ -84,7 +85,7 @@
 <li>它們的畫面顯示在 App 自己的視窗裡，繪圖經由 Mesa 專案的 Turnip，也就是這台平板繪圖晶片的驅動程式。</li>
 <li>平板原本的 Android 維持原樣，一直在底下執行。App 不用 root，也不用解鎖 bootloader。</li>
 </ol>
-<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/tablet/README.zh-TW.md">tablet/README.zh-TW.md · a6e94f8</a></p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/tablet/README.zh-TW.md">tablet/README.zh-TW.md · 34a4a76</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

@@ -28,7 +28,7 @@
 <nav class="pages" aria-label="所有页面"><section><h2>四种开始方式</h2><ul><li><a href="browser.html">打开网页</a></li><li><a href="mac.html">在 Mac 上运行</a></li><li><a href="tablet.html">平板 App（开发中）</a></li><li><a href="../zh-TW/pc.html">安装到电脑</a> <span class="other" lang="zh-TW">繁體中文</span></li></ul></section>
 <section><h2>电脑版说明</h2><ul><li><a href="../zh-TW/compatibility.html">支持的机型</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/safety.html">安全说明</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/firmware.html">更换固件</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/install-internal.html">装进内置硬盘</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/upgrade.html">更新</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/troubleshooting.html">故障排除</a> <span class="other" lang="zh-TW">繁體中文</span></li><li><a href="../zh-TW/new-device.html">添加新机型</a> <span class="other" lang="zh-TW">繁體中文</span></li></ul></section>
 <section><h2>项目</h2><ul><li><a href="benchmarks.html" aria-current="page">测量结果</a></li><li><a href="build.html">自己构建网页版</a></li><li><a href="../zh-TW/contributing.html">参与贡献</a> <span class="other" lang="zh-TW">繁體中文</span></li></ul></section></nav>
-<details class="headings" open><summary>本页内容</summary><nav aria-label="本页内容"><ul><li class="h2"><a href="#全部结果">全部结果</a></li><li class="h2"><a href="#浏览器">浏览器</a></li><li class="h3"><a href="#再次访问">再次访问</a></li><li class="h3"><a href="#首次访问">首次访问</a></li><li class="h3"><a href="#打开应用">打开应用</a></li><li class="h3"><a href="#12-月-24-日更新之后的页面">12 月 24 日更新之后的页面</a></li><li class="h3"><a href="#更新之前的页面">更新之前的页面</a></li><li class="h3"><a href="#内存">内存</a></li><li class="h2"><a href="#平板">平板</a></li><li class="h3"><a href="#关闭和打开加速设置12-月-23-日">关闭和打开加速设置，12 月 23 日</a></li><li class="h3"><a href="#同样的测试但不使用停用软件包的那项设置12-月-23-日深夜到-24-日">同样的测试，但不使用停用软件包的那项设置，12 月 23 日深夜到 24 日</a></li><li class="h3"><a href="#先前的测试">先前的测试</a></li><li class="h2"><a href="#mac">Mac</a></li><li class="h2"><a href="#电脑">电脑</a></li></ul></nav></details><main id="text">
+<details class="headings" open><summary>本页内容</summary><nav aria-label="本页内容"><ul><li class="h2"><a href="#全部结果">全部结果</a></li><li class="h2"><a href="#浏览器">浏览器</a></li><li class="h3"><a href="#再次访问">再次访问</a></li><li class="h3"><a href="#首次访问">首次访问</a></li><li class="h3"><a href="#打开应用">打开应用</a></li><li class="h3"><a href="#12-月-24-日更新之后的页面">12 月 24 日更新之后的页面</a></li><li class="h3"><a href="#更新之前的页面">更新之前的页面</a></li><li class="h3"><a href="#内存">内存</a></li><li class="h2"><a href="#平板">平板</a></li><li class="h3"><a href="#关闭和打开加速设置12-月-23-日">关闭和打开加速设置，12 月 23 日</a></li><li class="h3"><a href="#同样的测试但不使用停用软件包的那项设置12-月-23-日深夜到-24-日">同样的测试，但不使用停用软件包的那项设置，12 月 23 日深夜到 24 日</a></li><li class="h3"><a href="#先前的测试">先前的测试</a></li><li class="h3"><a href="#点一下之后马上打字">点一下之后马上打字</a></li><li class="h2"><a href="#mac">Mac</a></li><li class="h2"><a href="#电脑">电脑</a></li></ul></nav></details><main id="text">
 <p>浏览器、平板和 Mac 模块有多快：其他页面引用的时间都出自这里，附上测量条件和原始数据的链接。<a href="#page-update">没有成功的启动</a>那一项的清单没有公开。没有特别注明时，时间都是中位数。</p>
 <h2 id="全部结果">全部结果</h2>
 <div class="table"><table>
@@ -60,20 +60,20 @@
 <li><strong>两边的系统不同</strong>。我们用的是官方桌面版镜像，分辨率 1920x1080、8 个虚拟处理器；<a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 是手机屏幕大小的 LineageOS，4 个虚拟处理器。</li>
 <li><strong>第一个画面就是完整的桌面</strong>，任务栏、图标和日历卡片都在，只有时钟还停在保存的那一刻；出现的速度是 wasmdroid 的 3.4 倍（中位数分别是 314.5 与 1064.5 毫秒）。</li>
 <li><strong>测量条件</strong>：数字是中位数，在一台 Apple M6 的 Mac 上用无头模式的 Chromium 159 测得；两边的文件都从同一台电脑读取，而且已经在文件缓存里；每 50 毫秒采样一次画面。我们的桌面是页面自己<a href="browser.html#再次访问">第二次保存</a>的那一份；从第一次保存的桌面开始时，响应命令的时间大约是两倍。版本：commit <code>6de22d8</code>。</li>
-<li>每一次的结果、噪声检查（本项目和自己比）和所用文件的校验值，都在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/bench/results/2026-12-23-return-visit.json"><code>bench/results/</code></a>。</li>
-<li>测量规则写在正式测量之前，后来改过一处；规则和那次修改都写在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/bench/ab.mjs"><code>bench/ab.mjs</code></a> 开头。</li>
+<li>每一次的结果、噪声检查（本项目和自己比）和所用文件的校验值，都在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/web/bench/results/2026-12-23-return-visit.json"><code>bench/results/</code></a>。</li>
+<li>测量规则写在正式测量之前，后来改过一处；规则和那次修改都写在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/web/bench/ab.mjs"><code>bench/ab.mjs</code></a> 开头。</li>
 </ul>
 <h3 id="首次访问">首次访问</h3>
 <ul>
-<li>第一次启动在没有其他任务的 M6 Mac 上大约要 70 秒；电脑较慢或正忙时，会更久。<a href="#published-page">更新之前的页面</a>测了六次，中位数是 68.6 秒，最短 66.3 秒，最长 83.9 秒。同一天的前一个版本是 72、77 和 82 秒；次数太少，不能说两者有差别。再过 108 到 126 秒，页面保存好第二次。每一次的结果：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/bench/results/2026-12-23-web-address.json">更新之前的页面</a>、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/bench/results/2026-12-23-app-times.json">前一个版本</a></li>
-<li><strong>读取 Google 的文件：2.5 秒，原来是 13.6 秒</strong>，因为页面现在只读需要的 2.95 GB，而且用多个线程同时处理。从打开页面到桌面全部画好：63.5 秒，原来是 78.0 秒；单次结果分别是 61.7 到 71.4 秒，和 72.4 到 78.5 秒。以上是各三次的中位数，两个版本轮流测，在 Apple M5 Ultra 上，用没有窗口的 Chrome for Testing 159，由 CPU 绘图。文件之前读过，所以是从内存读取；同一台电脑上还有一个虚拟机在运行。不要和上面的 70 秒比较：那是另一种芯片，而且由显卡绘图。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/bench/results/2026-12-23-import.json">每一次的结果</a></li>
+<li>第一次启动在没有其他任务的 M6 Mac 上大约要 70 秒；电脑较慢或正忙时，会更久。<a href="#published-page">更新之前的页面</a>测了六次，中位数是 68.6 秒，最短 66.3 秒，最长 83.9 秒。同一天的前一个版本是 72、77 和 82 秒；次数太少，不能说两者有差别。再过 108 到 126 秒，页面保存好第二次。每一次的结果：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/web/bench/results/2026-12-23-web-address.json">更新之前的页面</a>、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/web/bench/results/2026-12-23-app-times.json">前一个版本</a></li>
+<li><strong>读取 Google 的文件：2.5 秒，原来是 13.6 秒</strong>，因为页面现在只读需要的 2.95 GB，而且用多个线程同时处理。从打开页面到桌面全部画好：63.5 秒，原来是 78.0 秒；单次结果分别是 61.7 到 71.4 秒，和 72.4 到 78.5 秒。以上是各三次的中位数，两个版本轮流测，在 Apple M5 Ultra 上，用没有窗口的 Chrome for Testing 159，由 CPU 绘图。文件之前读过，所以是从内存读取；同一台电脑上还有一个虚拟机在运行。不要和上面的 70 秒比较：那是另一种芯片，而且由显卡绘图。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/web/bench/results/2026-12-23-import.json">每一次的结果</a></li>
 <li><strong>两边都从头启动系统时，我们的首次访问明显比 wasmdroid 慢</strong>，而且在那之前要先读取一次 Google 的文件。wasmdroid 平常的首次访问，是从它的服务器载入一份已经保存好的手机系统；我们不能提供这种文件，因为里面会包含 Google 的代码。正式的测量数字之后补上，会计时到图标都出现、点击有反应为止。</li>
 </ul>
 <h3 id="打开应用">打开应用</h3>
-<p>打开应用是另外测的，数字在最上面的表：第一个画面出现 1.5 秒后点击一次，没有同时录屏，计时到窗口里最后一次变化为止。第二次保存好之后的时间是中位数，两个应用各 8 次访问，来自四份保存好的桌面、每份 2 次；范围是“设置”3.5 到 4.6 秒、“文件”2.7 到 4.7 秒。在那之前的时间每次差别很大，所以只列出所有访问的范围（共 39 次；其中 28 次计时到窗口和点下去 30 秒后的画面相差不到 2% 为止）。<a href="browser.html">浏览器页面</a>上的视频是另外录下的一次访问，花的时间稍长。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/bench/results/2026-12-23-app-times.json">每一次的结果</a></p>
+<p>打开应用是另外测的，数字在最上面的表：第一个画面出现 1.5 秒后点击一次，没有同时录屏，计时到窗口里最后一次变化为止。第二次保存好之后的时间是中位数，两个应用各 8 次访问，来自四份保存好的桌面、每份 2 次；范围是“设置”3.5 到 4.6 秒、“文件”2.7 到 4.7 秒。在那之前的时间每次差别很大，所以只列出所有访问的范围（共 39 次；其中 28 次计时到窗口和点下去 30 秒后的画面相差不到 2% 为止）。<a href="browser.html">浏览器页面</a>上的视频是另外录下的一次访问，花的时间稍长。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/web/bench/results/2026-12-23-app-times.json">每一次的结果</a></p>
 <p><a id="page-update"></a></p>
 <h3 id="12-月-24-日更新之后的页面">12 月 24 日更新之后的页面</h3>
-<p>这次更新之后网址提供的页面，和更新之前的页面，12 月 24 日在同一台 Mac（Apple M6，24 GB，没有窗口的 Chrome 159）上轮流打开。文件从同一台电脑读取，所以这些时间不含网络传输。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/bench/results/2026-12-23-web-update.json">每一次的结果</a></p>
+<p>这次更新之后网址提供的页面，和更新之前的页面，12 月 24 日在同一台 Mac（Apple M6，24 GB，没有窗口的 Chrome 159）上轮流打开。文件从同一台电脑读取，所以这些时间不含网络传输。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/web/bench/results/2026-12-23-web-update.json">每一次的结果</a></p>
 <div class="table"><table>
 <thead><tr><th scope="col">再次访问</th><th scope="col">新的页面</th><th scope="col">更新之前的页面</th></tr></thead>
 <tbody>
@@ -96,7 +96,7 @@
 </ul>
 <p><a id="published-page"></a></p>
 <h3 id="更新之前的页面">更新之前的页面</h3>
-<p>12 月 23 日在没有其他任务的 Apple M6 上测量，文件和网址当天提供的相同（改为压缩存放桌面之前），但从同一台电脑读取，所以这些时间不含网络传输。另外有一次测试是在窗口里打开公开的网址：它的三次再次访问计入这里的数字，第一次启动（69.6 秒）没有计入。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/web/bench/results/2026-12-23-web-address.json">每一次的结果</a></p>
+<p>12 月 23 日在没有其他任务的 Apple M6 上测量，文件和网址当天提供的相同（改为压缩存放桌面之前），但从同一台电脑读取，所以这些时间不含网络传输。另外有一次测试是在窗口里打开公开的网址：它的三次再次访问计入这里的数字，第一次启动（69.6 秒）没有计入。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/web/bench/results/2026-12-23-web-address.json">每一次的结果</a></p>
 <ul>
 <li><strong>再次访问</strong>：0.27 秒后，画面上就有桌面和任务栏（14 次，0.26 到 0.29 秒）。每次都紧接在保存或上一次访问之后，所以要读的 2.7 GB 还在电脑的内存里。从磁盘读取时会久一点，<a href="#page-update">更新之后有测量</a>。请不要拿它和上面 wasmdroid 的 1.06 秒相比：只有上面那两个数字是用同样的方法交替测的。</li>
 <li><strong>“设置”和“文件”</strong>：第二次保存好之后，点下去 4.1 到 4.9 秒看到内容（4 次，中位数 4.6 秒）；在那之前是 13.5 到 22.3 秒（9 次，中位数 18.8 秒）。这里计时到窗口和点下去 30 秒后的样子相差不到 2% 为止，这时小字可能还没出现。上面那次测量则是计时到窗口里最后一次变化；第二次保存好之后，最多再晚 0.9 秒。</li>
@@ -224,17 +224,38 @@
 <li><strong>测量时 Chrome 同时在写日志</strong>。12 月 22 日、那天深夜，以及较新设置的比较，Chrome 都另外写下网络日志和启动跟踪，并打开开发者访问，让我们读取它自己的计时。在较新设置的比较里（12.4 秒到 6.95 秒），Chrome 还用了我们 App 设置的 renderer 选项（<code>--javaless-renderers=disabled</code>）。12 月 20 日那几次没有写这两种日志，但打开了开发者访问。这些在比较的两边都相同。</li>
 <li><strong>12 月 23 日次数较多的那两组</strong>，也都开着网络日志、启动跟踪和开发者访问。B 组里网页没有出现的那一次，没有留下这方面的记录。renderer 选项在 B 组全部打开；在 A 组只有“网页进程固定用我们自己的进程池”那一行打开，那一行的差别就在这里。没有这个选项时由 Chrome 自己决定，在 A 组的另外两行，12 次启动里各有 9 次用了我们的进程池。</li>
 </ul>
+<p><a id="late-keys"></a></p>
+<h3 id="点一下之后马上打字">点一下之后马上打字</h3>
+<p>刚点进文本框就打的字，会不会出现在正确的地方？我们在 12 月 24 日做了测试，用的是 Android 模拟器，不是平板。测试工具点一下，等 0.06、0.2 或 0.6 秒，再用比人快得多的速度打字，每 5 毫秒发出一个按键事件，和实体键盘发出的一样。网页服务器收到的内容和打的完全一样，才算正确。</p>
+<div class="table"><table>
+<thead><tr><th scope="col">工具点一下之后的动作</th><th scope="col">第一个版本，正确次数</th><th scope="col">第二个版本，正确次数</th></tr></thead>
+<tbody>
+<tr><td>打 7 个英文字母，点下一个文本框，再等一次，再打 7 个，按 Enter</td><td>24 次中 8 次</td><td>42 次中 42 次</td></tr>
+<tr><td>打网址，按 Enter，马上点一下网页</td><td>24 次中 12 次</td><td>42 次中 42 次</td></tr>
+<tr><td>打网址，按 Enter</td><td>24 次中 24 次</td><td>42 次中 42 次</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>测试的版本</strong>：我们 App 的三个测试版本，都还不能下载。第一个比 12 月 23 日和 24 日那两组（关闭和打开加速设置）用的版本稍新。两者传送按键和点击的代码相同，但比较旧的那个版本没有做过这项测试。第二个和第三个比较晚，传送按键和点击的代码是新的，两者相同；第三个和第二个的差别在其他部分。表格算的是两轮测试的全部次数，两轮用的都是第一个和第二个版本。</li>
+<li><strong>第一个版本出了什么问题</strong>：Android 的键盘程序正在打开时，这个版本会先留住按键，却不会留住点击，所以点击可能抢在按键前面。我们见过按键晚 2.5 秒才出现，但这不是上限。有两个文本框时，等 0.06 或 0.2 秒的 16 次，要打进第一个文本框的字母全都跑到第二个文本框；等 0.6 秒的 8 次全部正确。打网址后马上点网页时，有 12 次网址没有打开，其中 2 次等了 0.6 秒。</li>
+<li><strong>第一个版本的另一项测试</strong>：工具打一个网址，按 Enter，过一秒左右再点一次地址栏，等到地址栏可以输入（至少 0.8 秒），再打第二个网址。5 轮里有 2 轮第二个网址没有打开，换用其他设置时 3 轮里也有 2 轮，因为第一个 Enter 被留住，太晚才发出。其中一次，浏览器搜索的是第一个网址，后面多了第二个网址的一个字母。起因是我们的启动脚本在开机后做的一项检查，每秒一次，最多 20 次。那两组用的版本会拦下这项检查，第二个版本已经把它去掉。用第二个版本测了 12 轮，其中 5 轮换用其他设置，第二个网址每次都打开了。</li>
+<li><strong>后来的版本还是会留住按键</strong>：第二个和第三个版本在键盘程序打开时也会先留住按键；如果没有别的事情让等待提前结束，设计上大约留一秒。所以按键还是可能晚到。</li>
+<li><strong>和点击同一瞬间按下的键</strong>：如果完全不等，第一个按键会在手指碰到屏幕后 0.035 秒发出，多半还是会出错：第一个版本 24 次只有 1 次正确，第二个版本 42 次有 18 次正确。第二个版本丢掉过一次第一个字母，其他 23 次出错都是网址没有打开。第一个版本有 4 次把同一个字母多打了 41 次。我们原本把这种情况也算进通过的标准，最早的一轮测试之后才拿掉，改成分开计算。</li>
+<li><strong>Chrome 刚启动时</strong>：工具启动 Chrome，在窗口出现后 0.25 秒点地址栏，再过 0.1 或 0.8 秒打字。第三个版本 20 次有 18 次正确，第一个版本 10 次有 9 次正确。其余几次，地址栏在第一个字母之前就取消了刚才的点击。第三个版本里，打开的网址都在按 Enter 后 0.4 秒内发出请求；第一个版本 9 次有 5 次要 1.6 到 2.4 秒。在这之前的小测试里，第三个版本 2 次有 1 次正确。窗口出现后 0.015 秒就点的话，两个版本打的字全都没了（20 次和 10 次启动）；第三个版本在 0.06 和 0.12 秒时也一样（各 2 次启动）。</li>
+<li><strong>第一个和第二个之间的另一个版本</strong>：36 次里有 3 次出错，都是等 0.06 秒、打完网址马上点网页的情况。它没有列在表格里。</li>
+<li><strong>人打字没有这么快</strong>。一般人多常会碰到，我们没有测过。</li>
+</ul>
 <h2 id="mac">Mac</h2>
 <p>官方 arm64 镜像在虚拟机里运行，画面显示在 App 的窗口里；App 由 <a href="mac.html#快速开始"><code>mac/setup.sh</code></a> 构建。从打开 App 到登录画面是 2.75 秒（2.73 到 2.84）；五项修改全部关闭是 18.06 秒（17.91 到 18.30）。关闭窗口会暂停虚拟机，并在内存里保留一段时间；这时再打开 App，0.20 秒就回到锁屏画面，有没有这些修改都一样。每一项修改各省多少时间：<a href="mac.html#为什么启动更快">mac/README.zh-CN.md</a></p>
-<p>测量条件：2026 年 12 月 23 日，一台 Mac mini（Apple M6、24 GB 内存、macOS 27.0）。由 macOS 打开 App，和双击相同；App 使用自己的默认值：虚拟机 4 GB 内存、6 个处理器、Mac 的分辨率（1920x1080）。每次都从关机状态启动，没有使用保存的状态；虚拟机的磁盘事先设置过（完成设置向导、设好 PIN），再用同样的设置启动过三次，文件已经在 Mac 的缓存里。两种版本交替运行，没有一次被排除。App 在另一台 Mac 上构建，再复制过来。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/showcase/results/2026-12-23-mac-default-settings.json">每一次的结果</a></p>
+<p>测量条件：2026 年 12 月 23 日，一台 Mac mini（Apple M6、24 GB 内存、macOS 27.0）。由 macOS 打开 App，和双击相同；App 使用自己的默认值：虚拟机 4 GB 内存、6 个处理器、Mac 的分辨率（1920x1080）。每次都从关机状态启动，没有使用保存的状态；虚拟机的磁盘事先设置过（完成设置向导、设好 PIN），再用同样的设置启动过三次，文件已经在 Mac 的缓存里。两种版本交替运行，没有一次被排除。App 在另一台 Mac 上构建，再复制过来。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/showcase/results/2026-12-23-mac-default-settings.json">每一次的结果</a></p>
 <ul>
 <li><strong>测完之后</strong>，App 又改过一次：和 Command 一起按的按键，以及 macOS 询问窗口里的一句话。重新测量三次，是 2.70 到 2.75 秒；另有一次因为 Mac 内存不足而不计入。18.06 秒那一项没有重测。</li>
-<li><strong>第一次启动</strong>刚复制过来的 App 用了 5.70 秒，只测过一次。刚完成设置的磁盘，前三次启动是 3.25、2.68 和 2.47 秒（12 月 24 日，同型号的 Mac、同样的设置，在同一个磁盘上各启动一次；第二次和第三次之间，另一个程序复制文件约 4 秒；<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/showcase/results/2026-12-24-mac-film-starts.json">原始数据</a>）。当天另外三次第一次启动，每次都用那个磁盘的全新副本，用了 3.6 到 3.9 秒；其中两次同时在录屏，另一个程序也正在复制文件。Mac 重启后的第一次启动从来没有测过。</li>
-<li><strong>较早的 App 版本</strong>由测试工具启动，虚拟机 6 GB、1280x800，是 2.38 秒；关闭我们的修改是 17.76 秒。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/showcase/results/2026-12-23-mac-start.json">每一次的结果</a></li>
+<li><strong>第一次启动</strong>刚复制过来的 App 用了 5.70 秒，只测过一次。刚完成设置的磁盘，前三次启动是 3.25、2.68 和 2.47 秒（12 月 24 日，同型号的 Mac、同样的设置，在同一个磁盘上各启动一次；第二次和第三次之间，另一个程序复制文件约 4 秒；<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/showcase/results/2026-12-24-mac-film-starts.json">原始数据</a>）。当天另外三次第一次启动，每次都用那个磁盘的全新副本，用了 3.6 到 3.9 秒；其中两次同时在录屏，另一个程序也正在复制文件。Mac 重启后的第一次启动从来没有测过。</li>
+<li><strong>较早的 App 版本</strong>由测试工具启动，虚拟机 6 GB、1280x800，是 2.38 秒；关闭我们的修改是 17.76 秒。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/showcase/results/2026-12-23-mac-start.json">每一次的结果</a></li>
 </ul>
 <h2 id="电脑">电脑</h2>
 <p>电脑真机上哪些功能可用、分别是怎么确认的，见<a href="../zh-TW/pc.html#現況kano-實機">电脑手册的现状表</a>。</p>
-<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a6e94f8e10401c95811aa9ccd0b5fe86bc9b4fc5/docs/BENCHMARKS.zh-CN.md">docs/BENCHMARKS.zh-CN.md · a6e94f8</a></p>
+<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/34a4a76208dc84a7b4fc76bda133fd95bd3e2c88/docs/BENCHMARKS.zh-CN.md">docs/BENCHMARKS.zh-CN.md · 34a4a76</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
