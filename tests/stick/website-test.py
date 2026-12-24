@@ -240,7 +240,7 @@ def numbers():
     times = json.loads((build.HERE / "numbers.json").read_text(encoding="utf-8"))
     for file in build.versions("docs/BENCHMARKS").values():
         text = (REPO / file).read_text(encoding="utf-8")
-        for time in [time for race in times["races"] for lane in race for time in lane] + [times["first_start"]]:
+        for time in [time for race in times["races"] for lane in race for time in lane] + [times[name] for name in ("first_start", "later_off", "later_on")]:
             if not re.search(rf"(?<![\d.]){re.escape(time)}(?![\d.]*\d)", text):
                 problem(file, f"the start page shows {time} s, this page does not")
     for file in build.versions("docs/BENCHMARKS").values():

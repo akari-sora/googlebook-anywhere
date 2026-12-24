@@ -122,7 +122,7 @@ class Site:
         for code in LANGUAGES:
             file = HERE / f"words.{code}.json"
             text = file.read_text(encoding="utf-8")
-            for name in ("first_start", "chrome_after_boot"):
+            for name in ("first_start", "chrome_after_boot", "later_off", "later_on"):
                 text = text.replace("{{" + name + "}}", self.numbers[name])
             words[code].update(json.loads(self.links(text, code, file.name)))
         for code in LANGUAGES:

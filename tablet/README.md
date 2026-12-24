@@ -40,7 +40,7 @@ Tested by us on one Galaxy Tab S9. Not tested: any other tablet.
 
 Left: our speed settings are switched off. Right: they are on. Both run in real time (23 December); the pink picture at 0 seconds is our test tool's mark for the launch command. Shown are the starts nearest to the median of each side; of two equally near ones, the earlier: start 4 with the settings off (AA4), 42.37 s, and start 4 with them on (AB4), 8.07 s. Chrome's message in the picture, “Chrome is loading flags from a command-line file …”, comes from the renderer setting that our app makes; it appears on both sides. At 8.07 s the page on the right is finished, but the message still covers its lowest visible lines; the clock runs on until the message has gone, in this start at 11.51 s. [Video](../showcase/tablet-chrome.mp4)
 
-The first start of Chrome after Googlebook OS boots, from the launch command to the finished example.com page: medians of 12 starts each, in the second table 20, on one Galaxy Tab S9. Both columns are the same test build of our app. The test starts Chrome about 37 s after Googlebook OS has reported that it is up, while the system is still busy with its own start. We have not measured how much the speed settings gain when Chrome is first started minutes later.
+The first start of Chrome after Googlebook OS boots, from the launch command to the finished example.com page: medians of 12 starts each, in the second table 20, on one Galaxy Tab S9. Both columns are the same test build of our app. The test starts Chrome about 37 s after Googlebook OS has reported that it is up, while the system is still busy with its own start.
 
 | 23 December | Speed settings off | Speed settings on |
 |---|---|---|
@@ -57,6 +57,8 @@ With the settings on, the 24 background packages in the list above do not run. P
 | Page finished, message gone | 44.8 s | **15.1 s**, 2.9 times as fast (95% interval 2.7 to 3.1) |
 
 Read this as about three times as fast; these multiples are rounded down too. When the page is finished, the message still covers the lowest visible lines in 18 of the 20 starts with the other settings on. Starts without a finished page: 1 with the settings off, 0 with the other settings on. How much that setting and the others each contribute cannot be calculated from the two tables. What earlier sessions showed: [details](../docs/BENCHMARKS.md#tablet).
+
+Started 5 minutes after Googlebook OS has reported that it is up, Chrome's first start, until the page is finished, is 2.6 times as fast with the speed settings on (single pairs of starts: 1.7 to 2.8 times): 5.55 s off, 2.08 s on, medians of 6 starts each, same test build. By then the system itself had already started Chrome in the background, in all 12 starts. Chrome's own message was not seen in these starts, so there is no second figure. Measured in a separate session on the afternoon of 24 December; not to be compared with the other start times on this page. 24 background packages are switched off with the settings on.
 
 A test tool gave the launch command, and Chrome had been compiled before. The clip shows one start of each side; the tables show the medians. Every start, all conditions and the earlier sessions: [docs/BENCHMARKS.md](../docs/BENCHMARKS.md#tablet).
 

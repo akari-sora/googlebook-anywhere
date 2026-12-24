@@ -124,7 +124,9 @@ Each of them needs a different file from Google, 7.7 to 7.9 GB. What you need fi
 
 These are medians. Conditions, ranges and every single run: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
-**Tablet:** the test starts Chrome about 37 s after Googlebook OS has reported that it is up, while the system is still busy with its own start. We have not measured how much the speed settings gain when Chrome is first started minutes later. With the speed settings on, 24 background packages of Googlebook OS do not run. Part of the gain comes from that: in earlier sessions this setting alone about halved the time. The other settings alone also make the start much faster. When the page is finished, a message from Chrome that our app's setting causes still covers its lowest visible lines in all 12 starts with the settings on. We do not count the message. If you wait until it has gone, it is 11.5 s and 3.6 times as fast (rounded down).
+**Tablet:** the test starts Chrome about 37 s after Googlebook OS has reported that it is up, while the system is still busy with its own start. With the speed settings on, 24 background packages of Googlebook OS do not run. Part of the gain comes from that: in earlier sessions this setting alone about halved the time. The other settings alone also make the start much faster. When the page is finished, a message from Chrome that our app's setting causes still covers its lowest visible lines in all 12 starts with the settings on. We do not count the message. If you wait until it has gone, it is 11.5 s and 3.6 times as fast (rounded down).
+
+Started 5 minutes after Googlebook OS has reported that it is up, Chrome's first start, until the page is finished, is 2.6 times as fast with the speed settings on (single pairs of starts: 1.7 to 2.8 times): 5.55 s off, 2.08 s on, medians of 6 starts each, same test build. By then the system itself had already started Chrome in the background, in all 12 starts. Not to be compared with the other start times on this page.
 
 ## How it works
 

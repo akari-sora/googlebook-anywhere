@@ -1,10 +1,12 @@
 {
- "note": "The measured times that the start page shows, in seconds. Each one stands on docs/BENCHMARKS.md with its conditions, and website-test.py checks that. A race has one or two times for each lane; the words say with # where they go.",
+ "note": "The measured times that the start page shows, in seconds. Each one stands on docs/BENCHMARKS.md with its conditions, and website-test.py checks that. A race has one or two times for each lane; the words say with # where they go. later_off and later_on are for a sentence only: they come from another session, so they are never a bar.",
  "races": [
   [["0.31"], ["1.06"]],
   [["2.75"], ["18.06"]],
   [["8.05"], ["11.5"], ["42.3"]]
  ],
  "first_start": "70",
- "chrome_after_boot": "37"
+ "chrome_after_boot": "37",
+ "later_off": "5.55",
+ "later_on": "2.08"
 }
