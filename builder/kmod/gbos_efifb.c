@@ -388,6 +388,7 @@ static int gbos_probe(struct platform_device *pdev)
 		_printk(KERN_INFO "gbos_efifb: allocator device registered as vkms\n");
 	return 0;
 unmap:
+	hrtimer_cancel(&g->vblank_timer);	/* registration can fail after a program has opened the card */
 	if (g->vram)
 		memunmap(g->vram);
 	return ret;
@@ -405,7 +406,10 @@ static void gbos_remove(struct platform_device *pdev)
 }
 
 static struct platform_driver gbos_platform = {
-	.driver = { .name = "gbos_efifb" },
+	.driver = {
+		.name = "gbos_efifb",
+		.suppress_bind_attrs = true,	/* no unbind through sysfs: an open card would go on drawing into unmapped memory */
+	},
 	.probe = gbos_probe,
 	.remove = gbos_remove,
 };

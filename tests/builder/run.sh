@@ -916,15 +916,15 @@ done
 [ "$(grep -cE '^EFIFB_KO_SHA=[0-9a-f]{64}$' "$ROOT/builder/kmod/build-gbos_efifb.sh")" = 1 ] && grep -qF 'EFIFB_KO_SHA=([0-9a-f]{64})' "$ROOT/builder/vendor.sh" \
     && ok "build-gbos_efifb.sh pins gbos_efifb.ko and vendor.sh checks that pin" || bad "gbos_efifb.ko pin"
 # the DRM core holds the lock the vblank timer function needs while it calls enable_vblank and disable_vblank: waiting
-# for the timer there locks up the machine. hrtimer_cancel() belongs in gbos_remove() alone.
+# for the timer there locks up the machine. hrtimer_cancel() belongs in gbos_remove() and the error path of gbos_probe().
 efifb_waits() {  # prints the functions of the C file $1 that wait for a timer function
     awk '/^[a-z].*\(/ && !/;/ {f=$0; sub(/\(.*/, "", f); sub(/.*[ *]/, "", f)}
          /^[ \t]*(\/\*|\*)/ {next} /hrtimer_cancel[ \t]*\(|hrtimer_active[ \t]*\(/ {print f}' "$1"
 }
 sed 's/^\tg->vblank_on = false;$/\thrtimer_cancel(\&g->vblank_timer);/' "$ROOT/builder/kmod/gbos_efifb.c" > "$T/efifb-waits.c"
-[ "$(efifb_waits "$ROOT/builder/kmod/gbos_efifb.c")" = gbos_remove ] \
-    && [ "$(efifb_waits "$T/efifb-waits.c" | tr '\n' ' ')" = "gbos_disable_vblank gbos_remove " ] \
-    && ok "gbos_efifb.c waits for its timer in gbos_remove only (and the check sees a wait in gbos_disable_vblank)" \
+[ "$(efifb_waits "$ROOT/builder/kmod/gbos_efifb.c" | tr '\n' ' ')" = "gbos_probe gbos_remove " ] \
+    && [ "$(efifb_waits "$T/efifb-waits.c" | tr '\n' ' ')" = "gbos_disable_vblank gbos_probe gbos_remove " ] \
+    && ok "gbos_efifb.c waits for its timer in gbos_probe and gbos_remove only (and the check sees a wait in gbos_disable_vblank)" \
     || bad "gbos_efifb.c waits for its timer under a lock of the DRM core"
 expect "image.py's AC SSDT is one ACPI0003 device with a valid checksum" 0 "^ssdt ok$" -- python3 - "$ROOT/builder/image.py" "$T/ssdt.aml" << 'PY'
 import ast, struct, sys
