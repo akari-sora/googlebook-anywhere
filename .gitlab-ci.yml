@@ -95,6 +95,7 @@ builder:
         - docs/images/**/*
         - docs/STATUS-KANO.md
         - docs/RELEASE-NOTES.md
+        - VERSION
         - research/amd/lapis-kernel.config
         - .gitlab-ci.yml
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
@@ -174,6 +175,7 @@ stick:
         - README.zh-TW.md
         - README.en.md
         - LICENSE
+        - VERSION
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: never
     - if: $CI_COMMIT_BRANCH
@@ -213,6 +215,7 @@ stick:
     - runuser -u tester -- python3 tests/update/check-updates-test.py   # offline fixtures (install/check-updates.py, update.sh notice)
     - runuser -u tester -- python3 -I tests/stick/run_make_maint_test.py
     - runuser -u tester -- python3 -I tests/stick/public-export-test.py
+    - runuser -u tester -- python3 -I tests/stick/public-export-stop-test.py   # stopped in the middle, it leaves no folder and no process
     - runuser -u tester -- python3 -I tests/stick/merge-public-test.py   # the public commit as a three-way merge, with two throwaway repositories
     - python3 -I tests/stick/ci-maint-test.py   # this file still runs what the documents say it runs
     - runuser -u tester -- python3 -I tests/stick/docs-links-test.py   # relative links, heading anchors and translated doc pairs; offline
@@ -224,10 +227,12 @@ stick:
 update-guards:
   stage: test
   <<: *deps
-  parallel: 2
+  # 187 mutants in two jobs took 46 to 88 minutes each, of the 120 that a job may take. There are 279 now. Each job prints
+  # how many of them were its part. Not on a tag: they take longer than all other jobs together, and a commit gets its tag
+  # after they were green on its branch (docs/MAINTAINING.md).
+  parallel: 4
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_COMMIT_TAG
     - if: $CI_PIPELINE_SOURCE == "schedule"
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: $CI_PIPELINE_SOURCE == "api"
@@ -269,13 +274,12 @@ container-packages:
 # web/ is in the public repository only (see tools/release/merge-public.py): without it there is no such job.
 web:
   stage: test
+  # not on a tag: the archive of a release holds nothing of this folder, and the job ran on the branch of the commit
   image: node:26.15.1-trixie-slim   # run.sh and serve.mjs need Node.js 24 or later; Debian trixie has 20
   <<: *deps
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       exists: &web_here [web/run.sh]
-    - if: $CI_COMMIT_TAG
-      exists: *web_here
     - if: $CI_PIPELINE_SOURCE == "schedule"
       exists: *web_here
     - if: $CI_PIPELINE_SOURCE == "web"
@@ -318,12 +322,11 @@ web:
 # other tests of tests/mac need a Mac (Apple's compiler, lsof, BSD tools); mac/README.md lists them.
 mac:
   stage: test
+  # not on a tag: the archive of a release holds nothing of this folder, and the job ran on the branch of the commit
   <<: *deps
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       exists: &mac_here [mac/setup.sh]
-    - if: $CI_COMMIT_TAG
-      exists: *mac_here
     - if: $CI_PIPELINE_SOURCE == "schedule"
       exists: *mac_here
     - if: $CI_PIPELINE_SOURCE == "web"

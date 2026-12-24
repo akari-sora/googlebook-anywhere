@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import devprofile
 import build_record
 import empty_slot_b
+import project_release
 import usb_smoke
 from qemu_write_trace import nvme_trace_safe, userdata_write_bytes
 GBOS_OUT = Path(os.environ["GBOS_OUT"])
@@ -28,6 +29,7 @@ DROP = devprofile.first_stage_drop(PROF)  # stage-1 modules the final initrd dro
 if PROF["model"]["status"] != "verified":
     print(f"WARNING: profile {PROF['model']['id']} is {PROF['model']['status']!r}, not verified on its hardware "
           "(profiles/<model>/profile.toml model.status)", flush=True)
+RELEASE = project_release.read(Path(__file__).resolve().parent.parent)
 NAME = os.environ.get("GBOS_IMAGE_NAME") or PROF["model"]["image_name"]
 if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*\.img", NAME):
     sys.exit(f"GBOS_IMAGE_NAME must be a plain file name ending in .img, not {NAME!r}")
@@ -207,7 +209,7 @@ def ally_storage_module(prof, checked, kernel_dir):
     if ko.read_bytes() != content: raise ValueError("Ally storage module changed during ABI check")
     return content
 
-# initrd: drop the LPSS UART drivers from first-stage modules.load, keep the bootconfig as built
+# initrd: drop the LPSS UART drivers from first-stage modules.load, keep the bootconfig as built but for the release line
 IMG.unlink(missing_ok=True)
 run("cp", "--reflink=auto", SRC, IMG)
 if USB_SMOKE:
@@ -222,6 +224,7 @@ run("mcopy", "-o", "-i", f"{IMG}{ESP}", "::/initrd.img", OUT / "src-initrd.img")
 src = (OUT / "src-initrd.img").read_bytes()
 if USB_SMOKE:
     src = usb_smoke.rebind_bootconfig(src, old_parts["boot_a"]["guid"], PARTS["boot_a"]["guid"])
+src = project_release.add(src, RELEASE)
 src, ally_bootstrap_preparation = ally_bootstrap_initrd(PROF, src)
 assert src.endswith(b"#BOOTCONFIG\n")
 size, _ = struct.unpack("<II", src[-20:-12]); bc = src[-20 - size:]; body = src[:-20 - size]

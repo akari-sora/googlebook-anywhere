@@ -58,6 +58,25 @@ def fail(message):
     sys.exit(1)
 
 
+def doubled(text):
+    """Headings, lines that are only bold text, and list items that stand twice under one "## " heading. Two branches that both
+    bring the same paragraph merge without a conflict, and then it is there twice. The two languages may use the same line."""
+    part, seen, out, fence = "", set(), [], False
+    for line in map(str.strip, text.splitlines()):
+        fence ^= line.startswith(("```", "~~~"))
+        if fence or not re.match(r"#{1,6}[ \t]|[-*+][ \t]|[0-9]+\.[ \t]|\*\*[^*]+\*\*$", line):
+            continue
+        if line.startswith("## "):
+            part = line
+            key = line
+        else:
+            key = (part, line)
+        if key in seen:
+            out.append(line)
+        seen.add(key)
+    return out
+
+
 def read(path):
     if not path.is_file():
         fail(f"missing {path.relative_to(REPO)}")
@@ -323,6 +342,12 @@ def main():
         told.append(tuple(tuple(map(int, re.search(x, text).group(1).split("."))) for x in (old, new)))
     if len(set(told)) != 1 or told[0][1] != (*told[0][0][:2], told[0][0][2] + 1):
         fail(f"the pages name versions that do not meet for the external-storage entries (last with them, first without): {told}")
+    if doubled("## A\n**x:**\n- y\n## B\n**x:**\n- y\n") or doubled("## A\n**x:**\n- y\n\n**x:**\n- y\n") != ["**x:**", "- y"]:
+        fail("the check for text that stands twice does not work")
+    for path in (RELEASE, REPO / "docs/UPGRADE.md", REPO / "docs/UPGRADE.en.md"):
+        twice = doubled(read(path))
+        if twice:
+            fail(f"{path.relative_to(REPO)} says {len(twice)} lines twice in one part, the first: {twice[0][:90]}")
     print("docs-story: clean")
 
 

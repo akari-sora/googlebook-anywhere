@@ -20,9 +20,11 @@ skip a genuine public export. Do not mark that variable "Protect variable".
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -38,6 +40,7 @@ EXCLUDES = (
 HISTORY_PRIVATE = "tools/release/private-patterns.txt"
 HISTORY_PERSONAL = "tools/harness/kano-env.local.sh"
 REQUIRE_PRIVATE_SCAN = "GBOS_REQUIRE_PRIVATE_SCAN"
+SUPERVISED = "GBOS_PUBLIC_EXPORT_SUPERVISED"             # set by supervise() for its child only
 MARKER_REL = "tools/release/PUBLIC-EXPORT"
 # A token that cannot occur in real data. The character class is not six digits,
 # so this source line is not itself a hit when the pattern is appended.
@@ -553,9 +556,8 @@ def shallow_clone(src, dest, depth):
 
 def clone_repo(src, dest):
     proc = subprocess.run(
-        # --no-hardlinks: the checkout and $TMPDIR are often different filesystems (tmpfs /tmp), and
-        # current git dies on a cross-device hardlink instead of copying.
-        ["git", "clone", "--local", "--no-hardlinks", "--quiet", str(src), str(dest)],
+        # --shared: the clone reads the objects of its source, which outlives it. Nothing is copied, on any filesystem.
+        ["git", "clone", "--local", "--shared", "--quiet", str(src), str(dest)],
         env=git_env(),
         capture_output=True,
         text=True,
@@ -1160,6 +1162,38 @@ def prove_head_export_cases():
         shutil.rmtree(tmp)
 
 
+def supervise():
+    """Run the test as a child, with one folder for everything that it and its own children make, and remove that folder on
+    every way out: done, a failed check, an exception, SIGTERM, SIGINT, SIGHUP. The child has a process group of its own, so
+    that a git or an exporter that still writes there is ended first. The exit code: the test's, or 128 + the signal."""
+    stopped = []
+    for num in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(num, lambda n, _: stopped.append(n))       # only noted: nothing below is left halfway
+    run = Path(tempfile.mkdtemp(prefix="gbos-public-run-"))
+    try:
+        env = os.environ | {"TMPDIR": str(run), SUPERVISED: "1"}
+        child = subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve())], env=env, start_new_session=True)
+        try:
+            while not stopped and child.poll() is None:
+                time.sleep(0.1)
+        finally:
+            try:
+                os.killpg(child.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            code = child.wait()
+    finally:
+        for _ in range(100):                                     # what was killed may still finish a write
+            shutil.rmtree(run, ignore_errors=True)
+            if not run.exists():
+                break
+            time.sleep(0.1)
+        else:
+            print(f"FAIL public-export: {run} could not be removed", file=sys.stderr)
+            stopped or stopped.append(0)
+    return 128 + stopped[0] if stopped else code if code >= 0 else 128 - code
+
+
 def main():
     nested = os.environ.get("GBOS_PUBLIC_EXPORT_NESTED") == "1"
     # A pattern file removed from the work tree but still in the index has its
@@ -1201,4 +1235,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if os.environ.get("GBOS_PUBLIC_EXPORT_NESTED") == "1" or os.environ.pop(SUPERVISED, ""):
+        main()
+    else:
+        sys.exit(supervise())

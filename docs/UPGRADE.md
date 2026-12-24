@@ -8,7 +8,7 @@
 - **Google 的新 build**（新的 lapis recovery zip）。
 
 兩種都用同一套更新方式：預期保留 `/data`（App、檔案、Google 帳號），不碰任何韌體；實際保留結果需自行確認。中途失敗時，原本的版本通常仍能開機。
-唯一的例外是 ESP 連新舊兩份開機檔案都放不下、又加了 `--without-fallback`：見下面「ESP 放不下兩個版本」。
+例外是 ESP 放不下新舊兩份開機檔案：更新中途可能有一段時間，這顆碟自己的選單什麼都開不起來，例如新版換了核心的時候。從安裝碟更新內建碟，不必另外加選項；USB 碟要加 `--without-fallback` 才會更新。見下面「ESP 放不下兩個版本」。
 
 ## 怎麼知道有新版本
 
@@ -47,7 +47,7 @@ install/check-updates.py [--json]   # --hint 只給 install.sh / update.sh 用�
    - ESP 放得下兩個版本時才保留；Google build 相同時 kernel 共用，放得下；
    - 更新前就能知道會不會保留：`sudo python3 install/gbos-update.py plan <碟> --image <映像>` 不寫任何東西，會印出
      `previous version kept on this disk's boot menu: yes` 或 `NO (原因)`。
-   - 不屬於 Googlebook 的開機項目會被刪掉，見「[你自己加的開機項目](#你自己加的開機項目)」。
+   - 不屬於 Googlebook 的開機項目會留著，見「[你自己加的開機項目](#你自己加的開機項目)」。
 
 寫入的順序（每一步都會印出來）：（開機分割區有損壞時：先修好，見「中途停下來」）→ state 檔 →（從安裝碟更新內建碟時：先處理隨身碟選單，見下面）→ 刪掉目標 slot 舊的選項與檔案
 → 動態分割區 → 實體分割區 → LP metadata → 新的開機檔案 →（安裝碟：隨身碟選單改開新版本）→ 切換開機選單 → 刪掉 state 檔。
@@ -71,13 +71,15 @@ install/check-updates.py [--json]   # --hint 只給 install.sh / update.sh 用�
 - 新版本多了動態分割區（需要全新安裝）；
 - super 放不下，或超過 super 裡這個 slot 的群組上限；
 - 映像和它的 `.sha256` 不符；
+- 「[你自己加的開機項目](#你自己加的開機項目)」裡的三種情況；
 - ESP（或安裝碟的 XBOOTLDR）的 FAT 標示的大小超過它的分割區（mtools 會寫到下一個分割區）；
 - 打開的裝置和確認過的不同：major:minor（`--rdev`），以及 `write-usb.sh` 另外傳的 sysfs 路徑（`--syspath`）與容量（`--bytes`）。
 
 中途停下來時（斷電、拔線、讀回不符），ESP 上的 `/gbos/update-state.txt` 記著正在寫哪個 slot。這時：
 
 - 原本的版本仍是預設（`--without-fallback` 的例外見下面）；
-- 斷電後可能哪個版本都開不起來，極少數情況下 ESP 放得下兩個版本時也會（模擬的 29,354 次斷電裡有 160 次，都發生在寫入「(previous version)」選單項目時）。
+- ESP 只放得下一個版本時，斷電後可能哪個版本都開不起來。放得下兩個版本時，模擬的 28,723 個斷電點裡沒有一個讓這顆碟自己的選單變成這樣
+  （40 種磁碟，整個磁區沒寫進去，不包括寫壞的磁區）。萬一開不起來：
   內建碟：在安裝碟上再選一次「Update Googlebook on the internal disk」；USB 碟：在寫它的那台電腦上把同一個更新再跑一次。
   更新會寫完，這顆碟就能再開機；
 - 再跑一次同一個更新，會從那個 slot 重新寫完。若這顆碟自己的選單已經有選項換成新版本，就只補完選單，不重寫；
@@ -91,8 +93,8 @@ install/check-updates.py [--json]   # --hint 只給 install.sh / update.sh 用�
 
 **更新如果中途停下，先把同一個更新重跑到完成，再安裝別的版本。** 手邊沒有那一版時，用比它新的版本，不要用較舊的：新系統可能已經升級過你的資料，
 換回舊系統後可能無法啟動。v0.3.6 以前（含）的更新程式，在更新中斷之後不一定會擋下較舊的 Google build。從 v0.3.7 起會擋下，
-由舊版更新程式做到一半的更新也一樣，但還有一個例外：上面說的資料夾或 `release.txt` 不見了或改了名字。開機分割區損壞也可能造成這種情形：
-測試的 182 種損壞裡有 5 種是這樣，都發生在「只有安裝碟的選單能啟動新版本」的時候。
+由舊版更新程式做到一半的更新也一樣，但還有一個例外：上面說的資料夾或 `release.txt` 不見了或改了名字。開機分割區損壞也可能造成這種情形，
+在測試裡只發生在「只有安裝碟的選單能啟動新版本」的時候。
 
 斷電也可能打斷開機分割區（ESP）自己的目錄表（FAT）或 state 檔的寫入，只寫了一半。下一次更新會自己處理：
 
@@ -121,45 +123,70 @@ install/check-updates.py [--json]   # --hint 只給 install.sh / update.sh 用�
 
 ## 你自己加的開機項目
 
-**更新會刪掉不屬於 Googlebook 的開機項目。** 如果你，或你另外安裝的系統，在 Googlebook 的開機分割區（ESP）加過開機項目，保留資料的更新會刪掉那個項目，事先不會提醒你；通常連它啟動的核心（kernel）和 initramfs 也會一起刪掉。v0.2.0 到 v0.3.6 的更新程式都是這樣，目前 `main` 上的也還是這樣。改用全新安裝也避不開：它會清掉整個磁碟。
+**從 v0.3.7 起，更新不會刪掉不屬於 Googlebook 的開機項目。** 你，或你另外安裝的系統，在 Googlebook 的開機分割區（ESP）加過的項目，以及它們啟動的檔案，都原封不動。`plan` 和更新時會列出它們的名字。
 
-那裡沒有另外加過項目的人不受影響；我們的安裝程式不會加這種項目。如果 Googlebook 那顆碟上有不是我們的分割區，例如另一套 Linux 的，更新在寫入任何東西之前就會拒絕，並說需要全新安裝。想保留另一套系統就不要這樣做：全新安裝會清掉整個磁碟。除了安裝碟，更新不會寫入別的磁碟。更新也會重寫 `loader.conf`，你在裡面改過的預設項目和等待秒數會不見。v0.3.6 以前（含）的更新程式，如果預設項目是你自己的，會拒絕更新；請先改成 `default lapis-quiet.conf`。
+**看的是更新程式的版本，不是已安裝系統的版本。** v0.2.0 到 v0.3.6 的更新程式會刪掉這些項目，事先不會提醒，通常連它們啟動的核心（kernel）和 initramfs 也一起刪掉。所以每次更新前先 `git pull`；更新內建碟之前，用目前的版本重做安裝碟。以前已經被刪掉的項目，更新救不回來：請從你的備份放回去，或用另一套系統自己的工具重新建立。
 
-加過的話，能等就先不要更新，我們正在修。一定要更新，就照下面做。
+那裡沒有另外加過項目的人，不用做任何事；我們的安裝程式不會加這種項目。全新安裝不一樣，它會清掉整個磁碟。如果 Googlebook 那顆碟上有不是我們的分割區，例如另一套 Linux 的，更新在寫入任何東西之前就會拒絕，並說需要全新安裝；想保留另一套系統就不要這樣做。除了安裝碟，更新不會寫入別的磁碟。
 
-**每次更新之前**都要做，因為下一次更新又會刪掉它們。你需要一套 Linux，以及一個放備份的地方：重新開機後還在，而且不靠另一套系統的開機項目也讀得到，例如另一支隨身碟。從隨身碟啟動的 Linux，家目錄裡的東西關機就沒了。用 `lsblk -o NAME,SIZE,TRAN,MODEL,PARTLABEL` 找到 Googlebook 那顆碟的 `EFI-SYSTEM`，把 `/dev/sdX1` 換成它；安裝碟上也有一個 `EFI-SYSTEM`，不要弄錯。把 `~/googlebook-boot-copy-1` 換成你放備份的資料夾，每次都用新的名字。任何一個指令出現錯誤，就停下來，不要更新。
+### 更新之前
+
+加過項目的話，建議先備份，並記下 `loader.conf` 裡 `default` 或 `preferred` 那一行。你需要一套 Linux，以及一個放備份的地方：重新開機後還在，而且不靠另一套系統的開機項目也讀得到，例如另一支隨身碟。用 `lsblk -o NAME,SIZE,TRAN,MODEL,PARTLABEL` 找到 Googlebook 那顆碟的 `EFI-SYSTEM`，把 `/dev/sdX1` 換成它；安裝碟上也有一個 `EFI-SYSTEM`，不要弄錯。
 
 ```sh
 sudo mount /dev/sdX1 /mnt
 ls /mnt/loader/entries        # 一定要看到 lapis-quiet.conf，沒有就是找錯分割區
+cat /mnt/loader/loader.conf   # 記下 default 或 preferred 那一行
 mkdir ~/googlebook-boot-copy-1 && cp -r /mnt/. ~/googlebook-boot-copy-1/
 diff -r /mnt ~/googlebook-boot-copy-1 && echo saved
 sudo umount /mnt              # 還掛載著的時候，更新會拒絕
 ```
 
-有印出 `saved` 才繼續。我們的項目只有 `lapis-quiet.conf`、`lapis-debug.conf`、`lapis.conf`，以及這三個前面加上 `prev-` 的。其他的都不是，就算名字開頭是 `lapis`。
+### 更新停下來的時候
 
-**更新之後**，先重新看一次 `lsblk`（名稱可能變了），再掛載那個分割區。只把你自己的開機項目和它啟動的檔案放回原來的資料夾，也就是那個 `.conf`，以及它的 `linux`、`initrd` 那幾行寫的檔案（下面的檔名換成你的）。不要整個資料夾蓋回去：用舊檔案蓋掉新檔案，Googlebook 可能會開不起來。`cp -n` 不會覆蓋已經存在的檔案，跳過時常常也不顯示訊息，所以要用 `cmp` 比對：沒有輸出就表示檔案相同。
+有三種情況，更新會在寫入任何東西之前停下，並寫出原因和做法：
+
+| 原因 | 做法 |
+|---|---|
+| 開機選單的預設項目不是我們的 | 照訊息把 `loader.conf` 的那一行改成 `default lapis-quiet.conf`，更新完再改回來。如果那是複製我們的項目改成的，先從新的 `lapis-quiet.conf` 重做一份，再設成預設 |
+| 你的項目會啟動這次更新要換掉的檔案或版本 | 照打它印出的指令，把項目存起來、從選單拿掉，再跑一次更新。之後從新的 `lapis-quiet.conf` 重做一份 |
+| 你的項目用了我們的名字，例如 `lapis-quiet+3.conf` | 照打它印出的指令，再跑一次更新。之後用自己的名字放回去 |
+
+**更新內建碟時**，這段訊息出現在安裝碟的畫面上，那裡沒有命令列。先把畫面拍下來，再按 Enter，電腦會關機。接著在那台電腦上，用另一支隨身碟啟動一套 Linux，在那裡做。先用 `lsblk -o NAME,SIZE,MODEL,PARTLABEL` 核對分割區，名稱可能和訊息裡的不同（內建碟的是 `EFI-SYSTEM`，安裝碟選單的是 `XBOOTLDR`）。做完再從安裝碟更新一次。
+
+我們的名字只有 `lapis-quiet.conf`、`lapis-debug.conf`、`lapis.conf`，以及這三個前面加上 `prev-` 的。`+3` 這種開機計數不算在名字裡，systemd-boot 也是這樣比對的。它印出的指令會把項目存在同一個分割區的最上層，檔名後面加 `.saved`。
+
+### 更新之後放回去
+
+只做你需要的那幾行，檔名換成你的。不要把整個備份蓋回去：用舊檔案蓋掉新檔案，Googlebook 可能會開不起來。
 
 ```sh
 sudo mount /dev/sdX1 /mnt
-sudo cp -n ~/googlebook-boot-copy-1/vmlinuz-linux ~/googlebook-boot-copy-1/initramfs-linux.img /mnt/
-cmp ~/googlebook-boot-copy-1/vmlinuz-linux /mnt/vmlinuz-linux
-cmp ~/googlebook-boot-copy-1/initramfs-linux.img /mnt/initramfs-linux.img
-sudo cp -n ~/googlebook-boot-copy-1/loader/entries/arch.conf /mnt/loader/entries/   # 兩個 cmp 都沒有輸出才做
+sudo nano /mnt/loader/loader.conf       # 預設項目：改回你記下的那一行
+sudo mv /mnt/lapis-quiet+3.conf.saved /mnt/loader/entries/my-linux.conf     # 名字像我們的項目：用自己的名字放回去
+sudo cp -n ~/googlebook-boot-copy-1/loader/entries/arch.conf /mnt/loader/entries/   # 不見的項目：從備份放回去
 sudo umount /mnt
 ```
 
-如果 `cmp` 有輸出，表示那裡原本就有同名的另一個檔案：不要動它，也不要放回你的 `.conf`。如果 `cp` 說空間不足，就刪掉它正在複製的那個檔案，一樣不要放回 `.conf`。這時可以改用另一套系統自己的開機媒體。
+從備份放回項目時，它的 `linux`、`initrd` 那幾行寫的檔案如果也不見了，要先放回原來的資料夾，例如 `sudo cp -n ~/googlebook-boot-copy-1/vmlinuz-linux /mnt/`。`cp -n` 不會覆蓋已經存在的檔案。預設項目改回你自己的之後，下一次更新會再停下來一次，照同樣的方法做就好。
 
-**複製我們的項目改成的**，另外注意兩件事：
+### 改過我們的項目，或複製一份來改
 
-- 印出 `saved` 之後、`umount` 之前，先從 `/mnt/loader/entries` 刪掉它（例如 `sudo rm /mnt/loader/entries/nosound.conf`）。留著的話，更新途中斷電，可能讓這顆碟的選單哪個版本都開不起來。會這樣的情形：檔名連 `.conf` 有 14 個字元以上、不只一份，或這顆碟最初裝的是 v0.1.0。一份 `googlebook-nosound.conf` 在模擬的 626 個斷電點裡有 33 個（v0.3.6 的更新程式）；更新前先刪掉它就是 0 個。
-- 更新後不要放回舊的，請從新的 `lapis-quiet.conf` 重新複製一份再改；舊的那份指向的檔案會被之後的更新換掉。
+- **直接改在我們的項目裡**：每次更新都會重寫。想保留就複製一份，取自己的名字，例如 `nosound.conf`。
+- **複製一份改成的**：更新會留著它。更新之後，它啟動的是上一個版本；如果這次換了比較新的 Google 組建，它可能不能再用你的資料開機。再下一次更新要換掉那個版本，所以會停下，直到你拿掉這份複本。更新完成後，請從新的 `lapis-quiet.conf` 重新複製再改，不要放回舊的。
+- 開機分割區只放得下一個版本時，第一次更新通常就會因為這種複本停下，之後換核心的更新也幾乎每次都會。
+- 安裝碟上如果有「Googlebook (internal disk)」項目的複本，每次更新都會停下；請從新的 `gbos-nvme.conf` 重做。
 
-更新途中斷電，之後開不起來時：用 `main` 上目前的更新程式，把同一個更新再跑一次。這只會讓 Googlebook 再開得起來，不會救回你自己的開機項目，還留著的也會被刪掉，所以請先備份。USB 碟：在寫它的那台電腦上先 `git pull`。內建碟：用目前的 `main` 重做安裝碟，再選「Update Googlebook on the internal disk (keep data)」。模擬的 52 顆碟，都是選單上有我們項目的複本、斷電後開不起來的，它全部修到能再開機；v0.3.6 自己的更新程式只把其中 4 個更新做完。
+### 預設項目，以及開機分割區損壞的時候
 
-以上只在合成的小磁碟映像上試過。備份、更新、放回去這些步驟，在 Linux 上用 v0.3.6 的更新程式實際做過一次；還沒有在實機上啟動過另一套系統。模擬斷電時，複本是用 mtools 刪掉的，不是在掛載的磁碟上用 `rm` 刪的。
+- 更新只改 `loader.conf` 裡的預設項目那一行，其他你加的行會留著。內容和我們某一版寫的完全一樣時，整個檔案會換成新版的。這裡說的是被更新的那顆碟。更新內建碟之後，安裝碟自己的 `loader.conf` 會整個重寫。
+- 有兩種情況，預設項目是你的也不會停下：上一次更新沒有做完，或開機分割區壞掉、遺失了東西。這時更新會繼續，把預設改成我們的，並在最後印出你原來那一行，讓你放回去。如果又在寫完 `loader.conf` 之後斷電，那一行就不會再印出來，所以更新前先記下來。
+- 開機分割區損壞時，修理會丟掉 `/loader/entries/` 裡本身已經壞掉的項目檔，你的也一樣；`plan` 會先列出來。沒有壞的不受影響。
+- 在開機選單上按 `d` 設的預設項目，存在電腦的韌體裡，比 `loader.conf` 優先，更新程式看不到。對「(previous version)」按過 `d` 的話，更新後啟動的仍是「(previous version)」，但那已經是另一個版本：更新前最新的那一個；你原本在用的那個已經被換掉。更新前請到最新的項目上再按一次 `d`。如果是因為最新的版本不能用，才改用上一個版本，請先執行 `rollback`，再對沒有「(previous version)」的項目按 `d`，然後才更新。
+
+### 測過什麼
+
+以上在合成的小磁碟映像上測過，也在虛擬機裡用真正的 systemd-boot 啟動過：更新兩次之後，另一套系統的項目仍然啟動原來的核心。還沒有在實體電腦上試過。
 
 ## 隨身碟使用者（Linux／WSL）
 
@@ -224,8 +251,7 @@ Google 新 build 換了 kernel 時就是這種情況：KANO 的 ESP 是 64 MiB�
   再選一次這個選單項目就會寫完；
 - 更新完成後，隨身碟選單的預設設成「Googlebook (internal disk)」。
 
-內建碟的 ESP 放不下兩個版本時（Google 換 kernel 的新 build），內建碟的更新**一律**先刪舊檔案（不需要
-`--without-fallback`）：從那時到切換選單之前，內建碟自己的選單開不了任何版本，只能從這支安裝碟的
+內建碟的 ESP 放不下兩個版本時，從安裝碟更新不需要 `--without-fallback`。新的開機檔案放不進舊檔案旁邊時（通常是 Google 換了 kernel 的新 build），會先刪舊檔案：從那時到切換選單之前，內建碟自己的選單開不了任何版本，只能從這支安裝碟的
 「Googlebook (internal disk)」開機。
 
 有兩支安裝碟時：用其中一支更新過內建碟之後，另一支上的「Googlebook (internal disk)」與「(previous version)」還是舊的

@@ -56,16 +56,17 @@ class Vol:
             struct.pack_into("<I", self.b, at, value)
         return struct.unpack_from("<I", self.b, at)[0]
 
-    def chain(self, first, copy=0):
+    def chain(self, first, copy=0, whole=False):
+        """The clusters from first on. whole: none if the last one does not carry an end mark"""
         out = []
         while 2 <= first < self.n + 2:
             out.append(first)
             first = self.link(copy, first) & 0x0FFFFFFF
-        return out
+        return [] if whole and first < 0x0FFFFFF8 else out
 
-    def slot(self, path):
+    def slot(self, path, whole=False):
         """(place of its folder entry, first cluster, places of its long name)"""
-        chain, at, first, parts = self.chain(self.root), None, None, []
+        chain, at, first, parts = self.chain(self.root, whole=whole), None, None, []
         for name in path.strip("/").split("/"):
             text, long, parts = "", b"", []
             for at in (self.at(c) + i for c in chain for i in range(0, 512, 32)):
@@ -84,8 +85,36 @@ class Vol:
             else:
                 raise KeyError(path)
             first = struct.unpack_from("<H", self.b, at + 26)[0] | struct.unpack_from("<H", self.b, at + 20)[0] << 16
-            chain = self.chain(first)
+            chain = self.chain(first, whole=whole)
         return at, first, parts
+
+
+def one_damage(data, folders, paths):
+    """[(what, {place: byte})]: every way to damage one entry of these folders, one link of these paths' first clusters or the
+    start of their data. Only what changes the disk, and the same change only once."""
+    v, out = Vol(data), []
+    for folder in folders:
+        for c in v.chain(v.slot(folder)[1] if folder.strip("/") else v.root):
+            for at in range(v.at(c), v.at(c) + 512, 32):
+                d = v.b[at:at + 32]
+                if d[0] in (0, 0xE5):
+                    continue
+                name = f"long name at {at % 512}" if d[11] == 0x0F else d[:11].decode("latin1").rstrip()
+                out += [(f"{folder.rstrip('/')}/{name}, {how}", {at + i: x}) for how, i, x in (
+                    ("deleted", 0, 0xE5), ("end of the folder", 0, 0), ("first letter", 0, d[0] ^ 1), ("second letter", 1, d[1] ^ 4),
+                    ("kind", 11, d[11] ^ 0x10), ("part of a long name", 11, 0x0F), ("place, high", 20, d[20] ^ 0xFF),
+                    ("place", 26, d[26] ^ 0xFF), ("size", 28, d[28] ^ 0xFF))]
+    for p in paths:
+        c = v.slot(p)[1]
+        out += [(f"{p}, FAT {'and'.join(str(t + 1) for t in tables)} {to:x}", {(v.rsv + t * v.fsz) * 512 + c * 4 + i: x for t in tables
+                 for i, x in enumerate(struct.pack("<I", to))}) for tables in ((0,), (1,), (0, 1)) for to in (0, 0x0FFFFFFF, c + 7)]
+        out += [(f"{p}, first {n} bytes 0", dict.fromkeys(range(v.at(c), v.at(c) + n), 0)) for n in (1, 32, 64, 512)]
+    once = {}
+    for what, patch in out:
+        real = tuple((at, x) for at, x in sorted(patch.items()) if v.b[at] != x)
+        if real:
+            once.setdefault(real, what)
+    return [(what, dict(real)) for real, what in once.items()]
 
 
 def damage(data, rng):

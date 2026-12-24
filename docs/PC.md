@@ -9,7 +9,7 @@
 
 [![做一支開機隨身碟，插上電腦，從它開機：繪製的 Acer Chromebook Spin 714，螢幕上是兩張設定過程的實機截圖](../showcase/way-pc.zh-TW.webp)](../showcase/way-pc.zh-TW.mp4)
 
-- 下載與版本說明：[GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases)（已發布的版本見 [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md)，下一版的草稿見 [docs/RELEASE-NOTES.md](RELEASE-NOTES.md)，皆為中英雙語）
+- 下載與版本說明：[GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases)（目前這一版見 [docs/RELEASE-NOTES.md](RELEASE-NOTES.md)，以前的版本見 [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md)，皆為中英雙語）
 - 實機證據：KANO 0023 已通過內建 SSD 保留資料更新及原生相機驗收。[內建 SSD 結果](STATUS-KANO.md) · [先前的 USB 相機與 s2idle 驗收](VERIFICATION-v0.3.3.md) · [v0.3.0 驗收](VERIFICATION-v0.3.0.md) · [v0.3.1](VERIFICATION-v0.3.1.md) · [v0.2.3](VERIFICATION-v0.2.3.md)
 - 原始碼與 issue：[gitlab.com/aa22396584/googlebook-anywhere](https://gitlab.com/aa22396584/googlebook-anywhere)（正本）。GitHub 上的 [akari-sora/googlebook-anywhere](https://github.com/akari-sora/googlebook-anywhere) 是唯讀鏡像，issue 與下載請到 GitLab。
 
@@ -82,7 +82,7 @@ sudo install/write-usb.sh ~/gbos-work/build/image/googlebook-kano.img /dev/disk/
 | 耳機孔 | ⚪ 未驗證 |
 | USB-C 資料與外接螢幕 | 🟡 預設開啟（`typec`）。issue #12 使用者回報可用；維護者尚未實機確認。載入 EC 後的 S0ix 也尚未量到 |
 | 螢幕關著時用鍵盤叫醒 | ⚠️ 已知問題，請用電源鍵或開合上蓋 |
-| 不屬於 Googlebook 的開機項目 | ⚠️ 已知問題：更新會刪掉它們，事先不會提醒你，通常連它們啟動的 kernel 也會刪掉，請先備份，見 [升級](UPGRADE.md#你自己加的開機項目) |
+| 不屬於 Googlebook 的開機項目 | 🟡 從 v0.3.7 起更新會留著它們（只在合成磁碟與虛擬機上測過）；v0.3.6 以前（含）的更新程式會刪掉，所以更新前先 `git pull`，見 [升級](UPGRADE.md#你自己加的開機項目) |
 | 自動旋轉、光感測 | ❌ 目前 Android 沒有可用感測器 |
 | 鍵盤背光調整 | ⚠️ v0.3.1 含背光曲線來源修正，尚未實機驗證；先前 R6 USB 候選可控制亮／滅，但曲線有缺陷，詳見 [KANO 狀態](STATUS-KANO.md) |
 | 內建相機 | 🟡 內建 A 槽使用 0023 選用 overlay，實拍 1924×1092 JPEG 並在相簿重開。79.19 秒的 1080p H.264 影片完整解出 2,376 幀。受控橫移與色彩調整仍待驗收。 |
@@ -273,8 +273,8 @@ install/gbos-report.sh --probe gbos-probe --out gbos-report
 
 | 文件 | 內容 |
 |---|---|
-| [docs/RELEASE-NOTES.md](RELEASE-NOTES.md) | 下一版的草稿：變更與已知問題（中英雙語） |
-| [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md) | 所有已發布版本的發行說明，最新的在最前面（中英雙語） |
+| [docs/RELEASE-NOTES.md](RELEASE-NOTES.md) | 目前這一版的變更與已知問題（中英雙語） |
+| [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md) | 以前各版本的發行說明，最新的在最前面（中英雙語） |
 | [docs/COMPATIBILITY.md](COMPATIBILITY.md)（[English](COMPATIBILITY.en.md)） | 哪些機器可以裝、CPU 最低需求 |
 | [docs/STATUS-KANO.md](STATUS-KANO.md) | KANO 各子型號與每項功能的驗證狀態 |
 | [docs/FIRMWARE.md](FIRMWARE.md)（[English](FIRMWARE.en.md)） | 換成 UEFI 韌體的步驟與風險 |

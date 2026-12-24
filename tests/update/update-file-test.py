@@ -44,7 +44,7 @@ class Esp:
         return self.files[path]
 
 
-def release(vendor="v1", build=16452207, model="KANO", avb=None):
+def release(vendor="v1", build=16452207, model="KANO", avb=None, version="0.3.6"):
     """What gbos-update.py's Release offers, with small data. vendor_a has two extents."""
     parts = {"system": rnd("sys", 5 * MIB), "vendor": rnd(vendor, uf.CHUNK) + bytes(uf.CHUNK) + rnd("tail", 4096)}
     first, sup, dyn = 2048, bytearray(2048 * 512), {}
@@ -64,7 +64,8 @@ def release(vendor="v1", build=16452207, model="KANO", avb=None):
            "/loader/entries/lapis-quiet.conf": b"title q\n", "/loader/entries/lapis-debug.conf": b"title d\n"}
     rel = SimpleNamespace(layout=layout, lp=SimpleNamespace(first=first), dyn=dyn, super_size=len(sup), key=avb or "0" * 64,
                           super_rd=lambda o, n: sup[o:o + n], read_phys=lambda n: iter((phys[n][:5], phys[n][5:])), esp=Esp(esp),
-                          entries={"lapis-quiet.conf": 1, "lapis-debug.conf": 1}, model=model, build=build)
+                          entries={"lapis-quiet.conf": 1, "lapis-debug.conf": 1}, model=model, build=build,
+                          bc=f"androidboot.slot_suffix=_a\nandroidboot.gbos_release={version}\n".encode())
     want = {("dyn", k): v for k, v in parts.items()} | {("phys", n): phys[f"{n}_a"] for n in ENG.SLOT_PHYS} \
         | {("esp", k): v for k, v in esp.items()} | {("head", "super"): sup[:first * 512]}
     return rel, want
@@ -81,8 +82,8 @@ class UpdateFileTests(unittest.TestCase):
         cls.rel, cls.want = release("v2")
         cls.old, cls.old_want = release("v1")
         cls.full, cls.delta = cls.top / "full.upd", cls.top / "delta.upd"
-        uf.write_update(cls.rel, cls.key, "0.3.6", cls.full, ENG, b"engine bytes")
-        uf.write_update(cls.rel, cls.key, "0.3.6", cls.delta, ENG, b"engine bytes", against=cls.old)
+        uf.write_update(cls.rel, cls.key, cls.full, ENG, b"engine bytes")
+        uf.write_update(cls.rel, cls.key, cls.delta, ENG, b"engine bytes", against=cls.old)
         cls.blob = cls.full.read_bytes()
         n = struct.unpack_from("<Q", cls.blob, 16)[0]
         cls.manifest = cls.blob[4096:4096 + n]
@@ -218,7 +219,7 @@ class UpdateFileTests(unittest.TestCase):
         struct.pack_into(">QQ", vbmeta, 64, 0, len(blob))
         rel, _ = release(avb=ENG.vbmeta_key(bytes(vbmeta)))
         out = self.top / "avb.upd"
-        self.refused("is the AVB key", uf.write_update, rel, self.key, "0.3.6", out, ENG, b"e")
+        self.refused("is the AVB key", uf.write_update, rel, self.key, out, ENG, b"e")
         self.assertFalse(out.exists())
 
     # ---- round trip
@@ -406,23 +407,24 @@ class UpdateFileTests(unittest.TestCase):
     def test_writer_leaves_no_file_when_it_refuses(self):
         d = Path(tempfile.mkdtemp(dir=self.top))
         for bad in ("0.3", "v0.3.6", "0.3.06"):
-            self.refused("not X.Y.Z", uf.write_update, self.rel, self.key, bad, d / "x.upd", ENG, b"e")
+            self.refused("not X.Y.Z", uf.write_update, release(version=bad)[0], self.key, d / "x.upd", ENG, b"e")
+        self.refused("does not say which release", uf.write_update, release(version="0.3.6\nandroidboot.gbos_release=0.3.7")[0], self.key, d / "x.upd", ENG, b"e")
         rel, _ = release(model="KANO\nbuild 1")
-        self.refused("manifest line", uf.write_update, rel, self.key, "0.3.6", d / "x.upd", ENG, b"e")
+        self.refused("manifest line", uf.write_update, rel, self.key, d / "x.upd", ENG, b"e")
         reads = []
 
         def changing(o, n, real=self.rel.super_rd):
             reads.append(o)
             return real(o, n) if reads.count(o) < 2 else bytes(n)
         rel = SimpleNamespace(**{**vars(self.rel), "super_rd": changing})
-        self.refused("changed while it was read", uf.write_update, rel, self.key, "0.3.6", d / "x.upd", ENG, b"e")
+        self.refused("changed while it was read", uf.write_update, rel, self.key, d / "x.upd", ENG, b"e")
         self.assertEqual(list(d.iterdir()), [])
 
     def test_writer_does_not_follow_or_replace_a_part_file(self):
         d = Path(tempfile.mkdtemp(dir=self.top))
         (d / "precious").write_bytes(b"precious")
         (d / "x.upd.part").symlink_to(d / "precious")
-        self.assertRaises(FileExistsError, uf.write_update, self.rel, self.key, "0.3.6", d / "x.upd", ENG, b"e")
+        self.assertRaises(FileExistsError, uf.write_update, self.rel, self.key, d / "x.upd", ENG, b"e")
         self.assertEqual((d / "precious").read_bytes(), b"precious")
         self.assertTrue((d / "x.upd.part").is_symlink())
         self.assertFalse((d / "x.upd").exists())

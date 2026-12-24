@@ -2,6 +2,10 @@
 
 What changed in the project as a whole, newest first. Changes of the PC installer, version by version: [release notes](docs/RELEASE-NOTES.md) and [earlier versions](docs/RELEASE-HISTORY.md).
 
+## 2026-12-24
+
+- **PC installer v0.3.7.** An update keeps the boot entries that you or another system added, and a power cut during an update does less harm. In images built with it, Android no longer shows USB sticks, SD cards or a second NVMe disk. Update the tools first (`git pull`, and make the installer stick again), then the system. [Release notes](docs/RELEASE-NOTES.md)
+
 ## 2026-12-23
 
 - **New: the browser module.** Googlebook OS (arm64 edition) runs in one Chrome tab, from the recovery file you choose. It opens [from a web address](https://akari-sora.github.io/gbos-web/), with nothing to install; [web/README.md](web/README.md) says how, and [web/BUILD.md](web/BUILD.md) how to build and run it yourself.

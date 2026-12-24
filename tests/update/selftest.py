@@ -9,7 +9,7 @@ metadata (three metadata slots, groups for a and b, system_b holding "system_oth
 kernel.efi, an initrd ending in a bootconfig, loader.conf and the three entries, a vbmeta with an AVB public key.
 Every case checks the result byte for byte; every refusal checks that the disk did not change at all.
 """
-import atexit, contextlib, fcntl, hashlib, os, random, resource, re, shutil, struct, subprocess, sys, tempfile, types, uuid, zlib
+import atexit, collections, contextlib, fcntl, hashlib, os, random, resource, re, shlex, shutil, struct, subprocess, sys, tempfile, types, uuid, zlib
 from pathlib import Path
 from unittest import mock
 
@@ -38,6 +38,13 @@ atexit.register(shutil.rmtree, W, True)
 ENV = dict(os.environ, MTOOLS_SKIP_CHECK="1", GBOS_UPDATE_TEST="1", PYTHONDONTWRITEBYTECODE="1")
 MIB = 1 << 20
 RESULTS = []
+# N1 and N2 have another loader.conf than N. The engine gets that text as it would get one of a new release, in one file for
+# this process and for those that run it as a program
+_list = 'auto-firmware no\\n",)'
+assert ENGINE.read_text().count(_list) == 1
+(W / "engine").mkdir()
+(W / "engine/gbos-update.py").write_text(ENGINE.read_text().replace(_list, 'auto-firmware no\\n", "default lapis-quiet.conf\\ntimeout 4\\neditor no\\nauto-firmware no\\n")'))
+ENGINE = W / "engine/gbos-update.py"
 
 
 def ok(cond, what):
@@ -194,7 +201,7 @@ def avb(key_seed, records):
 
 
 def make_release(path, build=16452207, key="k1", vendor="v1", kernel="kern1", model="KANO", keymint="rust_nonsecure",
-                 super_mib=40, esp_mib=8, kernel_kib=256, big=None, dyn_extra=0, plain=True, new_dyn=None, group_mib=None, timeout=5):
+                 super_mib=40, esp_mib=8, kernel_kib=256, big=None, dyn_extra=0, plain=True, new_dyn=None, group_mib=None, timeout=5, release="0.3.6", default="lapis-quiet.conf", editor="no"):
     def with_tree(data, name):
         """data with its dm-verity hash tree at the end, as in a real partition; its vbmeta record"""
         size, salt = len(data) - 64 * 1024, rnd("salt" + name, 32)
@@ -262,14 +269,15 @@ def make_release(path, build=16452207, key="k1", vendor="v1", kernel="kern1", mo
                      "androidboot.vbmeta.digest=" + hashlib.sha256(vb).hexdigest(),
                      "androidboot.hypervisor.protected_vm.supported=0",
                      f"androidboot.vendor.apex.com.android.hardware.keymint=com.android.hardware.keymint.{keymint}",
-                     "androidboot.vendor.apex.com.android.hardware.gatekeeper=com.android.hardware.gatekeeper.nonsecure"])
+                     "androidboot.vendor.apex.com.android.hardware.gatekeeper=com.android.hardware.gatekeeper.nonsecure",
+                     *([f"androidboot.gbos_release={release}"] if release else [])])
     tmp = W / "f"
     tmp.write_bytes(rd + bc); sh("mcopy", "-i", esp, tmp, "::/initrd.img")
     tmp.write_bytes(rnd(kernel, kernel_kib * 1024)); sh("mcopy", "-i", esp, tmp, "::/kernel.efi")
     sh("mmd", "-i", esp, "::/loader"); sh("mmd", "-i", esp, "::/loader/entries"); sh("mmd", "-i", esp, "::/EFI")
     sh("mmd", "-i", esp, "::/EFI/BOOT")
     tmp.write_bytes(rnd("systemd-boot", 5000)); sh("mcopy", "-i", esp, tmp, "::/EFI/BOOT/BOOTX64.EFI")
-    tmp.write_bytes(b"default lapis-quiet.conf\ntimeout %d\neditor no\nauto-firmware no\n" % timeout); sh("mcopy", "-i", esp, tmp, "::/loader/loader.conf")
+    tmp.write_text(f"default {default}\ntimeout {timeout}\neditor {editor}\nauto-firmware no\n"); sh("mcopy", "-i", esp, tmp, "::/loader/loader.conf")
     for n, title in (("lapis-quiet.conf", "quiet"), ("lapis-debug.conf", "safe serial-debug"), ("lapis.conf", "plain"))[:3 if plain else 2]:
         tmp.write_bytes(f"title Googlebook {model} {title}\nlinux /kernel.efi\ninitrd /initrd.img\noptions {OPTS} x={title}\n".encode())
         sh("mcopy", "-i", esp, tmp, f"::/loader/entries/{n}")
@@ -346,9 +354,9 @@ gbu.Disk = Disk
 
 # ------------------------------------------------------------------ cases
 print("== building fake releases", flush=True)
-N = W / "n.img"; info_n = make_release(N, vendor="v1")
+N = W / "n.img"; info_n = make_release(N, vendor="v1", release="0.3.5")
 N1 = W / "n1.img"; info_n1 = make_release(N1, vendor="v2", timeout=4)      # N1 and N2 have another loader.conf than N
-N2 = W / "n2.img"; info_n2 = make_release(N2, vendor="v3", kernel="kern3", timeout=4)
+N2 = W / "n2.img"; info_n2 = make_release(N2, vendor="v3", kernel="kern3", timeout=4, release="0.3.7")
 # a signed update file (install/gbos_update_file.py; nothing installed uses it yet) leaves the disk that the release image
 # it was made from leaves; everything is refused before the first write. Throwaway keys.
 # mutate.py runs either this section (uf- and ue- mutants) or the cases below it (all others).
@@ -375,7 +383,7 @@ if UPDATE_FILE or SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
         try:
             u = uf.Update(kw.pop("read", read), size, upub)
             u.key = kw.pop("key", u.key)
-            uf.install(u, kw.pop("wrap", lambda x: x)(d), gbu, tmp, unknown_release_ok=kw.pop("unknown", True))
+            uf.install(u, kw.pop("wrap", lambda x: x)(d), gbu, tmp)
             return True, ""
         except (uf.Refuse, gbu.Refuse, gbu.Failed) as e:
             return False, str(e)
@@ -404,9 +412,12 @@ if UPDATE_FILE or not os.environ.get("GBOS_UPDATE_ENGINE"):
     shutil.copy(N, DR)
     rc, out = run("apply", DR, "--image", N1, "--mode", "stick")
     rel_n, rel_n1 = uf_release(N, "n"), uf_release(N1, "n1")
+    N7, N8 = W / "uf-n7.img", W / "uf-n8.img"
+    make_release(N7, vendor="v1", release="0.3.7"); make_release(N8, vendor="v2", release="0.3.8")
+    rel_n7, rel_n8 = uf_release(N7, "n7"), uf_release(N8, "n8")
     full, delta = U / "full.upd", U / "delta.upd"
-    uf.write_update(rel_n1, ukey, "0.3.6", full, gbu, b"engine")
-    uf.write_update(rel_n1, ukey, "0.3.6", delta, gbu, b"engine", against=rel_n)
+    uf.write_update(rel_n1, ukey, full, gbu, b"engine")
+    uf.write_update(rel_n1, ukey, delta, gbu, b"engine", against=rel_n)
     for name, path in (("full", full), ("delta", delta)):
         shutil.copy(N, DU)
         ok(not same_disk(DR, DU), f"update file ({name}): the disk differs before the update")
@@ -414,15 +425,15 @@ if UPDATE_FILE or not os.environ.get("GBOS_UPDATE_ENGINE"):
         ok(rc == 0 and rel_u and same_disk(DR, DU), f"update file ({name}): the same disk as an update from the image {why}")
     print(f"     full {full.stat().st_size} bytes, delta {delta.stat().st_size} bytes")
     ok(delta.stat().st_size < full.stat().st_size / 2, "update file: the delta leaves out what the running slot has")
-    ok(uf.installed_release(gbu.Installed(gbu.Disk(str(DU)), tempfile.mkdtemp(dir=U))) == "0.3.6", "update file: the installed release is recorded")
+    ok(uf.installed_release(gbu.Installed(gbu.Disk(str(DU)), tempfile.mkdtemp(dir=U)), gbu) == "0.3.6", "update file: the installed release is known")
 
-    # back into slot a from the recorded release; an older one is refused
+    # back into slot a; an older release is refused
     next_u = U / "next.upd"
-    uf.write_update(rel_n, ukey, "0.3.7", next_u, gbu, b"engine", against=rel_n1)
-    rel_u, why = uf_apply(DU, next_u, unknown=False)
+    uf.write_update(rel_n7, ukey, next_u, gbu, b"engine", against=rel_n1)
+    rel_u, why = uf_apply(DU, next_u)
     ok(rel_u and menu_slots(DU, E).get("lapis-quiet.conf") == "a", f"update file: a second delta goes into slot a, read from slot b {why}")
     before = hashlib.sha256(DU.read_bytes()).hexdigest()
-    rel_u, why = uf_apply(DU, full, unknown=False)
+    rel_u, why = uf_apply(DU, full)
     ok(not rel_u and "older than this system" in why and hashlib.sha256(DU.read_bytes()).hexdigest() == before, f"update file: an older project release is refused, nothing written: {why}")
 
     # refused before the first write
@@ -433,30 +444,32 @@ if UPDATE_FILE or not os.environ.get("GBOS_UPDATE_ENGINE"):
     blob[at[0]] ^= 1                                               # not a file of the ESP: those are read before any write anyway
     (U / "bad.upd").write_bytes(blob)
     other = U / "other.upd"
-    uf.write_update(rel_n1, ukey, "0.3.6", other, gbu, b"engine", against=rel_n1)
+    uf.write_update(rel_n1, ukey, other, gbu, b"engine", against=rel_n1)
 
 
-    def inconsistent(name, omit=None, build=0):
-        """An update file with a good signature that does not fit together: an item left out, or another Google build."""
-        real, path = uf.items_of, U / f"{name}.upd"
+    def inconsistent(name, omit=None, build=0, release="0.3.6"):
+        """An update file with a good signature that does not fit together: an item left out, another Google build or release."""
+        real, path, bc = uf.items_of, U / f"{name}.upd", rel_n1.bc
+        rel_n1.bc = gbu.bc_set(bc, uf.RELEASE_KEY, release)
         uf.items_of = lambda *a: [i for i in real(*a) if i[:2] != omit]
         rel_n1.build += build
         try:
-            uf.write_update(rel_n1, ukey, "0.3.6", path, gbu, b"engine")
+            uf.write_update(rel_n1, ukey, path, gbu, b"engine")
         finally:
             uf.items_of = real
             rel_n1.build -= build
+            rel_n1.bc = bc
         return path
 
 
     for name, path, kw, want in (("a damaged slot partition", U / "bad.upd", {}, "is damaged"),
                                  ("a delta for another running system", other, {}, "the running system differs"),
-                                 ("an unrecorded installed release", delta, dict(unknown=False), "does not say which release"),
                                  ("a file without a partition", inconsistent("nopart", ("dyn", "product")), {}, "do not match"),
                                  ("a file without a slot partition", inconsistent("nophys", ("phys", "pvmfw")), {}, "do not match"),
                                  ("a file without super metadata", inconsistent("nohead", ("head", "super")), {}, "no super metadata"),
                                  ("a file without a kernel", inconsistent("nokernel", ("esp", "/kernel.efi")), {}, "has no /kernel.efi"),
-                                 ("a file whose content is another build", inconsistent("build", build=1), {}, "than its manifest says")):
+                                 ("a file whose content is another build", inconsistent("build", build=1), {}, "than its manifest says"),
+                                 ("a file whose content is another release", inconsistent("release", release="0.3.7"), {}, "than its manifest says")):
         rel_u, why = uf_apply(DU, path, **kw)
         ok(not rel_u and want in why and hashlib.sha256(DU.read_bytes()).hexdigest() == before, f"update file: {name} is refused, nothing written: {why}")
 
@@ -513,7 +526,7 @@ if UPDATE_FILE or not os.environ.get("GBOS_UPDATE_ENGINE"):
                              ("another KeyMint selection", dict(keymint="other"), "lock screen")):
         img, path = W / "uf-other.img", U / "uf-other.upd"
         make_release(img, vendor="v2", **args)
-        uf.write_update(uf_release(img, name.replace(" ", "-")), ukey, "0.3.6", path, gbu, b"engine")
+        uf.write_update(uf_release(img, name.replace(" ", "-")), ukey, path, gbu, b"engine")
         shutil.copy(N, DU)
         rel_u, why = uf_apply(DU, path)
         ok(not rel_u and want in why and hashlib.sha256(DU.read_bytes()).hexdigest() == before, f"update file: {name} is refused, nothing written: {why}")
@@ -521,25 +534,35 @@ if UPDATE_FILE or not os.environ.get("GBOS_UPDATE_ENGINE"):
     rel_u, why = uf_apply(DU, full, key=rel_n.key)
     ok(not rel_u and "is the AVB key" in why and hashlib.sha256(DU.read_bytes()).hexdigest() == before, f"update file: the AVB key as update key is refused: {why}")
 
-    # a disk with 0.3.6 in slot b; the record of the installed release
+    # a disk with 0.3.6 in slot b; which release is installed
     D6 = W / "uf-036.img"
     shutil.copy(N, D6)
     ok(uf_apply(D6, full)[0], "update file: 0.3.6 installed in slot b")
 
 
-    good = esp_read(D6, E, "/gbos/b/release.txt")
-    for name, data, want in (("cut off", good[:-20], "is damaged"), ("of another build", good.replace(b"build 1", b"build 2"), "is damaged"),
-                             ("empty", b"", "is damaged"), ("without a version", good.replace(b"0.3.6", b"0.3"), "not X.Y.Z"),
-                             ("of an image", good.replace(b"signed update file, release 0.3.6", b"image 0.3.6"), "does not say which release")):
-        shutil.copy(D6, DU); esp_write(DU, "/gbos/b/release.txt", data)
+    initrd = esp_read(D6, E, "/gbos/b/initrd.img")
+    rd, bc = gbu.split_initrd(initrd)
+    line = b"androidboot.gbos_release=0.3.6"
+    for name, new, want in (("without a release", bc.replace(line + b"\n", b""), "update it from the installer stick once"),
+                            ("with two releases", bc + line + b"\n", "update it from the installer stick once"),
+                            ("with a malformed release", bc.replace(line, line[:-2]), "not X.Y.Z"),
+                            ("of a newer release", bc.replace(line, line[:-1] + b"9"), "older than this system (0.3.9)")):
+        shutil.copy(D6, DU); esp_write(DU, "/gbos/b/initrd.img", rd + gbu.bc_blob(new))
         was = hashlib.sha256(DU.read_bytes()).hexdigest()
-        rel_u, why = uf_apply(DU, next_u, unknown=want == "is damaged")
-        ok(not rel_u and want in why and hashlib.sha256(DU.read_bytes()).hexdigest() == was, f"update file: a release record {name} is refused: {why}")
-    real, inst6 = gbu.Fat.ls, gbu.Installed(gbu.Disk(str(D6)), tempfile.mkdtemp(dir=U))
-    gbu.Fat.ls = lambda self, path: [] if path == "/gbos/b" else real(self, path)
-    got = uf.installed_release(inst6)
-    gbu.Fat.ls = real
-    ok(got == "0.3.6", f"update file: a folder that mtools cannot list is no missing record: {got}")
+        rel_u, why = uf_apply(DU, next_u)
+        ok(not rel_u and want in why and hashlib.sha256(DU.read_bytes()).hexdigest() == was, f"update file: a system {name} is refused, nothing written: {why}")
+    shutil.copy(D6, DU); esp_has(DU, E, "/gbos/a") or sh("mmd", "-i", f"{DU}@@{E}", "::/gbos/a"); esp_write(DU, "/gbos/a/initrd.img", rd + gbu.bc_blob(bc.replace(line, line[:-1] + b"5")))
+    esp_write(DU, "/loader/entries/lapis-debug.conf", esp_read(DU, E, "/loader/entries/lapis-debug.conf").replace(b"/gbos/b/initrd.img", b"/gbos/a/initrd.img"))
+    rel_u, why = uf_apply(DU, next_u)
+    ok(not rel_u and "which release is installed" in why, f"update file: two releases on the menu for one slot are refused: {why}")
+    old_system = W / "uf-old.img"
+    make_release(old_system, vendor="v1", release=None)                  # an install from before the images carried it
+    shutil.copy(old_system, DU)
+    rel_u, why = uf_apply(DU, full)
+    rc, out = run("apply", DU, "--image", N1, "--mode", "stick")
+    second = uf_apply(DU, next_u)
+    ok(not rel_u and "from the installer stick once" in why and rc == 0 and second[0], f"update file: an older install needs one update from the stick, then files work {second[1]}")
+    drop(old_system)
 
     # from a release whose system_b was left empty: both updates give the disk that the image updates give, also after a stop
     NE, R1, R2 = W / "uf-empty.img", W / "uf-ref1.img", W / "uf-ref2.img"
@@ -550,7 +573,7 @@ if UPDATE_FILE or not os.environ.get("GBOS_UPDATE_ENGINE"):
     shutil.copy(NE, R1)
     rc, out = run("apply", R1, "--image", N1, "--mode", "stick")
     shutil.copy(R1, R2)
-    rc2, out = run("apply", R2, "--image", N, "--mode", "stick")
+    rc2, out = run("apply", R2, "--image", N7, "--mode", "stick")
     ok(rc == rc2 == 0 and not same_disk(NE, N), "empty system_b: the reference disks, updated from the images")
     for name, path in (("full", full), ("delta", delta)):
         shutil.copy(NE, DU)
@@ -559,7 +582,7 @@ if UPDATE_FILE or not os.environ.get("GBOS_UPDATE_ENGINE"):
         gbu.FAIL_AT = ""
         ok(not rel_u and "test hook" in why and menu_slots(DU, E).get("lapis-quiet.conf") == "a", f"empty system_b ({name}): after a stopped first update slot a still starts")
         first, whole = uf_apply(DU, path), same_disk(R1, DU)
-        second = uf_apply(DU, next_u, unknown=False)
+        second = uf_apply(DU, next_u)
         ok(first[0] and whole and second[0] and same_disk(R2, DU), f"empty system_b ({name}): the same disk as from the images after the first and the second update {first[1]}{second[1]}")
     drop(NE, R1, R2)
 
@@ -577,7 +600,7 @@ if UPDATE_FILE or not os.environ.get("GBOS_UPDATE_ENGINE"):
         gbu.Disk.sync_drop = lambda self: (note("flush"), real[2](self))[1]
         gbu.write_stream = lambda *a: (note("slot data"), real[3](*a))[1]
         try:
-            return uf_apply(disk, path, unknown=False)[1], log
+            return uf_apply(disk, path)[1], log
         finally:
             gbu.Fat.replace, gbu.Fat.delete, gbu.Disk.sync_drop, gbu.write_stream = real
 
@@ -595,11 +618,11 @@ if UPDATE_FILE or not os.environ.get("GBOS_UPDATE_ENGINE"):
     ok(log[-2:] == ["delete " + gbu.STATE, "flush"] and "flush" in log[log.index("write /loader/loader.conf"):-2] and log.index("write /loader/loader.conf") > first,
        "flushed: the menu, before the state file goes")
     after_upd, older = U / "after.upd", U / "older.upd"
-    uf.write_update(rel_n1, ukey, "0.3.8", after_upd, gbu, b"engine", against=rel_n)
-    uf.write_update(rel_n1, ukey, "0.3.6", older, gbu, b"engine")
+    uf.write_update(rel_n8, ukey, after_upd, gbu, b"engine", against=rel_n7)
+    uf.write_update(rel_n1, ukey, older, gbu, b"engine")
     D8, DS = W / "uf-038.img", W / "uf-stopped.img"
     shutil.copy(D7, D8)
-    ok(uf_apply(D8, after_upd, unknown=False)[0], "update file: 0.3.8 goes into slot b as a delta to 0.3.7")
+    ok(uf_apply(D8, after_upd)[0], "update file: 0.3.8 goes into slot b as a delta to 0.3.7")
     for stop, phase in ((menu + "prev-lapis-quiet.conf", ""), (menu + "lapis-quiet.conf", ""), (menu + "lapis-debug.conf", "part"),
                         ("write /loader/loader.conf", "all"), ("write /gbos/a/release.txt", "all"), ("delete " + gbu.STATE, "all")):
         where = "a stop before " + stop.replace("/loader/entries/", "").replace("write ", "").replace("delete ", "removing ")
@@ -631,13 +654,16 @@ if UPDATE_FILE or not os.environ.get("GBOS_UPDATE_ENGINE"):
     shutil.copy(D6, DU)
     was, real_disk = sha(DU), gbu.Disk
     gbu.Disk = lambda path, write=False: real_disk(path)
-    rel_u, why = uf_apply(DU, next_u, unknown=False)
+    rel_u, why = uf_apply(DU, next_u)
     gbu.Disk = real_disk
     ok(not rel_u and "open for reading only" in why and sha(DU) == was, f"update file: a disk opened for reading only is refused, nothing written: {why}")
     traced(DU, next_u, menu + "lapis-debug.conf")
     _, log = traced(DU, next_u)
     ok([x for x in log if x.startswith(menu)] == [menu + n for n in ("lapis-debug.conf", "lapis.conf")] and
        all(log[log.index(x) + 1] == "flush" for x in log if x.startswith(menu)), f"a half-changed menu: only the missing entries are written, each one flushed: {log}")
+    shutil.copy(D6, DU); their_conf = "# M\xfcnchen\ndefault lapis-quiet.conf\ntimeout 9\n".encode("latin1"); esp_write(DU, gbu.LOADER_CONF, their_conf)
+    traced(DU, next_u, menu + "lapis-debug.conf"); why, _ = traced(DU, next_u)
+    ok(not why and esp_read(DU, E, gbu.LOADER_CONF) == their_conf and menu_slots(DU, E)["lapis-debug.conf"] == "a", f"a half-changed menu, a letter in loader.conf that is not UTF-8: finished, and the file is as it was {why}")
     for normal_there in (True, False):                             # a cut may have taken the normal entries: "previous version" is all that starts
         shutil.copy(D6, DU)
         traced(DU, next_u, menu + "lapis-quiet.conf")
@@ -670,12 +696,13 @@ if UPDATE_FILE or not os.environ.get("GBOS_UPDATE_ENGINE"):
 
 
     new_kernel = U / "kernel.upd"
-    uf.write_update(uf_release(N2, "n2"), ukey, "0.3.7", new_kernel, gbu, b"engine")
+    uf.write_update(uf_release(N2, "n2"), ukey, new_kernel, gbu, b"engine")
     with_updater(N, DU, "/kernel.efi")
     was = updater_files(DU, "/kernel.efi")
-    first, second = uf_apply(DU, full), uf_apply(DU, new_kernel, unknown=False)
+    first, second = uf_apply(DU, full), uf_apply(DU, new_kernel)
     ok(first[0] and second[0] and len(was) == 3 and updater_files(DU, "/kernel.efi") == was, f"the updater's entry, initrd and kernel survive two updates {first[1]}{second[1]}")
-    ok("gbos-self-update.conf" not in gbu.Installed(gbu.Disk(str(DU)), tempfile.mkdtemp(dir=U)).slot_of, "the updater's entry counts for no slot")
+    ok(gbu.UPDATER not in gbu.Installed(gbu.Disk(str(DU)), tempfile.mkdtemp(dir=U)).slot_of and esp_has(DU, E, "/loader/entries/" + gbu.UPDATER), "the updater's entry counts for no slot")
+    ok(len(gbu.UPDATER) <= 13, "the updater's entry takes one place of the menu's folder less than a longer name")
     with_updater(N, DU, "/kernel.efi")
     why, _ = traced(DU, new_kernel, "slot data")
     rc, out = run("apply", DU, "--image", N2, "--mode", "stick", "--without-fallback", env=dict(ENV, GBOS_UPDATE_TEST_NO_PREV_ROOM="1"))
@@ -726,7 +753,7 @@ if UPDATE_FILE or not os.environ.get("GBOS_UPDATE_ENGINE"):
     rel_u, why = uf_apply(DU, full)
     opts = [gbu.entry_parse(esp_read(DU, E, "/loader/entries/" + n).decode())["options"].split() for n in ("lapis-quiet.conf", "lapis-debug.conf", "prev-lapis-quiet.conf")]
     ok(rel_u and all("initcall_blacklist=mei_me_driver_init" in o and LIFT not in o for o in opts), f"update file: the internal disk stays one {why}")
-    drop(DR, DU, D6, D7, D8, DS)
+    drop(DR, DU, D6, D7, D8, DS, N7, N8)
 if UPDATE_FILE:
     finish()
 
@@ -799,11 +826,11 @@ if SECTION == "power-loss" or not os.environ.get("GBOS_UPDATE_ENGINE"):
 
 # the same with the sectors themselves, so that the boot partition is torn (cuts.py); the next update repairs and finishes it
 if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
-    from cuts import Cuts, Recorder, copy, replay, stick_of, windows
-    from fat_damage import Vol, damage
+    from cuts import BESIDE, Cuts, Recorder, copy, replay, stick_of, windows
+    from fat_damage import Vol, damage, one_damage
     os.environ["GBOS_UPDATE_TEST"] = "1"
     ESP_LEN = info_n["layout"]["EFI-SYSTEM"] * MIB
-    N3 = W / "n3.img"; make_release(N3, vendor="v4", kernel="kern4")
+    N3 = W / "n3.img"; make_release(N3, vendor="v4", kernel="kern4", release="0.3.7")
     cuts = Cuts(gbu, E, ESP_LEN, W)
     real_limit, gbu.FAT_LIMIT = gbu.FAT_LIMIT, 20    # an engine that lets mtools hang fails sooner
 
@@ -858,7 +885,7 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
         return rec.events
 
     def report(name, *args, **kw):
-        if CUTS_OF == "named" or CUTS_OF == "stick" and "installer stick" not in name:
+        if CUTS_OF in ("named", "own", "folder") or CUTS_OF == "stick" and "installer stick" not in name:
             return
         had = len(cuts.failed)
         n, torn = cuts.check(name, *args, **kw)
@@ -869,8 +896,8 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
 
     rels = {n: uf_release(p, "cuts-" + n) for n, p in (("n1", N1), ("n3", N3))}
     first, after_first = U / "cuts-1.upd", U / "cuts-2.upd"
-    uf.write_update(rels["n1"], ukey, "0.3.6", first, gbu, b"engine")
-    uf.write_update(rels["n3"], ukey, "0.3.7", after_first, gbu, b"engine", against=rels["n1"])
+    uf.write_update(rels["n1"], ukey, first, gbu, b"engine")
+    uf.write_update(rels["n3"], ukey, after_first, gbu, b"engine", against=rels["n1"])
     A1, A2, AS, S, S1, SA = (W / f"cuts-{n}.img" for n in ("a1", "a2", "as", "s", "s1", "sa"))
     ev = ev1 = recorded(N, A1, lambda d: uf_apply(d, first))
     refs = []
@@ -906,7 +933,7 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
         return then, good
 
     report("update file, the same again", N, ev, *again(lambda d: uf_apply(d, first), A1, N1), CUTS)
-    ev2 = recorded(A1, A2, lambda d: uf_apply(d, after_first, unknown=False))
+    ev2 = recorded(A1, A2, lambda d: uf_apply(d, after_first))
     report("next update file as a delta, the same again", A1, ev2, *again(lambda d: uf_apply(d, after_first), A2, N3), CUTS)
     report("update file, then another release from an image", N, ev, from_image(N3), holds(N3), CUTS, seed=2)
     make_release(S, vendor="v1", kernel_kib=3900)
@@ -918,7 +945,7 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
     # entries, which no update writes, and its copy of slot a
     def with_stick(img, start, default):
         shutil.copy(start, img)
-        for n in ("lapis-quiet.conf", "lapis-debug.conf", "lapis.conf"):
+        for n in gbu.ENTRIES[:3 if esp_has(img, E, "/loader/entries/lapis.conf") else 2]:
             esp_write(img, "/loader/entries/" + n, esp_read(img, E, "/loader/entries/" + n).replace(LIFT.encode(), b"initcall_blacklist=mei_me_driver_init"))
         esp_write(img, "/loader/loader.conf", esp_read(img, E, "/loader/loader.conf").replace(b"-quiet.conf", b"-%s.conf" % default.encode()))
         with open(x := stick_of(img), "wb") as f:
@@ -932,16 +959,15 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
                            *((f"/loader/entries/gbos-{n}.conf", entry(n, "/gbos-nvme/kernel.efi", "/gbos-nvme/initrd.img")) for n in ("nvme", "nvme-debug"))):
             sh("mcopy", "-i", x, "-", "::" + path, data=data)
 
-    def starts(img, known):
-        """An entry of the disk or of its stick leads to a kernel and an initrd that belong together. Read as firmware
-        does it, through the first file table"""
-        for v in (Vol(cuts.esp(img)), Vol(stick_of(img).read_bytes())):
+    def starts(img, known, alone=False, whole=True):
+        """An entry of the disk or of its stick (alone: of the disk) leads to a kernel and an initrd that belong together. Read
+        as firmware does it, through the first file table. A folder whose clusters do not end in an end mark is empty for the
+        firmware, and mtools reads no such file either: neither counts. whole=False: they count, for the checks that have to
+        refuse something as soon as a version may start"""
+        for v in (Vol(cuts.esp(img)), *(() if alone else (Vol(stick_of(img).read_bytes()),))):
             def read(path):
-                at, c, _ = v.slot(path)
-                out, size = bytearray(), struct.unpack_from("<I", v.b, at + 28)[0]
-                while len(out) < size and 2 <= c < v.n + 2:
-                    out, c = out + v.b[v.at(c):v.at(c) + 512], v.link(0, c) & 0x0FFFFFFF
-                return bytes(out[:size])
+                at, c, _ = v.slot(path, whole)
+                return b"".join(v.b[v.at(x):v.at(x) + 512] for x in v.chain(c, whole=whole))[:struct.unpack_from("<I", v.b, at + 28)[0]]
             for n in (*gbu.ENTRIES, *(gbu.PREV + n for n in gbu.ENTRIES), "gbos-nvme.conf", "gbos-nvme-prev.conf", "gbos-nvme-debug.conf"):
                 try:
                     e = gbu.entry_parse(read("/loader/entries/" + n).decode())
@@ -951,8 +977,573 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
                     pass
         return False
 
-    DI, D1, DT, DR2 = (W / f"cuts-{n}.img" for n in ("i", "i1", "it", "ir"))
-    for name, start, rel, default in (("both versions", N, N1, "quiet"), ("one version", S, S1, "quiet"), ("both versions, debug the default", N, N1, "debug")) if CUTS_OF in ("", "stick") else ():
+    # ---- the boot menu's folder and what somebody else put on it. Every start disk below is one that a release or an update leaves
+    M, own = "/loader/entries/", lambda rel, d, *extra: quiet("apply", d, "--image", rel, "--mode", "stick", *extra)
+
+    def put_there(img, files):
+        """Somebody's own files, as mtools or another system writes them. Returns {path in small letters: content}"""
+        files = {p: d(img) if callable(d) else d for p, d in files.items()}
+        for p, d in files.items():
+            for k in range(2, p.count("/") + 1):
+                if not esp_has(img, E, "/".join(p.split("/")[:k])):
+                    sh("mmd", "-i", f"{img}@@{E}", "::" + "/".join(p.split("/")[:k]))
+            sh("mcopy", "-o", "-i", f"{img}@@{E}", "-", "::" + p, data=d)
+        return {p.lower(): d for p, d in files.items()}
+
+    def not_as_it_was(img, theirs):
+        """What of somebody's own is not there any more, byte for byte; read with our own reader, a torn disk as well"""
+        c = cuts.reader(img)[1]
+        have = {p.lower(): (x, c.sizes[p]) for p, x in c.files.items()}
+        return [p for p, d in theirs.items() if p not in have or c.bytes_of(have[p][0])[:have[p][1]] != d]
+
+    def pairs_of(img):
+        """The kernel and initrd that each of our entries starts"""
+        out = set()
+        for n in gbu.OUR_ENTRIES:
+            with contextlib.suppress(gbu.Refuse, RuntimeError):
+                e = gbu.entry_parse(esp_read(img, E, M + n).decode()); out.add((esp_read(img, E, e["linux"]), esp_read(img, E, e["initrd"][-1])))
+        return out
+
+    def places_of(img, folder="/loader/entries"):
+        """(clusters of a folder, places in use)"""
+        row = cuts.reader(img)[1].layout()["places"][folder]
+        return len(row) // 16, sum(x is not None for x in row)
+
+    def started(img, n):
+        """What the files hold that an entry names, whatever letters and slashes it uses"""
+        c = cuts.reader(img)[1]
+        have = {p.lower(): c.bytes_of(x)[:c.sizes[p]] for p, x in c.files.items()}
+        return {x: have.get(x) for x in gbu.named_files(have[M + n.lower()].decode(), have, gbu.OUR_BOOT_FILE)}
+
+    quiet_of = lambda img: esp_read(img, E, M + "lapis-quiet.conf").replace(b"options ", b"options snd_hda_intel.blacklist=1 ")
+    linux = lambda *lines: ("title Another system\n" + "\n".join(lines) + "\n").encode()
+    kernel, ram = {"/vmlinuz-linux": rnd("their kernel", 90000)}, {"/initramfs-linux.img": rnd("their initramfs", 90000)}
+    KINDS = {                                        # name: (files, at which update in a row it stops: 0 never)
+        "another Linux": ({M + "arch.conf": linux("linux /vmlinuz-linux", "initrd /initramfs-linux.img", "options rw"), **kernel, **ram}, 0),
+        "an efi entry": ({M + "tool.conf": linux("efi /EFI/tool/memtest.efi"), "/EFI/tool/memtest.efi": rnd("a tool", 60000)}, 0),
+        "no initrd": ({M + "tiny.conf": linux("linux /vmlinuz-linux", "options quiet"), **kernel}, 0),
+        "an entry that nobody can read": ({M + "odd.conf": rnd("odd", 700)}, 0),
+        "long names, in a folder of their own": ({M + "another-linux-with-a-long-name-6.18.2-arch1-1.conf": linux("linux \\Arch Linux\\vmlinuz", "initrd /arch linux/intel ucode.img"),
+                                                  "/Arch Linux/vmlinuz": rnd("v", 60000), "/Arch Linux/intel ucode.img": rnd("u", 9000)}, 0),
+        "a menu folder without a free place": ({**{M + f"e{i}.conf": linux("linux /vmlinuz-linux", f"options x={i}") for i in range(4)}, **kernel}, 0),
+        "a copy of ours": ({M + "nosound.conf": quiet_of}, 2),
+        "a copy of ours with a long name": ({M + "googlebook-nosound.conf": quiet_of}, 2),
+        "a copy of ours, other letters and slashes": ({M + "MINE.CONF": lambda i: quiet_of(i).replace(b"/kernel.efi", b"\\KERNEL.EFI").replace(b"/initrd.img", b"\\Initrd.img")}, 2),
+        "a copy of ours with files of its own": ({M + "copy.conf": lambda i: re.sub(rb"(linux|initrd) \S*/(kernel\.efi|initrd\.img)", rb"\1 /mine/\2", quiet_of(i)),
+                                                  "/mine/x/none.txt": b"x", **{f"/mine{p}": (lambda i, p=p: next(d for x, d in started(i, "lapis-quiet.conf").items() if x.endswith(p[-4:]))) for p in ("/kernel.efi", "/initrd.img")}}, 2),
+        "two copies of ours": ({M + "a.conf": quiet_of, M + "b.conf": quiet_of}, 2),
+    }
+
+    if CUTS_OF in ("", "own", "folder"):
+        # the start disks: as every image since v0.2.0 makes them, as v0.1.0 did, and after one and two updates by 0.3.6
+        O1, O2, O3, O4 = (W / f"own-r{i}.img" for i in (1, 2, 3, 4))
+        make_release(O1, vendor="v2", plain=False, timeout=4); make_release(O2, vendor="v3", kernel="kern3", plain=False, release="0.3.7"); make_release(O3, vendor="v4", plain=False)
+        make_release(O4, vendor="v5", plain=False, build=16452999)
+        START = {n: W / f"own-s{i}.img" for i, n in enumerate(("fresh", "v0.1.0", "0.3.6 updated once", "0.3.6 updated twice"))}
+        make_release(START["fresh"], vendor="v1", plain=False); shutil.copy(N, START["v0.1.0"])
+        old_engine = types.ModuleType("gbu036_own"); old_engine.__file__ = str(ROOT / "install/gbos-update.py")
+        exec(compile((ROOT / "tests/update/fixtures/gbos-update-0.3.6.py.txt").read_bytes(), "gbos-update-0.3.6", "exec"), old_engine.__dict__)
+        for name, before, rel in (("0.3.6 updated once", "fresh", O3), ("0.3.6 updated twice", "0.3.6 updated once", O2)):
+            shutil.copy(START[before], START[name])
+            done, why = quiet("apply", START[name], "--image", rel, "--mode", "stick", engine=old_engine)
+            ok(done, f"own entries: a disk that 0.3.6 updated {why}")
+        OW, OA, OB = W / "own-w.img", W / "own-a.img", W / "own-b.img"
+        beside = lambda rel, d: quiet("apply", d, "--image", rel, "--mode", "nvme", "--stick-boot", stick_of(d))
+        on_x = lambda img, files: [sh("mcopy", "-o", "-i", stick_of(img), "-", "::" + p, data=d) for p, d in files.items()]
+        changed = lambda img, files: [p for p, d in files.items() if on_stick(img).get(p) != d]
+        FULL = {M + f"mine-{i}.conf": linux("linux /vmlinuz-linux", f"options x={i}") for i in range(7)}
+        FROM_NOW, NEXT, NO_DATA = "starts the previous version from now on", "The next update has to replace that version, and stops until you have deleted this entry", "may not start with your data any more"
+        esp_device = lambda img: f"{os.path.realpath(img)}{'p' if str(img)[-1].isdigit() else ''}{gbu.gpt_read(gbu.Disk(str(img)))[gbu.ESP]['n']}"
+        order_of = lambda said, *parts: [said.find(x) for x in parts]
+
+        def typed(said, spec, device):
+            """The commands in a message, run by a shell as they are. Only /mnt is another folder, and sudo, mount and umount are
+            stand-ins: what they copy out of the partition and back is what the commands did. Returns what went wrong"""
+            lines, at = [x.strip() for x in said.splitlines() if x.startswith("    sudo ")], Path(tempfile.mkdtemp(dir=W)) / "m"
+            at.mkdir(); q = shlex.quote
+            here = ("set -e\nsudo() { \"$@\"; }\nlist() { (cd \"$2\"; find . -type f | LC_ALL=C sort) > \"$2.$1\"; }\n"
+                    f"mount() {{ [ \"$1\" = {q(device)} ] || {{ echo \"mounts $1\"; exit 9; }}; mcopy -s -n -i {q(str(spec))} '::/*' \"$2\"; list was \"$2\"; }}\n"
+                    f"umount() {{ list now \"$1\"; LC_ALL=C comm -23 \"$1.was\" \"$1.now\" | while read -r x; do mdel -i {q(str(spec))} \"::/$x\"; done\n"
+                    f"LC_ALL=C comm -13 \"$1.was\" \"$1.now\" | while read -r x; do mcopy -i {q(str(spec))} \"$1/$x\" \"::/$x\"; done; }}\n")
+            r = subprocess.run(["sh", "-c", here + "\n".join(re.sub(r"(^|[ '])/mnt\b", lambda m: m[1] + str(at), x) for x in lines)], capture_output=True, text=True, env=ENV)
+            shutil.rmtree(at.parent)
+            return "" if r.returncode == 0 and len(lines) > 2 else f"{r.returncode} {r.stdout[-200:]} {r.stderr[-300:]} {lines}"
+
+        def saved(img, theirs, entries):
+            """After those commands: the entries lie beside the folder, byte for byte, and are off the menu; the other files are as they were"""
+            moved = {f"/{n.lower()}.saved": theirs[(M + n).lower()] for n in entries}
+            rest = {p: d for p, d in theirs.items() if p not in {(M + n).lower() for n in entries}}
+            return not_as_it_was(img, {**moved, **rest}) + [n for n in entries if esp_has(img, E, M + n)]
+
+    if CUTS_OF in ("", "own"):
+        # over six updates: the same bytes, or a stop before the first write that names the entry and its files; then the commands of the message, as they are
+        for name, (files, stop) in KINDS.items():
+            for start in ("fresh", "0.3.6 updated once"):
+                shutil.copy(START[start], OW); theirs = put_there(OW, files); entries = sorted(p.rsplit("/", 1)[1] for p in files if p.startswith(M)); ran, bad = [], []
+                for k in range(6):
+                    rel, was, copies = (O1, O2)[k % 2], sha(OW), stop and [started(OW, n) for n in entries]
+                    rc, plan = run("plan", OW, "--image", rel, "--mode", "stick"); bad += [f"plan wrote {k}"] * (sha(OW) != was)
+                    code, out = run("apply", OW, "--image", rel, "--mode", "stick"); ran.append(code)
+                    bad += [f"{k}: {x}" for x in not_as_it_was(OW, theirs)] + [f"{k}: {n} is not named" for n in entries for x in (plan, out) if n.lower() not in x.lower()]
+                    bad += [f"{k}: {rc} {code} {out[-300:]}"] * (rc != code) + ["not refused before the first write"] * (code == 2 and (sha(OW) != was or "nothing was written" not in out))
+                    if not code:                         # what it says about the version that a copy starts from now on, before and at the end
+                        want = len(entries) if stop else 0
+                        bad += [f"{k}: says {x!r} {y.count(x)} times"  for y in (plan, out.partition("UPDATE OK")[2]) for x in (FROM_NOW, NEXT) if y.count(x) != want]
+                        bad += [f"{k}: says that the data may not fit"] * (NO_DATA in plan + out)
+                    if stop and not code:                # it starts what it did before, and that is the previous version now
+                        now = [started(OW, n) for n in entries]
+                        bad += [f"{k}: it starts something else"] * (now != copies or any(sorted(x.values()) != sorted(started(OW, "prev-lapis-quiet.conf").values()) or sorted(x.values()) == sorted(started(OW, "lapis-quiet.conf").values()) for x in now))
+                    if code:
+                        break
+                want = [0] * 6 if not stop else [0] * (stop - 1) + [2]
+                words = [*entries, "on the boot menu of this disk", "which this update replaces", "does not delete what you made", "run the update again", "anew from lapis-quiet.conf"] if stop else []
+                words += sorted({x for n in entries for x in started(OW, n) if x.endswith(".img")}) if stop == 2 and "of its own" not in name else ["the system in slot "] if stop else []
+                ok(ran == want and not bad and all(x.lower() in y.lower() for x in words for y in ((out, plan) if stop else ())) and cuts.fsck(OW) == "",
+                   f"own entries, {name}, {start}: {ran}, the same bytes{', then a stop that names what it is about' if stop else ''} {bad[:3]} {out[-300:] if stop else ''}")
+                if stop:
+                    wrong = typed(out, f"{OW}@@{E}", esp_device(OW)) or saved(OW, theirs, entries)
+                    done, why = own((O1, O2)[(stop - 1) % 2], OW)
+                    ok(not wrong and done and holds((O1, O2)[(stop - 1) % 2])(OW) == "" and not saved(OW, theirs, entries) and cuts.fsck(OW) == "", f"own entries, {name}, {start}: the commands of the message save and delete, and the update goes on {wrong} {why}")
+        # a name that is taken already is not written over
+        shutil.copy(START["fresh"], OW); theirs = put_there(OW, {M + "lapis.conf": linux("linux /vmlinuz-linux"), **kernel, "/lapis.conf.saved": b"older\n", "/x y.conf": b"x"}); own(O1, OW)
+        put_there(OW, {M + "it's mine.conf": quiet_of(OW)}); own(O2, OW)
+        rc, out = run("plan", OW, "--image", O1, "--mode", "stick"); wrong = typed(out, f"{OW}@@{E}", esp_device(OW))
+        ok(rc == 2 and not wrong and not not_as_it_was(OW, theirs) and esp_has(OW, E, "/it's mine.conf.saved") and not esp_has(OW, E, M + "it's mine.conf"), f"own entries: the commands work for a name with a blank and a quote {wrong} {out[-300:]}")
+        shutil.copy(START["fresh"], OW); put_there(OW, {M + "nosound.conf": quiet_of(OW), "/nosound.conf.saved": b"older\n"}); own(O1, OW)
+        rc, out = run("plan", OW, "--image", O2, "--mode", "stick"); wrong = typed(out, f"{OW}@@{E}", esp_device(OW))
+        ok(rc == 2 and not wrong and esp_read(OW, E, "/nosound.conf.saved") == b"older\n" and esp_has(OW, E, "/nosound.conf.saved1"), f"own entries: the commands do not write over what is saved already {wrong} {out[-300:]}")
+        said = gbu.by_hand("/dev/sdx1", ["a\x1b[31m'b.conf"], set()); r = subprocess.run(["bash", "-c", "sudo() { printf '%s\\n' \"$@\"; }\n" + said], capture_output=True, text=True)
+        ok("\x1b" not in said and r.stdout.count("/mnt/loader/entries/a\x1b[31m'b.conf") == 2, f"own entries: a name with a control character is not printed as it is, and the command still means it {said!r} {r.stdout!r}")
+        # a release with a newer Google build: the copy may not start any more, and plan and apply say so
+        shutil.copy(START["fresh"], OW); put_there(OW, KINDS["a copy of ours"][0]); (rc, plan), (code, out) = (run(s, OW, "--image", O4, "--mode", "stick") for s in ("plan", "apply"))
+        ok(rc == code == 0 and NO_DATA in plan and NO_DATA in out.partition("UPDATE OK")[2], f"own entries: a copy of ours and a newer Google build: it may not start with the data any more {out[-300:]}")
+        # an update that stopped while the disk's own menu starts nothing, and then somebody makes a copy of the new entry
+        shutil.copy(S, OW); gbu.FAIL_AT = "bootfiles"; stopped, _ = own(S1, OW, "--without-fallback"); gbu.FAIL_AT = ""
+        theirs = put_there(OW, {M + "mine.conf": quiet_of(S).replace(b"/kernel.efi", b"/gbos/b/kernel.efi").replace(b"/initrd.img", b"/gbos/b/initrd.img")}); was = sha(OW)
+        nothing = not starts(OW, pairs_of(S), alone=True); (rc, plan), (code, out) = (run(s, OW, "--image", S1, "--mode", "stick", *(["--without-fallback"] * (s == "apply"))) for s in ("plan", "apply"))
+        same = sha(OW) == was; wrong = typed(out, f"{OW}@@{E}", esp_device(OW)) or saved(OW, theirs, ["mine.conf"]); done, why = own(S1, OW, "--without-fallback")
+        ok(not stopped and nothing and rc == code == 2 and same and plan.count("    sudo ") == out.count("    sudo ") == 3 and not wrong and done and holds(S1)(OW) == "",
+           f"own entries: a copy made while the disk starts nothing: the commands of the message, and the same update finishes {(stopped, nothing, rc, code, same)} {wrong} {why} {holds(S1)(OW)} {out[-300:]}")
+
+        # files of somebody else that have the names of ours, or lie in our folders. Two updates later no entry of ours starts the first two any more
+        for what, files in (("with an entry", {M + "debian.conf": linux("linux /kernel.efi", "initrd /initrd.img"), "/kernel.efi": rnd("their kernel.efi", 80000), "/initrd.img": rnd("their initrd.img", 80000)}),
+                            ("without an entry", {"/kernel.efi": rnd("their kernel.efi", 80000), "/initrd.img": rnd("their initrd.img", 80000)}),
+                            ("in the folders of the slots", {"/gbos/a/notes.txt": b"mine a\n", "/gbos/b/notes.txt": b"mine b\n", "/gbos/a/vmlinuz": rnd("v", 9000)})):
+            shutil.copy(START["0.3.6 updated twice"], OW); own(O1, OW); gone = [esp_has(OW, E, x) for x in ("/kernel.efi", "/initrd.img")]
+            theirs = put_there(OW, files); ran = [own((O1, O2)[k % 2], OW) for k in range(6)]
+            ok(not any(gone) and all(r for r, _ in ran) and not not_as_it_was(OW, theirs) and cuts.fsck(OW) == "", f"files that are not ours, {what}: the same after six updates {gone} {[w for _, w in ran if w][:1]} {not_as_it_was(OW, theirs)}")
+        # ours are still cleared away: a fresh image's two files, whose entries a stopped update has removed already
+        shutil.copy(START["fresh"], OW); ran = [own(O1, OW)[0], own(O2, OW)[0]]
+        ok(ran == [True, True] and not esp_has(OW, E, "/initrd.img"), "files of ours: a fresh image's initrd goes with the version that it started")
+        # an entry that nobody can read under a name of ours, and what is left of a file in our folders, are ours: they would be in the way for good
+        for left in (0, 16384):
+            shutil.copy(START["fresh"], OW); put_there(OW, {M + "lapis.conf": rnd("odd 1", 700), M + "prev-lapis-debug.conf": b"", M + "lapis-debug.conf": rnd("odd 2", 700)})
+            sh("mmd", "-i", f"{OW}@@{E}", "::/gbos", "::/gbos/b"); put_there(OW, {"/gbos/b/initrd.img": rnd("half", 300000), "/gbos/b/release.txt": b"googl"})
+            free = gbu.Fat(f"{OW}@@{E}", W).free()[0]; left and sh("mcopy", "-i", f"{OW}@@{E}", "-", "::/mine.bin", data=bytes(free - left)); (rc, plan), (code, out) = (run(s, OW, "--image", O1, "--mode", "stick", *(["--without-fallback"] * (s == "apply"))) for s in ("plan", "apply"))
+            ok(rc == code == 0 and holds(O1)(OW) == "" and cuts.fsck(OW) == "" and not esp_has(OW, E, M + "lapis.conf") and "not ours" not in plan + out, f"own entries: one of our names that nobody can read, half a file in our folder, {left or 'all the'} room: ours, and the update goes in {rc} {code} {out[-300:]}")
+        # an entry of theirs under a name of ours: it stays when no update writes that name, else the stop, and the same for a rollback
+        for n, want in (("lapis.conf", True), ("prev-lapis-quiet.conf", False)):
+            shutil.copy(START["fresh"], OW); theirs = put_there(OW, {M + n: linux("linux /vmlinuz-linux"), **kernel}); was = sha(OW)
+            tried = [run(s, OW, "--image", O1, "--mode", "stick") for s in ("plan", "apply")]; good = not not_as_it_was(OW, theirs)
+            ok(good and all(rc == (0 if want else 2) for rc, _ in tried) and (want or sha(OW) == was and all(f"{n} has the name of one of our own boot entries, but no release or update wrote it like that" in o for _, o in tried)), f"own entries, somebody else's under our name {n}: {'stays' if want else 'refused'} {tried[1][1][-300:]}")
+            if not want:
+                wrong = typed(tried[1][1], f"{OW}@@{E}", esp_device(OW)) or saved(OW, theirs, [n]); done, why = own(O1, OW)
+                ok(not wrong and done and holds(O1)(OW) == "", f"own entries, somebody else's under our name {n}: the commands of the message, and the update goes on {wrong} {why}")
+        # blanks in a path: only the value of the line as a whole tells which file such an entry starts
+        there = {x: x for x in ("/arch linux/vmlinuz", "/arch  linux/vmlinuz", "/a b.efi", "/a.img", "/b c.img", "/vmlinuz")}
+        for line, want in (("linux /Arch Linux/vmlinuz", ["/arch linux/vmlinuz"]), ("linux \t  \\Arch Linux\\vmlinuz \t ", ["/arch linux/vmlinuz"]), ("  linux\t/Arch  Linux/vmlinuz", ["/arch  linux/vmlinuz"]),
+                           ('efi "/a b.efi"', ["/a b.efi"]), ("efi '/a b.efi' ", ["/a b.efi"]), ("initrd /a.img /vmlinuz", ["/a.img", "/vmlinuz"]), ("initrd /a.img\ninitrd /b c.img", ["/a.img", "/b c.img"]),
+                           ("options quiet initrd=\\a.img", ["/a.img"]), ("title /b c.img", []), ("# linux /b c.img", [])):
+            got = sorted(gbu.named_files(line + "\n", there, gbu.OUR_BOOT_FILE)); ok(got == want, f"own entries, the files that {line!r} names: {got}")
+        for n, want in (("lapis.conf", True), ("prev-lapis-quiet.conf", False)):
+            for line, path in (("linux /Arch Linux/vmlinuz linux", "/Arch Linux/vmlinuz linux"), ("linux \t \\Arch  Linux\\vmlinuz \t", "/Arch  Linux/vmlinuz"), ('efi "/My OS/boot loader.efi"', "/My OS/boot loader.efi")):
+                shutil.copy(START["fresh"], OW); theirs = put_there(OW, {M + n: linux(line), path: rnd("their kernel", 90000)}); was = sha(OW)
+                tried = [run(s, OW, "--image", O1, "--mode", "stick") for s in ("plan", "apply")]
+                ok(not not_as_it_was(OW, theirs) and all(rc == (0 if want else 2) for rc, _ in tried) and (want or sha(OW) == was and all(f"{n} has the name of one of our own boot entries" in o for _, o in tried)),
+                   f"own entries, somebody else's under our name {n}, {line!r}: {'stays' if want else 'refused'} {[rc for rc, _ in tried]} {not_as_it_was(OW, theirs)} {tried[1][1][-300:]}")
+        shutil.copy(START["fresh"], OW); theirs = put_there(OW, {M + "copy.conf": lambda i: re.sub(rb"(linux|initrd) \S*/(kernel\.efi|initrd\.img)", rb"\1 /my own copy/\2", quiet_of(i)),
+                                                                 **{f"/my own copy{p}": (lambda i, p=p: next(d for x, d in started(i, "lapis-quiet.conf").items() if x.endswith(p[-4:]))) for p in ("/kernel.efi", "/initrd.img")}})
+        first, why = own(O1, OW); was = sha(OW); rc, out = run("apply", OW, "--image", O2, "--mode", "stick")
+        ok(first and rc == 2 and sha(OW) == was and not not_as_it_was(OW, theirs) and "copy.conf" in out and "the system in slot " in out, f"own entries, a copy of ours whose files lie in a folder with blanks: the system that it starts is not replaced {why} {rc} {out[-300:]}")
+        shutil.copy(N, OW); done, why = own(N1, OW); theirs = put_there(OW, {M + "lapis.conf": linux("linux /vmlinuz-linux"), **kernel}); was = sha(OW); rc, out = run("rollback", OW)
+        ok(done and rc == 2 and sha(OW) == was and "lapis.conf has the name of one of our own boot entries, but no release or update wrote it like that" in out and "nothing was written" in out, f"own entries, rollback: somebody else's under our name is refused before the first write {out[-300:]}")
+        wrong = typed(out, f"{OW}@@{E}", esp_device(OW)) or saved(OW, theirs, ["lapis.conf"]); rc, out = run("rollback", OW)
+        ok(not wrong and rc == 0, f"own entries, rollback: the commands of the message, and it goes on {wrong} {out[-200:]}")
+        shutil.copy(START["0.3.6 updated once"], OW); theirs = put_there(OW, {**KINDS["another Linux"][0], **KINDS["a copy of ours"][0]}); rc, out = run("rollback", OW)
+        ok(rc == 0 and not not_as_it_was(OW, theirs) and cuts.fsck(OW) == "", f"own entries, rollback: theirs stay {out[-200:]}")
+
+        # ---- loader.conf. Read as systemd-boot 261 does it (line_get_key_value, config_defaults_load_from_file, config_select_default_entry)
+        for text, want in (("default a.conf\n", ["a.conf"]), ("default a.conf\ndefault b.conf\n", ["b.conf"]), (" \t default \t a.conf \t\r\n", ["a.conf"]), ("default 'a b.conf'\n", ["a b.conf"]), ('default "a.conf"', ["a.conf"]),
+                           ("default \"a.conf'\n", ["\"a.conf'"]), ("#default a.conf\n", []), ("  # default a.conf\n", []), ("default\n", []), ("defaults a.conf\n", []), ("default a.conf\rdefault b.conf", ["b.conf"]),
+                           ("preferred p.conf\ndefault a.conf\n", ["p.conf", "a.conf"]), ("default a.conf\npreferred p.conf\npreferred q.conf\n", ["q.conf", "a.conf"]), ("default a.conf\ndefault @other\n", ["a.conf"]), ("default @SAVED\n", ["@SAVED"]), ("", [])):
+            ok([x for _, x in gbu.loader_default(text)] == want and "".join(x for x, _, _ in gbu.loader_lines(text)) == text, f"loader.conf {text!r}: {want} {gbu.loader_default(text)}")
+        written = re.findall(r'"loader\.conf"\)\.write_text\(f"(.*?)"\)', (ROOT / "builder/image.py").read_text())
+        ok(len(written) == 1 and written[0].encode().decode("unicode_escape").replace("{DEFAULT_ENTRY}", "lapis-quiet.conf").replace("{EDITOR}", "no") in gbu.OUR_LOADERS, f"loader.conf: the updater knows the text that the image builder writes {written}")
+        conf_of = lambda img: esp_read(img, E, gbu.LOADER_CONF).decode("latin1")
+        rest_of = lambda text: [x for x in text.splitlines(True) if x.split()[:1] not in (["default"], ["preferred"])]
+
+        def as_told(text, said):
+            """loader.conf after what the message says: our default in place of the lines that it names"""
+            place = re.search(r'write "default lapis-quiet\.conf" in /loader/loader\.conf in place of (.*?) and run the ', said); out, first = [], True
+            for x in text.splitlines(True):
+                if place and '"' + x.rstrip("\r\n") + '"' in place[1]:         # exactly as it stands there
+                    out += ["default lapis-quiet.conf\n"] * first; first = False
+                else:
+                    out.append(x)
+            return "" if first else "".join(out)
+        # the entry that starts by default is somebody else's: refused as up to 0.3.6, and the way out that the message names works
+        THEIRS = "which is not one of our own entries"
+        for text in ("default arch.conf\ntimeout 9\n", "default arch*\ntimeout 9\n", "timeout 9\n default\tARCH.conf \nconsole-mode max\n", "timeout 9\r\ndefault \"arch.conf\"\r\neditor yes\r\n", "default lapis-quiet.conf\ntimeout 9\ndefault arch.conf",
+                     "preferred arch.conf\ndefault lapis-quiet.conf\n# M\xfcnchen\n", "default lapis-quiet.conf\npreferred gone.conf\npreferred arch*\n", "preferred arch.conf\ntimeout 9\ndefault arch.conf\n", "default auto-windows\ntimeout 9\n", "default @saved\ntimeout 9\n"):
+            shutil.copy(START["fresh"], OW); theirs = put_there(OW, KINDS["another Linux"][0]); esp_write(OW, gbu.LOADER_CONF, text.encode("latin1")); was = sha(OW)
+            tried = [quiet(step, OW, "--image", O1, "--mode", "stick") for step in ("plan", "apply")]; new = as_told(text, tried[1][1])
+            ok(all(not d and THEIRS in w and "Then set your own default again" in w and "nothing was written" in w for d, w in tried) and sha(OW) == was and new, f"loader.conf {text!r}: plan and apply refuse, nothing written: {tried[1][1]}")
+            rc, out = run("inspect", OW); ok(rc == 0 and "NOTE: an update is refused now: the boot menu starts" in out and "slot a" in out and sha(OW) == was, f"loader.conf {text!r}: inspect says it and does not refuse {out[-300:]}")
+            esp_write(OW, gbu.LOADER_CONF, new.encode("latin1")); done, why = own(O1, OW); now = conf_of(OW)
+            ok(done and holds(O1)(OW) == "" and not not_as_it_was(OW, theirs) and rest_of(now) == rest_of(text) and [x.split() for x in now.splitlines() if x.split()[:1] in (["default"], ["preferred"])] == [["default", "lapis-quiet.conf"]],
+               f"loader.conf {text!r}: changed as the message says, the update goes in and keeps the other lines {now!r} {why}")
+        # systemd-boot leaves a boot counter out of the name. An mcopy that writes "+" as "_" would make another name, so the letter is changed on the disk
+        def with_counter(img, name, data=None):
+            theirs = put_there(img, {M + name.replace("+", "_"): data or linux("linux /vmlinuz-linux"), **kernel}); b = cuts.esp(img); one, two = name.split("+")
+            old, new = next((x.replace("+", "_").encode("utf-16le"), x.encode("utf-16le")) for x in (one[-4:] + "+", "+" + two[:1]) if b.count(x.replace("+", "_").encode("utf-16le")) == 1)
+            with open(img, "r+b") as fh:                 # a long name lies there in pieces of 5, 6 and 2 letters
+                fh.seek(E); fh.write(b.replace(old, new))
+            return {p.replace("_", "+") if p.startswith(M) else p: d for p, d in theirs.items()}
+        for name, text, stops in (("arch+3.conf", "default arch.conf\ntimeout 9\n", True), ("arch+2-1.conf", "timeout 9\ndefault ARCH*\n", True), ("arch+0-3.conf", "preferred arch.conf\ndefault lapis-quiet.conf\n", True),
+                                  ("arch+2-1.conf", "default arch+2-1.conf\ntimeout 9\n", False), ("arch+x.conf", "default arch.conf\ntimeout 9\n", False)):
+            shutil.copy(START["fresh"], OW); theirs = with_counter(OW, name); esp_write(OW, gbu.LOADER_CONF, text.encode()); was = sha(OW); here = name in gbu.Fat(f"{OW}@@{E}", W).ls("/loader/entries")
+            tried = [run(s, OW, "--image", O1, "--mode", "stick") for s in ("plan", "apply")]; good = all(rc == 2 and f"the boot menu starts {name} by default, " + THEIRS in o for rc, o in tried) and sha(OW) == was if stops else \
+                all(rc == 0 for rc, _ in tried) and holds(O1)(OW) == ""
+            if stops:
+                esp_write(OW, gbu.LOADER_CONF, as_told(text, tried[1][1]).encode()); good = good and own(O1, OW)[0] and holds(O1)(OW) == ""
+            ok(here and good and not not_as_it_was(OW, theirs), f"loader.conf {text!r}, {name}: {'refused, and the way out works' if stops else 'names nothing, as in the boot loader, and the update goes in'} {tried[1][1][-300:]}")
+        # one of our names with a counter is the same entry as ours for the boot loader, and it could start that one: a stop, as for the name itself
+        for what, start, name, renamed in (("somebody else's", "fresh", "lapis-quiet+3.conf", False), ("ours, renamed", "fresh", "lapis-quiet+3.conf", True), ("ours, renamed", "0.3.6 updated once", "prev-lapis-quiet+2-1.conf", True)):
+            shutil.copy(START[start], OW); plain = name.partition("+")[0] + ".conf"; data = esp_read(OW, E, M + plain) if renamed else None
+            renamed and sh("mdel", "-i", f"{OW}@@{E}", "::" + M + plain); theirs = with_counter(OW, name, data); was = sha(OW)
+            tried = [run(s, OW, "--image", O1, "--mode", "stick") for s in ("plan", "apply")]; same = sha(OW) == was
+            wrong = typed(tried[1][1], f"{OW}@@{E}", esp_device(OW)); kept = [esp_read(OW, E, p) for p in (f"/{name}.saved", f"/{name.replace('+', '_')}.saved") if esp_has(OW, E, p)] == [theirs[(M + name).lower()]]
+            gone = not esp_has(OW, E, M + name); done, why = own(O1, OW)
+            ok(same and all(rc == 2 and f"{name} has the name of one of our own boot entries, but no release or update wrote it like that" in o for rc, o in tried) and not wrong and kept and gone and done and holds(O1)(OW) == "" and cuts.fsck(OW) == "",
+               f"own entries, {what} under the name {name}: refused before the first write, the commands save it, and then the update goes in {(same, kept, gone, done)} {wrong} {why} {tried[1][1][-300:]}")
+        # ours is the default: an update goes in, one "default" line is left, and every other line is as it was
+        for text, lines in (("default arch.conf\ntimeout 9\ndefault lapis-quiet.conf\n", 1), ("#default arch.conf\ndefault lapis-debug.conf\ntimeout 9\n", 1), ("default lapis-quiet.conf\ndefault @other\ntimeout 9\n", 1),
+                            ("preferred gone.conf\ndefault lapis-quiet.conf\n# M\xfcnchen\n", 1), ("preferred lapis-debug.conf\ndefault lapis-quiet.conf\ntimeout 9\n", 1), ("timeout 9\nconsole-mode max", 1), ("default lapis-*\ntimeout 9\n", 1)):
+            shutil.copy(START["fresh"], OW); esp_write(OW, gbu.LOADER_CONF, text.encode("latin1")); (rc, plan), (code, out) = (run(s, OW, "--image", O1, "--mode", "stick") for s in ("plan", "apply")); now = conf_of(OW)
+            told = '"preferred gone.conf"'; said = [told in x for x in (plan, out.partition("UPDATE OK")[2])]
+            ok(rc == code == 0 and holds(O1)(OW) == "" and rest_of(now + "\n" * (now[-1:] != "\n")) == rest_of(text + "\n" * (text[-1:] != "\n")) and [x.split() for x in now.splitlines() if x.split()[:1] in (["default"], ["preferred"])] == [["default", "lapis-quiet.conf"]] * lines and said == ["gone" in text] * 2,
+               f"loader.conf {text!r}: the update goes in and leaves the other lines {now!r} {out[-300:]}")
+        # an image that somebody built with another default entry or with the menu's editor on (GBOS_DEFAULT_ENTRY, GBOS_LOADER_EDITOR), on the disk
+        # or as the release: from an image and from an update file, twice. The release's default starts; the disk's other lines stay, and it is said
+        DEBUG, EDITOR = dict(default="lapis-debug.conf"), dict(editor="yes")
+        for what, disk_has, release_has, stays in (("the disk's image has another default", DEBUG, {}, False), ("the disk's image has the editor on", EDITOR, {}, True), ("the disk's image has both", {**DEBUG, **EDITOR}, {}, True),
+                                                   ("the release has another default", {}, DEBUG, False), ("the release has the editor on", {}, EDITOR, False), ("disk and release have another default", DEBUG, DEBUG, False)):
+            X = [W / f"own-x{i}.img" for i in range(3)]
+            for i, img in enumerate(X):
+                make_release(img, vendor=f"v{i + 1}", plain=False, release=f"0.3.{6 + i}", **(release_has if i else disk_has))
+            read_as, ways = [uf_release(img, f"x{len(list(U.iterdir()))}") for img in X], {}
+            ways["an image"] = [lambda d, i=i: run("apply", d, "--image", X[i], "--mode", "stick") for i in (1, 2)]
+            for way in ("a full update file", "a delta"):
+                files = [U / f"x{len(list(U.iterdir())) + i}.upd" for i in (1, 2)]
+                for i, path in enumerate(files):
+                    uf.write_update(read_as[i + 1], ukey, path, gbu, b"engine", against=read_as[i] if way == "a delta" else None)
+
+                def by_file(d, path):
+                    said, real, gbu.say = [], gbu.say, lambda *a: said.append(" ".join(map(str, a)))
+                    try:
+                        done, why = uf_apply(d, path)
+                    finally:
+                        gbu.say = real
+                    return int(not done), "\n".join([*said, why])
+                ways[way] = [lambda d, path=path: by_file(d, path) for path in files]
+            for way, steps in ways.items():
+                shutil.copy(X[0], OW); bad = []; was_, now_ = (x.get("default", "lapis-quiet.conf") for x in (disk_has, release_has))
+                for i, step in enumerate(steps, 1):
+                    says = [f"NOTE: the boot menu starts {now_} by default {x}, no longer {was_}\n" for x in ("after this update", "now")]; plan = run("plan", OW, "--image", X[i], "--mode", "stick")[1]
+                    rc, out = step(OW); told = [(plan + "\n").count(says[0]), *((out + "\n").count(x) for x in says)]; bad += [f"{i}: the new default is said {told} times"] * (told != [i == 1 and was_ != now_] * 3 or out.count("no longer") != 2 * told[0]); want = esp_read(X[i], E, gbu.LOADER_CONF); want = want.replace(b"editor no", b"editor yes") if stays else want; now = esp_read(OW, E, gbu.LOADER_CONF)
+                    bad += [out[-300:]] * (rc != 0) + [f"{i}: {now}"] * (now != want) + [f"{i}: {holds(X[i])(OW)}"] * (holds(X[i])(OW) != "" or cuts.fsck(OW) != "")
+                    note = "NOTE: these lines of /loader/loader.conf stay as they are: editor yes (the release has editor no)\n"; bad += [f"{i}: said {out.count(note)} times"] * (out.count(note) != stays or out.count("stay as they are") != stays)
+                ok(not bad, f"loader.conf, {what}, two updates from {way}: the release's default, {'the line that stays is named' if stays else 'and nothing else stays'} {bad[:2]}")
+            # an update file on such a disk, stopped after each write to the boot partition: the same file finishes it, and so does the next one, or it is refused before it writes
+            if what.endswith(("has another default", "has the editor on")) and disk_has != release_has:
+                full = recorded(X[0], OA, lambda d: uf_apply(d, files[0])); bad, n, refused = [], 0, 0; at = [k for k, (w, _) in enumerate(full) if w not in ("slot", "flush")]
+                # every write by its name, in this order. loader.conf is not among them where the file on the disk is the right one already
+                writes = ["mmd /gbos", "mcopy /gbos/update-state.txt", "mmd /gbos/b", "mcopy /gbos/b/initrd.img", *(f"mcopy {M}{x}" for x in ("prev-lapis-quiet.conf", "prev-lapis-debug.conf", "lapis-quiet.conf", "lapis-debug.conf")),
+                          *["mcopy /loader/loader.conf"] * (not stays), "mcopy /gbos/b/release.txt", "mdel /gbos/update-state.txt"]
+                for k in at:
+                    for path, rel in ((files[0], X[1]), (files[1], X[2])):
+                        replay(X[0], full[:k + 1], OW); n += 1
+                        if path == files[0] and finished(gbu.Installed(gbu.Disk(str(OW)), cuts.scratch())) and holds(rel)(OW) == "":
+                            continue                     # it was finished: the same file again would be one more update
+                        was = sha(OW); done, why = uf_apply(OW, path)
+                        if not done and path != files[0] and "stopped while it changed the boot menu; run that one again" in why and sha(OW) == was:
+                            refused += 1; done, why = uf_apply(OW, files[0]); rel = X[1]
+                        want = esp_read(rel, E, gbu.LOADER_CONF); want = want.replace(b"editor no", b"editor yes") if stays else want
+                        if not done or holds(rel)(OW) or esp_read(OW, E, gbu.LOADER_CONF) != want or cuts.fsck(OW):
+                            bad.append((full[k][0], path.name, why[-200:], holds(rel)(OW), esp_read(OW, E, gbu.LOADER_CONF)))
+                ok([full[k][0] for k in at] == writes and n == 2 * len(writes) and refused and not bad, f"loader.conf, {what}, an update file stopped after each of its {len(writes)} writes to the boot partition: {n} disks, that file or the next one finishes "
+                   f"({refused} times the next one is refused first, nothing written) {len(bad)} {bad[:2]} {[full[k][0] for k in at] if [full[k][0] for k in at] != writes else ''}")
+            drop(*X)
+        # as a release wrote it: written anew; not a text any more, or not there: the same
+        for what, text in (("as a release wrote it", gbu.OUR_LOADERS[0].encode()), ("not a text", rnd("no text", 300)), ("empty", b"")):
+            shutil.copy(START["fresh"], OW); esp_write(OW, gbu.LOADER_CONF, text); done, why = own(O1, OW)
+            ok(done and esp_read(OW, E, gbu.LOADER_CONF) == esp_read(O1, E, gbu.LOADER_CONF), f"loader.conf {what}: written as the release has it {why}")
+        # a changed copy of ours is the default
+        shutil.copy(START["fresh"], OW); theirs = put_there(OW, KINDS["a copy of ours"][0]); esp_write(OW, gbu.LOADER_CONF, b"default nosound.conf\ntimeout 9\n"); was = sha(OW)
+        tried = [quiet(step, OW, "--image", O1, "--mode", "stick") for step in ("plan", "apply")]; new = as_told(conf_of(OW), tried[1][1])
+        ok(all(not d and "but a changed copy of one, and an update makes it start the previous version" in w and "After the update make the copy anew from lapis-quiet.conf, then set it as the default" in w for d, w in tried) and sha(OW) == was, f"the default is a copy of ours: refused with words of its own {tried[1][1]}")
+        esp_write(OW, gbu.LOADER_CONF, new.encode()); done, why = own(O1, OW); ok(done and holds(O1)(OW) == "" and not not_as_it_was(OW, theirs), f"the default is a copy of ours: the way out works {why}")
+        # rollback has words of its own
+        shutil.copy(START["0.3.6 updated once"], OW); theirs = put_there(OW, KINDS["another Linux"][0]); esp_write(OW, gbu.LOADER_CONF, b"default arch.conf\ntimeout 9\n"); was = sha(OW); rc, out = run("rollback", OW)
+        ok(rc == 2 and sha(OW) == was and THEIRS in out and "so it is not clear which version you use now" in out and "run the rollback again" in out and "update again" not in out, f"rollback, the default is somebody else's: refused with words of its own {out}")
+        esp_write(OW, gbu.LOADER_CONF, as_told(conf_of(OW), out).encode()); rc, out = run("rollback", OW); ok(rc == 0 and not not_as_it_was(OW, theirs) and "timeout 9" in conf_of(OW), f"rollback, the default is somebody else's: the way out works {out[-200:]}")
+
+        # an update file: the update stopped at its last step, and then somebody made another entry the default. The next file finishes the first one
+        replay(N, ev1, OW, "mdel /gbos/update-state"); theirs = put_there(OW, KINDS["another Linux"][0]); esp_write(OW, gbu.LOADER_CONF, b"default arch.conf\ntimeout 9\n"); done, why = uf_apply(OW, after_first)
+        ok(done and holds(N3)(OW) == "" and conf_of(OW) == "default lapis-quiet.conf\ntimeout 9\n" and not not_as_it_was(OW, theirs), f"update file, the default is somebody else's since the update stopped: finished, and the next one goes in {why} {conf_of(OW)!r}")
+
+        # the one exception: an update is not finished, or something on the boot partition was lost, or its two tables differ
+        def patched(img, change):
+            v = Vol(cuts.esp(img)); change(v)
+            with open(img, "r+b") as fh:
+                fh.seek(E); fh.write(v.b)
+        nobody = lambda v: next(c for c in range(v.n, 2, -1) if not v.link(0, c))
+        entry_of = lambda v, n: v.slot(M + n)[1]
+        def empty_end(v):                                # the menu folder gets longer, stopped before the last write
+            c, last = nobody(v), v.chain(v.slot("/loader/entries")[1])[-1]
+            v.b[v.at(c):v.at(c) + 512] = bytes(512); v.link(0, c, 0x0FFFFFFF); v.link(1, c, 0x0FFFFFFF); v.link(1, last, c)
+        def old_mark(v):
+            for t in (0, 1):
+                v.link(t, 1, v.link(t, 1) & ~0x08000000)
+        def lost_debug(v):
+            for t in (0, 1):
+                v.link(t, entry_of(v, "lapis-debug.conf"), 0)
+        STATES = (("an update stopped", None, True), ("an entry is lost", lost_debug, True), ("the tables differ", lambda v: v.link(1, v.slot("/initrd.img")[1], 0), True),
+                  ("the free count is wrong", lambda v: struct.pack_into("<I", v.b, 512 + 488, 7), False), ("a cluster belongs to nothing", lambda v: [v.link(t, c, 0x0FFFFFFF) for c in [nobody(v)] for t in (0, 1)], False),
+                  ("the tables differ by a cluster that belongs to nothing", lambda v: v.link(1, nobody(v), 0x0FFFFFFF), False), ("an old mark alone", old_mark, False), ("an empty cluster at the end of a folder, in one table", empty_end, False))
+        for text in ("default arch.conf\ntimeout 9\n", "preferred arch.conf\ntimeout 9\ndefault arch*\n", "  default \t 'arch.conf'  \ntimeout 9\n"):
+            for what, change, goes_on in STATES:
+                shutil.copy(START["fresh"], OW); theirs = put_there(OW, KINDS["another Linux"][0])
+                if change is None:
+                    gbu.FAIL_AT = "metadata"; own(O1, OW); gbu.FAIL_AT = ""
+                esp_write(OW, gbu.LOADER_CONF, text.encode()); change and patched(OW, change); was, bad = sha(OW), cuts.fsck(OW)
+                (rc, plan), (code, out) = (run(s, OW, "--image", O1, "--mode", "stick") for s in ("plan", "apply")); old_lines = [f'"{x}"' for x in text.splitlines() if "arch" in x]
+                note = "NOTE: the boot menu starts lapis-quiet.conf by default "
+                if goes_on:
+                    before, end = out.partition("\nok ")[0], out.partition("UPDATE OK")[2]
+                    want = "timeout 9\ndefault lapis-quiet.conf\n" if text.startswith("preferred") else "default lapis-quiet.conf\ntimeout 9\n"
+                    ok(rc == code == 0 and all(note + "after this update" in x and all(y in x for y in old_lines) for x in (plan, before)) and note + "now" in end and all(y in end for y in old_lines) and conf_of(OW) == want,
+                       f"the default is somebody else's, {what}, {text!r}: the update goes on, says it first and gives the lines back at the end {rc} {code} {conf_of(OW)!r} {out[-500:]}")
+                    ok(holds(O1)(OW) == "" and cuts.fsck(OW) == "" and not not_as_it_was(OW, theirs), f"the default is somebody else's, {what}, {text!r}: the release starts, theirs is as it was {not_as_it_was(OW, theirs)}")
+                else:
+                    ok(rc == code == 2 and sha(OW) == was and bad and all(y in x for x in (plan, out) for y in (THEIRS, *old_lines)), f"the default is somebody else's, {what}, {text!r}: that is not enough, refused {rc} {code} {out[-300:]}")
+
+        # a rollback has no such exception: it writes no default
+        shutil.copy(START["0.3.6 updated once"], OW); put_there(OW, KINDS["another Linux"][0]); esp_write(OW, gbu.LOADER_CONF, b"default arch.conf\n"); patched(OW, lambda v: v.link(1, v.slot("/initrd.img")[1], 0)); was = sha(OW); rc, out = run("rollback", OW)
+        ok(rc == 2 and sha(OW) == was and THEIRS in out and "nothing was written" in out, f"rollback, the default is somebody else's and the tables differ: refused before the first write {out[-300:]}")
+        # ... also when that update is cut and a second one finishes it
+        shutil.copy(START["fresh"], OW); put_there(OW, KINDS["another Linux"][0]); esp_write(OW, gbu.LOADER_CONF, b"default arch.conf\ntimeout 9\n"); patched(OW, lost_debug)
+        gbu.FAIL_AT = "bootfiles"; stopped, _ = own(O1, OW); gbu.FAIL_AT = ""; still = conf_of(OW); rc, out = run("apply", OW, "--image", O1, "--mode", "stick")
+        ok(not stopped and "default arch.conf" in still and rc == 0 and '"default arch.conf"' in out.partition("UPDATE OK")[2] and holds(O1)(OW) == "", f"the default is somebody else's, the update that goes on is cut: the next one still gives the line back {still!r} {out[-300:]}")
+
+        # a partition more than the release has: refused, as always
+        shutil.copy(START["fresh"], OW); table = gbu.gpt_read(gbu.Disk(str(OW))); end = os.path.getsize(OW) // 512 - 2048
+        table = [(n, p["start"] // 512, (p["start"] + p["len"]) // 512 - 1, p["type"], p["guid"], p["attrs"]) for n, p in sorted(table.items(), key=lambda x: x[1]["n"])]
+        head, tail = gpt_bytes([*table, ("arch", end, end + 2047, LIN_T, str(uuid.UUID(int=99)), 0)], (end + 4096) * 512, str(uuid.UUID(int=7)))
+        with open(OW, "r+b") as fh:
+            fh.write(head); fh.seek(end * 512); fh.write(bytes(4096 * 512 - len(tail)) + tail)
+        was = sha(OW); done, why = own(O1, OW)
+        ok(not done and "the disk has partitions the release does not have" in why and sha(OW) == was, f"a disk with one more partition is refused, nothing written: {why}")
+        # the last line of defence: no code of the updater deletes or replaces what is not ours, whichever list it is on
+        shutil.copy(START["fresh"], OW); theirs = put_there(OW, KINDS["another Linux"][0]); i = gbu.Installed(gbu.Disk(str(OW), write=True), cuts.scratch()); i.begin(); kept = []
+        shared = gbu.BoundedMutableFat(i.fat.spec, cuts.scratch(), i.disk.fd); shared.part, shared.stay = i.fat.part, i.fat.stay
+        for fat in (i.fat, shared):
+            for p in (M + "arch.conf", "/VMLINUZ-LINUX", "/initramfs-linux.img"):
+                for what, do in (("delete", fat.delete), ("replace", lambda p: fat.write(p, b"x"))):
+                    try:
+                        do(p); kept.append(p)
+                    except gbu.Failed as e:
+                        kept += [] if f"is not the updater's to {what}" in str(e) else [str(e)]
+        ok(len(i.fat.stay) == 3 and not kept and not not_as_it_was(OW, theirs), f"own entries: neither class deletes or replaces them {kept}")
+
+        # ---- the installer stick beside the internal disk: ours are three entries and two file names there, everything else stays, and a copy of ours is a stop
+        nvme = lambda img: sh("mtype", "-i", stick_of(img), "::/loader/entries/gbos-nvme.conf").replace(b"options ", b"options quiet ")
+        with_stick(OB, START["fresh"], "quiet")
+        theirs = {**FULL, M + "gbos-nvme-mine.conf": linux("linux /vmlinuz-linux"), "/gbos-nvme/notes.txt": b"mine\n", "/gbos-nvme/other.img": rnd("other", 4000),
+                  **{f"/gbos-nvme/{s}/{n}": f"mine {s}\n".encode() for s in "ab" for n in ("release.txt", "notes.txt")}}
+        sh("mmd", "-i", stick_of(OB), "::/gbos-nvme/a", "::/gbos-nvme/b"); on_x(OB, theirs); theirs |= {p: d for p, d in on_stick(OB).items() if not re.match(r"/gbos-nvme/|/loader/entries/gbos-nvme", p)}
+        copy(OB, OW); ran = [beside((O1, O2)[k % 2], OW) for k in range(4)]
+        ok(all(d for d, _ in ran) and not changed(OW, theirs) and cuts.fsck(OW, stick=True) == "", f"installer stick: what is not ours is the same after four updates {[w for _, w in ran if w][:1]} {changed(OW, theirs)}")
+        for name, files, words, after in (("a copy of ours", {M + "my-nvme.conf": nvme(OB)}, "my-nvme.conf is not ours, but starts /gbos-nvme/initrd.img and /gbos-nvme/kernel.efi, which this update replaces", "make it anew from gbos-nvme.conf"),
+                                   ("a copy of ours that begins like ours", {M + "gbos-nvme-2.conf": nvme(OB)}, "gbos-nvme-2.conf is not ours, but starts", "make it anew from gbos-nvme.conf"),
+                                   ("somebody else's under our name", {M + "gbos-nvme-debug.conf": linux("linux /vmlinuz-linux")}, "gbos-nvme-debug.conf has the name of one of our own boot entries, but no release or update wrote it like that", "put it back under a name of its own")):
+            copy(OB, OW); on_x(OW, files); was = sha(OW), sha(stick_of(OW)); rc, out = run("apply", OW, "--image", O1, "--mode", "nvme", "--stick-boot", stick_of(OW))
+            same = (sha(OW), sha(stick_of(OW))) == was; wrong = typed(out, stick_of(OW), os.path.realpath(stick_of(OW))); n = next(iter(files)).rsplit("/", 1)[1]
+            ok(rc == 2 and same and "on the boot menu of the installer stick, " + words in out and after in out and not wrong and on_stick(OW).get(f"/{n}.saved") == files[M + n], f"installer stick, {name}: refused before the first write, and the commands save it {wrong} {out[-400:]}")
+            done, why = beside(O1, OW); ok(done and not changed(OW, {p: d for p, d in theirs.items() if p not in files}), f"installer stick, {name}: and then the update goes on {why}")
+        copy(OB, OW); beside(O1, OW); on_x(OW, {M + "gbos-nvme-debug.conf": linux("linux /vmlinuz-linux")}); was = sha(OW), sha(stick_of(OW)); rc, out = run("rollback", OW, "--stick-boot", stick_of(OW))
+        ok(rc == 2 and (sha(OW), sha(stick_of(OW))) == was and "gbos-nvme-debug.conf has the name of one of our own" in out, f"installer stick, rollback: somebody else's under our name is refused before the first write {out[-300:]}")
+
+    if CUTS_OF in ("", "folder"):
+        # ---- the folder grows. First the order of the writes themselves, on a disk whose free clusters are full of old folder entries
+        def dirty(img):
+            """Every free cluster looks like a folder with a file in it"""
+            v = Vol(cuts.esp(img)); d = (b"GHOST   TXT" + bytes([0x20]) + bytes(14) + b"\x00\x10\x09\0\0\0") * 16
+            for c in range(2, v.n + 2):
+                if not v.link(0, c):
+                    v.b[v.at(c):v.at(c) + 512] = d
+            with open(img, "r+b") as fh:
+                fh.seek(E); fh.write(v.b)
+
+        def growth(events):
+            """[(what kind of sectors, number of the flush before them, {place: bytes})] of the writes with which a folder grew: our own ones"""
+            v, out, last, now = Vol(cuts.esp(OB)), [], -1, {}
+            table = lambda at: next((f"FAT {k + 1}" for k in (0, 1) if v.rsv + k * v.fsz <= at // 512 < v.rsv + (k + 1) * v.fsz), "information" if at // 512 == 1 else "cluster" if at >= v.data else "?")
+            for k, (what, s) in enumerate(events):
+                if what == "flush":
+                    last, now = k, {}
+                elif s:
+                    now |= s
+                    if what == "repair":
+                        out = [x for x in out if x[1] != last] + [(sorted({table(at - E) for at in now}), last, now)]
+            return out
+        for name, fat_class in (("the update's own class", None), ("the shared update's class", gbu.BoundedMutableFat)):
+            shutil.copy(START["fresh"], OB); put_there(OB, KINDS["a menu folder without a free place"][0]); dirty(OB); before = places_of(OB)
+
+            def one(d):
+                i = gbu.Installed(gbu.Disk(str(d), write=True), cuts.scratch())
+                i.begin()
+                fat = i.fat
+                if fat_class:
+                    fat = fat_class(i.fat.spec, cuts.scratch(), i.disk.fd); fat.part, fat.stay = i.fat.part, i.fat.stay
+                i.fat.delete(M + "lapis-debug.conf")     # without a flush of its own: nothing may take that cluster yet
+                fat.write(M + "a-name-that-needs-more-room-than-that.conf", b"title x\n"); i.disk.sync_drop()
+                return True, ""
+            ev = recorded(OB, OA, one); steps = growth(ev); told = [x for x, _, _ in steps]
+            steps = steps or [([], 0, {})]               # no write of our own at all: the check below says so, instead of an IndexError
+            flushed = any(w.startswith("mdel") for w, _ in ev[:steps[0][1]]) and all(ev[since + 1][0] == "repair" and next(w for w, _ in ev[since + 1:] if w != "repair") == "flush" for _, since, _ in steps)      # and no mtools in between
+            ok(before == (1, 16) and told == [["FAT 2", "cluster"], ["FAT 1", "information"], ["FAT 2"], ["FAT 1"]] and flushed,
+               f"a folder grows, {name}: a flush; the empty cluster and its end mark in FAT 2; that in FAT 1; the link in FAT 2; the link in FAT 1; a flush after each: {told} {flushed}")
+            c = cuts.reader(OA)[1]; v, was = Vol(cuts.esp(OA)), Vol(cuts.esp(OB))
+            ok(places_of(OA)[0] == 2 and cuts.fsck(OA) == "" and not c.problems and [v.link(t, 1) for t in (0, 1)] == [was.link(t, 1) for t in (0, 1)], f"a folder grows, {name}: two clusters, in order for both readers, the mark for clean as it was {cuts.fsck(OA)}")
+            # every state on the way: at most one cluster belongs to nobody, no file is lost, both readers say the same. Then the bad ones: a sector that was
+            # not on the disk yet is full of rubbish, one of them alone or every one of that step; from each the next update gets everything back
+            odd, n, new = [], 0, set(cuts.reader(OA)[1].files) - set(cuts.reader(OB)[1].files)
+            there = set(cuts.reader(OB)[1].files) - {M + "lapis-debug.conf"}; jobs, rng = [], random.Random(5)
+            for kinds, since, pending in steps:
+                for some in range(2 ** min(len(pending), 4)):
+                    replay(OB, ev[:since], OW, patch={at: b for i, (at, b) in enumerate(sorted(pending.items())) if some >> i & 1}); c = cuts.reader(OW)[1]; n += 1
+                    (W / "own-esp").write_bytes(cuts.esp(OW)); r = subprocess.run(["fsck.fat", "-n", W / "own-esp"], capture_output=True, text=True)
+                    allowed = [p for p in c.problems if not re.fullmatch(r"1 KiB belong to no file|the two copies of the file table differ|the free space it says it has is wrong", p)]
+                    if allowed or c.lost or c.dropped or not there <= set(c.files) or bool(c.problems) != bool(r.returncode):
+                        odd.append((kinds, some, c.problems, r.returncode, r.stdout[-200:]))
+                for bad in [[at] for at in pending] + [list(pending)]:
+                    for rubbish in (rng.randbytes(512), b"\xff" * 512, bytes(512)):
+                        for rest in (pending, {}):
+                            jobs.append((kinds, len(bad), ev[:since], {**rest, **{at: rubbish for at in bad}}))
+            ok(n == 12 and not odd, f"a folder grows, {name}: {n} states on the way, each at most a cluster that belongs to nobody, and fsck.fat says the same {odd[:2]}")
+            theirs, lost = {p.lower(): esp_read(OB, E, p) for p in KINDS["a menu folder without a free place"][0]}, []
+            work = [(lambda out, j=j: replay(OB, j[2], out, patch=j[3]), lambda img: own(O1, img), lambda img: holds(O1)(img) or " ".join(not_as_it_was(img, theirs))) for j in jobs]
+            for j, (_, result, why) in zip(jobs, cuts.each(work)):
+                lost += [] if result == "finished" else [(j[0], j[1], result, why[-200:])]
+            ok(len(jobs) > 40 and not lost, f"a folder grows, {name}, sectors not yet flushed are full of rubbish, one alone or all of a step: {len(jobs)} disks, the next update finishes on each and theirs is as it was; not on {len(lost)} {lost[:2]}")
+        # no free cluster: known before the first write, and never in the middle; a stopped one always has room to be finished
+        def room_left(img, left):
+            n = gbu.Fat(f"{img}@@{E}", W).free()[0] - left
+            sh("mcopy", "-i", f"{img}@@{E}", "-", "::/mine.bin", data=bytes(n))
+        for name, start, files in (("another Linux with a long name", "fresh", {M + "another-linux-with-a-long-name.conf": linux("linux /vmlinuz-linux"), **kernel}), ("nothing of its own", "0.3.6 updated once", {}), ("v0.1.0 and a copy", "v0.1.0", {M + "my.conf": quiet_of})):
+            seen, wrong, least = collections.Counter(), [], None
+            for left in (0, 512, 1024, 4096, 9216, 12288, 16384, 17920, 18432, 18944, 24576, 32768, 409600):
+                shutil.copy(START[start], OB); put_there(OB, files); room_left(OB, left); shutil.copy(OB, OW); was = sha(OW)
+                step = [quiet(s, OW, "--image", O1, "--mode", "stick", *(("--without-fallback",) if s == "apply" else ())) for s in ("plan", "apply")]
+                seen[tuple(d for d, _ in step)] += 1
+                if not step[1][0] and (sha(OW) != was or not ("too little free room for this update" in step[1][1] or start == "v0.1.0" and "my.conf is not ours, but starts /initrd.img, which this update replaces" in step[1][1]) or "nothing was written" not in step[1][1] or step[0][0]):
+                    wrong.append((left, step))
+                if step[1][0] and least is None:
+                    least = left; shutil.copy(OB, OA); full = recorded(OA, OW, lambda d: own(O1, d, "--without-fallback"))
+                    for k in [k for k, (w, _) in enumerate(full) if w.startswith("m")]:
+                        replay(OA, full[:k + 1], OW)
+                        if finished(gbu.Installed(gbu.Disk(str(OW)), cuts.scratch())) and holds(O1)(OW) == "":
+                            continue                     # not the same update any more: the next one replaces what a copy starts
+                        done, why = own(O1, OW, "--without-fallback")
+                        if not done or holds(O1)(OW):
+                            wrong.append((left, f"stopped after {full[k][0]}", why[-200:]))
+            ok(set(seen) == {(True, True), (False, False)} and not wrong, f"little room, {name}: refused before the first write, or it goes through, and after a stop as well; accepted from {least} bytes on {dict(seen)} {wrong[:2]}")
+        # the plan says whether a folder has to grow, and the update does just that
+        for name, start, files, want in (("fresh", "fresh", {}, 0), ("v0.1.0", "v0.1.0", {}, 0), ("a long name", "fresh", KINDS["a copy of ours with a long name"][0], 1), ("two copies", "fresh", KINDS["two copies of ours"][0], 1),
+                                         ("no free place", "fresh", KINDS["a menu folder without a free place"][0], 1), ("a full main folder", "fresh", {f"/F{i}.TXT": b"x" for i in range(11)}, 1)):
+            shutil.copy(START[start], OW); put_there(OW, files); clusters = lambda: sum(len(x) // 16 for p, x in cuts.reader(OW)[1].layout()["places"].items() if p in ("", "/loader/entries"))
+            was = clusters(); rc, plan = run("plan", OW, "--image", O1, "--mode", "stick"); done, why = own(O1, OW); told = len(re.findall("is full and gets longer by 512 bytes", plan))
+            ok(rc == 0 and done and told == clusters() - was == want, f"the plan names a folder that grows, {name}: {told}, and it grew by {clusters() - was} {why}")
+
+        # when a folder grows: always by our own writes, before the first old name goes, and never while the disk's own menu starts nothing
+        def unchained(before, events, known):
+            """(how often a folder that was there got longer, [what is wrong with that])"""
+            out, grew, gone = [], 0, False
+            for side in (0, 1) if stick_of(before).exists() else (0,):
+                data = bytearray(stick_of(before).read_bytes() if side else cuts.esp(before)); start = BESIDE if side else E
+
+                def folders():
+                    c = gbu.FatCheck(lambda o, n: bytes(data[o:o + n]), len(data), "a state on the way", stick=bool(side))
+                    return {p: len(x) for p, x in {"/": c._pick(c.root, None)[0], **c.folders}.items()}
+                was, gone, state = folders(), False, W / "own-state"
+                for what, sectors in events:
+                    hit = {at - start: b for at, b in (sectors or {}).items() if 0 <= at - start < len(data)}
+                    if not hit:
+                        continue
+                    with open(state, "wb") as fh:
+                        fh.truncate(E + ESP_LEN); fh.seek(E); fh.write(data if not side else cuts.esp(before))
+                    for at, b in hit.items():
+                        data[at:at + len(b)] = b
+                    now = folders(); longer = [p for p in was if now.get(p, 0) != was[p]]; grew += len(longer)
+                    out += [(what, longer, "by mtools")] * bool(longer and what.startswith("m")) + [(what, longer, "after the first old name went")] * bool(longer and gone)
+                    out += [(what, longer, "while the disk starts nothing")] * bool(longer and not side and not starts(state, known, alone=True))
+                    gone = gone or what.startswith("mdel ") and "update-state" not in what; was = now
+            return grew, out
+        full_menu = {**KINDS["a menu folder without a free place"][0], M + "X.TXT": b"x"}       # without our debug entry, which the update writes at the end
+        # both main folders are exactly full: 16 places
+        for name, start, rel, files, extra in (("room for one version", S, S1, full_menu, ["--without-fallback"]), ("a full main folder", START["fresh"], O1, {f"/F{i}.TXT": b"x" for i in range(11)}, []), ("both", S, S1, {**full_menu, **{f"/F{i}.TXT": b"x" for i in range(9)}}, ["--without-fallback"])):
+            shutil.copy(start, OB); start == S and sh("mdel", "-i", f"{OB}@@{E}", "::" + M + "lapis-debug.conf"); put_there(OB, files); ev = recorded(OB, OA, lambda d: own(rel, d, *extra)); known = pairs_of(OB) | pairs_of(OA); grew, wrong = unchained(OB, ev, known)
+            ok(grew == (2 if name == "both" else 1) and not wrong, f"a folder grows before the first old name goes, {name}: {grew} {wrong[:2]}")
+        with_stick(OB, START["fresh"], "quiet"); on_x(OB, FULL); ev = recorded(OB, OA, lambda d: beside(O1, d)); grew, wrong = unchained(OB, ev, pairs_of(OB) | pairs_of(OA))
+        ok(grew and not wrong, f"a folder of the installer stick grows before the first old name goes: {grew} {wrong[:2]}")
+        stick_theirs = {p: d for p, d in on_stick(OB).items() if not re.match(r"/gbos-nvme/|/loader/entries/gbos-nvme", p)}; had = len(cuts.failed)
+        n, _ = cuts.check("installer stick, own entries", OB, ev, lambda img: beside(O1, img), lambda img: holds(O1)(img) or " ".join(changed(img, stick_theirs)), CUTS * 4)
+        ok(n > 30 * CUTS and cuts.sticks and len(cuts.failed) == had, f"cuts, installer stick with entries of its own: {n} disks, {cuts.sticks} with a torn stick; {len(cuts.failed) - had} not finished {cuts.failed[had:][:2]}")
+
+        # ---- the recorded cuts: whole sectors lost, none damaged. After each: the disk itself starts a version, nothing of theirs is gone or changed, and the same update finishes
+        dark = W / "own-cuts"
+        # the second update after one by this updater, with what was there before the first. A copy of ours is a stop then; the update that is cut comes after the commands of its message
+        SECOND = {}
+        for i, (name, saves) in enumerate((("another Linux", []), ("a menu folder without a free place", []), ("a copy of ours", ["nosound.conf"]), ("two copies of ours", ["a.conf", "b.conf"]))):
+            key, img = f"this updater once, {name}", W / f"own-t{i}.img"; START[key] = img; shutil.copy(START["fresh"], img); theirs = put_there(img, KINDS[name][0]); done, why = own(O1, img); bad = ""
+            if saves:
+                rc, out = run("plan", img, "--image", O2, "--mode", "stick"); bad = (rc != 2 and "no stop") or typed(out, f"{img}@@{E}", esp_device(img)) or saved(img, theirs, saves)
+                theirs = {f"/{n}.saved": theirs[(M + n).lower()] for n in saves}
+            ok(done and not bad and not not_as_it_was(img, theirs), f"a first update by this updater, {name} {why} {bad}"); SECOND[key] = theirs
+        for name, start in (("nothing of its own", "fresh"), ("nothing of its own", "v0.1.0"), *((n, "fresh") for n in KINDS), ("a copy of ours", "v0.1.0"), ("two copies of ours", "v0.1.0"),
+                            ("another Linux", "0.3.6 updated once"), ("a menu folder without a free place", "0.3.6 updated once"), ("long names, in a folder of their own", "0.3.6 updated twice"),
+                            ("a copy of ours with a long name", "0.3.6 updated once"), *(("the second update", x) for x in SECOND)):
+            shutil.copy(START[start], OB); theirs = SECOND.get(start) or put_there(OB, KINDS[name][0] if name in KINDS else {}); dirty(OB)
+            rel = O2 if start in SECOND or start == "0.3.6 updated once" else O1; ev = recorded(OB, OA, lambda d: own(rel, d)); known = pairs_of(OB) | pairs_of(OA)
+            dark.write_text("")
+
+            def then(img):
+                with open(dark, "a") as f:
+                    f.write("dark " * (not starts(img, known, alone=True)) + "theirs " * bool(not_as_it_was(img, theirs)))
+                return (True, "") if finished(gbu.Installed(gbu.Disk(str(img)), cuts.scratch())) and holds(rel)(img) == "" else own(rel, img)
+            had = len(cuts.failed); n, torn = cuts.check(f"own entries, {name}", OB, ev, then, lambda img: equals(OA)(img) or " ".join(not_as_it_was(img, theirs)), CUTS * 4); new, seen = cuts.failed[had:], collections.Counter(dark.read_text().split())
+            grew, wrong = unchained(OB, ev, known)
+            ok(n > 30 * CUTS and torn and not new and not seen and not wrong and not not_as_it_was(OA, theirs), f"cuts, {start}, {name}: {n} disks with whole sectors lost, none damaged, {torn} torn; after {seen['dark']} the disk starts nothing, after {seen['theirs']} something of theirs is not as it was; {len(new)} not finished {new[:2]} {wrong[:2]}")
+    if CUTS_OF in ("", "own", "folder"):
+        drop(O1, O2, O3, O4, OW, OA, OB, W / "own-esp", W / "own-state", W / "own-cuts", *START.values(), *map(stick_of, (OW, OA, OB)))
+    if CUTS_OF in ("own", "folder"):
+        finish()
+
+    DI, D1, DT, DR2, T, T1 = (W / f"cuts-{n}.img" for n in ("i", "i1", "it", "ir", "two", "two1"))
+    if CUTS_OF in ("", "stick"):                     # two menu entries, as every image since v0.2.0 has them; the others here have three
+        make_release(T, vendor="v1", plain=False); make_release(T1, vendor="v2", plain=False, timeout=4)
+    for name, start, rel, default in (("both versions", N, N1, "quiet"), ("one version", S, S1, "quiet"), ("both versions, two entries, debug the default", T, T1, "debug")) if CUTS_OF in ("", "stick") else ():
         with_stick(DI, start, default)
         beside = lambda d: quiet("apply", d, "--image", rel, "--mode", "nvme", "--stick-boot", stick_of(d))
         name = "internal disk with the installer stick, room for " + name
@@ -963,14 +1554,16 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
         dark = W / "nothing-starts"
 
         def then(img):
-            if not starts(img, known):
+            if not starts(img, known, alone=True):
                 with open(dark, "a") as f:
-                    f.write("x")
+                    f.write("disk " if starts(img, known) else "all ")
             return again_(img)
         dark.write_text("")
         report(name + ", the same again", DI, ev, then, good, CUTS)
-        print(f"     nothing started until then: {len(dark.read_text())}")
-        if start == N:                               # the menu is switched, and the next run is made from another stick
+        until = collections.Counter(dark.read_text().split())
+        ok(not until["all"] and (start != T or not until["disk"]), f"cuts, {name}: the disk or its stick starts a version after every cut"
+           f"{', the disk alone as well' if start == T else ''} (the disk alone nothing: {until['disk'] + until['all']}, the stick neither: {until['all']})")
+        if start != S:                               # the menu is switched, and the next run is made from another stick
             replay(DI, ev, DT, "mdel /gbos/update-state")
             shutil.copy(stick_of(DI), stick_of(DT))
             done, why = again_(DT)
@@ -983,7 +1576,7 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
             done, why = again_(DT)
             ok(lost and done and not good(DT), f"{name}, cut while the progress file is deleted: {good(DT) if done else why} {lost}")
         # the repair of the stick cut as well
-        torn = [(what, base, c) for what, base, some in windows(ev, random.Random(9), 6) for c in some if cuts.torn(replay(DI, base, DT, patch=c), stick=True)]
+        torn = [(what, base, c) for what, base, some in windows(ev, random.Random(9), 12) for c in some if cuts.torn(replay(DI, base, DT, patch=c), stick=True)]
         ok(len(torn) > 3, f"cuts: {len(torn)} torn sticks to repair")
         for k, (what, base, c) in enumerate(torn[::max(1, len(torn) // (1 + CUTS // 3))]):
             ev = recorded(replay(DI, base, DT, patch=c), DR2, beside)
@@ -991,7 +1584,7 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
             ok("repair stick" in wrote and "mcopy /gbos-nvme/a/kernel.efi" not in wrote[:wrote.index("repair stick")], f"cuts: a stick cut at '{what[:60]}' is repaired before mtools writes it")
             report(f"{name}, during the repair of the stick ({k + 1})", DT, ev, again_, good, CUTS, seed=k, only="repair stick")
         # random damage of the stick, before the update and while the disk itself starts nothing or only the new version
-        for what, until in (("before the update", None), ("a stopped update", "mcopy /loader/entries/lapis-quiet" if start == N else "mcopy /gbos/b/kernel")):
+        for what, until in (("before the update", None), ("a stopped update", "mcopy /loader/entries/lapis-quiet" if start != S else "mcopy /gbos/b/kernel")):
             copy(DI, DT) if until is None else replay(DI, ev0, DT, until)
             its_own = lambda img: {n: x for n, x in on_stick(img).items() if not re.match(r"/gbos-nvme/|/loader/entries/gbos-nvme", n, re.I)}
             before = its_own(DT)                     # undamaged: what our reader leaves out of a damaged one has to be missed here
@@ -1011,6 +1604,8 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
             seen = cuts.random(f"{name}, random damage of the stick, {what}", DT, damage, then, whole, some := int(os.environ.get("GBOS_UPDATE_DAMAGE", "40")), 3, stick=True)
             ok(not seen["failed"] and seen["finished"] and (seen["refused"] or some < 40), f"{name}, random damage of the stick, {what}: {dict(seen)} {'; '.join(cuts.failed[-3:]) if seen['failed'] else ''}")
         drop(DI, D1, DT, DR2)
+    if CUTS_OF in ("", "stick"):
+        drop(T, T1)
 
     @contextlib.contextmanager
     def as_block(img):
@@ -1103,8 +1698,14 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
             fh.seek(E); fh.write(data)
     R0, R1 = W / "cuts-r.img", W / "cuts-r1.img"      # DI stays what it is, the checks after this one need it
     with_stick(R0, N, "quiet"); ev_ = recorded(R0, R1, lambda d: on(NEW, d)); new = {(esp_read(R1, E, "/kernel.efi"), esp_read(R1, E, "/gbos/b/initrd.img"))}; let_in, seen = [], {True: 0, False: 0}
+    # the reader of starts(): the folder of the entries has grown by a cluster, and that one is free in the first table. The
+    # firmware takes the folder for empty (systemd-boot: "No loader found"), mtools does not read it
+    copy(R1, DT); v, x = Vol(cuts.esp(DT)), Vol(stick_of(DT).read_bytes()); folder = v.chain(v.slot("/loader/entries")[1]); v.link(0, folder[-1], 0); fill_esp(DT, v.b)
+    reads = [starts(R1, new, alone=True), starts(DT, new, alone=True), starts(DT, new, alone=True, whole=False), esp_has(DT, E, "/loader/entries/lapis-quiet.conf"), starts(DT, new)]
+    x.link(0, x.chain(x.slot("/loader/entries")[1])[-1], 0); stick_of(DT).write_bytes(x.b)
+    ok(len(folder) == 2 and reads == [True, False, True, False, True] and not starts(DT, new), f"cuts: a folder without an end mark starts nothing: {len(folder)} {reads}")
     for what, base, some in windows(ev_, random.Random(9), 1):
-        replay(R0, base, DT, patch=some[0]); ran = starts(DT, new)
+        replay(R0, base, DT, patch=some[0]); ran = starts(DT, new, whole=False)
         done, why = on(OLD, DT); seen[ran] += 1
         if ran and (done or "older Google build" not in why):
             let_in.append(f"{what[:80]}: {why[-200:]}")
@@ -1153,7 +1754,7 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
                 if not events[k - 1][1]:             # a flush: the same disk as one write earlier
                     continue
                 replay(start, events[:k], DT); left = esp_has(DT, E, "/gbos/update-state.txt")
-                if not (starts(DT, new) if start == R0 else "b" in menu_slots(DT, E).values()):
+                if not (starts(DT, new, whole=False) if start == R0 else "b" in menu_slots(DT, E).values()):
                     continue
                 stops += left; was = before = sha(DT), start == R0 and sha(stick_of(DT)); at = f"stop {k} after '{events[k - 1][0]}'"
                 for rel, step in ((OLD, "plan"), (OLD, "apply"), (MID, "plan"), (MID, "apply")):
@@ -1188,10 +1789,10 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
         def make(img):
             replay(ST, [], img, patch=sectors(patch))
         return make
-    def sectors(patch):
-        out = {}
+    def sectors(patch, of=None):
+        out, was = {}, (of or esp).b
         for at, b in patch.items():
-            out.setdefault(E + at // 512 * 512, bytearray(esp.b[at // 512 * 512:at // 512 * 512 + 512]))[at % 512] = b
+            out.setdefault(E + at // 512 * 512, bytearray(was[at // 512 * 512:at // 512 * 512 + 512]))[at % 512] = b
         return {at: bytes(b) for at, b in out.items()}
     def places(path):
         at, first, parts = esp.slot(path)
@@ -1211,6 +1812,15 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
                         harm[f"{path or '/'}, byte {i} of the record at {at % 512}"] = {at + i: x}
     got = [(what, r, why) for what, (_, r, why) in zip(harm, cuts.each([(harmed(p), lambda d: on(OLD, d), lambda d: "let in") for p in harm.values()])) if r != "refused"]
     ok(len(harm) > 14 and not got, f"ran last, started from the stick, then one damaged place: an older release stays out ({len(harm)} places) {got[:4]}")
+    # what one damage can still do, as docs/UPGRADE and the release notes say it: these and no others look as if somebody had deleted the record
+    if not CUTS_OF:
+        gap = ["/GBOS, deleted", "/GBOS, first letter", "/GBOS, second letter", "/gbos/B, deleted", "/gbos/b/RELEASE TXT, deleted"]
+        for menu, until, known in (("the stick's menu", "mcopy /loader/entries/(prev-|lapis-)", gap), ("the disk's own menu", "mdel /gbos/update-state", [])):
+            replay(R0, ev_, AW := W / "cuts-aw.img", until); v = Vol(cuts.esp(AW)); all_ = one_damage(v.b, ("/", "/gbos", "/gbos/b"), ("/gbos", "/gbos/b", rec, gbu.STATE))
+            jobs = [(lambda img, p=sectors(p, v): replay(AW, [], img, patch=p), lambda d: on(OLD, d), lambda d: "") for _, p in all_]
+            let = collections.defaultdict(list); [let[r].append(what) for (what, _), (_, r, _) in zip(all_, cuts.each(jobs))]
+            ok(len(all_) == 182 and sorted(let["finished"]) == sorted(known) and not let["failed"],
+               f"ran last, {menu} starts the new version, then one damage: an older release gets in at {len(known)} of 182, the known ones ({len(all_)}: {let['finished']} {let['failed'][:4]})")
     # the same release again, with that damage or without any, and it stops as well. It removes the record in its first step and writes
     # it in one of its last: all the way, something else says that the new version may have run
     for path in ("nothing", rec, "/gbos/b", "/gbos"):

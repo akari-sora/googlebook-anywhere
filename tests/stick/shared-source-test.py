@@ -71,7 +71,8 @@ class Tests(unittest.TestCase):
         inst = type('Installed', (), {'resume': None, 'unproved': lambda self, slot: '',
                     'entries': {**{n: entry for n in names}, **{'prev-' + n: previous for n in names}},
                     'slot_of': {**{n: 'b' for n in names}, **{'prev-' + n: 'a' for n in names}},
-                    'target': 'a', 'current': 'b', 'build': 10, 'fat': object()})()
+                    'target': 'a', 'current': 'b', 'build': 10, 'fat': object(), 'others': {}, 'there': set(),
+                    'disk': type('Disk', (), {'path': '/dev/sdx'})()})()
         def fail():
             self.assertEqual(m.update.WRITING, [])
             raise ValueError('checked at boundary')

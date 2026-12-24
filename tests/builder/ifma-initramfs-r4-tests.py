@@ -7,10 +7,12 @@ import importlib.util
 import io
 import json
 import lzma
+import math
 import os
 from pathlib import Path
 import random
 import shutil
+import signal
 import struct
 import subprocess
 import tempfile
@@ -58,6 +60,34 @@ class InitramfsRound4Tests(unittest.TestCase):
         path = self.root / name
         path.write_bytes(data)
         return path
+
+    def counted_lz4(self):
+        """(tools for scan(otatools=), a call that returns the input size of every start of their lz4 so far)"""
+        tools = Path(tempfile.mkdtemp(dir=self.base))
+        log = tools / "starts"
+        log.touch()
+        (tools / "bin").mkdir()
+        lz4 = tools / "bin/lz4"
+        lz4.write_text(
+            "#!/bin/sh\nfor file; do :; done\n"
+            f'wc -c < "$file" >> "{log}"\nexec "{shutil.which("lz4")}" "$@"\n'
+        )
+        lz4.chmod(0o755)
+        return tools, lambda: [int(size) for size in log.read_text().split()]
+
+    def assert_killed_at_the_timeout(self, command, destination):
+        """The scanner itself ends a child that would run for 20 s, and waits for it. The signal says so, not the clock:
+        a child that was allowed to finish, however late, leaves 0."""
+        children, start = [], subprocess.Popen
+
+        def popen(*args, **kwargs):
+            children.append(start(*args, **kwargs))
+            return children[-1]
+
+        with mock.patch.object(SCANNER.subprocess, "Popen", popen):
+            with self.assertRaisesRegex(SCANNER.ScanError, "stream decompressor timed out"):
+                SCANNER._run_stream_decompressor(command, destination, timeout=0.2)
+        self.assertEqual([child.returncode for child in children], [-signal.SIGKILL])
 
     def fake_tool(self, name, payload):
         tools = self.base / "tools"
@@ -2359,7 +2389,7 @@ class InitramfsRound4Tests(unittest.TestCase):
             'import os; os.write(2, b"x" * 262144); os.write(1, b"ok")',
         ]
         rc, stderr_tail = SCANNER._run_stream_decompressor(
-            cmd_stderr_flood, out_path, timeout=2.0
+            cmd_stderr_flood, out_path, timeout=30.0
         )
         self.assertEqual(rc, 0)
         self.assertEqual(out_path.read_bytes(), b"ok")
@@ -2368,35 +2398,19 @@ class InitramfsRound4Tests(unittest.TestCase):
 
         # 2. Hanging child hits the timeout, is killed and reaped, and raises ScanError.
         hang_out = self.base / "pipe-hang.bin"
-        pid_file = self.base / "hang.pid"
-        cmd_hang = [
-            "/bin/sh",
-            "-c",
-            f"echo $$ > {str(pid_file)!r}; exec sleep 2",
-        ]
-        t0 = time.monotonic()
-        with self.assertRaisesRegex(SCANNER.ScanError, "stream decompressor timed out"):
-            SCANNER._run_stream_decompressor(cmd_hang, hang_out, timeout=0.2)
-        elapsed = time.monotonic() - t0
-        self.assertLess(elapsed, 1.5)
-        if pid_file.exists():
-            child_pid = int(pid_file.read_text().strip())
-            with self.assertRaises(ProcessLookupError):
-                os.kill(child_pid, 0)
+        self.assert_killed_at_the_timeout(["sleep", "20"], hang_out)
 
         # 3. Claude probe_chunks: 1,000 one-literal chunks decoded in one batched lz4 -dc call.
-        lz4 = shutil.which("lz4")
-        if lz4:
+        if shutil.which("lz4"):
+            tools, starts = self.counted_lz4()
             many_chunks = b"\x02\x21\x4c\x18" + (b"\x02\x00\x00\x00\x10A" * 1000)
             path = self.write(many_chunks, "chunks.txt.lz4")
             try:
-                t_start = time.monotonic()
                 events = []
-                report = self.scan(coverage_callback=events.append)
-                dt = time.monotonic() - t_start
+                report = self.scan(coverage_callback=events.append, otatools=tools)
                 self.assertEqual(report["hits"], [])
                 self.assertEqual(events[-1]["classification"], "data")
-                self.assertLess(dt, 3.0)
+                self.assertEqual(starts(), [len(many_chunks)])
             finally:
                 path.unlink(missing_ok=True)
 
@@ -2820,21 +2834,9 @@ class InitramfsRound4Tests(unittest.TestCase):
     def test_r11_q3_stream_decompressor_close_fds_and_deadline_race(self):
         # 1. Child closes fds 1 and 2 immediately, then sleeps past the timeout.
         out_path = self.base / "q3-close-fds.bin"
-        pid_file = self.base / "q3-close-fds.pid"
-        cmd_close_sleep = [
-            "/bin/sh",
-            "-c",
-            f"echo $$ > {str(pid_file)!r}; exec >&- 2>&-; exec sleep 2",
-        ]
-        t0 = time.monotonic()
-        with self.assertRaisesRegex(SCANNER.ScanError, "stream decompressor timed out"):
-            SCANNER._run_stream_decompressor(cmd_close_sleep, out_path, timeout=0.2)
-        elapsed = time.monotonic() - t0
-        self.assertLess(elapsed, 1.5)
-        self.assertTrue(pid_file.exists())
-        child_pid = int(pid_file.read_text().strip())
-        with self.assertRaises(ProcessLookupError):
-            os.kill(child_pid, 0)
+        self.assert_killed_at_the_timeout(
+            ["/bin/sh", "-c", "exec >&- 2>&-; exec sleep 20"], out_path
+        )
 
         # 2. Child that staggers stdout close (0.09s), stderr close (0.09s), and exit (0.09s)
         # exceeds a single 0.18s monotonic deadline even though each phase is < 0.18s.
@@ -2855,22 +2857,22 @@ class InitramfsRound4Tests(unittest.TestCase):
             "import os; os.write(1, b'done'); os.close(1); os.close(2)",
         ]
         rc, stderr_bytes = SCANNER._run_stream_decompressor(
-            cmd_fast, ok_out, timeout=2.0,
+            cmd_fast, ok_out, timeout=30.0,
         )
         self.assertEqual(rc, 0)
         self.assertEqual(stderr_bytes, b"")
         self.assertEqual(ok_out.read_bytes(), b"done")
 
-        # 4. Child exits 0 before the 0.35s timer fires while a background subshell holds
+        # 4. Child exits 0 before the 2s timer fires while a background subshell holds
         # stdout (with stderr closed) past the timer firing, exercising `if proc.poll() is not None: return` in kill_on_timeout.
         race_out = self.base / "q3-poll-guard.bin"
         cmd_poll_guard = [
             "/bin/sh",
             "-c",
-            "(sleep 0.7) 2>/dev/null & printf done; exit 0",
+            "(sleep 3) 2>/dev/null & printf done; exit 0",
         ]
         rc, stderr_bytes = SCANNER._run_stream_decompressor(
-            cmd_poll_guard, race_out, timeout=0.35,
+            cmd_poll_guard, race_out, timeout=2.0,
         )
         self.assertEqual(rc, 0)
         self.assertEqual(stderr_bytes, b"")
@@ -3455,7 +3457,9 @@ class InitramfsRound4Tests(unittest.TestCase):
         finally:
             path.unlink(missing_ok=True)
 
-        # 2. Bisection on 1,000 and 2,000 chunks with corrupt last chunk finishes quickly (<3.0s).
+        # 2. The last of 1,000 or 2,000 chunks is corrupt. Finding it costs one start of lz4 for the whole file, one for each
+        # halving and one for the chunk itself, and none of them reads more than the file. A start for each chunk, or for
+        # each chunk with everything before it, is what must not come back.
         for count in (1000, 2000):
             bad_last = (
                 SCANNER.LEGACY_LZ4_MAGIC
@@ -3463,15 +3467,15 @@ class InitramfsRound4Tests(unittest.TestCase):
                 + b"\x04\x00\x00\x00\xff\xff\xff\xff"
             )
             path = self.write(bad_last, "chunks.txt.lz4")
+            tools, starts = self.counted_lz4()
             try:
-                t0 = time.monotonic()
                 with self.assertRaisesRegex(
                     SCANNER.ScanError,
                     r"(invalid lz4 stream frame|lz4 decompression failed)",
                 ):
-                    self.scan()
-                elapsed = time.monotonic() - t0
-                self.assertLess(elapsed, 3.0)
+                    self.scan(otatools=tools)
+                self.assertLessEqual(len(starts()), 2 + math.ceil(math.log2(count)))
+                self.assertLessEqual(max(starts()), len(bad_last))
             finally:
                 path.unlink(missing_ok=True)
 

@@ -230,7 +230,7 @@ class SharedMediumTest(unittest.TestCase):
                                  str(self.base), code, str(pidfile)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             deadline = time.monotonic() + 5
-            while not pidfile.exists() and time.monotonic() < deadline:
+            while not (pidfile.exists() and pidfile.read_text()) and time.monotonic() < deadline:     # it exists before the number is in it
                 time.sleep(0.01)
             self.assertTrue(pidfile.exists())
             pid = int(pidfile.read_text())

@@ -18,6 +18,7 @@ AP 序列埠紀錄、systemd-boot 選單選擇、危險字串看守（EC 斷電�
 | `kano-ssh.sh` | 連到維護 Linux 的 ssh（所有腳本的 ssh 都經過它） |
 | `kano-ui.sh` | adb + uiautomator：列出畫面元素、依文字點擊、截圖 |
 | `kano-tone-find.py`、`kano-maint-*.sh` | 音訊與鍵盤背光的實機驗證 |
+| `launcher-start.sh` | launcher 的啟動時間：用映像裡預先編譯好的程式碼／不用，A B B A 各 N 次（任何有 adb 的機器） |
 
 ## 設定：`kano-env.sh` 與 `kano-env.local.sh`
 

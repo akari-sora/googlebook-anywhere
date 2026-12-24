@@ -10,7 +10,7 @@ After installation, there are two kinds of new version:
 - **A new Google build** (a new lapis recovery zip).
 
 Both use the same update method: `/data` (apps, files, Google account) is expected to be kept, and no firmware is touched; you need to confirm the actual retention result yourself. If it fails partway, the original version can usually still boot.
-The only exception is when the ESP cannot hold both the old and the new set of boot files and `--without-fallback` was added: see "The ESP cannot hold two versions" below.
+The exception is an ESP that cannot hold both the old and the new set of boot files: then the disk's own menu can start nothing for a while during the update, for example when the new version has a new kernel. From the installer stick, an internal disk is updated without an extra option; a USB disk only with `--without-fallback`. See "The ESP cannot hold two versions" below.
 
 ## How to find out whether there is a new version
 
@@ -49,7 +49,7 @@ The released image fills only slot a. `install/gbos-update.py` writes the new ve
    - they are kept only when the ESP can hold two versions; when the Google build is the same, the kernel is shared and they fit;
    - you can find out before the update whether they will be kept: `sudo python3 install/gbos-update.py plan <disk> --image <image>` writes nothing and prints
      `previous version kept on this disk's boot menu: yes` or `NO (reason)`.
-   - boot entries that do not belong to Googlebook are deleted, see "[Boot entries you added yourself](#boot-entries-you-added-yourself)".
+   - boot entries that do not belong to Googlebook stay, see "[Boot entries you added yourself](#boot-entries-you-added-yourself)".
 
 The order of writes (every step is printed): (when the boot partition is damaged: it is repaired first, see "When it stops partway" below) → state file → (when updating the internal disk from the installer stick: the stick's menu is handled first, see below) → delete the target slot's old entries and files
 → dynamic partitions → physical partitions → LP metadata → new boot files → (installer stick: the stick's menu is changed to boot the new version) → switch the boot menu → delete the state file.
@@ -73,19 +73,20 @@ Before it starts writing, it refuses in the following cases, without writing a s
 - the new version has additional dynamic partitions (a fresh installation is needed);
 - it does not fit in super, or it exceeds the group limit of this slot in super;
 - the image does not match its `.sha256`;
+- one of the three cases under "[Boot entries you added yourself](#boot-entries-you-added-yourself)";
 - the size stated by the FAT of the ESP (or of the installer stick's XBOOTLDR) exceeds its partition (mtools would write into the next partition);
 - the opened device differs from the one that was confirmed: major:minor (`--rdev`), and the sysfs path (`--syspath`) and capacity (`--bytes`) that `write-usb.sh` passes in addition.
 
 When it stops partway (power loss, the cable being pulled, a readback mismatch), `/gbos/update-state.txt` on the ESP records which slot is being written. In that case:
 
 - the original version is still the default (for the `--without-fallback` exception, see below);
-- after a power cut it can happen that nothing starts, in rare cases also when the ESP has room for both versions (160 of 29,354 simulated power cuts, all while the "(previous version)" entries are written). For an internal disk, choose "Update Googlebook on the internal disk" on the installer stick again; for a USB stick, run the same update again on the computer that wrote it. That finishes the update, and the disk starts again;
+- when the ESP holds only one version, it can happen that nothing starts after a power cut. With room for both, none of 28,723 simulated power cuts left the disk's own menu like that (40 kinds of disks; whole sectors missing, not damaged ones). If your disk does not start: for an internal disk, choose "Update Googlebook on the internal disk" on the installer stick again; for a USB stick, run the same update again on the computer that wrote it. That finishes the update, and the disk starts again;
 - running the same update once more writes that slot again to completion. When an entry of the disk's own menu has been switched to the new version already, only the menu is finished;
 - when it stopped after the disk's own menu had been switched, and another release is run next: the new slot, which is in use now, is left alone, and the older one is written;
 - as soon as the new version may have booted, a Google build older than that of the update that stopped is refused, because /data may have been upgraded. With an installer stick, the stick's menu is switched to the new version before the disk's own, and it is refused from that moment on. An updater up to v0.3.6 leaves no record of that moment, and a state file that is damaged or lost does not tell it either: in both cases the older build is refused as soon as the new version's initrd is on this disk. Running the same update again finishes it. The updater cannot see this if the folder `/gbos`, `/gbos/a` or `/gbos/b`, or the file `release.txt` in it, was deleted or renamed after the stop;
 - `rollback` refuses; the update has to be run to completion first.
 
-**If an update stopped partway, run the same update again until it finishes, before you install any other release.** If you no longer have that release, use a newer one, never an older one: the newer system may already have upgraded your data, and the older one may then not start with it. Up to v0.3.6 the updater does not always refuse an older Google build after an interrupted update. From v0.3.7 on it does, also for an update that an older updater left unfinished, with one gap: a folder or `release.txt` that is gone or has another name, as said above. Damage to the boot partition can do that too: it was so with 5 of the 182 kinds of damage that were tested, each time while only the installer stick's menu could start the new version.
+**If an update stopped partway, run the same update again until it finishes, before you install any other release.** If you no longer have that release, use a newer one, never an older one: the newer system may already have upgraded your data, and the older one may then not start with it. Up to v0.3.6 the updater does not always refuse an older Google build after an interrupted update. From v0.3.7 on it does, also for an update that an older updater left unfinished, with one gap: a folder or `release.txt` that is gone or has another name, as said above. Damage to the boot partition can do that too. In the tests that happened only at the time when the installer stick's menu alone could start the new version.
 
 A power cut can also interrupt a write to the tables (FAT) of the boot partition (ESP) itself, or to the state file, and leave it half written. The next update deals with that:
 
@@ -102,45 +103,70 @@ This was tested only on small synthetic disk images (the power cut at any write,
 
 ## Boot entries you added yourself
 
-**An update deletes boot entries that do not belong to Googlebook.** If you, or another system you installed, added a boot entry to Googlebook's boot partition (ESP), an update that keeps your data deletes that entry without warning you, and usually also the kernel and initramfs it starts. The updaters of v0.2.0 to v0.3.6 all do this, and so does the one now in `main`. A fresh installation does not avoid it: it erases the whole disk.
+**From v0.3.7 on, an update does not delete boot entries that do not belong to Googlebook.** Entries that you, or another system you installed, added to Googlebook's boot partition (ESP) stay exactly as they are, and so do the files they start. `plan` and the update list them by name.
 
-If nothing was added there, you are not affected; our installer adds no such entry. If the Googlebook disk has a partition that is not ours, for example of another Linux, the update refuses before it writes anything and says that a fresh install is needed. Do not do that if you want to keep the other system: a fresh installation erases the whole disk. Apart from the installer stick, an update writes to no other disk. It also writes `loader.conf` anew, so a default entry or a waiting time that you set there is gone. With the updaters up to v0.3.6 the update refuses if your own entry is the default there; write `default lapis-quiet.conf` first.
+**What counts is the version of the updater, not of the installed system.** The updaters of v0.2.0 to v0.3.6 delete these entries without warning you, and usually also the kernel and initramfs they start. So run `git pull` before every update, and before you update an internal disk, make the installer stick again from the current version. An update cannot bring back entries that were deleted before: put them back from your own copy, or make them again with the other system's own tools.
 
-If something was added, wait with the update if you can; we are working on a repair. If you must update, do the following.
+If nothing was added there, you have nothing to do; our installer adds no such entry. A fresh installation is different: it erases the whole disk. If the Googlebook disk has a partition that is not ours, for example of another Linux, the update refuses before it writes anything and says that a fresh install is needed; do not do that if you want to keep the other system. Apart from the installer stick, an update writes to no other disk.
 
-Do this **before every update**, because the next one deletes the entries again. You need a Linux system and a place for the copy that is still there after a restart and that you can reach without the other system's boot entry, for example another USB drive. On a Linux started from a USB stick, the home folder is lost when you switch it off. Find `EFI-SYSTEM` on the Googlebook disk with `lsblk -o NAME,SIZE,TRAN,MODEL,PARTLABEL` and put it in place of `/dev/sdX1`; an installer stick has an `EFI-SYSTEM` too. Put your folder in place of `~/googlebook-boot-copy-1`, with a new name each time. If a command reports an error, stop and do not update.
+### Before the update
+
+If something was added, it is a good idea to make a copy first and to write down the `default` or `preferred` line of `loader.conf`. You need a Linux system and a place for the copy that is still there after a restart and that you can reach without the other system's boot entry, for example another USB drive. Find `EFI-SYSTEM` on the Googlebook disk with `lsblk -o NAME,SIZE,TRAN,MODEL,PARTLABEL` and put it in place of `/dev/sdX1`; an installer stick has an `EFI-SYSTEM` too.
 
 ```sh
 sudo mount /dev/sdX1 /mnt
 ls /mnt/loader/entries        # must show lapis-quiet.conf; if not, it is the wrong partition
+cat /mnt/loader/loader.conf   # write down the default or preferred line
 mkdir ~/googlebook-boot-copy-1 && cp -r /mnt/. ~/googlebook-boot-copy-1/
 diff -r /mnt ~/googlebook-boot-copy-1 && echo saved
 sudo umount /mnt              # the update refuses while it is mounted
 ```
 
-Go on only if it printed `saved`. Ours are only `lapis-quiet.conf`, `lapis-debug.conf` and `lapis.conf`, and the same three with `prev-` in front. Any other entry is not, even if its name begins with `lapis`.
+### When the update stops
 
-**After the update**, look at `lsblk` again, because the name may have changed, and mount the partition again. Put back only your own entry and the files it starts, into the same folders as before: the `.conf` and what its `linux` and `initrd` lines name (use your own file names below). Do not copy the whole folder back: old files put over the new ones could keep Googlebook from starting. `cp -n` does not replace a file that is already there and often shows no message when it skips one, so compare with `cmp`: no output means that the files are the same.
+In three cases the update stops before it writes anything, and says why and what to do:
+
+| Why | What to do |
+|---|---|
+| The boot menu's default entry is not one of ours | As the message says, change that line of `loader.conf` to `default lapis-quiet.conf`, and change it back after the update. If that entry is a changed copy of one of ours, make the copy anew from the new `lapis-quiet.conf` first, then make it the default |
+| Your entry starts a file or a version that this update has to replace | Type the commands that it prints; they save the entry and take it off the menu. Run the update again, then make the entry anew from the new `lapis-quiet.conf` |
+| Your entry has one of our names, for example `lapis-quiet+3.conf` | Type the commands that it prints and run the update again. Then put the entry back under a name of its own |
+
+**When you update an internal disk**, this message appears on the installer stick's screen, and there is no command line there. Take a photo of the screen, then press Enter; the computer switches off. Start a Linux from another USB drive on that computer and do it there. Check the partition with `lsblk -o NAME,SIZE,MODEL,PARTLABEL` first, because its name can differ from the one in the message (`EFI-SYSTEM` on the internal disk, `XBOOTLDR` for the installer stick's menu). Then update from the installer stick again.
+
+Ours are only `lapis-quiet.conf`, `lapis-debug.conf` and `lapis.conf`, and the same three with `prev-` in front. A boot counter such as `+3` is not part of the name; systemd-boot compares names in the same way. The printed commands save the entry at the top of the same partition, with `.saved` after its name.
+
+### Putting things back after the update
+
+Do only the lines that you need, with your own file names. Do not copy the whole folder back: old files put over the new ones could keep Googlebook from starting.
 
 ```sh
 sudo mount /dev/sdX1 /mnt
-sudo cp -n ~/googlebook-boot-copy-1/vmlinuz-linux ~/googlebook-boot-copy-1/initramfs-linux.img /mnt/
-cmp ~/googlebook-boot-copy-1/vmlinuz-linux /mnt/vmlinuz-linux
-cmp ~/googlebook-boot-copy-1/initramfs-linux.img /mnt/initramfs-linux.img
-sudo cp -n ~/googlebook-boot-copy-1/loader/entries/arch.conf /mnt/loader/entries/   # only if both cmp printed nothing
+sudo nano /mnt/loader/loader.conf       # the default entry: back to the line you wrote down
+sudo mv /mnt/lapis-quiet+3.conf.saved /mnt/loader/entries/my-linux.conf     # an entry with one of our names: back under its own
+sudo cp -n ~/googlebook-boot-copy-1/loader/entries/arch.conf /mnt/loader/entries/   # an entry that is gone: back from your copy
 sudo umount /mnt
 ```
 
-If `cmp` prints something, another file with that name was already there: leave it and do not put your `.conf` back. If `cp` says that no space is left, delete the file it was copying and do not put your `.conf` back either. You can then start the other system from its own medium.
+When you put an entry back from your copy and the files in its `linux` and `initrd` lines are gone too, put those back first, into the folder where they were, for example `sudo cp -n ~/googlebook-boot-copy-1/vmlinuz-linux /mnt/`. `cp -n` does not replace a file that is already there. Once your own entry is the default again, the next update stops once more; do the same again.
 
-**With a changed copy of one of our entries**, mind two more things:
+### If you changed our entries, or a copy of one
 
-- Once `saved` is printed, and before `umount`, delete it from `/mnt/loader/entries` before the update (for example `sudo rm /mnt/loader/entries/nosound.conf`). If it is still there, a power cut during the update can leave this disk's menu with no version that starts. This can happen when its file name has 14 or more characters including `.conf`, when there is more than one copy, or when the disk was first installed with v0.1.0. With one `googlebook-nosound.conf` it happened at 33 of 626 simulated power cuts (updater of v0.3.6); with the copy deleted before the update, at none.
-- Do not put the old copy back after the update. Copy the new `lapis-quiet.conf` and change that; the files that the old copy names are replaced by a later update.
+- **Changes made inside our own entries** are written over by every update. To keep them, make a copy with a name of its own, for example `nosound.conf`.
+- **A changed copy** stays. After the update it starts the previous version; if the update brought a newer Google build, that version may not start with your data any more. The update after that has to replace that version, so it stops until you remove the copy. After an update, copy the new `lapis-quiet.conf` again and change that; do not put the old copy back.
+- When the boot partition holds only one version, usually the first update already stops because of such a copy, and after that nearly every update with a new kernel.
+- With a copy of one of its "Googlebook (internal disk)" entries on the installer stick, every update stops; make it anew from `gbos-nvme.conf`.
 
-If the disk no longer starts after a power cut during an update: run the same update again with the updater now in `main`. This makes Googlebook start again. It does not bring your own entries back, and it deletes any that are still there, so save them first. For a USB stick, run `git pull` first on the computer that wrote it. For an internal disk, make the installer stick again from the current `main`, then choose "Update Googlebook on the internal disk (keep data)". It made all 52 simulated disks start again that a power cut had left in this state, each with a changed copy of one of our entries; the updater of v0.3.6 finished the update on only 4 of them.
+### The default entry, and a damaged boot partition
 
-All of this was tried on small synthetic disk images only. The steps of saving, updating and putting back were carried out once on Linux with the updater of v0.3.6; the other system has not been started on real hardware. For the simulated power cuts the copy had been deleted with mtools, not with `rm` on a mounted disk.
+- The update changes only the line with the default entry in `loader.conf`; other lines that you added stay. A file that is exactly as one of our versions wrote it is replaced by the new version's. This is about the disk that is updated. After an update of an internal disk, the installer stick's own `loader.conf` is written anew as a whole.
+- In two cases it does not stop although the default is yours: when the last update did not finish, and when something on the boot partition was damaged and lost. It then goes on, makes one of our entries the default, and prints your old line at the end so that you can put it back. If the power goes again after `loader.conf` is written, that line is not printed any more, so write it down before the update.
+- When the boot partition is damaged, the repair drops entry files in `/loader/entries/` that are damaged themselves, yours too; `plan` lists them first. Files that are whole are not affected.
+- A default set with the key `d` in the boot menu is stored in the computer's firmware. It goes before `loader.conf`, and the updater cannot see it. If you pressed `d` on "(previous version)", the computer still starts "(previous version)" after an update, but that is another version now: the one that was the newest before the update. The version that you were using has been replaced. Press `d` on the newest entry before you update. If you use the previous version because the newest one does not work, run `rollback` first, press `d` on the entry without "(previous version)", and only then update.
+
+### What was tested
+
+All of this was tested on small synthetic disk images, and started in a virtual machine with the real systemd-boot: after two updates the other system's entry still starts its own kernel. It has not been tried on a real computer yet.
 
 ## USB stick users (Linux/WSL)
 
@@ -205,8 +231,7 @@ The stick's menu is updated along with it:
   and choosing this menu entry once more completes the write;
 - after the update completes, the default of the stick's menu is set to "Googlebook (internal disk)".
 
-When the internal disk's ESP cannot hold two versions (a new Google build that changes the kernel), the internal-disk update **always** deletes the old files first (no
-`--without-fallback` needed): from then until just before the menu is switched, the internal disk's own menu cannot boot any version, and you can boot only from
+When the internal disk's ESP cannot hold two versions, the update from the installer stick runs without `--without-fallback`. If the new boot files do not fit beside the old ones (usually a new Google build that changes the kernel), it deletes the old files first: from then until just before the menu is switched, the internal disk's own menu cannot boot any version, and you can boot only from
 "Googlebook (internal disk)" on this installer stick.
 
 When there are two installer sticks: after the internal disk has been updated with one of them, "Googlebook (internal disk)" and "(previous version)" on the other one are still the old

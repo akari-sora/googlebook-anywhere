@@ -607,6 +607,21 @@ MUTATIONS = [
        'else:\n'
        '    shutil.rmtree(p, ignore_errors=True)\n')],
      ["test_nvme_install.Install.test_copied_nonce_rmtree_onerror_reports_and_stops"]),
+    ("launcher-state-not-reset", "compile state after a stop", "launcher-start.sh",
+     [("""trap 'S cmd package compile --reset "$p" > /dev/null' EXIT""", "")],
+     ["test_launcher_start.LauncherStart.test_compile_state_is_reset_when_it_is_stopped", "test_launcher_start.LauncherStart.test_order_times_and_medians"]),
+    ("launcher-block-order", "A B B A", "launcher-start.sh", [("for b in A B B A; do", "for b in A B A B; do")],
+     ["test_launcher_start.LauncherStart.test_order_times_and_medians"]),
+    ("launcher-last-time-counts", "Displayed line", "launcher-start.sh", [("s/^[^+]*\\+((", "s/^.*\\+((")],
+     ["test_launcher_start.LauncherStart.test_order_times_and_medians"]),
+    ("launcher-seconds-lost", "Displayed line", "launcher-start.sh", [("$1 * 1000 + $2", "$2")],
+     ["test_launcher_start.LauncherStart.test_order_times_and_medians"]),
+    ("launcher-unseen-start-counts", "a start that is not seen", "launcher-start.sh", [(""" && $2 != "none" {print $2}""", " {print $2}")],
+     ["test_launcher_start.LauncherStart.test_a_start_that_is_not_seen_is_no_time"]),
+    ("launcher-old-line-counts", "a start that is not seen", "launcher-start.sh", [("        S logcat -c\n", "")],
+     ["test_launcher_start.LauncherStart.test_a_start_that_is_not_seen_is_no_time"]),
+    ("launcher-not-in-front", "launcher not in front", "launcher-start.sh", [("press Home\"; exit 1; }", "press Home\"; }")],
+     ["test_launcher_start.LauncherStart.test_launcher_not_in_front_changes_nothing"]),
 ]
 
 

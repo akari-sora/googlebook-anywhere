@@ -102,7 +102,7 @@ The candidate used Google build `16658739` and was built with both `GBOS_SETUP_P
   fstab entry for `mmc_host`, so Android treats the disk as a memory card.
 - **What to do**: **Do not** format it and **do not** choose "use as internal
   storage", or you may overwrite its contents. Rebuild the image with
-  v0.3.7 or later (not released yet; the `main` branch already has this): its vendor fstab has no `voldmanaged=` entry, so Android does not
+  v0.3.7 or later: its vendor fstab has no `voldmanaged=` entry, so Android does not
   mount an eMMC, a memory card, a USB stick or a second NVMe disk, and does not
   offer to format one (not verified on hardware yet).
 
@@ -217,15 +217,16 @@ The experimental KANO-only `GBOS_EC=drain` option is intended to improve self-wa
 - **Symptom**: A boot entry that you, or another system you installed, added to
   Googlebook's boot partition is no longer on the menu after an update. Usually
   its kernel and initramfs are gone too.
-- **Cause**: An update deletes boot entries that do not belong to Googlebook
-  without warning you. The updaters of v0.2.0 to v0.3.6 all do this, and so does
-  the one now in `main`. The other system's own partitions are
-  not affected.
+- **Cause**: The updaters of v0.2.0 to v0.3.6 delete boot entries that do not
+  belong to Googlebook, without warning you. From v0.3.7 on they stay. What counts
+  is the version of the updater: an old copy of this project or an old installer
+  stick still runs the old one. The other system's own partitions are not affected.
 - **What to do**:
   - If you have a copy, put back only that entry and the files it starts, and do
     not replace any file that is already there. If not, start the other system
     from its own medium and install its kernel and boot entry again.
-  - Save them before every update; the steps are in
+  - From now on run `git pull` before an update, and make the installer stick again
+    for an internal disk; see
     [`UPGRADE.en.md`](UPGRADE.en.md#boot-entries-you-added-yourself).
 
 ### Secure Boot and BitLocker (AMD machines)

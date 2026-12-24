@@ -18,6 +18,7 @@ garbles a sector, the stick's menu after stick_prepare/stick_menu), and the
 
 pl-...: what a power loss leaves (the self-test's power-loss section). Every flush in apply(), rollback() and what they
 write with is taken away once; the list is made from the engine's source, so a new flush is tested as well.
+ow-...: entries and files that somebody else made. fo-...: the menu's folder grows. Each has its own part of the self-test's cuts section.
 fc-...: the reader of a damaged boot partition (fat-check-test.py). cu-...: which slot is in use, and the repair (the
 self-test's cuts section).
 """
@@ -85,7 +86,7 @@ MUTATIONS = [
     ("rollback-build-change", "Opus m4",
      [("    if pb != inst.build and not allow_build_change:", "    if False:")]),
     ("rollback-stick-ignored", "Opus m4",
-     [("    sb = Stick(stick_boot, tmp) if stick_boot else None\n    sents = ", "    sb = None\n    sents = ")]),
+     [("    sb = Stick(stick_boot, tmp) if stick_boot else None\n    if sb is not None:\n        stick_stop(sb, update=False)\n", "    sb = None\n")]),
     ("rollback-stick-content", "stale stick copy",
      [('''        if [sb.read(x) for x in [se["linux"], *se["initrd"]]] != [inst.fat.read(x) for x in [de["linux"], *de["initrd"]]]:''',
        "        if False:")]),
@@ -116,15 +117,17 @@ MUTATIONS = [
      [("""        for _ in update.chunks(*key, slot=slots.get(key)):
             pass""", "        pass")]),
     ("uf-older-release", "signed update file",
-     [('    check_installed(m, inst.model, inst.build, known or "0.0.0")', "")]),
-    ("uf-unknown-release", "signed update file",
-     [("    if known is None and not unknown_release_ok:", "    if False:")]),
+     [("    check_installed(m, inst.model, inst.build, installed_release(inst, eng))", "")]),
+    ("uf-one-entry-decides", "signed update file",
+     [("    if len(found) != 1:\n", "    if not found:\n")]),
     ("uf-wrong-slot", "signed update file",
      [('            p = inst.gpt[f"{name}_{inst.current}"]', '            p = inst.gpt[f"{name}_{inst.target}"]')]),
     ("uf-own-metadata", "signed update file",
      [("""    if lengths != {k: i["len"] for k, i in m.items.items() if k[0] in ("head", "dyn", "phys")}:""", "    if False:")]),
     ("uf-content-build", "signed update file",
-     [("    if (rel.model, rel.build) != (m.model, m.build):", "    if False:")]),
+     [("    if (rel.model, rel.build, release_in(rel.bc, eng)) != (m.model, m.build, m.release):", "    if rel.model != m.model or release_in(rel.bc, eng) != m.release:")]),
+    ("uf-content-release", "signed update file",
+     [("    if (rel.model, rel.build, release_in(rel.bc, eng)) != (m.model, m.build, m.release):", "    if (rel.model, rel.build) != (m.model, m.build):")]),
     ("ue-write-guard-not-set", "signed update file",
      [("    disk.guard(guard_ranges(inst))\n", "")]),
     ("ue-write-guard-running-slot", "signed update file",
@@ -142,7 +145,7 @@ MUTATIONS = [
     ("ue-only-previous-left", "signed update file",
      [("""    if not bf["fits"] and (bf["prev"] or bf["running"]) and""", """    if not bf["fits"] and bf["prev"] and""")]),
     ("ue-image-files-left", "signed update file",
-     [("""{"/kernel.efi", "/initrd.img"} | {f"/gbos""", """{f"/gbos""")]),
+     [("    drop_files |= left_over(inst, rel) | {", "    drop_files |= {")]),
     ("ue-mode-unchecked", "signed update file",
      [("""LIFT in e["options"].split() else "nvme") != mode:""", """LIFT in e["options"].split() else "nvme") is None:""")]),
     ("uf-flush-before-state-goes", "signed update file",
@@ -179,17 +182,6 @@ MUTATIONS = [
     ("cu-drop-unsaid", "what a repair drops", [("        self.problems += [f\"{self.shown(p)}: {why}. It would be dropped\"", "        self.problems += [f\"{why}\"")]),
     ("cu-lost-progress", "after a stop",
      [("    if not inst.resume and (inst.torn or inst.progress_damaged):\n        was", "    if False:\n        was")]),
-    ("uf-any-record", "signed update file",
-     [("""    if not lines[2].startswith(RELEASE_IDENT):
-        return None
-""", ""), ("""    version(lines[2][len(RELEASE_IDENT):])
-    return lines[2][len(RELEASE_IDENT):]""", """    return lines[2].split(" ")[-1]""")]),
-    ("uf-damaged-record", "signed update file",
-     [("""    if len(lines) != 3 or not text.endswith("\\n") or lines[:2] != [f"google build {inst.build}", inst.fingerprint]:
-        raise Refuse(f"the record of the installed release ({path}) is damaged")""", """    if len(lines) != 3 or not text.endswith("\\n"):
-        return None""")]),
-    ("uf-unlisted-folder", "signed update file",
-     [("    if path not in inst.fatcheck.files: ", """    if "release.txt" not in inst.fat.ls(path[:7]): """)]),
     ("uf-avb-key", "signed update file",
      [("    if update.key == inst.key:", "    if False:")]),
     ("uf-mode-guessed", "signed update file",
@@ -279,7 +271,7 @@ MUTATIONS = [
     ("cu-ran-last-folder-lost", "ran last", [("bool({path, *ways} & self.dropped.keys() or", "bool({path} & self.dropped.keys() or")]),
     ("cu-ran-last-folder-hole", "ran last", [(" & self.dropped.keys() or ways & self.holes)", " & self.dropped.keys())")]),
     ("cu-ran-last-mark", "ran last", [("not self.fat.exists(path) and (self.marked or bool(", "not self.fat.exists(path) and (bool(")]),
-    ("cu-ran-last-mark-early", "ran last", [("        WRITING.append(True)\n        if self.lost_default:", "        WRITING.append(True)\n        self.settle()\n        if self.lost_default:")]),
+    ("cu-ran-last-mark-early", "ran last", [("        if self.lost_default:\n            self.fat.write(", "        self.settle()\n        if self.lost_default:\n            self.fat.write(")]),
     ("cu-ran-last-progress-lost", "ran last", [("if not (self.resume or self.progress_damaged or self.lost(STATE)):", "if not (self.resume or self.progress_damaged):")]),
     ("cu-ran-last-progress-damaged", "ran last", [("if not (self.resume or self.progress_damaged or self.lost(STATE)):", "if not (self.resume or self.lost(STATE)):")]),
     ("cu-ran-last-told", "ran last", [("""        told = int(self.progress.get("ran", 0))""", "        told = 0")]),
@@ -308,6 +300,130 @@ MUTATIONS = [
     ("cu-changed-meanwhile", "repair", [("                if f.read(len(data)) != data:", "                if False:")]),
     ("cu-no-limit", "repair", [("pass_fds=pass_fds, timeout=limit,", "pass_fds=pass_fds,")]),
     ("cu-no-repair", "repair", [("            self.fat = self.repair.fat\n", "            self.repair = None\n")]),
+    # what somebody else put on the boot partition. The first three: the places where 0.3.6 removed it
+    ("ow-files-by-name", "own entries", [("    drop_files |= left_over(inst, rel) | {", """    drop_files |= {"/kernel.efi", "/initrd.img"} | {""")]),
+    ("ow-other-slots", "own entries", [("""    for n, s in list(inst.slot_of.items()):
+        if s != c:                                   # the old""", """    for n, s in [*inst.slot_of.items(), *((n, None) for n in inst.others)]:
+        if s != c:                                   # the old""")]),
+    ("ow-running-slot", "own entries", [("    stale = sorted(n for n in running if not n.startswith(PREV) and n not in rel.entries)", "    stale = sorted([n for n in running if not n.startswith(PREV) and n not in rel.entries] + [n for n in inst.others if inst.others[n]])")]),
+    ("ow-files-in-slot-folder", "own entries", [(" for f in inst.fat.ls(f\"/gbos/{t}\") if f in SLOT_FILES}", " for f in inst.fat.ls(f\"/gbos/{t}\")}")]),
+    ("ow-taken-for-ours", "own entries", [("            if name not in OUR_ENTRIES | {UPDATER} or name in self.others:", """            if not name.endswith(".conf"):""")]),
+    ("ow-name-is-enough", "own entries", [("        if name in names and all(map(ours.fullmatch, named)):", "        if name in names:")]),
+    ("ow-unreadable-is-theirs", "own entries", [("        if name in names and all(map(ours.fullmatch, named)):", "        if name in names and named and all(map(ours.fullmatch, named)):")]),
+    ("ow-half-a-file-stays", "own entries", [(" for f in inst.fat.ls(f\"/gbos/{t}\") if f in SLOT_FILES}", " for f in ()}")]),
+    ("ow-not-stopped", "own entries", [("    files_stop({n: x for n, x in hit.items() if x}, where, commands)\n\n\ndef stick_stop", "\n\ndef stick_stop")]),
+    ("ow-stopped-always", "own entries", [("{*map(FatCheck.shown, x & {*writes}), *", "{*map(FatCheck.shown, filter(OUR_BOOT_FILE.fullmatch, x)), *")]),
+    ("ow-slot-of-its-initrd", "own entries", [(" * (inst.target in inst.their_slots[n])} for n, x", " * 0} for n, x")]),
+    ("ow-same-name", "own entries", [("    if same:\n", "    if False:\n")]),
+    ("ow-same-name-counter", "own entries", [("    same = {n for n in others if without_counter(n) in names}\n", "    same = {n for n in others if n.lower() in names}\n")]),
+    ("ow-same-name-rollback", "own entries", [("    disk_stop(inst, swap)\n", "")]),
+    ("ow-letters", "own entries", [('.strip("\\"\'").lower()):', '.strip("\\"\'")):')]),
+    ("ow-slashes", "own entries", [('re.split(r"[\\\\/]+", word', 're.split(r"/+", word')]),
+    ("ow-spaces", "own entries", [("        for word in (*line.split(None, 1)[1:], *re.split(", "        for word in (\"\", *re.split(")]),
+    ("ow-guard-delete-disk", "own entries", [("""        if path.lower() in self.stay:
+            raise Failed(f"{path} is not the updater's to delete")
+        if self.exists(path):
+            run(""", """        if self.exists(path):
+            run(""")]),
+    ("ow-guard-delete-shared", "own entries", [("""        if path.lower() in self.stay:
+            raise Failed(f"{path} is not the updater's to delete")
+        if self.exists(path):
+            self._mutate(""", """        if self.exists(path):
+            self._mutate(""")]),
+    ("ow-guard-replace-disk", "own entries", [("""        if path.lower() in self.stay:
+            raise Failed(f"{path} is not the updater's to replace")
+        d = path""", """        d = path""")]),
+    ("ow-guard-replace-shared", "own entries", [("""        if path.lower() in self.stay:
+            raise Failed(f"{path} is not the updater's to replace")
+        if not self.exists(path):
+            room(""", """        if not self.exists(path):
+            room(""")]),
+    ("ow-guard-empty", "own entries", [("        self.fat.stay = {", "        self.fat.stay = frozenset() and {")]),
+    ("ow-not-named", "own entries", [("""        lines.append(f"stays on the boot menu: """, """        lines[-1:] or lines.append(f"stays on the boot menu: """)]),
+    ("ow-not-told-previous-plan", "own entries", [("""    lines += ["NOTE: " + x for x in previous_now(inst, rel)]\n""", "")]),
+    ("ow-not-told-previous-end", "own entries", [("""    for x in previous_now(inst, rel):
+        say("NOTE: " + x)
+""", "")]),
+    ("ow-not-told-data", "own entries", [("this release has a newer Google build\" if rel.build != inst.build else \"\")", "this release has a newer Google build\" if False else \"\")")]),
+    ("ow-saved-over", "own entries", [("""for k in range(99) if f"/{n}.saved{k or ''}".lower() not in there)""", "for k in range(99))")]),
+    ("ow-command-no-quotes", "own entries", [("{quote(old)} {quote(new)} && sudo rm {quote(old)}", "{old} {new} && sudo rm {old}")]),
+    ("ow-command-other-disk", "own entries", [("""{'p' if dev[-1].isdigit() else ''}{inst.gpt[ESP]['n']}""", "")]),
+    ("ow-stick-begins-like-ours", "own entries", [("        if n not in STICK_ENTRIES:\n", """        if not (n.startswith("gbos-nvme") and n.endswith(".conf")):\n""")]),
+    ("ow-stick-slot-folder", "own entries", [(" for f in sb.ls(f\"/gbos-nvme/{t}\")) if STICK_BOOT_FILE.fullmatch(x)]", " for f in sb.ls(f\"/gbos-nvme/{t}\"))]")]),
+    ("ow-stick-release-record", "own entries", [(" for f in sb.ls(f\"/gbos-nvme/{t}\")) if STICK_BOOT_FILE.fullmatch(x)]", " for f in sb.ls(f\"/gbos-nvme/{t}\") if f in SLOT_FILES)]")]),
+    ("ow-stick-other-files", "own entries", [("            if STICK_BOOT_FILE.fullmatch(x) and x not in used:", """            if f.endswith((".efi", ".img")) and x not in used:""")]),
+    ("ow-stick-not-stopped", "own entries", [("        stick_stop(sb)\n", "")]),
+    ("ow-stick-rollback", "own entries", [("        stick_stop(sb, update=False)\n", "        pass\n")]),
+    ("ow-default-theirs", "own entries", [("            if theirs and order and not (done or check.lost and what != \"rollback\"):", "            if False:")]),
+    ("ow-default-after-loss", "own entries", [("            if theirs and order and not (done or check.lost and what != \"rollback\"):", "            if theirs and order and not done:")]),
+    ("ow-default-any-problem", "own entries", [("            if theirs and order and not (done or check.lost and what != \"rollback\"):", "            if theirs and order and not (done or self.torn):")]),
+    ("ow-default-rollback-after-loss", "own entries", [("(done or check.lost and what != \"rollback\"):", "(done or check.lost):")]),
+    ("ow-default-while-resuming", "own entries", [("        if st and not done:\n            self.resume =", """        if theirs and not done:
+            raise Refuse("the default is not ours")
+        if st and not done:
+            self.resume =""")]),
+    ("ow-default-copy", "own entries", [("if copy_ else\n", "if False else\n")]),
+    ("ow-default-rollback-words", "own entries", [("if what == \"rollback\" else\n", "if False else\n")]),
+    ("ow-default-inspect-refuses", "own entries", [("                if what != \"inspect\":\n                    raise Refuse(self.refusal)", "                raise Refuse(self.refusal)")]),
+    ("ow-default-inspect-silent", "own entries", [("[\"NOTE: an update is refused now: \" + self.refusal] if self.refusal else []", "[]")]),
+    ("ow-default-not-told-first", "own entries", [("    if inst.their_default:\n        lines.append(", "    if False:\n        lines.append(")]),
+    ("ow-default-not-given-back", "own entries", [("    if inst.their_default:\n        say(", "    if False:\n        say(")]),
+    ("ow-default-changed-early", "own entries", [("self.lost_default and not theirs, theirs ", "self.lost_default, theirs ")]),
+    ("ow-default-in-the-menu", "own entries", [("{*REQUIRED_ENTRIES, *[inst.default] * (not inst.theirs)}", "{*REQUIRED_ENTRIES, inst.default}")]),
+    ("ow-old-line-trimmed", "own entries", [("[at][0].rstrip(\"\\r\\n\").encode(", "[at][0].strip().encode(")]),
+    ("ow-loader-first-line", "own entries", [("    last = {key: (i, value) for i, (_, key, value) in enumerate(loader_lines(text)) if", "    last = {key: (i, value) for i, (_, key, value) in reversed(list(enumerate(loader_lines(text)))) if")]),
+    ("ow-loader-preferred", "own entries", [("""    return [last[k] for k in ("preferred", "default") if k in last]""", """    return [last[k] for k in ("default", "preferred") if k in last]""")]),
+    ("ow-loader-quotes", "own entries", [("        if value[:1] in (\"'\", '\"') and value[-1:] == value[:1]:", "        if False:")]),
+    ("ow-loader-blanks", "own entries", [("line.strip(\"\\r\\n\").strip(\" \\t\"))\n        key", "line.strip(\"\\r\\n\"))\n        key")]),
+    ("ow-loader-unknown-at", "own entries", [("""        out.append((line, key, "" if value[:1] == "@" and value.lower() != "@saved" else value))""", """        out.append((line, key, value))""")]),
+    ("ow-loader-other-lines", "own entries", [("    if inst.loader and inst.loader not in OUR_LOADERS:", "    if False:")]),
+    ("ow-default-counter", "own entries", [("            return name.lower() if plain in OUR_ENTRIES else plain\n", "            return name.lower()\n")]),
+    ("ow-default-counter-of-ours", "own entries", [("            return name.lower() if plain in OUR_ENTRIES else plain\n", "            return plain\n")]),
+    ("ow-default-of-ours-unsaid", "own entries", [("    elif inst.default in ENTRIES and inst.default != bf[\"starts\"]:\n        lines.append(", "    elif False:\n        lines.append(")]),
+    ("ow-default-of-ours-unsaid-end", "own entries", [("    elif inst.default in ENTRIES and inst.default != bf[\"starts\"]:\n        say(", "    elif False:\n        say(")]),
+    ("ow-loader-line-unsaid", "own entries", [("    if bf[\"kept\"]:\n", "    if False:\n")]),
+    ("ow-loader-of-the-release", "own entries", [("    loader = OUR_LOADERS[0] if mode == \"nvme\" else rel.loader\n", "    loader = OUR_LOADERS[0]\n")]),
+    ("uf-loader-not-utf-8", "signed update file", [("text.encode(\"utf-8\", \"surrogateescape\"))     # one at a time", "text.encode())     # one at a time")]),
+    ("ow-loader-ours-kept", "own entries", [("    if inst.loader and inst.loader not in OUR_LOADERS:", "    if inst.loader:")]),
+    ("ow-loader-two-defaults", "own entries", [("        if key == \"default\" and i != last or key", "        if key")]),
+    ("ow-loader-preferred-stays", "own entries", [(" or key == \"preferred\" and value.lower() not in (\"\", entry):", ":")]),
+    ("ow-loader-not-a-text", "own entries", [("            self.loader = \"\"                         # not a text", "            pass                                     # not a text")]),
+    ("ow-more-partitions", "own entries", [("    if set(inst.gpt) != set(rel.layout):", "    if False:")]),
+    # the menu's folder grows: each step of the order, each flush (every write() ends with one), when it happens, and the room for it
+    ("fo-mtools-grows-it", "the folder", [("""        if not self.exists(path):                    # else its places are free again before mtools looks for some
+            room(self, path)
+""", ""), ("    make_room(inst.fat, bf[\"wanted\"])                # as long as every old entry is there\n", "")]),
+    ("fo-mtools-grows-it-shared", "the folder", [("""        if not self.exists(path):
+            room(self, path)
+        self._mutate(""", """        self._mutate(""")]),
+    ("fo-not-up-front", "the folder", [("    make_room(inst.fat, bf[\"wanted\"])                # as long as every old entry is there\n", "")]),
+    ("fo-not-up-front-stick", "the folder", [("        make_room(sb, rehearse(sb.check.layout(), stick_steps(sb, bf, t, c, copy))[0])\n", "")]),
+    ("fo-first-flush", "the folder", [("    write({})\n", "")]),
+    ("fo-not-emptied", "the folder", [("    write({c._at(new) + i: bytes(SECTOR) for i in range(0, c.cs, SECTOR)} | entry(1, new, FAT_LAST))\n", "    write(entry(1, new, FAT_LAST))\n")]),
+    ("fo-end-mark-FAT-2", "the folder", [(" for i in range(0, c.cs, SECTOR)} | entry(1, new, FAT_LAST))\n", " for i in range(0, c.cs, SECTOR)})\n")]),
+    ("fo-end-mark-FAT-1", "the folder", [("    write(entry(0, new, FAT_LAST) | c._space(c.free - 1))\n", "    write(c._space(c.free - 1))\n")]),
+    ("fo-link-FAT-2", "the folder", [("    write(entry(1, chain[-1], new))\n", "")]),
+    ("fo-link-FAT-1", "the folder", [("    write(entry(0, chain[-1], new))\n", "")]),
+    ("fo-free-count", "the folder", [("    write(entry(0, new, FAT_LAST) | c._space(c.free - 1))\n", "    write(entry(0, new, FAT_LAST))\n")]),
+    ("fo-end-marks-the-other-way", "the folder", [(" for i in range(0, c.cs, SECTOR)} | entry(1, new, FAT_LAST))\n    write(entry(0, new,", " for i in range(0, c.cs, SECTOR)} | entry(0, new, FAT_LAST))\n    write(entry(1, new,")]),
+    ("fo-links-the-other-way", "the folder", [("    write(entry(1, chain[-1], new))\n    write(entry(0, chain[-1], new))\n", "    write(entry(0, chain[-1], new))\n    write(entry(1, chain[-1], new))\n")]),
+    ("fo-link-before-end-mark", "the folder", [("    write(entry(0, new, FAT_LAST) | c._space(c.free - 1))\n    write(entry(1, chain[-1], new))\n    write(entry(0, chain[-1], new))\n",
+                                                "    write(entry(1, chain[-1], new))\n    write(entry(0, chain[-1], new))\n    write(entry(0, new, FAT_LAST) | c._space(c.free - 1))\n")]),
+    # without the flush after a step: both steps in one write. entry() reads the disk, so the sectors are put together by hand
+    ("fo-flush-after-empty", "the folder", [(" for i in range(0, c.cs, SECTOR)} | entry(1, new, FAT_LAST))\n    write(entry(0, new, FAT_LAST) | c._space(", " for i in range(0, c.cs, SECTOR)} | entry(1, new, FAT_LAST) | entry(0, new, FAT_LAST) | c._space(")]),
+    ("fo-flush-after-end-marks", "the folder", [("    write(entry(0, new, FAT_LAST) | c._space(c.free - 1))\n    write(entry(1, chain[-1], new))\n",
+                                                 "    write(entry(0, new, FAT_LAST) | c._space(c.free - 1) | entry(1, chain[-1], new))\n")]),
+    ("fo-flush-between-links", "the folder", [("    write(entry(1, chain[-1], new))\n    write(entry(0, chain[-1], new))\n", "    write(entry(1, chain[-1], new) | entry(0, chain[-1], new))\n")]),
+    ("fo-flush-after-link-FAT-1", "the folder", [("    write(entry(0, chain[-1], new))\n    now =", "    w = write.__self__\n    for at, b in entry(0, chain[-1], new).items():\n"
+                                                  "        w.disk.pwrite(w.gpt[ESP][\"start\"] + at, b) if hasattr(w, \"disk\") else write({at: b})\n    now =")]),
+    ("fo-no-flushes", "the folder", [("""                self.disk.pwrite(start + at, new)
+            self.disk.sync_drop()""", """                self.disk.pwrite(start + at, new)""")]),
+    ("fo-mark-changed", "the folder", [("        return {at // SECTOR * SECTOR: bytes(b)}\n    write({c._at", "        return {at // SECTOR * SECTOR: bytes(b), **dict([c.table_sector(table, 0, c.want, False)])}\n    write({c._at")]),
+    ("fo-too-short", "the folder", [('    need = 1 + -(-len(name.encode("utf-16le")) // 26)', '    need = -(-len(name.encode("utf-16le")) // 26)')]),
+    ("fo-room-unchecked", "the folder", [("    if low < 0:\n", "    if False:\n")]),
+    ("fo-room-for-a-second-try", "the folder", [("    low -= 0 if inst.resume or inst.done else 16 ", "    low -= 0 ")]),
+    ("fo-room-order", "the folder", [("            low = min(low, free - clusters) ", "            pass ")]),
+    ("fo-not-told", "the folder", [('for x, n in sorted(bf["wanted"].items())]', "for x, n in ()]")]),
     # the hashes that prove a slot, and the stick's own partition (the self-test without its long sections)
     ("proof-vbmeta", "proof", [("""!= bc_get(bc, "androidboot.vbmeta.digest"):""", """is None:""")]),
     ("proof-kernel", "proof", [("""or part("boot")[0](4096, len(kernel)) != kernel:""", ":")]),
@@ -347,6 +463,7 @@ def run_one(m, work):
         source, variable = (UPDATE_FILE, "GBOS_UPDATE_FILE") if mid.startswith("uf-") else (ENGINE, "GBOS_UPDATE_ENGINE")
         section = {"GBOS_UPDATE_FILE": str(UPDATE_FILE)} if mid.startswith("ue-") else \
             {"GBOS_UPDATE_SECTION": "power-loss"} if mid.startswith("pl-") else \
+            {"GBOS_UPDATE_SECTION": {"ow-": "cuts-own", "fo-": "cuts-folder"}[mid[:3]], "GBOS_UPDATE_CUTS": "1"} if mid.startswith(("ow-", "fo-")) else \
             {"GBOS_UPDATE_SECTION": WIDE.get(mid, "cuts-named"), "GBOS_UPDATE_CUTS": "2", "GBOS_UPDATE_DAMAGE": "8"} \
             if mid.startswith("cu-") else {}
         test = ["fat-check-test.py", "20"] if mid.startswith("fc-") else ["selftest.py", str(top / "w")]
@@ -402,10 +519,13 @@ def main(argv):
             print("--part needs K/N, from 1/N to N/N", file=sys.stderr)
             return 2
         part, argv = (int(m.group(1)), int(m.group(2))), argv[2:]
-    todo = [m for m in MUTATIONS + flush_mutations() if not argv or m[0] in argv][part[0] - 1::part[1]]
+    chosen = [m for m in MUTATIONS + flush_mutations() if not argv or m[0] in argv]
+    todo = chosen[part[0] - 1::part[1]]
     if not todo:
         print("no such mutation", file=sys.stderr)
         return 2
+    share = f"part {part[0]}/{part[1]}: {len(todo)} of {len(chosen)}"
+    print(share, flush=True)
     work = Path(tempfile.mkdtemp(prefix="gbos-update-mutants-"))
     if jobs == "auto":
         jobs = auto_jobs(work)
@@ -414,12 +534,12 @@ def main(argv):
     jobs = int(jobs)
     bad = 0
     # each kind of run with the engine as it is: were that red, a red mutant would prove nothing
-    kinds = {(next((k for k in ("uf-", "ue-", "pl-", "cu-", "fc-") if m[0].startswith(k)), ""), WIDE.get(m[0], "")) for m in todo}
-    same = [(k + "unchanged", part, []) for k, part in sorted(kinds)]
+    kinds = {(next((k for k in ("uf-", "ue-", "pl-", "cu-", "ow-", "fo-", "fc-") if m[0].startswith(k)), ""), WIDE.get(m[0], "")) for m in todo}
+    same = [(k + "unchanged", wide, []) for k, wide in sorted(kinds)]
     try:
         with ThreadPoolExecutor(jobs) as ex:
-            for mid, part, verdict, detail, secs in ex.map(lambda m: run_one(m, work), same):
-                print(f"{'green' if verdict == 'SURVIVED' else 'RED':9} {mid:26} {part or 'must stay green':22} {secs:5.0f}s  {detail}", flush=True)
+            for mid, wide, verdict, detail, secs in ex.map(lambda m: run_one(m, work), same):
+                print(f"{'green' if verdict == 'SURVIVED' else 'RED':9} {mid:26} {wide or 'must stay green':22} {secs:5.0f}s  {detail}", flush=True)
                 bad += verdict != "SURVIVED"
             if bad:
                 print("the tests fail without a mutation: nothing below would mean anything")
@@ -429,7 +549,7 @@ def main(argv):
                 bad += verdict != "killed"
     finally:
         shutil.rmtree(work, True)
-    print(f"{len(todo) - bad}/{len(todo)} mutations killed")
+    print(f"{len(todo) - bad}/{len(todo)} mutations killed; {share}")
     return 1 if bad else 0
 
 

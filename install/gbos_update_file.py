@@ -5,7 +5,7 @@ was built with, and treats every exception as a failed update.
 
 usage:
   gbos_update_file.py keygen <dir>                       a new update key: <dir>/update.pem (0600), <dir>/update.pub.pem
-  gbos_update_file.py make --image <release.img> --key <update.pem> --release <X.Y.Z> --out <file>
+  gbos_update_file.py make --image <release.img> --key <update.pem> --out <file>
                            --engine <file> [--against <older release.img>]
   gbos_update_file.py check <file> --pub <update.pub.pem>
 
@@ -288,20 +288,29 @@ def check_installed(m, model, build, release):
 RELEASE_IDENT = "signed update file, release "
 
 
-def installed_release(inst):
-    """Project release of the running slot, from the record the last update left. None: there is no record, or it names
-    an image, which does not say its release. A record that cannot be read or does not fit is refused, not ignored."""
-    path = f"/gbos/{inst.current}/release.txt"
-    if path not in inst.fatcheck.files:              # our own reader's list: mtools gives an empty one for an error as well
-        return None
-    text = inst.fat.read(path).decode(errors="replace")
-    lines = text.splitlines()
-    if len(lines) != 3 or not text.endswith("\n") or lines[:2] != [f"google build {inst.build}", inst.fingerprint]:
-        raise Refuse(f"the record of the installed release ({path}) is damaged")
-    if not lines[2].startswith(RELEASE_IDENT):
-        return None
-    version(lines[2][len(RELEASE_IDENT):])
-    return lines[2][len(RELEASE_IDENT):]
+RELEASE_KEY = "androidboot.gbos_release"         # builder/lib/project_release.py puts it into every image
+
+
+def installed_release(inst, eng):
+    """Project release of the running slot, from the bootconfig its boot entries start. A system without one was built before
+    the images carried it; it gets one with its next update from the installer stick."""
+    found = set()
+    for name, slot in inst.slot_of.items():
+        if slot == inst.current:
+            _, bc = eng.split_initrd(inst.fat.read(inst.entries[name]["initrd"][-1]))
+            found.add(release_in(bc, eng))
+    if len(found) != 1:
+        raise Refuse("cannot tell from the boot menu which release is installed")
+    return found.pop()
+
+
+def release_in(bc, eng):
+    try:
+        release = eng.bc_get(bc, RELEASE_KEY)
+    except eng.Refuse as e:
+        raise Refuse("the system does not say which release it is; update it from the installer stick once") from e
+    version(release)
+    return release
 
 
 class FileEsp:
@@ -319,19 +328,15 @@ class FileEsp:
         return self.update.data("esp", path)
 
 
-def release_of(update, disk, eng, tmp, unknown_release_ok=False):
+def release_of(update, disk, eng, tmp):
     """What apply() of gbos-update.py takes as a release, read from a verified update file and the disk's running slot.
     Nothing is written. Every chunk is checked here once, so a damaged file or another running system is refused before
-    the first write, and again whenever it is read. unknown_release_ok: go on when the installed project release was
-    never recorded (systems installed from the stick), so that an older one cannot be told."""
+    the first write, and again whenever it is read."""
     m = update.manifest
     inst = eng.Installed(disk, tmp)
     if update.key == inst.key:
         raise Refuse("the update key is the AVB key of this system")
-    known = installed_release(inst)
-    if known is None and not unknown_release_ok:
-        raise Refuse("the installed system does not say which release it is, so an older update cannot be told")
-    check_installed(m, inst.model, inst.build, known or "0.0.0")
+    check_installed(m, inst.model, inst.build, installed_release(inst, eng))
 
     slots = {}
     for kind, name in m.items:
@@ -391,8 +396,8 @@ def release_of(update, disk, eng, tmp, unknown_release_ok=False):
         return (chunk(key, i) for i in range(len(m.items[key]["chunks"])))
 
     rel = eng.Release(m.gpt, read_phys, super_rd, m.super, FileEsp(update), RELEASE_IDENT + m.release)
-    if (rel.model, rel.build) != (m.model, m.build):
-        raise Refuse("the update file's content is another model or Google build than its manifest says")
+    if (rel.model, rel.build, release_in(rel.bc, eng)) != (m.model, m.build, m.release):
+        raise Refuse("the update file's content is another model, Google build or release than its manifest says")
     return rel
 
 
@@ -432,25 +437,28 @@ def finish_menu(inst, disk, rel, eng, tmp, mode):
     if not any(n.startswith(eng.PREV) and s == inst.current for n, s in inst.slot_of.items()):
         raise Refuse("the previous version is not on the boot menu; update from the installer stick")
     inst.begin()
+    eng.make_room(inst.fat, bf["wanted"])
     for path, text in [*(("/loader/entries/" + n, x) for n, x in bf["entries"].items()), ("/loader/loader.conf", bf["loader"])]:
-        inst.fat.write(path, text.encode())          # one at a time, and only what is missing: the others start the new slot
+        inst.fat.write(path, text.encode("utf-8", "surrogateescape"))     # one at a time, and only what is missing: the others start the new slot
         disk.sync_drop()
     record(inst, disk, eng, rel.build, rel.fingerprint, rel.ident)
 
 
 def finish_records(inst, disk, eng, ident):
     """The end of an update whose menu is complete, without its file: what is missing is known from the disk."""
-    ramdisk, _ = eng.split_initrd(inst.fat.read(inst.entries[inst.default]["initrd"][-1]))
+    ramdisk, _ = eng.split_initrd(inst.fat.read(inst.entries[eng.REQUIRED_ENTRIES[0]]["initrd"][-1]))
     fingerprint = eng.ramdisk_prop(ramdisk, "ro.bootimage.build.fingerprint")
     vbmeta = inst.gpt[f"vbmeta_{inst.target}"]
     if eng.vbmeta_key(disk.pread(vbmeta["start"], vbmeta["len"])) != inst.key:
         raise Refuse(f"slot {inst.target} is damaged; update from the installer stick")
     inst.begin()
+    if inst.theirs:                                  # somebody else's entry became the default since
+        inst.fat.write(eng.LOADER_CONF, eng.loader_with(inst.loader, eng.ENTRIES[0]).encode("utf-8", "surrogateescape"))
     record(inst, disk, eng, eng.build_id(fingerprint), fingerprint, ident)
     eng.WRITING.clear()
 
 
-def install(update, disk, eng, tmp, unknown_release_ok=False):
+def install(update, disk, eng, tmp):
     """Install a verified update file, or finish the update that stopped halfway. An update that stopped after its first
     boot entry is only finished, never written over: by then the new slot may have been started, and Android may have
     upgraded /data for it."""
@@ -470,7 +478,7 @@ def install(update, disk, eng, tmp, unknown_release_ok=False):
                 finish_records(inst, disk, eng, started[0])
                 inst = eng.Installed(disk, tmp)
             phase = ""
-    rel, mode = release_of(update, disk, eng, tmp, unknown_release_ok), disk_mode(inst, eng)
+    rel, mode = release_of(update, disk, eng, tmp), disk_mode(inst, eng)
     if phase:
         finish_menu(inst, disk, rel, eng, tmp, mode)
     else:
@@ -502,11 +510,11 @@ def items_of(rel, eng, engine):
     return [*out, ("engine", "engine", len(engine), lambda off, n: engine[off:off + n])]
 
 
-def write_update(rel, key, release, out, eng, engine, against=None):
+def write_update(rel, key, out, eng, engine, against=None):
     """Write the signed file. A chunk that the older release has at the same place is left out (source: slot)."""
     if avb_key_sha256(private_key(key)) == rel.key:
         raise Refuse("the update key is the AVB key; make a separate one (keygen)")
-    version(release)
+    release = release_in(rel.bc, eng)
     old = {(k, n): (length, read) for k, n, length, read in items_of(against, eng, engine)} if against is not None else {}
     lines = [f"model {rel.model}", f"build {rel.build}", f"release {release}", f"super {rel.super_size}"]
     for name, p in sorted(rel.layout.items(), key=lambda x: x[1]["n"]):
@@ -567,7 +575,7 @@ def main(argv):
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("keygen").add_argument("dir")
     mk = sub.add_parser("make")
-    for name in ("--image", "--key", "--release", "--out", "--engine"):
+    for name in ("--image", "--key", "--out", "--engine"):
         mk.add_argument(name, required=True)
     mk.add_argument("--against")
     ck = sub.add_parser("check")
@@ -588,7 +596,7 @@ def main(argv):
                         rels.append(eng.image_release(image, os.path.join(tmp, str(n))))
                     except (eng.Refuse, RuntimeError) as e:
                         raise Refuse(str(e)) from e
-                size = write_update(rels[0], a.key, a.release, a.out, eng, Path(a.engine).read_bytes(),
+                size = write_update(rels[0], a.key, a.out, eng, Path(a.engine).read_bytes(),
                                     rels[1] if a.against else None)
             print(f"wrote {a.out}: {size} bytes")
         else:

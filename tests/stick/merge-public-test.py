@@ -137,13 +137,14 @@ class MergePublic(unittest.TestCase):
         self.assertIn("git merge-tree", out)
 
     def test_a_marker_that_was_not_updated(self):
-        """The public tree got a private commit's files by hand, and its marker still names the commit before it"""
+        """The public tree got a private commit's files by hand, and its marker still names the commit before it. It is corrected there"""
         second = put(self.private, {"README.md": "second\n"})
         put(self.public, {"README.md": "second\n", "web/index.html": "page\n"})
         put(self.private, {"README.md": "third\n"})
         rc, out = self.merge()
-        self.assertEqual(rc, 1, out)
-        rc, out = self.merge("--base", second)
+        self.assertEqual((rc, "\ncommit " in out), (1, False), out)
+        put(self.public, {MARKER: second + "\n"})
+        rc, out = self.merge()
         self.assertEqual(rc, 0, out)
         self.assertEqual([self.tree(out)[x] for x in ("README.md", "web/index.html")], ["third", "page"])
 
@@ -155,9 +156,10 @@ class MergePublic(unittest.TestCase):
         git(self.public, "fetch", "-q", str(self.clone), out.rsplit("commit ", 1)[1].split()[0])
         git(self.public, "reset", "-q", "--hard", "FETCH_HEAD")
         rc, out = self.merge()
-        self.assertEqual((rc, "the public tree was made from it already" in out), (1, True), out)
-        rc, out = self.merge("--base", self.first)
-        self.assertEqual((rc, "the public tree is up to date" in out), (1, True), out)
+        self.assertEqual((rc, "was made from this private commit already" in out), (1, True), out)
+        put(self.private, {"research/more": "only here\n"})
+        rc, out = self.merge()                                       # nothing for the public side, but a new commit to name
+        self.assertEqual((rc, f"changed: 1\n  {MARKER}\n" in out), (0, True), out)
         put(self.private, {"README.md": "third\n"})
         rc, out = self.merge()
         self.assertEqual(rc, 0, out)
@@ -219,32 +221,36 @@ class MergePublic(unittest.TestCase):
         git(self.private, "switch", "-q", "main")
         new = put(self.private, {"README.md": "second\n"})
         put(self.public, {"docs/side.md": "side\n"})
-        for base, private, why in ((side, "main", "the base is not in the history of the private commit"), (new, self.first, "the base is not in the history"),
-                                   (new, "main", "the base is the private commit itself")):
-            rc, out = self.merge("--base", base, allow=["deleted docs/side.md"], private=private)
-            self.assertEqual((rc, why in out, "commit " + "0" in out), (1, True, False), out)
+        for base, private, why in ((new, self.first, f"{new}, which the public tree was made from, is not in the history"), (side, "main", "is not in the history"),
+                                   (new, "main", "was made from this private commit already")):
+            put(self.public, {MARKER: base + "\n"})
+            rc, out = self.merge(allow=["deleted docs/side.md"], private=private)
+            self.assertEqual((rc, why in out, "\ncommit " in out), (1, True, False), out)
             self.assertNotIn("DELETED", out)
-        self.assertEqual(self.merge("--base", self.first)[0], 0)
+        put(self.public, {MARKER: self.first + "\n"})
+        self.assertEqual(self.merge()[0], 0)
 
-    def test_a_base_that_is_too_new(self):
-        """The base is in the history, but the public tree never got that commit: its repairs and its new files are missing there,
-        and a result without them would carry the next marker. First with the marker of the first export, then after a merge"""
+    def test_no_other_base(self):
+        """Older or newer than PUBLIC-EXPORT's commit, or the commit that brought a public change in: none can be named. With the right
+        one everything goes out that the public tree never got, first after the first export, then after a merge"""
         for n in (1, 2):
-            repaired = put(self.private, {"install/run.sh": f"echo repaired {n}\n"})
+            older = git(self.private, "rev-parse", "HEAD~1") if n == 2 else self.first
+            public = put(self.public, {"install/run.sh": f"echo public {n}\n"})
+            git(self.private, "switch", "-q", "-c", f"from-public-{n}", git(self.public, "show", f"{public}:{MARKER}"))
+            brought = put(self.private, {"install/run.sh": f"echo public {n}\n"})
+            git(self.private, "switch", "-q", "main")
+            git(self.private, "merge", "-q", "--no-ff", "-m", "the public change", f"from-public-{n}")
+            newer = put(self.private, {"install/run.sh": f"echo public {n}, repaired\n", f"docs/new{n}.md": "new\n"})
             put(self.private, {"README.md": f"next {n}\n"})
-            rc, out = self.merge("--base", repaired)
-            self.assertEqual((rc, "\ncommit " in out), (1, False), out)
-            self.assertIn(f"still as the commit in {MARKER} had it, and otherwise in the export:\n  install/run.sh\nstopped: the base is too new", out)
-            added = put(self.private, {f"docs/new{n}.md": "new\n"})
-            put(self.private, {"docs/both.md": f"last {n}\n"})
-            for allow in (None, [f"missing docs/new{n}.md"]):
-                rc, out = self.merge("--base", added, allow=allow)
-                self.assertEqual((rc, "\ncommit " in out), (1, False), out)
-                self.assertIn(f"in the export:\n  README.md\n  docs/new{n}.md\n  install/run.sh\nstopped: the base is too new", out)
-            rc, out = self.merge(*(["--base", self.first] if n == 1 else []), allow=[f"added docs/new{n}.md"])      # the right base
+            allow = [f"added docs/new{n}.md", "merged install/run.sh"]
+            for base in (older, newer, brought):
+                rc, out = self.merge("--base", base, allow=allow)
+                self.assertEqual((rc, "unrecognized arguments: --base" in out, "\ncommit " in out), (2, True, False), out)
+            rc, out = self.merge(allow=allow[:1])
+            self.assertEqual((rc, "not named with --allow:\n  merged install/run.sh\n" in out), (1, True), out)
+            rc, out = self.merge(allow=allow)
             self.assertEqual(rc, 0, out)
-            self.assertEqual([self.tree(out)[x] for x in ("install/run.sh", f"docs/new{n}.md", "README.md", "docs/both.md")],
-                             [f"echo repaired {n}", "new", f"next {n}", f"last {n}"])
+            self.assertEqual([self.tree(out)[x] for x in ("install/run.sh", f"docs/new{n}.md", "README.md")], [f"echo public {n}, repaired", "new", f"next {n}"])
             git(self.public, "fetch", "-q", str(self.clone), out.rsplit("commit ", 1)[1].split()[0])
             git(self.public, "reset", "-q", "--hard", "FETCH_HEAD")
 
@@ -274,7 +280,7 @@ class MergePublic(unittest.TestCase):
         self.assertIn(stopped, self.merge(allow=["merged README.md"])[1])
         put(self.private, {"README.md": text.replace("seven", "private")})
         git(self.private, "switch", "-q", "-c", "from-public", self.first)
-        put(self.private, {"README.md": text.replace("one", "PUBLIC")})
+        brought = put(self.private, {"README.md": text.replace("one", "PUBLIC")})
         git(self.private, "switch", "-q", "main")
         before = git(self.private, "rev-parse", "HEAD")
         git(self.private, "merge", "-q", "-s", "ours", "-m", "nothing of it is wanted in this file", "from-public")
@@ -288,7 +294,10 @@ class MergePublic(unittest.TestCase):
         self.assertEqual((rc, "not named with --allow:\n  merged README.md\n" in out), (1, True), out)
         rc, out = self.merge(allow=["merged README.md"])
         self.assertEqual((rc, self.tree(out)["README.md"] + "\n"), (0, both), out)
-        self.assertIn("changed on both sides, the public version was merged into the private repository: 1\n  README.md\n", out)
+        self.assertIn(f"changed on both sides, the public version was merged into the private repository: 1\n  README.md (the public version is in {brought})\n", out)
+        again = put(self.private, {"README.md": text.replace("one", "PUBLIC")})      # a second commit that gives the file this version
+        put(self.private, {"README.md": both})
+        self.assertIn(f"  README.md (the public version is in {again}, {brought})\n", self.merge(allow=["merged README.md"])[1])
         put(self.public, {"README.md": text.replace("one", "PUBLIC 2")})
         rc, out = self.merge(allow=["merged README.md"])
         self.assertEqual((rc, stopped in out), (1, True), out)
@@ -317,16 +326,15 @@ class MergePublic(unittest.TestCase):
                     put(self.public, {"README.md": bad, MARKER: base + "\n"})
                     put(self.public, {"README.md": text})             # taken back out
                     put(self.private, {"README.md": bad.replace("seven", "private")})
-                rc, out = self.merge("--base", base, allow=["merged README.md", *(["added docs/side.md"] if name != "before the base" else [])])
+                rc, out = self.merge(allow=["merged README.md", *(["added docs/side.md"] if name != "before the base" else [])])
                 self.assertEqual((rc, "\ncommit " in out), (1, False), out)
                 self.assertIn("each in its own way:\n  README.md\nstopped: 1 files need a person", out)
 
-    def test_a_marker_from_elsewhere_is_said(self):
+    def test_a_marker_from_elsewhere(self):
         put(self.public, {MARKER: "1" * 40 + "\n"})
         put(self.private, {"README.md": "second\n"})
-        self.assertEqual(self.merge()[0], 2)
-        rc, out = self.merge("--base", self.first)
-        self.assertEqual((rc, "not checked whether the base is too new" in out), (0, True), out)
+        rc, out = self.merge()
+        self.assertEqual((rc, f"names {'1' * 40}, and this repository has no such commit" in out), (1, True), out)
 
     def test_what_comes_and_what_goes_has_to_be_named(self):
         put(self.private, {"notes/plan.md": "plan\n", ".tool/state.json": "{}\n", "docs/old.md": None})
@@ -347,7 +355,6 @@ class MergePublic(unittest.TestCase):
             self.assertEqual(self.merge(allow=[*every, bad])[0], 2, bad)
 
     def test_wrong_names(self):
-        self.assertEqual(self.merge("--base", "nothing")[0], 2)
         self.assertEqual(self.merge("--public", "nothing")[0], 2)
         put(self.public, {MARKER: "not a commit\n"})
         rc, out = self.merge()

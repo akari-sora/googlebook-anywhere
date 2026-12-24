@@ -70,7 +70,7 @@ Google 公式の **Googlebook OS**（Android 17 のデスクトップ版）を�
 
 **PC にインストール**
 
-**公開済み v0.3.6**。Acer Chromebook Spin 714（試作機 1 台）で確認
+**公開済み v0.3.7**。以前のバージョンを Acer Chromebook Spin 714（試作機 1 台）で確認
 
 **必要なもの**：x86-64 の PC と USB メモリー
 
@@ -111,7 +111,7 @@ install/install.sh --work ~/gbos-work
 
 それぞれ別の Google のファイル（7.7〜7.9 GB）が必要です。先に必要なもの：[ブラウザー](web/README.ja.md#クイックスタート)、[Mac](mac/README.ja.md#クイックスタート)、[PC](docs/PC.en.md#quick-start)。
 
-PC：[マニュアル（英語）](docs/PC.en.md) · [ダウンロード](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [リリースノート](docs/RELEASE-HISTORY.md) · [次のバージョンの下書き](docs/RELEASE-NOTES.md)
+PC：[マニュアル（英語）](docs/PC.en.md) · [ダウンロード](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [リリースノート](docs/RELEASE-NOTES.md) · [以前のバージョン](docs/RELEASE-HISTORY.md)
 
 ## 速さ
 

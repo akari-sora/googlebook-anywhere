@@ -4,6 +4,8 @@
 
 ## 中文
 
+**這一版的更新程式會刪掉不屬於 Googlebook 的開機項目，事先不會提醒你。** v0.2.0 到 v0.3.6 都是這樣，v0.3.7 修好了，見[你自己加的開機項目](UPGRADE.md#你自己加的開機項目)。
+
 這一版修好自行建置映像的流程，並讓保留資料的更新更耐得住斷電。沒有新的機型支援，也沒有新功能。
 
 **自行建置映像恢復正常。** 先前的版本裡，`install/docker-install.sh`（macOS、Docker Desktop），以及沒有開發工具的 Linux 上的 `install/install.sh`，會在中途停止：缺少編譯器與工具，畫面上卻沒有列出來。現在 `install.sh` 會在下載 7.7 GB 之前列出所有缺少的套件，`install/install.sh --check-host` 只做這項檢查。另外修好一個偶發錯誤：`install.sh` 有時會誤報工作目錄是用其他設定或原始碼建的，或在建置 vendor 時誤拒。它不會產生錯誤的映像，通常重跑一次就會過。
@@ -22,6 +24,8 @@
 **測試狀態：** 更新程式在小型合成磁碟上，於每一次寫入磁碟之前模擬斷電，再從那個狀態把更新跑完。映像是在容器裡從零建置的，環境是用模擬方式執行 x86 的 ARM 主機。沒有測試：QEMU 開機自我測試（那台主機沒有 KVM）、真正的 x86 電腦、真實磁碟上的真實斷電，以及 KANO 實機。
 
 ## English
+
+**The updater of this release deletes boot entries that do not belong to Googlebook, without warning you.** This is so in v0.2.0 to v0.3.6 and repaired in v0.3.7; see [Boot entries you added yourself](UPGRADE.en.md#boot-entries-you-added-yourself).
 
 This release repairs building your own image and makes updates that keep your data more robust against a power cut. It adds no new models and no new features.
 

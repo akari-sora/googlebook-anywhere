@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
 """Build the next public commit as a three-way merge, so that what only the public repository has stays there.
-usage: tools/release/merge-public.py [--base COMMIT] [--public COMMIT] [--allow FILE] <private commit> <public clone> <message file>
+usage: tools/release/merge-public.py [--public COMMIT] [--allow FILE] <private commit> <public clone> <message file>
 
-  base:   the export of the private commit that the public tree was last made from (its tools/release/PUBLIC-EXPORT, or
-          --base when that file was not updated). It has to be an older commit in the history of <private commit>
+  base:   the export of the private commit that the public tree was last made from: the one in its
+          tools/release/PUBLIC-EXPORT, and no other. It has to be an older commit in the history of <private commit>
   one side:   the public main (origin/main in the clone; fetch it first), or --public
   other side: the export of <private commit>, made and scanned by make-public.sh
 
 Prints every file that the result adds, changes or deletes in the public tree, and every file that it keeps although the
 export has it otherwise. A file that both sides changed, each in its own way, stops it: nobody has read a mix of the two.
 Bring the public change into the private repository first: commit the public version of the file, as it is, on a branch
-from the base, and merge that branch. Then the export's version goes out, once --allow names it as "merged PATH".
+from the base, and merge that branch. Then the export's version goes out, once --allow names it as "merged PATH". The list
+says which private commits had the public version: look there whether it was brought in, or only looked like that once.
 A file that the result adds or deletes stops it as well, and so does one that the export has and the public repository does
 not, unless --allow names it: a text file with one line for each, "added PATH", "deleted PATH", "missing PATH" or "merged PATH",
 written by somebody who looked at the file. A line without its file stops it too.
-A --base that is too new stops it: a file that the public tree still has as PUBLIC-EXPORT's commit had it, but the export
-has otherwise, never got there, and a result that keeps it would name the private commit as if it had.
+There is no option for another base. With a newer one, what the public tree never got looks as if it had been taken out
+there; with an older one, a private change that was taken back stays public; with the commit that brought a public change
+in, that change needs no "merged PATH" any more. If PUBLIC-EXPORT is wrong, correct it in the public repository first, in a
+commit of its own.
 The commit is put into the clone's object store and its id is printed. No branch, index or working tree is touched and
 nothing is pushed. Exit code: 0 the commit is there, 1 stopped, 2 wrong use."""
 import argparse
@@ -64,7 +67,6 @@ def files(repo, tree):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--base")
     p.add_argument("--public", default="origin/main")
     p.add_argument("--allow", type=Path, metavar="FILE")
     p.add_argument("private")
@@ -73,13 +75,15 @@ def main():
     a = p.parse_args()
     new, public = commit(ROOT, a.private), commit(a.clone, a.public)
     marker = git(a.clone, "show", f"{public}:{MARKER}").decode()
-    if not a.base and not re.fullmatch(r"[0-9a-f]{40}([0-9a-f]{24})?\n", marker):
-        stop(f"{MARKER} of the public tree names no commit; name one with --base")
-    base = commit(ROOT, a.base or marker.strip())
+    if not re.fullmatch(r"[0-9a-f]{40}([0-9a-f]{24})?\n", marker):
+        stop(f"{MARKER} of the public tree names no commit")
+    base = git(ROOT, "rev-parse", "--verify", "--quiet", marker.strip() + "^{commit}", codes=(0, 1, 128)).decode().strip()
+    if not base:
+        stop(f"{MARKER} of the public tree names {marker.strip()}, and this repository has no such commit: fetch it, or correct the file there")
     if base == new:
-        stop("the base is the private commit itself: the public tree was made from it already, or --base names the wrong one")
+        stop("the public tree was made from this private commit already")
     if git(ROOT, "merge-base", base, new, codes=(0, 1)).decode().strip() != base:
-        stop("the base is not in the history of the private commit")
+        stop(f"{base}, which the public tree was made from, is not in the history of the private commit")
     allowed = a.allow.read_text(encoding="utf-8").splitlines() if a.allow else []
     if wrong := [x for x in allowed if not re.fullmatch(r"(added|deleted|missing|merged) \S.*", x)]:
         stop(f"{a.allow}: not 'added PATH', 'deleted PATH', 'missing PATH' or 'merged PATH': {wrong[0]!r}", 2)
@@ -124,9 +128,13 @@ def main():
         both = [x for x in every if ours.get(x) != before.get(x) != theirs.get(x) != ours.get(x)]
         # the public version of the file is in a commit that was made from the base, and somebody merged it. That merge may have
         # taken nothing on purpose (the notes of the last release and of the next one), so whoever writes "merged PATH" has looked
-        had = lambda x: re.findall(rb":\d+ (\d+) \w+ (\w+) [A-Z]\0", git(ROOT, "--literal-pathspecs", "log", "--format=", "--raw", "--no-abbrev", "--no-renames",
-                                                                         "--full-history", "--ancestry-path", "-z", f"{base}..{new}", "--", os.fsdecode(x)))
-        merged = [x for x in both if x in ours and ours[x] in had(x)]
+        def had(x):
+            """The commits, newest first, that gave the file the version that the public tree has"""
+            log = git(ROOT, "--literal-pathspecs", "log", "--format=%x01%H", "--raw", "--no-abbrev", "--no-renames", "--full-history", "--ancestry-path",
+                      "-z", f"{base}..{new}", "--", os.fsdecode(x))
+            return [c[:c.index(b"\0")].decode() for c in log.split(b"\1")[1:] if ours[x] in re.findall(rb":\d+ (\d+) \w+ (\w+) [A-Z]\0", c)]
+
+        merged = {x: c for x in both if x in ours and (c := had(x))}
         before |= {x: ours[x] for x in merged}
         both = [x for x in both if x not in merged]
         if both:
@@ -148,17 +156,8 @@ def main():
         for word, some in (("added", [x for x in got if x not in ours]), ("changed", [x for x in got if x in ours and got[x] != ours[x]]),
                            ("DELETED", [x for x in ours if x not in got]), ("kept as the public repository has it", kept),
                            ("changed on both sides, the public version was merged into the private repository", merged)):
-            print(f"{word}: {len(some)}", *(f"  {show(x)}" + ("" if x in got or word == "DELETED" else " (not there)") for x in sorted(some)), sep="\n")
-        last = git(ROOT, "rev-parse", "--verify", "--quiet", "--end-of-options", marker.strip() + "^{commit}", codes=(0, 1, 128)).decode().strip()
-        if last:
-            last = exported(last)
-            if late := [x for x in kept if ours.get(x) == last.get(x)]:
-                print(f"still as the commit in {MARKER} had it, and otherwise in the export:", *(f"  {show(x)}" for x in late), sep="\n")
-                stop("the base is too new: the public tree never got these; name the commit that it was really made from")
-        else:
-            print(f"not checked whether the base is too new: {MARKER} of the public tree names no commit of the private repository")
-        if result == git(a.clone, "rev-parse", public + "^{tree}").decode().strip():
-            stop("the public tree is up to date")
+            print(f"{word}: {len(some)}", *(f"  {show(x)}" + ("" if x in got or word == "DELETED" else " (not there)") +
+                                            (f" (the public version is in {', '.join(merged[x])})" if some is merged else "") for x in sorted(some)), sep="\n")
         happens = {f"added {show(x)}" for x in got if x not in ours} | {f"deleted {show(x)}" for x in ours if x not in got} | \
             {f"missing {show(x)}" for x in kept if x not in got} | {f"merged {show(x)}" for x in merged}
         if happens != {*allowed}:

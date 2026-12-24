@@ -151,9 +151,10 @@ if [ -f "$ROOT/tools/release/make-release.sh" ] && [ "$(git -C "$ROOT" rev-parse
         && grep -qF '(no disk/firmware images,' "$ROOT/tools/release/make-release.sh" \
         && ok "release label and make-release.sh say no disk/firmware images" \
         || bad "release label or make-release.sh still says no images"
-    expect "make-release.sh builds an archive with the screenshots" 0 "googlebook-anywhere-v9.9.9.tar.gz" -- env GBOS_RELEASE_OUT="$T/rel" bash "$ROOT/tools/release/make-release.sh" v9.9.9 HEAD
+    rel_v="v$(git -C "$ROOT" show HEAD:VERSION 2> /dev/null || echo 9.9.9)"       # commits before v0.3.6 have no VERSION
+    expect "make-release.sh builds an archive with the screenshots" 0 "googlebook-anywhere-$rel_v.tar.gz" -- env GBOS_RELEASE_OUT="$T/rel" bash "$ROOT/tools/release/make-release.sh" "$rel_v" HEAD
     # list to a file first: under pipefail, `tar | grep -q` fails with SIGPIPE (141) when grep stops reading early (GNU tar)
-    if tar -tzf "$T/rel/googlebook-anywhere-v9.9.9.tar.gz" > "$T/rel.list" 2> /dev/null && grep -q "/docs/images/kano-welcome.png$" "$T/rel.list"; then
+    if tar -tzf "$T/rel/googlebook-anywhere-$rel_v.tar.gz" > "$T/rel.list" 2> /dev/null && grep -q "/docs/images/kano-welcome.png$" "$T/rel.list"; then
         ok "the release archive carries docs/images"; else bad "the release archive lacks docs/images"; fi
     if grep -q "/README.md$" "$T/rel.list" && grep -q "/README.zh-TW.md$" "$T/rel.list" && grep -q "/README.en.md$" "$T/rel.list"; then
         ok "the release archive carries English, Traditional Chinese and legacy README paths"
@@ -177,8 +178,8 @@ if [ -f "$ROOT/tools/release/make-release.sh" ] && [ "$(git -C "$ROOT" rev-parse
         ok "the release archive carries builder/lib/ifma.py, every builder/ifma/*.py and the IFMA manifest"
     else bad "the release archive lacks builder/lib/ifma.py, a builder/ifma/*.py or builder/ifma/manifest.json"; fi
     mkdir -p "$T/rel-tree"
-    tar -xzf "$T/rel/googlebook-anywhere-v9.9.9.tar.gz" -C "$T/rel-tree"
-    rel_root="$T/rel-tree/googlebook-anywhere-v9.9.9"
+    tar -xzf "$T/rel/googlebook-anywhere-$rel_v.tar.gz" -C "$T/rel-tree"
+    rel_root="$T/rel-tree/googlebook-anywhere-$rel_v"
     if grep -qF '[繁體中文](README.zh-TW.md)' "$rel_root/README.md" \
         && grep -qF '[English](README.md)' "$rel_root/README.zh-TW.md" \
         && grep -qF '[README.md](README.md)' "$rel_root/README.en.md"; then
@@ -298,6 +299,15 @@ if command -v git > /dev/null && [ -f "$ROOT/tools/release/make-public.sh" ] && 
         -- env GBOS_RELEASE_OUT="$T/rel-modern-broken" bash "$T/r/tools/release/make-release.sh" v9.8.2 HEAD
     git -C "$T/r" checkout -q "$C_MODERN" -- README.zh-TW.md
     git -C "$T/r" commit -q -m restore-modern-readme
+    echo 9.8.3 > "$T/r/VERSION"
+    git -C "$T/r" add VERSION && git -C "$T/r" commit -q -m version
+    expect "make-release.sh refuses a version other than the commit's VERSION" 2 "VERSION in HEAD says 9.8.3, not 9.8.2" \
+        -- env GBOS_RELEASE_OUT="$T/rel-version" bash "$T/r/tools/release/make-release.sh" v9.8.2 HEAD
+    expect "make-release.sh builds the version the commit's VERSION says" 0 "googlebook-anywhere-v9.8.3.tar.gz" \
+        -- env GBOS_RELEASE_OUT="$T/rel-version" bash "$T/r/tools/release/make-release.sh" v9.8.3 HEAD
+    if tar -tzf "$T/rel-version/googlebook-anywhere-v9.8.3.tar.gz" > "$T/rel-version.list" && grep -q '/VERSION$' "$T/rel-version.list"; then
+        ok "the release archive carries VERSION"; else bad "the release archive lacks VERSION"; fi
+    git -C "$T/r" rm -q VERSION && git -C "$T/r" commit -q -m no-version
     if ! grep -qE '/README\.(zh-CN|ja)\.md$' "$T/rel-modern.list"; then
         ok "a release whose README.md links two languages carries no third"; else bad "a release carries a front page README.md does not link to"; fi
     printf '# Googlebook Anywhere\n\n[繁體中文](README.zh-TW.md) [简体中文](README.zh-CN.md) [日本語](README.ja.md)\n' > "$T/r/README.md"
@@ -1172,6 +1182,7 @@ if [ "$(id -u)" != 0 ]; then expect "write-usb.sh refuses non-root" 2 "run as ro
 
 expect "shared read-only block plan tests" 0 "OK" -- python3 "$ROOT/tests/stick/shared-block-plan-test.py"
 expect "shared diagnostic medium unit tests" 0 "OK" -- python3 "$ROOT/tests/stick/universal-stick-test.py"
+expect "project release number tests" 0 "OK" -- python3 "$ROOT/tests/builder/project-release-tests.py"
 expect "build record unit tests" 0 "OK" -- python3 "$ROOT/tests/stick/build-record-test.py"
 expect "shared diagnostic model selection tests" 0 "OK" -- python3 "$ROOT/tests/stick/universal-selection-test.py"
 

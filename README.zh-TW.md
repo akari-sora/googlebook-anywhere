@@ -70,7 +70,7 @@
 
 **安裝到電腦**
 
-**已發布 v0.3.6**。在一台 Acer Chromebook Spin 714（工程樣機）上實測
+**已發布 v0.3.7**。先前的版本在一台 Acer Chromebook Spin 714（工程樣機）上實測過
 
 **需要**：x86-64 電腦和隨身碟
 
@@ -111,7 +111,7 @@ install/install.sh --work ~/gbos-work
 
 三者各需要一個不同的 Google 檔案，7.7 到 7.9 GB。事先要準備什麼：[瀏覽器](web/README.zh-TW.md#快速開始)、[Mac](mac/README.zh-TW.md#快速開始)、[電腦](docs/PC.md#快速開始)。
 
-<a id="一眼看懂"></a><a id="畫面"></a><a id="現況kano-實機"></a><a id="安裝步驟"></a><a id="1-換成-uefi-韌體一次"></a><a id="2-建置映像在你的電腦上約-1030-分鐘不含-77-gb-下載"></a><a id="3-寫入隨身碟並開機"></a><a id="4-裝到-kano-的內建碟安裝碟"></a><a id="其他-x86-64-電腦實驗性v02"></a><a id="回報你的機器"></a><a id="文件"></a><a id="開發者"></a>電腦：[手冊](docs/PC.md) · [下載](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [版本說明](docs/RELEASE-HISTORY.md) · [下一版草稿](docs/RELEASE-NOTES.md)
+<a id="一眼看懂"></a><a id="畫面"></a><a id="現況kano-實機"></a><a id="安裝步驟"></a><a id="1-換成-uefi-韌體一次"></a><a id="2-建置映像在你的電腦上約-1030-分鐘不含-77-gb-下載"></a><a id="3-寫入隨身碟並開機"></a><a id="4-裝到-kano-的內建碟安裝碟"></a><a id="其他-x86-64-電腦實驗性v02"></a><a id="回報你的機器"></a><a id="文件"></a><a id="開發者"></a>電腦：[手冊](docs/PC.md) · [下載](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [版本說明](docs/RELEASE-NOTES.md) · [以前的版本](docs/RELEASE-HISTORY.md)
 
 ## 速度
 

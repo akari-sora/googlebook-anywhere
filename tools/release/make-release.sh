@@ -28,6 +28,7 @@ if [ "${1:-}" = --list-worktree-paths ]; then
     [ "$#" = 1 ] || { echo "usage: tools/release/make-release.sh --list-worktree-paths"; exit 2; }
     [ -f "$ROOT/README.md" ] || { echo "release path missing: README.md"; exit 1; }
     set_release_paths "$(< "$ROOT/README.md")"
+    [ ! -f "$ROOT/VERSION" ] || RELEASE_PATHS+=(VERSION)
     printf '%s\n' "${RELEASE_PATHS[@]}"
     exit 0
 fi
@@ -37,6 +38,10 @@ V=${1:?version, e.g. v0.1.0}; C=${2:-HEAD}
 SHA=$(git -C "$ROOT" rev-parse --verify --quiet "$C^{commit}") || { echo "not a commit: $C"; exit 2; }
 TARGET_README=$(git -C "$ROOT" show "${SHA}:README.md") || { echo "release path missing from $C: README.md"; exit 1; }
 set_release_paths "$TARGET_README"
+if IN_TREE=$(git -C "$ROOT" show "${SHA}:VERSION" 2> /dev/null); then        # commits before v0.3.6 have none
+    [ "$IN_TREE" = "${V#v}" ] || { echo "VERSION in $C says $IN_TREE, not ${V#v}: images of this release would carry the wrong number"; exit 2; }
+    RELEASE_PATHS+=(VERSION)
+fi
 for f in "${RELEASE_PATHS[@]}"; do
     git -C "$ROOT" cat-file -e "${SHA}:$f" 2> /dev/null \
         || { echo "release path missing from $C: $f"; exit 1; }

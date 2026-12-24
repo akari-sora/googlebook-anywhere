@@ -70,7 +70,7 @@
 
 **安装到电脑**
 
-**已发布 v0.3.6**。在一台 Acer Chromebook Spin 714（工程样机）上实测
+**已发布 v0.3.7**。之前的版本在一台 Acer Chromebook Spin 714（工程样机）上实测过
 
 **需要**：x86-64 电脑和 U 盘
 
@@ -111,7 +111,7 @@ install/install.sh --work ~/gbos-work
 
 三者各需要一个不同的 Google 文件，7.7 到 7.9 GB。事先要准备什么：[浏览器](web/README.zh-CN.md#快速开始)、[Mac](mac/README.zh-CN.md#快速开始)、[电脑](docs/PC.md#快速開始)。
 
-电脑：[手册（繁体中文）](docs/PC.md) · [下载](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [版本说明](docs/RELEASE-HISTORY.md) · [下一版草稿](docs/RELEASE-NOTES.md)
+电脑：[手册（繁体中文）](docs/PC.md) · [下载](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) · [版本说明](docs/RELEASE-NOTES.md) · [以前的版本](docs/RELEASE-HISTORY.md)
 
 ## 速度
 

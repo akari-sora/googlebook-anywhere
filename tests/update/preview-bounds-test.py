@@ -119,7 +119,7 @@ class PreviewFatTests(unittest.TestCase):
 
 class InstalledPreviewFailures(unittest.TestCase):
     def setUp(self):                                 # the boot partition itself is in order here
-        check = patch.object(u, 'FatCheck', return_value=type('Check', (), {'problems': [], 'marked': False, 'dropped': set(), 'holes': set()})())
+        check = patch.object(u, 'FatCheck', return_value=type('Check', (), {'problems': [], 'marked': False, 'dropped': set(), 'holes': set(), 'lost': [], 'files': {}, 'folders': {}, 'layout': dict})())
         check.start()
         self.addCleanup(check.stop)
 
@@ -163,7 +163,7 @@ class InstalledPreviewFailures(unittest.TestCase):
                                          'fat': type('Fat', (), {'spec': os.devnull})()})()
         for problems, marked in ((['a finding'], False), ([], True)):
             with self.subTest(problems=problems), \
-                 patch.object(u, 'FatCheck', return_value=type('Check', (), {'problems': problems, 'marked': marked, 'dropped': set(), 'holes': set()})()):
+                 patch.object(u, 'FatCheck', return_value=type('Check', (), {'problems': problems, 'marked': marked, 'dropped': set(), 'holes': set(), 'lost': [], 'files': {}, 'folders': {}, 'layout': dict})()):
                 with self.assertRaisesRegex(u.Refuse, 'boot partition is damaged; update from the installer stick'):
                     u.Installed(object(), '/tmp', preview=True, snapshot=snapshot)
 

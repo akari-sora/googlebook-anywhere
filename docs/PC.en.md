@@ -9,7 +9,7 @@ Installs Google's official **Googlebook OS** (lapis, the desktop edition of Andr
 
 [![Build a USB stick, plug it in, start from it: a drawn Acer Chromebook Spin 714 with two real screenshots of the setup, in Chinese](../showcase/way-pc.webp)](../showcase/way-pc.mp4)
 
-- Downloads and release notes: [GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) (released versions: [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md); draft for the next version: [docs/RELEASE-NOTES.md](RELEASE-NOTES.md); both in Traditional Chinese and English)
+- Downloads and release notes: [GitLab Releases](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases) (current version: [docs/RELEASE-NOTES.md](RELEASE-NOTES.md); earlier versions: [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md); both in Traditional Chinese and English)
 - Hardware evidence: KANO 0023 has passed an internal-SSD keep-data update and native camera tests. [Internal SSD results](STATUS-KANO.md) · [Earlier USB camera and s2idle tests](VERIFICATION-v0.3.3.md) · [v0.3.0 verification](VERIFICATION-v0.3.0.md) · [v0.3.1](VERIFICATION-v0.3.1.md) · [v0.2.3](VERIFICATION-v0.2.3.md)
 - Source code and issues: [gitlab.com/aa22396584/googlebook-anywhere](https://gitlab.com/aa22396584/googlebook-anywhere) (the primary repo). [akari-sora/googlebook-anywhere](https://github.com/akari-sora/googlebook-anywhere) on GitHub is a read-only mirror; use GitLab for issues and downloads.
 
@@ -82,7 +82,7 @@ Legend: ✅ tested on that hardware · 🟡 partly working, or only partly teste
 | Headphone jack | ⚪ Not verified |
 | USB-C data and external display | 🟡 On by default (`typec`). A user reported it working in issue #12; maintainers have not confirmed it on hardware. S0ix with the EC transport loaded has not been measured |
 | Waking with the keyboard while the screen is off | ⚠️ Known issue; use the power button or open and close the lid |
-| Boot entries that do not belong to Googlebook | ⚠️ Known issue: an update deletes them without warning you, and usually also the kernel they start; save them first, see [Upgrade](UPGRADE.en.md#boot-entries-you-added-yourself) |
+| Boot entries that do not belong to Googlebook | 🟡 Updates keep them from v0.3.7 on (tested on synthetic disks and in a virtual machine only). The updaters up to v0.3.6 delete them, so run `git pull` before an update; see [Upgrade](UPGRADE.en.md#boot-entries-you-added-yourself) |
 | Auto-rotate, light sensor | ❌ No sensors currently available to Android |
 | Keyboard backlight adjustment | ⚠️ v0.3.1 includes a backlight curve source fix that has not been tested on hardware; the earlier R6 USB candidate controls on/off but has a curve defect; see [KANO status](STATUS-KANO.md) |
 | Built-in camera | 🟡 The optional 0023 overlay on internal A saved a 1924×1092 JPEG that reopened in the gallery. Its 79.19-second 1080p H.264 recording decoded to 2,376 frames. Controlled lateral motion and color tuning remain open. |
@@ -275,8 +275,8 @@ Paste `summary.md` into it or attach it.
 
 | Document | Contents |
 |---|---|
-| [docs/RELEASE-NOTES.md](RELEASE-NOTES.md) (Traditional Chinese and English) | Draft for the next version: changes and known issues |
-| [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md) (Traditional Chinese and English) | Release notes of all released versions, the newest first |
+| [docs/RELEASE-NOTES.md](RELEASE-NOTES.md) (Traditional Chinese and English) | The current version: changes and known issues |
+| [docs/RELEASE-HISTORY.md](RELEASE-HISTORY.md) (Traditional Chinese and English) | Release notes of the earlier versions, the newest first |
 | [docs/COMPATIBILITY.en.md](COMPATIBILITY.en.md) ([中文](COMPATIBILITY.md)) | Which machines it can be installed on, minimum CPU |
 | [docs/STATUS-KANO.md](STATUS-KANO.md) (Chinese) | Verification status of each KANO sub-model and each feature |
 | [docs/FIRMWARE.en.md](FIRMWARE.en.md) ([中文](FIRMWARE.md)) | Steps and risks of switching to UEFI firmware |
