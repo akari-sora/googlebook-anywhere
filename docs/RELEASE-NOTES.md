@@ -15,6 +15,8 @@
 
 **更新仍有的限制：**
 
+- **更新會刪掉不屬於 Googlebook 的開機項目。** 你，或你另外安裝的系統，在 Googlebook 的開機分割區（ESP）加過的項目，更新會刪掉，事先不會提醒你；通常連它啟動的 kernel 和 initramfs 也會一起刪掉。v0.2.0 起都是這樣。改用全新安裝也避不開：它會清掉整個磁碟。沒有另外加過項目的人不受影響，我們的安裝程式不會加。每次更新前先備份，更新後放回去，步驟見 docs/UPGRADE.md「你自己加的開機項目」。
+- 複製我們的項目來改的人，更新前請先備份並刪掉那份複本。它的檔名連 `.conf` 有 14 個字元以上、不只一份，或這顆碟最初裝的是 v0.1.0 時，更新途中斷電可能讓這顆碟的選單哪個版本都開不起來（一份 `googlebook-nosound.conf`：模擬的 560 個斷電點裡有 26 個；先刪掉就是 0 個）。把同一個更新再跑一次就能開機。
 - 以上都只在合成的小磁碟映像上測過，還沒有在實機上做過斷電測試。會謊報「已寫入」的磁碟與壞軌不在測試範圍內。
 - 開機分割區只放得下一個版本時，更新中途有一段時間，這顆碟自己的選單哪個版本都開不起來。這時斷電，把同一個更新再跑一次就會寫完，`/data` 不受影響。
 - 開機分割區放得下兩個版本時，極少數情況下斷電後這顆碟自己的選單也會哪個版本都開不起來（模擬的 29,354 次斷電裡有 160 次，都發生在寫入「(previous version)」選單項目時）。內建碟：在安裝碟上再選一次「Update Googlebook on the internal disk」；USB 碟：在寫它的那台電腦上把同一個更新再跑一次。跑完就能開機，`/data` 不受影響。
@@ -44,6 +46,8 @@ This version is a draft. It is meant to deal with six known limits of updates in
 
 **Remaining limits of updates:**
 
+- **An update deletes boot entries that do not belong to Googlebook.** An entry that you, or another system you installed, added to Googlebook's boot partition (ESP) is deleted without warning you, and usually also the kernel and initramfs it starts. This has been so since v0.2.0. A fresh installation does not avoid it: it erases the whole disk. If nothing was added there, you are not affected; our installer adds no such entry. Save them before every update and put them back afterwards; the steps are in docs/UPGRADE.en.md, "Boot entries you added yourself".
+- If you made a changed copy of one of our entries, save it and delete it before the update. When its file name has 14 or more characters including `.conf`, when there is more than one copy, or when the disk was first installed with v0.1.0, a power cut during the update can leave this disk's menu with no version that starts (one `googlebook-nosound.conf`: 26 of 560 simulated power cuts; none when it was deleted first). Running the same update again makes the disk start again.
 - All of this was tested on small synthetic disk images only, not yet with a power cut on real hardware. Disks that say "written" when it is not, and bad sectors, are not covered.
 - When the boot partition holds only one version, the disk's own menu starts neither version for a while during the update. After a power cut at that time, running the same update again finishes it, and `/data` is not affected.
 - In rare cases the disk's own menu starts neither version after a power cut although the boot partition has room for both (160 of 29,354 simulated power cuts, all while the "(previous version)" entries are written). For an internal disk, choose "Update Googlebook on the internal disk" on the installer stick again; for a USB stick, run the same update again on the computer that wrote it. After that the disk starts again, and `/data` is not affected.

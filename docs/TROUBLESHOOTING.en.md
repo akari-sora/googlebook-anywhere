@@ -212,6 +212,22 @@ The experimental KANO-only `GBOS_EC=drain` option is intended to improve self-wa
   - The old version stays on the boot menu as "(previous version)".
   - See [`UPGRADE.en.md`](UPGRADE.en.md).
 
+### A boot entry you added yourself is gone after an update
+
+- **Symptom**: A boot entry that you, or another system you installed, added to
+  Googlebook's boot partition is no longer on the menu after an update. Usually
+  its kernel and initramfs are gone too.
+- **Cause**: An update deletes boot entries that do not belong to Googlebook
+  without warning you. The updaters of v0.2.0 to v0.3.6 all do this, and so does
+  the one now in `main`. The other system's own partitions are
+  not affected.
+- **What to do**:
+  - If you have a copy, put back only that entry and the files it starts, and do
+    not replace any file that is already there. If not, start the other system
+    from its own medium and install its kernel and boot entry again.
+  - Save them before every update; the steps are in
+    [`UPGRADE.en.md`](UPGRADE.en.md#boot-entries-you-added-yourself).
+
 ### Secure Boot and BitLocker (AMD machines)
 
 - **Symptom**: You want to try `amd-hx370` on an AMD machine, but Secure Boot is on.

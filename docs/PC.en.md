@@ -82,6 +82,7 @@ Legend: ✅ tested on that hardware · 🟡 partly working, or only partly teste
 | Headphone jack | ⚪ Not verified |
 | USB-C data and external display | 🟡 On by default (`typec`). A user reported it working in issue #12; maintainers have not confirmed it on hardware. S0ix with the EC transport loaded has not been measured |
 | Waking with the keyboard while the screen is off | ⚠️ Known issue; use the power button or open and close the lid |
+| Boot entries that do not belong to Googlebook | ⚠️ Known issue: an update deletes them without warning you, and usually also the kernel they start; save them first, see [Upgrade](UPGRADE.en.md#boot-entries-you-added-yourself) |
 | Auto-rotate, light sensor | ❌ No sensors currently available to Android |
 | Keyboard backlight adjustment | ⚠️ v0.3.1 includes a backlight curve source fix that has not been tested on hardware; the earlier R6 USB candidate controls on/off but has a curve defect; see [KANO status](STATUS-KANO.md) |
 | Built-in camera | 🟡 The optional 0023 overlay on internal A saved a 1924×1092 JPEG that reopened in the gallery. Its 79.19-second 1080p H.264 recording decoded to 2,376 frames. Controlled lateral motion and color tuning remain open. |

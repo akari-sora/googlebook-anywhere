@@ -46,7 +46,10 @@ The released image fills only slot a. `install/gbos-update.py` writes the new ve
 4. Boot menu:
    - entries such as `lapis-quiet.conf` are changed to point to the new slot;
    - the original entries are renamed to `prev-*.conf`, with "(previous version)" added after the title;
-   - they are kept only when the ESP can hold two versions; when the Google build is the same, the kernel is shared and they fit.
+   - they are kept only when the ESP can hold two versions; when the Google build is the same, the kernel is shared and they fit;
+   - you can find out before the update whether they will be kept: `sudo python3 install/gbos-update.py plan <disk> --image <image>` writes nothing and prints
+     `previous version kept on this disk's boot menu: yes` or `NO (reason)`.
+   - boot entries that do not belong to Googlebook are deleted, see "[Boot entries you added yourself](#boot-entries-you-added-yourself)".
 
 The order of writes (every step is printed): (when the boot partition is damaged: it is repaired first, see "When it stops partway" below) → state file → (when updating the internal disk from the installer stick: the stick's menu is handled first, see below) → delete the target slot's old entries and files
 → dynamic partitions → physical partitions → LP metadata → new boot files → (installer stick: the stick's menu is changed to boot the new version) → switch the boot menu → delete the state file.
@@ -96,6 +99,48 @@ A power cut can also interrupt a write to the tables (FAT) of the boot partition
 - It refuses when neither the internal disk nor this installer stick has the boot files of the version that ran before the update, and says which slot is missing. If another installer stick was used when the update stopped, use that one. If there is none, finish the update from another Linux system (or a Linux live stick), without the installer stick: `sudo python3 install/gbos-update.py apply /dev/<internal-disk> --rdev MAJ:MIN --image <new-image> --mode nvme --without-fallback`. `lsblk -dno MAJ:MIN,SIZE,SERIAL /dev/<internal-disk>` shows the two numbers and which disk it is. Your data stays, and the disk starts on its own once that is done.
 
 This was tested only on small synthetic disk images (the power cut at any write, random damage), not yet with a power cut on real hardware. Disks that say "written" when it is not, and bad sectors, are not covered.
+
+## Boot entries you added yourself
+
+**An update deletes boot entries that do not belong to Googlebook.** If you, or another system you installed, added a boot entry to Googlebook's boot partition (ESP), an update that keeps your data deletes that entry without warning you, and usually also the kernel and initramfs it starts. The updaters of v0.2.0 to v0.3.6 all do this, and so does the one now in `main`. A fresh installation does not avoid it: it erases the whole disk.
+
+If nothing was added there, you are not affected; our installer adds no such entry. If the Googlebook disk has a partition that is not ours, for example of another Linux, the update refuses before it writes anything and says that a fresh install is needed. Do not do that if you want to keep the other system: a fresh installation erases the whole disk. Apart from the installer stick, an update writes to no other disk. It also writes `loader.conf` anew, so a default entry or a waiting time that you set there is gone. With the updaters up to v0.3.6 the update refuses if your own entry is the default there; write `default lapis-quiet.conf` first.
+
+If something was added, wait with the update if you can; we are working on a repair. If you must update, do the following.
+
+Do this **before every update**, because the next one deletes the entries again. You need a Linux system and a place for the copy that is still there after a restart and that you can reach without the other system's boot entry, for example another USB drive. On a Linux started from a USB stick, the home folder is lost when you switch it off. Find `EFI-SYSTEM` on the Googlebook disk with `lsblk -o NAME,SIZE,TRAN,MODEL,PARTLABEL` and put it in place of `/dev/sdX1`; an installer stick has an `EFI-SYSTEM` too. Put your folder in place of `~/googlebook-boot-copy-1`, with a new name each time. If a command reports an error, stop and do not update.
+
+```sh
+sudo mount /dev/sdX1 /mnt
+ls /mnt/loader/entries        # must show lapis-quiet.conf; if not, it is the wrong partition
+mkdir ~/googlebook-boot-copy-1 && cp -r /mnt/. ~/googlebook-boot-copy-1/
+diff -r /mnt ~/googlebook-boot-copy-1 && echo saved
+sudo umount /mnt              # the update refuses while it is mounted
+```
+
+Go on only if it printed `saved`. Ours are only `lapis-quiet.conf`, `lapis-debug.conf` and `lapis.conf`, and the same three with `prev-` in front. Any other entry is not, even if its name begins with `lapis`.
+
+**After the update**, look at `lsblk` again, because the name may have changed, and mount the partition again. Put back only your own entry and the files it starts, into the same folders as before: the `.conf` and what its `linux` and `initrd` lines name (use your own file names below). Do not copy the whole folder back: old files put over the new ones could keep Googlebook from starting. `cp -n` does not replace a file that is already there and often shows no message when it skips one, so compare with `cmp`: no output means that the files are the same.
+
+```sh
+sudo mount /dev/sdX1 /mnt
+sudo cp -n ~/googlebook-boot-copy-1/vmlinuz-linux ~/googlebook-boot-copy-1/initramfs-linux.img /mnt/
+cmp ~/googlebook-boot-copy-1/vmlinuz-linux /mnt/vmlinuz-linux
+cmp ~/googlebook-boot-copy-1/initramfs-linux.img /mnt/initramfs-linux.img
+sudo cp -n ~/googlebook-boot-copy-1/loader/entries/arch.conf /mnt/loader/entries/   # only if both cmp printed nothing
+sudo umount /mnt
+```
+
+If `cmp` prints something, another file with that name was already there: leave it and do not put your `.conf` back. If `cp` says that no space is left, delete the file it was copying and do not put your `.conf` back either. You can then start the other system from its own medium.
+
+**With a changed copy of one of our entries**, mind two more things:
+
+- Once `saved` is printed, and before `umount`, delete it from `/mnt/loader/entries` before the update (for example `sudo rm /mnt/loader/entries/nosound.conf`). If it is still there, a power cut during the update can leave this disk's menu with no version that starts. This can happen when its file name has 14 or more characters including `.conf`, when there is more than one copy, or when the disk was first installed with v0.1.0. With one `googlebook-nosound.conf` it happened at 33 of 626 simulated power cuts (updater of v0.3.6); with the copy deleted before the update, at none.
+- Do not put the old copy back after the update. Copy the new `lapis-quiet.conf` and change that; the files that the old copy names are replaced by a later update.
+
+If the disk no longer starts after a power cut during an update: run the same update again with the updater now in `main`. This makes Googlebook start again. It does not bring your own entries back, and it deletes any that are still there, so save them first. For a USB stick, run `git pull` first on the computer that wrote it. For an internal disk, make the installer stick again from the current `main`, then choose "Update Googlebook on the internal disk (keep data)". It made all 52 simulated disks start again that a power cut had left in this state, each with a changed copy of one of our entries; the updater of v0.3.6 finished the update on only 4 of them.
+
+All of this was tried on small synthetic disk images only. The steps of saving, updating and putting back were carried out once on Linux with the updater of v0.3.6; the other system has not been started on real hardware. For the simulated power cuts the copy had been deleted with mtools, not with `rm` on a mounted disk.
 
 ## USB stick users (Linux/WSL)
 
