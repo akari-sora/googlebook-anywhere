@@ -60,20 +60,20 @@
 <li><strong>兩邊的系統不同</strong>。我們用的是官方桌面版映像，解析度 1920x1080、8 個虛擬處理器；<a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 是手機螢幕大小的 LineageOS，4 個虛擬處理器。</li>
 <li><strong>第一個畫面就是完整的桌面</strong>，工作列、圖示和行事曆卡片都在，只有時鐘還停在存下來的那一刻；出現的速度是 wasmdroid 的 3.4 倍（中位數分別是 314.5 與 1064.5 毫秒）。</li>
 <li><strong>測量條件</strong>：數字是中位數，在一台 Apple M6 的 Mac 上用無視窗模式的 Chromium 159 測得；兩邊的檔案都從同一台電腦讀取，而且已經在檔案快取裡；每 50 毫秒取樣一次畫面。我們的桌面是頁面自己<a href="browser.html#再次造訪">第二次存下來</a>的那一份；從第一次存的桌面開始時，回應指令的時間大約是兩倍。版本：commit <code>6de22d8</code>。</li>
-<li>每一次的結果、雜訊檢查（本專案和自己比）和所用檔案的核對碼，都在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/web/bench/results/2026-12-23-return-visit.json"><code>bench/results/</code></a>。</li>
-<li>測量規則寫在正式測量之前，後來改過一處；規則和那次修改都寫在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/web/bench/ab.mjs"><code>bench/ab.mjs</code></a> 開頭。</li>
+<li>每一次的結果、雜訊檢查（本專案和自己比）和所用檔案的核對碼，都在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/web/bench/results/2026-12-23-return-visit.json"><code>bench/results/</code></a>。</li>
+<li>測量規則寫在正式測量之前，後來改過一處；規則和那次修改都寫在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/web/bench/ab.mjs"><code>bench/ab.mjs</code></a> 開頭。</li>
 </ul>
 <h3 id="第一次造訪">第一次造訪</h3>
 <ul>
-<li>第一次啟動在沒有其他工作的 M6 Mac 上大約要 70 秒；電腦較慢或正在忙時，會更久。<a href="#published-page">更新之前的頁面</a>測了六次，中位數是 68.6 秒，最短 66.3 秒，最長 83.9 秒。同一天的前一個版本是 72、77 和 82 秒；次數太少，不能說兩者有差別。再過 108 到 126 秒，頁面存好第二次。每一次的結果：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/web/bench/results/2026-12-23-web-address.json">更新之前的頁面</a>、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/web/bench/results/2026-12-23-app-times.json">前一個版本</a></li>
-<li><strong>讀取 Google 的檔案：2.5 秒，原本 13.6 秒</strong>，因為頁面現在只讀需要的 2.95 GB，而且用多個執行緒同時處理。從打開頁面到桌面全部畫好：63.5 秒，原本 78.0 秒；單次結果分別是 61.7 到 71.4 秒，和 72.4 到 78.5 秒。以上是各三次的中位數，兩個版本輪流測，在 Apple M5 Ultra 上，用沒有視窗的 Chrome for Testing 159，由 CPU 繪圖。檔案先前讀過，所以是從記憶體讀取；同一台電腦上還有一個虛擬機器在執行。不要和上面的 70 秒比較：那是另一種晶片，而且由顯示晶片繪圖。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/web/bench/results/2026-12-23-import.json">每一次的結果</a></li>
+<li>第一次啟動在沒有其他工作的 M6 Mac 上大約要 70 秒；電腦較慢或正在忙時，會更久。<a href="#published-page">更新之前的頁面</a>測了六次，中位數是 68.6 秒，最短 66.3 秒，最長 83.9 秒。同一天的前一個版本是 72、77 和 82 秒；次數太少，不能說兩者有差別。再過 108 到 126 秒，頁面存好第二次。每一次的結果：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/web/bench/results/2026-12-23-web-address.json">更新之前的頁面</a>、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/web/bench/results/2026-12-23-app-times.json">前一個版本</a></li>
+<li><strong>讀取 Google 的檔案：2.5 秒，原本 13.6 秒</strong>，因為頁面現在只讀需要的 2.95 GB，而且用多個執行緒同時處理。從打開頁面到桌面全部畫好：63.5 秒，原本 78.0 秒；單次結果分別是 61.7 到 71.4 秒，和 72.4 到 78.5 秒。以上是各三次的中位數，兩個版本輪流測，在 Apple M5 Ultra 上，用沒有視窗的 Chrome for Testing 159，由 CPU 繪圖。檔案先前讀過，所以是從記憶體讀取；同一台電腦上還有一個虛擬機器在執行。不要和上面的 70 秒比較：那是另一種晶片，而且由顯示晶片繪圖。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/web/bench/results/2026-12-23-import.json">每一次的結果</a></li>
 <li><strong>兩邊都從頭啟動系統時，我們的第一次造訪明顯比 wasmdroid 慢</strong>，而且在那之前要先讀取一次 Google 的檔案。wasmdroid 平常的第一次造訪，是從它的伺服器載入一份已經存好的手機系統；我們不能提供這種檔案，因為裡面會包含 Google 的程式碼。正式的測量數字之後補上，會計時到圖示都出現、點擊有反應為止。</li>
 </ul>
 <h3 id="開啟應用程式">開啟應用程式</h3>
-<p>開啟應用程式是另外測的，數字在最上面的表：第一個畫面出現 1.5 秒後點一下，沒有同時錄影，計時到視窗裡最後一次變化為止。第二次存好之後的時間是中位數，兩個程式各 8 次造訪，來自四份存好的桌面、每份 2 次；範圍是「設定」3.5 到 4.6 秒、「檔案」2.7 到 4.7 秒。在那之前的時間每次差很多，所以只列出所有造訪的範圍（共 39 次；其中 28 次計時到視窗和點下去 30 秒後的畫面相差不到 2% 為止）。<a href="browser.html">瀏覽器頁面</a>上的影片是另外錄下的一次造訪，花的時間稍長。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/web/bench/results/2026-12-23-app-times.json">每一次的結果</a></p>
+<p>開啟應用程式是另外測的，數字在最上面的表：第一個畫面出現 1.5 秒後點一下，沒有同時錄影，計時到視窗裡最後一次變化為止。第二次存好之後的時間是中位數，兩個程式各 8 次造訪，來自四份存好的桌面、每份 2 次；範圍是「設定」3.5 到 4.6 秒、「檔案」2.7 到 4.7 秒。在那之前的時間每次差很多，所以只列出所有造訪的範圍（共 39 次；其中 28 次計時到視窗和點下去 30 秒後的畫面相差不到 2% 為止）。<a href="browser.html">瀏覽器頁面</a>上的影片是另外錄下的一次造訪，花的時間稍長。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/web/bench/results/2026-12-23-app-times.json">每一次的結果</a></p>
 <p><a id="page-update"></a></p>
 <h3 id="12-月-24-日更新之後的頁面">12 月 24 日更新之後的頁面</h3>
-<p>這次更新之後網址提供的頁面，和更新之前的頁面，12 月 24 日在同一台 Mac（Apple M6，24 GB，沒有視窗的 Chrome 159）上輪流打開。檔案從同一台電腦讀取，所以這些時間不含網路傳輸。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/web/bench/results/2026-12-23-web-update.json">每一次的結果</a></p>
+<p>這次更新之後網址提供的頁面，和更新之前的頁面，12 月 24 日在同一台 Mac（Apple M6，24 GB，沒有視窗的 Chrome 159）上輪流打開。檔案從同一台電腦讀取，所以這些時間不含網路傳輸。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/web/bench/results/2026-12-23-web-update.json">每一次的結果</a></p>
 <div class="table"><table>
 <thead><tr><th scope="col">再次造訪</th><th scope="col">新的頁面</th><th scope="col">更新之前的頁面</th></tr></thead>
 <tbody>
@@ -96,7 +96,7 @@
 </ul>
 <p><a id="published-page"></a></p>
 <h3 id="更新之前的頁面">更新之前的頁面</h3>
-<p>12 月 23 日在沒有其他工作的 Apple M6 上測量，檔案和網址當天提供的相同（改為壓縮存放桌面之前），但從同一台電腦讀取，所以這些時間不含網路傳輸。另外有一次測試是在視窗裡打開公開的網址：它的三次再次造訪計入這裡的數字，第一次啟動（69.6 秒）沒有計入。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/web/bench/results/2026-12-23-web-address.json">每一次的結果</a></p>
+<p>12 月 23 日在沒有其他工作的 Apple M6 上測量，檔案和網址當天提供的相同（改為壓縮存放桌面之前），但從同一台電腦讀取，所以這些時間不含網路傳輸。另外有一次測試是在視窗裡打開公開的網址：它的三次再次造訪計入這裡的數字，第一次啟動（69.6 秒）沒有計入。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/web/bench/results/2026-12-23-web-address.json">每一次的結果</a></p>
 <ul>
 <li><strong>再次造訪</strong>：0.27 秒後，畫面上就有桌面和工作列（14 次，0.26 到 0.29 秒）。每次都緊接在存檔或上一次造訪之後，所以要讀的 2.7 GB 還在電腦的記憶體裡。從磁碟讀取時會久一點，<a href="#page-update">更新之後有測量</a>。請不要拿它和上面 wasmdroid 的 1.06 秒相比：只有上面那兩個數字是用同樣的方法輪流測的。</li>
 <li><strong>「設定」和「檔案」</strong>：存好第二次之後，點下去 4.1 到 4.9 秒看到內容（4 次，中位數 4.6 秒）；在那之前是 13.5 到 22.3 秒（9 次，中位數 18.8 秒）。這裡計時到視窗和點下去 30 秒後的樣子相差不到 2% 為止，這時小字可能還沒出現。上面那次測量則是計時到視窗裡最後一次變化；存好第二次之後，最多再晚 0.9 秒。</li>
@@ -247,15 +247,15 @@
 </ul>
 <h2 id="mac">Mac</h2>
 <p>官方 arm64 映像在虛擬機裡執行，畫面顯示在 App 的視窗裡；App 由 <a href="mac.html#快速開始"><code>mac/setup.sh</code></a> 建置。從打開 App 到登入畫面是 2.75 秒（2.73 到 2.84）；五項修改全部關閉是 18.06 秒（17.91 到 18.30）。關閉視窗會暫停虛擬機，並在記憶體裡保留一段時間；這時再打開 App，0.20 秒就回到鎖定畫面，有沒有這些修改都一樣。每一項修改各省多少時間：<a href="mac.html#為什麼啟動比較快">mac/README.zh-TW.md</a></p>
-<p>測量條件：2026 年 12 月 23 日，一台 Mac mini（Apple M6、24 GB 記憶體、macOS 27.0）。由 macOS 打開 App，和連按兩下相同；App 使用自己的預設值：虛擬機 4 GB 記憶體、6 個處理器、Mac 的解析度（1920x1080）。每次都從關機狀態啟動，沒有使用存好的狀態；虛擬機的磁碟事先設定過（跑完設定精靈、設好 PIN），再用同樣的設定啟動過三次，檔案已經在 Mac 的快取裡。兩種版本輪流執行，沒有一次被排除。App 在另一台 Mac 上建置，再複製過來。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/showcase/results/2026-12-23-mac-default-settings.json">每一次的結果</a></p>
+<p>測量條件：2026 年 12 月 23 日，一台 Mac mini（Apple M6、24 GB 記憶體、macOS 27.0）。由 macOS 打開 App，和連按兩下相同；App 使用自己的預設值：虛擬機 4 GB 記憶體、6 個處理器、Mac 的解析度（1920x1080）。每次都從關機狀態啟動，沒有使用存好的狀態；虛擬機的磁碟事先設定過（跑完設定精靈、設好 PIN），再用同樣的設定啟動過三次，檔案已經在 Mac 的快取裡。兩種版本輪流執行，沒有一次被排除。App 在另一台 Mac 上建置，再複製過來。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/showcase/results/2026-12-23-mac-default-settings.json">每一次的結果</a></p>
 <ul>
 <li><strong>測完之後</strong>，App 又改過一次：和 Command 一起按的按鍵，以及 macOS 詢問視窗裡的一句話。重新測量三次，是 2.70 到 2.75 秒；另有一次因為 Mac 記憶體不足而不計入。18.06 秒那一項沒有重測。</li>
-<li><strong>第一次啟動</strong>剛複製過來的 App 花了 5.70 秒，只測過一次。剛跑完設定的磁碟，前三次啟動是 3.25、2.68 和 2.47 秒（12 月 24 日，同型號的 Mac、同樣的設定，在同一個磁碟上各啟動一次；第二次和第三次之間，另一個程式複製檔案約 4 秒；<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/showcase/results/2026-12-24-mac-film-starts.json">原始數據</a>）。當天另外三次第一次啟動，每次都用那個磁碟的全新複本，花了 3.6 到 3.9 秒；其中兩次同時在錄影，另一個程式也正在複製檔案。Mac 重新開機後的第一次啟動從來沒有測過。</li>
-<li><strong>較早的 App 版本</strong>由測試工具啟動，虛擬機 6 GB、1280x800，是 2.38 秒；關閉我們的修改是 17.76 秒。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/showcase/results/2026-12-23-mac-start.json">每一次的結果</a></li>
+<li><strong>第一次啟動</strong>剛複製過來的 App 花了 5.70 秒，只測過一次。剛跑完設定的磁碟，前三次啟動是 3.25、2.68 和 2.47 秒（12 月 24 日，同型號的 Mac、同樣的設定，在同一個磁碟上各啟動一次；第二次和第三次之間，另一個程式複製檔案約 4 秒；<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/showcase/results/2026-12-24-mac-film-starts.json">原始數據</a>）。當天另外三次第一次啟動，每次都用那個磁碟的全新複本，花了 3.6 到 3.9 秒；其中兩次同時在錄影，另一個程式也正在複製檔案。Mac 重新開機後的第一次啟動從來沒有測過。</li>
+<li><strong>較早的 App 版本</strong>由測試工具啟動，虛擬機 6 GB、1280x800，是 2.38 秒；關閉我們的修改是 17.76 秒。<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/showcase/results/2026-12-23-mac-start.json">每一次的結果</a></li>
 </ul>
 <h2 id="電腦">電腦</h2>
 <p>電腦實機上哪些功能能用、各是怎麼確認的，見<a href="pc.html#現況kano-實機">電腦手冊的現況表</a>。</p>
-<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/docs/BENCHMARKS.zh-TW.md">docs/BENCHMARKS.zh-TW.md · 9e1b2fb</a></p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/docs/BENCHMARKS.zh-TW.md">docs/BENCHMARKS.zh-TW.md · a5273b5</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

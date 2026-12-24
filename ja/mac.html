@@ -107,9 +107,9 @@ mac/setup.sh --download-recovery
 <li><strong>条件</strong>：2026 年 12 月 23 日、Mac mini M6 1 台（メモリー 24 GB、macOS 27.0）。アプリは <code>setup.sh</code> が作ったもので、設定は初期値のままです：メモリー 4 GB、プロセッサー 6 個、Mac の解像度（1920x1080）。アプリは M5 Ultra で作成し、M6 にコピーしました。ディスクは M6 で作ったもので、システムのファイルはハッシュが同じです。ダブルクリックと同じように macOS がアプリを開きました。数字は中央値で、かっこ内は範囲です。起動は本当の電源オフからで、保存した状態は使っていません。ディスクは設定済み（セットアップ完了、PIN 設定済み）で、同じ設定で 3 回起動してあり、ファイルは Mac のキャッシュに載っています。二つの版を交互に動かしました。同じアプリで、違いは下の五つのスイッチだけです。実行中に macOS が 100 MiB を超えるメモリーを圧縮または展開した回は除く決まりでしたが、該当する回はありませんでした。</li>
 <li><strong>この測定のあと</strong>、アプリをもう一度変更しました。Command と一緒に押したキーと、ローカルネットワークについての macOS の質問に出る説明文です。測り直した結果は、コピーしたばかりのアプリの最初の起動が 5.70 秒、その後は 2.70～2.75 秒（n=3）、開き直しは 0.19～0.22 秒（n=4）です。上の規則に従い、1 回分は除いています。</li>
 <li><strong>以前の版のアプリ</strong>で測ったのは、最後の 2 行（テスト用のツールが、メモリー 6 GB、画面 1280x800 で起動）、上に書いた最初の起動、次の二つの項目の時間です。そのあと、クリップボード用のポート、メモリーを節約するオプション、ソフトウェアのセキュリティチップを取り除き、ウィンドウと、失敗したあとの 2 回目の起動を変えました。同じツールと設定なら、今の版は電源オフから 2.39 秒です（2.34～2.40 秒、n=4。ほかの 1 回は上の決まりで除きました）。当時は 2.38 秒と 17.76 秒でした（n=4 と 5）。</li>
-<li>「<strong>ログイン画面</strong>」は、そこから画面が変わらなくなる最初の一枚です。ただし、時計のある一番上の行は例外です。録画した 3 回の起動では、その行がそろったのは 0.3～0.4 秒あとでした。時間は、アプリ自身がすべての画面を記録したものから求めます（<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/mac/bench/visible.py"><code>bench/visible.py</code></a>）。Mac の画面を連続で撮影すると、ログイン画面はいずれも 0.2 秒以内に映っていました。</li>
+<li>「<strong>ログイン画面</strong>」は、そこから画面が変わらなくなる最初の一枚です。ただし、時計のある一番上の行は例外です。録画した 3 回の起動では、その行がそろったのは 0.3～0.4 秒あとでした。時間は、アプリ自身がすべての画面を記録したものから求めます（<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/mac/bench/visible.py"><code>bench/visible.py</code></a>）。Mac の画面を連続で撮影すると、ログイン画面はいずれも 0.2 秒以内に映っていました。</li>
 <li><strong>もう一度開いた直後</strong>に見えるのは、ウィンドウを閉じたときのロック画面です。Android が描く次の画面（時刻は現在のもの）は、開いてから 1.17 秒で出ました（0.20～1.19、n=6）。</li>
-<li>すべての結果：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/showcase/results/2026-12-23-mac-default-settings.json">アプリの初期設定と、変更を一つずつ無効にした場合</a>。以前の版は<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/showcase/results/2026-12-23-mac-start.json">起動</a>と<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/showcase/results/2026-12-23-mac-app.json">一時停止、確認</a>。</li>
+<li>すべての結果：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/showcase/results/2026-12-23-mac-default-settings.json">アプリの初期設定と、変更を一つずつ無効にした場合</a>。以前の版は<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/showcase/results/2026-12-23-mac-start.json">起動</a>と<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/showcase/results/2026-12-23-mac-app.json">一時停止、確認</a>。</li>
 </ul>
 <h2 id="起動が速い理由">起動が速い理由</h2>
 <p>18.06 秒の大半は、仮想マシンにないものを待つ時間でした。どの変更にも、元に戻すスイッチがあります。「かかる時間」は、その変更だけを無効にしたときに起動が延びる時間です（各 n=3）。同時に進む待ち時間もあります。五つを足すと 17.4 秒ですが、五つ合わせて短くなるのは 15.3 秒です。</p>
@@ -126,7 +126,7 @@ mac/setup.sh --download-recovery
 <p>代わりに置くのは、チップがあるはずの場所の空のフォルダーで、待ち時間を終わらせるだけのものです。使おうとするプログラムは、これまでどおりエラーになります。エラーの文面が違うだけです。どちらの場合も、鍵はソフトウェアで保管します。モジュールはほかの処理と並行して読み込み、そろってから Android がデータを開きます。10 秒以内に読み込めなければ、仮想マシンはデータに触れる前に止まります。</p>
 <h2 id="仕組み">仕組み</h2>
 <ol>
-<li><code>setup.sh</code> がオープンソースの部分を取得し、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/mac/inputs.tsv"><code>inputs.tsv</code></a> の SHA-256 と一つずつ照合します。Google のファイルは一度だけ読み、必要なパーティションをそのまま残します。</li>
+<li><code>setup.sh</code> がオープンソースの部分を取得し、<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/mac/inputs.tsv"><code>inputs.tsv</code></a> の SHA-256 と一つずつ照合します。Google のファイルは一度だけ読み、必要なパーティションをそのまま残します。</li>
 <li>ハードウェア用のパーティションは、仮想マシン向けに作り直します。画面、音、Bluetooth、鍵の保管には、Android 自身の仮想デバイス Cuttlefish の部品を使います。Android の公開ビルドページにあるビルド 16373615 です。Google がこのビルドを取り下げると、このプロジェクトが別のビルドに移るまで <code>setup.sh</code> は最後まで進めません。</li>
 <li><a href="https://github.com/utmapp/UTM">UTM</a> の QEMU が、Apple の Hypervisor で仮想マシンを動かします。仮想マシン内の Mesa と Mac 側の virglrenderer が、描画を Metal に渡します。</li>
 <li>アプリは画面を表示し、仮想マシンの起動と一時停止を行います。</li>
@@ -162,9 +162,9 @@ python3 -I tests/mac/window-test.py # これも Command Line Tools が必要
 python3 -I tests/mac/mutate.py
 </code></pre></div>
 <h2 id="ライセンスと謝辞">ライセンスと謝辞</h2>
-<p>gbos-vm をもとにした部分は、gbos-vm と同じ MIT です。独自のスクリプトは、リポジトリ全体と同じ GPL-3.0-or-later です。対応表は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/mac/LICENSES.md">LICENSES.md</a> にあり、Mac 上で作成する各部分の出どころとライセンスも載せています。</p>
+<p>gbos-vm をもとにした部分は、gbos-vm と同じ MIT です。独自のスクリプトは、リポジトリ全体と同じ GPL-3.0-or-later です。対応表は <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/mac/LICENSES.md">LICENSES.md</a> にあり、Mac 上で作成する各部分の出どころとライセンスも載せています。</p>
 <p><a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a>、<a href="https://github.com/utmapp/UTM">UTM</a> とその QEMU、virglrenderer、CocoaSpice、<a href="https://mesa3d.org">Mesa</a>、<a href="https://github.com/KhronosGroup/MoltenVK">MoltenVK</a>、<a href="https://www.qemu.org">QEMU</a>、そして Android Cuttlefish チームに感謝します。</p>
-<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/9e1b2fbfb0a57a2c870cc0599a186d29ed9a7374/mac/README.ja.md">mac/README.ja.md · 9e1b2fb</a></p>
+<p class="source">このページの元： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/a5273b5b9532a177203bc7a6d92e478be1848d95/mac/README.ja.md">mac/README.ja.md · a5273b5</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
