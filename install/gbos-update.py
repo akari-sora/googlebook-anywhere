@@ -21,7 +21,7 @@ starts), another AVB key, another model, another KeyMint/Gatekeeper selection (t
 depend on them), an older Google build, too little room in super, a release that fails its checksums, a FAT whose
 size field reaches past its partition.
 
-Order of the writes (each step is reported; a rerun after a stop finishes the same target slot):
+Order of the writes (inspect the progress file and boot menu before retrying):
   state file -> [installer stick: its internal-disk entries all start the running slot from the stick's own copy, and
   nothing on the stick points at the target slot] -> the target slot's old entries and files removed -> dynamic
   partitions -> physical slot partitions -> LP metadata -> new boot files -> [installer stick: its menu starts the new
@@ -29,7 +29,7 @@ Order of the writes (each step is reported; a rerun after a stop finishes the sa
 When the ESP cannot hold both versions' boot files (on the KANO's 64 MiB ESP: every Google build with a new kernel), the
 old ones are removed before the new ones are written (--without-fallback, or an installer stick that keeps the running
 version): from then until the menu is switched, the disk's own menu cannot start either version, and a stop there says
-so; the rerun finishes it. (Only when the new files would still fit next to the old ones but two previous-version
+so. Inspect the disk before resuming. (Only when the new files would still fit next to the old ones but two previous-version
 entries would not, i.e. within a few KiB, the new files go first and the old ones after the switch.)
 
 usage:
@@ -44,7 +44,7 @@ usage:
 <disk> may be a regular file (tests). On a block device every write goes through one O_EXCL descriptor checked
 against --rdev (and, when given, the realpath of /sys/dev/block/MAJ:MIN and the size in bytes); every written range of
 a partition is read back (page cache dropped) and compared by SHA-256, every FAT file is read back after mcopy.
-Exit: 0 done, 1 failed after writing started (run the same command again), 2 refused (nothing written).
+Exit: 0 done, 1 failed after writing started (inspect before retrying), 2 refused (nothing written).
 """
 import copy, errno, fnmatch, hashlib, json, os, re, selectors, shlex, shutil, stat, struct, subprocess, sys, tempfile, time, uuid, zlib
 
@@ -3220,7 +3220,7 @@ def apply(disk, rel, mode, without_fallback, stick_boot, tmp, shared_binding=Non
             raise Refuse("the installer stick's boot partition has no room for the internal disk's boot files")
     if not bf["fits"] and (bf["prev"] or bf["running"]) and not without_fallback and sb is None:
         raise Refuse("the ESP has no room to keep the previous version; run again with --without-fallback "
-                     "(if the update then stops halfway, run it again to finish) or update from the installer stick")
+                     "(if the update stops, inspect the disk before retrying) or update from the installer stick")
     if shared_binding is not None and (not bf['fits'] or not bf['prev']):
         raise Refuse('shared update requires previous boot fallback')
     disk.guard(guard_ranges(inst))
@@ -3457,30 +3457,30 @@ def main(argv):
         check_mode(Installed(disk, tmp), a.mode)
         apply(disk, rel, a.mode, a.without_fallback, a.stick_boot, tmp)
         return 0
-    except Refuse as e:
-        say(f"REFUSED: {e}" + ("" if WRITING else " (nothing was written)"))
-        return 1 if WRITING else 2
     except Exception as e:
         if not WRITING and getattr(e, "errno", None) in (errno.ENOSPC, errno.EDQUOT, errno.EFBIG):
             # until then only tmp is written, and after that it never is
             say(f"REFUSED: no room in {tmp}, where everything is worked out on copies first ({e.strerror}). Set TMPDIR to a folder "
                 "with more room, then run this again (nothing was written)")
             return 2
-        known = isinstance(e, (Failed, RuntimeError, OSError))
-        say(f"FAILED: {'' if known else 'this is a fault of the updater itself, please report it: ' + type(e).__name__ + ' '}{e}" + ("" if WRITING else " (nothing was written)"))
-        if WRITING and WINDOW:
-            say("The update stopped after the old boot files were removed and before the boot menu was switched: this"
-                " disk's own boot menu cannot start Googlebook now. Run the same update again to finish it"
-                + (" (meanwhile the installer stick's 'Googlebook (internal disk)' starts a complete version)." if WINDOW[0]
-                   else "."))
+        label = "REFUSED" if isinstance(e, Refuse) else "FAILED"
+        known = isinstance(e, (Refuse, Failed, RuntimeError, OSError))
+        say(f"{label}: {'' if known else 'this is a fault of the updater itself, please report it: ' + type(e).__name__ + ' '}{e}" + ("" if WRITING else " (nothing was written)"))
+        if not WRITING:
+            return 2
+        if a.cmd == "rollback":
+            say("Rollback could not be verified. Check the boot menu with gbos-update.py inspect before retrying.")
             return 1
-        if WRITING:
-            say("The update stopped halfway. " + (OLDER[0][0].upper() + OLDER[0][1:] if OLDER else
-                                                  "This disk's boot menu still starts the version that ran before by default")
-                + (" (and the installer stick's 'Googlebook (internal disk)' starts a complete version)" if STICK else "")
-                + "; run the same update again to finish it.")
-            return 1
-        return 2
+        if WINDOW:
+            say("This disk's own boot menu cannot start Googlebook now."
+                + (" Check the installer stick's 'Googlebook (internal disk)' entry." if WINDOW[0] else ""))
+        else:
+            if OLDER:
+                say("Before this update: " + OLDER[0])
+            say("The boot menu may have changed." + (" Check the installer stick's menu too." if STICK else ""))
+        say("Run gbos-update.py inspect on this disk. Repeat the same update only if 'update in progress' shows a or b."
+            " Otherwise check the installed version first. A retry could overwrite the previous version.")
+        return 1
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

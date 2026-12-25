@@ -510,7 +510,7 @@ if [ "$MODE" = update ]; then
             umount "$MNT/esp" 2> /dev/null || true
             finish 0 reboot "Update done. This stick's menu could not be set to start the internal disk by default: choose 'Googlebook (internal disk)' on it, or remove the stick." ;;
         2) finish 1 poweroff "Stopped before anything was written. The internal disk was not changed." ;;
-        *) finish 1 poweroff "The update stopped halfway (the reason is above). This stick's 'Googlebook (internal disk)' still starts a complete version of Googlebook on the internal disk, the one that ran before unless only the last step was left; start 'Update Googlebook on the internal disk' again to finish." ;;
+        *) finish 1 poweroff "Check the error above. On the next update screen, check 'update in progress' before entering the serial. Retry only if it shows a or b. Otherwise press Enter to cancel and check the boot menu." ;;
     esac
 fi
 echo

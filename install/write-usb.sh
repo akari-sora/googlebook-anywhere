@@ -887,7 +887,7 @@ if [ "$KEEP" = 1 ]; then
             ${NF[@]+"${NF[@]}"}; then :; else
         rc=$?
         if [ "$rc" = 2 ]; then echo "nothing was written to $I_NODE"; exit 2; fi
-        echo "FAIL: the update of $I_NODE stopped halfway (above); run the same command again to finish it"
+        echo "FAIL: check the error above. Run gbos-update.py inspect on $I_NODE and retry only if 'update in progress' names a slot."
         exit 1
     fi
     identity || gpt_fail_keep=1
