@@ -286,6 +286,7 @@ iexpect() {  # iexpect <name> <exit> <regex> [VAR=value ...] -- <install.sh args
     out=$(env -u GBOS_DEFAULT_ENTRY -u GBOS_LOADER_EDITOR -u GBOS_EC -u GBOS_ALLOW_FIRMWARE_DRIFT -u GBOS_IMAGE_NAME -u GBOS_TEST_AUTOOFF \
         -u GBOS_DEV_KERNEL_DIR -u GBOS_RADV -u GBOS_RADV_PROBE -u GBOS_RADV_VKPROP \
         -u GBOS_GENERIC_PASTEL -u GBOS_GENERIC_KO -u GBOS_PROFILE -u GBOS_LAPIS_BUILD -u GBOS_USB_SMOKE -u GBOS_KMOD_KBD_BACKLIGHT -u GBOS_ANDROID_MODEL -u GBOS_EMPTY_SLOT_B \
+        -u GBOS_CX34_AUDIO -u GBOS_SETUP_PIN_SKIP \
         PATH="$T/bin:$PATH" STUB_LOG="$T/log" GBOS_NO_UPDATE_CHECK=1 ${envs[@]+"${envs[@]}"} \
         bash "$R/install/install.sh" --zip "$Z" --skip-space-check --no-selftest "$@" 2>&1 < /dev/null); rc=$?
     if [ "$rc" = "$code" ] && grep -Eq -- "$re" <<< "$out"; then ok "$name"; else bad "$name (rc=$rc)"; tail -n 6 <<< "$out" | sed 's/^/    /'; fi
@@ -328,6 +329,11 @@ echo not-the-pinned-module > "$W/inputs/kmod/ac.ko"
 iexpect "a cached ac.ko that is not the pinned one: both modules are built again" 0 "does not hold the modules pinned" -- --work "$W"
 check "... once each, and the image is reused (the rebuilt modules are the pinned ones)" \
     '[ "$(wc -l < "$T/log/kmod" | tr -d " ")" = 2 ] && [ "$(wc -l < "$T/log/kmod-wf" | tr -d " ")" = 2 ] && [ "$(builds)" = 1 ]'
+iexpect "explicit default audio still reuses the image" 0 "reusing $W/build" GBOS_CX34_AUDIO=0 -- --work "$W"
+iexpect "CX34 audio cannot reuse the Spin 714 image" 2 "now: cx34-audio 1" GBOS_CX34_AUDIO=1 -- --work "$W"
+iexpect "invalid audio cannot reuse the image" 2 "GBOS_CX34_AUDIO must be" GBOS_CX34_AUDIO=bad -- --work "$W"
+iexpect "invalid setup option cannot reuse the image" 2 "GBOS_SETUP_PIN_SKIP must be" GBOS_SETUP_PIN_SKIP=0 -- --work "$W"
+iexpect "setup option requires the model opt-in even on cache hits" 2 "requires GBOS_ANDROID_MODEL=profile" GBOS_SETUP_PIN_SKIP=1 -- --work "$W"
 iexpect "GBOS_DEFAULT_ENTRY changed: refused" 2 "made with other settings" GBOS_DEFAULT_ENTRY=lapis-debug.conf -- --work "$W"
 check "... and the change is shown" 'grep -q "now: default-entry lapis-debug.conf" <<< "$out"'
 iexpect "GBOS_LOADER_EDITOR changed: refused" 2 "made with other settings" GBOS_LOADER_EDITOR=yes -- --work "$W"
@@ -530,6 +536,11 @@ MW="$T/work-model"
 iexpect "model candidate builds with pinned build" 0 '^done:' GBOS_LAPIS_BUILD=16658739 GBOS_ANDROID_MODEL=profile -- --work "$MW"
 check "candidate model flag recorded in cache identity" 'grep -qx "android-model profile" "$MW/build/params"'
 iexpect "same model flag reuses candidate cache" 0 'reusing .*build' GBOS_LAPIS_BUILD=16658739 GBOS_ANDROID_MODEL=profile -- --work "$MW"
+iexpect "setup overlay change refuses the old image" 2 'now: setup-pin-skip 1' GBOS_LAPIS_BUILD=16658739 GBOS_ANDROID_MODEL=profile GBOS_SETUP_PIN_SKIP=1 -- --work "$MW"
+iexpect "update rebuilds with changed audio and setup options" 0 'moving it to .*build.prev' GBOS_LAPIS_BUILD=16658739 GBOS_ANDROID_MODEL=profile GBOS_CX34_AUDIO=1 GBOS_SETUP_PIN_SKIP=1 -- --work "$MW" --update
+iexpect "same audio and setup options reuse the new image" 0 'reusing .*build' GBOS_LAPIS_BUILD=16658739 GBOS_ANDROID_MODEL=profile GBOS_CX34_AUDIO=1 GBOS_SETUP_PIN_SKIP=1 -- --work "$MW"
+iexpect "returning to Spin 714 audio refuses CX34 cache" 2 'was: cx34-audio 1' GBOS_LAPIS_BUILD=16658739 GBOS_ANDROID_MODEL=profile GBOS_SETUP_PIN_SKIP=1 -- --work "$MW"
+iexpect "turning off the setup overlay refuses the opt-in cache" 2 'was: setup-pin-skip 1' GBOS_LAPIS_BUILD=16658739 GBOS_ANDROID_MODEL=profile GBOS_CX34_AUDIO=1 -- --work "$MW"
 iexpect "turning model flag off refuses candidate cache" 2 'now: android-model none' GBOS_LAPIS_BUILD=16658739 -- --work "$MW"
 iexpect "turning model flag off with update rebuilds" 0 'moving it to .*build.prev' GBOS_LAPIS_BUILD=16658739 -- --work "$MW" --update
 check "updated cache records model disabled" 'grep -qx "android-model none" "$MW/build/params"'

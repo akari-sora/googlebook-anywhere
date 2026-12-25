@@ -268,6 +268,18 @@ case "${GBOS_ANDROID_MODEL:-}" in
         ;;
     *) die "GBOS_ANDROID_MODEL must be empty or profile" ;;
 esac
+# These options change the vendor audio files and the product setup overlay.
+# Match the builder's accepted values even when a cached image skips the builder.
+case "${GBOS_CX34_AUDIO:-0}" in
+    0) ;;
+    1) [ "$MODEL_ID" = kano ] || die "GBOS_CX34_AUDIO=1 is KANO-only" ;;
+    *) die "GBOS_CX34_AUDIO must be unset, 0, or 1" ;;
+esac
+case "${GBOS_SETUP_PIN_SKIP:-}" in
+    '') ;;
+    1) [ "${GBOS_ANDROID_MODEL:-}" = profile ] || die "GBOS_SETUP_PIN_SKIP=1 requires GBOS_ANDROID_MODEL=profile" ;;
+    *) die "GBOS_SETUP_PIN_SKIP must be empty or 1" ;;
+esac
 case "${GBOS_EMPTY_SLOT_B:-}" in '' | 1) ;; *) die "GBOS_EMPTY_SLOT_B must be empty or 1" ;; esac
 DISPLAY_STACK=$(python3 "$ROOT/builder/lib/devprofile.py" get "$PROFILE" display.stack) || die "the device profile $PROFILE is not valid"
 if [ "$DISPLAY_STACK" = gop-swiftshader ] || [ "$MODEL_ID" = amd-hx370 ]; then
@@ -343,6 +355,8 @@ default-entry ${GBOS_DEFAULT_ENTRY:-lapis-quiet.conf}
 loader-editor ${GBOS_LOADER_EDITOR:-no}
 ec-features $GBOS_EC
 android-model ${GBOS_ANDROID_MODEL:-none}
+cx34-audio ${GBOS_CX34_AUDIO:-0}
+setup-pin-skip ${GBOS_SETUP_PIN_SKIP:-0}
 image-name $IMAGE_NAME
 profile $PROFILE
 firmware ${GBOS_FIRMWARE:-$WORK/inputs/firmware}
