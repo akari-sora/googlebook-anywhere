@@ -123,6 +123,52 @@ class InstalledPreviewFailures(unittest.TestCase):
         check.start()
         self.addCleanup(check.stop)
 
+    def interrupted(self, *, quiet='b', debug='a'):
+        class Fat:
+            spec = os.devnull
+            def ls(self, path):
+                return list(u.REQUIRED_ENTRIES)
+            def exists(self, path):
+                return path in (u.STATE, '/kernel')
+            def read(self, path):
+                if path == u.STATE:
+                    return self.state
+                if path == u.LOADER_CONF:
+                    return b'default lapis-quiet.conf\n'
+                if path.endswith('.conf'):
+                    rd = '/quiet' if path.endswith('quiet.conf') else '/debug'
+                    return u.entry_text('Googlebook KANO quiet', '/kernel', [rd], 'quiet').encode()
+                slot = quiet if path == '/quiet' else debug
+                if slot is None:
+                    raise RuntimeError('missing initrd')
+                return u.bc_blob(f'androidboot.slot_suffix=_{slot}\n'.encode())
+
+        fat = Fat()
+        fat.state = (b'updating b\nfrom a\nbuild 123\nfingerprint google/kano/kano:16/test/123:user/test-keys\n'
+                     + b'key ' + b'c' * 64 + b'\nmodel KANO\nrelease image test.img\n'
+                     + b''.join(f'select.{key} value\n'.encode() for key in u.SELECT))
+        snapshot = type('Snapshot', (), {'gpt': {'super': {}, u.ESP: {'len': 0}},
+                                          'lp': type('LP', (), {'consistent': True})(), 'fat': fat})()
+        disk = type('Disk', (), {'path': 'fixture'})()
+        return u.Installed(disk, '/tmp', preview=True, snapshot=snapshot)
+
+    def test_inspect_distinguishes_progress_from_the_boot_menu(self):
+        inst = self.interrupted()
+        messages = []
+        with patch.object(u, 'Disk') as disk, patch.object(u, 'Installed', return_value=inst), \
+             patch.object(inst, 'ran_last', return_value=123), patch.object(u, 'say', messages.append):
+            self.assertEqual(u.main(['inspect', 'fixture']), 0)
+            self.assertIn('slot before update a', messages)
+            self.assertIn('boot menu default lapis-quiet.conf (slot b)', messages)
+            self.assertIn('google build before update 123 (google/kano/kano:16/test/123:user/test-keys)', messages)
+            self.assertIn('update in progress: b', messages)
+            disk.return_value.pwrite.assert_not_called()
+
+    def test_inspect_does_not_call_a_repair_candidate_the_menu_default(self):
+        inst = self.interrupted(quiet=None)
+        with patch.object(inst, 'ran_last', return_value=123):
+            self.assertIn('boot menu default lapis-quiet.conf (slot unknown)', inst.facts())
+
     def test_nondefault_entry_io_and_initrd_failures_propagate(self):
         for failing_path in ('/loader/entries/lapis-debug.conf', '/debug-initrd.img'):
             class Fat:

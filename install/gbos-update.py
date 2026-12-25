@@ -2220,7 +2220,7 @@ class Installed:
             if (other or mine) and not theirs and not self.default:
                 theirs, self.default = (other[0], None) if other else ("", mine[0] if len(mine) == 1 else value)
         self.their_default = " and ".join(f'"{x}"' for x in their_lines)
-        told_default = self.default = self.default or theirs or next((v for _, v in loader_default(self.loader)), None)
+        self.menu_default = self.default = self.default or theirs or next((v for _, v in loader_default(self.loader)), None)
         # a copy of one of our entries is the default: the slot that it starts is the best guess for the one in use
         copied = self.others.get(theirs, ())
         self.default = next((n for n in (*ENTRIES, *(PREV + n for n in ENTRIES)) if self.slot_of.get(n) and self.entries[n]["initrd"][-1] in copied), self.default)
@@ -2268,7 +2268,7 @@ class Installed:
                     raise Refuse("cannot tell which slot holds a complete version (" + "; ".join(f"slot {s}: {self.unproved(s)}" for s in "ab") + ")"
                                  + (f". {FatCheck.shown(copies[0])} starts Googlebook, but it is not one of our entries: copy it to lapis-quiet.conf, then run this again"
                                     if copies and not order else ""))
-                self.lost_default, self.default = default != told_default, default
+                self.lost_default, self.default = default != self.menu_default, default
             self.current = self.slot_of.get(self.default)
             if self.current not in ("a", "b"):
                 raise Refuse("cannot tell which slot starts by default (damaged boot menu, no update in progress)")
@@ -2470,9 +2470,18 @@ class Installed:
 
     def facts(self):
         prev = {self.slot_of[n] for n in self.entries if n.startswith(PREV)} - {None}
-        return [f"disk {self.disk.path}", f"model {self.model}", f"current slot {self.current} ({self.default})",
+        # During a retry, current and build come from the progress file. The
+        # menu may already have switched, and self.default may be a proposed repair.
+        slots = [f"current slot {self.current} ({self.default})"]
+        build_label = "google build"
+        if self.resume:
+            slots = [f"slot before update {self.current}",
+                     f"boot menu default {self.menu_default or 'unknown'} (slot {self.slot_of.get(self.menu_default) or 'unknown'})"]
+            build_label = "google build before update"
+        return [f"disk {self.disk.path}", f"model {self.model}", *slots,
                 f"previous slot on the menu: {','.join(sorted(prev)) or 'none'}",
-                *([f"entries that are not ours, and stay: {', '.join(map(FatCheck.shown, sorted(self.others)))}"] if self.others else []), f"google build {self.build} ({self.fingerprint})",
+                *([f"entries that are not ours, and stay: {', '.join(map(FatCheck.shown, sorted(self.others)))}"] if self.others else []),
+                f"{build_label} {self.build} ({self.fingerprint})",
                 f"avb key sha256 {self.key}", f"super metadata copies consistent: {self.lp.consistent}",
                 "update in progress: " + (self.resume or ("unknown, its progress file is damaged" if self.progress_damaged else "no")),
                 *(["NOTE: an update is refused now: " + self.refusal] if self.refusal else []),
