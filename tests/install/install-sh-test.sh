@@ -118,6 +118,12 @@ for sh in "${BASHES[@]}"; do
         GBOS_DOCKER_USER="$DUSER" "$sh" "$ROOT/install/docker-install.sh" --work "$T/w 1" --no-selftest 2>&1 < /dev/null); rc=$?
     check "[$sh] unset GBOS_EC is not passed into the container" \
         '[ "$rc" = 0 ] && ! grep -q "^GBOS_EC" "$T/dl/call1"'
+    GBOS_EC='' GBOS_CX34_AUDIO=1 dexpect "$sh" "CX34 audio in the same work dir" 0 "" --work "$T/w 1"
+    check "[$sh] forwards the audio selection and explicit EC opt-out" 'has_line call1 GBOS_CX34_AUDIO=1 && has_line call1 GBOS_EC='
+    GBOS_LAPIS_BUILD=16658739 GBOS_ANDROID_MODEL=profile GBOS_SETUP_PIN_SKIP=1 \
+        dexpect "$sh" "setup overlay in the same work dir" 0 "" --work "$T/w 1"
+    check "[$sh] forwards the setup overlay and both prerequisites" \
+        'has_line call1 GBOS_LAPIS_BUILD=16658739 && has_line call1 GBOS_ANDROID_MODEL=profile && has_line call1 GBOS_SETUP_PIN_SKIP=1'
 done
 
 # --- 2. install.sh
