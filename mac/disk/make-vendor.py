@@ -101,6 +101,17 @@ until [ "$(getprop init.svc.gbos.modprobe)" = stopped ]; do
   sleep 0.01
 done
 ''', 'vendor_shell_exec', 0o755)
+add('bin/vm-awake.sh', b'''#!/system/bin/sh
+# Keep the guest CPU available to USB input after the display goes dark.
+# Only restore disabled locks at boot. Never periodically wake the display.
+if ! cmd power set-wakelock list | grep -q 'PARTIAL_WAKE_LOCK: .*held=true'; then
+  cmd power set-wakelock acquire PARTIAL_WAKE_LOCK || exit 1
+fi
+if dumpsys power | grep -q 'mGlobalForceDisableWakelocks=true'; then
+  cmd power wakeup --restore-wakelocks
+fi
+cmd power set-wakelock list
+''', 'vendor_shell_exec', 0o755)
 add('bin/vm-ac-power.sh', b'''#!/system/bin/sh
 i=0; until service check battery | grep -q ": found" || [ $i = 500 ]; do i=$((i+1)); sleep 0.02; done
 # A dock, not a charger: SystemUI spreads its "charging" sparkles over the screen for every power source but dock and wireless,
@@ -187,6 +198,16 @@ on property:sys.boot_completed=1
     stop timberslide
     stop android.system.desktop.security.gscd
     stop trusty_security_protected_vm_launcher
+
+on property:sys.boot_completed=1 && property:ro.boot.gbos_idle=guard
+    start vm-awake
+
+service vm-awake /system/bin/sh /vendor/bin/vm-awake.sh
+    disabled
+    oneshot
+    user shell
+    group shell
+    seclabel u:r:shell:s0
 
 service vm-ac-power /system/bin/sh /vendor/bin/vm-ac-power.sh
     disabled

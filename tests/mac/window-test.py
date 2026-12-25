@@ -102,7 +102,7 @@ with tempfile.TemporaryDirectory(prefix="gbos-window.", dir="/tmp") as t:   # /t
         (W / d).mkdir(parents=True)
     for f in ("host/virgl_render_server", "image/googlebook.raw", "image/initrd.img", "image/kernel.Image"):
         (W / f).touch()
-    for out, *src in (("gbos-run", MAC / "host/gbos-run.c"), ("qemu-interop", MAC / "host/qemu-launcher.c"), ("qemu-aarch64-softmmu", "-dynamiclib", HERE / "fake-qemu.c")):
+    for out, *src in (("gbos-run", "-DGB_TEST_POWER", "-framework", "IOKit", MAC / "host/gbos-run.c"), ("qemu-interop", MAC / "host/qemu-launcher.c"), ("qemu-aarch64-softmmu", "-dynamiclib", HERE / "fake-qemu.c")):
         subprocess.run(["xcrun", "clang", "-O1", "-Wno-deprecated-declarations", "-o", W / "host" / out, *src], check=True)
 
     vm = VM("a"); check("the app finds the machine", vm.open() and until(mark.exists) and mark.read_text() == str(vm.out))
@@ -116,6 +116,18 @@ with tempfile.TemporaryDirectory(prefix="gbos-window.", dir="/tmp") as t:   # /t
     check("opening it again lets it run and sets its clock", vm.guest()[3:] == ["cont", "VM_TIME"] and "cover" not in vm.words, vm.guest(), vm.words)
     vm.link.sendall(b"tell VM_DENSITY 160\n"); check("a line for Android arrives whole", until(lambda: "VM_DENSITY 160" in vm.guest()))
     vm.off(); check("Shut Down powers Android off and leaves nothing behind", vm.guest()[-2:] == ["VM_POWEROFF", "clean end"] and not mark.exists() and not (vm.out / "run.sock").exists(), vm.guest())
+
+    vm = VM("power"); vm.open()
+    vm.link.sendall(b"wake\nsleep\nsleep\nwake\nwake\n")
+    check("a host sleep cycle owns only one pause", until(lambda: "VM_TIME" in vm.guest()) and vm.guest() == ["stop", "cont", "VM_TIME"], vm.guest())
+    vm.close(); until(lambda: vm.guest().count("stop") == 2)
+    with socket.socket(socket.AF_UNIX) as parked:
+        parked.connect(str(vm.out / "run.sock"))
+        parked.sendall(b"sleep\nwake\nopen\n")
+        check("a host wake leaves a parked VM for the next open", until(lambda: vm.guest().count("VM_TIME") == 2)
+              and vm.guest()[3:] == ["VM_LOCK", "locked", "stop", "cont", "VM_TIME"], vm.guest())
+        parked.sendall(b"off\n")
+        vm.ended()
 
     vm = VM("c", FAKE_GUEST="no-pin"); vm.open(); vm.close(); check("without a PIN it pauses at once", until(lambda: "stop" in vm.guest(), 2) and vm.guest() == ["VM_LOCK", "stop"], vm.guest())
     vm.p.send_signal(signal.SIGTERM); check("a logout during the pause still shuts Android down", vm.ended() and vm.guest()[2:] == ["cont", "VM_TIME", "VM_POWEROFF", "clean end"], vm.guest())
