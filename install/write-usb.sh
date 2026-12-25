@@ -840,7 +840,7 @@ if [ "$KEEP" = 1 ]; then
     for c in lz4 mdir mmd mdel minfo mtype mcopy; do command -v "$c" >/dev/null 2>&1 || refuse "--keep-data needs $c (lz4, mtools)"; done
     echo "== what is on $I_NODE now"
     if [ "$IS_ROOT" = 1 ]; then
-        python3 -I "$ENGINE" inspect "$I_NODE" || refuse "$I_NODE holds no Googlebook that can be updated (above); write it without --keep-data instead"
+        python3 -I "$ENGINE" inspect "$I_NODE" || refuse "could not inspect Googlebook on $I_NODE. Check the error above before proceeding. A fresh write erases the disk."
     else
         echo "note: not root, so $I_NODE was not read (gbos-update.py inspect needs root)"
     fi

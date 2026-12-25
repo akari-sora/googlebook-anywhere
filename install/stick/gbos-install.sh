@@ -480,7 +480,7 @@ U=$(in_use); [ -z "$U" ] || die "$U"
 
 if [ "$MODE" = update ]; then
     echo
-    python3 -I "$ENGINE" inspect "$T" || die "$T holds no Googlebook this updater can update (above)"
+    python3 -I "$ENGINE" inspect "$T" || die "could not inspect Googlebook on $T. Check the error above before proceeding. A fresh installation erases the disk."
     echo
     echo "  Target: $T  $MODEL  $((SIZE / 1000000000)) GB  serial $SERIAL"
     echo "  Update to: this stick's $(awk '$1 == "image" {print $2}' "$P/manifest.txt") (checked again before anything is written)"

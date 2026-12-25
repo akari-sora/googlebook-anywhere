@@ -255,7 +255,7 @@ pretend_cases() {  # every case on the pretend disk; with DRY=1 each one is only
         expect "--keep-data: the same checks pass (check only)" 0 "CHECKS OK" -- --check-only --keep-data "$T/kg.img" "$spare"
         has "--keep-data as a user says it did not read the disk" "gbos-update.py inspect needs root"
     else
-        expect "--keep-data refuses a disk without Googlebook on it" 2 "holds no Googlebook that can be updated" \
+        expect "--keep-data refuses a disk without Googlebook on it" 2 "could not inspect Googlebook" \
             -- --check-only --keep-data "$T/kg.img" "$spare"
     fi
     has "--keep-data preflight reports unchanged userdata" "userdata: left at the image's size"

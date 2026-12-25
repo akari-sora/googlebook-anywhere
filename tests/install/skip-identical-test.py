@@ -19,6 +19,21 @@ exec(compile(embedded,str(ROOT/'install/write-usb.sh'), 'exec'),w.__dict__)
 
 
 class ShellOptionTests(unittest.TestCase):
+    def test_failed_inspection_does_not_recommend_erasing_the_disk(self):
+        for script in ('install/write-usb.sh', 'install/stick/gbos-install.sh'):
+            with self.subTest(script=script):
+                line = next(s for s in (ROOT / script).read_text().splitlines()
+                            if s.strip().startswith('python3 -I "$ENGINE" inspect '))
+                fixture = ('python3() { echo "read error"; return 2; }\n'
+                           'refuse() { echo "$*"; exit 2; }\ndie() { refuse "$@"; }\n'
+                           'I_NODE=fixture T=fixture ENGINE=stub\n')
+                result = subprocess.run(['bash', '-c', fixture + line], capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn('read error', result.stdout)
+                self.assertNotIn('without --keep-data', result.stdout)
+                self.assertIn('could not inspect', result.stdout)
+                self.assertIn('erases', result.stdout)
+
     def test_refuses_skip_without_nogrow_or_with_keep_data(self):
         script=ROOT/'install/write-usb.sh'
         for args in (['--skip-identical'],['--skip-identical','--keep-data'],['--skip-identical','--no-grow','--keep-data']):
