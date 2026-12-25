@@ -45,7 +45,7 @@
 <tr><td>Chrome</td><td>可以打开网页</td></tr>
 <tr><td>Chrome 会显示的一行字</td><td>"Chrome is loading flags from a command-line file. Stability and security may be affected."（Chrome 正从命令行文件加载标志，稳定性和安全性可能受影响。）原因是我们的 App 设置了一个 Chrome 选项（<code>--javaless-renderers=disabled</code>）</td></tr>
 <tr><td>Android 的后台进程数量限制</td><td>可以保持开启：测过启动 12 次，以及一次在后台放 21 分钟</td></tr>
-<tr><td>放在后台</td><td>Android 会暂停这个 App，也可能结束里面的程序，例如开着的“终端”</td></tr>
+<tr><td>放在后台</td><td>Android 会暂停这个 App，也可能结束里面的程序，包括还开着的</td></tr>
 <tr><td>我们为了加快启动而停用的部分</td><td>Googlebook OS 的 24 个后台软件包。所以少了这些功能：语音识别和朗读、App 要求选择的证书（密钥链）、健康数据共享、Android Switch、跨设备服务、AI 壁纸，以及部分系统列表的更新。我们没有逐一试过。先前几组测试里，凡是打开加速设置的，打印也是停用的；现在不再停用。12 月 24 日我们用较新的测试版本第一次试着打印，没有成功：打印窗口里看得到网页，但存成 PDF 时出现错误。我们正在找原因。<a href="benchmarks.html#平板">完整名单</a></td></tr>
 <tr><td>声音</td><td>还没有</td></tr>
 <tr><td>用实体键盘打字</td><td>刚点进文本框就打字，字可能会晚一秒左右才出现；在点下去的同一瞬间打字，经常会出错。Chrome 刚启动的片刻，地址栏可能又会取消刚才的点按，打的字就没了，这时请再点一次、重新输入。这是在 Android 模拟器上看到的，平板上还没有检查过。<a href="benchmarks.html#late-keys">测试次数</a></td></tr>
@@ -86,7 +86,7 @@
 <li>它们的画面显示在 App 自己的窗口里，绘图经由 Mesa 项目的 Turnip，也就是这台平板图形芯片的驱动程序。</li>
 <li>平板原有的 Android 保持原样，一直在底层运行。App 不需要 root，也不需要解锁 bootloader。</li>
 </ol>
-<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3b99b90c505efead6eb16cbfa1be851dfcd863c0/tablet/README.zh-CN.md">tablet/README.zh-CN.md · 3b99b90</a></p>
+<p class="source">本页来源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/77c9307cd55726cecce4f3a031afb705e935cf6d/tablet/README.zh-CN.md">tablet/README.zh-CN.md · 77c9307</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">

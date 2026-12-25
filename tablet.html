@@ -45,7 +45,7 @@
 <tr><td>Chrome</td><td>Opens web pages</td></tr>
 <tr><td>A line that Chrome shows</td><td>"Chrome is loading flags from a command-line file. Stability and security may be affected." The cause is one Chrome setting that our app sets (<code>--javaless-renderers=disabled</code>)</td></tr>
 <tr><td>Android's limit on background processes</td><td>Can stay on: 12 starts and one 21-minute stay in the background</td></tr>
-<tr><td>In the background</td><td>Android pauses the app, and may end programs inside, for example an open Terminal</td></tr>
+<tr><td>In the background</td><td>Android pauses the app, and may end programs inside, even open ones</td></tr>
 <tr><td>Switched off by us to start faster</td><td>24 background packages of Googlebook OS. So these are missing: speech recognition and reading aloud, certificates that apps ask for (Key Chain), Health Connect, Android Switch, Cross-Device Services, AI wallpaper, and updates of some system lists. We did not try them one by one. Printing was off too in our earlier sessions with the speed settings on; now it stays on. Our first try, on 24 December with a newer test build, failed: the print window showed the page, but saving it as a PDF ended with an error. We are looking for the cause. <a href="benchmarks.html#tablet">All names</a></td></tr>
 <tr><td>Sound</td><td>Not there yet</td></tr>
 <tr><td>Typing on a hardware keyboard</td><td>Right after a tap into a text field, keys can come about a second late, and typing in the same instant as the tap often goes wrong. In the first moments after Chrome has started, the address bar can let go of the tap again, and the word is lost: tap again, then type it again. Seen on an Android emulator; we have not looked for it on the tablet yet. <a href="benchmarks.html#late-keys">Counts</a></td></tr>
@@ -86,7 +86,7 @@
 <li>Their screen is drawn in the app's own window. The drawing goes through Turnip, the driver for the tablet's graphics chip from the Mesa project.</li>
 <li>The tablet's own Android stays as it is and keeps running underneath. The app needs no root and no unlocked bootloader.</li>
 </ol>
-<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/3b99b90c505efead6eb16cbfa1be851dfcd863c0/tablet/README.md">tablet/README.md · 3b99b90</a></p>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/77c9307cd55726cecce4f3a031afb705e935cf6d/tablet/README.md">tablet/README.md · 77c9307</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
