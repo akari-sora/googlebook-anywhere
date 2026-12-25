@@ -1,0 +1,74 @@
+--- a/src/util/u_gralloc/u_gralloc_vm_mapper5.cpp
++++ b/src/util/u_gralloc/u_gralloc_vm_mapper5.cpp
+@@ -50,15 +50,19 @@
+    if(!metadata(m,hnd->handle,7,fourcc)||!metadata(m,hnd->handle,8,modifier)||!metadata(m,hnd->handle,15,planes))return -1;
+    struct u_gralloc_buffer_basic_info info={};
+    uint64_t count;
+-   if(!fourcc.bytes(&info.drm_fourcc,4)||fourcc.pos!=fourcc.size||!modifier.integer(info.modifier)||modifier.pos!=modifier.size||!planes.integer(count)||count!=1)return -1;
+-   info.num_planes=1;info.fds[0]=hnd->handle->data[0];
+-   uint64_t components,unused;
+-   if(!planes.integer(components)||components>16)return -1;
+-   for(uint64_t i=0;i<components;i++)
+-      if(!planes.string_skip()||!planes.integer(unused)||!planes.integer(unused)||!planes.integer(unused))return -1;
+-   uint64_t fields[8];for(auto &v:fields)if(!planes.integer(v))return -1;
+-   if(planes.pos!=planes.size||fields[0]>INT_MAX||!fields[2]||fields[2]>INT_MAX)return -1;
+-   info.offsets[0]=fields[0];info.strides[0]=fields[2];*out=info;
+-   mesa_logi("VM mapper5 metadata: modifier=%llx stride=%d offset=%d",(unsigned long long)info.modifier,info.strides[0],info.offsets[0]);
++   if(!fourcc.bytes(&info.drm_fourcc,4)||fourcc.pos!=fourcc.size||!modifier.integer(info.modifier)||modifier.pos!=modifier.size||!planes.integer(count)||!count||count>4)return -1;
++   /* Every plane of one buffer is in the first fd (YV12 video frames have three). */
++   for(uint64_t p=0;p<count;p++){
++      uint64_t components,unused;
++      if(!planes.integer(components)||components>16)return -1;
++      for(uint64_t i=0;i<components;i++)
++         if(!planes.string_skip()||!planes.integer(unused)||!planes.integer(unused)||!planes.integer(unused))return -1;
++      uint64_t fields[8];for(auto &v:fields)if(!planes.integer(v))return -1;
++      if(fields[0]>INT_MAX||!fields[2]||fields[2]>INT_MAX)return -1;
++      info.fds[p]=hnd->handle->data[0];info.offsets[p]=fields[0];info.strides[p]=fields[2];
++   }
++   if(planes.pos!=planes.size)return -1;
++   info.num_planes=count;*out=info;
++   mesa_logi("VM mapper5 metadata: modifier=%llx planes=%d stride=%d offset=%d",(unsigned long long)info.modifier,info.num_planes,info.strides[0],info.offsets[0]);
+    return 0;
+ }
+--- a/src/vulkan/runtime/vk_android.c
++++ b/src/vulkan/runtime/vk_android.c
+@@ -178,13 +178,9 @@
+       out_layouts[i].rowPitch = info.strides[i];
+    }
+ 
+-   if (info.drm_fourcc == DRM_FORMAT_YVU420) {
+-      /* Swap the U and V planes to match the
+-       * VK_FORMAT_G8_B8_R8_3PLANE_420_UNORM */
+-      VkSubresourceLayout tmp = out_layouts[1];
+-      out_layouts[1] = out_layouts[2];
+-      out_layouts[2] = tmp;
+-   }
++   /* YVU420 keeps its memory order (Y, V, U): a host whose three-plane images
++    * have fixed offsets cannot place the planes the other way round.  The
++    * sampler conversion swaps the chroma channels instead. */
+ 
+    return VK_SUCCESS;
+ }
+@@ -936,7 +932,6 @@
+ 
+    switch (info.drm_fourcc) {
+    case DRM_FORMAT_YVU420:
+-      /* Assuming that U and V planes are swapped earlier */
+       external_format = VK_FORMAT_G8_B8_R8_3PLANE_420_UNORM;
+       break;
+    case DRM_FORMAT_NV12:
+--- a/src/virtio/vulkan/vn_image.c
++++ b/src/virtio/vulkan/vn_image.c
+@@ -930,6 +930,12 @@
+       local_info.components.g = VK_COMPONENT_SWIZZLE_IDENTITY;
+       local_info.components.b = VK_COMPONENT_SWIZZLE_IDENTITY;
+       local_info.components.a = VK_COMPONENT_SWIZZLE_IDENTITY;
++      /* The only three-plane external format is Android YV12, whose planes are
++       * stored Y, V, U (see vk_android.c): read them crosswise. */
++      if (local_info.format == VK_FORMAT_G8_B8_R8_3PLANE_420_UNORM) {
++         local_info.components.r = VK_COMPONENT_SWIZZLE_B;
++         local_info.components.b = VK_COMPONENT_SWIZZLE_R;
++      }
+       pCreateInfo = &local_info;
+ 
+       assert(pCreateInfo->format != VK_FORMAT_UNDEFINED);

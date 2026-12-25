@@ -35,6 +35,15 @@ for relative, target in link_paths.items():
     link.parent.mkdir(parents=True, exist_ok=True)
     link.symlink_to(target)
 
+# Cuttlefish's allocator gives the colour planes of a YV12 video frame twice the row length Android allows, so a frame could not
+# be used as a texture and the app that tried ended. The image gets a corrected copy (patch-minigbm.py).
+graphics = out / "artifacts/graphics-port-review/extracted"
+stock = graphics.resolve()
+graphics.unlink()
+shutil.copytree(stock, graphics)
+subprocess.run([sys.executable, "-I", work / "patch-minigbm.py", stock / "libminigbm_gralloc.so",
+                graphics / "libminigbm_gralloc.so"], check=True)
+
 recipe = scripts / "make_mica_security_port.py"
 text = recipe.read_text()
 def replace(old, new):
