@@ -123,7 +123,7 @@ class InstalledPreviewFailures(unittest.TestCase):
         check.start()
         self.addCleanup(check.stop)
 
-    def interrupted(self, *, quiet='b', debug='a'):
+    def interrupted(self, *, shared=False, quiet='b', debug='a'):
         class Fat:
             spec = os.devnull
             def ls(self, path):
@@ -147,6 +147,8 @@ class InstalledPreviewFailures(unittest.TestCase):
         fat.state = (b'updating b\nfrom a\nbuild 123\nfingerprint google/kano/kano:16/test/123:user/test-keys\n'
                      + b'key ' + b'c' * 64 + b'\nmodel KANO\nrelease image test.img\n'
                      + b''.join(f'select.{key} value\n'.encode() for key in u.SELECT))
+        if shared:
+            fat.state += b'shared-version 1\nshared-digest ' + b'a' * 64 + b'\n'
         snapshot = type('Snapshot', (), {'gpt': {'super': {}, u.ESP: {'len': 0}},
                                           'lp': type('LP', (), {'consistent': True})(), 'fat': fat})()
         disk = type('Disk', (), {'path': 'fixture'})()
@@ -168,6 +170,24 @@ class InstalledPreviewFailures(unittest.TestCase):
         inst = self.interrupted(quiet=None)
         with patch.object(inst, 'ran_last', return_value=123):
             self.assertIn('boot menu default lapis-quiet.conf (slot unknown)', inst.facts())
+
+    def test_shared_menu_advice_matches_retry_guard(self):
+        for quiet, debug in (('b', 'a'), (None, 'a'), ('a', 'b'), ('a', None), ('a', 'a')):
+            inst = self.interrupted(shared=True, quiet=quiet, debug=debug)
+            with self.subTest(quiet=quiet, debug=debug), patch.object(inst, 'ran_last', return_value=123), \
+                 patch.object(u, 'Installed', return_value=inst):
+                if quiet == debug == 'a':
+                    self.assertIn('update in progress: b', inst.facts())
+                    with self.assertRaisesRegex(u.Refuse, 'run the update again'):
+                        u.rollback(inst.disk, '/tmp')
+                else:
+                    self.assertIn('Do not repeat the update', '\n'.join(inst.facts()))
+                    with self.assertRaisesRegex(u.Refuse, 'Do not repeat the update'):
+                        u.rollback(inst.disk, '/tmp')
+                    # Planning must not reinterpret a shared switch as a completed legacy update.
+                    self.assertEqual(u.after_a_stop(inst, object(), 'stick', '/tmp'), (inst, False, None))
+                    with self.assertRaisesRegex(u.Refuse, 'late menu'):
+                        u.check(inst, object(), 'stick')
 
     def test_nondefault_entry_io_and_initrd_failures_propagate(self):
         for failing_path in ('/loader/entries/lapis-debug.conf', '/debug-initrd.img'):

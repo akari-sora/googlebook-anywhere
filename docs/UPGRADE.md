@@ -78,6 +78,7 @@ install/check-updates.py [--json]   # --hint 只給 install.sh / update.sh 用�
 更新中斷後，先執行 `sudo python3 -I install/gbos-update.py inspect <磁碟>`，或在安裝碟的更新畫面輸入序號前，查看 `update in progress`。
 
 - 顯示 `a` 或 `b` 時，ESP 上的 `/gbos/update-state.txt` 記著要更新的 slot。請用同一份映像和原來的方式繼續更新。
+- 共用來源更新若顯示 `late menu phase`，代表無法確認 `lapis-quiet.conf` 和 `lapis-debug.conf` 都還指向原來的 slot。即使來源相同也請勿重跑。請保留進度檔，核對選單和已安裝的版本。
 - 顯示 `no` 時，選單可能已切換到新版本。先核對預設 slot 和版本，直接重跑可能覆寫上一版。回復上一版（`rollback`）失敗時也要先核對選單。
 - 顯示 `unknown` 時，進度檔已損壞。先查看下方的修復說明及 `plan` 的結果。若檢查失敗，請保留資料並排除錯誤，全新寫入會清除整顆碟。
 

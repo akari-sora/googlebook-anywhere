@@ -2483,7 +2483,8 @@ class Installed:
                 *([f"entries that are not ours, and stay: {', '.join(map(FatCheck.shown, sorted(self.others)))}"] if self.others else []),
                 f"{build_label} {self.build} ({self.fingerprint})",
                 f"avb key sha256 {self.key}", f"super metadata copies consistent: {self.lp.consistent}",
-                "update in progress: " + (self.resume or ("unknown, its progress file is damaged" if self.progress_damaged else "no")),
+                "update in progress: " + (shared_menu_problem(self) or self.resume or
+                                          ("unknown, its progress file is damaged" if self.progress_damaged else "no")),
                 *(["NOTE: an update is refused now: " + self.refusal] if self.refusal else []),
                 *(["NOTE: " + self.older()] if self.older() else []), *self.boot_partition()]
 
@@ -2496,8 +2497,19 @@ class Installed:
 
 # ------------------------------------------------------------------ plan and apply
 
+def shared_menu_problem(inst):
+    # A matching shared source is not enough once either entry may have switched.
+    if inst.resume and inst.shared_digest and any(inst.slot_of.get(n) != inst.current for n in REQUIRED_ENTRIES):
+        return ("shared update cannot safely resume this late menu phase. "
+                f"Keep {STATE} and check the boot menu and installed version. Do not repeat the update.")
+    return None
+
+
 def check(inst, rel, mode):
     """Every reason to refuse; nothing is written here."""
+    problem = shared_menu_problem(inst)
+    if problem:
+        raise Refuse(problem)
     for name, p in rel.layout.items():
         q = inst.gpt.get(name)
         if q is None:
@@ -2591,7 +2603,7 @@ def after_a_stop(inst, rel, mode, tmp):
                 return was, True, None
         except Refuse:
             pass
-    if not menu_phase(inst):
+    if inst.shared_digest or not menu_phase(inst):  # shared updates have their own retry check
         return inst, False, None
     try:
         check(inst, rel, mode)
@@ -3206,8 +3218,6 @@ def apply(disk, rel, mode, without_fallback, stick_boot, tmp, shared_binding=Non
                                          block_operation.device_identity if block_operation is not None else None)
         if inst.resume and inst.shared_digest != binding_digest:
             raise Refuse('shared update identity differs from saved state')
-        if inst.resume and any(inst.slot_of.get(n) != inst.current for n in REQUIRED_ENTRIES):
-            raise Refuse('shared update cannot safely resume this late menu phase')
     whole, before = False, None
     if shared_binding is None:
         inst, whole, before = after_a_stop(inst, rel, mode, tmp)
@@ -3350,7 +3360,7 @@ def slot_build(fat, e):
 def rollback(disk, tmp, stick_boot=None, allow_build_change=False, *, pre_write_check=None):
     inst = Installed(disk, tmp, what="rollback")
     if inst.resume:
-        raise Refuse("an update stopped halfway; finish it first (run the update again)")
+        raise Refuse(shared_menu_problem(inst) or "an update stopped halfway; finish it first (run the update again)")
     prev = {n[len(PREV):]: n for n in inst.entries if n.startswith(PREV)}
     if "lapis-quiet.conf" not in prev or inst.slot_of.get(prev["lapis-quiet.conf"]) != inst.target:
         raise Refuse("there is no previous version on this disk's boot menu")
