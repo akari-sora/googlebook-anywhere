@@ -1660,7 +1660,11 @@ def image_release(path, tmp, check_sha=True):
         sp = path + ".sha256"
         if not os.path.isfile(sp):
             raise Refuse(f"{sp} is missing")
-        want = open(sp).read().split()[0]
+        with open(sp, "rb") as checksum:
+            match = re.match(rb"([0-9a-f]{64})(?:\s|$)", checksum.readline(65))
+        if not match:
+            raise Refuse(f"{sp} does not start with a SHA-256 digest")
+        want = match.group(1).decode("ascii")
         say(f"checking {os.path.basename(path)} against its .sha256 (reads the whole image)...")
         img = Disk(path)
         if img.sha(0, img.size) != want:

@@ -2,6 +2,7 @@
 """Offline error paths for the updater CLI and its installer wrappers."""
 import importlib.util
 from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -70,6 +71,31 @@ class RecoveryAdvice(unittest.TestCase):
                             if 'again to finish' in line or 'update in progress' in line)
                 self.assertNotIn('again to finish', text)
                 self.assertIn('update in progress', text)
+
+
+class ImageChecksum(unittest.TestCase):
+    def test_invalid_checksum_refused_without_reading_image_or_target(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(u, 'Disk') as disk:
+            path = str(Path(tmp) / 'fixture.img')
+            for contents in (b'', b'  \n', b'short  fixture.img\n', b'x' * 64, b'a' * 65, b'\xff'):
+                Path(path + '.sha256').write_bytes(contents)
+                disk.reset_mock()
+                messages = []
+                with self.subTest(contents=contents), patch.object(u, 'say', messages.append):
+                    self.assertEqual(u.main(['plan', 'target', '--image', path]), 2)
+                    self.assertIn('.sha256', messages[-1])
+                    self.assertIn('nothing was written', messages[-1])
+                    disk.assert_not_called()
+
+    def test_valid_checksum_with_filename_still_checks_image(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(u, 'Disk') as disk, \
+             patch.object(u, 'image_release_from_reader') as release, patch.object(u, 'say'):
+            path = str(Path(tmp) / 'fixture.img')
+            digest = 'a' * 64
+            Path(path + '.sha256').write_text(digest + '  fixture.img\n')
+            disk.return_value.sha.return_value = digest
+            self.assertIs(u.image_release(path, tmp), release.return_value)
+            disk.return_value.sha.assert_called_once_with(0, disk.return_value.size)
 
 
 if __name__ == '__main__':
