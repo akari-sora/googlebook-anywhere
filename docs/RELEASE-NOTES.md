@@ -1,133 +1,95 @@
-# Googlebook Anywhere v0.3.7
+# Googlebook Anywhere v0.3.8
 
 <!-- release-status: released -->
 
 ## 中文
 
-這一版修好保留資料的更新：不再刪掉不屬於 Googlebook 的開機項目，也更耐得住斷電。沒有新的機型支援。
+這一版只修一個錯誤：使用 `generic-x86`、`rog-ally` 或 `amd-hx370` 映像時，整台電腦可能突然凍結。沒有新的機型支援，也沒有新功能。
 
-**已知問題：在部分電腦上，整台電腦可能突然凍結（v0.2.0 到 v0.3.7）。** 受影響的是使用簡易畫面驅動程式（`gbos_efifb`）的映像：`generic-x86`、`rog-ally`，以及 `amd-hx370` 的預設開機項目。`kano` 不使用它。畫面停住、滑鼠和鍵盤都沒有反應時，請按住電源鍵直到關機，再重新開機。還沒存檔的內容會不見，凍結前一兩分鐘內才存的檔案也可能遺失或損壞。修好之前請常存檔，重要的檔案另外留一份在別的地方。這是我們自己的驅動程式的錯誤。目前只在模擬的電腦上看過，還沒有在實體電腦上看過。修正正在測試。[詳細說明](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/docs/TROUBLESHOOTING.md#在一般-pc-上整台電腦突然凍結)
+**誰需要更新。** 使用這三種映像的人，請重新建置映像，再更新系統。自己做的機型設定裡如果有 `stack = "gop-swiftshader"`，也一樣要更新。`kano` 不使用出錯的驅動程式：已經是 v0.3.7 的 `kano`，這一版除了版本號之外沒有改變。
 
-**先更新工具，再更新系統。** 這次的修正都在更新程式裡。更新程式來自你電腦上的這份專案，或安裝碟，不是來自已經安裝的系統。所以更新前請先 `git pull`；更新內建碟之前，請用這一版重做安裝碟。舊的專案或舊的安裝碟，跑的還是舊的更新程式。
+**只跑 `git pull` 不夠。** 這個錯誤在映像裡，不在更新程式裡，所以要重新建置映像並更新系統，才會修好。
 
-**更新不再刪掉不屬於 Googlebook 的開機項目。** v0.2.0 到 v0.3.6 的更新程式會刪掉你，或你另外安裝的系統，在 Googlebook 的開機分割區（ESP）加過的項目，事先不會提醒你。現在這些項目和它們啟動的檔案都原封不動，更新會列出它們的名字。以前已經被刪掉的，這一版救不回來。
+**更新之前請先備份。** 更新的設計是保留資料，但這一版還沒有在實體電腦上更新過，所以請先把重要的檔案複製到別的地方。不要用 Etcher 或 Rufus 寫入新映像，也不要用沒有 `--keep-data` 的 `write-usb.sh`：那會清空整支隨身碟，包括你的資料。
 
-有三種情況，更新會在寫入任何東西之前停下，並說明怎麼做：
+**使用 `amd-hx370` 的人，更新前多一步。** `gbos_efifb.ko` 是你自己放進工作目錄的檔案。請先 `git pull`，再照[升級說明](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/v0.3.8/docs/UPGRADE.md#不是-kano-的機型)重新建置它，然後才更新。放著舊檔時，建置會停下來，不會把它放進新的映像。
 
-- 開機選單的預設項目不是我們的。
-- 你的項目會啟動這次更新要換掉的檔案或版本。
-- 你的項目用了我們的名字，例如 `lapis-quiet+3.conf`。
+**更新隨身碟。** 在專案資料夾裡執行下面兩行。把 `generic-x86` 換成你的機型，`--work` 用當初建置的同一個工作目錄；當初設過的其他 `GBOS_` 設定也要一樣（`GBOS_GENERIC_KO` 除外）。沒寫 `GBOS_PROFILE` 時，建出來的是 `kano` 映像，更新會拒絕它。
 
-後兩種情況，更新會印出可以直接照打的指令，把那個項目存起來、從選單上拿掉。更新內建碟時，安裝碟上沒有命令列：請先拍下畫面，再到另一套 Linux 上照打。做法和其他細節：[你自己加的開機項目](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/v0.3.7/docs/UPGRADE.md#你自己加的開機項目)。
+```sh
+git pull
+GBOS_PROFILE=profiles/generic-x86 bash install/update.sh --work ~/gbos-generic --disk /dev/disk/by-id/usb-你的隨身碟
+```
 
-**更新途中斷電。**
+建置時就會出現許多 `PASS` 開頭的行，那只是映像的自我測試。之後可能要輸入你的密碼，還要輸入隨身碟的序號。最後一行是 `PASS: … updated …` 才算完成。如果隨身碟當初是用 Etcher 或 Rufus 寫的，最後一行可能是 `FAIL: sgdisk -v reports problems`，見[升級說明](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/v0.3.8/docs/UPGRADE.md#不是-kano-的機型)。
 
-- 開機選單的資料夾滿了、需要變大時斷電，v0.3.6 以前（含）可能讓這顆碟的選單哪個版本都開不起來。現在更新會先一步一步把資料夾變大，再動選單。開機分割區放得下兩個版本時，模擬的 28,723 個斷電點裡，沒有一個讓這顆碟自己的選單變成這樣；同樣的測試，v0.3.6 的 32,525 個裡有 108 個。模擬的是整個磁區沒寫進去，不包括磁區寫壞。
-- 開機分割區的目錄表（FAT）或進度檔 `/gbos/update-state.txt` 只寫了一半時，再跑一次更新會自己找出來並修好，不再停住不動；只有下面「更新仍有的限制」寫的情況才會拒絕。
-- 新選單已經寫好、進度檔還沒刪掉時斷電，下一次更新不再寫到正在使用的那一份。
-- 開機分割區只放得下一個版本，而選單上只剩「(previous version)」時，更新不再先移除唯一還能啟動的那一項。
-- 更新停下之後，不再有舊的 `/initrd.img` 一直佔著開機分割區的空間。
-- 更新停下之後，比那個版本舊的 Google 組建會被拒絕，因為新版本可能已經升級過你的資料。由 v0.3.6 以前（含）的更新程式做到一半的也一樣：它沒有記下新版本從哪一刻起可以開機，所以有時在新版本還不能開機時就會拒絕。把同一個更新再跑一次就會寫完。
+- Windows 的 WSL 通常看不到隨身碟。這時不要加 `--disk`，先只建置映像。再把映像檔和旁邊的 `.sha256` 檔帶到一台 Linux 電腦，在新版的專案資料夾裡執行 `sudo install/write-usb.sh --keep-data 映像檔 /dev/disk/by-id/usb-你的隨身碟`。
+- 內建碟：說明文件裡的安裝碟只寫給 `kano`，而 `kano` 不需要這次修正。如果你用它把上面三種映像之一裝進了內建碟，請先 `git pull`，再用同一個工作目錄和同樣的 `GBOS_PROFILE` 執行 `bash install/update.sh`，但不加 `--disk`，這樣只會建置映像。再用新的映像重做安裝碟（那支隨身碟會被清空），從它的選單選保留資料的更新。這個做法沒有在這三種機型上試過。
+- 不是用 git 下載的人，請改為下載新版，並沿用原本的工作目錄。
 
-**安裝與建置。**
+更新之後，開機選單上的「(previous version)」還是舊的映像，錯誤也還在。平常請用沒有這個字樣的項目。
 
-- 從安裝碟裝到內建碟時，映像裡是零、碟上也已經是零的地方不再重寫。寫完一樣從碟上讀回比對。
-- 建置前設定 `GBOS_CACHE=<資料夾>`，同一台電腦的多個工作目錄就共用一份 7.7 GB 的復原映像，只下載一次。
+更新之前請常存檔：凍結時只能按住電源鍵關機，還沒存檔的內容會不見。這樣關機等於突然斷電，所以之前幾分鐘內才存的檔案也可能遺失或損壞。
 
-**自己改過開機項目的人，請留意：**
+### 修好了什麼
 
-- 直接改在我們的項目裡的內容，每次更新都會重寫。想保留就複製一份，取自己的名字。
-- 複製我們的項目改成的，更新之後啟動的是上一個版本；再下一次更新會停下，直到你拿掉那份複本。開機分割區只放得下一個版本時，第一次更新通常就會停下。更新完成後，請從新的 `lapis-quiet.conf` 重新複製再改。
-- `loader.conf` 只有預設項目那一行會改，你加的其他行會留著。
+v0.2.0 到 v0.3.7 的簡易畫面驅動程式（`gbos_efifb`）有一個錯誤。畫面靜止幾秒或螢幕關閉時，它會停掉每秒 60 次的計時器，並等計時器的工作結束。如果計時器剛好在同一刻於另一個處理器核心上觸發，兩邊會一直互相等待，整台電腦就停住：畫面、滑鼠、鍵盤和網路都沒有反應，也不會自己恢復。
 
-**更新仍有的限制：**
+現在驅動程式不再等待。它只做一個記號，計時器下一次觸發時看到記號，就自己結束。
 
-- 開機分割區只放得下一個版本時，更新中途可能有一段時間，這顆碟自己的選單哪個版本都開不起來，例如新版換了核心的時候。從安裝碟更新內建碟，不必另外加選項；USB 碟要加 `--without-fallback` 才會更新，沒加就拒絕。這時斷電，請把同一個更新再跑一次：內建碟在安裝碟上再選一次「Update Googlebook on the internal disk」，USB 碟在寫它的那台電腦上再跑一次。跑完就能開機，`/data` 不受影響。
-- 更新停在一半，而你把自己的項目設成預設時，更新會繼續做完，並在最後印出原來那一行，讓你放回去。如果又在寫完 `loader.conf` 之後斷電，那一行就不會再印出來。更新前請先記下你的預設項目。
-- 在開機選單上按 `d` 設的預設項目，存在電腦的韌體裡，更新程式看不到。對「(previous version)」按過 `d` 的話，更新後啟動的仍是「(previous version)」，但那已經是另一個版本：更新前最新的那一個；你原本在用的那個已經被換掉。更新前請到最新的項目上再按一次 `d`。如果是因為最新的版本不能用，才改用上一個版本，請先執行 `rollback`，再對沒有「(previous version)」的項目按 `d`，然後才更新。
-- 開機分割區損壞時，修理會丟掉本身已經壞掉的開機項目檔，你自己加的也一樣，`plan` 會先列出來。
-- 除此之外，更新只修理它自己會寫的檔案。開機分割區的其他檔案壞了，或分割區大小的紀錄前後不一致時，更新會拒絕並說明原因：要在另一台 Linux 上用 `fsck.fat` 檢查，或重新安裝（資料會不見）。
-- 更新停在只有安裝碟的選單能啟動新版本的時候，如果開機分割區接著又損壞，較舊的 Google 組建有時不會被拒絕。所以更新中途停下時，請先把同一個更新跑完，再安裝別的版本。
-- 會謊報「已寫入」的磁碟與壞軌，不在測試範圍內。
-
-### Android 裡不能用 USB 隨身碟、SD 卡與第二顆 NVMe
-
-用這一版建出的映像，Android 裡看不到 USB 隨身碟、SD 卡和第二顆 NVMe，不能拿來當外接儲存。上面的資料不會被動到。eMMC 也一樣：內建碟是 eMMC 的電腦，Android 不再掛載它，也不會提示格式化。
-
-這是為了保護電腦上原有的碟：先前的映像可能把它當成外接儲存，並提示格式化。用 Linux 維護隨身碟安裝與更新不受影響。
-
-這項修改還沒有在任何裝置上試過。已確認兩個支援的 Google 組建裡，原本的三個磁碟區管理項目都會被移除。
+另外修了同一個驅動程式的兩個小地方，和上面的凍結無關：驅動程式啟動失敗時，會先停掉計時器再釋放畫面記憶體；也不能再從系統裡手動把裝置和驅動程式分開。
 
 ### 測試狀態
 
-- **這一版還沒有在實體電腦上安裝或更新過。**
-- 更新程式在小型合成磁碟上測試：在更新的每一步模擬斷電，再從那個狀態把更新跑完。
-- 開機選單在虛擬機裡實際啟動了 74 次，用的是虛擬機的 UEFI 韌體（OVMF）和映像裡同一版的 systemd-boot，核心則用一個小測試程式代替。結果都符合預期：更新兩次之後，新版本、上一個版本和另一套系統的項目都能啟動；第一次更新在選定的四個位置中斷後，舊版本和另一套系統也能啟動。這不能代替實體電腦，也沒有啟動 Android。
-- 沒有測試：真實磁碟上的真實斷電，以及安全開機（Secure Boot）。
+- **這一版還沒有在實體電腦上安裝或更新過。** 這個錯誤也只在模擬的電腦上看過。
+- 在模擬的電腦上，我們用一個讓計時器頻繁停止的設定比較了兩個版本：舊的驅動程式三次都凍結；新的驅動程式也跑了三次，每次將近一小時，都沒有凍結。用一般設定時，把螢幕關開 20 次，新的驅動程式也沒有凍結。
+- 這些測試不能說明實體電腦會不會凍結，也不能說明多久一次。模擬的電腦無法從睡眠喚醒，所以螢幕是用指令關開的，從睡眠喚醒沒有測試過。
+- 更新程式和 v0.3.7 相同。v0.3.7 寫的「更新仍有的限制」都還適用，見[以前的版本](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/v0.3.8/docs/RELEASE-HISTORY.md)。
 
 > **Google 對映像的條款**。Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：復原映像檔（recovery image）僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。
 
 ## English
 
-This release repairs updates that keep your data: they no longer delete boot entries that do not belong to Googlebook, and they are more robust against a power cut. It adds no new models.
+This release repairs one fault: with the images `generic-x86`, `rog-ally` and `amd-hx370`, the whole computer can suddenly freeze. It adds no new models and no new features.
 
-**Known problem: on some computers the whole machine can suddenly freeze (v0.2.0 to v0.3.7).** Affected are images that use the simple screen driver (`gbos_efifb`): `generic-x86`, `rog-ally` and the default boot entry of `amd-hx370`. `kano` does not use it. When the picture stops and the mouse and keyboard no longer react, hold the power button until the computer is off, then start it again. Anything not saved yet is lost, and files saved in the last minute or two before the freeze can be missing or damaged as well. Until this is repaired, save often and keep a copy of important files somewhere else. The fault is in our own driver. We have seen it only in an emulated PC, not on a real one so far. A repair is being tested. [Details](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/main/docs/TROUBLESHOOTING.en.md#on-a-regular-pc-the-whole-computer-suddenly-freezes)
+**Who has to update.** If you use one of these three images, build the image again and update your system. The same goes for a model profile of your own that has `stack = "gop-swiftshader"`. `kano` does not use the faulty driver: for a `kano` system that is already on v0.3.7, nothing changes but the version number.
 
-**Update the tools first, then the system.** All of these repairs are in the updater. The updater comes from your copy of this project or from the installer stick, not from the system that is installed. So run `git pull` before an update, and make the installer stick again with this version before you update an internal disk. An old copy or an old stick still runs the old updater.
+**Running `git pull` alone is not enough.** The fault is in the image, not in the updater, so it is only repaired once you have built the image again and updated the system.
 
-**An update no longer deletes boot entries that do not belong to Googlebook.** The updaters of v0.2.0 to v0.3.6 delete, without warning you, entries that you, or another system you installed, added to Googlebook's boot partition (ESP). Now these entries and the files they start stay exactly as they are, and the update lists them by name. Entries that were deleted before do not come back with this version.
+**Back up first.** The update is designed to keep your data, but this version has not been updated on a real computer yet, so first copy important files to another place. Do not write the new image with Etcher or Rufus, or with `write-usb.sh` without `--keep-data`: that erases the whole stick, including your data.
 
-In three cases the update stops before it writes anything and says what to do:
+**With `amd-hx370` there is one more step before the update.** You put `gbos_efifb.ko` into the work directory yourself. Run `git pull`, build that file again as the [upgrade guide](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/v0.3.8/docs/UPGRADE.en.md#models-other-than-kano) describes, and only then update. With the old file in place the build stops; it does not put that file into a new image.
 
-- The boot menu's default entry is not one of ours.
-- Your entry starts a file or a version that this update has to replace.
-- Your entry has one of our names, for example `lapis-quiet+3.conf`.
+**Update a USB disk.** Run these two lines in the project folder. Put your model in place of `generic-x86`, and use the same work directory as when you first built; set any other `GBOS_` settings that you used then as well (except `GBOS_GENERIC_KO`). Without `GBOS_PROFILE` a `kano` image is built, and the update refuses it.
 
-In the last two cases it prints commands that you can type as they stand; they save the entry and take it off the menu. When you update an internal disk, the installer stick has no command line: take a photo of the screen and type them on another Linux system. What to do, and the details: [Boot entries you added yourself](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/v0.3.7/docs/UPGRADE.en.md#boot-entries-you-added-yourself).
+```sh
+git pull
+GBOS_PROFILE=profiles/generic-x86 bash install/update.sh --work ~/gbos-generic --disk /dev/disk/by-id/usb-YOUR-STICK
+```
 
-**Power cuts during an update.**
+Many lines that begin with `PASS` already appear during the build; they are only the self-test of the image. After that you may have to type your password, and you have to type the serial number of the stick. The update is complete when the last line says `PASS: … updated …`. If the stick was first written with Etcher or Rufus, the last line may be `FAIL: sgdisk -v reports problems`; see the [upgrade guide](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/v0.3.8/docs/UPGRADE.en.md#models-other-than-kano).
 
-- When the folder of the boot menu was full and had to grow, a power cut at that moment could, up to v0.3.6, leave this disk's menu with no version that starts. Now the update first makes the folder longer, step by step, and only then changes the menu. With room for two versions on the boot partition, none of 28,723 simulated power cuts left the disk's own menu like that; in the same test with v0.3.6, 108 of 32,525 did. In the simulation whole sectors are missing; damaged sectors are not part of it.
-- When the boot partition's tables (FAT) or the progress file `/gbos/update-state.txt` are only half written, another run of the update finds and repairs that by itself. It no longer hangs, and it refuses only in the cases under "Remaining limits of updates" below.
-- After a power cut when the new menu is written and the progress file is not deleted yet, the next update no longer writes over the copy in use.
-- When the boot partition holds only one version and only "(previous version)" is left on the menu, the update no longer begins by removing the one entry that still starts.
-- After an update that stopped, an old `/initrd.img` no longer keeps its space on the boot partition for good.
-- After an update that stopped, a Google build older than that version is refused, because the new version may have upgraded your data already. This includes updates that v0.3.6 or an earlier updater left unfinished. Those did not record from when on the new version can start, so the older build is sometimes refused before that. Running the same update again finishes it.
+- WSL on Windows usually does not see the stick. In that case leave out `--disk`, so that only the image is built. Then take the image and the `.sha256` file next to it to a Linux computer, and run `sudo install/write-usb.sh --keep-data IMAGE /dev/disk/by-id/usb-YOUR-STICK` in the project folder of the new version.
+- Internal disk: our guides describe the installer stick only for `kano`, which does not need this repair. If you used it to install one of the three images above, run `git pull` first, then `bash install/update.sh` with the same work directory and the same `GBOS_PROFILE`, but without `--disk`: then it only builds the image. Make the installer stick again with the new image (this erases that stick), and choose the update that keeps your data from its menu. This has not been tried on these three models.
+- If you did not get the project with git, download the new version instead and go on using the same work directory.
 
-**Installing and building.**
+After the update, the menu entry "(previous version)" is still the old image and still has the fault. Normally use the entry without these words.
 
-- When the installer stick installs to the internal disk, places that are zero in the image and already zero on the disk are not written again. Everything is still read back from the disk and compared.
-- Set `GBOS_CACHE=<folder>` before you build, and all work directories on that computer share one copy of the 7.7 GB recovery image, downloaded once.
+Until you have updated, save often: when the computer freezes, holding the power button is the only way out. Anything not saved yet is lost. Turning the computer off this way is like a power cut, so files saved in the last few minutes can be missing or damaged as well.
 
-**If you changed boot entries yourself:**
+### What was repaired
 
-- Changes made inside our own entries are written over by every update. To keep them, make a copy with a name of its own.
-- A copy of one of our entries that you changed starts the previous version after the update. The update after that stops until you remove the copy. When the boot partition holds only one version, usually the first update already stops. After the update, copy the new `lapis-quiet.conf` again and change that.
-- In `loader.conf` only the line with the default entry changes. Other lines that you added stay.
+The simple screen driver (`gbos_efifb`) of v0.2.0 to v0.3.7 has a fault. When the picture has not changed for a few seconds, or when the screen turns off, it stops a timer that runs 60 times a second, and waits until the timer's work has ended. If that timer fires on another processor core at the same moment, the two wait for each other for ever, and the whole computer stops: the picture, the mouse, the keyboard and the network no longer react, and it does not recover by itself.
 
-**Remaining limits of updates:**
+The driver no longer waits. It only sets a mark; the timer sees the mark the next time it fires, and ends by itself.
 
-- When the boot partition holds only one version, the disk's own menu can start neither version for a while during the update, for example when the new version has a new kernel. From the installer stick, an internal disk is updated without an extra option; a USB disk is updated only with `--without-fallback` and refused without it. After a power cut at that time, run the same update again: for an internal disk, choose "Update Googlebook on the internal disk" on the installer stick again; for a USB disk, run it on the computer that wrote it. After that the disk starts again, and `/data` is not affected.
-- If an update stopped partway and you then made your own entry the default, the update goes on, and at the end it prints your old line so that you can put it back. If the power goes again after `loader.conf` is written, that line is not printed any more. Write down your default entry before an update.
-- A default set with the key `d` in the boot menu is stored in the computer's firmware, where the updater cannot see it. If you pressed `d` on "(previous version)", the computer still starts "(previous version)" after an update, but that is another version now: the one that was the newest before the update. The version that you were using has been replaced. Press `d` on the newest entry before you update. If you use the previous version because the newest one does not work, run `rollback` first, press `d` on the entry without "(previous version)", and only then update.
-- When the boot partition is damaged, the repair drops entry files that are damaged themselves, yours too; `plan` lists them first.
-- Apart from that, an update repairs only the files that it writes itself. When another file on the boot partition is damaged, or the partition's records of its own size contradict each other, the update refuses and says why: check the partition with `fsck.fat` from another Linux system, or install again (the data is lost).
-- When an update stopped while only the installer stick's menu could start the new version, and the boot partition is damaged after that, an older Google build is sometimes not refused. So finish an update that stopped before you install any other version.
-- Disks that say "written" when it is not, and bad sectors, are not covered by the tests.
-
-### No USB sticks, SD cards or second NVMe disk inside Android
-
-In images built from this version, Android does not show USB sticks, SD cards or a second NVMe disk, so they cannot be used as external storage. The data on them is not touched. The same goes for eMMC: on computers whose internal disk is eMMC, Android no longer mounts it or offers to format it.
-
-This protects the disks that are already in the computer: earlier images could show such a disk as external storage and offer to format it. Installing and updating with the Linux maintenance stick are not affected.
-
-This change has not been tried on any device yet. For both supported Google builds we checked that all three original volume-manager entries are removed.
+Two small places in the same driver are repaired as well. They have nothing to do with the freeze: when the driver fails to start, it now stops the timer before it gives the screen memory back; and the device can no longer be taken away from the driver by hand while the system runs.
 
 ### Test status
 
-- **This version has not been installed or updated on a real computer yet.**
-- The updater was tested on small synthetic disks: a power cut was simulated in every step of the update, and the update was then run to its end from that state.
-- The boot menu was started 74 times in a virtual machine, with the virtual machine's UEFI firmware (OVMF), the same version of systemd-boot as in our images, and a small test program in place of the kernel. Every start was as expected: after two updates the new version, the previous version and the other system's entries all start; after the first update was stopped at four chosen places, the old version and the other system start. This does not replace a real computer, and Android was not started.
-- Not tested: a real power cut on a real disk, and Secure Boot.
+- **This version has not been installed or updated on a real computer yet.** The fault, too, has only been seen in an emulated PC.
+- In an emulated PC we compared both versions with a setting that makes the timer stop very often: the old driver froze in all three runs, the new one in none of three runs of almost an hour each. With normal settings, the new driver did not freeze either when the display was turned off and on 20 times.
+- These tests do not show whether, or how often, a real computer freezes. The emulated PC does not wake from sleep, so the display was turned off and on by a command, and waking from sleep has not been tested.
+- The updater is the same as in v0.3.7. Everything under "Remaining limits of updates" in the notes of v0.3.7 still applies; see [earlier versions](https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/v0.3.8/docs/RELEASE-HISTORY.md).
 
 > **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." The page also says that downloading and using the software is subject to the [Google Terms of Service](https://policies.google.com/terms) and the [Google Privacy Policy](https://policies.google.com/privacy). This project contains no file from Google's recovery image and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.

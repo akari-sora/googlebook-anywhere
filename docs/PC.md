@@ -174,7 +174,7 @@ GPU 加速，尚未在任何實體 PC 上測試，見下面「其他 x86-64 電�
 插到 KANO 開機，預設選項是 **Googlebook KANO quiet**。慢速隨身碟首次開機要幾分鐘，也可能跳出「沒有回應」的對話框（選「等待」）。
 這個檔沒有維護系統，不能拿來裝內建碟。要裝到內建 NVMe，做下面第 4 步。
 
-之後的新版本用 `install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-<你的隨身碟>` 更新，`/data` 保留，舊版本留在開機選單上（「(previous version)」）。**保留 `~/gbos-work/keys/`**：AVB 金鑰旁的 `apex-keys/` 目錄是簽章身分的一部分；請和 AVB 金鑰放在一起、一起備份，每次更新都用同一對建置。若 `GBOS_AVB_KEY` 指到暫存目錄裡的複本，預設 keyset 目錄會跟著變、每次建置都會產生全新的 APEX keyset；請把 `GBOS_APEX_KEYS_DIR` 指到固定的持久目錄。`out/build-info.txt` 記下兩個 APEX 指紋（payload 公鑰 SPKI 與 container 憑證的 SHA-256），更新前後比對、必須相同。見 [docs/UPGRADE.md](UPGRADE.md)。在建置用的電腦上跑 `install/check-updates.py`（或加 `--json`）就知道有沒有新版本：唯讀，只讀兩份小的公開 JSON（Google 的 recovery 索引 `production_recovery.json`，看有沒有比選定的 `GBOS_LAPIS_BUILD`（預設 16452207）更新的 `lapis-user` build；這個專案的 GitLab releases 列表，看有沒有比這份 checkout 的 `docs/RELEASE-NOTES.md` 更新的 `vX.Y.Z` tag），10 秒逾時、普通 User-Agent、不帶 cookie 或 token，絕不下載映像。Google 有新 build 要等這個專案加上 `base/builds/` 的釘選才能建置。網路不通時印 `could not check`，結束碼仍是 0。`update.sh`（建置前）與 `install.sh` 的最後摘要只在有新版本時印一行 `NOTE (...)`；`--no-update-check` 或 `GBOS_NO_UPDATE_CHECK=1` 關閉，設了 `CI` 時不印。見 UPGRADE.md「怎麼知道有新版本」。
+之後的新版本用 `bash install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-<你的隨身碟>` 更新，`/data` 保留，舊版本留在開機選單上（「(previous version)」）。**保留 `~/gbos-work/keys/`**：AVB 金鑰旁的 `apex-keys/` 目錄是簽章身分的一部分；請和 AVB 金鑰放在一起、一起備份，每次更新都用同一對建置。若 `GBOS_AVB_KEY` 指到暫存目錄裡的複本，預設 keyset 目錄會跟著變、每次建置都會產生全新的 APEX keyset；請把 `GBOS_APEX_KEYS_DIR` 指到固定的持久目錄。`out/build-info.txt` 記下兩個 APEX 指紋（payload 公鑰 SPKI 與 container 憑證的 SHA-256），更新前後比對、必須相同。見 [docs/UPGRADE.md](UPGRADE.md)。在建置用的電腦上跑 `install/check-updates.py`（或加 `--json`）就知道有沒有新版本：唯讀，只讀兩份小的公開 JSON（Google 的 recovery 索引 `production_recovery.json`，看有沒有比選定的 `GBOS_LAPIS_BUILD`（預設 16452207）更新的 `lapis-user` build；這個專案的 GitLab releases 列表，看有沒有比這份 checkout 的 `docs/RELEASE-NOTES.md` 更新的 `vX.Y.Z` tag），10 秒逾時、普通 User-Agent、不帶 cookie 或 token，絕不下載映像。Google 有新 build 要等這個專案加上 `base/builds/` 的釘選才能建置。網路不通時印 `could not check`，結束碼仍是 0。`update.sh`（建置前）與 `install.sh` 的最後摘要只在有新版本時印一行 `NOTE (...)`；`--no-update-check` 或 `GBOS_NO_UPDATE_CHECK=1` 關閉，設了 `CI` 時不印。見 UPGRADE.md「怎麼知道有新版本」。
 
 ### 4. 裝到 KANO 的內建碟（安裝碟）
 
@@ -220,10 +220,10 @@ sudo install/write-usb.sh "$HOME/gbos-maint/stick.img" /dev/disk/by-id/usb-<你�
 給 Googlebook 核心沒有 GPU 驅動的 x86-64 UEFI 電腦（例如 AMD），以及想先試試看的人。CPU 要 Intel 第 12 代或 AMD Zen 5 及更新；更舊的 CPU（Intel 第 11 代及更早、AMD Zen 4 及更早）缺少 Googlebook 直接使用的指令，預期開不了機（見 [docs/COMPATIBILITY.md](COMPATIBILITY.md)「CPU 最低需求」）。**只在 QEMU（`-cpu host`）開到設定精靈驗證過，
 還沒在任何實體 PC 上開過**；畫面靠韌體的 framebuffer、繪圖靠 CPU（沒有 GPU 加速），會慢，解析度由韌體決定。
 
-> **已知問題**：用 `generic-x86`、`rog-ally`、`amd-hx370` 映像的電腦，整台可能突然凍結，凍結前一兩分鐘內存的檔案也可能損壞。請常存檔，重要的檔案另外留一份在別的地方。目前只在模擬的電腦上看過，修正正在測試。見[疑難排解](TROUBLESHOOTING.md#在一般-pc-上整台電腦突然凍結)。
+> **v0.3.8 修好了**：用 v0.2.0 到 v0.3.7 的 `generic-x86`、`rog-ally`、`amd-hx370` 映像的電腦，整台可能突然凍結。正在用的人請重新建置映像再更新，只跑 `git pull` 不夠。更新之前請常存檔，重要的檔案另外留一份在別的地方。見[疑難排解](TROUBLESHOOTING.md#在一般-pc-上整台電腦突然凍結)。
 
 1. **先看相容性（唯讀）**：在目標電腦上開任何 Linux 隨身碟（例如 Ubuntu 的 Live USB），執行
-   `install/gbos-probe.sh --out gbos-probe`。它只讀 `/sys` 與 `/proc`，不載入模組、不碰磁碟、不讀序號，結果在
+   `bash install/gbos-probe.sh --out gbos-probe`。它只讀 `/sys` 與 `/proc`，不載入模組、不碰磁碟、不讀序號，結果在
    `gbos-probe/report.txt`：哪些裝置 Googlebook 有驅動（Wi-Fi、音效、觸控板、儲存裝置…），哪些沒有。
 2. **建置**（Linux 或 WSL2）：`GBOS_PROFILE=profiles/generic-x86 install/install.sh --work ~/gbos-generic`。
    會多下載 Cuttlefish 公開建置裡的 SwiftShader（釘選 SHA-256），並從釘選的核心樹建 `gbos_efifb.ko`。
@@ -345,16 +345,16 @@ tests/builder/run.sh              # 幾秒：語法、輸入防呆、截斷映�
 tests/install/run.sh              # write-usb.sh 防呆（--check-only 加上假的 lsblk，不寫入任何碟；Linux）
 tests/install/install-sh-test.sh  # install.sh 的參數與重用防呆
 tests/install/kano-check-test.sh  # 換韌體前的檢查，對假的機器資料
-tests/stick/selftest.py <空目錄>   # 安裝碟安裝程式的核對邏輯（不需要 QEMU、root 或磁碟）
-tests/update/selftest.py <空目錄>  # 保留資料的更新（gbos-update.py），小型合成碟（不需要 QEMU、root 或磁碟）
+python3 tests/stick/selftest.py <空目錄>   # 安裝碟安裝程式的核對邏輯（不需要 QEMU、root 或磁碟）
+python3 tests/update/selftest.py <空目錄>  # 保留資料的更新（gbos-update.py），小型合成碟（不需要 QEMU、root 或磁碟）
 tests/update/mutate.py            # gbos-update.py 列出的防護與每一次寫入磁碟（flush）逐一拿掉，selftest 都必須有檢查失敗
-tests/probe/probe-test.py        # install/gbos-probe.sh（新機型的唯讀硬體探測）對假的 /sys、/proc
+python3 tests/probe/probe-test.py        # install/gbos-probe.sh（新機型的唯讀硬體探測）對假的 /sys、/proc
 tests/report/report-test.sh       # install/gbos-report.sh：清除、允許清單的拒絕、假的擷取（不連實機）
 tests/harness/run.sh              # harness 防呆（假的 ssh／序列埠，不碰實機）與 mutation 檢查
 tests/stick/docs-links-test.py    # Markdown 檔裡每個相對連結和標題錨點都找得到；每份 docs/X.en.md 的結構要跟 docs/X.md 一致
-tests/stick/website-test.py       # website/build.py 用 Markdown 檔產生網站；檢查結果裡的每個連結、圖片和標題
+python3 tests/stick/website-test.py       # website/build.py 用 Markdown 檔產生網站；檢查結果裡的每個連結、圖片和標題
 tests/builder/e2e.sh <空目錄> [--zip <已下載的 zip>]   # 新使用者完整流程 + QEMU 自我測試
-tests/update/qemu-update.py <空目錄> <舊映像> <新映像>  # 更新的完整流程：舊版開機、更新、新 slot 與 previous version 開機（QEMU）
+python3 tests/update/qemu-update.py <空目錄> <舊映像> <新映像>  # 更新的完整流程：舊版開機、更新、新 slot 與 previous version 開機（QEMU）
 tests/builder/repro.sh <參考映像> <空目錄> [<允許的 ESP 差異>] [<之後刪掉的 ESP 檔案>]   # 用開發設定重建，與實機驗證過的映像逐檔比對
 tests/stick/qemu-install.py ...   # 安裝碟的舊參數：用隨身碟分割區 dump，測試會在自己的副本上注入維護系統
 tests/stick/qemu-install.py --produced <工作目錄> <Googlebook 映像> <安裝碟檔> <pristine 目錄>

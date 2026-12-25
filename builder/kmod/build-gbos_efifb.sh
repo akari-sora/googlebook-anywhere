@@ -15,7 +15,7 @@ KH=${1:?kernel headers dir}; SYMVERS=${2:?symvers file}; OUT=${3:?out.ko}; TC=${
 SRC="$HERE/gbos_efifb.c"
 CLANG_URL=https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/4a7d0a5e443c27d8f68fbd46abfab464e1355a69/clang-r584948c.tar.gz
 CLANG_TREE_SHA=66d6efb5a82c10e3750104276b0140e852744ec4234487aabe5ce21af08341ca
-EFIFB_KO_SHA=2b4a97781c2a24927413dd4a78ec1f624fc7c5aaaa6ddbb25574c66ab65fd1d9
+EFIFB_KO_SHA=b35b4cb8280c9fa3bf0abbf9a571fc56972a133a207f9e323ba2af24e3f57570
 [ "$(uname -sm)" = "Linux x86_64" ] || { echo "build-gbos_efifb.sh runs on Linux x86-64 only"; exit 2; }
 for c in curl tar python3 sha256sum xargs; do command -v $c > /dev/null || { echo "missing $c"; exit 2; }; done
 [ -f "$KH/include/generated/autoconf.h" ] || { echo "$KH has no include/generated/autoconf.h"; exit 2; }

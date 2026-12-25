@@ -10,7 +10,7 @@
 "need":"需要","change":"对你的设备",
 "web_name":"在浏览器里","web_state":"新增，在 Apple M6 的 Mac 上实测","web_need":"电脑上的 Chrome、大约 5 GB 可用内存。磁盘空间：下载文件 7.7 GB；浏览器里短时间内最多 6 GB，之后 4.7 GB。","web_change":"浏览器以外都不会改变。","web_not":"还不能用","web_not_what":"联网和声音。鼠标和键盘可以用（美式键盘）。","web_read":"怎么打开","web_pic":"录屏：浏览器标签页里的 Googlebook OS，打开设置和文件",
 "mac_name":"在 Mac 上","mac_state":"新增，在一台 Mac mini M6 上实测","mac_need":"Apple 芯片的 Mac、macOS 14 或更新版本、约 35 GB 磁盘空间。在 macOS 27.0 上测试过。","mac_change":"多一个文件夹，不用 sudo。用一个脚本构建 App。","mac_read":"怎么构建","mac_pic":"录屏：Mac 虚拟机里的 Googlebook OS，先是锁屏画面，接着是开着 Chrome 的桌面",
-"pc_name":"装进电脑","pc_state":"已发布 v0.3.7","pc_need":"x86-64 电脑和 U 盘。之前的版本在一台 Acer Chromebook Spin 714（工程样机）上实测过。","pc_change":"U 盘会被清空；装进内置硬盘时，硬盘也会。Spin 714 还要更换固件。","pc_read":"怎么安装（繁体中文）","pc_pic":"屏幕截图：电脑上的 Googlebook OS 第一次开机，画面写着“你好”",
+"pc_name":"装进电脑","pc_state":"已发布 v0.3.8","pc_need":"x86-64 电脑和 U 盘。之前的版本在一台 Acer Chromebook Spin 714（工程样机）上实测过。","pc_change":"U 盘会被清空；装进内置硬盘时，硬盘也会。Spin 714 还要更换固件。","pc_read":"怎么安装（繁体中文）","pc_pic":"屏幕截图：电脑上的 Googlebook OS 第一次开机，画面写着“你好”",
 "tab_name":"装在平板","tab_state":"开发中，还不能下载","tab_need":"Android 平板。在一台 Galaxy Tab S9 上实测。","tab_change":"多一个 App，不用 root。","tab_read":"当前进展","tab_pic":"录屏：Galaxy Tab S9 上的 Googlebook OS 打开 Chrome 并加载网页",
 "drawn":"设备、浏览器窗口和 Mac 的桌面是画的，里面的 Googlebook OS 画面是真的：浏览器、Mac 和平板是原速录屏（Mac 剪掉了输入 PIN 的那一段，平板也<a href=\"{{to.tablet}}\">剪掉了一段</a>），电脑是真机截图（显示的是繁体中文）。","still":"暂停画面","moving":"播放画面",
 "speed_h":"要等多久，按下去就知道","speed_p":"按下按钮，长条会用真实的时间跑一次。数字是中位数；测量条件和每一次的结果都在<a href=\"{{to.benchmarks}}\">测量结果</a>里。",

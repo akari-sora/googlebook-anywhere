@@ -33,12 +33,12 @@ Five things that nobody has done yet. Open an issue that says which one you take
 
 ## Reporting a machine or a bug
 
-1. Before installing, boot any live Linux on the target machine and run `install/gbos-probe.sh --out gbos-probe`. It only reads `/sys` and `/proc`, does not touch disks and does not read serial numbers.
+1. Before installing, boot any live Linux on the target machine and run `bash install/gbos-probe.sh --out gbos-probe`. It only reads `/sys` and `/proc`, does not touch disks and does not read serial numbers.
 2. Once Googlebook boots, run `install/gbos-report.sh` on the computer you build on, and paste `summary.md` into the issue or attach it.
 3. Choose a template when you open the issue: `new-machine` for a new machine, `bug` for something broken. The templates are in Chinese; answers in English are fine.
 
 ```sh
-install/gbos-probe.sh --out gbos-probe
+bash install/gbos-probe.sh --out gbos-probe
 install/gbos-report.sh --out gbos-report
 install/gbos-report.sh --adb --probe gbos-probe --out gbos-report
 ```

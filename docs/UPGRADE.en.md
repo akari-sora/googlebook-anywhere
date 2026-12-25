@@ -170,11 +170,11 @@ All of this was tested on small synthetic disk images, and started in a virtual 
 
 ## USB stick users (Linux/WSL)
 
-Use **the same working directory you originally built in**, which contains your AVB key:
+Use **the same working directory you originally built in**, which contains your AVB key. This command is for KANO; for other models see [below](#models-other-than-kano):
 
 ```sh
 git pull
-install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-<your-stick>
+bash install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-<your-stick>
 ```
 
 `update.sh` does two things in order:
@@ -187,6 +187,31 @@ install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-<your-stick>
    - then it hands over to `gbos-update.py`.
 
 > **Do not delete `~/gbos-work/keys/`, and do not back up only `vbmeta.pem` while leaving out `apex-keys/`**. Losing either set changes the image identity. `out/build-info.txt` records the two APEX fingerprints (payload public-key SPKI and container certificate SHA-256); compare them before and after an update, and the fingerprints must stay the same. The first update from Google-signed APEXes to self re-signed APEXes has not yet been verified on KANO hardware; before updating, save your data and record the two APEX fingerprints in build-info, and later builds must keep the same fingerprints. If the identity is not continuous, stop the keep-data update and do a fresh installation instead.
+
+### Models other than KANO
+
+When no model is named, `update.sh` builds a `kano` image. The update refuses it because the model does not match: the stick is not changed, but the new version is not installed either.
+With `amd-hx370`, do the steps at the end of this section first, and only then run the commands here.
+For `generic-x86`, `rog-ally`, `amd-hx370` and a model of your own, add the `GBOS_PROFILE` that you built with. The work directory and any other `GBOS_` settings (except `GBOS_GENERIC_KO`) have to be the same as then, too:
+
+```sh
+git pull
+GBOS_PROFILE=profiles/generic-x86 bash install/update.sh --work ~/gbos-generic --disk /dev/disk/by-id/usb-<your-stick>
+```
+
+Check the model before you run it. Each time you build again with other settings or other source code, the old image moves to `build.prev`, and the one that was in `build.prev` is deleted.
+
+If the stick was first written with Etcher or Rufus, the last line may be `FAIL: sgdisk -v reports problems`. The new version is already written then and your data is still there; only the backup partition table is not at the end of the stick.
+
+For `amd-hx370`, you put `gbos_efifb.ko` into the work directory yourself. When a new version changes this driver (v0.3.8 does), build it again on x86-64 Linux, after `git pull` and before the update.
+`W` is your work directory, and the folder `efifb-new` must not exist yet; `mtools`, `lz4` and `xz` are needed. With the old file in place the build stops:
+
+```sh
+W=~/gbos-work
+python3 builder/kmod/prepare.py "$W/base/kano-real.img" "$W/base/cache/otatools" "$W/efifb-new"
+bash builder/kmod/build-gbos_efifb.sh "$W/efifb-new/kh" "$W/efifb-new/symvers.txt" \
+    "$W/inputs/generic/gbos_efifb.ko" "$W/inputs/kmod-toolchain"
+```
 
 ### The ESP cannot hold two versions
 
@@ -288,13 +313,13 @@ Steps for adding a build:
      and whether `stock_drop` in `_safety.toml` still covers them), then update these two places.
 3. Run the full tests:
    - `tests/builder/e2e.sh` (the new-user flow and the QEMU self-test);
-   - `tests/update/qemu-update.py <empty-dir> <previous-image> <new-image>`: boot the old version → update → boot the new slot, with /data the same file system → boot previous version;
+   - `python3 tests/update/qemu-update.py <empty-dir> <previous-image> <new-image>`: boot the old version → update → boot the new slot, with /data the same file system → boot previous version;
    - hardware: verify on a USB stick first, then update the internal disk.
 4. Confirm that the KeyMint/Gatekeeper choice (`androidboot.vendor.apex.*` in the bootconfig) has not changed. If it has changed, the update is refused: changing KeyMint invalidates the keys and the screen lock of the installed system, and a migration has to be designed separately.
 
 ## Tests
 
-- `tests/update/selftest.py <empty-dir>`: a small synthetic disk; needs neither root nor QEMU. It covers:
+- `python3 tests/update/selftest.py <empty-dir>`: a small synthetic disk; needs neither root nor QEMU. It covers:
   - an update, a second update (with a kernel change), and going back (including across Google builds, and with the installer stick's menu swapped along);
   - every kind of refusal (the disk is unchanged);
   - a rerun after an interruption at every step; when the second update of the internal disk is interrupted at each step, neither menu has an entry that boots the slot being written;
@@ -305,7 +330,7 @@ Steps for adding a build:
 - `tests/update/fat-check-test.py`: a damaged boot partition, read against mtools and `fsck.fat`; `tests/update/cuts.py` (a section of the selftest): cuts the power at any write of an update, and the next update has to repair the disk, with the same result as without the cut.
 - `tests/update/power_loss.py` (part of the selftest): keeps what the ESP held at the last flush, checks before every change that something would still start, cuts the power before each flush, and finishes the update from there.
 - `tests/update/mutate.py`: removes the listed guards and each disk flush of `gbos-update.py` one by one in a temporary copy; each one must make at least one check of the selftest or of `fat-check-test.py` fail (if the broken copy cannot be compiled, or it crashes without any selftest check failing, both count as an error in this list). Not on the list: after-the-fact checks that trigger only when the writing program itself goes wrong, and the sysfs path check that needs a real block device to test (`tests/install/run.sh` tests it with a loop device).
-- `tests/update/qemu-update.py <empty-dir> <N> <N+1>`: real images, Linux + KVM. In order:
+- `python3 tests/update/qemu-update.py <empty-dir> <N> <N+1>`: real images, Linux + KVM. In order:
   1. first boot of N (/data is formatted);
   2. update;
   3. firmware → ESP → systemd-boot boots the default (slot b);

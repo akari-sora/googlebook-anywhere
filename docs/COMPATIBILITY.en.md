@@ -148,7 +148,7 @@ To get a new machine supported, run the read-only probe on the target machine
 using any Linux USB:
 
 ```
-install/gbos-probe.sh --out gbos-probe
+bash install/gbos-probe.sh --out gbos-probe
 ```
 
 It only reads `/sys` and `/proc`; the result is in `gbos-probe/report.txt`.

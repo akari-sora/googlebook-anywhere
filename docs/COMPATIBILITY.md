@@ -130,7 +130,7 @@ Ryzen AI 5 PRO 340 實測具備上面這些指令（AVX-IFMA 與 AVX-VNNI-INT8 �
 要讓新的機器被納入支援，請在目標電腦上以任何 Linux 隨身碟執行唯讀探測：
 
 ```
-install/gbos-probe.sh --out gbos-probe
+bash install/gbos-probe.sh --out gbos-probe
 ```
 
 它只讀 `/sys` 與 `/proc`，結果在 `gbos-probe/report.txt`。把報告附上

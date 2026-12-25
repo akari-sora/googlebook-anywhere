@@ -31,12 +31,12 @@
 
 ## 回報一台機器或一個問題
 
-1. 還沒裝之前，先在目標機器上用任何 live Linux 跑 `install/gbos-probe.sh --out gbos-probe`。它只讀 `/sys` 和 `/proc`，不碰磁碟、不讀序號。
+1. 還沒裝之前，先在目標機器上用任何 live Linux 跑 `bash install/gbos-probe.sh --out gbos-probe`。它只讀 `/sys` 和 `/proc`，不碰磁碟、不讀序號。
 2. Googlebook 開得起來之後，在建置用的電腦上跑 `install/gbos-report.sh`，把 `summary.md` 貼進 issue 或加為附件。
 3. 開 issue 時選模板：新機器用 `new-machine`，壞掉的東西用 `bug`。
 
 ```sh
-install/gbos-probe.sh --out gbos-probe
+bash install/gbos-probe.sh --out gbos-probe
 install/gbos-report.sh --out gbos-report
 install/gbos-report.sh --adb --probe gbos-probe --out gbos-report
 ```

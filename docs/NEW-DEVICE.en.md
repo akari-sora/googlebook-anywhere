@@ -47,7 +47,7 @@ There is also `profiles/amd-hx370/` for the **AMD Ryzen AI 9 HX 370 / Radeon 890
 On the target machine, boot any live Linux (USB) and run from this repo:
 
 ```sh
-install/gbos-probe.sh --out gbos-probe     # no root needed; reads only /sys and /proc, runs no other programs, writes only the --out directory
+bash install/gbos-probe.sh --out gbos-probe     # no root needed; reads only /sys and /proc, runs no other programs, writes only the --out directory
 ```
 
 | Output | Contents |

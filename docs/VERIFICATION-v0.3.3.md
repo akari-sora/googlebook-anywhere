@@ -14,7 +14,7 @@
 
 ## 寫入前的軟體測試
 
-在 Linux x86-64 依[相機建置說明](../builder/camera/README.md)準備 Android NDK 與主機工具。執行 `builder/camera/build-libcamera.sh /absolute/camera-work` 產生 overlay，在 KANO 建置環境設定 `GBOS_CAMERA_OVERLAY=/absolute/camera-work/out/vendor`，並保留 `out/SHA256SUMS`。
+在 Linux x86-64 依[相機建置說明](../builder/camera/README.md)準備 Android NDK 與主機工具。執行 `bash builder/camera/build-libcamera.sh /absolute/camera-work` 產生 overlay，在 KANO 建置環境設定 `GBOS_CAMERA_OVERLAY=/absolute/camera-work/out/vendor`，並保留 `out/SHA256SUMS`。
 
 KANO 在 1924×1092 解析度使用 1984 bytes 的 NV12 列距。舊版 CPU 影像處理算出 1928 bytes，0023 修正為 1984。1920×1080 對照組在兩版皆正常。實機色條照片的上下邊界偏移由 531 像素降為 0。合成 Bayer 暗場、亮區位移、彩色場景與色彩校正開關可於 Linux 主機預驗。
 

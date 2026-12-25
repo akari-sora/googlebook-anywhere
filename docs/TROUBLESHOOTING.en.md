@@ -96,17 +96,22 @@ The candidate used Google build `16658739` and was built with both `GBOS_SETUP_P
 
 - **Symptom**: The picture stops. The mouse, the keyboard and the network no longer react, and the computer does not
   recover by itself.
-- **Affected**: Images from v0.2.0 to v0.3.7 that use the simple screen driver (`gbos_efifb`): `generic-x86`, `rog-ally`
-  and the default boot entry of `amd-hx370`. `kano` does not use this driver.
+- **Affected**: Repaired in v0.3.8. Affected are images from v0.2.0 to v0.3.7 that use the simple screen driver
+  (`gbos_efifb`): `generic-x86`, `rog-ally` and the default boot entry of `amd-hx370`. `kano` does not use this driver.
 - **Cause**: A fault in our own driver. When the picture has not changed for a few seconds, or when the screen turns
   off, it stops a timer that runs 60 times a second. If that timer fires on another processor core at the same moment,
   the two wait for each other for ever, and the whole computer stops.
 - **What to do**: Hold the power button until the computer is off, then start it again. Anything not saved yet is lost.
-  **Files saved in the last minute or two before the freeze can be missing or damaged as well**, so check the files you
-  saved last after the restart. Until this is repaired, save often and keep a copy of important files somewhere else.
-- **What we know**: Seen only in an emulated PC, not on a real one so far. What happens to files was tried twice in an
-  emulated PC: files that the program had forced to the disk at once were all right; of the others saved in the last
-  minute or two before the freeze, some were missing and some were right only at the beginning. A repair is being tested.
+  Turning the computer off this way is like a power cut: **files saved in the last few minutes can be missing or damaged
+  as well**, so check the files you saved last after the restart.
+- **How to repair it**: Back up important files, run `git pull`, **build the image again** and update the system. The
+  commands are in the [upgrade guide](UPGRADE.en.md#models-other-than-kano). `git pull` alone is not enough, because the
+  fault is in the image. After the update, the menu entry "(previous version)" is still the old image and still has
+  the fault. Until you have updated, save often and keep a copy of important files somewhere else.
+- **What we know**: Seen only in an emulated PC, not on a real one so far. What happens to files was tried three times
+  in an emulated PC, twice with the power cut after a freeze and once without a freeze, with the same result: files that
+  the program had forced to the disk at once were all right; of the others saved in the last one to three minutes, some
+  were missing and some were damaged. So the loss comes from the sudden power cut, not from the freeze itself.
 
 ### On a regular PC, Android shows the internal eMMC as external storage
 
@@ -299,7 +304,7 @@ Run the read-only probe on the target machine using **any Linux USB** (for
 example an Ubuntu Live USB):
 
 ```
-install/gbos-probe.sh --out gbos-probe
+bash install/gbos-probe.sh --out gbos-probe
 ```
 
 - It **only reads `/sys` and `/proc`**: it loads no modules, touches no disks, and

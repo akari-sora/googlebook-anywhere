@@ -190,11 +190,11 @@ sudo umount /mnt
 
 ## 隨身碟使用者（Linux／WSL）
 
-用**當初建置的同一個工作目錄**，裡面有你的 AVB 金鑰：
+用**當初建置的同一個工作目錄**，裡面有你的 AVB 金鑰。這個指令是給 KANO 的，其他機型見[下面](#不是-kano-的機型)：
 
 ```sh
 git pull
-install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-<你的隨身碟>
+bash install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-<你的隨身碟>
 ```
 
 `update.sh` 依序做兩件事：
@@ -207,6 +207,31 @@ install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-<你的隨身碟
    - 然後交給 `gbos-update.py`。
 
 > **不要刪 `~/gbos-work/keys/`，也不要只備份 `vbmeta.pem` 而漏掉 `apex-keys/`**。遺失其中任何一組都會改變映像身分。`out/build-info.txt` 記下兩個 APEX 指紋（payload 公鑰 SPKI 與 container 憑證的 SHA-256）；更新前後比對，必須維持相同指紋。第一次從 Google 簽章的 APEX 更新到自行重簽的 APEX 尚未在 KANO 實機驗證；更新前應保存資料並記錄 build-info 中的兩個 APEX 指紋，後續建置必須維持相同指紋。若身分不連續，請停止 keep-data 更新並改做全新安裝。
+
+### 不是 KANO 的機型
+
+沒有指定機型時，`update.sh` 建出來的是 `kano` 映像。更新會因為機型不符而拒絕它，隨身碟不會被改動，但新版本也沒有裝進去。
+使用 `amd-hx370` 的人，請先做這一節最後面的步驟，再執行這裡的指令。
+`generic-x86`、`rog-ally`、`amd-hx370` 和自己做的機型，要加上當初建置時用的 `GBOS_PROFILE`；工作目錄和其他設過的 `GBOS_` 設定也要和當初一樣（`GBOS_GENERIC_KO` 除外）：
+
+```sh
+git pull
+GBOS_PROFILE=profiles/generic-x86 bash install/update.sh --work ~/gbos-generic --disk /dev/disk/by-id/usb-<你的隨身碟>
+```
+
+執行前先確認機型。每次用不同的設定或原始碼重建，舊的映像會移到 `build.prev`，而原本在 `build.prev` 的那一份會刪掉。
+
+如果隨身碟當初是用 Etcher 或 Rufus 寫的，最後可能出現 `FAIL: sgdisk -v reports problems`。這時新版本已經寫好，資料也還在，只是備份分割表不在隨身碟的最後面。
+
+`amd-hx370` 的 `gbos_efifb.ko` 是你自己放進工作目錄的檔案。新版本改了這個驅動程式時（例如 v0.3.8），`git pull` 之後、更新之前，先在 x86-64 的 Linux 上重新建置它。
+`W` 是你的工作目錄，`efifb-new` 必須是還不存在的資料夾；需要 `mtools`、`lz4` 和 `xz`。放著舊檔時，建置會停下來：
+
+```sh
+W=~/gbos-work
+python3 builder/kmod/prepare.py "$W/base/kano-real.img" "$W/base/cache/otatools" "$W/efifb-new"
+bash builder/kmod/build-gbos_efifb.sh "$W/efifb-new/kh" "$W/efifb-new/symvers.txt" \
+    "$W/inputs/generic/gbos_efifb.ko" "$W/inputs/kmod-toolchain"
+```
 
 ### ESP 放不下兩個版本
 
@@ -308,13 +333,13 @@ KANO 的這次 keep-data 更新已有上述有限實機證據；其他機器仍�
      以及 `_safety.toml` 的 `stock_drop` 是否還涵蓋），再更新這兩處。
 3. 跑完整測試：
    - `tests/builder/e2e.sh`（新使用者流程與 QEMU 自我測試）；
-   - `tests/update/qemu-update.py <空目錄> <上一版映像> <新映像>`：舊版開機 → 更新 → 新 slot 開機、/data 同一個檔案系統 → previous version 開機；
+   - `python3 tests/update/qemu-update.py <空目錄> <上一版映像> <新映像>`：舊版開機 → 更新 → 新 slot 開機、/data 同一個檔案系統 → previous version 開機；
    - 實機：先在隨身碟驗證，再更新內建碟。
 4. 確認 KeyMint／Gatekeeper 的選擇（bootconfig 的 `androidboot.vendor.apex.*`）沒變。變了的話，更新會被拒絕：換 KeyMint 會讓已安裝系統的金鑰與螢幕鎖失效，要另外設計遷移。
 
 ## 測試
 
-- `tests/update/selftest.py <空目錄>`：小型合成碟，不需要 root 或 QEMU。涵蓋：
+- `python3 tests/update/selftest.py <空目錄>`：小型合成碟，不需要 root 或 QEMU。涵蓋：
   - 更新、第二次更新（換 kernel）、退回（含跨 Google build、安裝碟選單一起互換）；
   - 每一種拒絕（碟不變）；
   - 每一步中斷後重跑；內建碟的第二次更新在每一步中斷時，兩邊的選單都沒有項目開正在寫的 slot；
@@ -326,7 +351,7 @@ KANO 的這次 keep-data 更新已有上述有限實機證據；其他機器仍�
 - `tests/update/check-updates-test.py`：`check-updates.py` 與 `update.sh` 提示的離線測試（`tests/update/fixtures/updcheck/` 是兩份公開 JSON 的精簡複本，加上較新／較舊的項目；網路錯誤與逾時用本機 socket）。`GBOS_UPDCHECK_LIVE=1` 時多一項讀真正的兩個網址，預設跳過。`install.sh` 摘要裡的提示在 `tests/install/install-sh-test.sh` 測。
 - `tests/update/power_loss.py`（selftest 的一部分）：記住 ESP 在上一次 flush 時的內容，每次變更前檢查是否仍有版本能開機，在每一次 flush 之前模擬斷電，再從那個狀態把更新跑完。
 - `tests/update/mutate.py`：把 `gbos-update.py` 列出的防護與每一次 flush 逐一在暫存複本裡拿掉，每一項都必須讓 selftest 或 `fat-check-test.py` 至少一項檢查失敗（改壞後無法編譯、或 selftest 沒有任何一項失敗就崩潰，都算這個清單的錯誤）。不在清單上的：只在寫入程式本身出錯時才會觸發的事後檢查，以及要真的 block device 才能測的 sysfs 路徑檢查（`tests/install/run.sh` 用 loop 裝置測）。
-- `tests/update/qemu-update.py <空目錄> <N> <N+1>`：真的映像，Linux＋KVM。依序：
+- `python3 tests/update/qemu-update.py <空目錄> <N> <N+1>`：真的映像，Linux＋KVM。依序：
   1. N 第一次開機（/data 格式化）；
   2. 更新；
   3. 韌體 → ESP → systemd-boot 開預設（slot b）；

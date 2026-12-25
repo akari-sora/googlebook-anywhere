@@ -55,7 +55,7 @@ builder 裡和機型有關的值都在機型設定目錄，換 `GBOS_PROFILE`（
 在目標機器上開任何 live Linux（USB），從這個 repo 執行：
 
 ```sh
-install/gbos-probe.sh --out gbos-probe     # 不需要 root；只讀 /sys 與 /proc，不執行其他程式，只寫 --out 目錄
+bash install/gbos-probe.sh --out gbos-probe     # 不需要 root；只讀 /sys 與 /proc，不執行其他程式，只寫 --out 目錄
 ```
 
 | 輸出 | 內容 |

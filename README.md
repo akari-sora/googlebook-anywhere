@@ -70,13 +70,13 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 **Install on a computer**
 
-**Released, v0.3.7.** Earlier versions tested on one Acer Chromebook Spin 714 (engineering sample)
+**Released, v0.3.8.** Earlier versions tested on one Acer Chromebook Spin 714 (engineering sample)
 
 **You need** an x86-64 PC and a USB stick
 
 **On your machine:** the stick is erased, and so is a disk you install to. A Spin 714 needs other firmware
 
-**Known problem:** with the images `generic-x86`, `rog-ally` and `amd-hx370`, the whole computer can suddenly freeze. Files saved in the last minute or two before that can be damaged too: save often, and keep a copy of important files somewhere else. Seen only in an emulated PC so far; a repair is being tested. [Release notes](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases/v0.3.7)
+**Repaired in v0.3.8:** with the images `generic-x86`, `rog-ally` and `amd-hx370` of v0.2.0 to v0.3.7, the whole computer can suddenly freeze. If you use one of them, build the image again and update; `git pull` alone is not enough. Until then, save often and keep a copy of important files somewhere else. [Release notes](https://gitlab.com/aa22396584/googlebook-anywhere/-/releases/v0.3.8)
 
 [How to install it](docs/PC.en.md#quick-start)
 

@@ -174,7 +174,7 @@ The output is `~/gbos-work/build/image/googlebook-kano.img`; the `.sha256` next 
 Plug the stick into the KANO and boot; the default entry is **Googlebook KANO quiet**. On a slow USB stick the first boot takes a few minutes, and a "not responding" dialog may appear (choose "Wait").
 This file has no maintenance system and cannot be used to install to the internal disk. To install to the internal NVMe, do step 4 below.
 
-Update to later versions with `install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-<your-stick>`; `/data` is kept, and the old version stays in the boot menu ("(previous version)"). **Keep `~/gbos-work/keys/`**: the `apex-keys/` directory next to the AVB key is part of your signing identity; keep it together with the AVB key, back both up, and build every update image with the same pair. If `GBOS_AVB_KEY` points to a copy in a temporary folder, the default keyset directory moves with it and a fresh APEX keyset is generated on every build; point `GBOS_APEX_KEYS_DIR` at a persistent directory instead. `out/build-info.txt` records the two APEX fingerprints (payload public-key SPKI and container certificate SHA-256); compare them across builds — they must stay the same. See [docs/UPGRADE.en.md](UPGRADE.en.md).
+Update to later versions with `bash install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-<your-stick>`; `/data` is kept, and the old version stays in the boot menu ("(previous version)"). **Keep `~/gbos-work/keys/`**: the `apex-keys/` directory next to the AVB key is part of your signing identity; keep it together with the AVB key, back both up, and build every update image with the same pair. If `GBOS_AVB_KEY` points to a copy in a temporary folder, the default keyset directory moves with it and a fresh APEX keyset is generated on every build; point `GBOS_APEX_KEYS_DIR` at a persistent directory instead. `out/build-info.txt` records the two APEX fingerprints (payload public-key SPKI and container certificate SHA-256); compare them across builds — they must stay the same. See [docs/UPGRADE.en.md](UPGRADE.en.md).
 
 To find out whether a new version exists, run `install/check-updates.py` (or `--json`) on the build computer. It is read-only: it reads two small public JSON documents (Google's recovery index `production_recovery.json`, for a `lapis-user` build newer than the selected `GBOS_LAPIS_BUILD` (default 16452207), and this project's GitLab releases list, for a `vX.Y.Z` tag newer than this checkout's `docs/RELEASE-NOTES.md`), with a 10 s timeout, a plain User-Agent and no cookies or token, and never downloads an image. A newer Google build needs new pins in `base/builds/` before it can be built. On a network error it prints `could not check` and exits 0. `update.sh` (before building) and the final summary of `install.sh` print one `NOTE (...)` line only when something is newer; `--no-update-check` or `GBOS_NO_UPDATE_CHECK=1` turns it off, and it is silent when `CI` is set.
 
@@ -222,10 +222,10 @@ Before use, read [docs/SAFETY.en.md](SAFETY.en.md), especially "Data safety trad
 For x86-64 UEFI computers whose GPU has no driver in the Googlebook kernel (for example AMD), and for people who want to try it out first. For the generic profile, the CPU must be Intel 12th gen or AMD Zen 5 and newer; older CPUs (Intel 11th gen and earlier, AMD Zen 4 and earlier) lack instructions that Googlebook uses directly and are expected not to boot (see [docs/COMPATIBILITY.en.md](COMPATIBILITY.en.md) "Minimum CPU"). The separate ROG Ally profile uses an experimental compatibility patch for its Zen 4 CPU; it has not passed hardware acceptance. **The generic profile has only been verified by booting to the setup wizard in QEMU (`-cpu host`),
 and has not been booted on any physical PC yet**; the display relies on the firmware framebuffer and rendering is done on the CPU (no GPU acceleration), so it is slow, and the resolution is set by the firmware.
 
-> **Known problem:** with the images `generic-x86`, `rog-ally` and `amd-hx370`, the whole computer can suddenly freeze, and files saved in the last minute or two before that can be damaged too. Save often, and keep a copy of important files somewhere else. Seen only in an emulated PC so far; a repair is being tested. See [Troubleshooting](TROUBLESHOOTING.en.md#on-a-regular-pc-the-whole-computer-suddenly-freezes).
+> **Repaired in v0.3.8:** with the images `generic-x86`, `rog-ally` and `amd-hx370` of v0.2.0 to v0.3.7, the whole computer can suddenly freeze. If you use one of them, build the image again and update; `git pull` alone is not enough. Until then, save often and keep a copy of important files somewhere else. See [Troubleshooting](TROUBLESHOOTING.en.md#on-a-regular-pc-the-whole-computer-suddenly-freezes).
 
 1. **Check compatibility first (read-only)**: on the target computer, boot any Linux USB stick (for example an Ubuntu Live USB) and run
-   `install/gbos-probe.sh --out gbos-probe`. It only reads `/sys` and `/proc`, loads no modules, does not touch disks and does not read serial numbers. The result is in
+   `bash install/gbos-probe.sh --out gbos-probe`. It only reads `/sys` and `/proc`, loads no modules, does not touch disks and does not read serial numbers. The result is in
    `gbos-probe/report.txt`: which devices Googlebook has drivers for (Wi-Fi, audio, touchpad, storage…) and which it does not.
 2. **Build** (Linux or WSL2): `GBOS_PROFILE=profiles/generic-x86 install/install.sh --work ~/gbos-generic`.
    This also downloads SwiftShader from a public Cuttlefish build (pinned SHA-256) and builds `gbos_efifb.ko` from the pinned kernel tree.
@@ -347,16 +347,16 @@ tests/builder/run.sh              # seconds: syntax, input safeguards, truncated
 tests/install/run.sh              # write-usb.sh safeguards (--check-only plus a fake lsblk, writes to no disk; Linux)
 tests/install/install-sh-test.sh  # install.sh argument and reuse safeguards
 tests/install/kano-check-test.sh  # the check before switching firmware, against fake machine data
-tests/stick/selftest.py <empty directory>   # checking logic of the installer stick's installer (no QEMU, root or disk needed)
-tests/update/selftest.py <empty directory>  # updates that keep data (gbos-update.py), small synthetic disk (no QEMU, root or disk needed)
+python3 tests/stick/selftest.py <empty directory>   # checking logic of the installer stick's installer (no QEMU, root or disk needed)
+python3 tests/update/selftest.py <empty directory>  # updates that keep data (gbos-update.py), small synthetic disk (no QEMU, root or disk needed)
 tests/update/mutate.py            # removes each listed protection and each disk flush of gbos-update.py, one at a time; selftest must fail a check every time
-tests/probe/probe-test.py        # install/gbos-probe.sh (read-only hardware probe for new models) against fake /sys, /proc
+python3 tests/probe/probe-test.py        # install/gbos-probe.sh (read-only hardware probe for new models) against fake /sys, /proc
 tests/report/report-test.sh       # install/gbos-report.sh: clearing, allowlist refusals, fake captures (no real hardware)
 tests/harness/run.sh              # harness safeguards (fake ssh/serial port, does not touch real hardware) and mutation checks
 tests/stick/docs-links-test.py    # every relative link and heading anchor in the Markdown files resolves; each docs/X.en.md keeps the structure of docs/X.md
-tests/stick/website-test.py       # website/build.py makes the website from the Markdown files; every link, picture and heading of the result is checked
+python3 tests/stick/website-test.py       # website/build.py makes the website from the Markdown files; every link, picture and heading of the result is checked
 tests/builder/e2e.sh <empty directory> [--zip <downloaded zip>]   # full new-user flow + QEMU self-test
-tests/update/qemu-update.py <empty directory> <old image> <new image>  # full update flow: boot the old version, update, boot the new slot and the previous version (QEMU)
+python3 tests/update/qemu-update.py <empty directory> <old image> <new image>  # full update flow: boot the old version, update, boot the new slot and the previous version (QEMU)
 tests/builder/repro.sh <reference image> <empty directory> [<allowed ESP differences>] [<ESP files deleted afterwards>]   # rebuild with development settings and compare file by file with the image verified on hardware
 tests/stick/qemu-install.py ...   # old arguments of the installer stick: uses a USB stick partition dump; the test injects the maintenance system into its own copy
 tests/stick/qemu-install.py --produced <work directory> <Googlebook image> <installer stick file> <pristine directory>

@@ -2,6 +2,10 @@
 
 What changed in the project as a whole, newest first. Changes of the PC installer, version by version: [release notes](docs/RELEASE-NOTES.md) and [earlier versions](docs/RELEASE-HISTORY.md).
 
+## 2026-12-25
+
+- **PC installer v0.3.8.** Repairs a fault that can freeze the whole computer (`generic-x86`, `rog-ally` and `amd-hx370` images of v0.2.0 to v0.3.7). The fault is in the image: run `git pull`, build the image again and update the system. [Release notes](docs/RELEASE-NOTES.md)
+
 ## 2026-12-24
 
 - **PC installer v0.3.7.** An update keeps the boot entries that you or another system added, and a power cut during an update does less harm. In images built with it, Android no longer shows USB sticks, SD cards or a second NVMe disk. Update the tools first (`git pull`, and make the installer stick again), then the system. [Release notes](docs/RELEASE-NOTES.md)
