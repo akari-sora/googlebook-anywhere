@@ -181,6 +181,9 @@ if [ -z "$ZIP" ]; then
         ZIP="$WORK/downloads/lapis-user-$LAPIS_BUILD-recovery.zip"
         mkdir -p "$WORK/downloads"
     fi
+    # A replacement may have the same size and mtime as the removed ZIP.
+    # Check after waiting for the cache lock: another install may have finished.
+    if [ ! -f "$ZIP" ]; then rm -f "$ZIP.ok"; fi
     if [ ! -f "$ZIP" ] || [ ! -f "$ZIP.ok" ]; then
         curl -fL --retry 5 -C - -o "$ZIP" "$ZIP_URL"
     fi

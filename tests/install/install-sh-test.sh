@@ -590,7 +590,8 @@ mkdir -p "$T/cbin" "$T/zcache/sha256"
 cat > "$T/cbin/curl" << 'STUB'
 #!/usr/bin/env bash
 o=''; while [ $# -gt 0 ]; do case "$1" in -o) o=$2; shift 2 ;; *) shift ;; esac; done
-echo "$o" >> "$STUB_LOG/curl"; echo zip > "$o"
+echo "$o" >> "$STUB_LOG/curl"
+if [ -n "${STUB_ZIP:-}" ]; then cp -p "$STUB_ZIP" "$o"; else echo zip > "$o"; fi
 STUB
 chmod +x "$T/cbin/curl"
 cexpect() {  # cexpect <name> <exit> <regex> <work> [VAR=value ...]: install.sh without --zip; output in $out
@@ -633,8 +634,10 @@ if [ "$(id -u)" != 0 ]; then
 else
     skp "GBOS_CACHE read-only (root ignores the mode)"
 fi
+cp -p "$CZ" "$T/replacement.zip"  # even the size and modification time match the old stamp
 rm -f "$CZ"   # the zip deleted, its .ok marker left behind
-cexpect "GBOS_CACHE: a deleted zip is downloaded again although .ok is left" 2 "$CZ is not the expected" "$T/work-c7" GBOS_CACHE="$T/zcache"
+cexpect "GBOS_CACHE: a deleted zip is downloaded again although .ok is left" 2 "$CZ is not the expected" "$T/work-c7" GBOS_CACHE="$T/zcache" STUB_ZIP="$T/replacement.zip"
+check "GBOS_CACHE: the replacement cannot inherit the stamp" 'cmp -s "$CZ" "$T/replacement.zip" && [ ! -f "$CZ.ok" ]'
 check "GBOS_CACHE: ... by a second download" '[ "$(curls)" = 2 ]'
 cexpect "without GBOS_CACHE the zip still goes to <work>/downloads" 2 "downloads/lapis-user-16452207-recovery.zip is not the expected" "$T/work-c4"
 check "without GBOS_CACHE curl wrote <work>/downloads" '[ "$(tail -n 1 "$T/log/curl")" = "$T/work-c4/downloads/lapis-user-16452207-recovery.zip" ]'
