@@ -217,13 +217,18 @@ completed_generation() {
     if [ "$1" = "$B" ]; then
         [ -f "$1/BUILD-DONE" ] && [ -s "$1/install-sources" ]
     else
-        [ -s "$1/params" ]
+        # Older installers wrote params before checking the image. Before
+        # replacing .prev, verify the outgoing build under its recorded name.
+        local name
+        [ -s "$1/params" ] || return 1
+        name=$(sed -n 's/^image-name //p' "$1/params") || return 1
+        [[ $name =~ ^[A-Za-z0-9][A-Za-z0-9._-]*\.img$ ]] || return 1
+        (cd "$1/image" && [ -f "$name" ] && [ -f "$name.sha256" ] && sha256sum "$name" | cmp -s - "$name.sha256")
     fi
 }
 move_for_update() {
     local dir=$1 dest="$1.prev"
-    # A failed rebuild has no completion marker. Keep the last completed
-    # generation for recovery, and put the partial output and logs aside.
+    # Keep the last completed generation for recovery and put partial output and logs aside.
     if [ -e "$dest" ] && ! completed_generation "$dir"; then
         dest="$dir.incomplete"
         [ ! -e "$dest" ] && [ ! -L "$dest" ] || die "move $dest aside before retrying; keeping $dir.prev"

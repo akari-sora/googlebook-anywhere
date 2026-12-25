@@ -434,6 +434,18 @@ iexpect "another interrupted retry never overwrites saved output" 2 "move $WS/bu
 check "both generations and earlier logs remain in place" 'test -f "$WS/build/image/googlebook-kano.img" && cmp -s "$T/previous-image" "$WS/build.prev/image/googlebook-kano.img" && grep -qx partial "$WS/build.incomplete/image.log"'
 iexpect "a new image that fails verification stops the build" 2 "does not match" STUB_CORRUPT_IMAGE=1 -- --work "$T/bad-build"
 check "verification failure leaves no completed generation marker" '[ ! -e "$T/bad-build/build/params" ]'
+# Older installers wrote params before verification, without the audio and setup fields.
+WL="$T/work-legacy"
+iexpect "legacy upgrade: initial build" 0 "^done:" -- --work "$WL"
+iexpect "legacy upgrade: damaged replacement" 2 "does not match" GBOS_DEFAULT_ENTRY=lapis-debug.conf STUB_CORRUPT_IMAGE=1 -- --work "$WL" --update
+sed -e '/^cx34-audio /d' -e '/^setup-pin-skip /d' -e 's/^default-entry .*/default-entry lapis-debug.conf/' "$WL/build.prev/params" > "$WL/build/params"
+iexpect "retry sets aside a damaged image with legacy params" 0 "moving it to $WL/build.incomplete" GBOS_DEFAULT_ENTRY=lapis-debug.conf -- --work "$WL" --update
+check "the verified rollback image survives the upgrade" \
+    '(cd "$WL/build.prev/image" && sha256sum -c googlebook-kano.img.sha256) && grep -qx damaged "$WL/build.incomplete/image/googlebook-kano.img"'
+sed -e '/^cx34-audio /d' -e '/^setup-pin-skip /d' "$WL/build/params" > "$T/legacy-params"
+cp "$T/legacy-params" "$WL/build/params"
+iexpect "a verified legacy image still rotates when its name changes" 0 "moving it to $WL/build.prev" GBOS_IMAGE_NAME=next.img -- --work "$WL" --update
+check "the verified legacy generation is now the rollback" 'cmp -s "$T/legacy-params" "$WL/build.prev/params" && (cd "$WL/build.prev/image" && sha256sum -c googlebook-kano.img.sha256)'
 iexpect "--update with changed builder sources: build moved to build.prev and rebuilt" 0 "moving it to $W/build.prev" -- --work "$W" --update
 check "... a new image was built" 'grep -q "^build$" "$T/log/build" && [ -d "$W/build.prev" ] && [ -f "$W/build/image/googlebook-kano.img" ]'
 undo_append "$R/builder/vendor.sh"
