@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 ImL1s
 # The Mac side: the patched virglrenderer, UTM's QEMU library pointed at it, the launcher, the runner and the app. Runs gbos-vm's own
-# build-host.sh, then adds two patches of ours. From the gbos-vm checkout, with GOOGLEBOOK_WORK and work/UTM-beta/UTM.app in place.
+# build-host.sh, then adds three patches of ours. From the gbos-vm checkout, with GOOGLEBOOK_WORK and work/UTM-beta/UTM.app in place.
 set -euo pipefail
 W=${GOOGLEBOOK_WORK:?}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
@@ -15,7 +15,11 @@ for n in virglrenderer:VIRGL libepoxy:EPOXY CocoaSpice:COCOASPICE; do
 done)
 GBOS_VIEWER_LATER=1 bash build-host.sh
 patched() { git -C "$W/src/$1" apply --reverse --check "$HERE/patches/$2" 2>/dev/null || git -C "$W/src/$1" apply "$HERE/patches/$2"; }
-patched virglrenderer virglrenderer-metal-row-pitch.patch      # Metal picks the row length of a shared picture itself
+# Both change the same lines, so with the second one there, both are.
+git -C "$W/src/virglrenderer" apply --reverse --check "$HERE/patches/virglrenderer-yv12.patch" 2>/dev/null || {
+	patched virglrenderer virglrenderer-metal-row-pitch.patch      # Metal picks the row length of a shared picture itself
+	patched virglrenderer virglrenderer-yv12.patch                 # three-plane video frames, shared and checked plane by plane
+}
 ninja -C "$W/build/virglrenderer" >/dev/null
 cp "$W/build/virglrenderer/src/libvirglrenderer.1.dylib" "$W/build/virglrenderer/server/virgl_render_server" "$W/host/"
 patched CocoaSpice cocoaspice-frame-log.patch                  # the app knows when the login screen stands still; and a log for measuring

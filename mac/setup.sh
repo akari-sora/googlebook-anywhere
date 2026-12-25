@@ -60,7 +60,7 @@ inputs() {
 		utm)        rows source UTM-5.0.9-2.dmg ;;
 		cuttlefish) files build/fetch-cuttlefish.sh && rows cuttlefish && after toolchain checkout tools ;;
 		host)       files build/host.sh host/* patches/virglrenderer-*.patch patches/cocoaspice-*.patch && rows git && after toolchain checkout sources tools utm ;;
-		guest)      files build/guest.sh && after toolchain checkout sources tools ;;
+		guest)      files build/guest.sh patches/mesa-*.patch && after toolchain checkout sources tools ;;
 		vendor)     files disk/*.py && rows built vendor.erofs && after toolchain checkout carve tools cuttlefish guest ;;
 		disk)       rows built && after vendor ;;
 	esac
