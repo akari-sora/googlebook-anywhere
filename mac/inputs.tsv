@@ -28,4 +28,4 @@ recovery	android-desktop_signed_recovery_image.bin	f4f6ce0fa0194f4ce70e1b8fa75b4
 built	kernel.Image	cca3d9356698b9a75bfb2d0574ba7b05b9920c2f46badd31f838e7a87e7f034b	42646016	disk/make-disk.py, from your recovery file	GPL-2.0 (Linux), as Google built it; stays on your Mac
 built	initrd.img	2c8b3d467171a156500a4e298a015b1ea1ea8e69e20a3800777d8e70657285d5	10266369	disk/make-disk.py, from your recovery file	stays on your Mac
 built	cmdline.txt	40a397001e13ed3068f1b0f5356b41c2380e330e98dcf03ac90dbf3d250895ee	742	disk/make-disk.py	stays on your Mac
-built	vendor.erofs	216c9559b8593a1797404b5ccd46c9e0ca25a1773b1a3ff774e512a17f79999b	571457536	disk/make-vendor.py; the hash is of the image with your own adb key set to zero (disk/vendor-hash.py), because every install makes a key of its own	stays on your Mac
+built	vendor.erofs	2b69331b35322f48c89703e2333eda400906de3b6e85022d1ad5518263f7cb05	571453440	disk/make-vendor.py; the hash is of the image with your own adb key set to zero (disk/vendor-hash.py), because every install makes a key of its own	stays on your Mac

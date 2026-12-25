@@ -63,6 +63,7 @@ MUTATIONS = [
     ("no-port-by-default", "host/gbos-run.c", ': "user,id=googlebooknet,ipv6=off",', ': "user,id=googlebooknet,ipv6=off,hostfwd=tcp:127.0.0.1:15555-:5555",', RUN),
     ("adb-only-here", "host/gbos-run.c", "hostfwd=tcp:127.0.0.1:%ld-:5555", "hostfwd=tcp::%ld-:5555", RUN),
     ("adb-port-limits", "host/gbos-run.c", "adb < 1024", "adb < 1", RUN),
+    ("host-pause", "host/gbos-run.c", "vm.hostPaused = true;", "vm.hostPaused = false;", WINDOW),
     ("lock-first", "host/gbos-run.c", "vm.state = LOCKING; vm.tries = 0; lock_guest();", "vm.state = LOCKING; vm.tries = 0; pause_guest();", WINDOW),
     ("ask-twice", "host/gbos-run.c", "(vm.locked || vm.tries++)", "true", WINDOW),
     ("cover-an-open-desktop", "host/gbos-run.c", 'if (!vm.locked) { vm.covered = true; say("cover\\n"); }', "", WINDOW),

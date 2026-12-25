@@ -58,7 +58,7 @@ index 6ee7d31..2fea32b 100755
  
 -say "QEMU launcher with the hypervisor entitlement"
 +say "Runner, and QEMU launcher with the hypervisor entitlement"
-+clang -O2 "$ROOT/host/gbos-run.c" -o "$WORK/host/gbos-run"
++clang -framework IOKit -O2 "$ROOT/host/gbos-run.c" -o "$WORK/host/gbos-run"
 +codesign --force --sign - "$WORK/host/gbos-run" 2>/dev/null
  clang -O2 "$ROOT/host/qemu-launcher.c" -o "$WORK/host/qemu-interop"
  codesign --force --sign - --entitlements "$ROOT/host/hypervisor.entitlements.plist" "$WORK/host/qemu-interop" 2>/dev/null
