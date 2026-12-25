@@ -40,17 +40,19 @@ echo "$REGDB_FILES" | while read -r dst src want; do
     [ "$(sha "$TMP/regdb")" = "$want" ] || { echo "sha256 mismatch: wireless-regdb $REGDB_COMMIT $src"; exit 1; }
     mkdir -p "$(dirname "$DEST/$dst")"; mv "$TMP/regdb" "$DEST/$dst"; echo "ok $dst"
 done
-if [ -n "$SOF_FILES" ]; then
-curl -fsSL --retry 3 --max-time 600 -o "$TMP/sof.tgz" "$SOF_URL"
-[ "$(sha "$TMP/sof.tgz")" = "$SOF_SHA" ] || { echo "sha256 mismatch: $SOF_URL"; exit 1; }
 echo "$SOF_FILES" | while read -r dst src want; do
     [ -n "$dst" ] || continue
+    if [ -f "$DEST/$dst" ] && [ "$(sha "$DEST/$dst")" = "$want" ]; then echo "ok (cached) $dst"; continue; fi
+    # Fetch the shared archive only on the first missing or mismatched member.
+    if [ ! -f "$TMP/sof.tgz" ]; then
+        curl -fsSL --retry 3 --max-time 600 -o "$TMP/sof.tgz" "$SOF_URL"
+        [ "$(sha "$TMP/sof.tgz")" = "$SOF_SHA" ] || { echo "sha256 mismatch: $SOF_URL"; exit 1; }
+    fi
     tar -xzf "$TMP/sof.tgz" -C "$TMP" "$src"
     f=$(readlink -f "$TMP/$src")
     [ "$(sha "$f")" = "$want" ] || { echo "sha256 mismatch: $src"; exit 1; }
     mkdir -p "$(dirname "$DEST/$dst")"; cp "$f" "$DEST/$dst"; echo "ok $dst"
 done
-fi
 mkdir -p "$OUTDIR/audio-src"
 [ -n "$AUDIO_LIST" ] || { echo "inputs ready in $OUTDIR (export GBOS_INPUTS=$OUTDIR)"; exit 0; }
 commit=$(sed -n 's/.* at commit \([0-9a-f]\{40\}\).*/\1/p' "$PROFILE/$AUDIO_LIST" | head -1)

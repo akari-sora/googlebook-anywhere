@@ -8,10 +8,12 @@ falls back to audio_default.xml. It does not open audio_<card>.xml from the ALSA
 card id. One image therefore cannot route both sof-nau8825 and sof-rt5682.
 """
 import ast
+import hashlib
 import importlib.util
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import types
@@ -103,6 +105,54 @@ def pinned_audio():
         dst, _src, digest = line.split()
         rows[dst] = digest
     return rows
+
+
+class SofFetchTest(unittest.TestCase):
+    def test_verified_firmware_needs_no_download(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            profile = root / "kano"
+            shutil.copytree(ROOT / "profiles/kano", profile)
+            src = root / "dsp.ri"
+            src.write_bytes(b"fixture")
+            archive = root / "sof.tgz"
+            subprocess.run(["tar", "-czf", archive, "-C", root, src.name], check=True)
+            text = (profile / "profile.toml").read_text()
+            text = text.split("[[firmware]]", 1)[0] + "[audio]" + text.split("[audio]", 1)[1]
+            text = text.replace('sources = "audio-src.list"', 'sources = ""')
+            archive_sha = hashlib.sha256(archive.read_bytes()).hexdigest()
+            member_sha = hashlib.sha256(src.read_bytes()).hexdigest()
+            text = re.sub(r'(?m)^sof_bin_sha256 = .*$', f'sof_bin_sha256 = "{archive_sha}"', text)
+            # ADL and RPL share a tar member, with different destinations.
+            for name in ("adl", "rpl"):
+                text += (f'\n[[firmware]]\npath = "intel/{name}.ri"\nfrom = "sof-bin"\n'
+                         f'src = "dsp.ri"\nsha256 = "{member_sha}"\n')
+            (profile / "profile.toml").write_text(text)
+            curl = root / "curl"
+            curl.write_text('#!/bin/sh\necho fetch >> "$FIX/calls"\nwhile [ "$#" -gt 1 ]; do\n'
+                            '  if [ "$1" = -o ]; then exec cp "$FIX/sof.tgz" "$2"; fi\n  shift\ndone\nexit 1\n')
+            curl.chmod(0o755)
+            env = dict(os.environ, PATH=str(root) + os.pathsep + os.environ["PATH"], FIX=td)
+
+            def fetch():
+                return subprocess.run(["bash", ROOT / "builder/fetch-inputs.sh", root / "out", profile],
+                                      env=env, capture_output=True, text=True, timeout=30)
+
+            fw = root / "out/firmware/intel"
+            for step, count in (("cold", 1), ("warm", 1), ("repair", 2)):
+                if step == "repair":
+                    (fw / "rpl.ri").write_bytes(b"damaged")
+                result = fetch()
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual((root / "calls").read_text().count("fetch"), count)
+                for name in ("adl", "rpl"):
+                    self.assertEqual((fw / f"{name}.ri").read_bytes(), src.read_bytes())
+            archive.write_bytes(b"damaged archive")
+            (fw / "adl.ri").unlink()
+            result = fetch()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("sha256 mismatch", result.stdout)
+            self.assertFalse((fw / "adl.ri").exists())
 
 
 class Cx34AudioTest(unittest.TestCase):
