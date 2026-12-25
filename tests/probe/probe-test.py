@@ -74,7 +74,8 @@ check("kano: xe binds the ADL-P GPU and needs xe.force_probe=46a6", "8086:46a6: 
 check("kano: Wi-Fi AX211 -> iwlwifi", re.search(r"wlan0 8086:51f0 host driver iwlwifi: lapis module: iwlwifi", k["report.txt"]) is not None)
 check("kano: NVMe is built in", "0000:01:00.0  144d:a809  class 010802  host driver nvme  ->  nvme (built in)" in k["coverage.txt"])
 check("kano: SOF audio controller -> the lapis SOF module", re.search(r"8086:51c8 .*lapis module: .*snd_sof_pci_intel_tgl", k["report.txt"]) is not None)
-check("kano: AC adapter has no lapis driver (charging indicator)", "ACPI0003  ->  AC adapter: no lapis driver" in k["coverage.txt"])
+check("kano: AC coverage distinguishes stock lapis from KANO",
+      re.search(r"ACPI0003  ->  AC adapter: stock lapis lacks ac\.ko.*KANO", k["coverage.txt"]) is not None)
 check("kano: the ChromeOS EC and the Cr50 are reported as blocked on purpose",
       "GOOG0004  ->  ChromeOS EC: blocked on purpose" in k["coverage.txt"] and "GOOG0005  ->  Cr50 I2C TPM: blocked on purpose" in k["coverage.txt"])
 check("kano: a disabled ACPI device (MSFT0101, status 0) is left out", "MSFT0101" not in k["coverage.txt"])
@@ -85,7 +86,9 @@ check("kano: touchpad, touchscreen stylus, keyboard, power button and lid found"
                                          "lid switch: Lid Switch (host)")))
 check("kano: firmware line says coreboot, UEFI, Secure Boot off",
       "coreboot yes" in k["report.txt"] and "UEFI yes" in k["report.txt"] and "Secure Boot off" in k["report.txt"])
-check("kano: warns about the ChromeOS EC and the AC adapter", "ChromeOS EC present" in k["report.txt"] and "no charging indicator" in k["report.txt"])
+check("kano: charging guidance identifies the extra driver without ruling out charging",
+      "ChromeOS EC present" in k["report.txt"] and "KANO profile includes ac.ko" in k["report.txt"]
+      and "no charging indicator" not in k["report.txt"])
 check("kano: the USB stick is not listed as an internal disk", "sda" not in k["report.txt"].split("internal disk:")[1].split("wifi:")[0])
 check("kano: the draft names the keyboard backlight LED path",
       "/sys/devices/platform/GOOG0004:00/GOOG0002:00/leds" in k["profile.draft.toml"])

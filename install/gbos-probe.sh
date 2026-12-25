@@ -107,7 +107,7 @@ def modules_for(alias):
 BUILTIN_PCI_CLASS = {0x010802: "nvme (built in)", 0x0C0330: "xhci_pci (built in)"}
 UNSUPPORTED_PCI_CLASS = {0x0106: "SATA/AHCI: NOT SUPPORTED (the lapis kernel has no ATA drivers)"}
 ACPI_NOTES = {
-    "ACPI0003": "AC adapter: no lapis driver (no ac.ko, CONFIG_ACPI_AC off): no charging indicator",
+    "ACPI0003": "AC adapter: stock lapis lacks ac.ko (CONFIG_ACPI_AC off). The KANO profile adds it.",
     "PNP0C0C": "power button: built in (button)", "PNP0C0D": "lid switch: built in (button)",
     "PNP0C0E": "sleep button: built in (button)", "PNP0303": "i8042 keyboard: built in (atkbd)",
     "PNP0C09": "ACPI embedded controller: built in (ec)",
@@ -354,7 +354,7 @@ if "GOOG0004" in acpi_hids:
 if cpu["vendor_id"] == "GenuineIntel" and cpu["model"] == "154" and cpu["stepping"].isdigit() and int(cpu["stepping"]) < 3:
     warn.append("Alder Lake-P stepping below 3: probably an engineering sample (see docs/FIRMWARE.md)")
 if "ACPI0003" in acpi_hids:
-    warn.append("AC adapter (ACPI0003) has no lapis driver: no charging indicator")
+    warn.append("AC adapter (ACPI0003) needs ac.ko for the charging indicator. The KANO profile includes ac.ko. The draft profile omits it.")
 if pci is None:
     warn.append("PCI device list was not read")
 elif any(p.get("unread") for p in pci_rows):
