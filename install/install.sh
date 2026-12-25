@@ -213,10 +213,29 @@ if [ -z "$KEY" ]; then
     if [ -f "$KEYS/vbmeta.pem" ]; then KEY="$KEYS/vbmeta.pem"
     elif [ -f "$B/keys/vbmeta.pem" ]; then keep_key "$B/keys/vbmeta.pem"; KEY="$KEYS/vbmeta.pem"; fi
 fi
+completed_generation() {
+    if [ "$1" = "$B" ]; then
+        [ -f "$1/BUILD-DONE" ] && [ -s "$1/install-sources" ]
+    else
+        [ -s "$1/params" ]
+    fi
+}
+move_for_update() {
+    local dir=$1 dest="$1.prev"
+    # A failed rebuild has no completion marker. Keep the last completed
+    # generation for recovery, and put the partial output and logs aside.
+    if [ -e "$dest" ] && ! completed_generation "$dir"; then
+        dest="$dir.incomplete"
+        [ ! -e "$dest" ] && [ ! -L "$dest" ] || die "move $dest aside before retrying; keeping $dir.prev"
+    else
+        rm -rf "$dest"
+    fi
+    echo "update: $dir is unfinished or has different inputs; moving it to $dest"
+    mv "$dir" "$dest"
+}
 if [ "$UPDATE" = 1 ] && [ -e "$B" ] && { [ ! -f "$B/BUILD-DONE" ] || [ "$(cat "$B/install-sources" 2>/dev/null)" != "$BASE_SOURCES" ]; }; then
     [ -n "$KEY" ] || die "--update: no AVB key found ($KEYS/vbmeta.pem or $B/keys/vbmeta.pem); an update must be signed with the installed system's key (--key)"
-    echo "update: $B was made from other base/ sources (or is unfinished); moving it to $B.prev"
-    rm -rf "$B.prev"; mv "$B" "$B.prev"
+    move_for_update "$B"
 fi
 # what the base files looked like when they last matched SHA256SUMS; anything else is hashed again
 base_stamp() { (cd "$B" && sha256sum SHA256SUMS | cut -c1-64 && stat -c '%n %s %Y %i' kano-real.img initrd.img); }
@@ -235,8 +254,9 @@ if [ -f "$B/BUILD-DONE" ]; then
     echo "reusing $B"
 else
     bash "$ROOT/base/build-base.sh" --zip "$ZIP" --out "$B" ${KEY:+--key "$KEY"}
-    printf '%s\n' "$BASE_SOURCES" > "$B/install-sources"
     base_stamp > "$B/install-verified"   # build-base.sh hashed exactly these files a moment ago
+    printf '%s\n' "$BASE_SOURCES" > "$B/install-sources.new"
+    mv "$B/install-sources.new" "$B/install-sources"
 fi
 AVB_KEY=${KEY:-$WORK/base/keys/vbmeta.pem}
 [ -f "$AVB_KEY" ] || die "AVB key not found: $AVB_KEY (pass the --key that built $WORK/base)"
@@ -440,8 +460,7 @@ fi
 IMG="$WORK/build/image/$IMAGE_NAME"
 if [ "$UPDATE" = 1 ] && [ -e "$WORK/build" ] && { [ ! -f "$WORK/build/params" ] || [ "$(cat "$WORK/build/params")" != "$PARAMS" ] \
         || [ "${GBOS_ALLOW_FIRMWARE_DRIFT:-0}" != 0 ]; }; then
-    echo "update: $WORK/build was made from other sources or settings; moving it to $WORK/build.prev"
-    rm -rf "$WORK/build.prev"; mv "$WORK/build" "$WORK/build.prev"
+    move_for_update "$WORK/build"
 fi
 if [ -e "$WORK/build" ]; then
     [ -f "$IMG" ] && [ -f "$WORK/build/params" ] || die "$WORK/build holds an unfinished build; look at $WORK/build/*.log, then delete $WORK/build and run again"
@@ -457,11 +476,15 @@ else
     GBOS_OTATOOLS="$WORK/base/cache/otatools" GBOS_AVB_KEY="$AVB_KEY" GBOS_INPUTS="$WORK/inputs" \
     GBOS_ADB_PUBKEY="$ADB" GBOS_SKIP_SPACE_CHECK=$SKIP_SPACE GBOS_SKIP_SELFTEST=$((1 - SELFTEST)) GBOS_PROFILE="$PROFILE" \
     GBOS_IMAGE_NAME="$IMAGE_NAME" GBOS_KMOD_AC="$KMOD_AC" GBOS_KMOD_WAKEFILTER="$KMOD_WF" bash "$ROOT/builder/build.sh"
-    printf '%s\n' "$PARAMS" > "$WORK/build/params"
     git -C "$ROOT" describe --always --dirty > "$WORK/build/revision" 2>/dev/null || echo unknown > "$WORK/build/revision"
 fi
 echo "checking the image against its SHA-256"
-[ "$(sha256sum < "$IMG" | cut -c1-64)" = "$(cut -c1-64 "$IMG.sha256")" ] || die "$IMG does not match $IMG.sha256"
+actual=$(sha256sum < "$IMG" | cut -c1-64) || die "cannot hash $IMG"
+[ "$actual" = "$(cut -c1-64 "$IMG.sha256")" ] || die "$IMG does not match $IMG.sha256"
+if [ ! -f "$WORK/build/params" ]; then
+    printf '%s\n' "$PARAMS" > "$WORK/build/params.new"
+    mv "$WORK/build/params.new" "$WORK/build/params"
+fi
 echo
 echo "done: $IMG"
 cat "$IMG.sha256"

@@ -266,6 +266,7 @@ I="$GBOS_OUT/image/${GBOS_IMAGE_NAME:-googlebook-kano.img}"
 CMDLINE=$(python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import devprofile; print(" ".join(devprofile.make_entries(devprofile.load(sys.argv[2]), "console=ttyS0")["quiet"]))' "$BROOT/builder/lib" "${GBOS_PROFILE:-$BROOT/profiles/kano}")
 echo "entry ${GBOS_DEFAULT_ENTRY:-} editor ${GBOS_LOADER_EDITOR:-} adb ${GBOS_ADB_PUBKEY:-} kmod-ac ${GBOS_KMOD_AC:-} kmod-wf ${GBOS_KMOD_WAKEFILTER:-} cmdline $CMDLINE" > "$I"
 (cd "$GBOS_OUT/image" && sha256sum "${I##*/}" > "${I##*/}.sha256")
+if [ "${STUB_CORRUPT_IMAGE:-0}" = 1 ]; then echo damaged >> "$I"; fi
 echo build >> "$STUB_LOG/build"
 STUB
 # commands install.sh's host check asks for but the stubs never run (CI images lack some of them)
@@ -416,6 +417,23 @@ check "... cached base still identifies its original build" 'cmp -s "$T/build-sw
 iexpect "build-switch --update moves base and rebuilds" 0 "moving it to $WS/base.prev" GBOS_LAPIS_BUILD=99999999 -- --work "$WS" --update
 check "... records the new build and preserves the previous base" 'grep -Eq "^base-sources [0-9a-f]{64} build 99999999$" "$WS/base/install-sources" && cmp -s "$T/build-switch-sources" "$WS/base.prev/install-sources" && grep -qx "base-image 99999999" "$WS/base/kano-real.img" && grep -qx "base-image 16452207" "$WS/base.prev/kano-real.img"'
 iexpect "build-switch with unchanged selection reuses base and image" 0 "reusing $WS/build" GBOS_LAPIS_BUILD=99999999 -- --work "$WS"
+# Simulate interruption after the last successful generation moved to .prev.
+mv "$WS/build" "$WS/build-staged"
+mv "$WS/base" "$WS/base-staged"
+mkdir "$WS/build" "$WS/base"
+touch "$WS/base/BUILD-DONE"  # interruption before install.sh recorded the base sources
+echo partial > "$WS/build/image.log"
+echo partial > "$WS/base/base.log"
+cp "$WS/build.prev/image/googlebook-kano.img" "$T/previous-image"
+iexpect "retry after interruption rebuilds both unfinished stages" 0 "^done:" GBOS_LAPIS_BUILD=99999999 -- --work "$WS" --update
+check "retry preserves the previous completed base" 'cmp -s "$T/build-switch-sources" "$WS/base.prev/install-sources"'
+check "retry preserves the previous completed image" 'cmp -s "$T/previous-image" "$WS/build.prev/image/googlebook-kano.img"'
+check "retry retains the interrupted logs" 'grep -qx partial "$WS/base.incomplete/base.log" && grep -qx partial "$WS/build.incomplete/image.log"'
+: > "$WS/build/params"  # a pre-atomic write interrupted after creating the file
+iexpect "another interrupted retry never overwrites saved output" 2 "move $WS/build.incomplete aside" GBOS_LAPIS_BUILD=99999999 -- --work "$WS" --update
+check "both generations and earlier logs remain in place" 'test -f "$WS/build/image/googlebook-kano.img" && cmp -s "$T/previous-image" "$WS/build.prev/image/googlebook-kano.img" && grep -qx partial "$WS/build.incomplete/image.log"'
+iexpect "a new image that fails verification stops the build" 2 "does not match" STUB_CORRUPT_IMAGE=1 -- --work "$T/bad-build"
+check "verification failure leaves no completed generation marker" '[ ! -e "$T/bad-build/build/params" ]'
 iexpect "--update with changed builder sources: build moved to build.prev and rebuilt" 0 "moving it to $W/build.prev" -- --work "$W" --update
 check "... a new image was built" 'grep -q "^build$" "$T/log/build" && [ -d "$W/build.prev" ] && [ -f "$W/build/image/googlebook-kano.img" ]'
 undo_append "$R/builder/vendor.sh"

@@ -206,6 +206,7 @@ bash install/update.sh --work ~/gbos-work --disk /dev/disk/by-id/usb-<你的隨�
 
 1. `install.sh --update`：
    - 原始碼變了，舊的 base 或映像就移到 `base.prev`／`build.prev`；
+   - 如果重建中斷，重試時會保留已有的 `.prev`，將未完成的目錄移到 `base.incomplete` 或 `build.incomplete`。若同名目錄已存在，請先查看紀錄並把該目錄移到別處，再重試。
    - 用保存在 `~/gbos-work/keys/vbmeta.pem` 的 AVB 金鑰與 `~/gbos-work/keys/apex-keys/` 的 APEX payload／container keyset 重建。AVB 金鑰旁的 `apex-keys/` 目錄是簽章身分的一部分；請和 AVB 金鑰放在一起、一起備份，每次更新都用同一對建置。若 `GBOS_AVB_KEY` 指到暫存目錄裡的複本，預設 keyset 目錄會跟著變、每次建置都會產生全新的 APEX keyset；請把 `GBOS_APEX_KEYS_DIR` 指到固定的持久目錄。v0.1.0 的工作目錄第一次執行時，會從 `base/keys/` 複製 AVB 金鑰；APEX keyset 則由首次啟用 IFMA 修補的建置建立並持續沿用。
 2. `sudo install/write-usb.sh --keep-data <映像> <隨身碟>`：
    - 和全新寫入一樣的防呆：只接受 USB 整顆碟、不能是系統碟或使用中、要輸入序號；
