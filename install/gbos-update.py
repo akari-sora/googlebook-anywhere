@@ -1394,7 +1394,12 @@ class Fat:
         except subprocess.TimeoutExpired:
             raise RuntimeError(f"mdir was not done with the boot partition after {FAT_LIMIT} s")
         if r.returncode:
-            return []
+            # mdir fails both for a missing directory and for I/O errors.
+            # Only a readable parent can establish that e.g. /gbos is absent.
+            parent, _, name = path.rstrip("/").rpartition("/")
+            if name and all(item.casefold() != name.casefold() for item in self.ls(parent or "/")):
+                return []
+            raise Refuse(f"cannot list {path} on the boot partition")
         return [l.strip().rstrip("/").split("/")[-1] for l in r.stdout.splitlines() if l.strip().rstrip("/")]
 
     def exists(self, path):

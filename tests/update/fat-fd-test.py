@@ -16,6 +16,21 @@ spec.loader.exec_module(u)
 
 
 class DescriptorTests(unittest.TestCase):
+    def test_unreadable_update_directory_is_not_an_absent_state_file(self):
+        fat = u.Fat('fixture', '/tmp')
+        for root, failed in (('::/loader/\n', False), ('::/GBOS/\n', True), (None, True)):
+            def listing(cmd, **kwargs):
+                if cmd[-1] == '::/' and root is not None:
+                    return subprocess.CompletedProcess(cmd, 0, root, '')
+                return subprocess.CompletedProcess(cmd, 1, '', 'read error')
+
+            with self.subTest(root=root), patch.object(u.subprocess, 'run', side_effect=listing):
+                if failed:
+                    with self.assertRaisesRegex(u.Refuse, 'cannot list'):
+                        fat.exists(u.STATE)
+                else:
+                    self.assertFalse(fat.exists(u.STATE))
+
     def test_each_mtools_operation_passes_only_its_descriptor(self):
         with tempfile.TemporaryDirectory() as tmp:
             image = Path(tmp) / 'disk'
