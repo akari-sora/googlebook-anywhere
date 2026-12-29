@@ -8,8 +8,11 @@
 #define OK(x) do{VkResult r_=(x);if(r_){printf("FAIL %s = %d\n",#x,r_);return 1;}}while(0)
 static uint32_t pick(VkPhysicalDevice pd,uint32_t bits,VkMemoryPropertyFlags f){VkPhysicalDeviceMemoryProperties m;vkGetPhysicalDeviceMemoryProperties(pd,&m);
  for(uint32_t i=0;i<m.memoryTypeCount;i++)if((bits>>i&1)&&(m.memoryTypes[i].propertyFlags&f)==f)return i;return 0;}
-int main(){
- int W=2304,H=1208;
+// guest-yv12-test [WIDTH HEIGHT]: one YV12 buffer of that size (2304x1208 if none), sampled through Vulkan in its four quadrants.
+int main(int argc,char**argv){
+ int W=argc>2?atoi(argv[1]):2304,H=argc>2?atoi(argv[2]):1208;
+ if(W<2||H<2||W&1||H&1){puts("FAIL size: even width and height, at least 2");return 1;}
+ printf("size %dx%d\n",W,H);
  AHardwareBuffer_Desc d={.width=W,.height=H,.layers=1,.format=0x32315659,.usage=AHARDWAREBUFFER_USAGE_CPU_WRITE_OFTEN|AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE};
  AHardwareBuffer*b;if(AHardwareBuffer_allocate(&d,&b)){puts("FAIL allocate");return 1;}
  AHardwareBuffer_Planes p;if(AHardwareBuffer_lockPlanes(b,AHARDWAREBUFFER_USAGE_CPU_WRITE_OFTEN,-1,NULL,&p)){puts("FAIL lock");return 1;}
