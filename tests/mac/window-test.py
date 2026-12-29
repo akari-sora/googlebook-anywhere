@@ -129,6 +129,19 @@ with tempfile.TemporaryDirectory(prefix="gbos-window.", dir="/tmp") as t:   # /t
         parked.sendall(b"off\n")
         vm.ended()
 
+    # The lid shut right after the window: QEMU is still LOCKING, and must be paused for the sleep all the same.
+    vm = VM("lid"); vm.open(); vm.close()
+    with socket.socket(socket.AF_UNIX) as host:
+        host.connect(str(vm.out / "run.sock")); host.sendall(b"sleep\n")
+        check("a sleep while locking pauses at once", until(lambda: "stop" in vm.guest(), 1), vm.guest())
+        check("the lock goes on to park it", until(lambda: vm.guest().count("stop") == 2), vm.guest())
+        host.sendall(b"wake\n"); time.sleep(.5)
+        check("a host wake does not resume a VM that was parked meanwhile", "cont" not in vm.guest(), vm.guest())
+        host.sendall(b"open\n")
+        check("the next open resumes it and sets its clock", until(lambda: vm.guest()[-2:] == ["cont", "VM_TIME"]), vm.guest())
+        host.sendall(b"off\n")
+        vm.ended()
+
     vm = VM("c", FAKE_GUEST="no-pin"); vm.open(); vm.close(); check("without a PIN it pauses at once", until(lambda: "stop" in vm.guest(), 2) and vm.guest() == ["VM_LOCK", "stop"], vm.guest())
     vm.p.send_signal(signal.SIGTERM); check("a logout during the pause still shuts Android down", vm.ended() and vm.guest()[2:] == ["cont", "VM_TIME", "VM_POWEROFF", "clean end"], vm.guest())
 

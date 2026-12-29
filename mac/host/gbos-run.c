@@ -208,7 +208,9 @@ static void watch_power(void) {
  IONotificationPortSetDispatchQueue(port, dispatch_queue_create("gbos.power", DISPATCH_QUEUE_SERIAL));
 }
 static void host_sleep(void) {
- if (!vm.opened || vm.state != RUNNING || vm.covered || vm.hostPaused) return;
+ // Any QEMU that is not parked yet (no window so far, the window just closed and LOCKING, or covered) must not run through
+ // the Mac's sleep: it would miss the stop and the VM_TIME on wake. A parked one (STOPPED) is resumed by the next open.
+ if (vm.state == STOPPED || vm.hostPaused) return;
  // A lost reply can mean that stop succeeded. Send cont on wake in either case.
  vm.hostPaused = true;
  if (monitor("stop")) note("host sleep: paused");
@@ -230,6 +232,7 @@ static void lock_guest(void) {
 }
 static void pause_guest(void) {
  vm.act = 0; vm.alone = now(); vm.look = vm.alone + 5; hang_up(&vm.serial); bool ok = monitor("stop"); vm.state = ok ? STOPPED : RUNNING;
+ if (ok) vm.hostPaused = false;   // parked now: the host wake must not resume it, the next open does (and sets the clock)
  note(ok ? vm.locked ? "paused" : "paused, not locked" : "could not pause");
 }
 static void window_closed(void) {
