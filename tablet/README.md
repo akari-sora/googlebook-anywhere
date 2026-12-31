@@ -4,7 +4,7 @@
 
 Google's official Googlebook OS (arm64 edition) as an app, beside the tablet's own Android. Part of [Googlebook Anywhere](../README.md).
 
-**In development.** There is nothing to download yet, and there is no date. The code is not in this repo yet.
+**In development.** There is nothing to download yet, and there is no date. A first test version comes out when our repair of the separation between apps has passed all our tests. The code is not in this repo yet.
 
 [![Install an app: a drawn Galaxy Tab S9 with a real screenshot of the Googlebook desktop, where Chrome shows iana.org](../showcase/way-app.webp)](../showcase/way-app.mp4)
 
@@ -29,7 +29,7 @@ Cut out of this recording: the login, waiting time, and about 9 seconds in which
 | Keyboard on the screen | No letters come up to tap (seen on the emulator), so typing needs a hardware keyboard for now: our app tells Googlebook OS that one is attached, even when there is none. With this setting off, typing on the screen worked on the tablet on 23 December, with an older build. We are working on a repair |
 | Google's Recorder app | Closes itself within about two seconds after its start. Googlebook OS also starts it by itself after booting; we saw it close after 14 of 24 boots of Googlebook OS on 23 December. It probably checks its surroundings; we do not change that |
 | Installing and updating apps | Apps installed or updated inside Googlebook OS do not start yet if they were made for Android 14 or newer. This includes updates of its own apps: once Chrome is updated, it no longer opens. After some time online, the Play Store updates itself and Google Play services, even if nobody has signed in; both then no longer work. The apps in the image as they come are not affected. Seen on an Android emulator, not on the tablet; we are working on it |
-| Separation between apps | Missing: an app inside Googlebook OS can read the private files of another one. Do not sign in there with an account that matters to you. Seen on an Android emulator; we are working on it |
+| Separation between apps | Missing: an app inside Googlebook OS can read the private files of another one. Do not sign in there with an account that matters to you. Seen on an Android emulator. A repair is written and in our tests; the app does not come out before they pass. The project's owner has approved the repair; nobody independent has checked it |
 | Download | None yet |
 
 Tested by us on one Galaxy Tab S9. Not tested: any other tablet.

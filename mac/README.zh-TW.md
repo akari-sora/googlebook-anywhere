@@ -4,6 +4,8 @@
 
 用你下載的 recovery 檔案，在 Apple 晶片 Mac 的虛擬機裡執行 Google 官方的 Googlebook OS（arm64 版）。這是 [Googlebook Anywhere](../README.zh-TW.md) 的一部分。
 
+版本 0.2.0，2026 年 12 月 31 日：[改了什麼](../CHANGELOG.md)（英文）。
+
 ![虛擬機裡的 Googlebook OS 桌面，開著「設定」和「檔案」，沒有登入任何帳號](../showcase/module-mac.webp)
 
 > 這不是 Google 的官方專案。repo 裡沒有 Google 復原映像裡的任何檔案：系統從 Google 的伺服器直接下載到你的電腦。
@@ -29,7 +31,7 @@ mac/setup.sh --check
 mac/setup.sh --download-recovery
 ```
 
-最後一行會用 Google 的檔案和開放原始碼元件，在你的 Mac 上建置 App 和它的磁碟。其中 QEMU（含它的函式庫）和 Cuttlefish 的元件是現成的（[運作方式](#運作方式)）。我們在 M5 Ultra 上花了 8 到 12 分鐘，包含下載；較小的 Mac 或較慢的網路會更久。完成後會印出開啟 App 的指令：
+最後一行會用 Google 的檔案和開放原始碼元件，在你的 Mac 上建置 App 和它的磁碟。其中 QEMU（含它的函式庫）和 Cuttlefish 的元件是現成的（[運作方式](#運作方式)）。我們在 M5 Ultra 上花了 8 到 12 分鐘，在 Mac mini M6（24 GB）上花了 10 到 14 分鐘，都包含下載；較小的 Mac 或較慢的網路會更久。完成後會印出開啟 App 的指令：
 
 ```sh
 open "$HOME/googlebook-mac/gbos-vm/work/host/Googlebook VM.app"
@@ -56,6 +58,7 @@ mac/setup.sh --recovery <recovery.zip>
 - **關閉視窗**時，如果 Android 有 PIN 或密碼就會先鎖定，然後暫停虛擬機。再開啟 App，約 0.2 秒就回來。虛擬機會保留 30 分鐘，或到 macOS 記憶體不足為止；之後 Android 會正常關機。在那之前它會一直占用記憶體。設定裡可以關掉這個功能。
 - App 選單的 **Shut Down and Quit** 會立刻將 Android 關機。
 - **滑鼠**：點一下就會鎖進視窗，按 Control-Option 放開。Mac 和 Android 不共用剪貼簿。
+- **睡眠**：Mac 睡眠時，虛擬機會暫停；Mac 醒來後繼續執行，時間也是對的。如果只是 Android 的畫面變暗，鍵盤和滑鼠仍然連著，因為虛擬機會保持清醒。這樣會多用多少電池，我們沒有測量；自己用 `gbos-run` 啟動時，可以用 `GB_HVF_IDLE_GUARD=0` 關掉。
 - **按鍵**：Command 在 Android 裡是它自己的功能鍵，Command-C 會打開日曆。在 Android 裡複製和貼上，請用 Control-C 和 Control-V。
 - **視窗**：形狀和虛擬機的螢幕相同。Settings > Resolution 從下一次啟動開始生效。
 - **區域網路**：Android 進行設定時，macOS 會詢問是否允許「Googlebook VM」尋找區域網路上的裝置。**不回答也能上網**，由路由器提供 DNS 時（多數家庭是這樣）也一樣：在使用路由器當 DNS 的 Mac 上（M5 Ultra，macOS 27.2.1），詢問還開著的時候，查詢網域名稱和開啟網頁 3 次全部成功；我們的 M6 使用網際網路上的 DNS 伺服器，也一切正常。[Apple 的說明文件也寫了 DNS 的這個例外](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy)。這段期間連不到家裡網路上的其他裝置（兩台 Mac 共 12 次嘗試，成功 0 次）。**沒有測試**：按下「允許」或「不允許」之後的情況。按了「允許」，請當作每個 Android App 都連得到你家裡網路上的裝置。之後可以在「系統設定 > 隱私權與安全性 > 區域網路」更改。
@@ -75,7 +78,7 @@ mac/setup.sh --recovery <recovery.zip>
 | 相機、指紋、感應器 | 沒有 |
 | 把 App 拿到另一台 Mac | 請在那台上重新建置。App 沒有 Apple 開發者簽章。在自己的 Mac 上建置的可以正常打開；如果帶有「從網路下載」的標記，macOS 不會打開它，會說 Apple 無法驗證這個 App，只提供「完成」與「丟到垃圾桶」 |
 
-尚未測試或測量：M6 加 macOS 27.0 以外的任何 Mac（在 M5 Ultra 上啟動的那一次除外）、Mac 重新開機後的第一次啟動、虛擬機暫停時 Mac 進入睡眠，以及在比 M5 Ultra 小的機器上建置。暫停一小時的測試成功過一次，用的是較舊的映像。
+尚未測試或測量：M6 加 macOS 27.0 以外的任何 Mac（在 M5 Ultra 上啟動的那一次除外）、Mac 重新開機後的第一次啟動，以及在比 M6（24 GB）小的機器上建置。暫停一小時的測試成功過一次，用的是較舊的映像。**睡眠**在 Mac mini M6 上試過三次，每次一分鐘多，用指令觸發：開著視窗、沒有視窗、虛擬機已暫停。蓋上筆電螢幕和睡一整晚都沒有試過。
 
 ## 實測結果
 
@@ -87,6 +90,7 @@ mac/setup.sh --recovery <recovery.zip>
 | 接著從輸入 PIN 到桌面 | 0.72 秒（0.52 到 0.73） | 未測量 | 5 次 |
 
 - **條件**：2026 年 12 月 23 日，一台 Mac mini M6（24 GB 記憶體、macOS 27.0）。App 就是 `setup.sh` 建出來的那一個，用它自己的預設值：4 GB 記憶體、6 個處理器、Mac 的解析度（1920x1080）。App 在一台 M5 Ultra 上建置，再複製到 M6；它的磁碟是在 M6 上製作的，系統檔案的雜湊值相同。由 macOS 打開 App，和連按兩下相同。數字是中位數，括號裡是範圍。這裡的啟動是真正從關機開始，沒有使用存好的狀態。磁碟事先設定過（跑完設定、設好 PIN），再用同樣的設定啟動過三次，檔案已經在 Mac 的快取裡。兩種版本輪流執行：同一個 App，差別只在下面五個開關。如果某一次執行期間 macOS 壓縮或解壓縮超過 100 MiB 記憶體，那一次就不計入；這次一次都沒有發生。
+- **版本 0.2.0** 的啟動和這裡測的版本一樣快：到 Android 回報啟動完成為止，兩個版本都是 6.4 秒（各 6 次、輪流啟動的中位數，Mac mini M6，磁碟還沒完成設定）。表裡的時間沒有重測。
 - **在這些測量之後**，App 又改了一次：和 Command 一起按的鍵，以及 macOS 區域網路詢問裡的說明文字。再測一次：剛複製過去的 App 第一次啟動 5.70 秒，之後 2.70 到 2.75 秒（n=3）；再次打開 0.19 到 0.22 秒（n=4）。有一輪依照上面的規則不計入。
 - **較早版本的 App** 測得的有：最後兩列（由測試工具啟動，虛擬機有 6 GB 記憶體、1280x800 的螢幕）、上面提到的第一次啟動，以及下面兩點裡的時間。之後我們移除了一個剪貼簿連接埠、一個節省記憶體的選項和軟體安全晶片，也改了視窗，以及失敗後的第二次啟動。用同樣的工具和設定，現在的版本從關機啟動是 2.39 秒（2.34 到 2.40 秒，n=4，另有一次依上面的標準不計入）；當時是 2.38 秒對 17.76 秒（n=4 與 5）。
 - 「**登入畫面**」是指畫面從那一張開始就不再改變，只有最上方顯示時鐘的那一列例外：在三次有錄影的啟動裡，那一列晚了 0.3 到 0.4 秒才完整出現。時間依據的是 App 自己對每一張畫面的紀錄（[`bench/visible.py`](bench/visible.py)）。對 Mac 螢幕連續拍照的結果，都在那之後 0.2 秒以內出現。
@@ -134,7 +138,7 @@ mac/setup.sh --recovery <recovery.zip>
 | `build/` | 工具、原始碼、Mac 端和 Android 端 |
 | `disk/` | 讀取 Google 的檔案，建置硬體分割區和磁碟；`reset-disk.py` 可以恢復成出廠狀態 |
 | `host/` | App、執行程式，以及 QEMU 的啟動程式 |
-| `patches/` | 我們對 gbos-vm、virglrenderer 和 CocoaSpice 的修改 |
+| `patches/` | 對 gbos-vm、virglrenderer、Mesa 和 CocoaSpice 的修改 |
 | `bench/` | 上面的時間是怎麼量的 |
 
 這些測試不需要網路、Google 的檔案或虛擬機。最後一個會在副本裡逐一拿掉檢查，如果沒有測試發現就算失敗：

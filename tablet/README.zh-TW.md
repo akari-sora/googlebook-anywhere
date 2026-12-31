@@ -4,7 +4,7 @@
 
 以 App 的形式執行 Google 官方的 Googlebook OS（arm64 版），和平板原本的 Android 並存。這是 [Googlebook Anywhere](../README.zh-TW.md) 的一部分。
 
-**開發中**。目前還沒有東西可以下載，也還沒有日期。程式碼還不在這個 repo 裡。
+**開發中**。目前還沒有東西可以下載，也還沒有日期。等 App 之間隔離的修復通過我們的全部測試，就會推出第一個測試版。程式碼還不在這個 repo 裡。
 
 [![安裝 App：繪製的 Galaxy Tab S9，螢幕上是 Googlebook 桌面的實機截圖，Chrome 開著 iana.org](../showcase/way-app.zh-TW.webp)](../showcase/way-app.zh-TW.mp4)
 
@@ -29,7 +29,7 @@
 | 螢幕鍵盤 | 螢幕上不會出現可以點的字母（在模擬器上看到的），所以目前打字需要實體鍵盤：就算沒有接，我們的 App 也會告訴 Googlebook OS 已經接上了。12 月 23 日在平板上用較舊的版本、關閉這項設定時，可以在螢幕上打字。我們正在處理 |
 | Google 的錄音程式「Recorder」 | 啟動後大約兩秒內就自己關閉。Googlebook OS 開機後也會自己啟動它；12 月 23 日的 24 次開機裡，有 14 次看到它關閉。可能是它會檢查執行環境，這部分我們不更動 |
 | 安裝和更新 App | 在 Googlebook OS 裡安裝或更新的 App，如果是為 Android 14 或更新版本製作的，目前還無法啟動。內建 App 的更新也一樣：Chrome 更新之後就打不開。連上網路一段時間後，就算沒有人登入，Play 商店也會更新自己和 Google Play 服務，之後兩者都不能用。映像檔裡原本的 App 不受影響。這是在 Android 模擬器上看到的，在平板上沒有看到；正在處理 |
-| App 之間的隔離 | 還沒有：Googlebook OS 裡的 App 可以讀到另一個 App 的私人檔案。請不要在裡面登入重要的帳號。這是在 Android 模擬器上看到的；正在處理 |
+| App 之間的隔離 | 還沒有：Googlebook OS 裡的 App 可以讀到另一個 App 的私人檔案。請不要在裡面登入重要的帳號。這是在 Android 模擬器上看到的。修復已經寫好，正在測試，測試沒有全部通過就不會推出 App。這個修復由專案擁有者認可，沒有經過獨立的第三方檢查 |
 | 下載 | 還沒有 |
 
 我們在一台 Galaxy Tab S9 上實測過。其他平板都還沒有測試過。

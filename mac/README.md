@@ -4,6 +4,8 @@
 
 Runs Google's official Googlebook OS (arm64 edition) in a virtual machine on a Mac with Apple silicon, from the recovery file you download. Part of [Googlebook Anywhere](../README.md).
 
+Version 0.2.0, 31 December 2026: [what changed](../CHANGELOG.md).
+
 ![The desktop of Googlebook OS in the virtual machine, with Settings and Files open, without an account](../showcase/module-mac.webp)
 
 > This is not an official Google project. The repo contains no file from Google's recovery image: the system goes from Google's server straight to your computer.
@@ -29,7 +31,7 @@ mac/setup.sh --check
 mac/setup.sh --download-recovery
 ```
 
-The last line builds the app and its disk on your Mac, from Google's file and open source parts. QEMU with its libraries and the parts of Cuttlefish come ready-made ([how it works](#how-it-works)). It took us 8 to 12 minutes on an M5 Ultra, downloads included; expect more on a smaller Mac and with a slower connection. It ends with the line that opens the app:
+The last line builds the app and its disk on your Mac, from Google's file and open source parts. QEMU with its libraries and the parts of Cuttlefish come ready-made ([how it works](#how-it-works)). It took us 8 to 12 minutes on an M5 Ultra and 10 to 14 minutes on a Mac mini M6 with 24 GB, downloads included; expect more on a smaller Mac and with a slower connection. It ends with the line that opens the app:
 
 ```sh
 open "$HOME/googlebook-mac/gbos-vm/work/host/Googlebook VM.app"
@@ -56,6 +58,7 @@ Run it again after an interruption: it goes on where it stopped. After a `git pu
 - **Closing the window** locks Android if it has a PIN or a password, and pauses the machine. Opening the app again brings it back in about 0.2 seconds. It is kept for 30 minutes, or until macOS runs short of memory; then Android is shut down cleanly. Until then it keeps its memory. Settings has a switch for this.
 - **Shut Down and Quit** in the app's menu ends Android at once.
 - **Mouse:** click to capture it, Control-Option releases it. The Mac and Android do not share a clipboard.
+- **Sleep:** while your Mac sleeps, the machine is paused. When the Mac wakes, it goes on with the right time. If only Android's screen goes dark, keyboard and mouse stay connected: the virtual machine stays awake for that. We have not measured what this costs on battery; `GB_HVF_IDLE_GUARD=0` switches it off for a machine that you start with `gbos-run`.
 - **Keys:** Command is a key of Android's own there: Command-C opens the calendar. Inside Android, copy and paste with Control-C and Control-V.
 - **Window:** it has the shape of the guest's screen. Settings > Resolution applies to the next start.
 - **Local network:** during Android's setup, macOS asks whether "Googlebook VM" may find devices on your local network. **The internet works without an answer**, also if your router answers DNS, as in most homes: on a Mac that uses its router for DNS (M5 Ultra, macOS 27.2.1), names and a web page worked 3 of 3 times while the question was open, and on our M6, which uses a DNS server on the internet, they worked too. [Apple describes this exception for DNS](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy). Other devices in your home network could not be reached meanwhile (0 of 12 attempts on the two Macs). **Not tested:** what happens after "Allow" or "Don't Allow". Expect Allow to open the devices in your home network to every Android app. You can change the answer in System Settings > Privacy & Security > Local Network.
@@ -75,7 +78,7 @@ Run it again after an interruption: it goes on where it stopped. After a `git pu
 | Camera, fingerprint, sensors | Not there |
 | The app on another Mac | Build it there. It has no signature of an Apple developer. Built on your own Mac it opens normally. If it carries the mark of a download, macOS does not open it: it says that Apple could not verify the app and offers only "Done" and "Move to Trash" |
 
-Not tested or measured: any Mac other than the M6 with macOS 27.0 (apart from that one start on an M5 Ultra), the first start after a restart of the Mac, a Mac that sleeps while the machine is paused, and building on anything smaller than an M5 Ultra. One pause of an hour worked, with an older version of the image.
+Not tested or measured: any Mac other than the M6 with macOS 27.0 (apart from that one start on an M5 Ultra), the first start after a restart of the Mac, and building on anything smaller than an M6 with 24 GB. One pause of an hour worked, with an older version of the image. **Sleep** was tried three times on the Mac mini M6, more than a minute each and set off by a command: with the window open, without a window, and with the machine paused. A closed lid and a whole night were not tried.
 
 ## Measured results
 
@@ -87,6 +90,7 @@ Not tested or measured: any Mac other than the M6 with macOS 27.0 (apart from th
 | From there: PIN to desktop | 0.72 s (0.52 to 0.73) | not measured | 5 |
 
 - **Conditions:** 23 December 2026, one Mac mini M6 with 24 GB of memory and macOS 27.0. The app as `setup.sh` builds it, with its own settings: 4 GB, 6 processors, the Mac's resolution (1920x1080). The app was built on an M5 Ultra and copied to the M6; its disk was made on the M6, with the same system files by hash. macOS opened the app, as after a double-click. Medians, with the range in brackets. A cold start is a real one, from off and without a saved state. The disk was set up before (setup done, PIN set) and started three times with these settings, and its files were in the Mac's cache. Both versions took turns: the same app, with and without the five switches below. A run would have been left out if macOS had packed or unpacked more than 100 MiB of memory during it; none was.
+- **Version 0.2.0** starts as fast as the version measured here: 6.4 s with both until Android reports that its start is complete (medians of 6 starts each, in turns, on a Mac mini M6 with disks that were not set up). The times in the table were not taken again.
 - **After these runs** the app changed once more: keys pressed together with Command, and the sentence in macOS's question about the local network. Measured again: 5.70 s for the first start of the newly copied app, then 2.70 to 2.75 s (n=3); opened again 0.19 to 0.22 s (n=4). One round is left out by the rule above.
 - **An earlier version of the app** gave the last two rows (started by a test tool, with 6 GB and 1280x800), the first start above and the two times in the next two points. Since then we removed a clipboard port, a memory-saving option and a software security chip, and changed the window and the second start after a failure. With that tool and those settings a cold start takes 2.39 s with the present version (2.34 to 2.40 s, n=4, one more left out by the rule above); before it was 2.38 s against 17.76 s (n=4 and 5).
 - **"Login screen"** is the first picture after which the screen stays as it is, apart from the line with the clock at the top: in three recorded starts, that line was complete 0.3 to 0.4 s later. The time comes from the app's own record of every frame ([`bench/visible.py`](bench/visible.py)). Pictures of the Mac's display showed the login screen within 0.2 s of that.
@@ -134,7 +138,7 @@ At the end, `setup.sh` compares the image with the one we tested, by hash.
 | `build/` | Tools, sources, the Mac side and the Android side |
 | `disk/` | Reads Google's file, builds the hardware partition and the disk; `reset-disk.py` is the factory reset |
 | `host/` | The app, the runner and the launcher for QEMU |
-| `patches/` | Our changes to gbos-vm, virglrenderer and CocoaSpice |
+| `patches/` | Changes to gbos-vm, virglrenderer, Mesa and CocoaSpice |
 | `bench/` | How the times above were taken |
 
 The tests need no network, no Google file and no virtual machine. The last one takes checks out of a copy, one at a time, and fails if no test notices:
