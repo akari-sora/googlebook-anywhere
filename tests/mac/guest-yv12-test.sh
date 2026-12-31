@@ -5,7 +5,8 @@
 #   tests/mac/guest-yv12-test.sh             build only (needs ANDROID_NDK: `source $GB_HVF_ROOT/toolchain/env.sh`)
 #   tests/mac/guest-yv12-test.sh SERIAL      build, then run it in a running VM over adb (gbos-run ... --adb-port PORT,
 #                                            `adb connect 127.0.0.1:PORT`, SERIAL is 127.0.0.1:PORT)
-# The widths: 2304 (a multiple of 64), and video sizes whose rows are not: 1080x1920, 720x1280, 854x480.
+# The widths: 2304 (a multiple of 64) and video sizes. 720, 848, 1200, 360 and 2160 are the ones where a row aligned to 16 bytes and
+# one aligned to 32 differ; 1080 and 854 are the same with both.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 NDK=${ANDROID_NDK:?source the tool chain first: . \$GB_HVF_ROOT/toolchain/env.sh}
@@ -18,7 +19,7 @@ echo "PASS guest-yv12-test.c builds"
 [ $# -ge 1 ] || exit 0
 adb -s "$1" push "$T/guest-yv12-test" /data/local/tmp/guest-yv12-test >/dev/null
 fail=0
-for size in "2304 1208" "1080 1920" "720 1280" "854 480"; do
+for size in "2304 1208" "1080 1920" "720 1280" "854 480" "848 480" "1200 1920" "360 640" "2160 3840" "1080 1920 part" "720 1280 part"; do
 	if adb -s "$1" shell /data/local/tmp/guest-yv12-test $size > "$T/out" 2>&1 && grep -q 'YV12_SAMPLING PASS' "$T/out"
 	then echo "PASS YV12 ${size/ /x}"; else echo "FAIL YV12 ${size/ /x}"; sed 's/^/    /' "$T/out"; fail=1; fi
 done

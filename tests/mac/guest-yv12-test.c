@@ -9,17 +9,18 @@
 static uint32_t pick(VkPhysicalDevice pd,uint32_t bits,VkMemoryPropertyFlags f){VkPhysicalDeviceMemoryProperties m;vkGetPhysicalDeviceMemoryProperties(pd,&m);
  for(uint32_t i=0;i<m.memoryTypeCount;i++)if((bits>>i&1)&&(m.memoryTypes[i].propertyFlags&f)==f)return i;return 0;}
 // guest-yv12-test [WIDTH HEIGHT]: one YV12 buffer of that size (2304x1208 if none), sampled through Vulkan in its four quadrants.
+// A third word locks all but the last two rows, as a decoder does with a cropped picture.
 int main(int argc,char**argv){
  int W=argc>2?atoi(argv[1]):2304,H=argc>2?atoi(argv[2]):1208;
  if(W<2||H<2||W&1||H&1){puts("FAIL size: even width and height, at least 2");return 1;}
  printf("size %dx%d\n",W,H);
  AHardwareBuffer_Desc d={.width=W,.height=H,.layers=1,.format=0x32315659,.usage=AHARDWAREBUFFER_USAGE_CPU_WRITE_OFTEN|AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE};
  AHardwareBuffer*b;if(AHardwareBuffer_allocate(&d,&b)){puts("FAIL allocate");return 1;}
- AHardwareBuffer_Planes p;if(AHardwareBuffer_lockPlanes(b,AHARDWAREBUFFER_USAGE_CPU_WRITE_OFTEN,-1,NULL,&p)){puts("FAIL lock");return 1;}
+ ARect most={0,0,W,H-2};AHardwareBuffer_Planes p;if(AHardwareBuffer_lockPlanes(b,AHARDWAREBUFFER_USAGE_CPU_WRITE_OFTEN,-1,argc>3?&most:NULL,&p)){puts("FAIL lock");return 1;}
  printf("planes=%u pitch %u %u %u\n",p.planeCount,p.planes[0].rowStride,p.planes[1].rowStride,p.planes[2].rowStride);
  /* lockPlanes order: Y, Cb, Cr.  quadrants: red green blue white */
  int Y[4]={81,145,41,235},U[4]={90,54,240,128},V[4]={240,34,110,128};
- for(int y=0;y<H;y++)for(int x=0;x<W;x++){int q=(y>=H/2)*2+(x>=W/2);
+ for(int y=0;y<(argc>3?H-2:H);y++)for(int x=0;x<W;x++){int q=(y>=H/2)*2+(x>=W/2);
   ((uint8_t*)p.planes[0].data)[y*p.planes[0].rowStride+x]=Y[q];
   if(!(x&1)&&!(y&1)){((uint8_t*)p.planes[1].data)[y/2*p.planes[1].rowStride+x/2*p.planes[1].pixelStride]=U[q];
    ((uint8_t*)p.planes[2].data)[y/2*p.planes[2].rowStride+x/2*p.planes[2].pixelStride]=V[q];}}
