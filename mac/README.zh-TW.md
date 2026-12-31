@@ -54,6 +54,8 @@ mac/setup.sh --recovery <recovery.zip>
 ## 日常使用
 
 - **關閉視窗**時，如果 Android 有 PIN 或密碼就會先鎖定，然後暫停虛擬機。再開啟 App，約 0.2 秒就回來。虛擬機會保留 30 分鐘，或到 macOS 記憶體不足為止；之後 Android 會正常關機。在那之前它會一直占用記憶體。設定裡可以關掉這個功能。
+- **Mac 進入睡眠**時，會先暫停虛擬機。Mac 喚醒後，虛擬機會繼續執行並重新對時；視窗已經關閉的話，就維持暫停。目前只用模擬的 macOS 通知測試過，還沒有在真的睡眠過的 Mac 上試過。
+- **Android 的螢幕變暗**時，它的處理器會保持清醒，這樣鍵盤和滑鼠才能喚醒螢幕。還沒有人回報在執行中的虛擬機裡測試過，也沒有測量這樣會多用多少電。
 - App 選單的 **Shut Down and Quit** 會立刻將 Android 關機。
 - **滑鼠**：點一下就會鎖進視窗，按 Control-Option 放開。Mac 和 Android 不共用剪貼簿。
 - **按鍵**：Command 在 Android 裡是它自己的功能鍵，Command-C 會打開日曆。在 Android 裡複製和貼上，請用 Control-C 和 Control-V。
@@ -67,6 +69,7 @@ mac/setup.sh --recovery <recovery.zip>
 |---|---|
 | 設定精靈、PIN、桌面、視窗、應用程式 | 可用。沒有登入帳號時，桌面上 Google Tips App 的小工具過了 5 分鐘仍在轉圈，原因不明 |
 | 繪圖 | OpenGL ES 和 Vulkan，由 Mac 的繪圖晶片處理。最高每秒 60 張。少數 WebGL 頁面可能選錯顏色（flat shading） |
+| 影片 | 把影片當成材質來畫的 App 不會再自己結束，例如 Magic Pointer 的第一頁。那一頁由 YeiSimon 在 M5 的 Mac 上手動確認過（[pull request 1](https://github.com/akari-sora/googlebook-anywhere/pull/1)），我們自己還沒試過。依我們的計算，寬 720 像素的影片（手機直拍常見的尺寸）還是不能這樣畫 |
 | 聲音、網路、鍵盤、滑鼠 | 可用。沒有測試麥克風 |
 | 藍牙 | 只有虛擬的無線電，而且要裝了 Android 模擬器才有。不能配對真實的裝置 |
 | 金鑰儲存 | 以軟體處理。沒有安全晶片，所以 Android 裡的任何東西都不能依賴硬體安全，雖然 Android 自己把這種儲存方式稱為「可信執行環境」（trusted environment） |
@@ -75,7 +78,7 @@ mac/setup.sh --recovery <recovery.zip>
 | 相機、指紋、感應器 | 沒有 |
 | 把 App 拿到另一台 Mac | 請在那台上重新建置。App 沒有 Apple 開發者簽章。在自己的 Mac 上建置的可以正常打開；如果帶有「從網路下載」的標記，macOS 不會打開它，會說 Apple 無法驗證這個 App，只提供「完成」與「丟到垃圾桶」 |
 
-尚未測試或測量：M6 加 macOS 27.0 以外的任何 Mac（在 M5 Ultra 上啟動的那一次除外）、Mac 重新開機後的第一次啟動、虛擬機暫停時 Mac 進入睡眠，以及在比 M5 Ultra 小的機器上建置。暫停一小時的測試成功過一次，用的是較舊的映像。
+尚未測試或測量：M6 加 macOS 27.0 以外的任何 Mac（在 M5 Ultra 上啟動的那一次除外）、Mac 重新開機後的第一次啟動、Mac 真的進入睡眠（不論虛擬機正在執行或已經暫停），以及在比 M5 Ultra 小的機器上建置。暫停一小時的測試成功過一次，用的是較舊的映像。
 
 ## 實測結果
 
@@ -134,7 +137,7 @@ mac/setup.sh --recovery <recovery.zip>
 | `build/` | 工具、原始碼、Mac 端和 Android 端 |
 | `disk/` | 讀取 Google 的檔案，建置硬體分割區和磁碟；`reset-disk.py` 可以恢復成出廠狀態 |
 | `host/` | App、執行程式，以及 QEMU 的啟動程式 |
-| `patches/` | 我們對 gbos-vm、virglrenderer 和 CocoaSpice 的修改 |
+| `patches/` | 我們對 gbos-vm、virglrenderer、Mesa 和 CocoaSpice 的修改 |
 | `bench/` | 上面的時間是怎麼量的 |
 
 這些測試不需要網路、Google 的檔案或虛擬機。最後一個會在副本裡逐一拿掉檢查，如果沒有測試發現就算失敗：
@@ -146,6 +149,8 @@ python3 -I tests/mac/disk-test.py
 python3 -I tests/mac/window-test.py # 也需要 Command Line Tools
 python3 -I tests/mac/mutate.py
 ```
+
+`tests/mac/guest-yv12-test.sh` 不在其中：它在已經啟動的虛擬機裡執行，檢查四種尺寸的影片畫面顏色對不對。預期 720x1280 不會通過。
 
 ## 授權與致謝
 
