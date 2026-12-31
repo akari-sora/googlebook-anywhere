@@ -53,7 +53,7 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 **Install an app**
 
-**Test version 0.1.0.** So far run on an emulator only; earlier builds ran on one Galaxy Tab S9. Do not sign in with an account that matters to you
+**Test version 0.1.0.** This package has run on an emulator only so far; private test builds of the same source ran on one Galaxy Tab S9. Do not sign in with an account that matters to you
 
 **You need** an Android tablet with 8 GB of memory and 11 GB of free space
 

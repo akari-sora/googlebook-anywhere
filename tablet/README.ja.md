@@ -6,7 +6,7 @@
 >
 > - **大切なアカウントでログインしないでください。**
 > - 中のアプリどうしは、分離されていないものとして扱ってください。分離の修正はプロジェクトの所有者が承認したもので、第三者による独立した確認は受けていません。
-> - このバージョンは、まだエミュレーターでしか動かしていません。以前のテスト用ビルドは Galaxy Tab S9（1 台）で動かしました。
+> - このパッケージは、まだエミュレーターでしか動かしていません。タブレットではまだ起動していません。2027 年 1 月 1 日に、同じソースから作った非公開のテスト用ビルド 2 種類（スイッチの設定は公開パッケージと異なります）を、1 台の Samsung Galaxy Tab S9 で、短いテスト 2 回、合計 8 回起動しました。タップはすべてテスト用プログラムによるもので、人の手によるものはありません。デスクトップは毎回表示され、「ファイル」は 2 回とも開き、Chrome はアイコンから 4 回中 3 回開きました。画面上のキーボードで入力した一つのアドレスは、短いエラーページのあとにページが開きました。
 > - Google の公式プロジェクトではありません。
 >
 > **イメージについての Google の規約**。Google の[ダウンロードページ](https://developers.google.com/googlebook)には次のように書かれています。“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）同じページには、ソフトウェアのダウンロードと使用には [Google 利用規約](https://policies.google.com/terms)と [Google プライバシー ポリシー](https://policies.google.com/privacy)が適用されるとも書かれています。このプロジェクトは Google のリカバリーイメージのファイルを含まず、Google の許可も得ていません。規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。

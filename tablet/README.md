@@ -6,7 +6,7 @@
 >
 > - **Do not sign in with an account that matters to you.**
 > - Treat the apps inside as not separated from each other. The project's owner approved our repair of the separation; it has had no independent review.
-> - So far we have run this exact version on an emulator only. Earlier test builds ran on one Galaxy Tab S9.
+> - So far we have run this exact package on an emulator only. On 1 January 2027 two private test builds of this source version, with a different set of switches from the public package, were started eight times in all in two short sessions on one Samsung Galaxy Tab S9, with every tap made by a test program and none by hand: the desktop came up each time, Files opened in both tries, Chrome opened by its icon in three of four tries, and one web address typed on the on-screen keyboard opened its page after a brief error page. We have not started the public package itself on a tablet.
 > - This is not an official Google project.
 >
 > **Google's terms for the image.** Google's [download page](https://developers.google.com/googlebook) says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." The page also says that downloading and using the software is subject to the [Google Terms of Service](https://policies.google.com/terms) and the [Google Privacy Policy](https://policies.google.com/privacy). This project contains no file from Google's recovery image and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.

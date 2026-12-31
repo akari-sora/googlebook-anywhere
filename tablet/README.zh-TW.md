@@ -6,7 +6,7 @@
 >
 > - **請不要在裡面登入重要的帳號。**
 > - 請當作裡面的各個 App 之間沒有隔離。我們對隔離的修復由專案擁有者認可，沒有經過獨立的第三方檢查。
-> - 這個版本目前只在模擬器上跑過。更早的測試版本在一台 Galaxy Tab S9 上跑過。
+> - 這個安裝包目前只在模擬器上跑過，我們還沒有在平板上啟動過它。2027 年 1 月 1 日，我們用同一份原始碼的兩個未公開測試版（開關設定和公開的安裝包不同），在一台 Samsung Galaxy Tab S9 上做了兩次短測試，一共啟動 8 次。所有點按都由測試程式送出，沒有人動手。每次都進到桌面；「檔案」兩次都打開；用圖示開 Chrome，四次裡成功三次；用螢幕鍵盤輸入一個網址，先短暫出現錯誤頁，之後網頁才打開。
 > - 這不是 Google 的官方專案。
 >
 > **Google 對映像的條款**。Google 的[下載頁面](https://developers.google.com/googlebook)寫著：“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”（我們的翻譯：復原映像檔（recovery image）僅供在你個人的、或由組織管理的 Googlebook 裝置上使用；除非裝置隨附的授權條款明文允許，否則不得反組譯、反編譯、進行逆向工程、修改或再散布。）同一頁還寫明，下載和使用這套軟體須遵守 [Google 服務條款](https://policies.google.com/terms)和 [Google 隱私權政策](https://policies.google.com/privacy)。本專案不含 Google 復原映像裡的任何檔案，也沒有取得 Google 的許可。請自行閱讀條款，並判斷你是否可以這樣使用這個映像。

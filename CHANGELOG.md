@@ -4,7 +4,7 @@ What changed in the project as a whole, newest first. Changes of the PC installe
 
 ## 2026-12-31
 
-- **Tablet module: the first test version, 0.1.0.** Googlebook OS as an app on an Android tablet, beside the tablet's own Android. The app downloads the recovery image from Google itself; it contains no file from that image. So far this version has run on an emulator only; earlier builds ran on one Galaxy Tab S9.
+- **Tablet module: the first test version, 0.1.0.** Googlebook OS as an app on an Android tablet, beside the tablet's own Android. The app downloads the recovery image from Google itself; it contains no file from that image. So far this package has run on an emulator only; private test builds of the same source ran on one Galaxy Tab S9 (`tablet/README.md` says what was tried).
   - Do not sign in with an account that matters to you. Treat the apps inside as not separated from each other: the project's owner approved our repair of the separation, and it has had no independent review.
   - How to install, update and remove it, and what does not work yet: [tablet/README.md](tablet/README.md)
   - The source code of the app is in [`tablet/`](tablet/README.md#source-code-and-licences) now.
