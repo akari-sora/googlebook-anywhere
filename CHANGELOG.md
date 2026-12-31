@@ -2,6 +2,10 @@
 
 What changed in the project as a whole, newest first. Changes of the PC installer, version by version: [release notes](docs/RELEASE-NOTES.md) and [earlier versions](docs/RELEASE-HISTORY.md).
 
+## 2026-12-31
+
+- **Mac module: video, sleep, keyboard and mouse.** Apps that draw a video as a texture no longer end, as Magic Pointer did on its first page. The machine pauses when the Mac goes to sleep, and goes on with the right time when the Mac wakes. Keyboard and mouse still work after Android's screen has gone dark. By [YeiSimon](https://github.com/YeiSimon), in [pull request 1](https://github.com/akari-sora/googlebook-anywhere/pull/1). Run `git pull` and `mac/setup.sh` again. That brings the part about sleep. The other two are in the Android side, and your virtual disk keeps the one it has: `setup.sh` says how to make a new disk, **which erases everything you did in that Android**. [mac/README.md](mac/README.md)
+
 ## 2026-12-25
 
 - **PC installer v0.3.8.** Repairs a fault that can freeze the whole computer (`generic-x86`, `rog-ally` and `amd-hx370` images of v0.2.0 to v0.3.7). The fault is in the image: run `git pull`, build the image again and update the system. [Release notes](docs/RELEASE-NOTES.md)

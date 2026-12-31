@@ -54,6 +54,8 @@ Run it again after an interruption: it goes on where it stopped. After a `git pu
 ## Everyday use
 
 - **Closing the window** locks Android if it has a PIN or a password, and pauses the machine. Opening the app again brings it back in about 0.2 seconds. It is kept for 30 minutes, or until macOS runs short of memory; then Android is shut down cleanly. Until then it keeps its memory. Settings has a switch for this.
+- **When the Mac goes to sleep**, the machine is paused first. When the Mac wakes, it goes on and its clock is set again; with the window closed, it stays paused. So far this was tested with a stand-in for macOS's messages, not with a Mac that really slept.
+- **When Android's screen goes dark**, its processor stays awake, so that keyboard and mouse can wake the screen. What that costs in battery was not measured.
 - **Shut Down and Quit** in the app's menu ends Android at once.
 - **Mouse:** click to capture it, Control-Option releases it. The Mac and Android do not share a clipboard.
 - **Keys:** Command is a key of Android's own there: Command-C opens the calendar. Inside Android, copy and paste with Control-C and Control-V.
@@ -67,6 +69,7 @@ Run it again after an interruption: it goes on where it stopped. After a `git pu
 |---|---|
 | Setup, PIN, desktop, windows, apps | Works. Without an account, the widget of Google's Tips app on the desktop still showed its loading circle after 5 minutes; we do not know why |
 | Graphics | OpenGL ES and Vulkan, drawn by the Mac's graphics chip. 60 pictures a second at most. A few WebGL pages can pick a wrong colour (flat shading) |
+| Video | Also in apps that draw it as a texture, like the first page of Magic Pointer. Tested by YeiSimon on an M5 ([pull request 1](https://github.com/akari-sora/googlebook-anywhere/pull/1)), not by us yet |
 | Sound, internet, keyboard, mouse | Works. The microphone was not tested |
 | Bluetooth | Only a virtual radio, and only if the Android emulator is installed. Nothing real can be paired |
 | Key storage | In software. There is no security chip, so nothing in Android can rely on hardware security, although Android itself calls this storage a "trusted environment" |
@@ -75,7 +78,7 @@ Run it again after an interruption: it goes on where it stopped. After a `git pu
 | Camera, fingerprint, sensors | Not there |
 | The app on another Mac | Build it there. It has no signature of an Apple developer. Built on your own Mac it opens normally. If it carries the mark of a download, macOS does not open it: it says that Apple could not verify the app and offers only "Done" and "Move to Trash" |
 
-Not tested or measured: any Mac other than the M6 with macOS 27.0 (apart from that one start on an M5 Ultra), the first start after a restart of the Mac, a Mac that sleeps while the machine is paused, and building on anything smaller than an M5 Ultra. One pause of an hour worked, with an older version of the image.
+Not tested or measured: any Mac other than the M6 with macOS 27.0 (apart from that one start on an M5 Ultra), the first start after a restart of the Mac, a Mac that really sleeps, whether the machine is running or paused, and building on anything smaller than an M5 Ultra. One pause of an hour worked, with an older version of the image.
 
 ## Measured results
 
@@ -134,7 +137,7 @@ At the end, `setup.sh` compares the image with the one we tested, by hash.
 | `build/` | Tools, sources, the Mac side and the Android side |
 | `disk/` | Reads Google's file, builds the hardware partition and the disk; `reset-disk.py` is the factory reset |
 | `host/` | The app, the runner and the launcher for QEMU |
-| `patches/` | Our changes to gbos-vm, virglrenderer and CocoaSpice |
+| `patches/` | Our changes to gbos-vm, virglrenderer, Mesa and CocoaSpice |
 | `bench/` | How the times above were taken |
 
 The tests need no network, no Google file and no virtual machine. The last one takes checks out of a copy, one at a time, and fails if no test notices:
@@ -146,6 +149,8 @@ python3 -I tests/mac/disk-test.py
 python3 -I tests/mac/window-test.py # needs them too
 python3 -I tests/mac/mutate.py
 ```
+
+`tests/mac/guest-yv12-test.sh` is not one of them: it runs inside a started machine and checks the colours of video frames in six sizes.
 
 ## License and thanks
 

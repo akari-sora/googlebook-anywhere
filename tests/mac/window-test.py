@@ -130,7 +130,7 @@ with tempfile.TemporaryDirectory(prefix="gbos-window.", dir="/tmp") as t:   # /t
         vm.ended()
 
     # The lid shut right after the window: QEMU is still LOCKING, and must be paused for the sleep all the same.
-    vm = VM("lid"); vm.open(); vm.close()
+    vm = VM("lid"); vm.open(); vm.close(); until(lambda: "VM_LOCK" in vm.guest())   # not before: a newer connection takes the window's place
     with socket.socket(socket.AF_UNIX) as host:
         host.connect(str(vm.out / "run.sock")); host.sendall(b"sleep\n")
         check("a sleep while locking pauses at once", until(lambda: "stop" in vm.guest(), 1), vm.guest())

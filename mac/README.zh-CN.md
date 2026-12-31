@@ -54,6 +54,8 @@ mac/setup.sh --recovery <recovery.zip>
 ## 日常使用
 
 - **关闭窗口**时，如果 Android 有 PIN 或密码就会先锁定，然后暂停虚拟机。再打开 App，约 0.2 秒就回来。虚拟机会保留 30 分钟，或到 macOS 内存不足为止；之后 Android 会正常关机。在那之前它会一直占用内存。设置里可以关掉这个功能。
+- **Mac 进入睡眠**时，会先暂停虚拟机。Mac 唤醒后，虚拟机会继续运行并重新对时；窗口已经关闭的话，就保持暂停。目前只用模拟的 macOS 通知测试过，还没有在真的睡眠过的 Mac 上试过。
+- **Android 的屏幕变暗**时，它的处理器会保持唤醒，这样键盘和鼠标才能唤醒屏幕。没有测量这样会多用多少电。
 - App 菜单的 **Shut Down and Quit** 会立刻将 Android 关机。
 - **鼠标**：点击一下就会锁进窗口，按 Control-Option 释放。Mac 和 Android 不共用剪贴板。
 - **按键**：Command 在 Android 里是它自己的功能键，Command-C 会打开日历。在 Android 里复制和粘贴，请用 Control-C 和 Control-V。
@@ -67,6 +69,7 @@ mac/setup.sh --recovery <recovery.zip>
 |---|---|
 | 设置向导、PIN、桌面、窗口、应用 | 可用。没有登录账号时，桌面上 Google Tips App 的小组件过了 5 分钟仍在转圈，原因不明 |
 | 图形 | OpenGL ES 和 Vulkan，由 Mac 的图形芯片处理。最高每秒 60 帧。少数 WebGL 页面可能选错颜色（flat shading） |
+| 视频 | 把视频当成纹理来画的 App 也可用，例如 Magic Pointer 的第一页。由 YeiSimon 在 M5 上测试（[pull request 1](https://github.com/akari-sora/googlebook-anywhere/pull/1)），我们自己还没测过 |
 | 声音、网络、键盘、鼠标 | 可用。没有测试麦克风 |
 | 蓝牙 | 只有虚拟的无线电，而且要装了 Android 模拟器才有。不能配对真实的设备 |
 | 密钥存储 | 以软件处理。没有安全芯片，所以 Android 里的任何东西都不能依赖硬件安全，虽然 Android 自己把这种存储方式称为“可信执行环境”（trusted environment） |
@@ -75,7 +78,7 @@ mac/setup.sh --recovery <recovery.zip>
 | 相机、指纹、传感器 | 没有 |
 | 把 App 拿到另一台 Mac | 请在那台上重新构建。App 没有 Apple 开发者签名。在自己的 Mac 上构建的可以正常打开；如果带有“从网络下载”的标记，macOS 不会打开它，会说 Apple 无法验证这个 App，只提供“完成”和“移到废纸篓” |
 
-尚未测试或测量：M6 加 macOS 27.0 以外的任何 Mac（在 M5 Ultra 上启动的那一次除外）、Mac 重启后的第一次启动、虚拟机暂停时 Mac 进入睡眠，以及在比 M5 Ultra 小的机器上构建。暂停一小时的测试成功过一次，用的是较旧的镜像。
+尚未测试或测量：M6 加 macOS 27.0 以外的任何 Mac（在 M5 Ultra 上启动的那一次除外）、Mac 重启后的第一次启动、Mac 真的进入睡眠（不论虚拟机正在运行或已经暂停），以及在比 M5 Ultra 小的机器上构建。暂停一小时的测试成功过一次，用的是较旧的镜像。
 
 ## 实测结果
 
@@ -134,7 +137,7 @@ mac/setup.sh --recovery <recovery.zip>
 | `build/` | 工具、源代码、Mac 端和 Android 端 |
 | `disk/` | 读取 Google 的文件，构建硬件分区和磁盘；`reset-disk.py` 可以恢复成出厂状态 |
 | `host/` | App、运行程序，以及 QEMU 的启动程序 |
-| `patches/` | 我们对 gbos-vm、virglrenderer 和 CocoaSpice 的修改 |
+| `patches/` | 我们对 gbos-vm、virglrenderer、Mesa 和 CocoaSpice 的修改 |
 | `bench/` | 上面的时间是怎么测的 |
 
 这些测试不需要网络、Google 的文件或虚拟机。最后一个会在副本里逐一拿掉检查，如果没有测试发现就算失败：
@@ -146,6 +149,8 @@ python3 -I tests/mac/disk-test.py
 python3 -I tests/mac/window-test.py # 也需要 Command Line Tools
 python3 -I tests/mac/mutate.py
 ```
+
+`tests/mac/guest-yv12-test.sh` 不在其中：它在已经启动的虚拟机里运行，检查六种尺寸的视频画面颜色对不对。
 
 ## 许可证与致谢
 
