@@ -1,0 +1,21 @@
+The KeyMint binary built by tools/keymint contains:
+
+- Android Open Source Project: system/keymint, hardware/interfaces (security/keymint, secureclock, sharedsecret, rkp),
+  frameworks/native (libs/binder/rust, libs/binder/ndk headers and its Rust C++ wrapper). Copyright The Android Open
+  Source Project. Apache License 2.0.
+- AOSP system/librustutils (its system_properties module). Copyright The Android Open Source Project. Apache License 2.0.
+- BoringSSL (platform/external/boringssl). Copyright The BoringSSL Authors, The OpenSSL Project and others. Apache
+  License 2.0 and the further terms in its LICENSE file.
+- rust-openssl `openssl` (AOSP's copy) and `openssl-sys`. Copyright Steven Fackler and contributors. Apache-2.0 / MIT.
+- The Rust standard library (MIT OR Apache-2.0) and LLVM's libc++ (Apache-2.0 with LLVM exception).
+- From crates.io, each under its own licence (versions and checksums in Cargo.lock): aho-corasick, android_log-sys,
+  android_logger, async-trait, base16ct, bitflags, cfg-if, ciborium, ciborium-io, ciborium-ll, const-oid, coset, der,
+  der_derive, downcast-rs, enumn, env_filter, flagset, foreign-types, foreign-types-shared, generic-array, half, hex,
+  libc, log, memchr, once_cell, openssl, openssl-macros, pkcs1, pkcs8, proc-macro2, quote, regex, regex-automata, regex-syntax, sec1,
+  serde, serde_core, serde_derive, spki, static_assertions, syn, thiserror, thiserror-impl, typenum, unicode-ident,
+  x509-cert, zerocopy, zerocopy-derive, zeroize, zeroize_derive. MIT, Apache-2.0, Unlicense, BSD-2-Clause or
+  Unicode-3.0 as each crate states.
+
+The licence texts of all of these are in NOTICES, made from the source archive by notices.py; ship it with the binary.
+NOTICES covers every crate of Cargo.lock, so also crates that are only used while building (bindgen, cc and others), and
+the Rust toolchain's own list for the standard library and its dependencies.

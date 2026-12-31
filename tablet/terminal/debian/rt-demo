@@ -1,0 +1,9 @@
+#!/bin/bash
+# Typed into the original Terminal on rehost: facts, rterm-bench.sh 3, gcc install, bench again.
+# Results also land in ~/rt-demo/ for the host to read.
+mkdir -p ~/rt-demo; cd ~/rt-demo || exit 1
+{ date -u +%FT%TZ; uname -m; uname -n; id; cat /etc/debian_version; nproc; } 2>&1 | tee facts.txt
+rterm-bench.sh 3 2>&1 | tee bench-stock.txt
+bash /usr/local/bin/rterm-apt-gcc.sh 2>&1 | tee apt-gcc.txt
+rterm-bench.sh 3 2>&1 | tee bench-gcc.txt
+echo "rt-demo done $(date -u +%FT%TZ)" | tee done.txt

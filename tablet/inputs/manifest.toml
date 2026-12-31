@@ -1,0 +1,96 @@
+# What the build needs besides this source tree: where it comes from, its sha256, and the script that makes it.
+# tools/inputs/release-inputs.sh OUT makes all of it; tools/inputs/verify.sh OUT NAME ... checks it.
+
+[[input]]
+name = "quartz-root-p29"
+path = "quartz-root-p29"
+check = "root"
+sha256 = "774d405e0355f4965b50e18c285068b1a9e079e6ec0ca44400ca8aa40daa429a"
+size = 6246350989
+files = 5304
+reproducible = "bit"
+required = true
+script = "tools/inputs/build-quartz-root.sh"
+provenance = "Google's official Quartz recovery image, build 16560795 (HP/quartz/quartz:17/CL3B.260622.276.R2/16560795:user/release-keys): https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip, sha256 6acee001fe305b9e9dc32e98f46b2ab9687ab1568247f76805a796f6bc120ce1, 7,668,426,177 bytes, ETag \"700c870\"; zip member android-desktop_signed_recovery_image.bin sha256 bd4ae401cf03ab4732bd784a3fd9ed1e605f821f00e240e59c48de1d82fbd81f. Root = LP partition system_a, + system_ext_a at system_ext/, + product_a at product/, + the 40 APEX payloads of system, system_ext and product flattened into apex/ by tools/boot/apex_extract.py (the 6 vendor APEXes are not included)."
+
+[[input]]
+name = "scratch-from-root"
+path = "."
+check = "derived"
+sha256 = "e936e65bcd42e53b6e7fdf2c48c5eaccb70c677dc7e5ee60b59589a924a7f62f"
+files = 147
+size = 167203037
+reproducible = "bit"
+required = true
+script = "tools/inputs/derive-from-root.sh"
+provenance = "scratch/research/rehost-boot/bin: 18 Quartz libraries (libbinder_ndk.so, libbinder.so, libc.so, linker64, libart.so, ...); scratch/research/rehost-boot/ref: 127 files = mkoverlay.sh's REF (system/etc SELinux contexts and mappings, init rc files, linker.config.pb, build.prop, system_ext_property_contexts, apex-info.json, and product_property_contexts = the root's copy with comment and blank lines removed); plus restore/Phonesky.apk and policy/plat_sepolicy.cil (own rows). Table: tools/inputs/derive/from-root.txt."
+
+[[input]]
+name = "turnip-vulkan-kgsl"
+path = "s21/vulkan.kgsl.so"
+check = "file"
+sha256 = "f91f8f52eea3ecc03ffcf7972a45658995d7c5b4e5dbcece5b390336817e8eb6"
+size = 16442673
+reproducible = "bit"
+required = true
+script = "tools/inputs/build-turnip.sh"
+provenance = "Mesa 26.2.6 (https://archive.mesa3d.org/mesa-26.2.6.tar.xz, sha256 b9436b3e1a8be76fbd4823dc884f90596ab7c6ac5e1867a305e66ffccfb31a92, MIT), Turnip freedreno with the KGSL kernel interface, NDK r28c API 34. Every tool pinned in tools/inputs/turnip/pins.sh."
+
+[[input]]
+name = "aidlsrc"
+path = "gitignored/aidlsrc"
+check = "list"
+list = "tools/inputs/aidlsrc/aidlsrc.sha256"
+sha256 = "527148d76d3c7a05cbbfa573a266c2f1c2538487bd68ac0619f5d5168f2357df"
+size = 3855659
+files = 1088
+reproducible = "bit"
+required = true
+script = "tools/inputs/fetch-aidlsrc.sh"
+provenance = "AOSP googlesource main heads (found by git blob match, no local edits): platform/hardware/interfaces 1a56e38e (common, fmq, graphics allocator/common/composer, health, power AIDL, mapper stable-c; 713 files + 3 raw +archive tgz), platform/frameworks/native 4f463a6b (binder NDK headers, libs/ui/Gralloc5.cpp), platform/system/libhidl b0ef8291, platform/system/libhwbinder 8672f1cb (as hwb_*.cpp), platform/packages/modules/Connectivity 2519a787 (BpfRingbuf.h). gen/ = build-tools 36.0.0 aidl --lang=ndk output. Pins: tools/inputs/aidlsrc/pins.txt."
+
+[[input]]
+name = "aidlsrc-audio"
+path = "gitignored/aidlsrc-audio"
+check = "list"
+list = "tools/inputs/aidlsrc-audio/aidlsrc-audio.sha256"
+sha256 = "e1b719175d117916ce6bef448f195b3273dd33224660a77e73ba29c93ca5d1e7"
+size = 320225
+files = 142
+reproducible = "bit"
+required = true
+script = "tools/inputs/fetch-aidlsrc.sh"
+provenance = "AOSP googlesource, tag android-17.0.0_r2: the frozen AIDL of the audio HAL (platform/hardware/interfaces ad6c3f90: audio core V4, effect V4, sounddose V4, common V5) and its types (platform/system/hardware/interfaces da4a658d: media.audio.common V5, eraser V2). Apache-2.0. Pins: tools/inputs/aidlsrc-audio/pins.txt."
+
+[[input]]
+name = "keymint-own-source"
+path = "keymint/keymint-source.tar.gz"
+check = "file"
+sha256 = "4ae0fd9702f38fc761c3e0ab0a1b83e9cd81752740b0c619c67087b7d16222bb"
+size = 108011829
+reproducible = "bit"
+required = false
+script = "tools/keymint/source.sh"
+provenance = "AOSP sources at the revisions of tools/keymint/sources.txt (branch android17-release, as in the manifest of CI build 16373615) and the crates of tools/keymint/Cargo.lock, with the build files. Apache-2.0 and other permissive licences: tools/keymint/NOTICES."
+
+[[input]]
+name = "keymint-own-binary"
+path = "keymint/android.hardware.security.keymint-service.nonsecure"
+check = "file"
+sha256 = "8a8713cfa8a02052a1bb09d95216b0207d0aafaaf367e9230e402c931864b896"
+size = 3545744
+reproducible = "bit"
+required = false
+script = "tools/keymint/build.py"
+provenance = "Our own build of the AOSP software KeyMint (arm64), tools/keymint. Made by tools/keymint/build.py of commit 3517d6c (two machines, different folders: the same bytes) from the sources of tools/keymint/sources.txt and Cargo.lock. Software keys: no hardware backing."
+
+[[input]]
+name = "erofs-android-fsck"
+path = "erofs-android/bin/fsck.erofs"
+check = "file"
+sha256 = "7fb260853e81a7364855dc08be5a70a7e467d82678f5ba90a987d846ebb596d8"
+size = 908264
+reproducible = "bit"
+required = false
+script = "tools/inputs/build-erofs.sh"
+provenance = "fsck.erofs of erofs-utils 1.9.4 with lz4 1.11.1 and zstd 1.6.0 (pinned tarballs), built for arm64 Android with RH_EROFS_CC = aarch64-linux-android35-clang of NDK 28.2.13676358; same bytes from two output folders (macOS host)."

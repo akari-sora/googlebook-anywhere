@@ -1,0 +1,6 @@
+# rehost boundary: consolidated Java stand-ins (ApexStub + NullService endpoints) in 1 guest ART process
+service rhstandins /system/bin/app_process64 -cp /vendor/framework/rhapexd.jar /system/bin dev.iml1s.rehost.CombinedStandins --netagent netd=android.net.INetd@16 dnsresolver=android.net.IDnsResolver@16/17 media.audio_flinger=android.media.IAudioFlingerService media.audio_policy=android.media.IAudioPolicyService/56=2147483647,24=15,26=15 media.player=android.media.IMediaPlayerService media.camera=android.hardware.ICameraService stats=android.os.IStatsd storaged=android.os.IStoraged android.hardware.biometrics.face.virtualhal.IVirtualHal/virtual=android.hardware.biometrics.face.virtualhal.IVirtualHal vold=android.os.IVold wifi=android.net.wifi.IWifiManager wifiscanner=android.net.wifi.IWifiScanner
+    class main
+    user root
+    group system audio camera inet net_bt net_bt_admin net_bw_acct drmrpc mediadrm
+    seclabel u:r:rh_standins:s0

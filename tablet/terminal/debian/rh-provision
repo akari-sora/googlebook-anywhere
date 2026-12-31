@@ -1,0 +1,24 @@
+#!/bin/bash
+# First-boot provisioning that cloud-init does in the VM from cidata.iso
+# (user-data users/write_files + runcmd -> init.sh), minus what needs a
+# kernel or systemd. CIDATA holds the extracted cidata.iso (bundled in the
+# Terminal APK as assets/cidata.iso).
+set -e
+C=${CIDATA:-/mnt/cidata}
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+getent group renderer >/dev/null || groupadd -r renderer
+if ! id droid >/dev/null 2>&1; then
+    useradd -u 1000 -g users -G sudo,video,renderer -s /usr/bin/bash -m \
+        -c "Default user for Terminal App" droid
+fi
+echo 'droid:droid' | chpasswd
+echo 'droid ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/90-cloud-init-users
+chmod 440 /etc/sudoers.d/90-cloud-init-users
+if [ -d "$C/root_files" ]; then
+    cp -R "$C"/root_files/* /            # init.sh _copy_files
+fi
+printf '# Show title of current running command\ntrap %s DEBUG\n' \
+    "'echo -ne \"\\e]0;\$BASH_COMMAND\\007\"'" > /home/droid/.bash_aliases
+chown -R droid:users /home/droid
+mkdir -p /var/lib/rehost
+date -u +%FT%TZ > /var/lib/rehost/provisioned

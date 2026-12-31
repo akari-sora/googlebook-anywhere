@@ -1,0 +1,4 @@
+# rehost boundary board rc (imported by the original init.rc as /vendor/etc/init/hw/init.${ro.hardware}.rc).
+# No block devices to mount: queue what init's mount_all --late queues on an unencrypted/FBE device.
+on late-fs
+    trigger nonencrypted

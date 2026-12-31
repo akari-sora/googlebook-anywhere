@@ -1,0 +1,741 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- rehost Terminal page (switch ro.rh.term_page=1). Served by the Terminal's own ttyd with -I in place of
+     ttyd's built-in 740 KB xterm.js bundle. Same ttyd protocol; the window.term subset the Terminal app injects
+     against (TtydView: focus/blur/input/paste/fit/options/buffer/attachCustomKeyEventHandler, .terminal.xterm,
+     textarea.xterm-helper-textarea, window.ttydSocket, the "[ttyd] websocket connection closed" console line).
+     Own VT parser (xterm subset), only the visible rows in the DOM, one render per animation frame. -->
+<title>Terminal</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg,#2b2b2b)}
+#terminal-container{position:absolute;inset:0;padding:0}
+.xterm{position:relative;height:100%;cursor:text;user-select:none;-webkit-user-select:none;outline:none}
+.xterm-rows{position:absolute;left:0;top:0;white-space:pre;font-kerning:none;color:var(--fg,#d2d2d2)}
+.xterm-accessibility{position:absolute;left:0;top:0;right:0;bottom:0;z-index:10;color:transparent;pointer-events:none;overflow:hidden}
+.xterm-accessibility-tree>div{white-space:pre;overflow:hidden}
+.xterm-rows>div{overflow:hidden}
+.xterm-rows span{display:inline}
+.xterm-rows .w{display:inline-block;text-align:center}
+.xterm-helper-textarea{position:absolute;opacity:0;left:0;top:0;width:1px;height:1px;z-index:-5;margin:0;padding:0;border:0;resize:none;overflow:hidden;white-space:nowrap;caret-color:transparent}
+.xterm-cursor{background:var(--cur,#adadad)!important;color:var(--bg,#2b2b2b)!important}
+.xterm:not(.focus) .xterm-cursor{background:transparent!important;color:inherit!important;outline:1px solid var(--cur,#adadad);outline-offset:-1px}
+.xterm-sel{background:var(--sel,rgba(255,255,255,.3))!important}
+#rh-measure{position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0}
+</style></head>
+<body><div id="terminal-container"></div>
+<script>
+"use strict";
+var RH_T0 = Date.now();
+// ---------------------------------------------------------------- VT engine (no DOM; node-testable)
+function RhVT(cols, rows, hooks) {
+  hooks = hooks || {};
+  var TAIL = 0xffffffff, SB_MAX = hooks.scrollback || 1000;
+  var WIDE = [0x1100,0x115f,0x231a,0x231b,0x2329,0x232a,0x23e9,0x23ec,0x23f0,0x23f0,0x23f3,0x23f3,0x25fd,0x25fe,
+    0x2614,0x2615,0x2648,0x2653,0x267f,0x267f,0x2693,0x2693,0x26a1,0x26a1,0x26aa,0x26ab,0x26bd,0x26be,0x26c4,0x26c5,
+    0x26ce,0x26ce,0x26d4,0x26d4,0x26ea,0x26ea,0x26f2,0x26f3,0x26f5,0x26f5,0x26fa,0x26fa,0x26fd,0x26fd,0x2705,0x2705,
+    0x270a,0x270b,0x2728,0x2728,0x274c,0x274c,0x274e,0x274e,0x2753,0x2755,0x2757,0x2757,0x2795,0x2797,0x27b0,0x27b0,
+    0x27bf,0x27bf,0x2b1b,0x2b1c,0x2b50,0x2b50,0x2b55,0x2b55,0x2e80,0x303e,0x3041,0x3096,0x309b,0x33ff,0x3400,0x4dbf,
+    0x4e00,0xa4cf,0xa960,0xa97f,0xac00,0xd7a3,0xf900,0xfaff,0xfe10,0xfe19,0xfe30,0xfe6f,0xff00,0xff60,0xffe0,0xffe6,
+    0x16fe0,0x16fe4,0x17000,0x18aff,0x1b000,0x1b2ff,0x1f004,0x1f004,0x1f0cf,0x1f0cf,0x1f18e,0x1f18e,0x1f191,0x1f19a,
+    0x1f200,0x1f202,0x1f210,0x1f23b,0x1f240,0x1f248,0x1f250,0x1f251,0x1f260,0x1f265,0x1f300,0x1f320,0x1f32d,0x1f335,
+    0x1f337,0x1f37c,0x1f37e,0x1f393,0x1f3a0,0x1f3ca,0x1f3cf,0x1f3d3,0x1f3e0,0x1f3f0,0x1f3f4,0x1f3f4,0x1f3f8,0x1f43e,
+    0x1f440,0x1f440,0x1f442,0x1f4fc,0x1f4ff,0x1f53d,0x1f54b,0x1f54e,0x1f550,0x1f567,0x1f57a,0x1f57a,0x1f595,0x1f596,
+    0x1f5a4,0x1f5a4,0x1f5fb,0x1f64f,0x1f680,0x1f6c5,0x1f6cc,0x1f6cc,0x1f6d0,0x1f6d2,0x1f6d5,0x1f6d7,0x1f6eb,0x1f6ec,
+    0x1f6f4,0x1f6fc,0x1f7e0,0x1f7eb,0x1f90c,0x1f93a,0x1f93c,0x1f945,0x1f947,0x1f9ff,0x1fa70,0x1faff,0x20000,0x2fffd,
+    0x30000,0x3fffd];
+  var ZERO = [0x0300,0x036f,0x0483,0x0489,0x0591,0x05bd,0x05bf,0x05bf,0x05c1,0x05c2,0x05c4,0x05c5,0x05c7,0x05c7,
+    0x0610,0x061a,0x064b,0x065f,0x0670,0x0670,0x06d6,0x06dc,0x06df,0x06e4,0x06e7,0x06e8,0x06ea,0x06ed,0x0e31,0x0e31,
+    0x0e34,0x0e3a,0x0e47,0x0e4e,0x1160,0x11ff,0x1ab0,0x1aff,0x1dc0,0x1dff,0x200b,0x200f,0x2028,0x202e,0x2060,0x2064,
+    0x20d0,0x20ff,0x302a,0x302d,0x3099,0x309a,0xfe00,0xfe0f,0xfe20,0xfe2f,0xfeff,0xfeff,0xe0100,0xe01ef];
+  function inR(t, c) { var lo = 0, hi = (t.length >> 1) - 1; if (c < t[0] || c > t[t.length - 1]) return false;
+    while (lo <= hi) { var m = (lo + hi) >> 1; if (c < t[2 * m]) hi = m - 1; else if (c > t[2 * m + 1]) lo = m + 1; else return true; }
+    return false; }
+  function wcw(c) { if (c < 0x300) return 1; if (inR(ZERO, c)) return 0; return inR(WIDE, c) ? 2 : 1; }
+  var DEC = {0x60:0x25c6,0x61:0x2592,0x62:0x2409,0x63:0x240c,0x64:0x240d,0x65:0x240a,0x66:0xb0,0x67:0xb1,0x68:0x2424,
+    0x69:0x240b,0x6a:0x2518,0x6b:0x2510,0x6c:0x250c,0x6d:0x2514,0x6e:0x253c,0x6f:0x23ba,0x70:0x23bb,0x71:0x2500,
+    0x72:0x23bc,0x73:0x23bd,0x74:0x251c,0x75:0x2524,0x76:0x2534,0x77:0x252c,0x78:0x2502,0x79:0x2264,0x7a:0x2265,
+    0x7b:0x3c0,0x7c:0x2260,0x7d:0xa3,0x7e:0xb7};
+  // Cell: t = code point (0 blank, TAIL = right half of a wide char), fg/bg = -1 default | 0..255 | 0x1000000|rgb,
+  // fl = 1 bold 2 dim 4 italic 8 underline 16 inverse 32 invisible 64 strike.
+  function Line(n) { this.t = new Uint32Array(n); this.fg = new Int32Array(n).fill(-1); this.bg = new Int32Array(n).fill(-1);
+    this.fl = new Uint8Array(n); this.w = false; this.v = 0; this.x = null; this.h = 0; }
+  // h: high-water mark of touched cells, so clearing a scrolled-in line costs what was written (`yes`: one cell).
+  Line.prototype.clear = function (bg) { var e = bg === -1 ? this.h : this.t.length;
+    if (e > 8) { this.t.fill(0, 0, e); this.fg.fill(-1, 0, e); this.bg.fill(bg, 0, e); this.fl.fill(0, 0, e); }
+    else for (var i = 0; i < e; i++) { this.t[i] = 0; this.fg[i] = -1; this.bg[i] = bg; this.fl[i] = 0; }
+    this.h = bg === -1 ? 0 : this.t.length; this.w = false; this.x = null; this.v++; };
+  // trim: drop trailing cells never written (code 0), keep written spaces (xterm's translateToString(true)).
+  Line.prototype.text = function (trim, s, e) { var o = '', t = this.t, n = t.length; s = s || 0; e = e == null ? n : Math.min(e, n);
+    if (trim) { while (e > s && (t[e - 1] === 0 || t[e - 1] === TAIL && e - 1 > s && t[e - 2] === 0)) e--; }
+    for (var i = s; i < e; i++) { var c = t[i]; if (c === TAIL) continue; o += c ? String.fromCodePoint(c) : ' ';
+      if (this.x && this.x[i]) o += this.x[i]; }
+    return o; };
+  function mkLines(n) { var a = []; for (var i = 0; i < n; i++) a.push(new Line(cols)); return a; }
+  var S = {cols: cols, rows: rows, normal: mkLines(rows), altL: mkLines(rows), sb: [], alt: false, x: 0, y: 0,
+    top: 0, bot: rows - 1, fg: -1, bg: -1, fl: 0, saved: null, savedAlt: null, tabs: null, g: [0, 0], gl: 0,
+    awm: true, irm: false, om: false, ckm: false, kpam: false, tcem: true, bpm: false, mouse: 0, menc: 0, focusEv: false,
+    title: '', last: 0, scrolled: 0, seq: 0};
+  S.lines = S.normal;
+  function resetTabs() { S.tabs = new Uint8Array(S.cols); for (var i = 8; i < S.cols; i += 8) S.tabs[i] = 1; }
+  resetTabs();
+  function reply(s) { if (hooks.reply) hooks.reply(s); }
+  function L(y) { return S.lines[y]; }
+  function touch(y) { S.lines[y].v++; }
+  function blank(line, a, b) { var bg = S.bg, t = line.t; for (var i = a; i < b; i++) { t[i] = 0; line.fg[i] = -1; line.bg[i] = bg; line.fl[i] = 0;
+      if (line.x) delete line.x[i]; }
+    if (b > line.h) line.h = b;
+    if (a > 0 && a < b && t[a - 1] !== TAIL && wcw(t[a - 1]) === 2) t[a - 1] = 0;   // a wide char cut in half goes whole
+    if (b < S.cols && b > a && t[b] === TAIL) t[b] = 0;
+    line.v++; }
+  // Shift cells [src, end) to dst (insert/delete characters), combining marks with them; then repair cut wide chars.
+  function shiftCells(line, dst, src, end) {
+    line.h = S.cols; line.t.copyWithin(dst, src, end); line.fg.copyWithin(dst, src, end); line.bg.copyWithin(dst, src, end); line.fl.copyWithin(dst, src, end);
+    if (line.x) { var nx = {}, d = dst - src; for (var k in line.x) { var i = +k; if (i >= src && i < end) { if (i + d >= 0 && i + d < S.cols) nx[i + d] = line.x[k]; } else if (i < Math.min(src, dst)) nx[i] = line.x[k]; } line.x = nx; } }
+  function repair(line) { var t = line.t, n = S.cols;
+    for (var i = 0; i < n; i++) { var c = t[i];
+      if (c === TAIL) { if (i === 0 || t[i - 1] === TAIL || !t[i - 1] || wcw(t[i - 1]) !== 2) t[i] = 0; }
+      else if (c && c >= 0x1100 && wcw(c) === 2 && (i + 1 >= n || t[i + 1] !== TAIL)) t[i] = 0; } }
+  function fixWide(line, x) { // overwriting either half of a wide char clears the other half
+    if (line.t[x] === TAIL && x > 0) { line.t[x - 1] = 0; }
+    if (x + 1 < S.cols && line.t[x + 1] === TAIL) { line.t[x + 1] = 0; } }
+  // Scrollback: S.sb grows to 2 x SB_MAX, then the oldest half is cut in one splice and its lines are reused (no
+  // per-line shift or allocation: `yes` scrolls millions of lines). Only the newest SB_MAX lines are visible (sbLen).
+  var pool = [];
+  function sbLen() { return Math.min(S.sb.length, SB_MAX); }
+  function newLine() { var l = pool.pop(); return l && l.t.length === S.cols ? l : new Line(S.cols); }
+  // Moved lines keep their version; the renderer compares line identity per row slot, so a scroll costs O(1) per line.
+  function scrollUp(n, top, bot, noSb) { if (top == null) { top = S.top; bot = S.bot; }
+    n = Math.min(n, bot - top + 1);
+    for (var k = 0; k < n; k++) {
+      var gone = S.lines[top], nl;
+      if (!S.alt && top === 0 && !noSb) {
+        S.sb.push(gone); S.scrolled++;
+        if (S.sb.length >= 2 * SB_MAX) { var cut = S.sb.splice(0, S.sb.length - SB_MAX); for (var j = 0; j < cut.length; j++) pool.push(cut[j]); }
+        nl = newLine();
+      } else nl = gone;
+      nl.clear(S.bg);
+      if (top === 0 && bot === S.rows - 1) { S.lines.shift(); S.lines.push(nl); }
+      else { S.lines.splice(top, 1); S.lines.splice(bot, 0, nl); }
+    } }
+  function scrollDown(n, top, bot, bg) { if (top == null) { top = S.top; bot = S.bot; }
+    n = Math.min(n, bot - top + 1);
+    for (var k = 0; k < n; k++) { var l = S.lines[bot]; S.lines.splice(bot, 1); l.clear(bg === undefined ? S.bg : bg); S.lines.splice(top, 0, l); } }
+  function index() { if (S.y === S.bot) scrollUp(1); else if (S.y < S.rows - 1) S.y++; }
+  function rindex() { if (S.y === S.top) scrollDown(1); else if (S.y > 0) S.y--; }
+  function clampX() { if (S.x >= S.cols) S.x = S.cols - 1; }
+  function print(c) {
+    if (S.g[S.gl] === 1 && c >= 0x60 && c <= 0x7e) c = DEC[c] || c;
+    var w = wcw(c), line;
+    if (w === 0) { var px = Math.min(S.x, S.cols) - 1; line = L(S.y);
+      if (px >= 0) { if (line.t[px] === TAIL && px > 0) px--; if (!line.x) line.x = {}; line.x[px] = (line.x[px] || '') + String.fromCodePoint(c); line.v++; }
+      return; }
+    if (S.x + w > S.cols) {
+      if (S.awm) { L(S.y).w = true; S.x = 0; index(); L(S.y).w = false; }
+      else { S.x = S.cols - 1; if (w === 2) return; }   // xterm: no autowrap -> last column; a wide char that does not fit is dropped
+    }
+    line = L(S.y);
+    var shifted = false;
+    if (S.irm) { if (line.t[S.x] === TAIL && S.x > 0) line.t[S.x - 1] = 0; shiftCells(line, S.x + w, S.x, S.cols - w); line.t[S.x] = 0; shifted = true; }
+    fixWide(line, S.x);
+    line.t[S.x] = c; line.fg[S.x] = S.fg; line.bg[S.x] = S.bg; line.fl[S.x] = S.fl; if (line.x) delete line.x[S.x];
+    if (w === 2) { if (S.x + 2 < S.cols && line.t[S.x + 2] === TAIL) line.t[S.x + 2] = 0;
+      line.t[S.x + 1] = TAIL; line.fg[S.x + 1] = S.fg; line.bg[S.x + 1] = S.bg; line.fl[S.x + 1] = S.fl; if (line.x) delete line.x[S.x + 1]; }
+    if (shifted) repair(line);
+    if (S.x + w > line.h) line.h = S.x + w;
+    line.v++; S.x += w; S.last = c;
+  }
+  function cup(y, x) { S.y = Math.max(0, Math.min(S.om ? S.bot : S.rows - 1, y + (S.om ? S.top : 0)));
+    S.x = Math.max(0, Math.min(S.cols - 1, x)); }
+  function saveCur() { return {x: Math.min(S.x, S.cols - 1), y: S.y, fg: S.fg, bg: S.bg, fl: S.fl, g: S.g.slice(), gl: S.gl, om: S.om, awm: S.awm}; }
+  function saveTo() { if (S.alt) S.savedAlt = saveCur(); else S.saved = saveCur(); }
+  function restoreFrom() { restoreCur(S.alt ? S.savedAlt : S.saved); }
+  function restoreCur(c) { if (!c) { S.x = 0; S.y = 0; S.fg = -1; S.bg = -1; S.fl = 0; return; }
+    S.x = Math.min(c.x, S.cols - 1); S.y = Math.min(c.y, S.rows - 1); S.fg = c.fg; S.bg = c.bg; S.fl = c.fl; S.g = c.g.slice(); S.gl = c.gl; S.om = c.om; S.awm = c.awm; }
+  function altOn(save) { if (S.alt) return; if (save) S.saved = saveCur(); S.alt = true; S.lines = S.altL; S.savedAlt = null;
+    for (var y = 0; y < S.rows; y++) S.lines[y].clear(-1); if (hooks.screen) hooks.screen(); }
+  function altOff(restore) { if (!S.alt) return; S.alt = false; S.lines = S.normal; for (var y = 0; y < S.rows; y++) touch(y);
+    if (restore) restoreCur(S.saved); if (hooks.screen) hooks.screen(); }
+  function softReset() { S.tcem = true; S.irm = false; S.om = false; S.awm = true; S.ckm = false; S.kpam = false; S.top = 0; S.bot = S.rows - 1;
+    S.fg = -1; S.bg = -1; S.fl = 0; S.g = [0, 0]; S.gl = 0; S.saved = null; S.bpm = false; }
+  function fullReset() { softReset(); altOff(false); S.sb.length = 0; for (var y = 0; y < S.rows; y++) S.lines[y].clear(-1);
+    S.x = 0; S.y = 0; S.mouse = 0; S.menc = 0; resetTabs(); if (hooks.screen) hooks.screen(); }
+  function sgr(p) {
+    if (!p.length) p = [[0]];
+    for (var i = 0; i < p.length; i++) {
+      var a = p[i], n = a[0];
+      if (n === 38 || n === 48 || n === 58) {
+        var col = null, sub = a.length > 1 ? a.slice(1) : null, rest;
+        if (sub) { if (sub[0] === 5) col = sub[1] & 255; else if (sub[0] === 2) { rest = sub.length >= 5 ? sub.slice(2) : sub.slice(1); col = 0x1000000 | ((rest[0] & 255) << 16) | ((rest[1] & 255) << 8) | (rest[2] & 255); } }
+        else if (p[i + 1] && p[i + 1][0] === 5) { col = (p[i + 2] ? p[i + 2][0] : 0) & 255; i += 2; }
+        else if (p[i + 1] && p[i + 1][0] === 2) { col = 0x1000000 | (((p[i + 2] || [0])[0] & 255) << 16) | (((p[i + 3] || [0])[0] & 255) << 8) | ((p[i + 4] || [0])[0] & 255); i += 4; }
+        if (col !== null) { if (n === 38) S.fg = col; else if (n === 48) S.bg = col; }
+        continue;
+      }
+      if (n === 0) { S.fg = -1; S.bg = -1; S.fl = 0; }
+      else if (n === 1) S.fl |= 1; else if (n === 2) S.fl |= 2; else if (n === 3) S.fl |= 4;
+      else if (n === 4) { if (a.length > 1 && a[1] === 0) S.fl &= ~8; else S.fl |= 8; }
+      else if (n === 7) S.fl |= 16; else if (n === 8) S.fl |= 32; else if (n === 9) S.fl |= 64;
+      else if (n === 21) S.fl |= 8; else if (n === 22) S.fl &= ~3; else if (n === 23) S.fl &= ~4; else if (n === 24) S.fl &= ~8;
+      else if (n === 27) S.fl &= ~16; else if (n === 28) S.fl &= ~32; else if (n === 29) S.fl &= ~64;
+      else if (n >= 30 && n <= 37) S.fg = n - 30; else if (n === 39) S.fg = -1;
+      else if (n >= 40 && n <= 47) S.bg = n - 40; else if (n === 49) S.bg = -1;
+      else if (n >= 90 && n <= 97) S.fg = n - 82; else if (n >= 100 && n <= 107) S.bg = n - 92;
+    }
+  }
+  function mode(priv, on, p) {
+    for (var i = 0; i < p.length; i++) { var n = p[i][0];
+      if (!priv) { if (n === 4) S.irm = on; continue; }
+      switch (n) {
+        case 1: S.ckm = on; break;
+        case 6: S.om = on; cup(0, 0); break;
+        case 7: S.awm = on; break;
+        case 25: S.tcem = on; break;
+        case 9: S.mouse = on ? 9 : 0; break;
+        case 1000: case 1002: case 1003: S.mouse = on ? n : 0; break;
+        case 1004: S.focusEv = on; break;
+        case 1006: S.menc = on ? 1006 : 0; break;
+        case 1015: break;
+        case 47: case 1047: if (on) altOn(false); else altOff(false); break;
+        case 1048: if (on) saveTo(); else restoreFrom(); break;
+        case 1049: if (on) altOn(true); else altOff(true); break;
+        case 2004: S.bpm = on; break;
+      }
+    }
+  }
+  function csi(priv, inter, p, f) {
+    var p0 = p.length ? p[0][0] : 0, n = p0 || 1, line, y, i;
+    if (priv === '?' && (f === 'h' || f === 'l')) return mode(true, f === 'h', p);
+    if (priv === '>' || priv === '=' || priv === '<') { if (f === 'c' && priv === '>') reply('\x1b[>0;276;0c'); return; }
+    if (inter === '!' && f === 'p') return softReset();
+    if (inter) return; // DECSCUSR (' q') and others: no visible effect here
+    switch (f) {
+      case '@': clampX(); line = L(S.y); n = Math.min(n, S.cols - S.x);
+        if (line.t[S.x] === TAIL && S.x > 0) line.t[S.x - 1] = 0;
+        shiftCells(line, S.x + n, S.x, S.cols - n); blank(line, S.x, S.x + n); repair(line); break;
+      case 'A': S.y = Math.max(S.y >= S.top ? S.top : 0, S.y - n); clampX(); break;
+      case 'B': case 'e': S.y = Math.min(S.y <= S.bot ? S.bot : S.rows - 1, S.y + n); clampX(); break;
+      case 'C': case 'a': S.x = Math.min(S.cols - 1, S.x + n); break;
+      case 'D': clampX(); S.x = Math.max(0, S.x - n); break;
+      case 'E': S.y = Math.min(S.y <= S.bot ? S.bot : S.rows - 1, S.y + n); S.x = 0; break;
+      case 'F': S.y = Math.max(S.y >= S.top ? S.top : 0, S.y - n); S.x = 0; break;
+      case 'G': case '`': S.x = Math.min(S.cols - 1, n - 1); break;
+      case 'H': case 'f': cup((p0 || 1) - 1, ((p[1] && p[1][0]) || 1) - 1); break;
+      case 'I': clampX(); for (i = 0; i < n; i++) { do S.x++; while (S.x < S.cols - 1 && !S.tabs[S.x]); } S.x = Math.min(S.x, S.cols - 1); break;
+      case 'Z': clampX(); for (i = 0; i < n && S.x > 0; i++) { do S.x--; while (S.x > 0 && !S.tabs[S.x]); } break;
+      case 'J': clampX();
+        if (p0 === 0) { blank(L(S.y), S.x, S.cols); for (y = S.y + 1; y < S.rows; y++) blank(L(y), 0, S.cols), L(y).w = false; }
+        else if (p0 === 1) { blank(L(S.y), 0, S.x + 1); for (y = 0; y < S.y; y++) blank(L(y), 0, S.cols); }
+        else if (p0 === 2) { for (y = 0; y < S.rows; y++) blank(L(y), 0, S.cols), L(y).w = false; }
+        else if (p0 === 3) { S.sb.length = 0; if (hooks.screen) hooks.screen(); }
+        break;
+      case 'K': clampX(); line = L(S.y);
+        if (p0 === 0) blank(line, S.x, S.cols); else if (p0 === 1) blank(line, 0, S.x + 1); else if (p0 === 2) blank(line, 0, S.cols);
+        if (p0 !== 1) line.w = false; break;
+      case 'L': if (S.y >= S.top && S.y <= S.bot) { scrollDown(n, S.y, S.bot); S.x = 0; } break;
+      case 'M': if (S.y >= S.top && S.y <= S.bot) { scrollUp(n, S.y, S.bot, true); S.x = 0; } break;
+      case 'P': clampX(); line = L(S.y); n = Math.min(n, S.cols - S.x);
+        if (line.t[S.x] === TAIL && S.x > 0) line.t[S.x - 1] = 0;
+        shiftCells(line, S.x, S.x + n, S.cols); blank(line, S.cols - n, S.cols); repair(line); break;
+      case 'S': scrollUp(n, S.top, S.bot, true); break;
+      case 'T': scrollDown(n, S.top, S.bot, -1); break;   // xterm: SD fills with the default background
+      case 'X': clampX(); blank(L(S.y), S.x, Math.min(S.cols, S.x + n)); break;
+      case 'b': for (i = 0; i < Math.min(n, 65535) && S.last; i++) print(S.last); break;
+      case 'c': if (!p0) reply('\x1b[?1;2c'); break;
+      case 'd': cup(n - 1, Math.min(S.x, S.cols - 1)); break;
+      case 'g': clampX(); if (p0 === 0) S.tabs[S.x] = 0; else if (p0 === 3) S.tabs.fill(0); break;
+      case 'h': case 'l': mode(false, f === 'h', p); break;
+      case 'm': sgr(p); break;
+      case 'n': if (p0 === 5) reply('\x1b[0n'); else if (p0 === 6) reply('\x1b[' + (S.y + 1 - (S.om ? S.top : 0)) + ';' + (Math.min(S.x, S.cols - 1) + 1) + 'R'); break;
+      case 'r': { var t = (p0 || 1) - 1, b = ((p[1] && p[1][0]) || S.rows) - 1; b = Math.min(b, S.rows - 1);
+        if (t < b) { S.top = t; S.bot = b; cup(0, 0); } break; }
+      case 's': saveTo(); break;
+      case 'u': restoreFrom(); break;
+    }
+  }
+  function esc(inter, f) {
+    if (inter === '(' || inter === ')') { S.g[inter === '(' ? 0 : 1] = f === '0' ? 1 : 0; return; }
+    if (inter === '#') { if (f === '8') for (var y = 0; y < S.rows; y++) { var l = L(y); l.clear(-1); l.t.fill(0x45); l.h = S.cols; } return; }
+    if (inter) return;
+    switch (f) {
+      case '7': saveTo(); break;
+      case '8': restoreFrom(); break;
+      case 'D': index(); break;
+      case 'E': S.x = 0; index(); break;
+      case 'M': rindex(); break;
+      case 'H': clampX(); S.tabs[S.x] = 1; break;
+      case 'c': fullReset(); break;
+      case '=': S.kpam = true; break;
+      case '>': S.kpam = false; break;
+    }
+  }
+  function osc(s) { var i = s.indexOf(';'), n = i < 0 ? s : s.slice(0, i);
+    if ((n === '0' || n === '2') && hooks.title) hooks.title(s.slice(i + 1)); }
+  // Parser: states 0 ground, 1 ESC, 2 CSI, 3 OSC, 4 string to ignore (DCS/SOS/PM/APC), 5 OSC/str after ESC
+  var st = 0, priv = '', inter = '', params = [], cur = [], num = -1, oscBuf = '', strKind = 0;
+  function pushNum() { cur.push(num < 0 ? 0 : num); num = -1; }
+  function write(str) {
+    var n = str.length;
+    for (var i = 0; i < n; i++) {
+      var c = str.charCodeAt(i);
+      if (st === 0) {
+        if (c >= 0x20 && c !== 0x7f) {
+          if (c >= 0xd800 && c <= 0xdbff && i + 1 < n) { var d = str.charCodeAt(i + 1); if (d >= 0xdc00 && d <= 0xdfff) { c = 0x10000 + ((c - 0xd800) << 10) + (d - 0xdc00); i++; } }
+          // fast path: plain printable ASCII run on the same line
+          if (c < 0x7f && S.g[S.gl] === 0 && !S.irm) {
+            var line = L(S.y);
+            if (S.x < S.cols) { if (S.x >= line.h) line.h = S.x + 1; fixWide(line, S.x); line.t[S.x] = c; line.fg[S.x] = S.fg; line.bg[S.x] = S.bg; line.fl[S.x] = S.fl; if (line.x) delete line.x[S.x]; line.v++; S.x++; S.last = c; continue; }
+          }
+          print(c); continue;
+        }
+        switch (c) {
+          case 0x1b: st = 1; inter = ''; break;
+          case 0x0d: S.x = 0; break;
+          case 0x0a: case 0x0b: case 0x0c: index(); break;
+          case 0x08: clampX(); if (S.x > 0) S.x--; break;
+          case 0x09: clampX(); do S.x++; while (S.x < S.cols - 1 && !S.tabs[S.x]); if (S.x > S.cols - 1) S.x = S.cols - 1; break;
+          case 0x0e: S.gl = 1; break;
+          case 0x0f: S.gl = 0; break;
+          case 0x07: if (hooks.bell) hooks.bell(); break;
+          case 0x9b: st = 2; priv = ''; inter = ''; params = []; cur = []; num = -1; break;
+          case 0x9d: st = 3; oscBuf = ''; break;
+        }
+      } else if (st === 1) {
+        if (c >= 0x20 && c <= 0x2f) { inter += String.fromCharCode(c); continue; }
+        if (c === 0x1b) { inter = ''; continue; }
+        if (c < 0x20) { if (c === 0x18 || c === 0x1a) st = 0; continue; }
+        st = 0;
+        if (!inter) {
+          if (c === 0x5b) { st = 2; priv = ''; inter = ''; params = []; cur = []; num = -1; continue; }
+          if (c === 0x5d) { st = 3; oscBuf = ''; continue; }
+          if (c === 0x50 || c === 0x58 || c === 0x5e || c === 0x5f) { st = 4; continue; }
+          if (c === 0x5c) continue;
+        }
+        esc(inter, String.fromCharCode(c));
+      } else if (st === 2) {
+        if (c >= 0x30 && c <= 0x39) { num = (num < 0 ? 0 : num) * 10 + (c - 0x30); if (num > 99999) num = 99999; }
+        else if (c === 0x3b) { pushNum(); params.push(cur); cur = []; }
+        else if (c === 0x3a) { pushNum(); }
+        else if (c >= 0x3c && c <= 0x3f) { if (!params.length && !cur.length && num < 0) priv = String.fromCharCode(c); }
+        else if (c >= 0x20 && c <= 0x2f) inter += String.fromCharCode(c);
+        else if (c >= 0x40 && c <= 0x7e) {
+          if (num >= 0 || cur.length || params.length) { pushNum(); params.push(cur); }
+          st = 0; csi(priv, inter, params, String.fromCharCode(c));
+        }
+        else if (c === 0x1b) { st = 1; inter = ''; }
+        else if (c === 0x18 || c === 0x1a) st = 0;
+        else if (c < 0x20) { // C0 inside CSI executes
+          if (c === 0x0d) S.x = 0; else if (c === 0x0a || c === 0x0b || c === 0x0c) index(); else if (c === 0x08) { clampX(); if (S.x > 0) S.x--; }
+        }
+      } else if (st === 3) {
+        if (c === 0x07 || c === 0x9c) { st = 0; osc(oscBuf); }
+        else if (c === 0x1b) { st = 5; strKind = 3; }
+        else if (oscBuf.length < 4096) oscBuf += str[i];
+      } else if (st === 4) {
+        if (c === 0x1b) { st = 5; strKind = 4; } else if (c === 0x9c) st = 0;
+      } else if (st === 5) {
+        if (c === 0x5c) { if (strKind === 3) osc(oscBuf); st = 0; }
+        else { if (strKind === 3) osc(oscBuf); st = 1; inter = ''; i--; }
+      }
+    }
+  }
+  function resize(nc, nr) {
+    if (nc === S.cols && nr === S.rows) return;
+    function fitLine(l) { if (l.t.length === nc) return l; var m = new Line(nc), k = Math.min(nc, l.t.length);
+      m.t.set(l.t.subarray(0, k)); m.fg.set(l.fg.subarray(0, k)); m.bg.set(l.bg.subarray(0, k)); m.fl.set(l.fl.subarray(0, k));
+      if (k > 0 && m.t[k - 1] && k < l.t.length && l.t[k] === TAIL) m.t[k - 1] = 0;
+      m.w = l.w; m.x = l.x; m.h = nc; return m; }
+    S.cols = nc;
+    for (var b = 0; b < 2; b++) {
+      var ls = b ? S.altL : S.normal, isCur = (ls === S.lines);
+      for (var i = 0; i < ls.length; i++) ls[i] = fitLine(ls[i]);
+      if (nr < ls.length) {
+        // shrink: drop blank lines below the cursor first, then push the top into scrollback (normal buffer)
+        var cy = isCur ? S.y : ls.length - 1, drop = ls.length - nr;
+        while (drop > 0 && ls.length - 1 > cy && !ls[ls.length - 1].text(true)) { ls.pop(); drop--; }
+        while (drop > 0) { var g = ls.shift(); if (!b) S.sb.push(g); if (isCur) S.y--; drop--; }
+        if (isCur && S.y < 0) S.y = 0;
+      } else {
+        while (ls.length < nr) {
+          if (!b && S.sb.length && isCur) { ls.unshift(fitLine(S.sb.pop())); S.y++; }
+          else ls.push(new Line(nc));
+        }
+      }
+    }
+    if (S.sb.length > SB_MAX) S.sb.splice(0, S.sb.length - SB_MAX);
+    for (var j = 0; j < S.sb.length; j++) if (S.sb[j].t.length !== nc) S.sb[j] = fitLine(S.sb[j]);
+    pool.length = 0;
+    S.lines = S.alt ? S.altL : S.normal;
+    S.rows = nr; S.top = 0; S.bot = nr - 1; S.x = Math.min(S.x, nc - 1); S.y = Math.min(Math.max(S.y, 0), nr - 1);
+    var ot = S.tabs; resetTabs(); if (ot) for (var k = 0; k < Math.min(ot.length, nc); k++) S.tabs[k] = ot[k];
+    for (var y = 0; y < nr; y++) S.lines[y].v++;
+    if (hooks.screen) hooks.screen();
+  }
+  return {S: S, write: write, resize: resize, reset: fullReset, wcw: wcw, TAIL: TAIL,
+    sbLen: function () { return S.alt ? 0 : sbLen(); },
+    line: function (abs) { var n = S.alt ? 0 : sbLen(); return abs < n ? S.sb[S.sb.length - n + abs] : S.lines[abs - n]; },
+    length: function () { return (S.alt ? 0 : sbLen()) + S.rows; }};
+}
+
+// ---------------------------------------------------------------- page (DOM, ttyd protocol, window.term)
+function rhBoot() {
+  var q = {}; location.search.slice(1).split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('=');
+    var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)), v = i < 0 ? 'true' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' '));
+    q[k] = v === 'true' ? true : v === 'false' ? false : (/^-?\d+(\.\d+)?$/.test(v) ? +v : v); });
+  var DEF_THEME = {foreground:'#d2d2d2',background:'#2b2b2b',cursor:'#adadad',black:'#000000',red:'#d81e00',green:'#5ea702',
+    yellow:'#cfae00',blue:'#427ab3',magenta:'#89658e',cyan:'#00a7aa',white:'#dbded8',brightBlack:'#686a66',brightRed:'#f54235',
+    brightGreen:'#99e343',brightYellow:'#fdeb61',brightBlue:'#84b0d8',brightMagenta:'#bc94b7',brightCyan:'#37e6e8',brightWhite:'#f1f1f0'};
+  var NAMES = ['black','red','green','yellow','blue','magenta','cyan','white','brightBlack','brightRed','brightGreen','brightYellow',
+    'brightBlue','brightMagenta','brightCyan','brightWhite'];
+  var opts = {fontSize: 13, fontFamily: 'Consolas,Liberation Mono,Menlo,Courier,monospace', fontWeight: 'normal', fontWeightBold: 'bold',
+    lineHeight: 1, theme: DEF_THEME, scrollback: 1000, cursorBlink: false, disableStdin: false};
+  var clientOpts = {};
+  function applyQuery(src) { for (var k in src) { if (k in opts && k !== 'theme') opts[k] = src[k]; else clientOpts[k] = src[k]; } }
+  applyQuery(q);
+  var pal = new Array(256), styleCache = {};
+  function hex2(n) { return (n < 16 ? '0' : '') + n.toString(16); }
+  function buildPalette() { var th = opts.theme || {}, i;
+    for (i = 0; i < 16; i++) pal[i] = th[NAMES[i]] || DEF_THEME[NAMES[i]];
+    var lv = [0, 95, 135, 175, 215, 255];
+    for (i = 0; i < 216; i++) pal[16 + i] = '#' + hex2(lv[(i / 36) | 0]) + hex2(lv[((i / 6) | 0) % 6]) + hex2(lv[i % 6]);
+    for (i = 0; i < 24; i++) { var g = 8 + 10 * i; pal[232 + i] = '#' + hex2(g) + hex2(g) + hex2(g); }
+    styleCache = {};
+    var rs = document.documentElement.style;
+    rs.setProperty('--fg', th.foreground || DEF_THEME.foreground); rs.setProperty('--bg', th.background || DEF_THEME.background);
+    rs.setProperty('--cur', th.cursor || th.foreground || DEF_THEME.cursor);
+    if (th.selectionBackground || th.selection) rs.setProperty('--sel', th.selectionBackground || th.selection);
+    document.body.style.background = th.background || DEF_THEME.background; }
+  function rgb(c) { return '#' + ('00000' + (c & 0xffffff).toString(16)).slice(-6); }
+  function styleOf(fg, bg, fl) {
+    var k = fg + ',' + bg + ',' + fl, s = styleCache[k]; if (s !== undefined) return s;
+    var f = fg, b = bg, th = opts.theme || {};
+    if ((fl & 1) && f >= 0 && f < 8) f += 8;
+    var fs = f < 0 ? null : f >= 0x1000000 ? rgb(f) : pal[f], bs = b < 0 ? null : b >= 0x1000000 ? rgb(b) : pal[b];
+    if (fl & 16) { var t = fs || th.foreground || DEF_THEME.foreground; fs = bs || th.background || DEF_THEME.background; bs = t; }
+    var o = '';
+    if (fs) o += 'color:' + fs + ';'; if (bs) o += 'background:' + bs + ';';
+    if (fl & 1) o += 'font-weight:' + opts.fontWeightBold + ';'; if (fl & 2) o += 'opacity:.5;'; if (fl & 4) o += 'font-style:italic;';
+    if (fl & 8 || fl & 64) o += 'text-decoration:' + (fl & 8 ? 'underline ' : '') + (fl & 64 ? 'line-through' : '') + ';';
+    if (fl & 32) o += 'visibility:hidden;';
+    return (styleCache[k] = o);
+  }
+  // DOM: .terminal.xterm > .xterm-rows (rows divs) + textarea.xterm-helper-textarea
+  var root = document.getElementById('terminal-container');
+  var el = document.createElement('div'); el.className = 'terminal xterm'; el.tabIndex = -1;
+  var rowsEl = document.createElement('div'); rowsEl.className = 'xterm-rows'; rowsEl.setAttribute('aria-hidden', 'true');
+  // Accessibility as stock xterm.js exposes it: the styled rows are aria-hidden and a list of plain-text rows (one node
+  // per row, transparent, over the screen) carries the text. The Terminal app's UiWait/TalkBack path sees one text
+  // node per row instead of a span per color run (AVD 12-20: with the styled rows exposed, the Terminal window gave
+  // UiAutomation no nodes at all). Updated with the render pass, at most every 100 ms after the first output.
+  var a11yEl = document.createElement('div'); a11yEl.className = 'xterm-accessibility';
+  var a11yTree = document.createElement('div'); a11yTree.className = 'xterm-accessibility-tree'; a11yTree.setAttribute('role', 'list');
+  a11yTree.setAttribute('aria-label', 'Terminal output'); a11yEl.appendChild(a11yTree);
+  var a11yRows = [], a11yText = [], a11yLast = 0, a11yPending = false, a11yFirst = 0;
+  var ta = document.createElement('textarea'); ta.className = 'xterm-helper-textarea';
+  ta.setAttribute('autocorrect', 'off'); ta.setAttribute('autocapitalize', 'off'); ta.setAttribute('spellcheck', 'false');
+  ta.setAttribute('aria-label', 'Terminal input'); ta.tabIndex = 0;
+  var meas = document.createElement('span'); meas.id = 'rh-measure'; meas.textContent = 'W'.repeat(32);
+  el.appendChild(rowsEl); el.appendChild(a11yEl); el.appendChild(ta); el.appendChild(meas); root.appendChild(el);
+  var cw = 8, ch = 16, rowDivs = [], slot = [], vtop = 0, dirtyAll = true, rafPending = false, focused = false;
+  var queue = [], queued = 0, paused = false, dec = new TextDecoder('utf-8'), enc = new TextEncoder();
+  var sel = null; // {a: [abs, col], b: [abs, col]}
+  var marks = {nav: Math.round(performance.timeOrigin || 0), script: RH_T0, ws: 0, out: 0, sent: false};
+  var vt = RhVT(80, 24, {scrollback: opts.scrollback, reply: function (s) { sendInput(s); }, title: setTitle,
+    screen: function () { dirtyAll = true; }});
+  var S = vt.S;
+  // As ttyd's page: SET_WINDOW_TITLE sets the base title; an OSC 0/2 title shows as "<osc> | <base>"; the Terminal
+  // app's onReceivedTitle keeps the part before " | " as the tab title (UiWait's round gate matches that tab title).
+  var baseTitle = '';
+  function setTitle(t) { if (clientOpts.titleFixed) { document.title = clientOpts.titleFixed; return; } if (t) document.title = baseTitle ? t + ' | ' + baseTitle : t; }
+  function setBaseTitle(t) { baseTitle = t; if (!clientOpts.titleFixed) document.title = t; }
+  if (clientOpts.titleFixed) document.title = clientOpts.titleFixed;
+  function applyFont() {
+    var fam = opts.fontFamily, fs = opts.fontSize + 'px';
+    rowsEl.style.fontFamily = fam; rowsEl.style.fontSize = fs; rowsEl.style.fontWeight = opts.fontWeight;
+    meas.style.fontFamily = fam; meas.style.fontSize = fs; meas.style.fontWeight = opts.fontWeight;
+    a11yEl.style.fontFamily = fam; a11yEl.style.fontSize = fs;
+    var r = meas.getBoundingClientRect(); cw = r.width / 32 || 8; ch = Math.ceil((r.height || 16) * (opts.lineHeight || 1));
+    styleCache = {}; dirtyAll = true;
+  }
+  function ensureRows(n) {
+    while (rowDivs.length < n) { var d = document.createElement('div'); rowsEl.appendChild(d); rowDivs.push(d); slot.push(null); }
+    while (rowDivs.length > n) { rowsEl.removeChild(rowDivs.pop()); slot.pop(); }
+    for (var i = 0; i < n; i++) { rowDivs[i].style.height = ch + 'px'; rowDivs[i].style.lineHeight = ch + 'px'; }
+    rowsEl.style.width = (S.cols * cw) + 'px';
+  }
+  function fit() {
+    var w = root.clientWidth || window.innerWidth, h = root.clientHeight || window.innerHeight;
+    var nc = Math.max(2, Math.floor(w / cw)), nr = Math.max(1, Math.floor(h / ch));
+    var changed = nc !== S.cols || nr !== S.rows;
+    vt.resize(nc, nr); ensureRows(nr); dirtyAll = true; schedule();
+    if (changed) { sendResize(); resizeCbs.forEach(function (f) { try { f({cols: nc, rows: nr}); } catch (e) {} }); }
+  }
+  function esch(s) { return s.replace(/[&<>]/g, function (c) { return c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;'; }); }
+  function inSel(abs, x) { if (!sel) return false; var a = sel.a, b = sel.b;
+    if (a[0] > b[0] || (a[0] === b[0] && a[1] > b[1])) { var t = a; a = b; b = t; }
+    if (abs < a[0] || abs > b[0]) return false; if (abs === a[0] && x < a[1]) return false; if (abs === b[0] && x >= b[1]) return false; return true; }
+  function rowHtml(line, abs, curX) {
+    var t = line.t, o = '', run = '', rk = '', n = S.cols, ext = line.x;
+    for (var x = 0; x < n; x++) {
+      var c = t[x]; if (c === vt.TAIL) continue;
+      var w = (x + 1 < n && t[x + 1] === vt.TAIL) ? 2 : 1;
+      var fl = line.fl[x], k = styleOf(line.fg[x], line.bg[x], fl), cls = '';
+      if (x === curX) cls = 'xterm-cursor'; else if (sel && inSel(abs, x)) cls = 'xterm-sel';
+      var ch_ = c ? (c < 0x10000 ? String.fromCharCode(c) : String.fromCodePoint(c)) : ' ';
+      if (ext && ext[x]) ch_ += ext[x];
+      if (ch_ === '&' || ch_ === '<' || ch_ === '>') ch_ = esch(ch_);
+      if (w === 2 || cls) {
+        if (run) { o += rk ? '<span style="' + rk + '">' + run + '</span>' : '<span>' + run + '</span>'; run = ''; }
+        o += '<span' + (cls ? ' class="' + cls + (w === 2 ? ' w' : '') + '"' : ' class="w"') + ' style="' + k + (w === 2 ? 'width:' + (2 * cw) + 'px;' : '') + '">' + ch_ + '</span>';
+        rk = null; continue;
+      }
+      if (k !== rk) { if (run) o += rk ? '<span style="' + rk + '">' + run + '</span>' : '<span>' + run + '</span>'; run = ''; rk = k; }
+      run += ch_;
+    }
+    if (run) o += rk ? '<span style="' + rk + '">' + run + '</span>' : '<span>' + run + '</span>';
+    return o;
+  }
+  // Flow control as ttyd's own page does it (limit 100000 B, PAUSE/RESUME), plus a per-frame parse budget, so heavy
+  // output (yes | head -c 50M) never starves input, Ctrl-C or the 120 Hz frame.
+  var HIGH = 1 << 20, LOW = 1 << 18, BUDGET_MS = 5;
+  function onOutput(u8) { queue.push(u8); queued += u8.length;
+    if (!paused && queued > HIGH) { paused = true; sendCmd('2'); }
+    schedule(); }
+  function drain() {
+    var t0 = performance.now(), sc0 = S.scrolled;
+    while (queue.length) { var u = queue.shift(); queued -= u.length; vt.write(dec.decode(u, {stream: true}));
+      if (performance.now() - t0 > BUDGET_MS) break; }
+    if (vtop > 0) { vtop = Math.min(vt.sbLen(), vtop + (S.scrolled - sc0)); }
+    if (paused && queued < LOW) { paused = false; sendCmd('3'); }
+    if (queue.length) schedule();
+  }
+  function schedule() { if (!rafPending) { rafPending = true; requestAnimationFrame(frame); } }
+  function frame() {
+    rafPending = false;
+    if (queue.length) drain();
+    render();
+    if (marks.ws && !marks.out && S.seq) { marks.out = Date.now(); reportMarks(); }
+  }
+  function render() {
+    var base = vt.sbLen(), first = base - (S.alt ? 0 : vtop);
+    if (first < 0) first = 0;
+    for (var i = 0; i < S.rows; i++) {
+      var abs = first + i, line = vt.line(abs); if (!line) continue;
+      var curX = (S.tcem && abs === base + S.y && vtop === 0) ? Math.min(S.x, S.cols - 1) : -1;
+      var sl = slot[i];
+      if (!dirtyAll && sl && sl.l === line && sl.v === line.v && sl.c === curX && !sel && !sl.s) continue;
+      rowDivs[i].innerHTML = rowHtml(line, abs, curX);
+      slot[i] = {l: line, v: line.v, c: curX, s: !!sel};
+    }
+    dirtyAll = false;
+    a11yUpdate(first);
+    // keep the IME textarea at the cursor (candidate window placement)
+    ta.style.left = (Math.min(S.x, S.cols - 1) * cw) + 'px'; ta.style.top = (S.y * ch) + 'px';
+  }
+  function a11yUpdate(first) {
+    var now = performance.now();
+    a11yFirst = first;
+    if (a11yLast && now - a11yLast < 100) { if (!a11yPending) { a11yPending = true; setTimeout(function () { a11yPending = false; a11yLast = 0; a11yUpdate(a11yFirst); }, 100); } return; }
+    a11yLast = now;
+    while (a11yRows.length < S.rows) { var d = document.createElement('div'); d.setAttribute('role', 'listitem'); a11yTree.appendChild(d); a11yRows.push(d); a11yText.push(null); }
+    while (a11yRows.length > S.rows) { a11yTree.removeChild(a11yRows.pop()); a11yText.pop(); }
+    for (var i = 0; i < S.rows; i++) {
+      var l = vt.line(first + i), t = l ? l.text(true) : '';
+      if (t !== a11yText[i]) { a11yRows[i].textContent = t || ' '; a11yText[i] = t; }
+      a11yRows[i].style.height = ch + 'px';
+    }
+  }
+  // ---- WebSocket (ttyd protocol: '0' input/output, '1' resize/title, '2' pause/prefs, '3' resume)
+  var path = location.pathname.replace(/[/]+$/, '');
+  var wsUrl = (location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + path + '/ws' + location.search;
+  var sock = null, opened = false;
+  function sendCmd(cmdStr) { if (sock && sock.readyState === 1) sock.send(enc.encode(cmdStr)); }
+  var early = '';   // keys typed before the socket opened (the first line right after the open), sent on open
+  function sendInput(s) { if (opts.disableStdin) return; if (!sock || sock.readyState !== 1) { if (!opened && early.length < 4096) early += s; return; }
+    var u = new Uint8Array(3 * s.length + 1); u[0] = 0x30; var r = enc.encodeInto(s, u.subarray(1)); sock.send(u.subarray(0, r.written + 1)); }
+  function sendResize() { if (opened) sendCmd('1' + JSON.stringify({columns: S.cols, rows: S.rows})); }
+  var dataCbs = [], resizeCbs = [];
+  function userInput(s) { if (vtop) { vtop = 0; dirtyAll = true; schedule(); } if (sel) { sel = null; dirtyAll = true; }
+    dataCbs.forEach(function (f) { try { f(s); } catch (e) {} }); sendInput(s); }
+  function connect() {
+    sock = new WebSocket(wsUrl, ['tty']); // the Terminal app's WebSocket proxy (onPageStarted) sees this as window.ttydSocket
+    if (!window.ttydSocket) window.ttydSocket = sock;
+    sock.binaryType = 'arraybuffer';
+    // Listeners, never the on* properties: the Terminal app's websocket_interceptor (a document-start script) turns
+    // `onmessage` into an own accessor that keeps the handler and never registers it, so with `sock.onmessage = f`
+    // no output arrived (rehost-term AVD 12-20: blank rows, tab title never set). addEventListener is what it wraps.
+    sock.addEventListener('open', function () {
+      opened = true; marks.ws = Date.now();
+      sock.send(enc.encode(JSON.stringify({AuthToken: '', columns: S.cols, rows: S.rows})));
+      if (early) { var e0 = early; early = ''; sendInput(e0); }
+      if (focused) el.classList.add('focus');
+    });
+    sock.addEventListener('message', function (ev) {
+      var d = ev.data;
+      if (typeof d === 'string') d = enc.encode(d).buffer;
+      var u = new Uint8Array(d); if (!u.length) return;
+      var cmd = u[0];
+      if (cmd === 0x30) { S.seq++; onOutput(u.subarray(1)); }
+      else if (cmd === 0x31) setBaseTitle(new TextDecoder().decode(u.subarray(1)));
+      else if (cmd === 0x32) { try { var pr = JSON.parse(new TextDecoder().decode(u.subarray(1))); applyQuery(pr); applyQuery(q); } catch (e) {} }
+    });
+    sock.addEventListener('close', function (ev) { console.log('[ttyd] websocket connection closed with code: ' + ev.code); });
+  }
+  function reportMarks() {
+    if (marks.sent) return; marks.sent = true;
+    var nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    var resp = nav ? Math.round(marks.nav + nav.responseEnd) : 0;
+    var line = 'rh-term-page: nav ' + marks.nav + ' resp ' + resp + ' script ' + marks.script + ' ws ' + marks.ws + ' out ' + marks.out +
+      ' (ms after nav: resp ' + (resp - marks.nav) + ' script ' + (marks.script - marks.nav) + ' ws ' + (marks.ws - marks.nav) + ' out ' + (marks.out - marks.nav) + ')';
+    console.log(line);
+    // epoch ms in the path: ttyd logs "HTTP /rh-mark/v1/..." in launch.log next to its "HTTP /" and "WS /ws" lines
+    try { fetch(path + '/rh-mark/v1/' + marks.nav + '/' + resp + '/' + marks.script + '/' + marks.ws + '/' + marks.out, {cache: 'no-store'}).catch(function () {}); } catch (e) {}
+  }
+  // ---- keyboard (xterm.js's order: custom handler, keydown sequences, keypress chars, input/composition text)
+  var customKey = null, kdHandled = false, kpHandled = false, composing = false, vetoed = false;
+  function mods(e) { return (e.shiftKey ? 1 : 0) | (e.altKey ? 2 : 0) | (e.ctrlKey ? 4 : 0) | (e.metaKey ? 8 : 0); }
+  function keySeq(e) {
+    var m = mods(e), mp = m ? ';' + (m + 1) : '', kc = e.keyCode;
+    function cs(f) { return m ? '\x1b[1' + mp + f : (S.ckm ? '\x1bO' : '\x1b[') + f; }
+    switch (kc) {
+      case 8: return e.ctrlKey ? '\b' : e.altKey ? '\x1b\x7f' : '\x7f';
+      case 9: return e.shiftKey ? '\x1b[Z' : '\t';
+      case 13: return e.altKey ? '\x1b\r' : '\r';
+      case 27: return e.altKey ? '\x1b\x1b' : '\x1b';
+      case 37: return cs('D'); case 38: return cs('A'); case 39: return cs('C'); case 40: return cs('B');
+      case 36: return m ? '\x1b[1' + mp + 'H' : S.ckm ? '\x1bOH' : '\x1b[H';
+      case 35: return m ? '\x1b[1' + mp + 'F' : S.ckm ? '\x1bOF' : '\x1b[F';
+      case 45: return '\x1b[2' + mp + '~'; case 46: return '\x1b[3' + mp + '~';
+      case 33: if (e.shiftKey && !e.ctrlKey) { scrollBy(-(S.rows - 1)); return ''; } return '\x1b[5' + mp + '~';
+      case 34: if (e.shiftKey && !e.ctrlKey) { scrollBy(S.rows - 1); return ''; } return '\x1b[6' + mp + '~';
+    }
+    if (kc >= 112 && kc <= 123) { var fk = ['P', 'Q', 'R', 'S', 15, 17, 18, 19, 20, 21, 23, 24][kc - 112];
+      return kc < 116 ? (m ? '\x1b[1' + mp + fk : '\x1bO' + fk) : '\x1b[' + fk + mp + '~'; }
+    if (e.ctrlKey && !e.altKey && !e.metaKey) {
+      if (e.shiftKey && (kc === 67 || kc === 86)) return null; // Ctrl+Shift+C/V: copy / paste
+      if (kc >= 65 && kc <= 90) return String.fromCharCode(kc - 64);
+      if (kc === 32 || kc === 50) return '\x00';
+      if (kc >= 51 && kc <= 55) return String.fromCharCode(kc - 51 + 27);
+      if (kc === 56) return '\x7f';
+      if (kc === 219) return '\x1b'; if (kc === 220) return '\x1c'; if (kc === 221) return '\x1d';
+      if (kc === 189 || kc === 173) return '\x1f';
+      return null;
+    }
+    if (e.altKey && !e.ctrlKey && !e.metaKey && e.key && e.key.length === 1) return '\x1b' + e.key;
+    return null;
+  }
+  ta.addEventListener('keydown', function (e) {
+    kdHandled = false; kpHandled = false; vetoed = false;
+    if (customKey && customKey(e) === false) { vetoed = true; return; }
+    if (composing || e.keyCode === 229 || e.isComposing) return;
+    if (e.ctrlKey && e.shiftKey && e.keyCode === 67) { copySel(); e.preventDefault(); kdHandled = true; return; }
+    var s = keySeq(e);
+    if (s !== null && s !== undefined) { if (s) userInput(s); e.preventDefault(); kdHandled = true; }
+  });
+  ta.addEventListener('keypress', function (e) {
+    if (customKey && customKey(e) === false) return;
+    if (kdHandled) { kdHandled = false; return; }
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    var code = e.charCode || e.which || e.keyCode; if (!code) return;
+    userInput(code === 13 ? '\r' : String.fromCharCode(code)); kpHandled = true; e.preventDefault();
+  });
+  ta.addEventListener('keyup', function (e) {
+    if (customKey) customKey(e);
+    vetoed = false;
+    if (!composing) setTimeout(function () { if (!composing) ta.value = ''; }, 0);
+  });
+  ta.addEventListener('input', function (e) {
+    if (composing || e.isComposing) return;
+    if (vetoed) return;   // the custom handler sends this key itself at keyup
+    if (kpHandled) { kpHandled = false; return; }
+    if (e.inputType === 'insertText' && e.data) userInput(e.data);
+    else if (e.inputType === 'insertLineBreak') userInput('\r');
+    else if (e.inputType === 'deleteContentBackward' && !kdHandled) userInput('\x7f');
+  });
+  ta.addEventListener('compositionstart', function () { composing = true; });
+  ta.addEventListener('compositionend', function (e) { composing = false; if (e.data && !vetoed) userInput(e.data);
+    setTimeout(function () { if (!composing) ta.value = ''; }, 0); });
+  ta.addEventListener('paste', function (e) { var d = e.clipboardData && e.clipboardData.getData('text/plain'); if (d) term.paste(d); e.preventDefault(); });
+  ta.addEventListener('focus', function () { focused = true; el.classList.add('focus'); if (S.focusEv) sendInput('\x1b[I'); dirtyAll = true; schedule(); });
+  ta.addEventListener('blur', function () { focused = false; el.classList.remove('focus'); if (S.focusEv) sendInput('\x1b[O'); dirtyAll = true; schedule(); });
+  // ---- mouse: reports when the app asked for them, else selection (copy on select, as ttyd's page does)
+  function cell(e) { var r = rowsEl.getBoundingClientRect();
+    return [Math.max(0, Math.min(S.cols - 1, Math.floor((e.clientX - r.left) / cw))), Math.max(0, Math.min(S.rows - 1, Math.floor((e.clientY - r.top) / ch)))]; }
+  function mreport(b, e, release) { var p = cell(e), m = (e.shiftKey ? 4 : 0) | (e.altKey ? 8 : 0) | (e.ctrlKey ? 16 : 0);
+    if (S.menc === 1006) sendInput('\x1b[<' + (b | m) + ';' + (p[0] + 1) + ';' + (p[1] + 1) + (release ? 'm' : 'M'));
+    else { var bb = release ? 3 : b; sendInput('\x1b[M' + String.fromCharCode(32 + (bb | m), 33 + Math.min(p[0], 222), 33 + Math.min(p[1], 222))); } }
+  var down = false, lastMove = null;
+  function absRow(y) { return vt.sbLen() - (S.alt ? 0 : vtop) + y; }
+  el.addEventListener('mousedown', function (e) {
+    setTimeout(function () { ta.focus(); }, 0);
+    if (e.button !== 0 && !S.mouse) return;
+    if (S.mouse && !e.shiftKey) { mreport(e.button, e, false); down = true; e.preventDefault(); return; }
+    var p = cell(e); sel = {a: [absRow(p[1]), p[0]], b: [absRow(p[1]), p[0]]}; down = true; dirtyAll = true; schedule(); e.preventDefault();
+  });
+  el.addEventListener('mousemove', function (e) {
+    if (S.mouse && !e.shiftKey) { if ((S.mouse === 1002 && down) || S.mouse === 1003) { var p = cell(e), k = p.join();
+      if (k !== lastMove) { lastMove = k; mreport((down ? e.button : 3) + 32, e, false); } } return; }
+    if (!down || !sel) return; var q2 = cell(e); sel.b = [absRow(q2[1]), q2[0] + 1]; dirtyAll = true; schedule();
+  });
+  el.addEventListener('mouseup', function (e) {
+    if (S.mouse && !e.shiftKey) { if (S.mouse !== 9) mreport(e.button, e, true); down = false; return; }
+    down = false; if (sel && (sel.a[0] !== sel.b[0] || sel.a[1] !== sel.b[1])) copySel(); else { sel = null; dirtyAll = true; schedule(); }
+  });
+  function selText() { if (!sel) return ''; var a = sel.a, b = sel.b;
+    if (a[0] > b[0] || (a[0] === b[0] && a[1] > b[1])) { var t = a; a = b; b = t; }
+    var out = [];
+    for (var r = a[0]; r <= b[0]; r++) { var l = vt.line(r); if (!l) continue;
+      var s = l.text(true, r === a[0] ? a[1] : 0, r === b[0] ? b[1] : S.cols);
+      if (r < b[0] && !l.w) s += '\n'; out.push(s); }
+    return out.join(''); }
+  function copySel() { var t = selText(); if (!t) return;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).catch(function () { execCopy(t); }); return; } } catch (e) {}
+    execCopy(t); }
+  function execCopy(t) { var keep = ta.value; ta.value = t; ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.value = keep; }
+  function scrollBy(n) { if (S.alt) return; vtop = Math.max(0, Math.min(vt.sbLen(), vtop - n)); dirtyAll = true; schedule(); }
+  el.addEventListener('wheel', function (e) {
+    var lines = Math.round(e.deltaY / (e.deltaMode === 1 ? 1 : ch)) || (e.deltaY > 0 ? 1 : e.deltaY < 0 ? -1 : 0);
+    if (!lines) return; e.preventDefault();
+    if (S.mouse) { for (var i = 0; i < Math.min(Math.abs(lines), 5); i++) mreport(lines < 0 ? 64 : 65, e, false); return; }
+    if (S.alt) { var k = lines < 0 ? (S.ckm ? '\x1bOA' : '\x1b[A') : (S.ckm ? '\x1bOB' : '\x1b[B'); sendInput(k.repeat(Math.min(Math.abs(lines), 5))); return; }
+    scrollBy(lines);
+  }, {passive: false});
+  var ty = null, tacc = 0;
+  el.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { ty = e.touches[0].clientY; tacc = 0; } }, {passive: true});
+  el.addEventListener('touchmove', function (e) { if (e.touches.length !== 1 || ty === null) return;
+    tacc += ty - e.touches[0].clientY; ty = e.touches[0].clientY; var n = (tacc / ch) | 0;
+    if (n) { tacc -= n * ch; if (S.alt) { if (!S.mouse) sendInput((n < 0 ? '\x1b[A' : '\x1b[B').repeat(Math.min(Math.abs(n), 5))); } else scrollBy(n); }
+    e.preventDefault(); }, {passive: false});
+  el.addEventListener('touchend', function () { ty = null; ta.focus(); }, {passive: true});
+  // ---- window.term: the subset the Terminal app (and ttyd's page users) call
+  var optProxy = new Proxy(opts, {set: function (o, k, v) { o[k] = v;
+    if (k === 'theme') buildPalette(); else if (k === 'fontSize' || k === 'fontFamily' || k === 'fontWeight' || k === 'lineHeight') { applyFont(); fit(); }
+    dirtyAll = true; schedule(); return true; }});
+  var term = {
+    options: optProxy, element: el, textarea: ta,
+    get cols() { return S.cols; }, get rows() { return S.rows; },
+    focus: function () { ta.focus({preventScroll: true}); }, blur: function () { ta.blur(); },
+    input: function (d) { userInput(String(d)); },
+    paste: function (d) { d = String(d).replace(/\r?\n/g, '\r'); userInput(S.bpm ? '\x1b[200~' + d + '\x1b[201~' : d); },
+    write: function (d) { onOutput(typeof d === 'string' ? enc.encode(d) : d); },
+    fit: fit, reset: function () { vt.reset(); dirtyAll = true; schedule(); }, clear: function () { S.sb.length = 0; dirtyAll = true; schedule(); },
+    scrollToBottom: function () { vtop = 0; dirtyAll = true; schedule(); }, scrollLines: function (n) { scrollBy(n); },
+    attachCustomKeyEventHandler: function (f) { customKey = f; },
+    getSelection: selText, hasSelection: function () { return !!sel; }, clearSelection: function () { sel = null; dirtyAll = true; schedule(); },
+    onData: function (f) { dataCbs.push(f); return {dispose: function () { dataCbs.splice(dataCbs.indexOf(f), 1); }}; },
+    onResize: function (f) { resizeCbs.push(f); return {dispose: function () { resizeCbs.splice(resizeCbs.indexOf(f), 1); }}; },
+    loadAddon: function () {}, refresh: function () { dirtyAll = true; schedule(); },
+    buffer: {get active() { return {
+      get length() { return vt.length(); }, get cursorX() { return Math.min(S.x, S.cols - 1); }, get cursorY() { return S.y; },
+      get baseY() { return vt.sbLen(); }, get viewportY() { return vt.sbLen() - vtop; },
+      type: S.alt ? 'alternate' : 'normal',
+      getLine: function (i) { var l = vt.line(i); return l ? {isWrapped: i > 0 && !!(vt.line(i - 1) || {}).w, length: S.cols,
+        translateToString: function (trim, s, e) { return l.text(trim, s, e); }} : undefined; }}; }}
+  };
+  window.term = term;
+  window.addEventListener('resize', function () { fit(); });
+  if (window.ResizeObserver) new ResizeObserver(function () { fit(); }).observe(root);
+  buildPalette(); applyFont(); fit(); connect();
+  ta.focus({preventScroll: true});
+}
+if (typeof document !== 'undefined') rhBoot();
+</script></body></html>

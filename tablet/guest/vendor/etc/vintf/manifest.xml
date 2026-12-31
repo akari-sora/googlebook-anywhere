@@ -1,0 +1,52 @@
+<manifest version="8.0" type="device" target-level="202604">
+    <!-- rehost boundary: composer3 in rh-graphics (guest/hal/graphics), presented by the host app -->
+    <hal format="aidl">
+        <name>android.hardware.graphics.composer3</name>
+        <version>3</version>
+        <fqname>IComposer/default</fqname>
+    </hal>
+    <!-- rehost boundary: Gralloc5 in rh-graphics: host AHB client targets + host gralloc1 module (guest/hal/graphics) -->
+    <hal format="aidl">
+        <name>android.hardware.graphics.allocator</name>
+        <version>2</version>
+        <fqname>IAllocator/default</fqname>
+    </hal>
+    <hal format="native">
+        <name>mapper</name>
+        <version>5.0</version>
+        <interface>
+            <instance>rehost</instance>
+        </interface>
+    </hal>
+    <!-- rehost boundary: health (guest/hal/health) -->
+    <hal format="aidl">
+        <name>android.hardware.health</name>
+        <version>3</version>
+        <fqname>IHealth/default</fqname>
+    </hal>
+    <!-- rehost boundary: power (guest/hal/power) -->
+    <hal format="aidl">
+        <name>android.hardware.power</name>
+        <version>6</version>
+        <fqname>IPower/default</fqname>
+    </hal>
+    <!-- rehost boundary: AOSP software KeyMint (tools/boot/stage-keymint.sh) -->
+    <hal format="aidl">
+        <name>android.hardware.security.keymint</name>
+        <version>5</version>
+        <fqname>IKeyMintDevice/default</fqname>
+    </hal>
+    <hal format="aidl">
+        <name>android.hardware.security.keymint</name>
+        <version>3</version>
+        <fqname>IRemotelyProvisionedComponent/default</fqname>
+    </hal>
+    <hal format="aidl">
+        <name>android.hardware.security.secureclock</name>
+        <fqname>ISecureClock/default</fqname>
+    </hal>
+    <hal format="aidl">
+        <name>android.hardware.security.sharedsecret</name>
+        <fqname>ISharedSecret/default</fqname>
+    </hal>
+</manifest>

@@ -1,0 +1,1 @@
+package android.apex; public class ApexInfo { public String moduleName, modulePath, preinstalledModulePath, versionName; public long versionCode; public boolean isFactory, isActive, hasClassPathJars, activeApexChanged; public byte partition; }

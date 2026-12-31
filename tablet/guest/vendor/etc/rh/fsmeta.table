@@ -1,0 +1,22 @@
+# rehost boundary: metadata that the ORIGINAL connectivity module verifies (path mode uid gid context).
+# A trailing '*' matches names directly inside a directory. See app/jni/rhshim_bpf.c.
+/apex/com.android.tethering/bin/for-system 040750 1029 1000 u:object_r:system_file:s0
+/apex/com.android.tethering/bin/for-system/clatd 0106755 1029 1029 u:object_r:clatd_exec:s0
+/sys/fs/bpf 041777 0 0 u:object_r:fs_bpf:s0
+/sys/fs/bpf/net_shared 041777 0 0 u:object_r:fs_bpf_net_shared:s0
+/sys/fs/bpf/net_shared/prog_* 0100440 0 1000 u:object_r:fs_bpf_net_shared:s0
+/sys/fs/bpf/net_shared/map_* 0100660 0 1000 u:object_r:fs_bpf_net_shared:s0
+/sys/fs/bpf/netd_shared 041777 0 0 u:object_r:fs_bpf_netd_shared:s0
+/sys/fs/bpf/netd_shared/prog_* 0100440 0 1000 u:object_r:fs_bpf_netd_shared:s0
+/sys/fs/bpf/netd_shared/map_* 0100660 0 1000 u:object_r:fs_bpf_netd_shared:s0
+/sys/fs/bpf/netd_readonly 041777 0 0 u:object_r:fs_bpf_netd_readonly:s0
+/sys/fs/bpf/netd_readonly/prog_* 0100440 0 1000 u:object_r:fs_bpf_netd_readonly:s0
+/sys/fs/bpf/netd_readonly/map_* 0100440 0 1000 u:object_r:fs_bpf_netd_readonly:s0
+/sys/fs/bpf/net_private 041777 0 0 u:object_r:fs_bpf_net_private:s0
+/sys/fs/bpf/net_private/prog_* 0100440 0 1000 u:object_r:fs_bpf_net_private:s0
+/sys/fs/bpf/net_private/map_* 0100660 0 1000 u:object_r:fs_bpf_net_private:s0
+/sys/fs/bpf/tethering 041777 0 0 u:object_r:fs_bpf_tethering:s0
+/sys/fs/bpf/tethering/prog_* 0100440 0 1000 u:object_r:fs_bpf_tethering:s0
+/sys/fs/bpf/tethering/map_* 0100660 0 1000 u:object_r:fs_bpf_tethering:s0
+/sys/fs/bpf/map_* 0100660 0 1000 u:object_r:fs_bpf:s0
+/sys/fs/bpf/prog_* 0100440 0 1000 u:object_r:fs_bpf:s0

@@ -1,0 +1,3 @@
+#!/bin/sh
+# typed by tab-int.sh typet: lowercase name, writes the shared kernel uptime where the host can read it
+cat /proc/uptime > /var/tmp/rt-typed

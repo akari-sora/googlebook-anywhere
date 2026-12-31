@@ -1,0 +1,2 @@
+# rehost boundary vendor services
+mapper/rehost                     u:object_r:hal_graphics_mapper_service:s0

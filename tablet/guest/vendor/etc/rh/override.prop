@@ -1,0 +1,50 @@
+# rehost boundary: values init/kernel/bootloader would provide on a real device
+ro.boot.hardware=rehost
+ro.boot.serialno=REHOST0001
+ro.serialno=REHOST0001
+ro.boot.verifiedbootstate=orange
+ro.boot.flash.locked=0
+ro.boot.vbmeta.device_state=unlocked
+ro.boot.slot_suffix=_a
+ro.boot.mode=normal
+ro.bootmode=normal
+ro.boot.selinux=enforcing
+ro.boot.hardware.revision=rehost
+ro.baseband=unknown
+ro.bootloader=unknown
+ro.revision=0
+ro.hardware=rehost
+ro.boottime.init=1
+ro.property_service.version=2
+ro.kernel.version=4.9
+ro.secure=1
+ro.adb.secure=1
+ro.debuggable=0
+ro.crypto.state=unsupported
+ro.crypto.type=none
+ro.zygote.disable_gl_preload=true
+sys.use_memfd=true
+ro.vndk.version=37
+ro.apex.updatable=true
+ro.dalvik.vm.enable_uffd_gc=false
+dalvik.vm.usejit=true
+debug.sf.nobootanimation=0
+ro.persistent_properties.ready=true
+ro.logd.size=8M
+ro.hardware.egl=mali
+ro.hardware.gralloc=exynos9810
+# boot-time dexopt would run dex2oat for every package under PRoot: skip it (JIT/interpreter at run time)
+pm.dexopt.first-boot=skip
+pm.dexopt.boot-after-ota=skip
+pm.dexopt.boot-after-mainline-update=skip
+# app data isolation needs per-process tmpfs/bind mounts (no mount namespaces in an app sandbox)
+persist.zygote.app_data_isolation=false
+persist.zygote.vold_app_data_isolation=false
+# ANR/start/service timeouts scale for slow hosts (PRoot); it also stretches the window manager boot timeout. 30 held
+# boot_completed back while the settings provider looked dead (fixed: /proc status uid); 12 lets SystemUI ride out
+# system_server binder pool congestion (KeyguardService bind took > 80 s at 4)
+ro.hw_timeout_multiplier=12
+# the network stack crash-loops (see NEXT.md): RescueParty would escalate to settings resets and a reboot
+persist.sys.disable_rescue=true
+# allow SetupWizard offline ("Set up offline") on the rehost device without Google account sign-in
+ro.setupwizard.require_network=none

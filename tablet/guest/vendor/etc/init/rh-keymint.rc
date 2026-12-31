@@ -1,0 +1,6 @@
+# rehost boundary: AOSP software KeyMint (rust nonsecure) so the ORIGINAL keystore2 has a KeyMint device
+# (staged by tools/boot/stage-keymint.sh; no secure hardware: keys are protected by software only)
+service vendor.keymint-rh /vendor/bin/hw/android.hardware.security.keymint-service.nonsecure
+    class early_hal
+    user nobody
+    seclabel u:r:hal_keymint_default:s0

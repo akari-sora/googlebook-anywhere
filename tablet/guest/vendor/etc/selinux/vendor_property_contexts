@@ -1,0 +1,3 @@
+# rehost boundary vendor: property contexts for our own vendor layer only
+vendor.        u:object_r:vendor_default_prop:s0
+ro.vendor.     u:object_r:vendor_default_prop:s0

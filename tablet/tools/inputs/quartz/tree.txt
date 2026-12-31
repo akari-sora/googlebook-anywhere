@@ -1,0 +1,1045 @@
+d ./apex
+d ./apex/com.android.adbd
+d ./apex/com.android.adbd/bin
+d ./apex/com.android.adbd/etc
+d ./apex/com.android.adbd/lib64
+d ./apex/com.android.adservices
+d ./apex/com.android.adservices/app
+d ./apex/com.android.adservices/app/SdkSandboxGoogle@CL3B.260622.276.R2
+d ./apex/com.android.adservices/etc
+d ./apex/com.android.adservices/etc/classpaths
+d ./apex/com.android.adservices/etc/permissions
+d ./apex/com.android.adservices/etc/sysconfig
+d ./apex/com.android.adservices/javalib
+d ./apex/com.android.adservices/lib64
+d ./apex/com.android.adservices/priv-app
+d ./apex/com.android.adservices/priv-app/AdServicesApkGoogle@CL3B.260622.276.R2
+d ./apex/com.android.apex.cts.shim
+d ./apex/com.android.apex.cts.shim/app
+d ./apex/com.android.apex.cts.shim/app/CtsShim@MAIN
+d ./apex/com.android.apex.cts.shim/etc
+d ./apex/com.android.apex.cts.shim/etc/permissions
+d ./apex/com.android.apex.cts.shim/priv-app
+d ./apex/com.android.apex.cts.shim/priv-app/CtsShimPriv@MAIN
+d ./apex/com.android.appsearch
+d ./apex/com.android.appsearch/etc
+d ./apex/com.android.appsearch/etc/classpaths
+d ./apex/com.android.appsearch/etc/sysconfig
+d ./apex/com.android.appsearch/javalib
+d ./apex/com.android.appsearch/lib64
+d ./apex/com.android.appsearch/priv-app
+d ./apex/com.android.appsearch/priv-app/com.google.android.appsearch.apk@CL3B.260622.276.R2
+d ./apex/com.android.art
+d ./apex/com.android.art/bin
+d ./apex/com.android.art/etc
+d ./apex/com.android.art/etc/classpaths
+d ./apex/com.android.art/etc/compatconfig
+d ./apex/com.android.art/javalib
+d ./apex/com.android.art/lib64
+d ./apex/com.android.bt
+d ./apex/com.android.bt/app
+d ./apex/com.android.bt/app/BluetoothGoogle@CL3B.260622.276.R2
+d ./apex/com.android.bt/etc
+d ./apex/com.android.bt/etc/bluetooth
+d ./apex/com.android.bt/etc/bluetooth/le_audio
+d ./apex/com.android.bt/etc/classpaths
+d ./apex/com.android.bt/etc/compatconfig
+d ./apex/com.android.bt/etc/permissions
+d ./apex/com.android.bt/etc/sysconfig
+d ./apex/com.android.bt/javalib
+d ./apex/com.android.bt/lib64
+d ./apex/com.android.compos
+d ./apex/com.android.compos/app
+d ./apex/com.android.compos/app/CompOSPayloadAppGoogle@CL3B.260622.276.R2
+d ./apex/com.android.compos/bin
+d ./apex/com.android.compos/etc
+d ./apex/com.android.compos/etc/classpaths
+d ./apex/com.android.compos/javalib
+d ./apex/com.android.compos/lib64
+d ./apex/com.android.configinfrastructure
+d ./apex/com.android.configinfrastructure/bin
+d ./apex/com.android.configinfrastructure/etc
+d ./apex/com.android.configinfrastructure/etc/classpaths
+d ./apex/com.android.configinfrastructure/javalib
+d ./apex/com.android.configinfrastructure/lib64
+d ./apex/com.android.conscrypt
+d ./apex/com.android.conscrypt/bin
+d ./apex/com.android.conscrypt/cacerts
+d ./apex/com.android.conscrypt/etc
+d ./apex/com.android.conscrypt/etc/classpaths
+d ./apex/com.android.conscrypt/etc/compatconfig
+d ./apex/com.android.conscrypt/javalib
+d ./apex/com.android.conscrypt/lib64
+d ./apex/com.android.crashrecovery
+d ./apex/com.android.crashrecovery/etc
+d ./apex/com.android.crashrecovery/etc/classpaths
+d ./apex/com.android.crashrecovery/javalib
+d ./apex/com.android.devicelock
+d ./apex/com.android.devicelock/etc
+d ./apex/com.android.devicelock/etc/classpaths
+d ./apex/com.android.devicelock/etc/permissions
+d ./apex/com.android.devicelock/etc/sysconfig
+d ./apex/com.android.devicelock/javalib
+d ./apex/com.android.devicelock/priv-app
+d ./apex/com.android.devicelock/priv-app/DeviceLockController@CL3B.260622.276.R2
+d ./apex/com.android.extservices
+d ./apex/com.android.extservices/etc
+d ./apex/com.android.extservices/etc/permissions
+d ./apex/com.android.extservices/javalib
+d ./apex/com.android.extservices/lib64
+d ./apex/com.android.extservices/priv-app
+d ./apex/com.android.extservices/priv-app/GoogleExtServices-sminus@CL3B.260622.276.R2
+d ./apex/com.android.hardware.biometrics.fingerprint.virtual
+d ./apex/com.android.hardware.biometrics.fingerprint.virtual/bin
+d ./apex/com.android.hardware.biometrics.fingerprint.virtual/bin/hw
+d ./apex/com.android.hardware.biometrics.fingerprint.virtual/etc
+d ./apex/com.android.healthfitness
+d ./apex/com.android.healthfitness/app
+d ./apex/com.android.healthfitness/app/HealthConnectBackupRestoreGoogle@CL3B.260622.276.R2
+d ./apex/com.android.healthfitness/etc
+d ./apex/com.android.healthfitness/etc/classpaths
+d ./apex/com.android.healthfitness/etc/permissions
+d ./apex/com.android.healthfitness/etc/sysconfig
+d ./apex/com.android.healthfitness/javalib
+d ./apex/com.android.healthfitness/priv-app
+d ./apex/com.android.healthfitness/priv-app/HealthConnectControllerGoogle@CL3B.260622.276.R2
+d ./apex/com.android.i18n
+d ./apex/com.android.i18n/etc
+d ./apex/com.android.i18n/etc/icu
+d ./apex/com.android.i18n/javalib
+d ./apex/com.android.i18n/lib64
+d ./apex/com.android.ipsec
+d ./apex/com.android.ipsec/etc
+d ./apex/com.android.ipsec/etc/classpaths
+d ./apex/com.android.ipsec/etc/permissions
+d ./apex/com.android.ipsec/javalib
+d ./apex/com.android.media
+d ./apex/com.android.media.swcodec
+d ./apex/com.android.media.swcodec/bin
+d ./apex/com.android.media.swcodec/etc
+d ./apex/com.android.media.swcodec/etc/seccomp_policy
+d ./apex/com.android.media.swcodec/lib64
+d ./apex/com.android.media/bin
+d ./apex/com.android.media/etc
+d ./apex/com.android.media/etc/classpaths
+d ./apex/com.android.media/etc/seccomp_policy
+d ./apex/com.android.media/javalib
+d ./apex/com.android.media/lib64
+d ./apex/com.android.media/lib64/extractors
+d ./apex/com.android.mediaprovider
+d ./apex/com.android.mediaprovider/bin
+d ./apex/com.android.mediaprovider/etc
+d ./apex/com.android.mediaprovider/etc/classpaths
+d ./apex/com.android.mediaprovider/etc/compatconfig
+d ./apex/com.android.mediaprovider/etc/permissions
+d ./apex/com.android.mediaprovider/etc/sysconfig
+d ./apex/com.android.mediaprovider/javalib
+d ./apex/com.android.mediaprovider/lib64
+d ./apex/com.android.mediaprovider/priv-app
+d ./apex/com.android.mediaprovider/priv-app/MediaProviderGoogle@CL3B.260622.276.R2
+d ./apex/com.android.mediaprovider/priv-app/PhotopickerGoogle@CL3B.260622.276.R2
+d ./apex/com.android.mediaprovider/priv-app/SignatureGoogle@CL3B.260622.276.R2
+d ./apex/com.android.neuralnetworks
+d ./apex/com.android.neuralnetworks/etc
+d ./apex/com.android.neuralnetworks/lib64
+d ./apex/com.android.nfcservices
+d ./apex/com.android.nfcservices/etc
+d ./apex/com.android.nfcservices/etc/classpaths
+d ./apex/com.android.nfcservices/etc/permissions
+d ./apex/com.android.nfcservices/etc/sysconfig
+d ./apex/com.android.nfcservices/javalib
+d ./apex/com.android.nfcservices/lib64
+d ./apex/com.android.nfcservices/priv-app
+d ./apex/com.android.nfcservices/priv-app/NfcNciApexGoogle@CL3B.260622.276.R2
+d ./apex/com.android.nfcservices/priv-app/NfcNciApexMigrationGoogle@CL3B.260622.276.R2
+d ./apex/com.android.npumanager
+d ./apex/com.android.npumanager/etc
+d ./apex/com.android.npumanager/etc/classpaths
+d ./apex/com.android.npumanager/javalib
+d ./apex/com.android.npumanager/lib64
+d ./apex/com.android.ondevicepersonalization
+d ./apex/com.android.ondevicepersonalization/app
+d ./apex/com.android.ondevicepersonalization/app/FederatedComputeGoogle@CL3B.260622.276.R2
+d ./apex/com.android.ondevicepersonalization/etc
+d ./apex/com.android.ondevicepersonalization/etc/classpaths
+d ./apex/com.android.ondevicepersonalization/javalib
+d ./apex/com.android.ondevicepersonalization/lib64
+d ./apex/com.android.ondevicepersonalization/priv-app
+d ./apex/com.android.ondevicepersonalization/priv-app/OnDevicePersonalizationGoogle@CL3B.260622.276.R2
+d ./apex/com.android.os.statsd
+d ./apex/com.android.os.statsd/bin
+d ./apex/com.android.os.statsd/etc
+d ./apex/com.android.os.statsd/etc/classpaths
+d ./apex/com.android.os.statsd/javalib
+d ./apex/com.android.os.statsd/lib64
+d ./apex/com.android.permission
+d ./apex/com.android.permission/etc
+d ./apex/com.android.permission/etc/classpaths
+d ./apex/com.android.permission/etc/compatconfig
+d ./apex/com.android.permission/etc/permissions
+d ./apex/com.android.permission/etc/sysconfig
+d ./apex/com.android.permission/javalib
+d ./apex/com.android.permission/priv-app
+d ./apex/com.android.permission/priv-app/GooglePermissionController@CL3B.260622.276.R2
+d ./apex/com.android.permission/priv-app/GoogleSafetyCenterResources@CL3B.260622.276.R2
+d ./apex/com.android.profiling
+d ./apex/com.android.profiling/bin
+d ./apex/com.android.profiling/etc
+d ./apex/com.android.profiling/etc/classpaths
+d ./apex/com.android.profiling/javalib
+d ./apex/com.android.profiling/lib64
+d ./apex/com.android.resolv
+d ./apex/com.android.rkpd
+d ./apex/com.android.rkpd/etc
+d ./apex/com.android.rkpd/etc/classpaths
+d ./apex/com.android.rkpd/etc/sysconfig
+d ./apex/com.android.rkpd/javalib
+d ./apex/com.android.rkpd/priv-app
+d ./apex/com.android.rkpd/priv-app/rkpdapp.google@CL3B.260622.276.R2
+d ./apex/com.android.runtime
+d ./apex/com.android.runtime/bin
+d ./apex/com.android.runtime/etc
+d ./apex/com.android.runtime/lib64
+d ./apex/com.android.runtime/lib64/bionic
+d ./apex/com.android.runtime/lib64/bionic/hwasan
+d ./apex/com.android.scheduling
+d ./apex/com.android.scheduling/etc
+d ./apex/com.android.scheduling/etc/classpaths
+d ./apex/com.android.scheduling/javalib
+d ./apex/com.android.sdkext
+d ./apex/com.android.sdkext/bin
+d ./apex/com.android.sdkext/etc
+d ./apex/com.android.sdkext/etc/classpaths
+d ./apex/com.android.sdkext/javalib
+d ./apex/com.android.telephonycore
+d ./apex/com.android.telephonycore/etc
+d ./apex/com.android.telephonycore/etc/classpaths
+d ./apex/com.android.telephonycore/etc/compatconfig
+d ./apex/com.android.telephonycore/etc/default-permissions
+d ./apex/com.android.telephonycore/etc/permissions
+d ./apex/com.android.telephonycore/etc/sysconfig
+d ./apex/com.android.telephonycore/javalib
+d ./apex/com.android.telephonycore/priv-app
+d ./apex/com.android.telephonycore/priv-app/TelecomResourcesGoogle@CL3B.260622.276.R2
+d ./apex/com.android.telephonycore/priv-app/TelecomUiGoogle@CL3B.260622.276.R2
+d ./apex/com.android.tethering
+d ./apex/com.android.tethering/bin
+d ./apex/com.android.tethering/bin/for-system
+d ./apex/com.android.tethering/etc
+d ./apex/com.android.tethering/etc/bpf
+d ./apex/com.android.tethering/etc/bpf/mainline
+d ./apex/com.android.tethering/etc/classpaths
+d ./apex/com.android.tethering/etc/compatconfig
+d ./apex/com.android.tethering/etc/permissions
+d ./apex/com.android.tethering/etc/sysconfig
+d ./apex/com.android.tethering/javalib
+d ./apex/com.android.tethering/lib64
+d ./apex/com.android.tethering/priv-app
+d ./apex/com.android.tethering/priv-app/ServiceConnectivityResourcesGoogle@CL3B.260622.276.R2
+d ./apex/com.android.tethering/priv-app/TetheringGoogle@CL3B.260622.276.R2
+d ./apex/com.android.tzdata
+d ./apex/com.android.tzdata/etc
+d ./apex/com.android.tzdata/etc/tz
+d ./apex/com.android.tzdata/etc/tz/versioned
+d ./apex/com.android.tzdata/etc/tz/versioned/10
+d ./apex/com.android.tzdata/etc/tz/versioned/10/icu
+d ./apex/com.android.tzdata/etc/tz/versioned/8
+d ./apex/com.android.tzdata/etc/tz/versioned/8/icu
+d ./apex/com.android.tzdata/etc/tz/versioned/9
+d ./apex/com.android.tzdata/etc/tz/versioned/9/icu
+d ./apex/com.android.uprobestats
+d ./apex/com.android.uprobestats/bin
+d ./apex/com.android.uprobestats/etc
+d ./apex/com.android.uprobestats/etc/bpf
+d ./apex/com.android.uprobestats/etc/bpf/uprobestats
+d ./apex/com.android.uprobestats/etc/classpaths
+d ./apex/com.android.uprobestats/javalib
+d ./apex/com.android.uprobestats/lib64
+d ./apex/com.android.uwb
+d ./apex/com.android.uwb/etc
+d ./apex/com.android.uwb/etc/classpaths
+d ./apex/com.android.uwb/etc/sysconfig
+d ./apex/com.android.uwb/javalib
+d ./apex/com.android.uwb/lib64
+d ./apex/com.android.uwb/priv-app
+d ./apex/com.android.uwb/priv-app/ServiceUwbResourcesGoogle@CL3B.260622.276.R2
+d ./apex/com.android.virt
+d ./apex/com.android.virt/app
+d ./apex/com.android.virt/app/EmptyPayloadAppGoogle@CL3B.260622.276.R2
+d ./apex/com.android.virt/app/android.system.virtualmachine.res.google@CL3B.260622.276.R2
+d ./apex/com.android.virt/bin
+d ./apex/com.android.virt/etc
+d ./apex/com.android.virt/etc/classpaths
+d ./apex/com.android.virt/etc/fs
+d ./apex/com.android.virt/etc/sysconfig
+d ./apex/com.android.virt/etc/vintf
+d ./apex/com.android.virt/javalib
+d ./apex/com.android.virt/lib64
+d ./apex/com.android.virt/priv-app
+d ./apex/com.android.virt/priv-app/VmTerminalAppGoogle@CL3B.260622.276.R2
+d ./apex/com.android.webapp
+d ./apex/com.android.webapp/bin
+d ./apex/com.android.webapp/etc
+d ./apex/com.android.webapp/etc/classpaths
+d ./apex/com.android.webapp/etc/permissions
+d ./apex/com.android.webapp/etc/sysconfig
+d ./apex/com.android.webapp/javalib
+d ./apex/com.android.webapp/priv-app
+d ./apex/com.android.webapp/priv-app/WebAppServiceGoogle@CL3B.260622.276.R2
+d ./apex/com.android.webapp/res
+d ./apex/com.android.wifi
+d ./apex/com.android.wifi/app
+d ./apex/com.android.wifi/app/OsuLoginGoogle@CL3B.260622.276.R2
+d ./apex/com.android.wifi/app/WifiDialogGoogle@CL3B.260622.276.R2
+d ./apex/com.android.wifi/bin
+d ./apex/com.android.wifi/etc
+d ./apex/com.android.wifi/etc/classpaths
+d ./apex/com.android.wifi/etc/compatconfig
+d ./apex/com.android.wifi/etc/security
+d ./apex/com.android.wifi/etc/security/cacerts_wfa
+d ./apex/com.android.wifi/etc/sysconfig
+d ./apex/com.android.wifi/javalib
+d ./apex/com.android.wifi/lib64
+d ./apex/com.android.wifi/priv-app
+d ./apex/com.android.wifi/priv-app/ServiceWifiResourcesGoogle@CL3B.260622.276.R2
+d ./apex/com.google.android.gmssystem
+d ./apex/com.google.android.gmssystem/etc
+d ./apex/com.google.android.gmssystem/etc/permissions
+d ./apex/com.google.android.gmssystem/etc/sysconfig
+d ./apex/com.google.android.gmssystem/priv-app
+d ./apex/com.google.android.gmssystem/priv-app/PrebuiltGmsCoreVic@CL3B.260622.276.R2
+d ./bootstrap-apex
+d ./config
+d ./data
+d ./data_mirror
+d ./debug_ramdisk
+d ./dev
+d ./linkerconfig
+d ./metadata
+d ./mnt
+d ./odm
+d ./odm_dlkm
+d ./oem
+d ./postinstall
+d ./proc
+d ./product
+d ./product/apex
+d ./product/app
+d ./product/app/AL_Camera
+d ./product/app/AdaptiveWallpaperPrebuilt
+d ./product/app/Backpack
+d ./product/app/CalculatorGooglePrebuilt_85011599
+d ./product/app/Chrome
+d ./product/app/DesktopWallpapers
+d ./product/app/Drive
+d ./product/app/GoogleContacts
+d ./product/app/GoogleKeepPrebuilt
+d ./product/app/GoogleTTS
+d ./product/app/LocationHistoryPrebuilt
+d ./product/app/ModuleMetadata
+d ./product/app/Photos
+d ./product/app/PixelThemesStub2022_and_newer
+d ./product/app/Preloads_v1.0_20260327_RC00
+d ./product/app/SoundPickerPrebuilt_desktop_3.4
+d ./product/app/StubHardwareDescriptorMappingTable
+d ./product/app/TextEditor
+d ./product/app/TrichromeLibrary
+d ./product/app/VoiceAccessPrebuilt
+d ./product/app/WallpaperAIPrebuilt_10000652
+d ./product/app/WebViewGoogle
+d ./product/app/WorkspacePreloadsCalendar
+d ./product/app/WorkspacePreloadsDocs
+d ./product/app/WorkspacePreloadsGmail
+d ./product/app/WorkspacePreloadsMeet
+d ./product/app/WorkspacePreloadsSheets
+d ./product/app/WorkspacePreloadsSlides
+d ./product/app/YouTubeMusicPrebuiltTwa
+d ./product/app/YouTubeTwa
+d ./product/app/talkback
+d ./product/bin
+d ./product/etc
+d ./product/etc/aconfig
+d ./product/etc/ambient
+d ./product/etc/bootanimation
+d ./product/etc/default-permissions
+d ./product/etc/init
+d ./product/etc/permissions
+d ./product/etc/preferred-apps
+d ./product/etc/security
+d ./product/etc/security/avb
+d ./product/etc/security/fsverity
+d ./product/etc/selinux
+d ./product/etc/selinux/mapping
+d ./product/etc/sysconfig
+d ./product/etc/vintf
+d ./product/fonts
+d ./product/framework
+d ./product/framework/oat
+d ./product/framework/oat/arm64
+d ./product/media
+d ./product/media/audio
+d ./product/media/audio/alarms
+d ./product/media/audio/notifications
+d ./product/media/audio/ringtones
+d ./product/media/audio/ui
+d ./product/overlay
+d ./product/overlay/DisplayCutoutEmulationCorner
+d ./product/overlay/DisplayCutoutEmulationDouble
+d ./product/overlay/DisplayCutoutEmulationHole
+d ./product/overlay/DisplayCutoutEmulationTall
+d ./product/overlay/DisplayCutoutEmulationWaterfall
+d ./product/overlay/DocumentsUIGoogleOverlay
+d ./product/overlay/FontNotoSerifSource
+d ./product/overlay/NavigationBarMode3Button
+d ./product/overlay/NavigationBarModeGestural
+d ./product/overlay/NotesRoleEnabled
+d ./product/overlay/SoundNotificationDesktopOverlay
+d ./product/overlay/TerminalAppDesktopOverlay
+d ./product/overlay/TetheringOverlayBluey
+d ./product/overlay/TransparentNavigationBar
+d ./product/priv-app
+d ./product/priv-app/AICorePrebuilt-aicore_20260302.01_RC00
+d ./product/priv-app/ALAIPrebuiltRelease
+d ./product/priv-app/AmbientStreaming
+d ./product/priv-app/CampaignsManagerPrebuilt_917498234
+d ./product/priv-app/ConfigUpdater
+d ./product/priv-app/ContextualCursorPrebuilt
+d ./product/priv-app/DesktopContextualTools
+d ./product/priv-app/DesktopPrebuiltDeskClockGoogle_76042530
+d ./product/priv-app/DesktopRecorderPrebuilt_953092853
+d ./product/priv-app/DesktopTips
+d ./product/priv-app/DeviceIntelligenceNetworkPrebuiltAstrea
+d ./product/priv-app/DevicePersonalizationAiAiPrebuiltPixel2025
+d ./product/priv-app/DiagnosticsPrebuilt
+d ./product/priv-app/FeedbackStable
+d ./product/priv-app/GeminiShell_305
+d ./product/priv-app/GoogleRestorePrebuilt-v1068888
+d ./product/priv-app/HardwareDescriptorManagerPrebuilt
+d ./product/priv-app/IOSHubPrebuilt
+d ./product/priv-app/KidsSupervisionStub
+d ./product/priv-app/LatinIMEGoogleDesktopPrebuilt
+d ./product/priv-app/OdadPrebuilt
+d ./product/priv-app/PartnerSetupPrebuilt
+d ./product/priv-app/Phonesky
+d ./product/priv-app/PixelAIPrebuilt
+d ./product/priv-app/PixelSensePrebuilt
+d ./product/priv-app/PostManufacturingPrebuilt
+d ./product/priv-app/PrebuiltBugle
+d ./product/priv-app/PrebuiltGmsCore
+d ./product/priv-app/PrebuiltGmsCore/app_chimera
+d ./product/priv-app/PrebuiltGmsCore/app_chimera/m
+d ./product/priv-app/PrebuiltGmsCore/app_chimera/m/PrebuiltGmsCoreVic_AdsDynamite
+d ./product/priv-app/PrebuiltGmsCore/app_chimera/m/PrebuiltGmsCoreVic_CronetDynamite
+d ./product/priv-app/PrebuiltGmsCore/app_chimera/m/PrebuiltGmsCoreVic_DynamiteLoader
+d ./product/priv-app/PrebuiltGmsCore/app_chimera/m/PrebuiltGmsCoreVic_DynamiteModulesA
+d ./product/priv-app/PrebuiltGmsCore/app_chimera/m/PrebuiltGmsCoreVic_DynamiteModulesC
+d ./product/priv-app/PrebuiltGmsCore/app_chimera/m/PrebuiltGmsCoreVic_GoogleCertificates
+d ./product/priv-app/PrebuiltGmsCore/app_chimera/m/PrebuiltGmsCoreVic_MapsDynamite
+d ./product/priv-app/PrebuiltGmsCore/app_chimera/m/PrebuiltGmsCoreVic_MeasurementDynamite
+d ./product/priv-app/PrebuiltGmsCore/m
+d ./product/priv-app/PrebuiltGmsCore/m/independent
+d ./product/priv-app/PrebuiltGmsCore/m/independent/AndroidPlatformServices
+d ./product/priv-app/RepairLauncherPrebuilt
+d ./product/priv-app/RepairPrebuilt
+d ./product/priv-app/RetailCorePrebuilt
+d ./product/priv-app/Satin
+d ./product/priv-app/ScribePrebuilt_v8.7.880674799
+d ./product/priv-app/SearchSelectorPrebuilt
+d ./product/priv-app/SettingsIntelligenceGooglePrebuilt
+d ./product/priv-app/SetupWizardPrebuilt_cl3b
+d ./product/priv-app/SmartDisplayPrebuilt
+d ./product/priv-app/TaskManagerPrebuilt
+d ./product/priv-app/VerifierPrebuiltClassic
+d ./product/priv-app/WallpaperEffect
+d ./product/priv-app/WellbeingPrebuilt
+d ./product/priv-app/ZeroG
+d ./product/priv-app/glowbar_disco
+d ./product/usr
+d ./product/usr/srec
+d ./product/usr/srec/en-US
+d ./product/usr/srec/en-US/acousticmodel
+d ./product/usr/srec/en-US/configs
+d ./product/usr/srec/en-US/context_prebuilt
+d ./product/usr/srec/en-US/denorm
+d ./product/usr/srec/en-US/diarization
+d ./product/usr/srec/en-US/endtoendmodel
+d ./product/usr/srec/en-US/langid
+d ./product/usr/srec/en-US/magic_mic
+d ./product/usr/srec/en-US/voice_match
+d ./second_stage_resources
+d ./storage
+d ./sys
+d ./system
+d ./system/apex
+d ./system/app
+d ./system/app/BasicDreams
+d ./system/app/BluetoothMidiService
+d ./system/app/BookmarkProvider
+d ./system/app/CameraExtensionsProxy
+d ./system/app/CaptivePortalLoginGoogle
+d ./system/app/CertInstaller
+d ./system/app/CompanionDeviceManager
+d ./system/app/EasterEgg
+d ./system/app/GameControlsInputProcessorService
+d ./system/app/GoogleAppSearchAiSealConfig
+d ./system/app/GoogleExtShared
+d ./system/app/GooglePrintRecommendationService
+d ./system/app/HTMLViewer
+d ./system/app/IppPrintService
+d ./system/app/IppPrintService/lib
+d ./system/app/IppPrintService/lib/arm64
+d ./system/app/KeyChain
+d ./system/app/KeyChain/oat
+d ./system/app/KeyChain/oat/arm64
+d ./system/app/PacProcessor
+d ./system/app/PartnerBookmarksProvider
+d ./system/app/PrintSpooler
+d ./system/app/PrintSpooler/lib
+d ./system/app/PrintSpooler/lib/arm64
+d ./system/app/Protips
+d ./system/app/SecureElement
+d ./system/app/SimAppDialog
+d ./system/app/Traceur
+d ./system/app/VirtualDeviceManager
+d ./system/app/WallpaperBackup
+d ./system/app/WallpaperBackup/oat
+d ./system/app/WallpaperBackup/oat/arm64
+d ./system/bin
+d ./system/bin/bootstrap
+d ./system/bin/cups
+d ./system/bin/cups/filter
+d ./system/bin/hw
+d ./system/etc
+d ./system/etc/aconfig
+d ./system/etc/advanced-protection-config
+d ./system/etc/angle
+d ./system/etc/apexd
+d ./system/etc/bpf
+d ./system/etc/bpf/cputimeinstate
+d ./system/etc/bpf/dmabuf
+d ./system/etc/bpf/lock_contention
+d ./system/etc/bpf/memevents
+d ./system/etc/bpf/wakeupsources
+d ./system/etc/classpaths
+d ./system/etc/compatconfig
+d ./system/etc/default-permissions
+d ./system/etc/displayconfig
+d ./system/etc/init
+d ./system/etc/init/hw
+d ./system/etc/kernel
+d ./system/etc/parameter-framework
+d ./system/etc/parameter-framework/Structure
+d ./system/etc/parameter-framework/Structure/Policy
+d ./system/etc/perfetto
+d ./system/etc/permissions
+d ./system/etc/res
+d ./system/etc/res/images
+d ./system/etc/res/images/charger
+d ./system/etc/seccomp_policy
+d ./system/etc/security
+d ./system/etc/security/cacerts
+d ./system/etc/security/fsverity
+d ./system/etc/selinux
+d ./system/etc/selinux/mapping
+d ./system/etc/sysconfig
+d ./system/etc/vintf
+d ./system/etc/vintf/manifest
+d ./system/fonts
+d ./system/framework
+d ./system/framework/arm64
+d ./system/framework/oat
+d ./system/framework/oat/arm64
+d ./system/lib
+d ./system/lib64
+d ./system/lib64/bootstrap
+d ./system/lib64/bootstrap/hwasan
+d ./system/lib64/drm
+d ./system/lib64/hwasan
+d ./system/priv-app
+d ./system/priv-app/BackupRestoreConfirmation
+d ./system/priv-app/BlockedNumberProvider
+d ./system/priv-app/BuiltInPrintService
+d ./system/priv-app/BuiltInPrintService/lib
+d ./system/priv-app/BuiltInPrintService/lib/arm64
+d ./system/priv-app/CalendarProvider
+d ./system/priv-app/ContactsPicker
+d ./system/priv-app/ContactsProvider
+d ./system/priv-app/CredentialManager
+d ./system/priv-app/DeviceAsWebcam
+d ./system/priv-app/DeviceAsWebcam/lib
+d ./system/priv-app/DeviceAsWebcam/lib/arm64
+d ./system/priv-app/DeviceDiagnostics
+d ./system/priv-app/DocumentsUIGoogle
+d ./system/priv-app/DownloadProvider
+d ./system/priv-app/DownloadProviderUi
+d ./system/priv-app/DynamicSystemInstallationService
+d ./system/priv-app/E2eeContactKeysProvider
+d ./system/priv-app/ExternalStorageProvider
+d ./system/priv-app/EyeDropper
+d ./system/priv-app/FusedLocation
+d ./system/priv-app/FusedLocation/oat
+d ./system/priv-app/FusedLocation/oat/arm64
+d ./system/priv-app/GooglePackageInstaller
+d ./system/priv-app/InputDevices
+d ./system/priv-app/InputDevices/oat
+d ./system/priv-app/InputDevices/oat/arm64
+d ./system/priv-app/IntentResolver
+d ./system/priv-app/LiveWallpapersPicker
+d ./system/priv-app/LocalTransport
+d ./system/priv-app/ManagedProvisioning
+d ./system/priv-app/MmsService
+d ./system/priv-app/MtpService
+d ./system/priv-app/MusicFX
+d ./system/priv-app/NetworkStackGoogle
+d ./system/priv-app/PrivateSpace
+d ./system/priv-app/ProxyHandler
+d ./system/priv-app/SettingsProvider
+d ./system/priv-app/SettingsProvider/oat
+d ./system/priv-app/SettingsProvider/oat/arm64
+d ./system/priv-app/SharedStorageBackup
+d ./system/priv-app/Shell
+d ./system/priv-app/SoundPicker
+d ./system/priv-app/TagGoogle
+d ./system/priv-app/TeleService
+d ./system/priv-app/TelecomShim
+d ./system/priv-app/TelecomShim/oat
+d ./system/priv-app/TelecomShim/oat/arm64
+d ./system/priv-app/TelephonyProviderHsum
+d ./system/priv-app/UserDictionaryProvider
+d ./system/priv-app/VpnDialogs
+d ./system/usr
+d ./system/usr/hyphen-data
+d ./system/usr/idc
+d ./system/usr/keychars
+d ./system/usr/keylayout
+d ./system/usr/share
+d ./system/usr/share/bmd
+d ./system/usr/share/ime
+d ./system/usr/share/ime/google
+d ./system/usr/share/zoneinfo
+d ./system_dlkm
+d ./system_ext
+d ./system_ext/apex
+d ./system_ext/app
+d ./system_ext/app/AccessibilityMenu
+d ./system_ext/app/DesktopRepairModeResources
+d ./system_ext/app/DisplayCaptureService
+d ./system_ext/app/EmergencyInfoGoogleNoUi
+d ./system_ext/app/ImsDataChannelService
+d ./system_ext/app/ImsRcsService
+d ./system_ext/app/PersistentBackgroundServices-desktop
+d ./system_ext/app/PowerOffAlarm
+d ./system_ext/app/QTIDiagServices
+d ./system_ext/app/QdcmFF
+d ./system_ext/app/WigigTetheringRRO
+d ./system_ext/app/colorservice
+d ./system_ext/app/uceShimService
+d ./system_ext/bin
+d ./system_ext/bin/hw
+d ./system_ext/etc
+d ./system_ext/etc/aconfig
+d ./system_ext/etc/avf
+d ./system_ext/etc/compatconfig
+d ./system_ext/etc/default-permissions
+d ./system_ext/etc/hdr_config
+d ./system_ext/etc/hdr_config/ans_off
+d ./system_ext/etc/hdr_config/ans_on
+d ./system_ext/etc/hdr_config/main_inv_ls
+d ./system_ext/etc/hdr_config/main_inv_pt
+d ./system_ext/etc/hdr_config/main_ls
+d ./system_ext/etc/hdr_config/main_pt
+d ./system_ext/etc/hdr_config/none_inv_ls
+d ./system_ext/etc/hdr_config/none_inv_pt
+d ./system_ext/etc/hdr_config/none_ls
+d ./system_ext/etc/hdr_config/none_pt
+d ./system_ext/etc/hdr_config/selfie_inv_ls
+d ./system_ext/etc/hdr_config/selfie_inv_pt
+d ./system_ext/etc/hdr_config/selfie_ls
+d ./system_ext/etc/hdr_config/selfie_pt
+d ./system_ext/etc/hdr_config/wnr_off
+d ./system_ext/etc/hdr_config/wnr_on
+d ./system_ext/etc/init
+d ./system_ext/etc/permissions
+d ./system_ext/etc/security
+d ./system_ext/etc/security/fsverity
+d ./system_ext/etc/selinux
+d ./system_ext/etc/selinux/mapping
+d ./system_ext/etc/sysconfig
+d ./system_ext/etc/toscana
+d ./system_ext/etc/vintf
+d ./system_ext/etc/vintf/manifest
+d ./system_ext/etc/vm
+d ./system_ext/etc/vm/trusty_vm
+d ./system_ext/framework
+d ./system_ext/framework/oat
+d ./system_ext/framework/oat/arm64
+d ./system_ext/lib64
+d ./system_ext/media
+d ./system_ext/overlay
+d ./system_ext/overlay/config
+d ./system_ext/priv-app
+d ./system_ext/priv-app/AvatarPickerGoogle
+d ./system_ext/priv-app/ChromePrewarm
+d ./system_ext/priv-app/FauResetPreferences
+d ./system_ext/priv-app/GoogleServicesFramework
+d ./system_ext/priv-app/Login
+d ./system_ext/priv-app/NexusLauncherRelease
+d ./system_ext/priv-app/RepairMode-Desktop
+d ./system_ext/priv-app/SettingsGoogle
+d ./system_ext/priv-app/SettingsGoogleFutureFaceEnroll
+d ./system_ext/priv-app/SetupWizardDesktopPrebuilt_cl3b
+d ./system_ext/priv-app/StorageManager
+d ./system_ext/priv-app/SystemUIClocks-BigNum
+d ./system_ext/priv-app/SystemUIClocks-Calligraphy
+d ./system_ext/priv-app/SystemUIClocks-Growth
+d ./system_ext/priv-app/SystemUIClocks-Inflate
+d ./system_ext/priv-app/SystemUIClocks-Metro
+d ./system_ext/priv-app/SystemUIClocks-NumOverlap
+d ./system_ext/priv-app/SystemUIClocks-Weather
+d ./system_ext/priv-app/SystemUITitan
+d ./system_ext/priv-app/WallpaperCropper
+d ./system_ext/priv-app/WallpaperPickerGoogleRelease
+d ./system_ext/priv-app/YourWidgetsStub
+d ./system_ext/priv-app/com.android.desktop.serviceability
+d ./system_ext/priv-app/com.qualcomm.qti.services.systemhelper
+d ./system_ext/priv-app/com.qualcomm.qti.services.systemhelper/lib
+d ./system_ext/priv-app/com.qualcomm.qti.services.systemhelper/lib/arm64
+d ./system_ext/priv-app/dcf
+d ./system_ext/priv-app/snapshotservice
+d ./system_ext/priv-app/snapshotservice/lib
+d ./system_ext/priv-app/snapshotservice/lib/arm64
+d ./system_ext/priv-app/xrwifiservice
+d ./tmp
+d ./vendor
+d ./vendor_dlkm
+l ./adb_keys -> /product/etc/security/adb_keys
+l ./apex/com.android.art/bin/dalvikvm -> dalvikvm64
+l ./apex/com.android.art/bin/dex2oat -> dex2oat64
+l ./apex/com.android.compos/lib64/libbase.so -> /system/lib64/libbase.so
+l ./apex/com.android.compos/lib64/libc++.so -> /system/lib64/libc++.so
+l ./apex/com.android.compos/lib64/libcap.so -> /system/lib64/libcap.so
+l ./apex/com.android.compos/lib64/libcrypto.so -> /system/lib64/libcrypto.so
+l ./apex/com.android.compos/lib64/libcutils.so -> /system/lib64/libcutils.so
+l ./apex/com.android.compos/lib64/libfsverity.so -> /system/lib64/libfsverity.so
+l ./apex/com.android.compos/lib64/libssl.so -> /system/lib64/libssl.so
+l ./apex/com.android.compos/lib64/libutils.so -> /system/lib64/libutils.so
+l ./apex/com.android.i18n/lib64/libbase.so -> /system/lib64/libbase.so
+l ./apex/com.android.i18n/lib64/libc++.so -> /system/lib64/libc++.so
+l ./apex/com.android.runtime/bin/linker_asan64 -> linker64
+l ./apex/com.android.runtime/bin/linker_hwasan64 -> linker64
+l ./apex/com.android.runtime/lib64/ld-android.so -> /system/lib64/ld-android.so
+l ./apex/com.android.runtime/lib64/libbase.so -> /system/lib64/libbase.so
+l ./apex/com.android.runtime/lib64/libc++.so -> /system/lib64/libc++.so
+l ./apex/com.android.runtime/lib64/liblzma.so -> /system/lib64/liblzma.so
+l ./apex/com.android.runtime/lib64/libprocinfo.so -> /system/lib64/libprocinfo.so
+l ./apex/com.android.runtime/lib64/libunwindstack.so -> /system/lib64/libunwindstack.so
+l ./apex/com.android.virt/lib64/libanyhow.dylib.so -> /system/lib64/libanyhow.dylib.so
+l ./apex/com.android.virt/lib64/libbase.so -> /system/lib64/libbase.so
+l ./apex/com.android.virt/lib64/libc++.so -> /system/lib64/libc++.so
+l ./apex/com.android.virt/lib64/libcap.so -> /system/lib64/libcap.so
+l ./apex/com.android.virt/lib64/libcrypto.so -> /system/lib64/libcrypto.so
+l ./apex/com.android.virt/lib64/libcutils.so -> /system/lib64/libcutils.so
+l ./apex/com.android.virt/lib64/libminijail.so -> /system/lib64/libminijail.so
+l ./apex/com.android.virt/lib64/libprocessgroup.so -> /system/lib64/libprocessgroup.so
+l ./apex/com.android.virt/lib64/libsqlite.so -> /system/lib64/libsqlite.so
+l ./apex/com.android.virt/lib64/libssl.so -> /system/lib64/libssl.so
+l ./apex/com.android.virt/lib64/libstd.dylib.so -> /system/lib64/libstd.dylib.so
+l ./apex/com.android.virt/lib64/libtombstoned_client.so -> /system/lib64/libtombstoned_client.so
+l ./bin -> /system/bin
+l ./bugreports -> /data/user_de/0/com.android.shell/files/bugreports
+l ./cache -> /data/cache
+l ./d -> /sys/kernel/debug
+l ./etc -> /system/etc
+l ./init -> /system/bin/init
+l ./odm/apex -> /vendor/odm/apex
+l ./odm/app -> /vendor/odm/app
+l ./odm/bin -> /vendor/odm/bin
+l ./odm/etc -> /vendor/odm/etc
+l ./odm/firmware -> /vendor/odm/firmware
+l ./odm/framework -> /vendor/odm/framework
+l ./odm/lib -> /vendor/odm/lib
+l ./odm/lib64 -> /vendor/odm/lib64
+l ./odm/overlay -> /vendor/odm/overlay
+l ./odm/priv-app -> /vendor/odm/priv-app
+l ./odm/usr -> /vendor/odm/usr
+l ./odm_dlkm/etc -> /odm/odm_dlkm/etc
+l ./sdcard -> /storage/self/primary
+l ./system/app/IppPrintService/lib/arm64/libippusb_bridge_jni.so -> /system/lib64/libippusb_bridge_jni.so
+l ./system/app/IppPrintService/lib/arm64/liblegacy_print_jni.so -> /system/lib64/liblegacy_print_jni.so
+l ./system/app/PrintSpooler/lib/arm64/libprintspooler_jni.so -> /system/lib64/libprintspooler_jni.so
+l ./system/bin/[ -> toybox
+l ./system/bin/acpi -> toybox
+l ./system/bin/app_process -> app_process64
+l ./system/bin/base64 -> toybox
+l ./system/bin/basename -> toybox
+l ./system/bin/blkdiscard -> toybox
+l ./system/bin/blockdev -> toybox
+l ./system/bin/bootstrap/linker_asan64 -> linker64
+l ./system/bin/bootstrap/linker_hwasan64 -> linker64
+l ./system/bin/brctl -> toybox
+l ./system/bin/cal -> toybox
+l ./system/bin/cat -> toybox
+l ./system/bin/chattr -> toybox
+l ./system/bin/chcon -> toybox
+l ./system/bin/chgrp -> toybox
+l ./system/bin/chmod -> toybox
+l ./system/bin/chown -> toybox
+l ./system/bin/chroot -> toybox
+l ./system/bin/chrt -> toybox
+l ./system/bin/cksum -> toybox
+l ./system/bin/clear -> toybox
+l ./system/bin/cmp -> toybox
+l ./system/bin/comm -> toybox
+l ./system/bin/cp -> toybox
+l ./system/bin/cpio -> toybox
+l ./system/bin/cut -> toybox
+l ./system/bin/date -> toybox
+l ./system/bin/dd -> toybox
+l ./system/bin/defrag.f2fs -> fsck.f2fs
+l ./system/bin/devmem -> toybox
+l ./system/bin/df -> toybox
+l ./system/bin/diff -> toybox
+l ./system/bin/dirname -> toybox
+l ./system/bin/dmesg -> toybox
+l ./system/bin/dos2unix -> toybox
+l ./system/bin/du -> toybox
+l ./system/bin/dump.f2fs -> fsck.f2fs
+l ./system/bin/echo -> toybox
+l ./system/bin/egrep -> toybox
+l ./system/bin/env -> toybox
+l ./system/bin/ethtool -> /apex/com.android.tethering/bin/ethtool
+l ./system/bin/expand -> toybox
+l ./system/bin/expr -> toybox
+l ./system/bin/fallocate -> toybox
+l ./system/bin/false -> toybox
+l ./system/bin/fgrep -> toybox
+l ./system/bin/file -> toybox
+l ./system/bin/find -> toybox
+l ./system/bin/flock -> toybox
+l ./system/bin/fmt -> toybox
+l ./system/bin/free -> toybox
+l ./system/bin/fsync -> toybox
+l ./system/bin/getconf -> toybox
+l ./system/bin/getenforce -> toybox
+l ./system/bin/getevent -> toolbox
+l ./system/bin/getfattr -> toybox
+l ./system/bin/getopt -> toybox
+l ./system/bin/getprop -> toolbox
+l ./system/bin/gpiodetect -> toybox
+l ./system/bin/gpiofind -> toybox
+l ./system/bin/gpioget -> toybox
+l ./system/bin/gpioinfo -> toybox
+l ./system/bin/gpioset -> toybox
+l ./system/bin/grep -> toybox
+l ./system/bin/groups -> toybox
+l ./system/bin/gunzip -> toybox
+l ./system/bin/gzip -> toybox
+l ./system/bin/head -> toybox
+l ./system/bin/hostname -> toybox
+l ./system/bin/hwclock -> toybox
+l ./system/bin/hwservicemanager -> /system/system_ext/bin/hwservicemanager
+l ./system/bin/i2cdetect -> toybox
+l ./system/bin/i2cdump -> toybox
+l ./system/bin/i2cget -> toybox
+l ./system/bin/i2cset -> toybox
+l ./system/bin/i2ctransfer -> toybox
+l ./system/bin/iconv -> toybox
+l ./system/bin/id -> toybox
+l ./system/bin/ifconfig -> toybox
+l ./system/bin/inotifyd -> toybox
+l ./system/bin/insmod -> toybox
+l ./system/bin/install -> toybox
+l ./system/bin/ionice -> toybox
+l ./system/bin/iorenice -> toybox
+l ./system/bin/ip-wrapper-1.0 -> netutils-wrapper-1.0
+l ./system/bin/ip6tables -> iptables
+l ./system/bin/ip6tables-restore -> iptables
+l ./system/bin/ip6tables-save -> iptables
+l ./system/bin/ip6tables-wrapper-1.0 -> netutils-wrapper-1.0
+l ./system/bin/iptables-restore -> iptables
+l ./system/bin/iptables-save -> iptables
+l ./system/bin/iptables-wrapper-1.0 -> netutils-wrapper-1.0
+l ./system/bin/kill -> toybox
+l ./system/bin/killall -> toybox
+l ./system/bin/linker64 -> /apex/com.android.runtime/bin/linker64
+l ./system/bin/linker_asan64 -> /apex/com.android.runtime/bin/linker64
+l ./system/bin/linker_hwasan64 -> /apex/com.android.runtime/bin/linker64
+l ./system/bin/ln -> toybox
+l ./system/bin/load_policy -> toybox
+l ./system/bin/log -> toybox
+l ./system/bin/logger -> toybox
+l ./system/bin/logname -> toybox
+l ./system/bin/losetup -> toybox
+l ./system/bin/ls -> toybox
+l ./system/bin/lsattr -> toybox
+l ./system/bin/lsmod -> toybox
+l ./system/bin/lsof -> toybox
+l ./system/bin/lspci -> toybox
+l ./system/bin/lsusb -> toybox
+l ./system/bin/md5sum -> toybox
+l ./system/bin/memeater -> toybox
+l ./system/bin/microcom -> toybox
+l ./system/bin/mkdir -> toybox
+l ./system/bin/mkfifo -> toybox
+l ./system/bin/mkfs.ext2 -> mke2fs
+l ./system/bin/mkfs.ext3 -> mke2fs
+l ./system/bin/mkfs.ext4 -> mke2fs
+l ./system/bin/mknod -> toybox
+l ./system/bin/mkswap -> toybox
+l ./system/bin/mktemp -> toybox
+l ./system/bin/modinfo -> toybox
+l ./system/bin/modprobe -> toolbox
+l ./system/bin/more -> toybox
+l ./system/bin/mount -> toybox
+l ./system/bin/mountpoint -> toybox
+l ./system/bin/mv -> toybox
+l ./system/bin/nc -> toybox
+l ./system/bin/ndc-wrapper-1.0 -> netutils-wrapper-1.0
+l ./system/bin/netcat -> toybox
+l ./system/bin/netstat -> toybox
+l ./system/bin/nice -> toybox
+l ./system/bin/nl -> toybox
+l ./system/bin/nohup -> toybox
+l ./system/bin/nproc -> toybox
+l ./system/bin/nsenter -> toybox
+l ./system/bin/od -> toybox
+l ./system/bin/paste -> toybox
+l ./system/bin/patch -> toybox
+l ./system/bin/pgrep -> toybox
+l ./system/bin/pidof -> toybox
+l ./system/bin/pkill -> toybox
+l ./system/bin/pmap -> toybox
+l ./system/bin/printenv -> toybox
+l ./system/bin/printf -> toybox
+l ./system/bin/ps -> toybox
+l ./system/bin/pwd -> toybox
+l ./system/bin/readelf -> toybox
+l ./system/bin/readlink -> toybox
+l ./system/bin/realpath -> toybox
+l ./system/bin/renice -> toybox
+l ./system/bin/resize.f2fs -> fsck.f2fs
+l ./system/bin/restorecon -> toybox
+l ./system/bin/rm -> toybox
+l ./system/bin/rmdir -> toybox
+l ./system/bin/rmmod -> toybox
+l ./system/bin/rtcwake -> toybox
+l ./system/bin/runcon -> toybox
+l ./system/bin/sed -> toybox
+l ./system/bin/sendevent -> toybox
+l ./system/bin/seq -> toybox
+l ./system/bin/setenforce -> toybox
+l ./system/bin/setfattr -> toybox
+l ./system/bin/setprop -> toolbox
+l ./system/bin/setsid -> toybox
+l ./system/bin/sha1sum -> toybox
+l ./system/bin/sha224sum -> toybox
+l ./system/bin/sha256sum -> toybox
+l ./system/bin/sha384sum -> toybox
+l ./system/bin/sha512sum -> toybox
+l ./system/bin/sleep -> toybox
+l ./system/bin/sort -> toybox
+l ./system/bin/split -> toybox
+l ./system/bin/start -> toolbox
+l ./system/bin/stat -> toybox
+l ./system/bin/stop -> toolbox
+l ./system/bin/strings -> toybox
+l ./system/bin/stty -> toybox
+l ./system/bin/swapoff -> toybox
+l ./system/bin/swapon -> toybox
+l ./system/bin/sync -> toybox
+l ./system/bin/sysctl -> toybox
+l ./system/bin/tac -> toybox
+l ./system/bin/tail -> toybox
+l ./system/bin/tar -> toybox
+l ./system/bin/taskset -> toybox
+l ./system/bin/tc-wrapper-1.0 -> netutils-wrapper-1.0
+l ./system/bin/tee -> toybox
+l ./system/bin/test -> toybox
+l ./system/bin/time -> toybox
+l ./system/bin/timeout -> toybox
+l ./system/bin/top -> toybox
+l ./system/bin/touch -> toybox
+l ./system/bin/tr -> toybox
+l ./system/bin/true -> toybox
+l ./system/bin/truncate -> toybox
+l ./system/bin/tty -> toybox
+l ./system/bin/uclampset -> toybox
+l ./system/bin/ueventd -> init
+l ./system/bin/ulimit -> toybox
+l ./system/bin/umount -> toybox
+l ./system/bin/uname -> toybox
+l ./system/bin/uniq -> toybox
+l ./system/bin/unix2dos -> toybox
+l ./system/bin/unlink -> toybox
+l ./system/bin/unshare -> toybox
+l ./system/bin/unzip -> ziptool
+l ./system/bin/uptime -> toybox
+l ./system/bin/usleep -> toybox
+l ./system/bin/uudecode -> toybox
+l ./system/bin/uuencode -> toybox
+l ./system/bin/uuidgen -> toybox
+l ./system/bin/vi -> toybox
+l ./system/bin/vmstat -> toybox
+l ./system/bin/watch -> toybox
+l ./system/bin/wc -> toybox
+l ./system/bin/which -> toybox
+l ./system/bin/whoami -> toybox
+l ./system/bin/wificond -> /system/system_ext/bin/wificond
+l ./system/bin/xargs -> toybox
+l ./system/bin/xxd -> toybox
+l ./system/bin/yes -> toybox
+l ./system/bin/zcat -> toybox
+l ./system/bin/zipinfo -> ziptool
+l ./system/etc/init/hw/init.boringssl.no_zygote.rc -> init.boringssl.zygote64_32.rc
+l ./system/etc/init/hw/init.boringssl.zygote32.rc -> init.boringssl.zygote64_32.rc
+l ./system/fonts/DroidSans-Bold.ttf -> Roboto-Regular.ttf
+l ./system/fonts/DroidSans.ttf -> Roboto-Regular.ttf
+l ./system/framework/arm64/boot-GameControlsInputProcessorLib.vdex -> ../boot-GameControlsInputProcessorLib.vdex
+l ./system/framework/arm64/boot-GameControlsInputProcessorLib.vdex.fsv_meta -> ../boot-GameControlsInputProcessorLib.vdex.fsv_meta
+l ./system/framework/arm64/boot-apache-xml.vdex -> ../boot-apache-xml.vdex
+l ./system/framework/arm64/boot-apache-xml.vdex.fsv_meta -> ../boot-apache-xml.vdex.fsv_meta
+l ./system/framework/arm64/boot-bouncycastle.vdex -> ../boot-bouncycastle.vdex
+l ./system/framework/arm64/boot-bouncycastle.vdex.fsv_meta -> ../boot-bouncycastle.vdex.fsv_meta
+l ./system/framework/arm64/boot-core-icu4j.vdex -> ../boot-core-icu4j.vdex
+l ./system/framework/arm64/boot-core-icu4j.vdex.fsv_meta -> ../boot-core-icu4j.vdex.fsv_meta
+l ./system/framework/arm64/boot-core-libart.vdex -> ../boot-core-libart.vdex
+l ./system/framework/arm64/boot-core-libart.vdex.fsv_meta -> ../boot-core-libart.vdex.fsv_meta
+l ./system/framework/arm64/boot-ext.vdex -> ../boot-ext.vdex
+l ./system/framework/arm64/boot-ext.vdex.fsv_meta -> ../boot-ext.vdex.fsv_meta
+l ./system/framework/arm64/boot-framework-adservices.vdex -> ../boot-framework-adservices.vdex
+l ./system/framework/arm64/boot-framework-adservices.vdex.fsv_meta -> ../boot-framework-adservices.vdex.fsv_meta
+l ./system/framework/arm64/boot-framework-graphics.vdex -> ../boot-framework-graphics.vdex
+l ./system/framework/arm64/boot-framework-graphics.vdex.fsv_meta -> ../boot-framework-graphics.vdex.fsv_meta
+l ./system/framework/arm64/boot-framework-location.vdex -> ../boot-framework-location.vdex
+l ./system/framework/arm64/boot-framework-location.vdex.fsv_meta -> ../boot-framework-location.vdex.fsv_meta
+l ./system/framework/arm64/boot-framework-ondeviceintelligence-platform.vdex -> ../boot-framework-ondeviceintelligence-platform.vdex
+l ./system/framework/arm64/boot-framework-ondeviceintelligence-platform.vdex.fsv_meta -> ../boot-framework-ondeviceintelligence-platform.vdex.fsv_meta
+l ./system/framework/arm64/boot-framework.vdex -> ../boot-framework.vdex
+l ./system/framework/arm64/boot-framework.vdex.fsv_meta -> ../boot-framework.vdex.fsv_meta
+l ./system/framework/arm64/boot-ims-common.vdex -> ../boot-ims-common.vdex
+l ./system/framework/arm64/boot-ims-common.vdex.fsv_meta -> ../boot-ims-common.vdex.fsv_meta
+l ./system/framework/arm64/boot-okhttp.vdex -> ../boot-okhttp.vdex
+l ./system/framework/arm64/boot-okhttp.vdex.fsv_meta -> ../boot-okhttp.vdex.fsv_meta
+l ./system/framework/arm64/boot-telephony-common.vdex -> ../boot-telephony-common.vdex
+l ./system/framework/arm64/boot-telephony-common.vdex.fsv_meta -> ../boot-telephony-common.vdex.fsv_meta
+l ./system/framework/arm64/boot-voip-common.vdex -> ../boot-voip-common.vdex
+l ./system/framework/arm64/boot-voip-common.vdex.fsv_meta -> ../boot-voip-common.vdex.fsv_meta
+l ./system/framework/arm64/boot.vdex -> ../boot.vdex
+l ./system/framework/arm64/boot.vdex.fsv_meta -> ../boot.vdex.fsv_meta
+l ./system/lib/modules -> /system_dlkm/lib/modules
+l ./system/lib64/hwasan/libc.so -> /apex/com.android.runtime/lib64/bionic/hwasan/libc.so
+l ./system/lib64/libc.so -> /apex/com.android.runtime/lib64/bionic/libc.so
+l ./system/lib64/libclang_rt.hwasan-aarch64-android.so -> /apex/com.android.runtime/lib64/bionic/libclang_rt.hwasan-aarch64-android.so
+l ./system/lib64/libdl.so -> /apex/com.android.runtime/lib64/bionic/libdl.so
+l ./system/lib64/libdl_android.so -> /apex/com.android.runtime/lib64/bionic/libdl_android.so
+l ./system/lib64/libm.so -> /apex/com.android.runtime/lib64/bionic/libm.so
+l ./system/priv-app/BuiltInPrintService/lib/arm64/libcups.so -> /system/lib64/libcups.so
+l ./system/priv-app/BuiltInPrintService/lib/arm64/libwfds.so -> /system/lib64/libwfds.so
+l ./system/priv-app/DeviceAsWebcam/lib/arm64/libjni_deviceAsWebcam.so -> /system/lib64/libjni_deviceAsWebcam.so
+l ./system/product -> /product
+l ./system/system_ext -> /system_ext
+l ./system/usr/icu -> /apex/com.android.i18n/etc/icu
+l ./system/vendor -> /vendor
+l ./system_ext/priv-app/com.qualcomm.qti.services.systemhelper/lib/arm64/libsystemhelper_jni.so -> /system_ext/lib64/libsystemhelper_jni.so
+l ./system_ext/priv-app/snapshotservice/lib/arm64/libsnapshotflock_jni.so -> /system_ext/lib64/libsnapshotflock_jni.so
+l ./vendor_dlkm/etc -> /vendor/vendor_dlkm/etc

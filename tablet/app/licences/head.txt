@@ -1,0 +1,10 @@
+Licences
+
+This app is not made by Google. It contains no file of Google's system; the system comes from Google's server.
+
+Copyright 2026 the Googlebook Anywhere contributors. This app is free software: you can redistribute it and change it under
+the terms of the GNU General Public License, version 3 or any later version. It comes without any warranty. Parts of it are
+by others and under their own licences, below.
+
+Source code of this app, with the scripts that build every part from its original source, and the source archives of
+erofs-utils, lz4 and zstd: https://gitlab.com/aa22396584/googlebook-anywhere

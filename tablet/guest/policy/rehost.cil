@@ -1,0 +1,23 @@
+; The four domains of the programs we add to the guest (graphics memory, health, key storage, power), in the words of
+; Android's policy language: each is a domain and the server of its HAL. The image's own rules for these attributes then
+; apply to them. ImagePolicy.java reads this after the image's policy.
+(type hal_graphics_allocator_default)
+(typeattributeset domain (hal_graphics_allocator_default))
+(typeattributeset halserverdomain (hal_graphics_allocator_default))
+(typeattributeset hal_graphics_allocator (hal_graphics_allocator_default))
+(typeattributeset hal_graphics_allocator_server (hal_graphics_allocator_default))
+(type hal_health_default)
+(typeattributeset domain (hal_health_default))
+(typeattributeset halserverdomain (hal_health_default))
+(typeattributeset hal_health (hal_health_default))
+(typeattributeset hal_health_server (hal_health_default))
+(type hal_keymint_default)
+(typeattributeset domain (hal_keymint_default))
+(typeattributeset halserverdomain (hal_keymint_default))
+(typeattributeset hal_keymint (hal_keymint_default))
+(typeattributeset hal_keymint_server (hal_keymint_default))
+(type hal_power_default)
+(typeattributeset domain (hal_power_default))
+(typeattributeset halserverdomain (hal_power_default))
+(typeattributeset hal_power (hal_power_default))
+(typeattributeset hal_power_server (hal_power_default))

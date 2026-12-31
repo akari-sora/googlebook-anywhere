@@ -1,0 +1,231 @@
+#!/bin/bash
+# Rehost Terminal "VM" init. The Debian VM normally boots systemd, and cloud-init
+# installs the Terminal's units from cidata (ttyd_uds.service,
+# ttyd_vsock_bridge.{path,service}, linux_vm_manager.service). Under tawcroot there
+# is no kernel to boot and no systemd, so this starts the same three commands with
+# the same arguments. vsock is emulated by tawcroot (src/vsock.c); this instance's
+# CID is the one virtmgr allocated (store file vsock_cid).
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+log() { printf '%s rh-vm-init: %s\n' "$(date +%s.%N)" "$*"; }
+log "start (pid $$)"
+echo $$ > /run/rh-vm-init.pid
+# The VM's kernel command line says hostname=debian; tawcroot emulates
+# sethostname in an init session.
+if hostname debian 2>/dev/null; then
+    # sudo resolves the hostname; without an entry it waits on DNS timeouts.
+    grep -qw debian /etc/hosts || echo "127.0.1.1	debian" >> /etc/hosts
+fi
+# No systemd here (this script is PID 1). The image's login script enable_display (via
+# /etc/profile.d/activate_display.sh) asks systemd for a login session and starts weston with
+# `systemctl --user`; in the VM both work, here they printed errors before the first prompt. These two
+# stand-ins, in /usr/local (ahead of /usr in PATH and sudo's secure_path), answer exactly those calls and
+# pass everything else to the real tools. No file of the image is changed. They are rewritten when this script's
+# version of them changes (the "stand-in vN" line), so an installed tree picks up a new one on its next start.
+if ! grep -q 'stand-in v2' /usr/local/sbin/systemd-run 2>/dev/null; then
+    cat > /usr/local/sbin/systemd-run <<'SH'
+#!/bin/sh
+# rehost stand-in v2 (rh-vm-init): no systemd in the native instance. Runs the command detached, as --uid if given.
+# A login-session holder (-p PAMName=..., e.g. enable_display's `systemd-run ... -p PAMName=login ... sleep 1d`)
+# only exists to keep a logind session open; there is no logind here, so nothing is started for it (it used to
+# leave a runuser + sleep pair per login, alive for a day).
+uid= pam=
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --uid=*) uid=${1#--uid=} ;;
+        --uid) uid=$2; shift ;;
+        --property=PAMName=*) pam=1 ;;
+        -p|--property) case "$2" in PAMName=*) pam=1 ;; esac; shift ;;
+        -E|--setenv|--unit|-u|--description|--slice) shift ;;
+        -*) ;;
+        *) break ;;
+    esac
+    shift
+done
+[ $# -gt 0 ] && [ -z "$pam" ] || exit 0
+if [ -n "$uid" ] && [ "$(id -u)" = 0 ]; then
+    user=$(getent passwd "$uid" | cut -d: -f1)
+    setsid runuser -u "${user:-$uid}" -- "$@" </dev/null >/dev/null 2>&1 &
+else
+    setsid "$@" </dev/null >/dev/null 2>&1 &
+fi
+exit 0
+SH
+    chmod 755 /usr/local/sbin/systemd-run
+fi
+if [ ! -e /usr/local/bin/systemctl ]; then
+    cat > /usr/local/bin/systemctl <<'SH'
+#!/bin/sh
+# rehost stand-in (rh-vm-init): no systemd user manager here, and no display for weston to drive.
+case " $* " in
+    *" --user start weston "*|*" --user start weston.service "*) exit 0 ;;
+esac
+exec /usr/bin/systemctl "$@"
+SH
+    chmod 755 /usr/local/bin/systemctl
+fi
+# `poweroff` from the shell ends the instance the way a VM poweroff ends crosvm.
+if [ ! -e /usr/local/sbin/poweroff ]; then
+    printf '#!/bin/sh\nkill -TERM "$(cat /run/rh-vm-init.pid)"\n' > /usr/local/sbin/poweroff
+    chmod 755 /usr/local/sbin/poweroff
+fi
+mkdir -p /run/ttyd /run/user/1000 /tmp /var/tmp
+chmod 1777 /tmp /var/tmp
+chown 1000:100 /run/user/1000 2>/dev/null
+[ -e /var/lib/rehost/provisioned ] || /usr/local/sbin/rh-provision || log "provision failed"
+# resolv.conf points at systemd-resolved's stub, which does not run here. The
+# instance shares the app's network, so a plain resolver list is enough.
+if [ ! -e /etc/resolv.conf ]; then
+    mkdir -p /run/systemd/resolve
+    for ns in ${RH_DNS:-8.8.8.8 1.1.1.1}; do echo "nameserver $ns"; done > /run/systemd/resolve/stub-resolv.conf
+fi
+
+pids=()
+# The unit drops to droid with `setpriv --reuid=droid --regid=users --init-groups`,
+# which relies on PR_SET_KEEPCAPS + capset to keep CAP_SETGID after setresuid.
+# tawcroot models capabilities only in an init session (tawcroot --init
+# --all-caps: we are PID 1 there); otherwise setresgid fails with EPERM and
+# runuser (groups, gid, then uid) does the same drop.
+if [ $$ = 1 ]; then
+    DROP_TO_DROID=${DROP_TO_DROID:-"/usr/bin/setpriv --reuid=droid --regid=users --init-groups"}
+else
+    DROP_TO_DROID=${DROP_TO_DROID:-"/usr/sbin/runuser -u droid --"}
+fi
+# ttyd_uds.service, with the unit's arguments.
+# Our own Terminal page (switch ro.rh.term_page=1 -> guest.sh makes /etc/rh-term-page): ttyd serves
+# terminal/debian/rh-term-page.html (one ~30 KB file, own VT parser, DOM rows) instead of its built-in 740 KB
+# xterm.js bundle. Same ttyd, same protocol, same arguments otherwise. Without the switch or the file: stock.
+PAGE=/usr/local/share/rehost/term-page.html
+TERM_PAGE=()
+[ -f /etc/rh-term-page ] && [ -s $PAGE ] && TERM_PAGE=(-I $PAGE)
+# A session outlives a dark screen (switch ro.rh.term_keep=1 -> /etc/rh-term-keep; default off). ttyd asks the page every
+# 5 s whether it is still there and hangs up 5 s after a question without an answer, and that ends the shell and what runs
+# in it. In a start of two hours the page stopped answering 5 minutes after the screen went dark. With the switch ttyd asks after 18 hours
+# (-P N: asks N s after the last answer, hangs up 7 s later; both numbers have 16 bits, so N must stay below 65529).
+# A page that is gone closes its connection, and ttyd ends the shell at that moment, with any N.
+KEEP=()
+if [ -f /etc/rh-term-keep ]; then
+    if /usr/local/bin/ttyd --help 2>&1 | grep -q -e --ping-interval; then
+        KEEP=(-P 64800)
+        log "term keep: ttyd asks the page after ${KEEP[1]} s"
+    else
+        log "term keep: requested, this ttyd has no --ping-interval: stock"
+    fi
+fi
+# IME-text fix on the stock page (term-fix, switch ro.rh.term_imefix=1 -> guest.sh creates /etc/rh-term-imefix; default
+# off). xterm.js sends IME text (keydown keyCode 229) by diffing its textarea against the value it had at that keydown,
+# in a 0 ms timer. When commits arrive faster than the renderer runs those timers, every timer resends the tail
+# ("abc" -> "abcbcc": AVD promo r1 "unname e  -mm;; totoouchchh rhrhhk" for "uname -m; touch rhk", every key an IME
+# commit; AVD term-fix 12-22: batched commits doubled 19/19), and when a timer runs between the keydown and its text it
+# sends nothing (lost characters). The fix hides IME keydowns (keyCode 229, not composing, no xterm.js composition in
+# flight) from xterm.js and sends each IME edit once from its beforeinput through term.input() (insertText data,
+# delete*Backward -> DEL, deleteContentForward -> ESC[3~, insertLineBreak -> CR, insertReplacementText -> its text);
+# composition, a commit while xterm.js is still sending a composition, and hardware keys go to xterm.js as before.
+# It needs term.input() and two private xterm.js fields (_compositionHelper._isComposing and ._isSendingComposition):
+# without term.input() IME keys go to xterm.js as on the stock page, and either one missing logs one WARNING line.
+# The script goes into ttyd's built-in page: a copy of ttyd whose gzipped page is replaced in place, padded to the same
+# length, gzipped and plain (room: the 2.3 KB favicon link goes). So the page is served as stock: same path, headers and 193 KB of gzip
+# (ttyd -I would send 742 KB of plain HTML). Any other ttyd, or a page that does not fit: the stock ttyd, logged.
+# Run terminal/tools/test-imefix-page.py after any ttyd update or change here, and bump -imefixN with any change.
+TTYD=/usr/local/bin/ttyd
+if [ ${#TERM_PAGE[@]} -eq 0 ] && [ -f /etc/rh-term-imefix ]; then
+    FTTYD=/var/cache/rehost/ttyd-$(sha256sum $TTYD | cut -c1-12)-imefix8
+    if [ ! -x $FTTYD ]; then
+        mkdir -p /var/cache/rehost
+        /usr/bin/python3 - $TTYD $FTTYD.tmp <<'PY' && chmod 755 $FTTYD.tmp && mv -f $FTTYD.tmp $FTTYD
+import re, sys, zlib
+blob = open(sys.argv[1], "rb").read()
+page, i = None, -1
+while page is None:
+    i = blob.find(b"\x1f\x8b\x08", i + 1)
+    if i < 0:
+        sys.exit("ttyd: no page")
+    try:
+        z = zlib.decompressobj(31)
+        d = z.decompress(blob[i:])
+        if z.eof and b"<html" in d[:4096].lower() and b"xterm" in d:
+            page, size = d, len(blob) - i - len(z.unused_data)
+    except zlib.error:
+        pass
+imefix = b"""<script>(function(){var ime=false,done=false,warned=false,n=0,b=0,c=0,q=0;
+function busy(){var t=window.term,h=t&&t._core&&t._core._compositionHelper;if(!t||!t.element)return true;
+if(!warned&&!(t.input&&h&&typeof h._isComposing==="boolean"&&typeof h._isSendingComposition==="boolean")){warned=true;
+console.log("rh-imefix: WARNING xterm changed: input="+!!t.input+" _compositionHelper="+!!h+"; recheck this script");}
+return !t.input||!!(h&&(h._isComposing||h._isSendingComposition));}
+function back(w){var t=window.term,x=t&&t.textarea,a=document.activeElement;if(!x||a===x||!document.hasFocus()||a&&a!==document.body&&(a.tagName!=="DIV"||a.closest(".xterm-accessibility")))return null;
+if(b++%25===0)console.log("rh-imefix: focus given back n="+b+" by "+w+" from "+(a?a.tagName+"."+a.className:""));x.focus();return x;}
+["focus","blur"].forEach(function(k){addEventListener(k,function(){clearTimeout(q);if(c<4)q=setTimeout(function(){if(back("time")&&!c++)setTimeout(function(){c=0;},2000);},80);},true);});
+addEventListener("keydown",function(e){var x=back("key");
+if(x&&e.keyCode!==229){e.stopImmediatePropagation();if(!x.dispatchEvent(new KeyboardEvent("keydown",e)))e.preventDefault();return;}
+ime=e.keyCode===229&&!e.isComposing&&!busy();if(ime)e.stopImmediatePropagation();},true);
+addEventListener("beforeinput",function(e){done=false;if(!ime||e.isComposing)return;var t=window.term;if(!t||!t.input)return;
+var y=e.inputType,d=y==="insertText"&&e.data?e.data:/^delete.*Backward$/.test(y)?"\\x7f":y==="deleteContentForward"?"\\x1b[3~":
+y==="insertLineBreak"?"\\r":y==="insertReplacementText"?(e.data||(e.dataTransfer&&e.dataTransfer.getData("text/plain"))||null):null;
+if(d===null)return;if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();done=!e.cancelable;t.input(d,true);n++;
+if(n<=3||n%25===0)console.log("rh-imefix: sent "+d.length+" n="+n+(warned?" WARNING":""));},true);
+addEventListener("input",function(e){if(done){done=false;e.stopImmediatePropagation();if(e.target&&e.target.tagName==="TEXTAREA")e.target.value="";}},true);
+console.log("rh-imefix: on");})();</script>"""
+raw = len(page)
+page, n = re.subn(rb'<link rel="icon"[^>]*>', b'<link rel="icon" href="data:,">', page, count=1)
+page, m = re.subn(rb"<head>", lambda _: b"<head>" + imefix, page, count=1)
+if not m:
+    sys.exit("ttyd page: no <head>")
+if len(page) > raw:   # ttyd keeps the plain length as a constant (for clients without gzip): keep it exactly
+    sys.exit("ttyd page: %d plain bytes too long" % (len(page) - raw))
+page += b"\n" * (raw - len(page))
+c = zlib.compressobj(9, zlib.DEFLATED, -15, 9)
+body = c.compress(page) + c.flush() + zlib.crc32(page).to_bytes(4, "little") + (len(page) & 0xffffffff).to_bytes(4, "little")
+pad = size - 10 - len(body)   # gzip file comment: pad - 1 characters and a NUL
+if pad < 0:
+    sys.exit("ttyd page: %d bytes too long" % -pad)
+gz = b"\x1f\x8b\x08" + (b"\x10" if pad else b"\0") + bytes(4) + b"\x02\x03" + (b"-" * (pad - 1) + b"\0" if pad else b"") + body
+if len(gz) != size or zlib.decompress(gz, 31) != page:
+    sys.exit("ttyd page: bad gzip")
+open(sys.argv[2], "wb").write(blob[:i] + gz + blob[i + size:])
+PY
+    fi
+    if [ -x $FTTYD ]; then
+        TTYD=$FTTYD
+        log "term page: stock + imefix ($(sha256sum $FTTYD | cut -c1-12))"
+    else
+        rm -f $FTTYD.tmp
+        log "term page: imefix requested, ttyd page not patched: stock"
+    fi
+fi
+( cd /home/droid && exec env HOME=/home/droid USER=droid LOGNAME=droid SHELL=/bin/bash \
+    TERM=xterm-256color XDG_RUNTIME_DIR=/run/user/1000 \
+    $TTYD -i /run/ttyd/ttyd.sock "${TERM_PAGE[@]}" "${KEEP[@]}" -t disableLeaveAlert=true -W \
+    $DROP_TO_DROID /bin/bash -l ) &
+pids+=($!)
+# ttyd_vsock_bridge.path: PathExists=/run/ttyd/ttyd.sock
+for _ in $(seq 400); do [ -S /run/ttyd/ttyd.sock ] && break; sleep 0.025; done
+log "ttyd socket up"
+if [ ${#TERM_PAGE[@]} -gt 0 ]; then
+    log "term page: ours $(sha256sum $PAGE | cut -c1-12)"
+elif [ $TTYD = /usr/local/bin/ttyd ]; then
+    log "term page: stock"
+fi
+if [ -n "$RH_TTYD_RELAY" ]; then   # the launcher relays the port itself (rhvmlaunch.c, ro.rh.term_proc=1)
+    log "vsock 7681 bridge: the launcher's"
+else
+    /usr/bin/socat VSOCK-LISTEN:7681,fork,reuseaddr UNIX-CONNECT:/run/ttyd/ttyd.sock &
+    pids+=($!)
+    log "vsock 7681 bridge started"
+fi
+# linux_vm_manager.service (guest agent; registers with virtmgr on CID 2)
+# /etc/rh-no-agent: leave it off (the app dies when the agent crashes, see terminal/README).
+# /etc/rh-agent-debug: run it with debug logging and rh-segv.so's crash report on stderr (launch.log).
+AGENT=${RH_AGENT_CMD:-/usr/bin/linux_vm_manager}
+if [ -z "$RH_AGENT_CMD" ] && [ -f /etc/rh-agent-debug ] && [ -f /usr/local/lib/rh-segv.so ]; then
+    AGENT="/usr/bin/env RUST_LOG=debug LD_PRELOAD=/usr/local/lib/rh-segv.so /usr/bin/linux_vm_manager"
+    log "guest agent with crash report"
+fi
+[ -f /etc/rh-no-agent ] && RH_NO_AGENT=1
+if [ -x "${AGENT%% *}" ] && [ -z "$RH_NO_AGENT" ]; then
+    ( while :; do $AGENT; sleep 1; done ) &
+    pids+=($!)
+fi
+# Stop: everything in this process group (the launcher started us with setsid),
+# the agent and its restart loop included; ttyd hangs up its shells' sessions.
+stop() { trap '' TERM INT; log "stopping"; kill -TERM 0 2>/dev/null; sync; exit 0; }
+trap stop TERM INT
+wait

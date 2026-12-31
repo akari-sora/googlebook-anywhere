@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rehost pass-through guest IME (rehost-term, guest switch ro.rh.ime=rh, default off). No on-screen UI: every key
+     event goes back to the app at once (never handled here), and text typed on the HOST (its own IME: OSK, CJK,
+     voice) arrives over the host app's socket and is committed into the guest editor. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.iml1s.rehost.ime" android:versionCode="1" android:versionName="1">
+    <!-- targetSdk 33: ART refuses a writable base.apk for targetSdk >= 34, and every guest file is writable to the app uid here. -->
+    <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="33" />
+    <application android:label="Rehost keyboard" android:hasCode="true" android:allowBackup="false">
+        <service android:name=".RhIme" android:label="Rehost keyboard" android:exported="true"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/method" />
+        </service>
+    </application>
+</manifest>

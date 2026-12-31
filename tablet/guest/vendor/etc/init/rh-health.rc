@@ -1,0 +1,6 @@
+# rehost boundary: AIDL health V3 reporting the host battery
+service vendor.health-rh /vendor/bin/hw/rh-health
+    class hal
+    user system
+    group system
+    seclabel u:r:hal_health_default:s0

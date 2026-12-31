@@ -1,0 +1,1 @@
+package android.os; public final class ServiceManager { public static void addService(String n, IBinder b) {} public static IBinder getService(String n) { return null; } public static IBinder checkService(String n) { return null; } }

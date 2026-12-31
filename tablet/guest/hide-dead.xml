@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher entries of apps that cannot work in this guest and crash when opened. guest_slot_r12.sh puts this file into
+     /vendor/etc/sysconfig while ro.rh.hide_dead=1. Only the entry is off, the package stays (Tips also gets a broadcast at boot and
+     handles it). ioshub needs a Bluetooth adapter and, once opened, starts again and again. Tips, diagnostics and the task manager
+     need a service of the real device (vendor.google.desktop.serviceability). So does repair mode, whose start at boot
+     crashes without it: only that receiver is off, from the first start on. The task manager and diagnostics have entries in
+     Settings too ("Task Manager", "Diagnostics", "Battery health") that open the same pages: those three are off as well.
+     Diagnostics also gives three lines to Settings, "About device". The one for the processor asks for the same service and stays
+     without a word: it is off too. Never off here: those for memory and storage (RamInfoEntryPoint, StorageInfoEntryPoint), which work. -->
+<config>
+    <component-override package="com.google.android.desktop.ioshub"><component class=".main.MainActivity" enabled="false" /></component-override>
+    <component-override package="com.google.android.desktop.tips"><component class=".fortnite.main.MainActivity" enabled="false" /></component-override>
+    <component-override package="com.google.android.factory.diagnostics"><component class=".MainActivity" enabled="false" /></component-override>
+    <component-override package="com.google.android.factory.diagnostics"><component class=".SettingsDiagnosticsActivity" enabled="false" /></component-override>
+    <component-override package="com.google.android.factory.diagnostics"><component class=".SettingsBatteryActivity" enabled="false" /></component-override>
+    <component-override package="com.google.android.factory.diagnostics"><component class=".CpuInfoEntryPoint" enabled="false" /></component-override>
+    <component-override package="com.google.android.factory.taskmanager"><component class=".MainActivity" enabled="false" /></component-override>
+    <component-override package="com.google.android.factory.taskmanager"><component class=".SettingsResourceUsageActivity" enabled="false" /></component-override>
+    <component-override package="com.google.android.desktop.repairmode"><component class=".receiver.BootCompletedReceiver" enabled="false" /></component-override>
+</config>

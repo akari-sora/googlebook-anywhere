@@ -1,0 +1,365 @@
+# The release profile: which switches a release turns on. Only this file decides; no code changes with it.
+# At the first start, and after an update that changes it, SlotMain copies the lines without a '#' to files/tune.prop.
+# To switch one on, take the '#' away. test_tune_default.py checks the names and what a switch needs.
+
+# --- on: the key-hold profile, measured on the tablet
+ro.rh.diet=1
+# The start in which the setup ends gets the diet 20 s after that. Without this only the next start has it. NOT PROVEN.
+#ro.rh.diet_first=1
+# The defer tier with four more programs, so that Chrome is prepared earlier after a start (they start 2 minutes later, or at
+# once when opened). Not measured yet.
+#ro.rh.diet_defer=2
+# Google's own preparation of Chrome is released by a foreground message as soon as the taskbar is there, instead of waiting
+# for its turn after a start. Not measured yet.
+#ro.rh.chrome_prep_first=1
+ro.rh.diet_skip=googlequicksearchbox,photos,wellbeing,docs,messaging,recorder,calendar,contacts,deskclock,tips,feedback
+ro.rh.zb.async=1
+ro.rh.zb.top_reserve=1
+ro.rh.zb.top_follow=10
+ro.rh.zb.keeper=3
+ro.rh.zb.boot_conc=3
+ro.rh.zb.post_conc=3
+ro.rh.zb.burst_conc=6
+ro.rh.dexopt.force=0
+ro.rh.appzygote=1
+ro.rh.ram_sample=1
+ro.rh.zb.quiet=1
+# Text from the on-screen keyboard reaches the Terminal once and complete. Without it letters come doubled or not at all. Emulator only.
+ro.rh.term_imefix=1
+ro.rh.key_hold=1
+
+# --- on: a repair, does nothing in a healthy start
+# A guest that ended in the first 10 s after its setup never completed a boot again. Emulator only.
+ro.rh.suw_repair=1
+# The boot animation's process ends by itself. Without it about half of the tablet's boots waited 6 s for the 8 s guard.
+# Only that process gets it. standins_one brings it too.
+ro.rh.anim_flush=1
+
+# --- on, in both variants: Android's limit of 32 child processes. Tablet: 12 rounds and once 21 minutes in the background, limit on, nothing trimmed.
+# The first four belong together: with all of them off, Android's limit ended the guest 4 s after a boot. The app's log names one that is off.
+# Restart the guest when a core process of it dies.
+ro.rh.slot_exit=1
+# Java stand-ins and input helpers in one process. Needs slot_exit.
+ro.rh.standins_one=1
+# Nine daemons in the app's own processes. The three that hold keys (keystore2, keymint, gatekeeperd) stay child processes. Needs standins_one.
+ro.rh.slot_daemons=1
+# The Terminal's launcher and port relay as threads.
+ro.rh.term_proc=1
+# Boot does not wait 5 s for a hash that comes later in every boot.
+ro.rh.hash_nowait=1
+# Chrome's renderers in the app's own processes (0) or as child processes (1); unset: Chrome decides.
+# Google's experiment that makes them child processes comes and goes by itself: on in both fresh guests we read, and in one
+# of them off again five minutes later (2026-12-23).
+# Do not take this line out alone: without it Google's own experiment decides whether Chrome's pages become child processes, and
+# above 32 child processes Android may end some of the whole guest. In a test on the emulator with 48 the desktop started anew.
+ro.rh.chrome_javaless=0
+# Asks Android at every start whether its limit on child processes is switched off (developer options, "Disable child process restrictions").
+# Only then the line above is left out of Chrome's file, for this start. Not set or not readable: it stays.
+# On since 31 December 2026: in the starts that were read that day on a tablet with the limit off, Chrome's pages were child processes. That is Chrome's own choice.
+ro.rh.chrome_javaless_ask=1
+# With child processes every page is one of the 32 children Android allows. N: when more than N page processes are alive, our stand-in for lmkd ends
+# the page that Chrome itself can spare most, one at a time; it is loaded anew when it comes back to the front (child_cap.h). NOT YET REVIEWED.
+#ro.rh.child_cap=13
+
+# --- on: the speed set, measured together. Tablet, 20 pairs of starts, first Chrome page after a start: 12.4 s without, 6.9 s with (median).
+# Without saying here when a page counts as finished: do not quote it.
+# Fewer traps in the syscall layer (one set, on together).
+tawc.slot_gate=1
+tawc.ioctl_gate=1
+tawc.madv_gate=1
+tawc.prctl_gate=1
+tawc.sendto_gate=1
+tawc.fastpath=1
+tawc.fp_min=1
+# A slot's ART gets a free address below 4 GB from one read of the map instead of searching page by page.
+# With 2 the JIT's code cache too: with 1 it still walks over the host's memory page by page. 2 goes
+# together with ro.rh.zb.slot_fonts=0. Decided by tablet round t40, 24 December 2026, 12 starts against 12: CPU time of the
+# program starts that the round's rule counts 1.98 to 1.01 s, lower in 12 of 12 pairs.
+ro.rh.low4g=2
+# Fewer memory releases the guard has to look at: no cache for large freed blocks, small work areas cleared in place.
+ro.rh.big_nocache=1
+ro.rh.zero_small=1
+# All slots share one moved copy of ART's boot image instead of 22 MB each; needs slot_exit=1. docs/boot-image-copy.md.
+ro.rh.bootimg=1
+
+# A page opened by a link or a search from Home that Android left without a place on the desk is moved there. Without it
+# 7 of 12 addresses typed into the taskbar right after a start left an empty desktop, with it 0 of 12 (emulator).
+ro.rh.desk_links=1
+
+# SystemUI gets no two frames with the same time. Such a pair can stop the quick settings while they close: the panel is gone, but its
+# window stays and takes every click on the desktop until the guest restarts. For every app in the guest it also turns off Android's own
+# catching up after a late frame, which makes such pairs too. Emulator only.
+ro.rh.frame_step=1
+
+# Four entries that crash when opened are not in the app list: the iOS hub, Tips, two factory tests. Repair mode's start at
+# boot, which crashes too, is off. guest/hide-dead.xml.
+ro.rh.hide_dead=1
+
+# --- on: seen on the emulator only.
+# 2: when the tablet reports no keyboard, Android shows its own keys on the screen, and a letter tapped there arrives. While the tablet
+# reports a keyboard, that keyboard is used and no keys come up. The app's log says which: "hwkbd mirror: host keyboard ... -> guest
+# keyboard attached" or "none -> guest keyboard detached". NOT SEEN on a tablet yet.
+# 1: Android is told that a keyboard is always attached, and shows no keys. 2 is meant only for a list with the repair below; the repair
+# does not need 2.
+# Known, with 1 as well: on an attached keyboard the first letter can be lost in Chrome's address bar when typing begins right after the tap
+# (2 of 5 texts complete with 2, 3 of 5 with 1). Known with 2: in a full Terminal window the line being typed lies behind the keys.
+ro.rh.term_hwkbd=2
+# Google's codec library moves a piece of itself and maps the place it left a moment later. A file that another thread loads there in between is
+# overwritten, and the system server dies while it starts (4 of about 370 starts on the tablet: one shown by the memory map, three by the word
+# that was read, one of them weakly). On: the place stays taken. Emulator, kernel 6.6: with a test thread that fills the hole 6 of 6 starts died
+# without it, 20 of 20 came up with it. Opus and AAC, decoded by calling Google's library directly and not through a real app, give
+# the same sound byte for byte. The library's step, beside the start, took 26 to 31 ms instead of 10 to 18; the repair's own calls take
+# 0.015 ms of it, the rest is waiting.
+# NOT PROVEN on the tablet's kernel 5.15: the log of a start there must say "codec library: its old place ... never left" or "taken again".
+ro.rh.codec_hole=1
+
+# Nobody makes a further user, a guest session or a profile: Android's own restrictions, set by our stand-ins at the start. In Settings the entries
+# stay, grey, "Blocked by work policy". Without it, when a user is removed Android in the guest restarts in the middle, and the user's keys,
+# settings and files stay. Users who are already there stay, and removing one still ends like that. Switched off again, the next start takes
+# back what this one has set; an app older than this switch does not. Emulator only, 25 December 2026: nobody
+# new by Settings, the sign-in screen, the power menu or a command.
+ro.rh.no_new_users=1
+
+# The Terminal for a person who presses "Install" in it. Google's own installer brings the files (607 MB from dl.google.com); the first start then
+# makes the Linux tree out of them on the device. Without it that start ends with "Unrecoverable error". "Download using Wi-Fi only" on Google's
+# page has to be off, as the guest's network counts as metered. NOT TRIED on a tablet. More in docs/terminal-person.md.
+ro.rh.term_person=1
+# What runs in the Terminal lives on when the tablet is not charging and its screen has been off for more than about five minutes. Without it the
+# Terminal then ends the session and everything in it. After 18 hours without the screen it ends as before. A program that runs on uses the battery
+# meanwhile. Seen in one run, on an emulator without a charger, 25 minutes of dark. NOT TRIED: hours, a tablet.
+#ro.rh.term_keep=1
+
+# A mouse is a mouse in the guest: moves without a press, the wheel, the right and the middle button. Without it every press is a finger's and
+# the rest is not handed on. Tried on an emulator with a made-up mouse and touchpad, NOT TRIED with a real one on a tablet. Known: a click made
+# while a finger is on the screen can be lost, and a page's hint under a resting pointer often goes away again after a few seconds, and sometimes does not come.
+ro.rh.mouse=1
+
+# --- off: waiting for their proof. "Not proven" = no finished run with a guest yet.
+# The guest's network is "not metered" for every program in the guest while Google's installer of the Terminal downloads, and only when the
+# tablet's own network is not metered; "Download using Wi-Fi only" can then stay on. The log says both ("RhTermWifi"). NOT PROVEN.
+#ro.rh.term_wifi=1
+# Behind another app Android cuts the app's connections after some seconds and lets no new one out. With this the guest hears it: no network
+# until the app is back, then a new one, so that a program drops what hangs and asks again at once. Without it a page can wait half a minute
+# after the return. Needs standins_one. NOT PROVEN.
+#ro.rh.net_renew=1
+# After an update of the app an installed guest gets the app's new files; without it the guest keeps 31 of ours from its import. Needs
+# slot_exit. NOT PROVEN.
+#ro.rh.overlay_renew=1
+# With ro.rh.term_person: the Terminal's own process sleeps until a folder of the Terminal changes, instead of looking 20 times a second,
+# also for a person who never opens it. When the system cannot watch a folder it looks as before and says so in launch.log. NOT PROVEN.
+#ro.rh.term_watch=1
+# A closed Terminal is really closed at once. Without it its machine can stay for up to a minute after the window is gone, and a Terminal
+# that is opened again in that time waits for it. NOT PROVEN.
+#ro.rh.term_helpers=1
+# Shared storage: apps can save to Downloads and Files shows it. An app opens other files than its own through Android's media
+# provider or a file dialog, not by their path. For an emulator only, not for a tablet.
+#ro.rh.storage=1
+# With ro.rh.storage: an app that may see photos but not their places gets a photo with a place too, and the photo picker can open its
+# pictures. Android's media provider reads them through its own file service, as on a phone, and decides what the app sees. Without it
+# such a photo does not open. For an emulator only, not for a tablet.
+#ro.rh.storage_mount=1
+# Removing a guest user: ONE SET of three, on together or off together, and only with standins_one. The start script checks it: with a
+# part of the set all three are off, and the log has "slot-r12 removal: OFF, ...". NOT PROVEN as a set.
+# Its keys, settings rows and files go: the removal runs to its end. Without it Android in the guest restarts in the middle
+# and they stay. Changes nothing about PINs (there is none).
+#ro.rh.gk_remove=1
+# Its folders and our crash notes of its programs go too. Without it they stay, and making a user with the same number fails.
+#ro.rh.user_folders=1
+# Nobody but root makes a folder of a user, as on a phone: so a program that saves late does not bring one back after the removal.
+#tawc.user_dirs=1
+# With the set, and with ro.rh.storage=1, the start script turns tawc.fd_delete on by itself: what is deleted in an open folder goes from that folder, also when a
+# program renames it at that moment. It needs no line here.
+# The guest sleeps while the app is behind another one. NOT PROVEN. Known gap: a guest that restarts while the app is
+# behind another one stays awake until the app has been in front once more.
+#ro.rh.bg_rest=1
+# With ro.rh.mouse: the pointer takes the shape that the guest's app asks for: a hand, the text bar, the arrows at a window's edge. Without it
+# it is always an arrow. NOT PROVEN.
+#ro.rh.mouse_shape=1
+# Behind another app the guest goes on while a command in the Terminal, sound or a download runs: a foreground service
+# with a quiet notification, ended with the work. Without it Android freezes the whole guest about a minute after Home. NOT PROVEN.
+#ro.rh.keep=1
+# A boot that is not done after so many seconds, with system_server idle, is restarted once. Needs slot_exit. NOT PROVEN.
+#ro.rh.boot_watchdog_s=180
+# Sound: Google's audioserver with our own playback-only audio HAL, played by this app. No microphone. Turns lid_open on. While the app is not on the
+# screen it is held (players pause; the last one goes on afterwards), unless keep is on. First try on a tablet: heard, but the player did not
+# rest after the second start. Repaired since, not tried there again.
+ro.rh.sound=1
+# An alarm and a timer are heard: a plain tone of our own, not the sound that was chosen, until they are stopped, half an hour at most. Without it they
+# show their card in silence. Needs sound. They ring only while the app is in front with the screen on, and only as loud as this device's media volume.
+# Nothing else plays with it: ringtones, notifications and apps with Android's standard player stay silent. NOT TRIED on a tablet.
+# What an emulator showed stands in the report of 28 December 2026.
+#ro.rh.media_play=alarms
+# The guest's lid is open. Without it Google's desktop code takes the missing lid switch for a closed lid: no wake locks, no sound.
+#ro.rh.lid_open=1
+# Settings sees a Bluetooth that is off. Without any, its Sound page crashes again and again when it is opened. Needs standins_one. NOT TRIED on a tablet.
+ro.rh.bt_off=1
+# Settings sees a USB without any device. Without a USB service its Battery page crashes each time it is opened. Needs standins_one. NOT TRIED on a tablet.
+ro.rh.usb_none=1
+# The desktop has a camera service that knows no camera. Without any, four programs in there looked for it once a second in a two-hour start,
+# 7 % of the log's lines, and a program that uses the old camera class waits without end. Needs standins_one. NOT PROVEN.
+#ro.rh.camera_none=1
+# The guest shows this device's battery: its level, and whether a charger is there. Without it the guest always shows 100 % and a charger.
+# Without a charger the guest is told "unknown", not "discharging": it still counts as powered, so its screen stays awake as before. For
+# the same reason its Battery page says "Unknown" and its Battery Saver switch does nothing. Work that waits for a charger waits for a real
+# one. Seen on an emulator, NOT TRIED on a tablet.
+ro.rh.battery=1
+# The larger slot reserve, one set with top_reserve=5 and keeper=6 instead of 1 and 3. Measured on the tablet, not adopted: the first
+# picture comes earlier, but Files opens later (median 8.35 s instead of 7.04 s, slower in 16 of 20).
+# A page or GPU process of the browser in front may take a reserved slot at any time.
+#ro.rh.zb.front_child=1
+# The reserve also keeps slots that still boot, for at most 1 s a start.
+#ro.rh.zb.top_reserve_booting=1
+# Until the boot is done background starts leave only this many warm slots alone.
+#ro.rh.zb.boot_reserve=1
+# While the user is busy, waiting background starts get two new slots at a time instead of one.
+#ro.rh.zb.busy_bg_conc=2
+# Slot pool: a background start takes a reserved slot before it ends a process that is not cached (oom_adj below this). NOT PROVEN.
+#ro.rh.zb.reserve_yield=900
+
+# How many places of the pool are used, 48 up to all 60 that the app declares; anything else = all. 48 since 25 December 2026: in two starts
+# each, with a walk through ten programs, the tablet ended 62 and 78 of its own programs in use with 60 places, 9 and 6 with 48.
+ro.rh.zb.places=48
+# The pool keeps some places free (keeper) so that a start does not have to end a program itself. While an app opens, the screen draws or a
+# finger is down it stops doing that (quiet), and in rounds on an emulator 15 to 27 programs in the back started within one such wait. 1: it goes on
+# all the time. 2: it stops only within 1.5 s of a touch. New places are still made as quiet says. The price is the time of its work beside the pictures.
+# On since 28 December 2026 together with confirm_ms, confirm_starts and pages_last_ms (below): judged together, on together or off together. On an emulator, in one run, our
+# pool ended no page program of Chrome younger than five seconds in 12 starts with the new order; without it, in 8 of 12. 3.3 other programs a start had to start again instead
+# of 5.0. The five lines with young_goes_ms (below) ran together on a tablet on 31 December 2026.
+ro.rh.zb.keeper_busy=1
+# Before the pool ends a program it waits this many ms. The program stays when Android needs it again meanwhile (its value falls under 900) or when a place came by itself.
+# 0 = it is ended at once.
+ro.rh.zb.confirm_ms=150
+# A start at a full pool waits that way too. 0 = only the keeper does.
+ro.rh.zb.confirm_starts=1
+# Together with keeper_busy: until so many seconds behind the start of the home screen the pool stops as without it, so the login stays as
+# it is today. In 48 starts on an emulator 0 of 42 ended page programs of Chrome fell into these first 6 seconds. Without a home screen in
+# front, as at the end of a new guest's setup, it begins 60 s behind Android's start. NOT TRIED in any guest.
+#ro.rh.zb.keeper_busy_after_s=6
+# The first start of a new guest, up to the end of its setup, uses this many places instead, more than places and at most 60. In the logs
+# of five first starts each on emulators the full pool ended 23 to 47 programs in use with 48 places, 0 or 1 with 60. The next start uses
+# places again: 60 in the first start of a new guest, 48 in every later one. In a first start on a tablet: not tried.
+ro.rh.places_first=60
+# The memory bridge (ro.rh.ram_bridge=1) also acts when the tablet's free swap falls under these MB: first level, second level.
+# 0 = only its free memory counts. Not used with less than 4000 MB of swap. NOT PROVEN.
+#ro.rh.ram_low_swap_mb=2200
+#ro.rh.ram_crit_swap_mb=1800
+# A window behind the front one (101 to 199) counts as in front.
+# A full pool passes over the keyboard, the permission dialog, sign-in and setup pages, speech, the Terminal, diagservices, launcher,
+# SystemUI and whatever is in front while anything else can go. Nobody waits. 0 = as before.
+ro.rh.zb.spare_noticed=1
+# Google Play services' lasting program is passed over like them. Seen on the tablet: with 48 places a full pool ended it once during the
+# walk in each of two starts, and two and three times more while the walk was being undone; it was back after 0.6 to 1.9 s, in another
+# program's place. NOT PROVEN.
+#ro.rh.zb.spare_gms=1
+# When Android makes Chrome ready before anybody opens it, its at most three helpers are not ended by the pool for this many
+# seconds, as long as another program at rest can go. Never in the place of a program in use or of one that is
+# protected by name. The price: at the busiest time after a start up to 3 places are held for that long, and other programs at
+# rest go in their stead. NOT PROVEN.
+#ro.rh.zb.spare_ready_s=180
+# While the tablet's memory is short: the setup programs of a finished setup and the home screen of user 0, which nobody uses, are ended,
+# each once, and their places stay empty until a start waits for one; one place is always kept warm. They are on the list of those never
+# ended, by their name alone. The price, for as long as memory is short: the pool works like one with that many places fewer (three as a
+# rule, at most five), so every new program makes it end another one at rest; a start that finds no warm place waits for an empty one,
+# on the tablet 1.1 s in the middle and more than 2 s one time in ten; a setup program that is asked for again starts anew. NOT PROVEN.
+#ro.rh.zb.let_go=1
+# A place that was freed and has no process after this many ms no longer counts as coming: a full pool ends one more
+# program instead of letting the start fail. 0 = as before.
+ro.rh.zb.stuck_ms=2000
+# A start that finds the pool full ends nobody while other places are being emptied already, one for each start that waits: it waits for
+# the one that is coming, at most this many ms (an app that is opened at most 50), then it ends a program as before. Without it such a start
+# ended one more program and then got the other place: seen on an emulator, two page programs of Chrome in one start of the guest ended
+# that way. 0 = as before. NOT PROVEN.
+#ro.rh.zb.wait_under_way=150
+# A full pool ends a program that got its slot less than this many ms ago only when nothing else can go: it is still
+# loading, though Android's list already has it at rest. 0 = as before. Only those with a number under
+# spare_young_below (900 = all but cached ones).
+ro.rh.zb.spare_young_ms=2000
+ro.rh.zb.spare_young_below=250
+# A full pool ends a page or graphics program of the app in front only when no other program at rest can go. Programs younger than 2 s
+# do not count for that, so in a burst of starts right after the guest's start Chrome's program went (7 of 17 ends of its page programs in
+# 8 rounds on an emulator), and a cached one of the same burst 0.1 to 1.8 s later. With this switch a younger one goes first when Android has called it
+# cached for this many ms. NOT PROVEN.
+#ro.rh.zb.spare_front_ms=500
+# A page or graphics program of the browser in front, or of one whose window is visible behind the front one, is ended for a new start only
+# when no other program can go that Android has called cached, and to keep places free only when, beside that, fewer than two are left. Without it a visible window behind the
+# front one has no protection: seen on an emulator, Chrome's page program was ended some seconds after the Terminal had been opened in
+# front of it, for a start and more often to keep places free.
+# 2: the same for the page and graphics programs of every browser that runs, also of one whose window was put away or that has none yet. Every other
+# program that Android has called cached goes first, never a page of another browser that was left, and to keep places free such a page goes only when none is left. Seen on an emulator: when Chrome had been left, other programs that started ended its
+# pages one after the other, mostly only to have a third free place. 2 is NOT PROVEN. NOT TRIED on a tablet, so the line is off in a list for a tablet. What an emulator showed stands in the report of 28 December 2026.
+#ro.rh.zb.spare_visible=1
+# A page or graphics program of a browser that runs goes last among the programs at rest, for a start at a full pool and to keep places free: another
+# one that has been at rest for this many ms goes first. When only pages are left, one of them goes at once. Five ends by the pool that Chrome's window
+# still counted on had this cause in rounds on an emulator: Android gives such a program 906 and the others 905. On together with keeper_busy (above).
+ro.rh.zb.pages_last_ms=500
+# With the line above: when only page or graphics programs of browsers that run are left to go, one is ended to keep places free only while fewer than this many
+# places are free; else nobody is ended and the pool looks again. A start at a full pool takes one at once. By a replay of kept lines the page programs that end
+# behind the guest's start were all ended with two places free, while nobody waited. NOT PROVEN.
+#ro.rh.zb.pages_free=1
+# A program is passed over for the first 2 s after its start. When the choice would then fall on a page or graphics program of a browser that runs or on a program
+# under 900, that holds only for this many ms: the oldest one that has run for so long and has been at rest for pages_last_ms (which has to be on) goes instead, or,
+# when there is none, the choice stands. It is about the order: seen on an emulator, a page program at rest was ended while programs without a window, at rest as well,
+# were too young by a fraction of a second. On since 29 December 2026; the first rounds about what it costs, on an emulator, ended without a decision. It ran on a tablet with keeper_busy (above).
+ro.rh.zb.young_goes_ms=1000
+# A start that finds no place free takes one above the number in places and ends nobody, at most two at once; the next program at rest that the pool
+# ends gives it back; with pages_free that is a page program only while fewer places than that are free, or after a minute above without a break. The place above
+# is never the free one that is kept for the app a person opens next. 1: only when nobody but page or graphics programs of
+# browsers that run is at rest. 2: always. The price: up to two programs more than places at once, until somebody can go; by a replay of kept lines 0.1 to 0.2 s in
+# the middle, 7 s at most. Tablet: only after a measurement of its own there, places was lowered to 48 because of what happened with 60. NOT TRIED on an emulator.
+#ro.rh.zb.start_over=2
+# Slot pool: background starts run at normal priority, only the app the user waits for keeps the high one. Emulator only.
+#ro.rh.zb.slot_nice0=1
+# A new slot does not load the system fonts: each app gets its own map when it starts, which replaces them. Goes together with
+# ro.rh.low4g=2 (the round: see there). Back only both: this line off, low4g=1.
+ro.rh.zb.slot_fonts=0
+# For 10 s after Files is opened its four document providers may take a reserved slot: Files waits for them one by one. NOT PROVEN.
+#ro.rh.zb.files_follow=10
+# A guest signal handler runs with its sa_mask blocked, as on Linux. Tested without the app only.
+#tawc.sigmask=1
+# An installed app cannot change its own program files in /data/app, as on a phone. Without it Android refuses the program of
+# an app made for Android 14 or newer ("Writable dex file") and the app does not start; so do Google's own apps once they have
+# updated themselves.
+tawc.apps_ro=1
+# The backup of an app before an update is a copy, as on a phone. As a hard link it moved the app's original file out of the system image, and
+# the check of the original files then ended every later start.
+# Seen on an emulator only, each program installed over itself. Not seen: a tablet, a power loss, an update to a really newer version.
+tawc.link_copy=1
+# Puts such a file back before the check, for a desktop that already refuses to start: only with the sum the check wants.
+# Seen as the line above: on an emulator only.
+ro.rh.image_back=1
+# Android's daily clean-up after its compiler (once a day, on the charger, with a dark screen) takes 256 original files out of every app's data
+# that holds a system, and the check of the original files then ends every later start. 1 moves them out of its reach before the check, 2 also what
+# the desktop has compiled for its installed programs. Seen on an emulator only: without this line the clean-up took all 256 and the app refused, with it
+# none. Not seen: a tablet; what a night costs a program that Google Play has renewed, whose compiled code stays in reach with 1.
+ro.rh.oat_away=1
+# When such files are gone all the same (a guest that lost them before the line above was on), the window that says so offers to load them again: Google's image is
+# loaded once more, checked whole, and only the files that are missing are moved into the guest. Needs the line above. The person has to press for it.
+#ro.rh.lost_back=1
+# TEST ONLY: the app's processes cannot see each other in /proc, as in a build that is not debuggable.
+#ro.rh.test_not_dumpable=1
+# A full-size window that is pulled down and let go in the column where it was taken, not lower, can vanish: Android's window shell puts it outside the screen for the drag and
+# brings it back only with a change of its place. 1 tells the end of such a drag, finger or mouse, 3 pixels beside, also when the tablet takes the finger's drag back;
+# a stroke inside a full-size app is not touched. Seen on an emulator, in one guest and one start each, with finger and mouse: a full-size Settings window that was pulled down
+# and let go where it was taken, or 20 pixels above, vanished in 8 of 8 pulls without this line and stayed in 11 of 11 with it. When a finger's drag was taken back, the window
+# was lost in 2 of 2 without it and stayed in 3 of 3 with it.
+# Not tried: a tablet, the right half of the screen, a busy guest, two fingers, a mouse's drag that is taken back.
+#ro.rh.drag_end=1
+# At the end of such a drag Android is asked whether the window still has its full size, and touch, mouse and keys wait for the answer, at most this many ms (1 to 500, anything
+# else is 100). Without an answer in time the end is told 3 pixels beside. 18 questions on an emulator with nothing else to do took 2 to 8 ms; a busy one was not tried.
+#ro.rh.drag_end_ask_ms=100
+# Windows without round corners and shadow, by Android's own two switches. Only the corners inside the windows look different, seen in one start on an
+# emulator. Without this Android asks for both in every frame of every window, our composer says no each time, and each no is a line: a third of the log.
+ro.rh.plain_windows=1
+# Programs that ended together come back 1 s apart and not 10, with 1, 3 or 5 s more when Android is short of memory and not 10, 20 or 30. In a new guest
+# Google's renewal of Play services ends four at once; the keyboard was the last to come back and away for 20 s. Off again since 30 December 2026:
+# the rounds about what it costs, on an emulator, ended without a decision. A list for a tablet has it off until it has been measured there.
+#ro.rh.svc_restart_ms=1000
+# The keyboard alone never waits behind other programs that ended with it: Android brings it back after 1 s, by its own list of such programs. The list
+# lies in the memory of the running guest, so nothing is written to the disk and there is nothing to take back at a later start.
+# On since 30 December 2026. A list for a tablet has it off until it has been seen there.
+#ro.rh.kbd_soon=1
+# The guest's own log file begins anew after 16 MB, and two older pieces are kept, so a start has at most 48 MB and the one before at most 32.
+# Without it the file grows as long as the guest runs. A round lays files/log-whole there before a start that it wants to read whole; a start made
+# with that file stays whole for one more start (55 MB seen). Seen on an emulator only.
+# In a tablet round's own list this is 0: an older app that goes back does not take the limit out of the guest's service file.
+ro.rh.log_mb=16

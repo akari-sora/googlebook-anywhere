@@ -1,0 +1,5 @@
+#!/bin/sh
+# terminal/gui: Xwayland for the nested weston. Xwayland admits local clients through its host list, which it
+# builds from the network interfaces; inside an Android app the interface query fails and every X client is
+# refused ("Authorization required"). All processes here run as the app's one uid, so access control is off.
+exec /usr/bin/Xwayland "$@" -ac

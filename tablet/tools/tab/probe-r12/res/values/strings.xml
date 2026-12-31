@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_lock">The desktop has no lock of its own, even if Settings lets you choose one. Your tablet\'s lock protects it.</string>
+    <string name="import_intro">Googlebook needs Google\'s system files. This app does not contain them.\n\nIt downloads Google\'s own recovery image from dl.google.com, checks it, and unpacks it on this tablet. This app is not made by Google and has no permission from Google.\n\nDownload: 2.8 GB. Free space needed: %1$.0f GB (free now: %2$.0f GB). No sign-in.</string>
+    <string name="import_terms">Google\'s terms for the image. Google\'s download page ( https://developers.google.com/googlebook ) says:\n“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”\n\nRead the terms and decide for yourself whether you may use the image this way.</string>
+    <string name="import_download">I have read the terms: download from Google (2.8 GB)</string>
+    <string name="import_pick">I have read the terms: use a recovery.zip I already have</string>
+    <string name="import_metered">This network is metered. Download 2.8 GB over it?</string>
+    <string name="import_metered_yes">Download</string>
+    <string name="import_starting">Starting</string>
+    <string name="import_title">Setting up Googlebook</string>
+    <string name="import_channel">Setup</string>
+    <string name="import_download_now">Downloading from Google</string>
+    <string name="import_unpack">Unpacking</string>
+    <string name="import_files">Writing files</string>
+    <string name="import_modules">Writing system modules</string>
+    <string name="import_check">Checking every file</string>
+    <string name="import_finish">Finishing</string>
+    <string name="import_progress">%1$s: %2$.2f of %3$.2f GB</string>
+    <string name="import_done">Done</string>
+    <string name="import_err_open">The file you chose cannot be opened.</string>
+    <string name="import_err_metered">The network is now metered. Start again to go on over it, or connect to Wi-Fi first.</string>
+    <string name="import_err_stopped">Stopped. What was checked is kept. Start again to go on.</string>
+    <string name="import_err_changed">Google changed the file that this app was made for (%1$s). Look for a newer version of this app.</string>
+    <string name="import_err_bytes">A file does not have the expected content (%1$s). Nothing was started. Try again.</string>
+    <string name="import_err_net">No connection to dl.google.com. What was checked is kept. Start again to go on.</string>
+    <string name="import_err_full">The storage is full. Free some space and start again.</string>
+    <string name="import_err_space">Not enough space: %1$.1f GB free, %2$.1f GB needed.</string>
+    <string name="import_err_battery">The battery is at %1$d%%. Connect the charger and start again.</string>
+    <string name="import_err_other">The setup stopped with an error: %1$s</string>
+    <string name="licences">Licences</string>
+    <string name="files_title">Googlebook cannot start</string>
+    <string name="files_missing">Some files of Googlebook OS are missing, so it cannot start. Android may have removed them while cleaning up. Restarting does not help.\n\nYour apps, files and settings should still be there, but this version cannot bring the missing files back. If you can wait, leave it as it is: a later version may be able to load them again.\n\nSetting it up again makes it start, but deletes everything inside it.</string>
+    <string name="files_changed">Some files of Googlebook OS were changed, so it does not start. Restarting does not help.\n\nSetting it up again makes it start, but deletes everything inside it.</string>
+    <string name="files_again">To set it up again: open this app\'s page in the tablet\'s Settings, clear all its data there, then open the app again. It then downloads 2.8 GB again.</string>
+    <string name="files_load">Some files of Googlebook OS are missing, so it cannot start. Android may have removed them while cleaning up. Your apps, files and settings should still be there.\n\nLoading the missing files again is a download of 2.8 GB and needs about %1$.0f GB of free space for a while. It does not touch your apps, files and settings. Keep the tablet plugged in and on Wi-Fi; it can take a while.</string>
+    <string name="files_load_button">Load again</string>
+    <string name="files_loaded">The missing files are back. Close the app, then open it again.</string>
+    <string name="files_load_not">The missing files cannot be loaded into this system. Nothing in it was changed.</string>
+    <string name="files_load_failed">The missing files could not be loaded this time. Your apps, files and settings were not touched. Press \"Load again\" to try once more.</string>
+    <string name="files_close">Close</string>
+</resources>

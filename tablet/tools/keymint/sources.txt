@@ -1,0 +1,8 @@
+# AOSP sources of our KeyMint (software-only). Revisions: branch android17-release as recorded in the repo manifest of
+# CI build 16373615. One row per repository: name revision url sparse-directories...
+keymint    cfeefc94bf8c4f19d19dca193d376a1fc05e8e3e https://android.googlesource.com/platform/system/keymint .
+hardware   0162af698935100a590b7359581ac8b1b80693e5 https://android.googlesource.com/platform/hardware/interfaces security/keymint security/secureclock security/sharedsecret security/rkp
+native     ae266dcb706d083868578cfedce381ef44488a07 https://android.googlesource.com/platform/frameworks/native libs/binder/rust libs/binder/ndk
+rustutils  7fbb3e4aaf608e51eaa210cf6ba94df5cb782bbc https://android.googlesource.com/platform/system/librustutils .
+boringssl  0cd1f6a94b670e6b61af95a06e71e690ae8e3262 https://android.googlesource.com/platform/external/boringssl .
+openssl    4dcd52051b37d6319ad67daa6aa9174d94d1015c https://android.googlesource.com/platform/external/rust/crates/openssl .

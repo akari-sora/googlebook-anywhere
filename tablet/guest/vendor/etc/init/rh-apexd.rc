@@ -1,0 +1,6 @@
+# rehost boundary: "apexservice" for pre-flattened APEXes (the original apexd needs loop/dm mounts)
+service rhapexd /system/bin/app_process64 -cp /vendor/framework/rhapexd.jar /system/bin dev.iml1s.rehost.ApexStub
+    class main
+    user root
+    group system
+    seclabel u:r:apexd:s0

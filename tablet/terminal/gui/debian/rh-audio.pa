@@ -1,0 +1,9 @@
+#!/usr/bin/pulseaudio -nF
+# terminal/gui: sound for the rehost Terminal's Debian. In the VM, virtio-snd goes to crosvm_vu_snd (AAudio in the
+# Terminal app). Here applications play into the null sink "rh"; its monitor is served as raw PCM (s16le, 48 kHz,
+# stereo) on a socket in the instance's runtime dir, and the host-side rhaudio (next to the launcher) plays that
+# with AAudio. Started by rh-gui-start; RH_AUDIO_SOCK is substituted there.
+load-module module-native-protocol-unix auth-anonymous=1
+load-module module-null-sink sink_name=rh rate=48000 channels=2 sink_properties=device.description=Android
+set-default-sink rh
+load-module module-simple-protocol-unix socket=RH_AUDIO_SOCK record=true playback=false source=rh.monitor rate=48000 channels=2 format=s16le

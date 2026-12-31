@@ -1,0 +1,6 @@
+# rehost boundary: AIDL power V6 (no modes/boosts/hint sessions)
+service vendor.power-rh /vendor/bin/hw/rh-power
+    class hal
+    user system
+    group system
+    seclabel u:r:hal_power_default:s0

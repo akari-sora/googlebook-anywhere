@@ -1,0 +1,29 @@
+# guest diet boundary service for rhinit (guest/vendor/etc/init/rh-diet.rc). Experiment E1 = this file + `allow rhdiet_early` only.
+service rhdiet_early /system/bin/sh /vendor/etc/gb-diet.sh early
+    user root
+    group root shell
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+service rhdiet_desktop /system/bin/sh /vendor/etc/gb-diet.sh desktop
+    user root
+    group root shell
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+# rhinit runs the zygote-start trigger at t=0.26 s and starts zygote at 5.8 s [seen in rhinit.log]
+on zygote-start
+    start rhdiet_early
+
+on property:sys.boot_completed=1
+    start rhdiet_desktop
+# rh-hal: health + power + lmkd in one process replaces rh-health.rc, rh-power.rc, rh-lmkd.rc (needs the three mains
+# linked into one binary, each on its own thread with its own ABinderProcess registration; socket lmkd stays):
+#service vendor.rh-hal /vendor/bin/hw/rh-hal
+#    class hal
+#    user root
+#    group system
+#    socket lmkd seqpacket 0660 system system
+#    seclabel u:r:rh_hal:s0

@@ -1,0 +1,3 @@
+bin/hw/rh-*
+lib64/
+bin/hw/android.hardware.security.keymint-service.nonsecure

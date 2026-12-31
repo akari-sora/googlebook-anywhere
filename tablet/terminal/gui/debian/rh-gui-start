@@ -1,0 +1,39 @@
+#!/bin/sh
+# terminal/gui: the Terminal's display stack, started where the VM starts weston (the image's enable_display runs
+# `systemctl --user start weston`; the rehost systemctl stand-in runs this instead). rh-display is the parent
+# compositor the presenter (rhdisplay, Android side) connects to on vsock 7690; the image's own weston runs nested
+# in it, with Xwayland. PulseAudio for sound (rh-audio.pa). Logs: $XDG_RUNTIME_DIR/rh-gui/.
+# The rehost switch (files/term/gui): the launcher puts rh_gui on the instance's /proc/cmdline.
+grep -qw rh_gui /proc/cmdline 2>/dev/null || exit 0
+R=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+export XDG_RUNTIME_DIR=$R
+# A socket file can outlive its server (/run is a directory of the tree, not a tmpfs): ask it.
+alive() { [ -S "$1" ] && socat -u OPEN:/dev/null "UNIX-CONNECT:$1" 2>/dev/null; }
+mkdir -p "$R/rh-gui"
+# Sound (rh-audio.pa): PulseAudio with the null sink the host-side rhaudio plays from.
+if command -v pulseaudio >/dev/null && ! pulseaudio --check 2>/dev/null; then
+    mkdir -p "$R/pulse"
+    sed "s|RH_AUDIO_SOCK|$R/pulse/rh-out.sock|" /etc/pulse/rh-audio.pa > "$R/rh-gui/rh-audio.pa"
+    pulseaudio --daemonize=yes --exit-idle-time=-1 -n -F "$R/rh-gui/rh-audio.pa" \
+        --log-target="file:$R/rh-gui/pulse.log" 2>> "$R/rh-gui/pulse.log"
+fi
+alive "$R/wayland-0" && alive "$R/rh-display-0" && exit 0
+# weston's config: the user's (~/.config/weston.ini, the image ships one) plus our Xwayland wrapper.
+W=${XDG_CONFIG_HOME:-$HOME/.config}/weston.ini
+{ [ -r "$W" ] && cat "$W"; printf '\n[xwayland]\npath=/usr/local/bin/rh-xwayland\n'; } > "$R/rh-gui/weston.ini"
+# weston and Xwayland composite on the CPU (pixman, no glamor); the GPU is for the applications.
+unset WAYLAND_DISPLAY DISPLAY LIBGL_ALWAYS_SOFTWARE
+export XWAYLAND_NO_GLAMOR=1
+# Apps started from the weston desktop inherit weston's environment: give them the same GPU as the shells.
+[ -r /etc/rh-gpu.env ] && . /etc/rh-gpu.env
+export DISPLAY=:0
+setsid sh -c '
+    R=$XDG_RUNTIME_DIR L=$XDG_RUNTIME_DIR/rh-gui
+    rh-display --socket rh-display-0 >> "$L/rh-display.log" 2>&1 &
+    d=$!
+    for i in $(seq 100); do [ -S "$R/rh-display-0" ] && break; sleep 0.05; done
+    WAYLAND_DISPLAY=rh-display-0 weston --backend=wayland --fullscreen --use-pixman --xwayland \
+        --socket=wayland-0 --config="$L/weston.ini" --log="$L/weston.log" >> "$L/weston.out" 2>&1
+    kill $d 2>/dev/null
+' </dev/null >/dev/null 2>&1 &
+exit 0

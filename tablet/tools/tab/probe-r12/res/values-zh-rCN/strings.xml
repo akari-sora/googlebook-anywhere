@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_lock">桌面本身没有屏幕锁，即使“设置”让你选了，也不会生效。保护它的是平板自身的屏幕锁。</string>
+    <string name="import_intro">Googlebook 需要 Google 的系统文件，这个应用里没有。\n\n它会从 dl.google.com 下载 Google 自己的 recovery 镜像文件，检查后在这台平板上解开。这个应用不是 Google 做的，也没有取得 Google 的许可。\n\n下载量：2.8 GB。需要的可用空间：%1$.0f GB（目前可用：%2$.0f GB）。不用登录。</string>
+    <string name="import_terms">Google 对镜像的条款。Google 的下载页面（ https://developers.google.com/googlebook ）写着：\n“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”\n（我们的翻译：recovery 镜像文件仅供在你个人的、或由组织管理的 Googlebook 设备上使用；除非设备附带的许可条款明确允许，否则不得反汇编、反编译、进行逆向工程、修改或再分发。）\n\n请自行阅读条款，并判断你是否可以这样使用这个镜像。</string>
+    <string name="import_download">我已阅读条款：从 Google 下载（2.8 GB）</string>
+    <string name="import_pick">我已阅读条款：使用我已有的 recovery.zip</string>
+    <string name="import_metered">当前网络按流量计费。要用它下载 2.8 GB 吗？</string>
+    <string name="import_metered_yes">下载</string>
+    <string name="import_starting">正在开始</string>
+    <string name="import_title">正在设置 Googlebook</string>
+    <string name="import_channel">设置</string>
+    <string name="import_download_now">正在从 Google 下载</string>
+    <string name="import_unpack">正在解压</string>
+    <string name="import_files">正在写入文件</string>
+    <string name="import_modules">正在写入系统模块</string>
+    <string name="import_check">正在检查每个文件</string>
+    <string name="import_finish">即将完成</string>
+    <string name="import_progress">%1$s：%2$.2f／%3$.2f GB</string>
+    <string name="import_done">完成</string>
+    <string name="import_err_open">无法打开你选的文件。</string>
+    <string name="import_err_metered">当前网络改为按流量计费。要继续用它，请再按一次开始；或先连上 Wi-Fi。</string>
+    <string name="import_err_stopped">已停止。检查过的部分会保留，再按一次开始就会接着做。</string>
+    <string name="import_err_changed">Google 更换了这个应用所用的文件（%1$s）。请找这个应用的新版本。</string>
+    <string name="import_err_bytes">有文件的内容不符（%1$s）。没有启动任何东西。请再试一次。</string>
+    <string name="import_err_net">连不上 dl.google.com。检查过的部分会保留，再按一次开始就会接着做。</string>
+    <string name="import_err_full">存储空间已满。请清出一些空间再开始。</string>
+    <string name="import_err_space">空间不足：可用 %1$.1f GB，需要 %2$.1f GB。</string>
+    <string name="import_err_battery">电量剩 %1$d%%。请接上充电器再开始。</string>
+    <string name="import_err_other">设置因错误停止：%1$s</string>
+    <string name="licences">许可证</string>
+    <string name="files_title">Googlebook 无法启动</string>
+    <string name="files_missing">Googlebook OS 有些文件不见了，所以无法启动。可能是 Android 清理时移除的。重新启动没有用。\n\n你的应用、文件和设置应该都还在，但这个版本没办法把不见的文件补回来。如果可以等，就先不要动它：以后的版本也许能重新加载这些文件。\n\n重新设置可以让它启动，但里面的东西会全部删除。</string>
+    <string name="files_changed">Googlebook OS 有些文件被改过了，所以没有启动。重新启动没有用。\n\n重新设置可以让它启动，但里面的东西会全部删除。</string>
+    <string name="files_again">重新设置的方法：在平板的“设置”里打开本应用的页面，清除它的所有数据，再打开应用。它会重新下载 2.8 GB。</string>
+    <string name="files_load">Googlebook OS 有些文件不见了，所以无法启动。可能是 Android 清理时移除的。你的应用、文件和设置应该都还在。\n\n重新加载不见的文件要下载 2.8 GB，过程中需要约 %1$.0f GB 的可用空间。它不会动到你的应用、文件和设置。请让平板接着电源并连上 Wi-Fi，可能需要一段时间。</string>
+    <string name="files_load_button">重新加载</string>
+    <string name="files_loaded">不见的文件已经补回来了。请关闭应用，再重新打开。</string>
+    <string name="files_load_not">无法把不见的文件加载到这个系统。里面的东西都没有改动。</string>
+    <string name="files_load_failed">这次没能加载不见的文件。你的应用、文件和设置都没有动到。请按“重新加载”再试一次。</string>
+    <string name="files_close">关闭</string>
+</resources>

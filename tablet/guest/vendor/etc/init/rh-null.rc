@@ -1,0 +1,55 @@
+# rehost boundary: binder stand-ins for daemons that cannot run in an app sandbox (netd: iptables/netlink/BPF).
+# Every call returns "ok" with default values; see guest/java/src/dev/iml1s/rehost/NullService.java.
+service rhnetd /system/bin/app_process64 -cp /vendor/framework/rhapexd.jar /system/bin dev.iml1s.rehost.NullService netd=android.net.INetd@16 dnsresolver=android.net.IDnsResolver@16/17
+    class main
+    user root
+    group system
+    seclabel u:r:netd:s0
+
+# audio: the original audioserver needs an audio HAL (none here) and segfaults without one; AudioService then
+# waits 5 s per call and trips the watchdog. Answer with defaults instead (no sound in the rehost yet).
+service rhaudio /system/bin/app_process64 -cp /vendor/framework/rhapexd.jar /system/bin dev.iml1s.rehost.NullService media.audio_flinger=android.media.IAudioFlingerService media.audio_policy=android.media.IAudioPolicyService/56=2147483647
+    class main
+    user audioserver
+    group audio
+    seclabel u:r:audioserver:s0
+
+# mediaserver needs codec, DRM and device services that are outside this boundary. The desktop setup wizard waits
+# synchronously for media.player before creating its window, so publish a no-audio IMediaPlayer in its real domain.
+service rhmedia /system/bin/app_process64 -cp /vendor/framework/rhapexd.jar /system/bin dev.iml1s.rehost.NullService media.player=android.media.IMediaPlayerService
+    class main
+    user media
+    group audio camera inet net_bt net_bt_admin net_bw_acct drmrpc mediadrm
+    seclabel u:r:mediaserver:s0
+
+# statsd cannot collect kernel/BPF data in the sandbox, but a missing lazy service makes every client repeatedly ask
+# init to start it. Keep the service endpoint present and answer unsupported collection calls with empty defaults.
+service rhstats /system/bin/app_process64 -cp /vendor/framework/rhapexd.jar /system/bin dev.iml1s.rehost.NullService stats=android.os.IStatsd
+    class main
+    user statsd
+    group statsd log
+    seclabel u:r:statsd:s0
+
+# The virtual face HAL is a desktop debug hook, not physical biometric support. Publish an empty endpoint so the
+# framework's lazy-service probe terminates instead of polling property_service for the whole boot.
+service rhface /system/bin/app_process64 -cp /vendor/framework/rhapexd.jar /system/bin dev.iml1s.rehost.NullService android.hardware.biometrics.face.virtualhal.IVirtualHal/virtual=android.hardware.biometrics.face.virtualhal.IVirtualHal
+    class main
+    user system
+    group system
+    seclabel u:r:virtual_face:s0
+
+# vold: no block devices, dm, loop or FBE in an app sandbox (init_user0 is emulated by rhinit). StorageManagerService
+# still talks to IVold; every call succeeds with defaults (no checkpoint support, no volumes).
+service rhvold /system/bin/app_process64 -cp /vendor/framework/rhapexd.jar /system/bin dev.iml1s.rehost.NullService vold=android.os.IVold
+    class main
+    user root
+    group system
+    seclabel u:r:vold:s0
+
+# wifi: no WLAN hardware/supplicant in the app sandbox, but NetworkActivity (SetupWizard) and GmsCore call
+# getSystemService(WifiManager) unconditionally and NPE if "wifi" is missing from ServiceManager.
+service rhwifi /system/bin/app_process64 -cp /vendor/framework/rhapexd.jar /system/bin dev.iml1s.rehost.NullService wifi=android.net.wifi.IWifiManager wifiscanner=android.net.wifi.IWifiScanner
+    class main
+    user system
+    group system
+    seclabel u:r:system_server:s0

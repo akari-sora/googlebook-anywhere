@@ -1,0 +1,6 @@
+# rehost boundary: run system_server inside declared slot :sys_ss via SlotLauncher
+service rh_system_server /system/bin/app_process64 -Xgc:CMC -cp /vendor/framework/rhapexd.jar /system/bin dev.iml1s.rehost.SlotLauncher --direct 1000 1000 1001,1002,1003,1004,1005,1006,1007,1008,1009,1010,1018,1021,1023,1024,1032,1065,3001,3002,3003,3005,3006,3007,3009,3010,3011,3012 system_server com.android.server.SystemServer
+    class main
+    user system
+    group system
+    seclabel u:r:system_server:s0

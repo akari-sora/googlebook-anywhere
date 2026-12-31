@@ -1,0 +1,62 @@
+# aidlsrc pins, read by aidlsrc.py. Columns are whitespace-separated; '#' starts a comment.
+#
+# Every source file was matched by git blob id at its path against blobless clones of the projects below (2026-12-19),
+# checking every tag and branch head. The `main` head matches all files of all five projects; no android-17 ref matches
+# any project fully (android-17.0.0_r1: hardware/interfaces 630/713, frameworks/native 10/23, libhidl 2/3,
+# libhwbinder 2/4, Connectivity 0/1). hardware/interfaces and frameworks/native match only main, sdk-release and
+# busytown-mac-infra-release (no release tag); libhidl, libhwbinder and Connectivity also match android-16.0.0_r1/_r2
+# (same bytes). The heads below were main on 2026-12-19 and date from March 2025; that they were also main when the
+# original copy was downloaded (its archive mtimes say 2026-12-06 09:28 UTC) is inferred, not observed.
+#
+# project <id> <gitiles repo URL> <commit> <commit date, informational>
+project hwi  https://android.googlesource.com/platform/hardware/interfaces          1a56e38edc2f2f6189ef405ee1edce554e15cbc0 2025-03-26
+project fwn  https://android.googlesource.com/platform/frameworks/native            4f463a6b1de9198963dc6aff74154a504ba3f8f6 2025-03-25
+project hidl https://android.googlesource.com/platform/system/libhidl               b0ef8291501f69e6532a1bd84920824eb8f6ac95 2025-03-17
+project hwb  https://android.googlesource.com/platform/system/libhwbinder           8672f1cb661c2c9b776078af1ceff887a7842c17 2025-03-08
+project conn https://android.googlesource.com/platform/packages/modules/Connectivity 2519a78731526d2eb20ae8812acdcab6ef7a09b6 2025-03-27
+
+# dir <local dir> <project> <dir in project>: the whole directory, from +archive/<commit>/<dir>.tgz
+dir common_aidl             hwi common/aidl
+dir fmq_aidl                hwi common/fmq/aidl
+dir graphics_allocator_aidl hwi graphics/allocator/aidl
+dir graphics_common_aidl    hwi graphics/common/aidl
+dir graphics_composer_aidl  hwi graphics/composer/aidl
+dir health_aidl             hwi health/aidl
+dir power_aidl              hwi power/aidl
+dir mapper_stablec          hwi graphics/mapper/stable-c
+dir binder_include_cpp      fwn libs/binder/ndk/include_cpp
+dir binder_include_ndk      fwn libs/binder/ndk/include_ndk
+dir binder_include_platform fwn libs/binder/ndk/include_platform
+
+# file <local file> <project> <path in project>: one blob, from /+/<commit>/<path>?format=TEXT (base64)
+file Gralloc5.cpp           fwn  libs/ui/Gralloc5.cpp
+file HidlBinderSupport.cpp  hidl transport/HidlBinderSupport.cpp
+file HidlTransportUtils.cpp hidl transport/HidlTransportUtils.cpp
+file ServiceManagement.cpp  hidl transport/ServiceManagement.cpp
+file hwb_Binder.cpp         hwb  Binder.cpp
+file hwb_IPCThreadState.cpp hwb  IPCThreadState.cpp
+file hwb_ProcessState.cpp   hwb  ProcessState.cpp
+file hwb_Utils.cpp          hwb  Utils.cpp
+file BpfRingbuf.h           conn bpf/headers/include/bpf/BpfRingbuf.h
+
+# tgz <local file> <local dir>: the raw +archive download of that dir as kept in the original copy, re-stamped with the
+# per-entry download mtimes in legacy-tgz-mtimes.txt and re-gzipped (zlib level 6, gitiles' gzip header).
+tgz common_aidl.tgz            common_aidl
+tgz graphics_common_aidl.tgz   graphics_common_aidl
+tgz graphics_composer_aidl.tgz graphics_composer_aidl
+
+# empty <local file>: a 0-byte file (a failed download in the original copy; kept so the tree matches)
+empty IDnsResolver.aidl
+
+# gen: aidl --lang=ndk output, regenerated with the pinned build-tools aidl from inside OUTDIR. argv[0] is set to the
+# path the original run used, because aidl writes its own command line into every generated file.
+gen-argv0 /Users/iml1s/Library/Android/sdk/build-tools/36.0.0/aidl
+# gen <--version> <hash file or -> <input glob> <-I dirs...>
+gen 3 graphics_composer_aidl/aidl_api/android.hardware.graphics.composer3/3/.hash graphics_composer_aidl/aidl_api/android.hardware.graphics.composer3/3/android/hardware/graphics/composer3/*.aidl graphics_composer_aidl/aidl_api/android.hardware.graphics.composer3/3 graphics_common_aidl common_aidl/aidl_api/android.hardware.common/2
+gen 6 - graphics_common_aidl/android/hardware/graphics/common/*.aidl graphics_common_aidl common_aidl/aidl_api/android.hardware.common/2
+gen 2 - common_aidl/aidl_api/android.hardware.common/2/android/hardware/common/*.aidl common_aidl/aidl_api/android.hardware.common/2
+
+# Android SDK build-tools 36.0.0 (repository2-3.xml: build-tools;36.0.0). sha1 is the index's, sha256 computed here.
+# buildtools <host> <url> <sha1> <sha256> <aidl sha256> <libc++ member> <libc++ sha256>
+buildtools Darwin-any   https://dl.google.com/android/repository/build-tools_r36_macosx.zip 199ae0047ee61e842f8ee0c6d3918e44fb9a1f83 04e7f3a72044de4926fa038fa0e251a37bba1e1c3fb8beab6f8401bfd9eb4bf3 c422770a410e509659423b290aedd5ea8997c04033df3db2b86d9d6cd1688da3 android-16/lib64/libc++.dylib 834cf92eead41eb0c9368604e5ccf1e17b228ce8169d44583cebfaf779f6d27e
+buildtools Linux-x86_64 https://dl.google.com/android/repository/build-tools_r36_linux.zip  b0b6376977657e8ad9b969bacf4093601da2c6fb 5d9ac77fb6ff43d9da518a337b4fcf8f9097113df531d99ccefe80ef7ce8250b 18b31f1ab7ebbcde3e67a4eb47ce6bd58f35ae179f9227a23d2785e37e5ec00b android-16/lib64/libc++.so    96a19cd2154a4423a61f8444e5d3148a608fa3033bc1a22285d19855a950d05a

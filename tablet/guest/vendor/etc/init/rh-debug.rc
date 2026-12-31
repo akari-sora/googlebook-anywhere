@@ -1,0 +1,29 @@
+# rehost debugging: `setprop ctl.start rhdump` (tools/boot/dev.sh dump) runs /data/rh/dump.sh with binder access
+# as root in the shell domain; output goes to /data/rh/log/dump.txt.
+service rhdump /system/bin/sh /data/rh/dump.sh
+    user root
+    group root shell log readproc
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+# Boot-time dexopt is skipped (it would compile every package under PRoot); the UI packages the first screen needs are
+# compiled once after boot instead (ArtService/artd/dex2oat64, kept in /data/dalvik-cache), so later starts of
+# SystemUI, the setup wizard and the launcher do not run interpreted.
+service rhdexopt /system/bin/sh -c "for p in com.android.systemui com.google.android.setupwizard com.google.android.permissioncontroller com.android.phone com.google.android.apps.nexuslauncher com.android.settings; do cmd package compile -m speed $p; done"
+    user root
+    group root shell
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+service rhsuwguard /system/bin/sh /vendor/etc/rh/suw-guard.sh
+    user root
+    group root shell
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+on property:sys.boot_completed=1
+    start rhdexopt
+    start rhsuwguard

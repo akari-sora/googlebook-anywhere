@@ -1,0 +1,32 @@
+# Our own rows for the broker's table: what the programs we add to the guest may do, where the image leaves the rule to the
+# maker of the device. Everything else comes from the image's policy (ImagePolicy.java). One reason for each row; "asked"
+# counts are from 563 logs of earlier emulator starts.
+#
+# One process, rh_standins, answers for these programs that we do not start; it gets the rights of each, and whoever may
+# call one of them may call it.
+# standins: apexd audioserver cameraserver mediaserver netd statsd storaged system_server virtual_face vold
+#
+# Services of programs that this guest does not have or that our init does not start. The image lets others look them up, but
+# whoever is allowed to look up such a service waits for it without end; refused, it goes on. system_server asks for
+# super_partition_utils_service in every start, and with the image's rule the guest never finished one. The list is every
+# service of the image's system_ext and product policies; none was offered in the 563 logs. ImagePolicy.java stops at one
+# that is missing here.
+# absent: accessor_trusty_fingerguard accessor_trusty_hat_seed_provisioning_service accessor_trusty_vm_attestation_service arc_app_data_migrator_service arc_media_migrator_service audio_vendor_parameter_parser_service chrome_data_migrator_service desktop_app_tuner_service gscd_service gscutil_executor_service hal_keymint_strongbox_bootinfo_desktop hat_seed_provisioning_service procfs_reader_service serviceability_diagnostics_service snapshot_collector_service super_partition_utils_service timberslide_service toscana_ta_runner_service trusty_fingerguard trusty_hat_seed_provisioning_service trusty_vm_attestation_service
+
+# Our graphics program offers the screen (composer) under this name at every start. Asked in every start.
+hal_graphics_allocator_default hal_graphics_composer_service service_manager add
+# It passes a tap on with Android's `input` command (guest/hal/graphics/bridge.cpp). Asked in one start of seven.
+hal_graphics_allocator_default input_service service_manager find
+# It tells SurfaceFlinger about each new picture and about the screen (vsync, hotplug). Both are always there.
+hal_graphics_allocator_default surfaceflinger binder call
+# Android's GPU service asks for graphics memory, as on a real device. Both are always there.
+gpuservice hal_graphics_allocator_default binder call,transfer
+hal_graphics_allocator_default gpuservice binder transfer
+gpuservice hal_graphics_allocator_service service_manager find
+gpuservice hal_graphics_mapper_service service_manager find
+# Our KeyMint program also offers the clock and the shared secret of the key storage. Asked in every start.
+hal_keymint_default hal_secureclock_service service_manager add
+hal_keymint_default hal_sharedsecret_service service_manager add
+# Android's key storage agrees on the shared secret at every start, and asks the clock when a key has a time limit.
+keystore hal_sharedsecret_service service_manager find
+keystore hal_secureclock_service service_manager find

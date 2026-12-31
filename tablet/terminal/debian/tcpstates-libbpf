@@ -1,0 +1,73 @@
+#!/usr/bin/python3
+# rehost stand-in for /usr/sbin/tcpstates-libbpf (bound over it by the launcher; the image's file is unchanged).
+# The guest agent (linux_vm_manager, forwarder_guest_launcher) runs `stdbuf -oL tcpstates-libbpf` and reads its
+# columns COMM, LPORT, RPORT and NEWSTATE to learn which TCP ports Debian listens on, then reports them to the
+# Terminal app (port forwarding). There is no BPF without a VM, so this polls /proc/net/tcp{,6}: tawcroot fills
+# them from its own endpoint registry when Android denies proc/net (proc_tcp.c). Same columns as libbpf-tools.
+import os
+import sys
+import time
+
+FMT = "%-16s %-7s %-16s %-26s %-5s %-26s %-5s %-11s -> %-11s %s\n"
+
+
+def listening():
+    ports = {}
+    for name in ("/proc/net/tcp", "/proc/net/tcp6"):
+        try:
+            lines = open(name).read().splitlines()[1:]
+        except OSError:
+            continue
+        for ln in lines:
+            f = ln.split()
+            if len(f) < 10 or f[3] != "0A":  # 0A = TCP_LISTEN
+                continue
+            addr, port = f[1].rsplit(":", 1)
+            ports.setdefault(int(port, 16), (addr, f[9]))
+    return ports
+
+
+def owner(inode):
+    """(pid, comm) of the process holding socket:[inode], or ("-", "-")."""
+    target = "socket:[%s]" % inode
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        try:
+            for fd in os.listdir("/proc/%s/fd" % pid):
+                if os.readlink("/proc/%s/fd/%s" % (pid, fd)) == target:
+                    comm = open("/proc/%s/comm" % pid).read().strip().replace(" ", "_") or "-"
+                    return pid, comm
+        except OSError:
+            continue
+    return "-", "-"
+
+
+def main():
+    out = sys.stdout
+    out.write(FMT % ("SKADDR", "PID", "COMM", "LADDR", "LPORT", "RADDR", "RPORT", "OLDSTATE", "NEWSTATE", "MS"))
+    out.flush()
+    known = {}  # port -> (laddr, inode, pid, comm)
+    t0 = time.monotonic()
+    while True:
+        now = listening()
+        if set(now) != set(known):
+            ms = "%.3f" % ((time.monotonic() - t0) * 1000.0)
+            for port in sorted(set(now) - set(known)):
+                addr, inode = now[port]
+                laddr = "::" if len(addr) > 8 else "0.0.0.0"
+                known[port] = (laddr, inode) + owner(inode)
+                out.write(FMT % ("%016x" % int(inode or 0), known[port][2], known[port][3], laddr, port, laddr, 0,
+                                 "CLOSE", "LISTEN", ms))
+            for port in sorted(set(known) - set(now)):
+                laddr, inode, pid, comm = known.pop(port)
+                out.write(FMT % ("%016x" % int(inode or 0), pid, comm, laddr, port, laddr, 0, "LISTEN", "CLOSE", ms))
+            out.flush()
+        time.sleep(0.5)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (BrokenPipeError, KeyboardInterrupt):
+        pass

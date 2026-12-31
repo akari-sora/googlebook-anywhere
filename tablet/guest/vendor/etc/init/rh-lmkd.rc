@@ -1,0 +1,8 @@
+# The host Android kernel already applies memory pressure to all processes in the app sandbox. Keep the guest
+# framework's LMKD channel alive without duplicating process killing or requiring cgroup/kernel privileges.
+service rhlmkd /vendor/bin/rhlmkd
+    class core
+    user root
+    group system
+    socket lmkd seqpacket 0660 system system
+    seclabel u:r:lmkd:s0

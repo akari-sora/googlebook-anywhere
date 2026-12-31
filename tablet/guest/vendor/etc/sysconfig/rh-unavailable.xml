@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rehost boundary: hardware the app sandbox cannot provide. Without a Bluetooth HAL the original Bluetooth stack
+     aborts at start ("HidlHci: assert failed: hci_ != nullptr") and is restarted in a loop. -->
+<config>
+    <unavailable-feature name="android.hardware.bluetooth" />
+    <unavailable-feature name="android.hardware.bluetooth_le" />
+</config>

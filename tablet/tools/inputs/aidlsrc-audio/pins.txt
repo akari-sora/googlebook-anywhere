@@ -1,0 +1,11 @@
+# aidlsrc-audio pins: the frozen AIDL interfaces of the audio HAL (guest/hal/audio), in aidlsrc/pins.txt's format, fetched
+# by `fetch-aidlsrc.sh OUTDIR aidlsrc-audio`. The commits are the tag android-17.0.0_r2. Core V4 and effect V4 have the
+# hashes the guest image's audioserver was built with (seen in its libaudiohal); the other versions are their imports.
+project hwi17 https://android.googlesource.com/platform/hardware/interfaces        ad6c3f901a7d9bcd7129c59c6b2bd59348c8e356 2026-09-20
+project shi17 https://android.googlesource.com/platform/system/hardware/interfaces da4a658dbc88e0642f59bcdf831bd16ddc29bcca 2026-08-20
+dir core      hwi17 audio/aidl/aidl_api/android.hardware.audio.core/4
+dir effect    hwi17 audio/aidl/aidl_api/android.hardware.audio.effect/4
+dir sounddose hwi17 audio/aidl/aidl_api/android.hardware.audio.core.sounddose/4
+dir common    hwi17 audio/aidl/aidl_api/android.hardware.audio.common/5
+dir types     shi17 media/aidl_api/android.media.audio.common.types/5
+dir eraser    shi17 media/aidl_api/android.media.audio.eraser.types/2

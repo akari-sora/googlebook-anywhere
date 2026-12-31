@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Our own drawing: a tablet in landscape with one desktop window and a task bar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <group android:pivotX="54" android:pivotY="54" android:scaleX="0.85" android:scaleY="0.85">
+    <path android:strokeColor="#F2EFE6" android:strokeWidth="4" android:strokeLineJoin="round"
+        android:pathData="M29,33h50a4,4 0 0 1 4,4v34a4,4 0 0 1 -4,4h-50a4,4 0 0 1 -4,-4v-34a4,4 0 0 1 4,-4z"/>
+    <path android:fillColor="#F2EFE6"
+        android:pathData="M36,41h26a2,2 0 0 1 2,2v16a2,2 0 0 1 -2,2h-26a2,2 0 0 1 -2,-2v-16a2,2 0 0 1 2,-2zM37,46v12h24v-12z"
+        android:fillType="evenOdd"/>
+    <path android:fillColor="#F2EFE6" android:pathData="M45,66h18a1.5,1.5 0 0 1 0,3h-18a1.5,1.5 0 0 1 0,-3z"/>
+  </group>
+</vector>

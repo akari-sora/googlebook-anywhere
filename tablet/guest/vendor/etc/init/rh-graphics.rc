@@ -1,0 +1,9 @@
+# rehost boundary: ONE graphics service (guest/hal/graphics): composer3 IComposer/default + allocator V2
+# IAllocator/default sharing the zero-copy presentation bridge to the host app (present/native/protocol.h).
+# Allocator domain: every buffer client may call it; the composer rows for this domain are in vendor-policy.table.
+service vendor.graphics-rh /vendor/bin/hw/rh-graphics
+    class hal animation
+    user system
+    group graphics drmrpc
+    seclabel u:r:hal_graphics_allocator_default:s0
+    setenv RH_DISPLAY 2220x1080@60

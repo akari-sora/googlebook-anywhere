@@ -1,0 +1,34 @@
+# What an installed guest has of the files that only an import brings (import_only.py): sha256 as staged, sha256 of our source in guest/
+# (- if it is made at build time), path in the guest. The same in every version from 557fe37 on (2026-12-23). Earlier test versions had
+# another KeyMint program, and some no optional lock overlay.
+23936a909cf3777539405f5c449cb3a3d28a65c92f0cef380f42fa4ce79ba236  -                                                                 product/overlay/GooglebookOptionalScreenLockOverlay.apk
+8a8713cfa8a02052a1bb09d95216b0207d0aafaaf367e9230e402c931864b896  -                                                                 vendor/bin/hw/android.hardware.security.keymint-service.nonsecure
+dbe3bcde89bceebde6bc5dbda215287848a70b74cff789d630ae8390a79259ae  -                                                                 vendor/bin/hw/rh-health
+2e22f900433728e25e1e744a3f812e8629d1c8db33e171d3abba63412be351aa  -                                                                 vendor/bin/rhlmkd
+5dba1c35367763c7f961045847181472f580e399f1ff9283ee85f16c3bf14c28  5dba1c35367763c7f961045847181472f580e399f1ff9283ee85f16c3bf14c28  vendor/build.prop
+9acf5d417a84357989edabd8a2ac7739c1ef3d8facee56d7c80de5a1c23332d1  9acf5d417a84357989edabd8a2ac7739c1ef3d8facee56d7c80de5a1c23332d1  vendor/etc/init/hw/init.rehost.rc
+3d993b2e94867cc8cd3dcf22ea72e8de50ec20b9e42d31c33af510e8a2546314  3d993b2e94867cc8cd3dcf22ea72e8de50ec20b9e42d31c33af510e8a2546314  vendor/etc/init/rh-apexd.rc
+7f51765c602a675ad422ac52a348ff2ccd6c4f6efb3789d24a67f8734a5e9074  7f51765c602a675ad422ac52a348ff2ccd6c4f6efb3789d24a67f8734a5e9074  vendor/etc/init/rh-debug.rc
+28d6fec7173657bc690f92fb12fabd4d303359953bda321a3af748330a5ebb2c  7d34db8e36d9e4a6e4c9ddf28c47d67e95d89930488caef26b2617912cec4c9e  vendor/etc/init/rh-graphics.rc
+770d37bc7c5afdabef447bb6972e11ccddac3e4feaa8fdb518a3abe0d5256437  770d37bc7c5afdabef447bb6972e11ccddac3e4feaa8fdb518a3abe0d5256437  vendor/etc/init/rh-health.rc
+4a46e79f2970ae0b49aca8a50cf4aa2c5bbed811e9e6a779d4b87f964b23abb6  4a46e79f2970ae0b49aca8a50cf4aa2c5bbed811e9e6a779d4b87f964b23abb6  vendor/etc/init/rh-keymint.rc
+7ef354f0fe3811a0ce8483e8b3dd9cd3203b5b4d3fc5f3901c30963d5baaf125  7ef354f0fe3811a0ce8483e8b3dd9cd3203b5b4d3fc5f3901c30963d5baaf125  vendor/etc/init/rh-lmkd.rc
+4c9cb1865fd9a16c557fc3da1ed58564f9f29c2cf644bfcd7ac1cb0b4c1b4d40  4c9cb1865fd9a16c557fc3da1ed58564f9f29c2cf644bfcd7ac1cb0b4c1b4d40  vendor/etc/init/rh-null.rc
+e4acb186e57ac5c3dff4a4dc9f95677962d39ba081d88511c3e12183eeb2d5dc  e4acb186e57ac5c3dff4a4dc9f95677962d39ba081d88511c3e12183eeb2d5dc  vendor/etc/init/rh-power.rc
+f45737388c55f6c99445cee322caffa16c276321dd633410f97407663ea9fe0c  -                                                                 vendor/etc/init/rh-r11log.rc
+bd4a863f15c76fa484d08b5fddfb5534b1437d92aea18a23193d0a1bc88cf9cd  bd4a863f15c76fa484d08b5fddfb5534b1437d92aea18a23193d0a1bc88cf9cd  vendor/etc/permissions/android.hardware.wifi.xml
+b9c98a0597d1f2789f285576398273d7b70a4bf65028fc4e26a14bd70de7ebd5  b9c98a0597d1f2789f285576398273d7b70a4bf65028fc4e26a14bd70de7ebd5  vendor/etc/rh/fsmeta.table
+4b65302bb94cbdf97db7864af4cfd7a1625fb2d77f6188155b98ec7ef1e1b619  5cf18ae6862be384a60bd2aa7eb2f7b6353ee217a98a9a87de3e7e387be537a2  vendor/etc/rh/override.prop
+6c6ab3e65fd3ea1372436ab6286205011e148fc956b24223ce4c9966fa0b5bb3  6c6ab3e65fd3ea1372436ab6286205011e148fc956b24223ce4c9966fa0b5bb3  vendor/etc/rh/proc-config.gz
+4b53b73cab00a366a447752c792053e5641b9f8bc9ee958c4e5f4d60157d11f2  f969e41f6678e60e793f6d5d914bddc97a3b76ca0dcb3362a6cd4b5f93e82549  vendor/etc/rh/services.conf
+b594d6ea284565bbcc41269d98e2da0aa5c6c36ae84b66e9de6de06cb093f31a  b594d6ea284565bbcc41269d98e2da0aa5c6c36ae84b66e9de6de06cb093f31a  vendor/etc/rh/suw-guard.sh
+bff05f3f332036d9a6295762bba137eff04f49c788c57860728633debd5653df  bff05f3f332036d9a6295762bba137eff04f49c788c57860728633debd5653df  vendor/etc/rh/tab-vulkan-features/android.hardware.vulkan.compute.xml
+2dbb73aa663c77cd80481cfaa5981aabc5dc76e48c7583c4d0f9d11040599bb1  2dbb73aa663c77cd80481cfaa5981aabc5dc76e48c7583c4d0f9d11040599bb1  vendor/etc/rh/tab-vulkan-features/android.hardware.vulkan.level.xml
+dadaaf013fcff74a01fc79223fb514313ed2b2e582cb7820e7a5e1a4895ca5df  dadaaf013fcff74a01fc79223fb514313ed2b2e582cb7820e7a5e1a4895ca5df  vendor/etc/rh/tab-vulkan-features/android.hardware.vulkan.version.xml
+b0c08470c5792f6f479b83faa7d6fee4efe7ba38085f261282f5063ff6fe384d  b0c08470c5792f6f479b83faa7d6fee4efe7ba38085f261282f5063ff6fe384d  vendor/etc/selinux/vendor_property_contexts
+5fcfcf28b1ca7acb53e9abd6029400800016cb70c2d185bd9ac6b05a4ac94df2  ffcfa70c90cb69778373acb10ef3da2dcb280caf17672263fa4de80ea3015b0d  vendor/etc/selinux/vendor_service_contexts
+1df576b83cc1398f57d7a17b591bd7fd671df6a7ccba1fbb2fe49df870e5e312  1df576b83cc1398f57d7a17b591bd7fd671df6a7ccba1fbb2fe49df870e5e312  vendor/etc/sysconfig/rh-unavailable.xml
+66cb34c6da7a4171a8e2456183ecc1d6fde667170e6db885e5fae512b5e8b64b  a8175f7cbffb886ead2dfe5549b9171f135160472aa17d216a136ffbf8079cc4  vendor/etc/vintf/manifest.xml
+6d99230a8f8c8292c2f919ef08c22004aacbdc6082a4f877875b834dbe0f1431  -                                                                 vendor/lib64/hw/mapper.rehost.so
+8bf36eec035741397a7ccf7ee8491d3ca2181da60f355ff5a083bc0cee362a54  -                                                                 vendor/lib64/hw/mapper.rehosttab.so
+f91f8f52eea3ecc03ffcf7972a45658995d7c5b4e5dbcece5b390336817e8eb6  -                                                                 vendor/lib64/hw/vulkan.kgsl.so

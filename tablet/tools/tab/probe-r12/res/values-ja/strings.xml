@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_lock">デスクトップ自体には画面ロックがありません。「設定」で選べても、有効にはなりません。保護するのはタブレット本体の画面ロックです。</string>
+    <string name="import_intro">Googlebook には Google のシステムファイルが必要です。このアプリには含まれていません。\n\ndl.google.com から Google のリカバリーイメージをダウンロードし、確認してから、このタブレットに展開します。このアプリは Google が作ったものではなく、Google の許可も得ていません。\n\nダウンロード：2.8 GB。必要な空き容量：%1$.0f GB（現在の空き：%2$.0f GB）。ログインは不要です。</string>
+    <string name="import_terms">イメージについての Google の規約。Google のダウンロードページ（ https://developers.google.com/googlebook ）には次のように書かれています。\n“Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device.”\n（このプロジェクトによる訳：リカバリーイメージファイルは、個人の、または組織が管理する Googlebook デバイスで使用する目的に限って提供されます。デバイスに付属するライセンス条項で明示的に許可されている場合を除き、逆アセンブル、逆コンパイル、リバースエンジニアリング、改変、再配布を行うことはできません。）\n\n規約を読み、イメージをこのように使ってよいかどうかをご自身で判断してください。</string>
+    <string name="import_download">規約を読みました：Google からダウンロード（2.8 GB）</string>
+    <string name="import_pick">規約を読みました：手元の recovery.zip を使う</string>
+    <string name="import_metered">このネットワークは従量制です。2.8 GB をダウンロードしますか？</string>
+    <string name="import_metered_yes">ダウンロード</string>
+    <string name="import_starting">開始しています</string>
+    <string name="import_title">Googlebook をセットアップしています</string>
+    <string name="import_channel">セットアップ</string>
+    <string name="import_download_now">Google からダウンロードしています</string>
+    <string name="import_unpack">展開しています</string>
+    <string name="import_files">ファイルを書き込んでいます</string>
+    <string name="import_modules">システムモジュールを書き込んでいます</string>
+    <string name="import_check">すべてのファイルを確認しています</string>
+    <string name="import_finish">仕上げています</string>
+    <string name="import_progress">%1$s：%2$.2f／%3$.2f GB</string>
+    <string name="import_done">完了</string>
+    <string name="import_err_open">選択したファイルを開けません。</string>
+    <string name="import_err_metered">ネットワークが従量制に変わりました。このまま続けるにはもう一度開始してください。または先に Wi-Fi に接続してください。</string>
+    <string name="import_err_stopped">停止しました。確認済みの部分は残ります。もう一度開始すると続きから進みます。</string>
+    <string name="import_err_changed">このアプリが使うファイルを Google が変更しました（%1$s）。アプリの新しいバージョンを探してください。</string>
+    <string name="import_err_bytes">内容が想定と違うファイルがあります（%1$s）。何も起動していません。もう一度お試しください。</string>
+    <string name="import_err_net">dl.google.com に接続できません。確認済みの部分は残ります。もう一度開始すると続きから進みます。</string>
+    <string name="import_err_full">ストレージがいっぱいです。空きを作ってからもう一度開始してください。</string>
+    <string name="import_err_space">空き容量が足りません：空き %1$.1f GB、必要 %2$.1f GB。</string>
+    <string name="import_err_battery">バッテリー残量は %1$d%% です。充電器をつないでからもう一度開始してください。</string>
+    <string name="import_err_other">エラーでセットアップが止まりました：%1$s</string>
+    <string name="licences">ライセンス</string>
+    <string name="files_title">Googlebook を起動できません</string>
+    <string name="files_missing">Googlebook OS のファイルの一部がなくなっているため、起動できません。Android が整理のときに削除した可能性があります。再起動しても直りません。\n\nアプリ、ファイル、設定はまだ残っているはずですが、このバージョンではなくなったファイルを元に戻せません。待てる場合は、このままにしておいてください。今後のバージョンで読み込み直せるようになるかもしれません。\n\n設定し直すと起動しますが、中のものはすべて削除されます。</string>
+    <string name="files_changed">Googlebook OS のファイルの一部が変更されているため、起動しません。再起動しても直りません。\n\n設定し直すと起動しますが、中のものはすべて削除されます。</string>
+    <string name="files_again">設定し直すには、タブレットの「設定」でこのアプリのページを開き、データをすべて消去してから、アプリをもう一度開いてください。その後、2.8 GB をもう一度ダウンロードします。</string>
+    <string name="files_load">Googlebook OS のファイルの一部がなくなっているため、起動できません。Android が整理のときに削除した可能性があります。アプリ、ファイル、設定はまだ残っているはずです。\n\nなくなったファイルを読み込み直すには、2.8 GB のダウンロードと、作業中におよそ %1$.0f GB の空き容量が必要です。アプリ、ファイル、設定には手を加えません。タブレットを電源と Wi-Fi に接続しておいてください。しばらくかかることがあります。</string>
+    <string name="files_load_button">読み込み直す</string>
+    <string name="files_loaded">なくなったファイルが元に戻りました。アプリを閉じてから、もう一度開いてください。</string>
+    <string name="files_load_not">なくなったファイルをこのシステムに読み込めません。中のものは何も変更していません。</string>
+    <string name="files_load_failed">なくなったファイルを今回は読み込めませんでした。アプリ、ファイル、設定には手を加えていません。「読み込み直す」を押して、もう一度お試しください。</string>
+    <string name="files_close">閉じる</string>
+</resources>

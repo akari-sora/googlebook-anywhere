@@ -56,7 +56,8 @@ lint:
   <<: *deps
   script:
     # research/ holds research notes and one-off analysis scripts, not product code
-    - shellcheck -S warning $(git ls-files '*.sh' ':!research/')
+    # tablet/: some of its .sh files are zsh or Android's shell, and its lists of names are read by other scripts
+    - shellcheck -S warning $(git ls-files '*.sh' ':!research/' ':!tablet/')
     - for f in $(git ls-files '*.py' ':!research/'); do python3 -m py_compile "$f"; done
     # `printf ... | grep -q` under pipefail fails at random: grep stops reading at the match and printf gets SIGPIPE.
     # Write `grep -q RE <<< "$text"`. (ShellCheck 0.12 reports this as SC2337; the version in this image does not.)
