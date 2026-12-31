@@ -835,7 +835,7 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
     real_limit, gbu.FAT_LIMIT = gbu.FAT_LIMIT, 20    # an engine that lets mtools hang fails sooner
 
     def quiet(*args, engine=gbu):
-        """(done, why not) of an engine in this process"""
+        """(done, why not) of an engine in this process; why not = everything from its REFUSED or FAILED line on"""
         said, real = [], engine.say
         engine.say = lambda *a: said.append(" ".join(map(str, a)))
         for flags in (engine.WRITING, engine.WINDOW, engine.STICK):
@@ -846,7 +846,8 @@ if SECTION == "cuts" or not os.environ.get("GBOS_UPDATE_ENGINE"):
             engine.say = real
             while engine.HOLD:
                 os.close(engine.HOLD.pop())
-        return rc == 0, "" if rc == 0 else " ".join(said[-2:])
+        end = max((n for n, s in enumerate(said) if s.startswith(("REFUSED", "FAILED"))), default=-2)
+        return rc == 0, "" if rc == 0 else " ".join(said[end:])
 
     def from_image(rel, *extra):
         return lambda img: quiet("apply", img, "--image", rel, "--mode", "stick", *extra)

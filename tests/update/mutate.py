@@ -38,7 +38,7 @@ MUTATIONS = [
             inst.fat.delete("/loader/entries/" + n)''')]),
     ("rollback-while-resuming", "Opus I2 M7",
      [('''    if inst.resume:
-        raise Refuse("an update stopped halfway; finish it first (run the update again)")''', "")]),
+        raise Refuse(shared_menu_problem(inst) or "an update stopped halfway; finish it first (run the update again)")''', "")]),
     ("stick-room", "Opus I2 M8",
      [("        if not stick_needs(sb, bf, t, copy):", "        if False:")]),
     ("new-dynamic-partition", "Opus I2 M14",
@@ -284,7 +284,7 @@ MUTATIONS = [
     ("cu-ran-last-files-gone", "ran last", [("""        return self.slot_of.get(name) or (m and (m.group(1) or "a"))""", "        return self.slot_of.get(name)")]),
     ("cu-ran-last-one-entry", "ran last", [("        if all(self.named(n) == self.current for n in REQUIRED_ENTRIES):", "        if any(self.named(n) == self.current for n in REQUIRED_ENTRIES):")]),
     ("cu-ran-last-not-said", "ran last", [("""        if ran == self.build or self.slot_of.get(self.default) != self.current:""", "        if True:")]),
-    ("cu-ran-last-stop", "ran last", [("(OLDER[0][0].upper() + OLDER[0][1:] if OLDER else", "(OLDER[0][0].upper() + OLDER[0][1:] if False else")]),
+    ("cu-ran-last-stop", "ran last", [("            if OLDER:", "            if False:")]),
     ("cu-remarks", "remarks", [("""    odd = inst.boot_partition("this update repairs it first")""", """    odd = inst.boot_partition("this update repairs it first") if inst.repair else []""")]),
     ("cu-remarks-stick", "the installer stick", [("""        odd = damage(sb.check, "installer stick's boot partition", "this update repairs it first")""", """        odd = damage(sb.check, "installer stick's boot partition", "this update repairs it first") if sb.repair else []""")]),
     ("cu-stick-own-lost", "the installer stick", [("""        if self.stick and path.lower() == "/loader/entries" and not all(""", "        if False and not all(")]),
