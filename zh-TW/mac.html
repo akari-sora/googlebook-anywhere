@@ -30,7 +30,7 @@
 <section><h2>專案</h2><ul><li><a href="benchmarks.html">測量結果</a></li><li><a href="build.html">自己建置網頁版</a></li><li><a href="contributing.html">參與貢獻</a></li></ul></section></nav>
 <details class="headings" open><summary>本頁內容</summary><nav aria-label="本頁內容"><ul><li class="h2"><a href="#快速開始">快速開始</a></li><li class="h2"><a href="#日常使用">日常使用</a></li><li class="h2"><a href="#哪些能用哪些還不能">哪些能用，哪些還不能</a></li><li class="h2"><a href="#實測結果">實測結果</a></li><li class="h2"><a href="#為什麼啟動比較快">為什麼啟動比較快</a></li><li class="h2"><a href="#運作方式">運作方式</a></li><li class="h2"><a href="#安全與隱私">安全與隱私</a></li><li class="h2"><a href="#檔案與測試">檔案與測試</a></li><li class="h2"><a href="#授權與致謝">授權與致謝</a></li></ul></nav></details><main id="text">
 <p>用你下載的 recovery 檔案，在 Apple 晶片 Mac 的虛擬機裡執行 Google 官方的 Googlebook OS（arm64 版）。這是 <a href="index.html">Googlebook Anywhere</a> 的一部分。</p>
-<p>版本 0.2.0，2026 年 12 月 31 日：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/450b11edeba7f03d35d8d111085b5b63ad01f0bd/CHANGELOG.md">改了什麼</a>（英文）。</p>
+<p>版本 0.2.0，2026 年 12 月 31 日：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/813c11c8292adf98a289d3ea5b40871429a530ba/CHANGELOG.md">改了什麼</a>（英文）。</p>
 <p><img src="../assets/module-mac.webp" alt="虛擬機裡的 Googlebook OS 桌面，開著「設定」和「檔案」，沒有登入任何帳號" width="960" height="600" loading="lazy" decoding="async"></p>
 <blockquote>
 <p>這不是 Google 的官方專案。repo 裡沒有 Google 復原映像裡的任何檔案：系統從 Google 的伺服器直接下載到你的電腦。</p>
@@ -110,9 +110,9 @@ mac/setup.sh --download-recovery
 <li><strong>版本 0.2.0</strong> 的啟動和這裡測的版本一樣快：到 Android 回報啟動完成為止，兩個版本都是 6.4 秒（各 6 次、輪流啟動的中位數，Mac mini M6，磁碟還沒完成設定）。表裡的時間沒有重測。</li>
 <li><strong>在這些測量之後</strong>，App 又改了一次：和 Command 一起按的鍵，以及 macOS 區域網路詢問裡的說明文字。再測一次：剛複製過去的 App 第一次啟動 5.70 秒，之後 2.70 到 2.75 秒（n=3）；再次打開 0.19 到 0.22 秒（n=4）。有一輪依照上面的規則不計入。</li>
 <li><strong>較早版本的 App</strong> 測得的有：最後兩列（由測試工具啟動，虛擬機有 6 GB 記憶體、1280x800 的螢幕）、上面提到的第一次啟動，以及下面兩點裡的時間。之後我們移除了一個剪貼簿連接埠、一個節省記憶體的選項和軟體安全晶片，也改了視窗，以及失敗後的第二次啟動。用同樣的工具和設定，現在的版本從關機啟動是 2.39 秒（2.34 到 2.40 秒，n=4，另有一次依上面的標準不計入）；當時是 2.38 秒對 17.76 秒（n=4 與 5）。</li>
-<li>「<strong>登入畫面</strong>」是指畫面從那一張開始就不再改變，只有最上方顯示時鐘的那一列例外：在三次有錄影的啟動裡，那一列晚了 0.3 到 0.4 秒才完整出現。時間依據的是 App 自己對每一張畫面的紀錄（<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/450b11edeba7f03d35d8d111085b5b63ad01f0bd/mac/bench/visible.py"><code>bench/visible.py</code></a>）。對 Mac 螢幕連續拍照的結果，都在那之後 0.2 秒以內出現。</li>
+<li>「<strong>登入畫面</strong>」是指畫面從那一張開始就不再改變，只有最上方顯示時鐘的那一列例外：在三次有錄影的啟動裡，那一列晚了 0.3 到 0.4 秒才完整出現。時間依據的是 App 自己對每一張畫面的紀錄（<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/813c11c8292adf98a289d3ea5b40871429a530ba/mac/bench/visible.py"><code>bench/visible.py</code></a>）。對 Mac 螢幕連續拍照的結果，都在那之後 0.2 秒以內出現。</li>
 <li><strong>再次開啟後</strong>，最先看到的是關閉視窗當時的鎖定畫面。Android 自己畫的下一張（時間已更新）在開啟後 1.17 秒出現（0.20 至 1.19，n=6）。</li>
-<li>每一次的結果：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/450b11edeba7f03d35d8d111085b5b63ad01f0bd/showcase/results/2026-12-23-mac-default-settings.json">App 的預設值，以及每項修改單獨的影響</a>；較早版本的<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/450b11edeba7f03d35d8d111085b5b63ad01f0bd/showcase/results/2026-12-23-mac-start.json">啟動</a>，以及<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/450b11edeba7f03d35d8d111085b5b63ad01f0bd/showcase/results/2026-12-23-mac-app.json">暫停和檢查</a>。</li>
+<li>每一次的結果：<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/813c11c8292adf98a289d3ea5b40871429a530ba/showcase/results/2026-12-23-mac-default-settings.json">App 的預設值，以及每項修改單獨的影響</a>；較早版本的<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/813c11c8292adf98a289d3ea5b40871429a530ba/showcase/results/2026-12-23-mac-start.json">啟動</a>，以及<a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/813c11c8292adf98a289d3ea5b40871429a530ba/showcase/results/2026-12-23-mac-app.json">暫停和檢查</a>。</li>
 </ul>
 <h2 id="為什麼啟動比較快">為什麼啟動比較快</h2>
 <p>18.06 秒裡，大部分都在等虛擬機沒有的東西。每項修改都有開關可以還原；「花費」是只關掉那一項時，啟動多花的時間（各 n=3）。有些等待是同時進行的：五項加起來是 17.4 秒，五項一起則省下 15.3 秒。</p>
@@ -129,7 +129,7 @@ mac/setup.sh --download-recovery
 <p>替代品只是一個空的資料夾，放在晶片原本該在的位置，唯一的作用是結束等待。想使用它的程式還是會得到錯誤，只是錯誤訊息不同。不論有沒有它，金鑰都由軟體保管。核心模組現在和其他工作同時載入，全部就緒之後 Android 才會開啟你的資料。如果 10 秒內沒有載入，虛擬機會在碰到你的資料之前停下來。</p>
 <h2 id="運作方式">運作方式</h2>
 <ol>
-<li><code>setup.sh</code> 取得開源的部分，並依照 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/450b11edeba7f03d35d8d111085b5b63ad01f0bd/mac/inputs.tsv"><code>inputs.tsv</code></a> 核對每個檔案的 SHA-256。它把 Google 的檔案讀過一次，原樣留下虛擬機需要的分割區。</li>
+<li><code>setup.sh</code> 取得開源的部分，並依照 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/813c11c8292adf98a289d3ea5b40871429a530ba/mac/inputs.tsv"><code>inputs.tsv</code></a> 核對每個檔案的 SHA-256。它把 Google 的檔案讀過一次，原樣留下虛擬機需要的分割區。</li>
 <li>屬於硬體的那個分割區會為虛擬機重新建置：顯示、聲音、藍牙和金鑰儲存來自 Android 自己的虛擬裝置 Cuttlefish，取自 Android 公開建置頁面的 build 16373615。如果 Google 移除那個 build，在這個專案換用另一個之前，<code>setup.sh</code> 就無法完成。</li>
 <li><a href="https://github.com/utmapp/UTM">UTM</a> 的 QEMU 透過 Apple 的 Hypervisor 執行虛擬機。虛擬機裡的 Mesa 和 Mac 上的 virglrenderer 把繪圖交給 Metal。</li>
 <li>App 負責顯示畫面，以及啟動和暫停虛擬機。</li>
@@ -165,9 +165,9 @@ python3 -I tests/mac/window-test.py # 也需要 Command Line Tools
 python3 -I tests/mac/mutate.py
 </code></pre></div>
 <h2 id="授權與致謝">授權與致謝</h2>
-<p>衍生自 gbos-vm 的部分和 gbos-vm 一樣是 MIT；我們自己的腳本和整個 repo 相同，是 GPL-3.0-or-later。對照表在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/450b11edeba7f03d35d8d111085b5b63ad01f0bd/mac/LICENSES.md">LICENSES.md</a>，也列出在你的 Mac 上建置的每個部分的來源和授權。</p>
+<p>衍生自 gbos-vm 的部分和 gbos-vm 一樣是 MIT；我們自己的腳本和整個 repo 相同，是 GPL-3.0-or-later。對照表在 <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/813c11c8292adf98a289d3ea5b40871429a530ba/mac/LICENSES.md">LICENSES.md</a>，也列出在你的 Mac 上建置的每個部分的來源和授權。</p>
 <p>感謝 <a href="https://github.com/skylartaylor/gbos-vm">gbos-vm</a>，以及 <a href="https://github.com/utmapp/UTM">UTM</a> 和它的 QEMU、virglrenderer、CocoaSpice 版本，還有 <a href="https://mesa3d.org">Mesa</a>、<a href="https://github.com/KhronosGroup/MoltenVK">MoltenVK</a>、<a href="https://www.qemu.org">QEMU</a> 和 Android Cuttlefish 團隊。</p>
-<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/450b11edeba7f03d35d8d111085b5b63ad01f0bd/mac/README.zh-TW.md">mac/README.zh-TW.md · 450b11e</a></p>
+<p class="source">本頁來源： <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/813c11c8292adf98a289d3ea5b40871429a530ba/mac/README.zh-TW.md">mac/README.zh-TW.md · 813c11c</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
