@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Googlebook Anywhere：在浏览器、Mac、电脑和平板上运行 Googlebook OS</title>
-<meta name="description" content="把 Google 为 Googlebook 笔记本做的 Android 17 桌面系统，放到浏览器标签页、Mac 和 PC 上运行。面向一款 Android 平板的版本还在开发，暂时不能下载。开源，非官方。">
+<meta name="description" content="把 Google 为 Googlebook 笔记本做的 Android 17 桌面系统，放到浏览器标签页、Mac 和 PC 上运行，也有 Android 平板用的 App（测试版）。开源，非官方。">
 <meta name="theme-color" content="#0b1420">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Googlebook Anywhere">
-<meta property="og:description" content="把 Google 为 Googlebook 笔记本做的 Android 17 桌面系统，放到浏览器标签页、Mac 和 PC 上运行。面向一款 Android 平板的版本还在开发，暂时不能下载。开源，非官方。">
+<meta property="og:description" content="把 Google 为 Googlebook 笔记本做的 Android 17 桌面系统，放到浏览器标签页、Mac 和 PC 上运行，也有 Android 平板用的 App（测试版）。开源，非官方。">
 <meta property="og:image" content="https://akari-sora.github.io/googlebook-anywhere/assets/social.png">
 <link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/zh-CN/">
 <link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/">
@@ -71,9 +71,9 @@
 <figure class="machine"><svg viewBox="0 0 1168 752" aria-hidden="true"><rect x="118" y="0" width="66" height="8" rx="3" fill="#7c8896" /><rect x="204" y="0" width="124" height="8" rx="3" fill="#7c8896" /><rect x="0" y="4" width="1168" height="748" rx="38" fill="#aab5c1" /><rect x="2.4" y="6.4" width="1163.2" height="743.2" rx="35.6" fill="#4b5662" /><rect x="4.6" y="8.6" width="1158.8" height="738.8" rx="33.4" fill="#0a0d12" /><circle cx="584" cy="16.5" r="4" fill="#1b2634"/><circle cx="584" cy="16.5" r="1.7" fill="#4f6f96"/><rect x="24" y="28" width="1120" height="700" rx="14" fill="#06090d" /></svg><div class="glass round" style="left:2.055%;top:3.723%;width:95.890%;height:93.085%"><video muted playsinline preload="metadata" width="640" height="400" poster="../assets/tablet-poster.webp" data-from="0" aria-label="录屏：Galaxy Tab S9 上的 Googlebook OS 打开 Chrome 并加载网页"><source src="../assets/tablet-open.mp4" type="video/mp4"></video></div></figure>
 <div class="tell">
 <h2>装在平板</h2>
-<p class="state soon">开发中，还不能下载</p>
-<dl><div><dt>需要</dt><dd>Android 平板。在一台 Galaxy Tab S9 上实测。</dd></div><div><dt>对你的设备</dt><dd>多一个 App，不用 root。</dd></div></dl>
-<p class="acts"><a class="more" href="tablet.html">当前进展</a></p>
+<p class="state soon">测试版 0.1.0</p>
+<dl><div><dt>需要</dt><dd>Android 平板，8 GB 内存、11 GB 可用空间。这个版本目前只在模拟器上跑过，更早的版本在一台 Galaxy Tab S9 上实测。打字需要接键盘。</dd></div><div><dt>对你的设备</dt><dd>多一个 App，不用 root。请不要在里面登录重要的账号。</dd></div></dl>
+<p class="acts"><a class="go second" href="tablet.html">怎么安装</a></p>
 </div>
 </article>
 <p class="drawn">设备、浏览器窗口和 Mac 的桌面是画的，里面的 Googlebook OS 画面是真的：浏览器、Mac 和平板是原速录屏（Mac 剪掉了输入 PIN 的那一段，平板也<a href="tablet.html">剪掉了一段</a>），电脑是真机截图（显示的是繁体中文）。 <button type="button" id="still" hidden data-on="暂停画面" data-off="播放画面">暂停画面</button></p>
@@ -86,7 +86,7 @@
 <div class="races">
 <div class="race" data-unit="# 秒"><div><h3>浏览器：回到上次的桌面</h3><p class="where">M6 Mac，网页由同一台电脑提供，文件还在内存里</p><button type="button" data-stop="停止" hidden>跑一次（1 秒）</button></div><div class="lanes"><div class="lane ours" data-s="0.31"><p><span>本项目</span><b>0.31 秒</b></p><div class="track"><i class="run" style="width:29.25%"></i></div></div><div class="lane" data-s="1.06"><p><span>wasmdroid 的手机系统</span><b>1.06 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
 <div class="race" data-unit="# 秒"><div><h3>Mac：从关机到登录画面</h3><p class="where">M6 Mac，macOS 27.0；App 的默认值，虚拟机 4 GB 内存、画面 1920x1080；各启动 5 次</p><button type="button" data-stop="停止" hidden>跑一次（18 秒）</button></div><div class="lanes"><div class="lane ours" data-s="2.75"><p><span>本项目</span><b>2.75 秒</b></p><div class="track"><i class="run" style="width:15.23%"></i></div></div><div class="lane" data-s="18.06"><p><span>五项修改全部关闭</span><b>18.06 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div></div></div>
-<div class="race" data-unit="# 秒"><div><h3>平板：第一次启动 Chrome</h3><p class="where">Galaxy Tab S9；Googlebook OS 报告开机完成后约 37&nbsp;秒第一次启动 Chrome，到 example.com 网页完整显示；各启动 12 次，都是我们 App 的同一个版本</p><button type="button" data-stop="停止" hidden>跑一次（42 秒）</button></div><div class="lanes"><div class="lane ours" data-s="8.05"><p><span>打开加速设置：网页完成</span><b>8.05 秒</b></p><div class="track"><i class="run" style="width:19.03%"></i></div></div><div class="lane ours" data-s="11.5"><p><span>打开加速设置：Chrome 的消息也消失</span><b>11.5 秒</b></p><div class="track"><i class="run" style="width:27.19%"></i></div></div><div class="lane" data-s="42.3"><p><span>关闭加速设置</span><b>42.3 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div><ul class="notes"><li>打开设置时，<b>系统有 24 个后台软件包不会运行</b>。省下的时间有一部分来自这里：在先前的测试里，单独使用这项设置就让时间大约减半。不靠这一项，其他设置也能让启动快很多。</li><li>网页完成时，<b>Chrome 有一条因为我们 App 的设置而出现的消息</b>，在打开设置的 12 次启动里都还盖住看得到的最后几行；第二条算到它消失为止。</li><li>测试工具启动 Chrome 时，<b>系统还在忙着完成自己的启动</b>。</li><li><b>Googlebook OS 报告开机完成 5 分钟后才第一次启动 Chrome</b>，直到网页完成：打开加速设置时，速度是关闭时的 2.6 倍（单组比较为 1.7 到 2.8 倍），关闭时 5.55&nbsp;秒，打开时 2.08&nbsp;秒，各 6 次的中位数，使用同一个测试版本。这时系统已经先在后台启动过 Chrome，12 次都是如此。这些时间不能和本页其他启动时间相比。</li></ul></div></div>
+<div class="race" data-unit="# 秒"><div><h3>平板：第一次启动 Chrome</h3><p class="where">Galaxy Tab S9；Googlebook OS 报告开机完成后约 37&nbsp;秒第一次启动 Chrome，到 example.com 网页完整显示；各启动 12 次，都是我们 App 的同一个较早的测试版本；测试版 0.1.0 没有参加这些测试</p><button type="button" data-stop="停止" hidden>跑一次（42 秒）</button></div><div class="lanes"><div class="lane ours" data-s="8.05"><p><span>打开加速设置：网页完成</span><b>8.05 秒</b></p><div class="track"><i class="run" style="width:19.03%"></i></div></div><div class="lane ours" data-s="11.5"><p><span>打开加速设置：Chrome 的消息也消失</span><b>11.5 秒</b></p><div class="track"><i class="run" style="width:27.19%"></i></div></div><div class="lane" data-s="42.3"><p><span>关闭加速设置</span><b>42.3 秒</b></p><div class="track"><i class="run" style="width:100.00%"></i></div></div><ul class="notes"><li>打开设置时，<b>系统有 24 个后台软件包不会运行</b>；测试版 0.1.0 停用的是 17 个。省下的时间有一部分来自这里：在先前的测试里，单独使用这项设置就让时间大约减半。不靠这一项，其他设置也能让启动快很多。</li><li>网页完成时，<b>Chrome 有一条因为我们 App 的设置而出现的消息</b>，在打开设置的 12 次启动里都还盖住看得到的最后几行；第二条算到它消失为止。</li><li>测试工具启动 Chrome 时，<b>系统还在忙着完成自己的启动</b>。</li><li><b>Googlebook OS 报告开机完成 5 分钟后才第一次启动 Chrome</b>，直到网页完成：打开加速设置时，速度是关闭时的 2.6 倍（单组比较为 1.7 到 2.8 倍），关闭时 5.55&nbsp;秒，打开时 2.08&nbsp;秒，各 6 次的中位数，使用同一个测试版本。这时系统已经先在后台启动过 Chrome，12 次都是如此。这些时间不能和本页其他启动时间相比。</li></ul></div></div>
 </div>
 <p class="fair">第一次启动要等得更久：浏览器版在没有其他任务的 M6 Mac 上大约 70 秒，电脑较慢或正忙时会更久。这一项 <a href="https://github.com/Aditya1404Sal/wasmdroid">wasmdroid</a> 明显更快。</p>
 </div>

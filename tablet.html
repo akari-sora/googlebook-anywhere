@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Googlebook OS as an app on an Android tablet | Googlebook Anywhere</title>
-<meta name="description" content="Google&#x27;s official Googlebook OS (arm64 edition) as an app, beside the tablet&#x27;s own Android. In development: there is nothing to download yet.">
+<meta name="description" content="Google&#x27;s official Googlebook OS (arm64 edition) as an app, beside the tablet&#x27;s own Android. Test version 0.1.0, tested on one Galaxy Tab S9.">
 <meta name="theme-color" content="#0b1420">
 <link rel="canonical" href="https://akari-sora.github.io/googlebook-anywhere/tablet.html">
 <link rel="alternate" hreflang="en" href="https://akari-sora.github.io/googlebook-anywhere/tablet.html">
@@ -25,39 +25,162 @@
 </div></header>
 <div class="head"><img class="lines" src="assets/waves.svg" alt="" width="2400" height="760"><div class="in"><h1>Googlebook OS as an app on an Android tablet</h1><div class="machine"><svg viewBox="0 0 1168 752" aria-hidden="true"><rect x="118" y="0" width="66" height="8" rx="3" fill="#7c8896" /><rect x="204" y="0" width="124" height="8" rx="3" fill="#7c8896" /><rect x="0" y="4" width="1168" height="748" rx="38" fill="#aab5c1" /><rect x="2.4" y="6.4" width="1163.2" height="743.2" rx="35.6" fill="#4b5662" /><rect x="4.6" y="8.6" width="1158.8" height="738.8" rx="33.4" fill="#0a0d12" /><circle cx="584" cy="16.5" r="4" fill="#1b2634"/><circle cx="584" cy="16.5" r="1.7" fill="#4f6f96"/><rect x="24" y="28" width="1120" height="700" rx="14" fill="#06090d" /></svg><div class="glass round" style="left:2.055%;top:3.723%;width:95.890%;height:93.085%"><img src="assets/tablet-poster.webp" alt=""></div></div></div></div>
 <div class="sheet in">
-<nav class="pages" aria-label="All pages"><section><h2>Four ways in</h2><ul><li><a href="browser.html">Open a web page</a></li><li><a href="mac.html">Run it on a Mac</a></li><li><a href="tablet.html" aria-current="page">Tablet app (in development)</a></li><li><a href="pc.html">Install on a computer</a></li></ul></section>
+<nav class="pages" aria-label="All pages"><section><h2>Four ways in</h2><ul><li><a href="browser.html">Open a web page</a></li><li><a href="mac.html">Run it on a Mac</a></li><li><a href="tablet.html" aria-current="page">Tablet app (test version)</a></li><li><a href="pc.html">Install on a computer</a></li></ul></section>
 <section><h2>More about the PC</h2><ul><li><a href="compatibility.html">Which models work</a></li><li><a href="safety.html">Safety</a></li><li><a href="firmware.html">Change the firmware</a></li><li><a href="install-internal.html">Install to the internal disk</a></li><li><a href="upgrade.html">Update</a></li><li><a href="troubleshooting.html">When something fails</a></li><li><a href="new-device.html">Add a new model</a></li></ul></section>
 <section><h2>The project</h2><ul><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="build.html">Build the web page yourself</a></li><li><a href="contributing.html">Contributing</a></li></ul></section></nav>
-<details class="headings" open><summary>On this page</summary><nav aria-label="On this page"><ul><li class="h2"><a href="#what-works-and-what-does-not">What works, and what does not</a></li><li class="h2"><a href="#how-fast">How fast</a></li><li class="h2"><a href="#how-it-works">How it works</a></li></ul></nav></details><main id="text">
-<p>Google's official Googlebook OS (arm64 edition) as an app, beside the tablet's own Android. Part of <a href="index.html">Googlebook Anywhere</a>.</p>
-<p><strong>In development.</strong> There is nothing to download yet, and there is no date. The code is not in this repo yet.</p>
-<video src="assets/way-app.mp4" poster="assets/way-app.still.webp" aria-label="Install an app: a drawn Galaxy Tab S9 with a real screenshot of the Googlebook desktop, where Chrome shows iana.org" width="960" height="540" controls loop muted playsinline preload="metadata"></video>
-<p>Cut out of this recording: the login, waiting time, and about 9 seconds in which Chrome says that it loads settings from a file. Our app sets one of them.</p>
+<details class="headings" open><summary>On this page</summary><nav aria-label="On this page"><ul><li class="h2"><a href="#what-you-need">What you need</a></li><li class="h2"><a href="#install-it">Install it</a></li><li class="h2"><a href="#update-and-remove">Update and remove</a></li><li class="h2"><a href="#what-works">What works</a></li><li class="h2"><a href="#known-points">Known points</a></li><li class="h3"><a href="#files-and-googles-programs">Files and Google's programs</a></li><li class="h3"><a href="#typing-chrome-and-windows">Typing, Chrome and windows</a></li><li class="h3"><a href="#sound">Sound</a></li><li class="h3"><a href="#starting-and-running">Starting and running</a></li><li class="h3"><a href="#switched-off-by-us">Switched off by us</a></li><li class="h2"><a href="#keys-and-passwords">Keys and passwords</a></li><li class="h2"><a href="#how-fast">How fast</a></li><li class="h2"><a href="#how-it-works">How it works</a></li><li class="h2"><a href="#source-code-and-licences">Source code and licences</a></li></ul></nav></details><main id="text">
 <blockquote>
-<p>This is not an official Google project.</p>
+<p><strong>This is a test version (0.1.0).</strong></p>
+<ul>
+<li><strong>Do not sign in with an account that matters to you.</strong></li>
+<li>Treat the apps inside as not separated from each other. The project's owner approved our repair of the separation; it has had no independent review.</li>
+<li>So far we have run this exact version on an emulator only. Earlier test builds ran on one Galaxy Tab S9.</li>
+<li>This is not an official Google project.</li>
+</ul>
 <p><strong>Google's terms for the image.</strong> Google's <a href="https://developers.google.com/googlebook">download page</a> says: "Recovery image files are provided solely for use on your personal or organization-managed Googlebook devices and may not be disassembled, decompiled, reverse engineered, modified, or redistributed except as expressly permitted by the license terms accompanying your device." The page also says that downloading and using the software is subject to the <a href="https://policies.google.com/terms">Google Terms of Service</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. This project contains no file from Google's recovery image and has no permission from Google. Read the terms and decide for yourself whether you may use the image this way.</p>
 </blockquote>
-<h2 id="what-works-and-what-does-not">What works, and what does not</h2>
+<p>Google's official Googlebook OS (arm64 edition) as an app, beside the tablet's own Android. Part of <a href="index.html">Googlebook Anywhere</a>.</p>
+<p><strong><a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/releases/tablet-v0.1.0">Download test version 0.1.0</a></strong> · <a href="#install-it">Install it</a> · <a href="#known-points">Known points</a></p>
+<video src="assets/way-app.mp4" poster="assets/way-app.still.webp" aria-label="Install an app: a drawn Galaxy Tab S9 with a real screenshot of the Googlebook desktop, where Chrome shows iana.org" width="960" height="540" controls loop muted playsinline preload="metadata"></video>
+<p>Recorded with an earlier test build. Cut out of this recording: the login, waiting time, and about 9 seconds in which Chrome says that it loads settings from a file. Our app sets one of them.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li><strong>A Galaxy Tab S9 with Android 16.</strong> We have tested on one Galaxy Tab S9 and on no other tablet. The app installs on Android 15 or newer. It needs a 64-bit ARM processor and 8 GB of memory, and it says so if it knows that it cannot run on your device.</li>
+<li><strong>11 GB of free space.</strong> The download from Google is 2.8 GB of it.</li>
+<li><strong>Wi-Fi and a charger.</strong> With less than 15% battery, the setup only starts on the charger.</li>
+<li><strong>A keyboard.</strong> Typing needs a keyboard for now.</li>
+</ul>
+<p>You do not need root, an unlocked bootloader or a Google account.</p>
+<h2 id="install-it">Install it</h2>
+<ol>
+<li>On the tablet, open the <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/releases/tablet-v0.1.0">release page</a> and download <code>googlebook-tablet-0.1.0.apk</code>. Its checksum is in the <code>.sha256</code> file beside it.</li>
+<li>Open the downloaded file. Android asks whether the app you opened it with, for example your browser, may install unknown apps. Allow it, and install. You can take the permission back afterwards.</li>
+<li>Open <strong>Googlebook Anywhere</strong> in the tablet's app list. The app does not contain Google's files. It shows Google's terms first. Read them.</li>
+<li>If you decide to go on, tap "I have read the terms: download from Google (2.8 GB)". The app downloads the recovery image from Google's own server (dl.google.com), checks every file and unpacks it. If the connection breaks, start again: what was checked is kept. If you have the image already, tap "I have read the terms: use a recovery.zip I already have".</li>
+<li>Googlebook OS then starts by itself, with Google's setup. You can go through it without a Google account, as we did.</li>
+</ol>
+<p>Samsung's Auto Blocker can stop apps that do not come from a store, and Google Play Protect may ask to check the app. We have not tried this version with either of them yet.</p>
+<p>If the app says "Google changed the file that this app was made for", look for a newer version of the app.</p>
+<p><strong>Leaving and coming back:</strong> Leave the app with the Home button and come back: it goes on where it was. If you swipe it out of the recent apps, or close its window, the whole system starts again next time.</p>
+<h2 id="update-and-remove">Update and remove</h2>
+<ul>
+<li><strong>Update:</strong> download the newer APK from the <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/releases">releases</a> and open it. Do not uninstall the old version first: that deletes everything inside. The app does not update itself.</li>
+<li><strong>What an update cannot do:</strong> An update of this app cannot replace every part of a system that is already installed. If a later version repairs one of those parts, the system has to be installed again, and everything saved in it is lost.</li>
+<li><strong>Remove:</strong> uninstall the app like any other. This deletes Googlebook OS with all apps, files, settings and keys in it. Clearing the app's data does the same. There is no backup.</li>
+</ul>
+<h2 id="what-works">What works</h2>
 <div class="table"><table>
 <thead><tr><th scope="col"></th><th scope="col">State</th></tr></thead>
 <tbody>
 <tr><td>Desktop, windows, taskbar</td><td>Work in our tests</td></tr>
 <tr><td>Chrome</td><td>Opens web pages</td></tr>
-<tr><td>A line that Chrome shows</td><td>"Chrome is loading flags from a command-line file. Stability and security may be affected." The cause is one Chrome setting that our app sets (<code>--javaless-renderers=disabled</code>)</td></tr>
-<tr><td>Android's limit on background processes</td><td>Can stay on: 12 starts and one 21-minute stay in the background</td></tr>
+<tr><td>Sound</td><td>Heard on the tablet</td></tr>
+<tr><td>Mouse</td><td>On the tablet, with a mouse made by Android's own test tool: moving the pointer works. The wheel, marking text and right click work in the recording, but our test did not count them. Opening, moving, resizing and closing a window work by commands, without a mouse device. Not tried: a real mouse, by cable or Bluetooth</td></tr>
+<tr><td>Apps</td><td>Apps made for Android 14 or newer start too (seen on an emulator). We have never signed in to a Google account, so getting apps from Google Play is not tried</td></tr>
+<tr><td>Android's limit on background processes</td><td>Can stay on: 12 starts and one 21-minute stay in the background, with an earlier test build</td></tr>
 <tr><td>In the background</td><td>Android pauses the app, and may end programs inside, even open ones</td></tr>
-<tr><td>Switched off by us to start faster</td><td>24 background packages of Googlebook OS. So these are missing: speech recognition and reading aloud, certificates that apps ask for (Key Chain), Health Connect, Android Switch, Cross-Device Services, AI wallpaper, and updates of some system lists. We did not try them one by one. Printing was off too in our earlier sessions with the speed settings on; now it stays on. Our first try, on 24 December with a newer test build, failed: the print window showed the page, but saving it as a PDF ended with an error. We are looking for the cause. <a href="benchmarks.html#tablet">All names</a></td></tr>
-<tr><td>Sound</td><td>Not there yet</td></tr>
-<tr><td>Typing on a hardware keyboard</td><td>Right after a tap into a text field, keys can come about a second late, and typing in the same instant as the tap often goes wrong. In the first moments after Chrome has started, the address bar can let go of the tap again, and the word is lost: tap again, then type it again. Seen on an Android emulator; we have not looked for it on the tablet yet. <a href="benchmarks.html#late-keys">Counts</a></td></tr>
-<tr><td>Keyboard on the screen</td><td>No letters come up to tap (seen on the emulator), so typing needs a hardware keyboard for now: our app tells Googlebook OS that one is attached, even when there is none. With this setting off, typing on the screen worked on the tablet on 23 December, with an older build. We are working on a repair</td></tr>
-<tr><td>Google's Recorder app</td><td>Closes itself within about two seconds after its start. Googlebook OS also starts it by itself after booting; we saw it close after 14 of 24 boots of Googlebook OS on 23 December. It probably checks its surroundings; we do not change that</td></tr>
-<tr><td>Installing and updating apps</td><td>Apps installed or updated inside Googlebook OS do not start yet if they were made for Android 14 or newer. This includes updates of its own apps: once Chrome is updated, it no longer opens. After some time online, the Play Store updates itself and Google Play services, even if nobody has signed in; both then no longer work. The apps in the image as they come are not affected. Seen on an Android emulator, not on the tablet; we are working on it</td></tr>
-<tr><td>Separation between apps</td><td>Missing: an app inside Googlebook OS can read the private files of another one. Do not sign in there with an account that matters to you. Seen on an Android emulator; we are working on it</td></tr>
-<tr><td>Download</td><td>None yet</td></tr>
 </tbody>
 </table></div>
-<p>Tested by us on one Galaxy Tab S9. Not tested: any other tablet.</p>
+<p>We tested earlier builds on one Galaxy Tab S9; "on the tablet" on this page means those. Not tested: any other tablet. Where this page names an emulator, we saw it there and not on the tablet.</p>
+<h2 id="known-points">Known points</h2>
+<h3 id="files-and-googles-programs">Files and Google's programs</h3>
+<div class="table"><table>
+<thead><tr><th scope="col"></th><th scope="col">What happens</th></tr></thead>
+<tbody>
+<tr><td>Saving files</td><td>Files cannot be saved to Downloads yet; printing to PDF shows the preview but cannot save it.</td></tr>
+<tr><td>Google's updates</td><td>Google's programs inside Googlebook OS are not updated in this version, security updates included. Google Play tries and gives up.</td></tr>
+<tr><td>Recorder</td><td>Google's Recorder app does not open. It has its own protection against changed systems, and we leave that alone.</td></tr>
+<tr><td>Terminal</td><td>The Terminal does not work in this version yet.</td></tr>
+<tr><td>Four missing apps</td><td>Four of Google's apps are not in the app list: the iOS hub, Tips, and two factory test tools. They need a Bluetooth adapter or a service that only the real device has, and closed right after they were opened.</td></tr>
+<tr><td>Downloads over Wi-Fi only</td><td>The system inside treats the connection as metered. A download set to "Wi-Fi only" can wait without end (seen with the Terminal in an emulator).</td></tr>
+<tr><td>About device</td><td>About device shows "Model: unknown". We leave it so on purpose: the image's own value would be the name of a real computer.</td></tr>
+</tbody>
+</table></div>
+<h3 id="typing-chrome-and-windows">Typing, Chrome and windows</h3>
+<div class="table"><table>
+<thead><tr><th scope="col"></th><th scope="col">What happens</th></tr></thead>
+<tbody>
+<tr><td>Typing</td><td>Typing needs a keyboard for now.</td></tr>
+<tr><td>First letter in the address bar</td><td>With a keyboard attached, the first letter can be lost in Chrome's address bar when you begin to type at the moment of the tap. In an emulator none of 16 addresses came whole with no pause, and 48 of 48 with a pause of 0.06 seconds or more; nobody has counted it on a tablet.</td></tr>
+<tr><td>Address bar right after the start</td><td>Right after Chrome has started, the cursor can leave the address line again. What you type then is lost, up to the whole address (seen for letters begun up to 0.8 seconds after the tap, on an emulator). Tap the address line again and type.</td></tr>
+<tr><td>Many tabs</td><td>With many tabs open, or when you open several programs one after the other, Chrome may load an older tab again when you go back to it. Text typed into such a tab is lost.</td></tr>
+<tr><td>A window behind another</td><td>A web page in a window behind the front one can be ended, even when you can still see the window (seen on an emulator).</td></tr>
+<tr><td>Chrome's notice</td><td>Chrome shows a notice about a command-line file. It is ours: it keeps web pages inside the app, so that Android does not end them.</td></tr>
+<tr><td>"Download link"</td><td>Do not use "Download link" on a link to a web page: Chrome then closes by itself, several times within some minutes. In one test it stopped after about five times. It stops at once if you open Chrome, press Ctrl+J and click the X beside the download.</td></tr>
+<tr><td>A window that disappears</td><td>If you pull a full-size window down and let go exactly where you took it, it can disappear. Open the overview and tap it: it is back.</td></tr>
+</tbody>
+</table></div>
+<h3 id="sound">Sound</h3>
+<div class="table"><table>
+<thead><tr><th scope="col"></th><th scope="col">What happens</th></tr></thead>
+<tbody>
+<tr><td>Alarms and timers</td><td>Alarms and timers show their card but make no sound.</td></tr>
+<tr><td>Other sounds</td><td>Ringtones, notification sounds and apps that use Android's standard player make no sound.</td></tr>
+<tr><td>Microphone</td><td>Googlebook OS gets no microphone.</td></tr>
+<tr><td>Behind other apps</td><td>The sound stops while the app is not on the screen.</td></tr>
+<tr><td>Two videos</td><td>If two videos play at once when you leave the app, only one goes on after you come back. It is not always the one in front (seen on an emulator).</td></tr>
+</tbody>
+</table></div>
+<h3 id="starting-and-running">Starting and running</h3>
+<div class="table"><table>
+<thead><tr><th scope="col"></th><th scope="col">What happens</th></tr></thead>
+<tbody>
+<tr><td>Quick settings</td><td>The quick settings can get stuck while they close: the panel is gone, but clicks on the desktop and in windows do nothing. The taskbar still works. Way out: close our app (swipe it away in the tablet's list of recent apps), start it again and pick your user. We have seen this in an emulator only, once in 40 starts. Whether it happens on a tablet is not known.</td></tr>
+<tr><td>The very first start</td><td>At the very first start of a fresh installation, some or all of the background programs are still on; from the second start on they are switched off.</td></tr>
+<tr><td>A night on the charger</td><td>Not tried: a night on the charger with the screen off. On an emulator Android's nightly clean-up removed files of the system in the app, and it no longer started; this version moves them out of its reach.</td></tr>
+<tr><td>More than one user</td><td>Adding users and guest mode are switched off in this version. Settings then says "Blocked by work policy"; that is this app, not your employer.</td></tr>
+</tbody>
+</table></div>
+<h3 id="switched-off-by-us">Switched off by us</h3>
+<p>To start faster, the app switches off 17 background packages of Googlebook OS. Nobody has tried what happens when a user looks for one of them. You may miss these six:</p>
+<div class="table"><table>
+<thead><tr><th scope="col">Package</th><th scope="col">What is missing</th></tr></thead>
+<tbody>
+<tr><td>Android System Intelligence</td><td>Live Caption, translation of text on the screen, suggested apps and replies, information at a glance, moving wallpaper effects</td></tr>
+<tr><td>Android Switch</td><td>Copying apps, data and settings from an older device, also during the setup</td></tr>
+<tr><td>AI wallpaper</td><td>Making a wallpaper from a description</td></tr>
+<tr><td>Health Connect</td><td>The page where apps ask for health data; without it they cannot get any</td></tr>
+<tr><td>Ad Privacy</td><td>The page for ad topics in Settings. Apps get no topics either</td></tr>
+<tr><td>Search Engine Selector</td><td>The question for a browser and a search engine during the setup. Both can be changed later</td></tr>
+</tbody>
+</table></div>
+<details>
+<summary>The names of all 17</summary>
+<p>The six above:</p>
+<ul>
+<li><code>com.google.android.as</code></li>
+<li><code>com.google.android.apps.restore</code></li>
+<li><code>com.google.android.apps.aiwallpapers</code></li>
+<li><code>com.google.android.healthconnect.controller</code></li>
+<li><code>com.google.android.adservices.api</code></li>
+<li><code>com.google.android.apps.setupwizard.searchselector</code></li>
+</ul>
+<p>The other eleven do work in the background that has no use in this app:</p>
+<ul>
+<li><code>com.google.android.as.oss</code></li>
+<li><code>com.google.android.federatedcompute</code></li>
+<li><code>com.google.android.ondevicepersonalization.services</code></li>
+<li><code>com.google.android.partnersetup</code></li>
+<li><code>com.android.providers.partnerbookmarks</code></li>
+<li><code>com.android.devicelockcontroller</code></li>
+<li><code>com.google.android.desktop.repairmode</code></li>
+<li><code>com.android.devicediagnostics</code></li>
+<li><code>com.android.dynsystem</code></li>
+<li><code>com.android.traceur</code></li>
+<li><code>com.android.localtransport</code></li>
+</ul>
+</details>
+<h2 id="keys-and-passwords">Keys and passwords</h2>
+<p><strong>Do not keep anything in Googlebook OS that you could not afford to lose, or to have read by others.</strong></p>
+<ul>
+<li><strong>No screen lock inside.</strong> A PIN, pattern or password for the screen cannot be set yet. Settings takes a PIN and goes on as if it were set, but nothing is. Your tablet's lock protects the desktop: whoever can use the unlocked tablet can use it.</li>
+<li><strong>Software protection only.</strong> Keys and passwords inside are not protected by the tablet's secure hardware. The main key is a fixed value that stands in Android's public source code. Anyone who gets a copy of the app's private files can read the keys and sign-ins stored there.</li>
+<li><strong>Other apps on the tablet.</strong> Android keeps them away from these files. On a rooted tablet it does not.</li>
+<li><strong>Apps inside Googlebook OS.</strong> Treat the apps inside as not separated from each other: the repair has had no independent review. Install only apps you trust.</li>
+<li><strong>Banking apps</strong> and others that ask for secure hardware may refuse to run.</li>
+</ul>
 <h2 id="how-fast">How fast</h2>
+<p>These figures come from earlier test builds, in which 24 background packages were switched off (<a href="benchmarks.html#tablet">all names</a>). Version 0.1.0 switches off 17. It was not part of these measurements.</p>
 <video src="assets/tablet-chrome.mp4" poster="assets/tablet-chrome.still.webp" aria-label="The first start of Chrome after Googlebook OS boots on the tablet, with our speed settings off and on, side by side in real time. Off: the clock stops at 42.37 s. On: the page is finished at 8.07 s, and the clock stops at 11.51 s, when Chrome&#x27;s message has gone" width="960" height="458" controls loop muted playsinline preload="metadata"></video>
 <p>Left: our speed settings are switched off. Right: they are on. Both run in real time (23 December); the pink picture at 0 seconds is our test tool's mark for the launch command. Shown are the starts nearest to the median of each side; of two equally near ones, the earlier: start 4 with the settings off (AA4), 42.37 s, and start 4 with them on (AB4), 8.07 s. Chrome's message in the picture, “Chrome is loading flags from a command-line file …”, comes from the renderer setting that our app makes; it appears on both sides. At 8.07 s the page on the right is finished, but the message still covers its lowest visible lines; the clock runs on until the message has gone, in this start at 11.51 s. <a href="assets/tablet-chrome.mp4">Video</a></p>
 <p>The first start of Chrome after Googlebook OS boots, from the launch command to the finished example.com page: medians of 12 starts each, in the second table 20, on one Galaxy Tab S9. Both columns are the same test build of our app. The test starts Chrome about 37 s after Googlebook OS has reported that it is up, while the system is still busy with its own start.</p>
@@ -69,7 +192,7 @@
 </tbody>
 </table></div>
 <p>The message comes from Chrome; our app's setting causes it. When the page is finished, it still covers the lowest visible lines in all 12 starts with the settings on. Both multiples are rounded down. On 20 December, with an older build, the message did not appear in any start: 41.5 s with the settings off and 8.6 s with them on. That was only 3 starts each, recorded in another way, and a step of our own may have made the 41.5 s longer (<a href="benchmarks.html#tablet">details</a>).</p>
-<p>With the settings on, the 24 background packages in the list above do not run. Part of the gain comes from that: in earlier sessions this setting alone about halved the time. The other settings alone also make the start much faster. This is the same measurement without that setting, 20 starts each:</p>
+<p>With the settings on, these 24 background packages do not run. Part of the gain comes from that: in earlier sessions this setting alone about halved the time. The other settings alone also make the start much faster. This is the same measurement without that setting, 20 starts each:</p>
 <div class="table"><table>
 <thead><tr><th scope="col">Night of 23 to 24 December</th><th scope="col">Speed settings off</th><th scope="col">The other speed settings on</th></tr></thead>
 <tbody>
@@ -86,7 +209,13 @@
 <li>Their screen is drawn in the app's own window. The drawing goes through Turnip, the driver for the tablet's graphics chip from the Mesa project.</li>
 <li>The tablet's own Android stays as it is and keeps running underneath. The app needs no root and no unlocked bootloader.</li>
 </ol>
-<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/77c9307cd55726cecce4f3a031afb705e935cf6d/tablet/README.md">tablet/README.md · 77c9307</a></p>
+<h2 id="source-code-and-licences">Source code and licences</h2>
+<ul>
+<li>The <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/releases/tablet-v0.1.0">release</a> holds the app, its checksum, our source code, and the source archives of erofs-utils, lz4, zstd and the key store program.</li>
+<li>The app shows the licences of all its parts under "Licences".</li>
+<li>We have not yet built all inputs from their original sources in one run; every input is checked by its sha256.</li>
+</ul>
+<p class="source">Made from <a href="https://gitlab.com/aa22396584/googlebook-anywhere/-/blob/450b11edeba7f03d35d8d111085b5b63ad01f0bd/tablet/README.md">tablet/README.md · 450b11e</a></p>
 </main>
 </div>
 <footer class="foot"><div class="in">
