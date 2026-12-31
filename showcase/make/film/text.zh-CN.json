@@ -18,7 +18,7 @@
     "pc": ["镜像构建工具：适配机型的 vendor 分区、", "启动菜单、你自己的签名密钥"],
     "tab": ["网页与启动镜像：读取你的文件、启动", "Android，并保存下来供下次使用。", "Google 的分区不做任何修改"],
     "mac": ["虚拟机运行 Google 的分区，只重新", "构建对应硬件的那一个；画面由 Mac 的", "图形芯片绘制"],
-    "slab": ["App：把镜像里的程序作为普通进程启动，", "画面显示在自己的窗口里。开发中"],
+    "slab": ["App：把镜像里的程序作为普通进程启动，", "画面显示在自己的窗口里。测试版"],
     "credit": "建立在许多开源项目之上，包括 unkernel、wasmdroid、gbos-vm、virglrenderer、Mesa 和 systemd-boot"
   },
   "end": {
@@ -69,7 +69,7 @@
     },
     "app": {
       "title": ["安装 App"],
-      "status": ["开发中，", "还不能下载"],
+      "status": ["测试版"],
       "device": "Samsung Galaxy Tab S9",
       "do": ["装一个 App，", "像其他 App 一样打开，", "原有的 Android 还在。"],
       "name": ["Googlebook OS", "App 版"],

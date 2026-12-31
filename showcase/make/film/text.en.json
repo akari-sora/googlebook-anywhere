@@ -19,7 +19,7 @@
     "pc": ["Image builder: a vendor partition for", "your model, a boot menu, your own", "signing key"],
     "tab": ["Page and boot image: reads your file,", "starts Android, keeps it for next time.", "Google’s partitions stay unchanged"],
     "mac": ["Virtual machine: runs Google’s partitions.", "Only the one for the hardware is rebuilt;", "the Mac’s graphics chip does the drawing"],
-    "slab": ["App: starts the image’s programs as", "ordinary processes, in its own window.", "In development"],
+    "slab": ["App: starts the image’s programs as", "ordinary processes, in its own window.", "Test version"],
     "credit": "Stands on open source work, among it unkernel, wasmdroid, gbos-vm, virglrenderer, Mesa and systemd-boot"
   },
   "end": {
@@ -70,7 +70,7 @@
     },
     "app": {
       "title": ["Install", "an app"],
-      "status": ["In development,", "no download yet"],
+      "status": ["Test version"],
       "device": "Samsung Galaxy Tab S9",
       "do": ["Install one app,", "open it like any other,", "Android stays."],
       "name": ["Googlebook OS", "as an app"],

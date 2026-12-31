@@ -19,7 +19,7 @@
     "pc": ["映像建置工具：配合機型的 vendor 分割區、", "開機選單、你自己的簽章金鑰"],
     "tab": ["網頁與開機映像：讀取你的檔案、啟動", "Android，並保存起來供下次使用。", "Google 的分割區不做任何修改"],
     "mac": ["虛擬機執行 Google 的分割區，只重新", "建置對應硬體的那一個；畫面由 Mac 的", "繪圖晶片繪製"],
-    "slab": ["App：把映像裡的程式當成一般行程啟動，", "畫面顯示在自己的視窗裡。開發中"],
+    "slab": ["App：把映像裡的程式當成一般行程啟動，", "畫面顯示在自己的視窗裡。測試版"],
     "credit": "建立在許多開源專案之上，包括 unkernel、wasmdroid、gbos-vm、virglrenderer、Mesa 與 systemd-boot"
   },
   "end": {
@@ -70,7 +70,7 @@
     },
     "app": {
       "title": ["安裝 App"],
-      "status": ["開發中，", "還不能下載"],
+      "status": ["測試版"],
       "device": "Samsung Galaxy Tab S9",
       "do": ["裝一個 App，", "像其他 App 一樣打開，", "原本的 Android 還在。"],
       "name": ["Googlebook OS", "App 版"],

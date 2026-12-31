@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from glyphs import measure, path
 W, H, INK = 1280, 640, '#0b1420'
 LINES = (('Run Googlebook OS on machines it was not made for', 42, '#f4fbfa', 500),
-         ('a browser tab   /   a Mac   /   a PC   /   a tablet, in development', 27, '#8fe3dc', 500))
+         ('a browser tab   /   a Mac   /   a PC   /   a tablet (test version)', 27, '#8fe3dc', 500))
 hero = open(sys.argv[1], encoding='utf-8').read()
 inner = re.search(r'<svg[^>]*>(.*)</svg>', hero, re.S).group(1)
 inner = re.sub(r'<title>.*?</title>', '', inner)
