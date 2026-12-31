@@ -28,7 +28,7 @@ Five things that nobody has done yet. Open an issue that says which one you take
 | PC | `install/`, `base/`, `builder/`, `profiles/`, `tools/`, `tests/` ([what each one holds](PC.en.md#repo-layout)) |
 | Browser | [`web/`](../web/README.md), `tests/web/` |
 | Mac | [`mac/`](../mac/README.md), `tests/mac/` |
-| Tablet | [`tablet/`](../tablet/README.md): only its page, the code is not in this repo yet |
+| Tablet | [`tablet/`](../tablet/README.md): the app, how it is built, and its tests |
 | All | `docs/`, `showcase/` (pictures and clips, and the scripts that made them) |
 
 ## Reporting a machine or a bug

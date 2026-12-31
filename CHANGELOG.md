@@ -4,6 +4,13 @@ What changed in the project as a whole, newest first. Changes of the PC installe
 
 ## 2026-12-31
 
+- **Tablet module: the first test version, 0.1.0.** Googlebook OS as an app on an Android tablet, beside the tablet's own Android. The app downloads the recovery image from Google itself; it contains no file from that image. So far this version has run on an emulator only; earlier builds ran on one Galaxy Tab S9.
+  - Do not sign in with an account that matters to you. Treat the apps inside as not separated from each other: the project's owner approved our repair of the separation, and it has had no independent review.
+  - How to install, update and remove it, and what does not work yet: [tablet/README.md](tablet/README.md)
+  - The source code of the app is in [`tablet/`](tablet/README.md#source-code-and-licences) now.
+
+## 2026-12-31
+
 - **Mac module v0.2.0.** Two repairs by [YeiSimon](https://github.com/YeiSimon) ([pull request 1](https://github.com/akari-sora/googlebook-anywhere/pull/1)), thank you:
   - Apps that draw video frames themselves no longer end because of it. This was seen on the introduction page of Magic Pointer.
   - Keyboard and mouse stay connected when Android's screen goes dark. The machine is paused while the Mac sleeps and goes on with the right time afterwards.

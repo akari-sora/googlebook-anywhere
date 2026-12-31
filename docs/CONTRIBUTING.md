@@ -26,7 +26,7 @@
 | 電腦 | `install/`、`base/`、`builder/`、`profiles/`、`tools/`、`tests/`（[各目錄的內容](PC.md#repo-結構)） |
 | 瀏覽器 | [`web/`](../web/README.zh-TW.md)、`tests/web/` |
 | Mac | [`mac/`](../mac/README.zh-TW.md)、`tests/mac/` |
-| 平板 | [`tablet/`](../tablet/README.zh-TW.md)：目前只有說明頁，程式碼還不在這個 repo 裡 |
+| 平板 | [`tablet/`](../tablet/README.zh-TW.md)：App、建置方式和測試 |
 | 共用 | `docs/`、`showcase/`（圖片與影片，以及產生它們的腳本） |
 
 ## 回報一台機器或一個問題

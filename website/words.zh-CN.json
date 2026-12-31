@@ -1,6 +1,6 @@
 {
 "lang_name":"简体中文","title":"Googlebook Anywhere：在浏览器、Mac、电脑和平板上运行 Googlebook OS",
-"description":"把 Google 为 Googlebook 笔记本做的 Android 17 桌面系统，放到浏览器标签页、Mac 和 PC 上运行。面向一款 Android 平板的版本还在开发，暂时不能下载。开源，非官方。",
+"description":"把 Google 为 Googlebook 笔记本做的 Android 17 桌面系统，放到浏览器标签页、Mac 和 PC 上运行，也有 Android 平板用的 App（测试版）。开源，非官方。",
 "skip":"跳到开始方式","nav":"主菜单","nav_web":"浏览器","nav_mac":"Mac","nav_pc":"电脑","nav_tab":"平板","nav_speed":"速度","nav_code":"源代码",
 "h1":"Googlebook OS，\n走出 Googlebook",
 "lead":"Google 为 Googlebook 笔记本做的 Android 17 桌面系统。这个开源项目让它在浏览器标签页、Mac、电脑和 Android 平板上运行。",
@@ -11,15 +11,15 @@
 "web_name":"在浏览器里","web_state":"新增，在 Apple M6 的 Mac 上实测","web_need":"电脑上的 Chrome、大约 5 GB 可用内存。磁盘空间：下载文件 7.7 GB；浏览器里短时间内最多 6 GB，之后 4.7 GB。","web_change":"浏览器以外都不会改变。","web_not":"还不能用","web_not_what":"联网和声音。鼠标和键盘可以用（美式键盘）。","web_read":"怎么打开","web_pic":"录屏：浏览器标签页里的 Googlebook OS，打开设置和文件",
 "mac_name":"在 Mac 上","mac_state":"新增，在一台 Mac mini M6 上实测","mac_need":"Apple 芯片的 Mac、macOS 14 或更新版本、约 35 GB 磁盘空间。在 macOS 27.0 上测试过。","mac_change":"多一个文件夹，不用 sudo。用一个脚本构建 App。","mac_read":"怎么构建","mac_pic":"录屏：Mac 虚拟机里的 Googlebook OS，先是锁屏画面，接着是开着 Chrome 的桌面",
 "pc_name":"装进电脑","pc_state":"已发布 v0.3.8","pc_need":"x86-64 电脑和 U 盘。之前的版本在一台 Acer Chromebook Spin 714（工程样机）上实测过。","pc_change":"U 盘会被清空；装进内置硬盘时，硬盘也会。Spin 714 还要更换固件。","pc_read":"怎么安装（繁体中文）","pc_pic":"屏幕截图：电脑上的 Googlebook OS 第一次开机，画面写着“你好”",
-"tab_name":"装在平板","tab_state":"开发中，还不能下载","tab_need":"Android 平板。在一台 Galaxy Tab S9 上实测。","tab_change":"多一个 App，不用 root。","tab_read":"当前进展","tab_pic":"录屏：Galaxy Tab S9 上的 Googlebook OS 打开 Chrome 并加载网页",
+"tab_name":"装在平板","tab_state":"测试版 0.1.0","tab_need":"Android 平板，8 GB 内存、11 GB 可用空间。这个版本目前只在模拟器上跑过，更早的版本在一台 Galaxy Tab S9 上实测。打字需要接键盘。","tab_change":"多一个 App，不用 root。请不要在里面登录重要的账号。","tab_read":"怎么安装","tab_pic":"录屏：Galaxy Tab S9 上的 Googlebook OS 打开 Chrome 并加载网页",
 "drawn":"设备、浏览器窗口和 Mac 的桌面是画的，里面的 Googlebook OS 画面是真的：浏览器、Mac 和平板是原速录屏（Mac 剪掉了输入 PIN 的那一段，平板也<a href=\"{{to.tablet}}\">剪掉了一段</a>），电脑是真机截图（显示的是繁体中文）。","still":"暂停画面","moving":"播放画面",
 "speed_h":"要等多久，按下去就知道","speed_p":"按下按钮，长条会用真实的时间跑一次。数字是中位数；测量条件和每一次的结果都在<a href=\"{{to.benchmarks}}\">测量结果</a>里。",
 "unit":"# 秒","stop":"停止",
 "races":[
 {"h":"浏览器：回到上次的桌面","where":"M6 Mac，网页由同一台电脑提供，文件还在内存里","do":"跑一次（# 秒）","lanes":[["本项目","# 秒"],["wasmdroid 的手机系统","# 秒"]]},
 {"h":"Mac：从关机到登录画面","where":"M6 Mac，macOS 27.0；App 的默认值，虚拟机 4 GB 内存、画面 1920x1080；各启动 5 次","do":"跑一次（# 秒）","lanes":[["本项目","# 秒"],["五项修改全部关闭","# 秒"]]},
-{"h":"平板：第一次启动 Chrome","where":"Galaxy Tab S9；Googlebook OS 报告开机完成后约 {{chrome_after_boot}}&nbsp;秒第一次启动 Chrome，到 example.com 网页完整显示；各启动 12 次，都是我们 App 的同一个版本","notes":[
-"打开设置时，<b>系统有 24 个后台软件包不会运行</b>。省下的时间有一部分来自这里：在先前的测试里，单独使用这项设置就让时间大约减半。不靠这一项，其他设置也能让启动快很多。",
+{"h":"平板：第一次启动 Chrome","where":"Galaxy Tab S9；Googlebook OS 报告开机完成后约 {{chrome_after_boot}}&nbsp;秒第一次启动 Chrome，到 example.com 网页完整显示；各启动 12 次，都是我们 App 的同一个较早的测试版本；测试版 0.1.0 没有参加这些测试","notes":[
+"打开设置时，<b>系统有 24 个后台软件包不会运行</b>；测试版 0.1.0 停用的是 17 个。省下的时间有一部分来自这里：在先前的测试里，单独使用这项设置就让时间大约减半。不靠这一项，其他设置也能让启动快很多。",
 "网页完成时，<b>Chrome 有一条因为我们 App 的设置而出现的消息</b>，在打开设置的 12 次启动里都还盖住看得到的最后几行；第二条算到它消失为止。",
 "测试工具启动 Chrome 时，<b>系统还在忙着完成自己的启动</b>。",
 "<b>Googlebook OS 报告开机完成 5 分钟后才第一次启动 Chrome</b>，直到网页完成：打开加速设置时，速度是关闭时的 2.6 倍（单组比较为 1.7 到 2.8 倍），关闭时 {{later_off}}&nbsp;秒，打开时 {{later_on}}&nbsp;秒，各 6 次的中位数，使用同一个测试版本。这时系统已经先在后台启动过 Chrome，12 次都是如此。这些时间不能和本页其他启动时间相比。"],

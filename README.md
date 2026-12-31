@@ -53,13 +53,15 @@ Google's official **Googlebook OS**, the desktop edition of Android 17, on machi
 
 **Install an app**
 
-**In development,** no download yet. Tested on one Galaxy Tab S9
+**Test version 0.1.0.** So far run on an emulator only; earlier builds ran on one Galaxy Tab S9. Do not sign in with an account that matters to you
 
-**You need** an Android tablet
+**You need** an Android tablet with 8 GB of memory and 11 GB of free space
+
+**Not yet:** typing without a keyboard
 
 **On your machine:** one more app, no root
 
-[What works so far](tablet/README.md)
+[How to install it](tablet/README.md#install-it)
 
 </td></tr>
 <tr><td width="40%" valign="top">
@@ -126,7 +128,7 @@ Each of them needs a different file from Google, 7.7 to 7.9 GB. What you need fi
 
 These are medians. Conditions, ranges and every single run: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
-**Tablet:** the test starts Chrome about 37 s after Googlebook OS has reported that it is up, while the system is still busy with its own start. With the speed settings on, 24 background packages of Googlebook OS do not run. Part of the gain comes from that: in earlier sessions this setting alone about halved the time. The other settings alone also make the start much faster. When the page is finished, a message from Chrome that our app's setting causes still covers its lowest visible lines in all 12 starts with the settings on. We do not count the message. If you wait until it has gone, it is 11.5 s and 3.6 times as fast (rounded down).
+**Tablet:** measured with earlier test builds; test version 0.1.0 was not part of these tests. The test starts Chrome about 37 s after Googlebook OS has reported that it is up, while the system is still busy with its own start. With the speed settings on, 24 background packages of Googlebook OS do not run; version 0.1.0 switches off 17. Part of the gain comes from that: in earlier sessions this setting alone about halved the time. The other settings alone also make the start much faster. When the page is finished, a message from Chrome that our app's setting causes still covers its lowest visible lines in all 12 starts with the settings on. We do not count the message. If you wait until it has gone, it is 11.5 s and 3.6 times as fast (rounded down).
 
 Started 5 minutes after Googlebook OS has reported that it is up, Chrome's first start, until the page is finished, is 2.6 times as fast with the speed settings on (single pairs of starts: 1.7 to 2.8 times): 5.55 s off, 2.08 s on, medians of 6 starts each, same test build. By then the system itself had already started Chrome in the background, in all 12 starts. Not to be compared with the other start times on this page.
 
@@ -145,7 +147,8 @@ Started 5 minutes after Googlebook OS has reported that it is up, Chrome's first
 - **Browser:** nothing is uploaded, and what you change is not kept. [Safety and privacy](web/README.md#safety-and-privacy)
 - **Browser:** Android's SELinux protection is on there, but its verified boot is not, so enter nothing important.
 - **Mac:** the virtual disk is a plain file, and its keys are kept by software. FileVault is what protects it on a lost Mac. [Details](mac/README.md#safety-and-privacy)
-- **Tablet:** no root, no unlocked bootloader. [Details](tablet/README.md#how-it-works)
+- **Tablet:** no root, no unlocked bootloader.
+- **Tablet:** treat the apps inside as not separated from each other, and do not sign in with an account that matters to you. [Details](tablet/README.md#keys-and-passwords)
 
 <a id="repo-layout"></a>
 ## Contributing
