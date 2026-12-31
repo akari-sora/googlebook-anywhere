@@ -25,11 +25,15 @@
 //   GB_HVF_TPM0_PLACEHOLDER=0   let Android wait 10 s for a security chip that is not there
 //   GB_HVF_NO_BOOTANIM=0        play Android's boot animation
 //   GB_HVF_SOUND_BUS=0          sound card on the shared USB controller: Android's USB manager waits 2.5 s for it
+//   GB_HVF_IDLE_GUARD=0        allow guest suspend after screen-off (requires a vendor image with vm-awake)
 //   GB_HVF_EARLY_POWER=0        Android learns after its login screen that it is on mains power, and plays its "charging" sparkles
 //   GB_HVF_FAST_INIT=0          Android's init waits for every kernel module, stops the disk to set the read-ahead, and lets a
 //                               USB keyboard calm down for 50 ms (usbhid; the fast way uses its always-poll quirk)
 //   GB_HVF_PARK_MINUTES=N       how long a VM without a window is kept (30). 0: for ever, memory pressure or not
 //   GB_HVF_SOUND_FILE=FILE      a test records what Android plays
+#include <dispatch/dispatch.h>
+#include <IOKit/pwr_mgt/IOPMLib.h>
+#include <IOKit/IOMessage.h>
 #include <libproc.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -151,7 +155,7 @@ static void stop_group(pid_t pid, double patience) {
 // The window's side of the VM: see run.sock above. Everything happens in one loop, so nothing here can overlap.
 static struct {
  const char *out, *mark; int listener, window, monitor, serial; enum { RUNNING, LOCKING, STOPPED } state;
- bool opened, locked, covered; double act; int tries; char heard[256];
+ bool opened, locked, covered, hostPaused; double act; int tries; char heard[256];
  int lock; double keep, alone, look;   // seconds a VM without a window is kept; since when it is one; when to check on it next
 } vm = {.listener = -1, .window = -1, .monitor = -1, .serial = -1, .lock = -1};
 
@@ -180,16 +184,60 @@ static bool monitor(const char *command) {   // one QMP command, answered
  }
  return false;
 }
+// IOKit delivers on a serial dispatch queue. Only the runner loop owns QMP and the window state.
+// Acknowledge idle requests immediately. Defer the actual sleep acknowledgement until QMP stops.
+static io_connect_t power;
+static io_object_t notifier;
+static int events[2] = {-1, -1};
+struct PowerEvent { natural_t type; long token; };
+static void power_changed(void *context, io_service_t service, natural_t type, void *argument) {
+ struct PowerEvent event = {type, (long)argument};
+ if (type == kIOMessageCanSystemSleep) IOAllowPowerChange(power, event.token);
+ else if (type == kIOMessageSystemWillSleep || type == kIOMessageSystemHasPoweredOn) {
+  if (write(events[1], &event, sizeof event) != sizeof event && type == kIOMessageSystemWillSleep)
+   IOAllowPowerChange(power, event.token);
+ }
+}
+static void watch_power(void) {
+ IONotificationPortRef port;
+ if (pipe(events) || fcntl(events[1], F_SETFL, O_NONBLOCK) ||
+     !(power = IORegisterForSystemPower(NULL, &port, power_changed, &notifier))) {
+  note("cannot watch system sleep"); return;
+ }
+ hear(events[0]);
+ IONotificationPortSetDispatchQueue(port, dispatch_queue_create("gbos.power", DISPATCH_QUEUE_SERIAL));
+}
+static void host_sleep(void) {
+ // Any QEMU that is not parked yet (no window so far, the window just closed and LOCKING, or covered) must not run through
+ // the Mac's sleep: it would miss the stop and the VM_TIME on wake. A parked one (STOPPED) is resumed by the next open.
+ if (vm.state == STOPPED || vm.hostPaused) return;
+ // A lost reply can mean that stop succeeded. Send cont on wake in either case.
+ vm.hostPaused = true;
+ if (monitor("stop")) note("host sleep: paused");
+ else { hang_up(&vm.monitor); note("host sleep: pause unconfirmed"); }
+}
+static void host_wake(bool sync_clock) {
+ if (!vm.hostPaused) return;
+ vm.hostPaused = false;
+ if (!monitor("cont")) {
+  hang_up(&vm.monitor);
+  if (!monitor("cont")) { note("host wake: resume failed"); return; }
+ }
+ note("host wake: resumed");
+ if (sync_clock) tell_later(time_line());
+}
 static void lock_guest(void) {
  hang_up(&vm.serial); *vm.heard = 0; vm.act = now() + 3;
  if ((vm.serial = dial(vm.out, "serial.sock")) >= 0) { hear(vm.serial); write(vm.serial, "VM_LOCK\n", 8); }   // fits the FIFO
 }
 static void pause_guest(void) {
  vm.act = 0; vm.alone = now(); vm.look = vm.alone + 5; hang_up(&vm.serial); bool ok = monitor("stop"); vm.state = ok ? STOPPED : RUNNING;
+ if (ok) vm.hostPaused = false;   // parked now: the host wake must not resume it, the next open does (and sets the clock)
  note(ok ? vm.locked ? "paused" : "paused, not locked" : "could not pause");
 }
 static void window_closed(void) {
  hang_up(&vm.window); if (!vm.opened || vm.state != RUNNING) return;
+ host_wake(false);   // let Android handle VM_LOCK even if the window closed during host sleep
  note("window closed"); vm.opened = vm.locked = vm.covered = false; vm.state = LOCKING; vm.tries = 0; lock_guest();
 }
 static void window_opened(void) {
@@ -218,6 +266,10 @@ static void time_is_up(void) {
 }
 static void window_said(char *text) {
  for (char *line; (line = strsep(&text, "\n"));) {
+#ifdef GB_TEST_POWER
+  if (!strcmp(line, "sleep")) host_sleep();
+  if (!strcmp(line, "wake")) host_wake(true);
+#endif
   if (!strcmp(line, "open")) window_opened(); else if (!strncmp(line, "tell ", 5)) tell_later(strdup(line + 5)); else if (!strcmp(line, "off")) told_to_stop = true;
  }
 }
@@ -257,6 +309,14 @@ static bool serve(pid_t pid, double limit, int *code) {
   if (kevent(queue, NULL, 0, &e, 1, next ? &t : NULL) <= 0) { if (let_go()) return false; continue; }   // nothing is waiting, so no window either
   if (e.filter == EVFILT_SIGNAL) { if (e.ident != SIGCHLD) told_to_stop = true; continue; }
   int fd = (int)e.ident;
+  if (fd == events[0]) {
+   struct PowerEvent event;
+   if (read(fd, &event, sizeof event) == sizeof event) {
+    if (event.type == kIOMessageSystemWillSleep) { host_sleep(); IOAllowPowerChange(power, event.token); }
+    else host_wake(true);
+   }
+   continue;
+  }
   if (fd == vm.listener) {
    int new = accept(fd, NULL, NULL), yes = 1; if (new < 0) continue;
    if (vm.window >= 0) hang_up(&vm.window);   // one window; the newest wins
@@ -348,6 +408,7 @@ int main(int argc, char **argv) {
  char *line = base;   // the words below are read by our init file in the vendor image (quartz-vm.rc)
  if (on("GB_HVF_TPM0_PLACEHOLDER", true)) line = format("%s androidboot.gbos_tpm0=none", line);
  if (on("GB_HVF_NO_BOOTANIM", true)) line = format("%s androidboot.gbos_bootanim=off", line);
+ if (on("GB_HVF_IDLE_GUARD", true)) line = format("%s androidboot.gbos_idle=guard", line);
  if (on("GB_HVF_EARLY_POWER", true)) line = format("%s androidboot.gbos_power=early", line);
  line = format("%s androidboot.gbos_init=%s", line, on("GB_HVF_FAST_INIT", true) ? "fast usbhid.quirks=0x0627:0x0001:0x400" : "wait");
  if (adb) line = format("%s androidboot.gb_hvf_id=%s", line, name);
@@ -405,8 +466,11 @@ int main(int argc, char **argv) {
  }
  vm.out = out; vm.mark = format("%s/.resident", work);
  const char *minutes = getenv("GB_HVF_PARK_MINUTES"); vm.keep = 60 * (minutes && *minutes ? atof(minutes) : 30);
+ if (!gone) watch_power();
  if (!gone) gone = serve(qemu, seconds ? now() + seconds : 0, &code);
  say_goodbye();
+ if (power) IODeregisterForSystemPower(&notifier);
+ if (!gone) host_wake(false);
  if (!gone && vm.state == STOPPED && monitor("cont")) tell(out, time_line());   // a paused guest cannot shut down
  if (front) { int ignored; if (!ended(front, now() + .01, &ignored)) { kill(front, SIGTERM); ended(front, now() + 3, &ignored); } }
  if (!gone && tell(out, "VM_POWEROFF")) gone = ended(qemu, now() + 30, &code);

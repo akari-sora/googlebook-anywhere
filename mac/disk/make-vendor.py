@@ -35,6 +35,15 @@ for relative, target in link_paths.items():
     link.parent.mkdir(parents=True, exist_ok=True)
     link.symlink_to(target)
 
+# Cuttlefish's allocator gives the colour planes of a YV12 video frame twice the row length Android allows, so a frame could not
+# be used as a texture and the app that tried ended. The image gets a corrected copy (patch-minigbm.py).
+graphics = out / "artifacts/graphics-port-review/extracted"
+stock = graphics.resolve()
+graphics.unlink()
+shutil.copytree(stock, graphics)
+subprocess.run([sys.executable, "-I", work / "patch-minigbm.py", stock / "libminigbm_gralloc.so",
+                graphics / "libminigbm_gralloc.so"], check=True)
+
 recipe = scripts / "make_mica_security_port.py"
 text = recipe.read_text()
 def replace(old, new):
@@ -100,6 +109,17 @@ until [ "$(getprop init.svc.gbos.modprobe)" = stopped ]; do
   [ $SECONDS -lt 10 ] || exit 1   # init ends the VM: "Restarting system with command 'gbos-modules-late'"
   sleep 0.01
 done
+''', 'vendor_shell_exec', 0o755)
+add('bin/vm-awake.sh', b'''#!/system/bin/sh
+# Keep the guest CPU available to USB input after the display goes dark.
+# Only restore disabled locks at boot. Never periodically wake the display.
+if ! cmd power set-wakelock list | grep -q 'PARTIAL_WAKE_LOCK: .*held=true'; then
+  cmd power set-wakelock acquire PARTIAL_WAKE_LOCK || exit 1
+fi
+if dumpsys power | grep -q 'mGlobalForceDisableWakelocks=true'; then
+  cmd power wakeup --restore-wakelocks
+fi
+cmd power set-wakelock list
 ''', 'vendor_shell_exec', 0o755)
 add('bin/vm-ac-power.sh', b'''#!/system/bin/sh
 i=0; until service check battery | grep -q ": found" || [ $i = 500 ]; do i=$((i+1)); sleep 0.02; done
@@ -187,6 +207,16 @@ on property:sys.boot_completed=1
     stop timberslide
     stop android.system.desktop.security.gscd
     stop trusty_security_protected_vm_launcher
+
+on property:sys.boot_completed=1 && property:ro.boot.gbos_idle=guard
+    start vm-awake
+
+service vm-awake /system/bin/sh /vendor/bin/vm-awake.sh
+    disabled
+    oneshot
+    user shell
+    group shell
+    seclabel u:r:shell:s0
 
 service vm-ac-power /system/bin/sh /vendor/bin/vm-ac-power.sh
     disabled
